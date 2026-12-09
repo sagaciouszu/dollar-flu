@@ -31,7 +31,7 @@ function Meter({
   return (
     <div className="h-1 w-full overflow-hidden bg-muted" aria-hidden="true">
       <div
-        className={`h-full ${fill}`}
+        className={`hud-segments h-full ${fill}`}
         style={{ width: `${Math.min(100, Math.max(0, value * 100))}%` }}
       />
     </div>
@@ -137,7 +137,7 @@ export function KpiRow() {
               </span>
             </div>
             <div className="flex items-end justify-between gap-2">
-              <span className="min-w-24 truncate font-data text-3xl leading-none tabular-nums text-primary">
+              <span className="hud-glow min-w-24 truncate font-data text-3xl leading-none tabular-nums text-primary">
                 {formatCompact(k.active)}
               </span>
               <span className="font-data text-xs tabular-nums text-muted-foreground">
@@ -151,7 +151,10 @@ export function KpiRow() {
             <span className="text-xs uppercase tracking-widest text-muted-foreground">
               Population state
             </span>
-            <div className="flex h-1 w-full overflow-hidden bg-muted" aria-hidden="true">
+            <div
+              className="hud-segments flex h-1 w-full overflow-hidden bg-muted"
+              aria-hidden="true"
+            >
               {composition.map((part) => (
                 <span
                   key={part.key}

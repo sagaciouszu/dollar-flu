@@ -18,7 +18,7 @@ it("expands the panel and toggles a layer", () => {
   // Collapsed by default: only the ramp line is visible.
   expect(screen.queryByText(/travel routes/i)).not.toBeInTheDocument();
 
-  fireEvent.click(screen.getByRole("button", { name: /legend/i }));
+  fireEvent.click(screen.getByRole("button", { name: /key/i }));
   expect(screen.getByText(/travel routes/i)).toBeInTheDocument();
 
   fireEvent.click(screen.getByRole("button", { name: /hotspots/i }));
@@ -35,7 +35,7 @@ it("marks a hidden layer as pressed-off", () => {
       onToggle={() => {}}
     />,
   );
-  fireEvent.click(screen.getByRole("button", { name: /legend/i }));
+  fireEvent.click(screen.getByRole("button", { name: /key/i }));
   expect(screen.getByRole("button", { name: /hotspots/i }).getAttribute("aria-pressed")).toBe(
     "false",
   );
@@ -45,6 +45,21 @@ it("drops the POI key when the view has no POIs", () => {
   render(
     <MapLegend level={0} hasLinks hasMilestones={false} hidden={new Set()} onToggle={() => {}} />,
   );
-  fireEvent.click(screen.getByRole("button", { name: /legend/i }));
+  fireEvent.click(screen.getByRole("button", { name: /key/i }));
   expect(screen.queryByText("POIs")).not.toBeInTheDocument();
+});
+
+it("summarises the live map signals", () => {
+  render(
+    <MapLegend
+      level={2}
+      hasLinks={false}
+      hasMilestones={false}
+      hidden={new Set()}
+      onToggle={() => {}}
+      hotspots={{ count: 12, growing: 3, over: 2 }}
+    />,
+  );
+  expect(screen.getByText(/12 signals/i)).toBeInTheDocument();
+  expect(screen.getByText(/3 growing/i)).toBeInTheDocument();
 });

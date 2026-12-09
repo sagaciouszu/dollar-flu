@@ -122,41 +122,43 @@
    Typography contract: one family (Borda) across sizes, mono only for numerals. */
 :root {
     color-scheme: dark;
-    --background: #16181b;
-    --foreground: #f4ffff;
-    --card: #202226;
-    --card-foreground: #f4ffff;
-    --popover: #232529;
-    --popover-foreground: #f4ffff;
-    --primary: #ff7f00;
-    --primary-foreground: #202226;
-    --secondary: #ff6a19;
-    --secondary-foreground: #202226;
-    --muted: rgb(244 255 255 / 0.06);
-    --muted-foreground: rgb(244 255 255 / 0.68);
-    --accent: rgb(255 127 0 / 0.12);
-    --accent-foreground: #ff7f00;
-    --destructive: #ff3300;
+    /* SHD palette, from The Division UI reference: near-black warm ground,
+       amber reserved for what matters now, warm white data, teal as garnish. */
+    --background: #0d0f10;
+    --foreground: #e8e6e1;
+    --card: #14171a;
+    --card-foreground: #e8e6e1;
+    --popover: #191c20;
+    --popover-foreground: #e8e6e1;
+    --primary: #ff6a13;
+    --primary-foreground: #14171a;
+    --secondary: #ff8a3d;
+    --secondary-foreground: #14171a;
+    --muted: rgb(232 230 225 / 0.06);
+    --muted-foreground: rgb(232 230 225 / 0.66);
+    --accent: rgb(255 106 19 / 0.12);
+    --accent-foreground: #ff6a13;
+    --destructive: #ff4d4d;
     --success: #8cc83c;
     --warning: #ffdb00;
-    --info: #47e6dc;
-    --border: rgb(244 255 255 / 0.1);
-    --input: rgb(244 255 255 / 0.16);
-    --ring: #ff7f00;
-    --chart-1: #ff7f00;
-    --chart-2: #47e6dc;
+    --info: #35d6c4;
+    --border: rgb(232 230 225 / 0.11);
+    --input: rgb(232 230 225 / 0.16);
+    --ring: #ff6a13;
+    --chart-1: #ff6a13;
+    --chart-2: #35d6c4;
     --chart-3: #ffdb00;
-    --chart-4: #ff3300;
+    --chart-4: #ff4d4d;
     --chart-5: #8cc83c;
     --radius: 0.25rem;
-    --sidebar: #1a1c20;
-    --sidebar-foreground: #f4ffff;
-    --sidebar-primary: #ff7f00;
-    --sidebar-primary-foreground: #202226;
-    --sidebar-accent: rgb(255 127 0 / 0.12);
-    --sidebar-accent-foreground: #ff7f00;
-    --sidebar-border: rgb(244 255 255 / 0.12);
-    --sidebar-ring: #ff7f00;
+    --sidebar: #0f1113;
+    --sidebar-foreground: #e8e6e1;
+    --sidebar-primary: #ff6a13;
+    --sidebar-primary-foreground: #14171a;
+    --sidebar-accent: rgb(255 106 19 / 0.12);
+    --sidebar-accent-foreground: #ff6a13;
+    --sidebar-border: rgb(232 230 225 / 0.12);
+    --sidebar-ring: #ff6a13;
     --destructive-foreground: var(--color-red-800);
     --success-foreground: var(--color-emerald-900);
     --info-foreground: var(--color-violet-900);
@@ -165,41 +167,9 @@
     --invert-foreground: var(--color-zinc-50);
 }
 
+/* The theme is dark-only: .dark only overrides what differs from :root
+   (the light-on-dark status foregrounds), so the palette has one authority. */
 .dark {
-    --background: #16181b;
-    --foreground: #f4ffff;
-    --card: #202226;
-    --card-foreground: #f4ffff;
-    --popover: #232529;
-    --popover-foreground: #f4ffff;
-    --primary: #ff7f00;
-    --primary-foreground: #202226;
-    --secondary: #ff6a19;
-    --secondary-foreground: #202226;
-    --muted: rgb(244 255 255 / 0.06);
-    --muted-foreground: rgb(244 255 255 / 0.68);
-    --accent: rgb(255 127 0 / 0.12);
-    --accent-foreground: #ff7f00;
-    --destructive: #ff3300;
-    --success: #8cc83c;
-    --warning: #ffdb00;
-    --info: #47e6dc;
-    --border: rgb(244 255 255 / 0.1);
-    --input: rgb(244 255 255 / 0.16);
-    --ring: #ff7f00;
-    --chart-1: #ff7f00;
-    --chart-2: #47e6dc;
-    --chart-3: #ffdb00;
-    --chart-4: #ff3300;
-    --chart-5: #8cc83c;
-    --sidebar: #1a1c20;
-    --sidebar-foreground: #f4ffff;
-    --sidebar-primary: #ff7f00;
-    --sidebar-primary-foreground: #202226;
-    --sidebar-accent: rgb(255 127 0 / 0.12);
-    --sidebar-accent-foreground: #ff7f00;
-    --sidebar-border: rgb(244 255 255 / 0.12);
-    --sidebar-ring: #ff7f00;
     --destructive-foreground: var(--color-red-600);
     --success-foreground: var(--color-emerald-600);
     --info-foreground: var(--color-violet-600);
@@ -565,4 +535,18 @@
 
 .shd-vignette {
   background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgb(0 0 0 / 0.38));
+}
+
+/* SHD value glow: tight core, faint falloff - one glowing element per region. */
+.hud-glow {
+  text-shadow:
+    0 0 1px rgb(255 138 61 / 0.9),
+    0 0 6px rgb(255 106 19 / 0.35),
+    0 0 20px rgb(255 106 19 / 0.12);
+}
+
+/* Armour-style segmentation for meters and share bars. */
+.hud-segments {
+  mask-image: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 8px);
+  -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 8px);
 }

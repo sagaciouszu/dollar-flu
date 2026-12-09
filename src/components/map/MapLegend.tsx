@@ -30,23 +30,44 @@ export interface MapLegendProps {
   hidden: ReadonlySet<string>;
   /** Switches one layer on or off. */
   onToggle: (kind: string) => void;
+  /** Live hotspot counts for the summary line. */
+  hotspots?: { count: number; growing: number; over: number };
 }
 
-/** Mini glyph for the legend's hotspot row, drawn in the same language as the map. */
-function HotspotSwatch() {
+/** One sample of the hotspot glyph at a given size and load. */
+function HotspotSample({
+  active,
+  pressure,
+  label,
+}: {
+  active: number;
+  pressure: number;
+  label?: string;
+}) {
   return (
-    <svg viewBox="-20 -22 40 40" width="14" height="14" aria-hidden="true">
-      <HotspotGlyph active={1_000} pressure={1.1} growing />
-    </svg>
+    <span className="flex flex-col items-center gap-0.5">
+      <svg viewBox="-22 -24 44 46" width="18" height="18" aria-hidden="true">
+        <HotspotGlyph active={active} pressure={pressure} growing={false} />
+      </svg>
+      {label && <span className="font-data text-xs leading-none">{label}</span>}
+    </span>
   );
 }
 
 /**
- * The map's signal panel: the prevalence ramp always, then one aligned row per
- * drawn layer with a real on/off switch. Two columns - signal, encoding - so
- * the glyphs line up instead of wrapping into a paragraph.
+ * The map's signal panel: the prevalence ramp and a live count of what is on
+ * the map always, then an aligned key with real samples - size means active
+ * cases, the ring arc means hospital load, the triangle means growing - and a
+ * switch per layer.
  */
-export function MapLegend({ level, hasLinks, hasMilestones, hidden, onToggle }: MapLegendProps) {
+export function MapLegend({
+  level,
+  hasLinks,
+  hasMilestones,
+  hidden,
+  onToggle,
+  hotspots,
+}: MapLegendProps) {
   const [open, setOpen] = useState(false);
 
   const row = (kind: string, swatch: ReactNode, label: ReactNode) => {
@@ -57,11 +78,11 @@ export function MapLegend({ level, hasLinks, hasMilestones, hidden, onToggle }: 
         key={kind}
         aria-pressed={!off}
         onClick={() => onToggle(kind)}
-        className={`col-span-2 grid grid-cols-[auto_1fr] items-center gap-x-2 text-left transition-colors hover:text-foreground ${
+        className={`col-span-2 grid grid-cols-[auto_1fr] items-start gap-x-2 text-left transition-colors hover:text-foreground ${
           off ? "opacity-40" : ""
         }`}
       >
-        <span className="flex w-4 justify-center">{swatch}</span>
+        <span className="flex w-4 justify-center pt-0.5">{swatch}</span>
         <span className="min-w-0">{label}</span>
       </button>
     );
@@ -79,7 +100,7 @@ export function MapLegend({ level, hasLinks, hasMilestones, hidden, onToggle }: 
           className="uppercase tracking-widest text-muted-foreground"
           onClick={() => setOpen((value) => !value)}
         >
-          Legend {open ? <ChevronUp aria-hidden="true" /> : <ChevronDown aria-hidden="true" />}
+          Key {open ? <ChevronUp aria-hidden="true" /> : <ChevronDown aria-hidden="true" />}
         </Button>
       </div>
       <div className="flex">
@@ -90,15 +111,45 @@ export function MapLegend({ level, hasLinks, hasMilestones, hidden, onToggle }: 
           </span>
         ))}
       </div>
+      {hotspots && (
+        <span className="font-data text-xs uppercase tracking-widest">
+          {hotspots.count === 0
+            ? "No active signals"
+            : `${hotspots.count} signals · ${hotspots.growing} growing · ${hotspots.over} over capacity`}
+        </span>
+      )}
       {open && (
-        <div id="map-legend-detail" className="grid grid-cols-2 items-center gap-x-2 gap-y-1 pt-1">
+        <div
+          id="map-legend-detail"
+          className="grid grid-cols-2 items-center gap-x-2 gap-y-1.5 pt-1"
+        >
           {row(
             "hotspots",
-            <HotspotSwatch />,
-            <>
-              hotspots - ring <span className="text-foreground">beds</span>, core{" "}
-              <span className="text-foreground">active</span>, ▲ growing
-            </>,
+            <svg viewBox="-22 -24 44 46" width="14" height="14" aria-hidden="true">
+              <HotspotGlyph active={100} pressure={0.5} growing />
+            </svg>,
+            <span className="flex flex-col gap-1">
+              <span>
+                hotspots - <span className="text-foreground">size</span> = active cases,{" "}
+                <span className="text-foreground">arc</span> = hospital load, ▲ Rt &gt; 1
+              </span>
+              <span className="flex items-end gap-3">
+                <HotspotSample active={1} pressure={0.2} label="1" />
+                <HotspotSample active={100} pressure={0.5} label="100" />
+                <HotspotSample active={10_000} pressure={0.9} label="10k" />
+                <span className="flex flex-col gap-1 pb-1">
+                  <span className="flex items-center gap-1">
+                    <span className="size-1.5 bg-success" aria-hidden="true" /> &lt; 80%
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <span className="size-1.5 bg-warning" aria-hidden="true" /> 80-100%
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <span className="size-1.5 bg-destructive" aria-hidden="true" /> &gt; 100%
+                  </span>
+                </span>
+              </span>
+            </span>,
           )}
           {hasLinks &&
             row(
