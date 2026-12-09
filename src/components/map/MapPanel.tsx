@@ -22,6 +22,7 @@ import {
   DARK_ZONE_ZONE,
   DIVISION_PLAYSPACE,
   DIVISION_ZONES,
+  WEST_SIDE_PIER,
 } from "@/data/division";
 import {
   nycBoroughFeatures,
@@ -117,6 +118,7 @@ const divisionFeature = (points: [number, number][]): Feature<Polygon> => ({
   geometry: { type: "Polygon", coordinates: [points] },
 });
 const PLAYSPACE_SHAPE = divisionFeature(DIVISION_PLAYSPACE.points);
+const WEST_SIDE_PIER_SHAPE = divisionFeature(WEST_SIDE_PIER.points);
 const DARK_ZONE_OUTLINE_SHAPE = divisionFeature(DARK_ZONE_ZONE.points);
 const DARK_ZONE_SECTOR_SHAPES = DARK_ZONE_SECTORS.map((sector) => ({
   sector,
@@ -250,6 +252,7 @@ export function MapPanel({
     [level, projection],
   );
   const playspacePath = useMemo(() => projection.path(PLAYSPACE_SHAPE), [projection]);
+  const westSidePierPath = useMemo(() => projection.path(WEST_SIDE_PIER_SHAPE), [projection]);
   const darkZoneOutlinePath = useMemo(() => projection.path(DARK_ZONE_OUTLINE_SHAPE), [projection]);
   const darkZoneSectorPaths = useMemo(
     () => DARK_ZONE_SECTOR_SHAPES.map((s) => ({ id: s.sector.id, d: projection.path(s.feature) })),
@@ -484,6 +487,7 @@ export function MapPanel({
                       </pattern>
                     </defs>
                     <path d={playspacePath} className="division-zone division-playspace" />
+                    <path d={westSidePierPath} className="division-zone division-pier" />
                     {darkZoneSectorPaths.map((sector) => (
                       <path key={sector.id} d={sector.d} className="division-sector" />
                     ))}

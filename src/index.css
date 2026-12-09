@@ -355,6 +355,14 @@
   stroke-dasharray: 6 4;
 }
 
+/* West Side Pier: the endgame PvE zone, cooler than the DZ and lighter than the playspace. */
+.division-pier {
+  fill: rgb(71 230 220 / 0.04);
+  stroke: rgb(71 230 220 / 0.5);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+
 .division-sector {
   fill: url(#dz-hatch);
   stroke: rgb(255 51 0 / 0.3);
