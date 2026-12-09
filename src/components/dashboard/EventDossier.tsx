@@ -1,7 +1,7 @@
 import { Play, Radio, X } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { SectionHeading } from "@/components/dashboard/SectionHeading";
-import { Frame, FrameHeader, FramePanel } from "@/components/reui/frame";
+import { Frame, FrameHeader, FramePanel } from "@/components/shd/frame";
 import { Button } from "@/components/ui/button";
 import type { EventSeverity } from "@/sim/types";
 import { useSandbox } from "@/store/sandbox";
