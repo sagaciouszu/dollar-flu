@@ -441,3 +441,101 @@
     opacity: 0;
   }
 }
+
+/* ── SHD terminal chrome ───────────────────────────────────────────────
+   Flat panels with corner brackets, tick rules, status tags and the HUD
+   film. Static by design: the terminal reads as an instrument, not a toy. */
+.shd-panel {
+  background: linear-gradient(180deg, rgb(32 34 38 / 0.72), rgb(22 24 27 / 0.92));
+}
+
+.shd-corner {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-color: var(--primary);
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+.shd-corner-tl {
+  top: -1px;
+  left: -1px;
+  border-top: 1px solid;
+  border-left: 1px solid;
+}
+
+.shd-corner-tr {
+  top: -1px;
+  right: -1px;
+  border-top: 1px solid;
+  border-right: 1px solid;
+}
+
+.shd-corner-bl {
+  bottom: -1px;
+  left: -1px;
+  border-bottom: 1px solid;
+  border-left: 1px solid;
+}
+
+.shd-corner-br {
+  bottom: -1px;
+  right: -1px;
+  border-bottom: 1px solid;
+  border-right: 1px solid;
+}
+
+.shd-header {
+  border-bottom: 1px solid rgb(244 255 255 / 0.08);
+}
+
+.shd-tick-rule {
+  height: 1px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgb(244 255 255 / 0.16) 0 1px,
+    transparent 1px 6px
+  );
+}
+
+.shd-status {
+  border-color: currentColor;
+}
+
+.shd-status-nominal {
+  color: var(--info);
+  background: rgb(71 230 220 / 0.06);
+}
+
+.shd-status-alert {
+  color: var(--warning);
+  background: rgb(255 219 0 / 0.06);
+}
+
+.shd-status-critical {
+  color: var(--destructive);
+  background: rgb(255 51 0 / 0.08);
+}
+
+.shd-status-standby {
+  color: var(--muted-foreground);
+  background: rgb(244 255 255 / 0.04);
+}
+
+.shd-hud {
+  overflow: hidden;
+}
+
+.shd-scanlines {
+  background-image: repeating-linear-gradient(
+    180deg,
+    rgb(0 0 0 / 0.16) 0 1px,
+    transparent 1px 3px
+  );
+  opacity: 0.3;
+}
+
+.shd-vignette {
+  background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgb(0 0 0 / 0.38));
+}
