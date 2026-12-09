@@ -60,7 +60,13 @@ export function RegionTable({ rows, selected, onSelect, activeDelta, limit }: Re
 
   return (
     <div className="shd-table max-h-36 overflow-y-auto">
-      <table className="w-full border-collapse text-left">
+      <table className="w-full table-fixed border-collapse text-left">
+        <colgroup>
+          <col className="w-[46%]" />
+          <col className="w-[20%]" />
+          <col className="w-[17%]" />
+          <col className="w-[17%]" />
+        </colgroup>
         <thead className="sticky top-0 bg-card">
           <tr className="border-b border-border/60">
             {COLUMNS.map((column) => (
@@ -107,7 +113,7 @@ export function RegionTable({ rows, selected, onSelect, activeDelta, limit }: Re
                     onSelect(row.id);
                   }
                 }}
-                className={`cursor-pointer border-b border-border/30 font-data text-xs tabular-nums transition-colors hover:bg-muted/40 ${
+                className={`h-7 cursor-pointer border-b border-border/30 font-data text-xs tabular-nums transition-colors hover:bg-muted/40 ${
                   row.id === selected ? "bg-primary/10 text-foreground" : ""
                 }`}
               >
@@ -115,14 +121,21 @@ export function RegionTable({ rows, selected, onSelect, activeDelta, limit }: Re
                   {row.name}
                 </td>
                 <td className="px-2 py-1 text-right">
-                  {formatCompact(row.active)}
-                  {delta !== 0 && (
-                    <span className={delta > 0 ? "text-destructive" : "text-success"}>
-                      {" "}
-                      {delta > 0 ? "▲" : "▼"}
-                      {formatCompact(Math.abs(delta))}
+                  <span className="flex items-center justify-end gap-1">
+                    {formatCompact(row.active)}
+                    <span
+                      className={`inline-flex min-w-9 justify-end ${
+                        delta > 0
+                          ? "text-destructive"
+                          : delta < 0
+                            ? "text-success"
+                            : "text-muted-foreground/50"
+                      }`}
+                    >
+                      {delta > 0 ? "▲" : delta < 0 ? "▼" : "·"}
+                      {delta === 0 ? "0" : formatCompact(Math.abs(delta))}
                     </span>
-                  )}
+                  </span>
                 </td>
                 <td
                   className={`px-2 py-1 text-right ${row.rt > 1 ? "text-destructive" : "text-success"}`}

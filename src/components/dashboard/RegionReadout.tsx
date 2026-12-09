@@ -115,30 +115,32 @@ export function RegionReadout({
             <span className="truncate text-xs text-muted-foreground">
               {breadcrumb.length > 0 ? breadcrumb.join(" / ") : "Pick a region to inspect"}
             </span>
-            {selected && (
-              <span className="flex items-center gap-2 font-data text-xs uppercase tracking-widest">
-                <button
-                  type="button"
-                  className="text-primary hover:underline"
-                  onClick={() => onSelect(null)}
-                >
-                  Clear
-                </button>
-                <span className="text-muted-foreground/60">/</span>
-                <button
-                  type="button"
-                  className="text-primary hover:underline"
-                  onClick={() =>
-                    downloadCsv(
-                      `dollar-flu-${selected}-day${day}.csv`,
-                      seriesCsv(toSeries(history, selected)),
-                    )
-                  }
-                >
-                  + Export CSV
-                </button>
-              </span>
-            )}
+            <span className="flex h-4 items-center gap-2 font-data text-xs uppercase tracking-widest">
+              {selected && (
+                <>
+                  <button
+                    type="button"
+                    className="text-primary hover:underline"
+                    onClick={() => onSelect(null)}
+                  >
+                    Clear
+                  </button>
+                  <span className="text-muted-foreground/60">/</span>
+                  <button
+                    type="button"
+                    className="text-primary hover:underline"
+                    onClick={() =>
+                      downloadCsv(
+                        `dollar-flu-${selected}-day${day}.csv`,
+                        seriesCsv(toSeries(history, selected)),
+                      )
+                    }
+                  >
+                    + Export CSV
+                  </button>
+                </>
+              )}
+            </span>
           </div>
           {selected && (
             <Button
@@ -152,32 +154,38 @@ export function RegionReadout({
           )}
         </div>
 
-        {selectedRow ? (
-          <div className="grid grid-cols-2 gap-x-4 gap-y-1">
-            <StatLine label="Active" value={formatCompact(selectedRow.active)} />
-            <StatLine
-              label="Rt"
-              value={
-                <Badge variant={selectedRow.rt > 1 ? "destructive-light" : "success-light"}>
-                  {selectedRow.rt.toFixed(2)}
-                </Badge>
-              }
-            />
-            <StatLine
-              label="Beds"
-              value={`${formatCompact(selectedRow.hospitalized)} / ${formatCompact(selectedRow.capacity)}`}
-            />
-            <StatLine label="Deaths" value={formatCompact(selectedRow.deaths)} />
-            <StatLine label="Immune" value={`${selectedRow.immunePct.toFixed(1)}%`} />
-            <StatLine label="Population" value={formatCompact(selectedRow.population)} />
-          </div>
-        ) : (
-          <p className="text-sm text-muted-foreground">
-            Click a region on the map or a row below to inspect it.
-          </p>
-        )}
+        <div className="min-h-24">
+          {selectedRow ? (
+            <div className="grid grid-cols-2 gap-x-4 gap-y-1">
+              <StatLine label="Active" value={formatCompact(selectedRow.active)} />
+              <StatLine
+                label="Rt"
+                value={
+                  <Badge variant={selectedRow.rt > 1 ? "destructive-light" : "success-light"}>
+                    {selectedRow.rt.toFixed(2)}
+                  </Badge>
+                }
+              />
+              <StatLine
+                label="Beds"
+                value={`${formatCompact(selectedRow.hospitalized)} / ${formatCompact(selectedRow.capacity)}`}
+              />
+              <StatLine label="Deaths" value={formatCompact(selectedRow.deaths)} />
+              <StatLine label="Immune" value={`${selectedRow.immunePct.toFixed(1)}%`} />
+              <StatLine label="Population" value={formatCompact(selectedRow.population)} />
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              Click a region on the map or a row below to inspect it.
+            </p>
+          )}
+        </div>
 
-        {series.length > 1 && <Sparkline values={series} className="h-5 w-full text-primary/70" />}
+        <div className="h-5">
+          {series.length > 1 && (
+            <Sparkline values={series} className="h-5 w-full text-primary/70" />
+          )}
+        </div>
       </FramePanel>
 
       <FramePanel className="p-0">
