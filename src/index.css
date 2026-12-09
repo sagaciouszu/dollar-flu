@@ -550,3 +550,34 @@
   mask-image: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 8px);
   -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 8px);
 }
+
+/* AR overlay grammar: one meta style for every micro-label, and the map's
+   calibration frame (corner brackets + edge ticks) from the Division reference. */
+.hud-meta {
+  font-family: var(--font-data);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted-foreground);
+}
+
+.hud-map-corner {
+  width: 14px;
+  height: 14px;
+  opacity: 0.55;
+}
+
+.hud-map-ticks {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 4px;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    90deg,
+    rgb(255 106 19 / 0.28) 0 1px,
+    transparent 1px 9px
+  );
+}
