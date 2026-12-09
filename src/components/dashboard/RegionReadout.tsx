@@ -1,22 +1,14 @@
-import { type ColumnDef, useTable } from "@tanstack/react-table";
 import { Crosshair, X } from "lucide-react";
 import { type ReactNode, useMemo } from "react";
 import { SectionHeading } from "@/components/dashboard/SectionHeading";
 import { Sparkline } from "@/components/dashboard/Sparkline";
 import { Badge } from "@/components/reui/badge";
-import {
-  DataGrid,
-  type DataGridFeatures,
-  dataGridFeatures,
-} from "@/components/reui/data-grid/data-grid";
-import { DataGridColumnHeader } from "@/components/reui/data-grid/data-grid-column-header";
-import { DataGridScrollArea } from "@/components/reui/data-grid/data-grid-scroll-area";
-import { DataGridTable } from "@/components/reui/data-grid/data-grid-table";
 import { Frame, FrameHeader, FramePanel } from "@/components/shd/frame";
+import { RegionTable } from "@/components/shd/RegionTable";
 import { Button } from "@/components/ui/button";
 import { appConfig } from "@/config/app";
 import { downloadCsv, seriesCsv } from "@/lib/export";
-import { patchBreadcrumb, patchTier, type RegionRow, regionRows } from "@/lib/regions";
+import { patchBreadcrumb, patchTier, regionRows } from "@/lib/regions";
 import { formatCompact, toSeries } from "@/lib/series";
 import { AGGREGATE_IDS, activeOf } from "@/sim/aggregate";
 import type { History } from "@/sim/history";
@@ -79,93 +71,17 @@ export function RegionReadout({
       .slice(-60);
   }, [selected, tree, history, day]);
 
-  const columns = useMemo<ColumnDef<DataGridFeatures, RegionRow>[]>(
-    () => [
-      {
-        accessorKey: "name",
-        header: ({ column }) => <DataGridColumnHeader title="Region" column={column} />,
-        cell: ({ row }) => (
-          <button
-            type="button"
-            className={`max-w-36 truncate text-left hover:text-primary ${
-              row.original.id === selected ? "text-primary" : ""
-            }`}
-            title={row.original.name}
-            onClick={(event) => {
-              event.stopPropagation();
-              onSelect(row.original.id);
-            }}
-          >
-            {row.original.name}
-          </button>
-        ),
-        size: 150,
-      },
-      {
-        accessorKey: "active",
-        header: ({ column }) => <DataGridColumnHeader title="Active" column={column} />,
-        cell: ({ row }) => {
-          const previous = history.at(day - 1);
-          const previousState = previous
-            ? (previous.patches.get(row.original.id) ?? previous.aggregates.get(row.original.id))
-            : undefined;
-          const delta = previousState ? row.original.active - activeOf(previousState) : 0;
-          return (
-            <span className="flex items-center justify-end gap-1 tabular-nums">
-              {formatCompact(row.original.active)}
-              {delta !== 0 && (
-                <span className={delta > 0 ? "text-destructive" : "text-success"}>
-                  {delta > 0 ? "▲" : "▼"}
-                </span>
-              )}
-            </span>
-          );
-        },
-        meta: {
-          headerClassName: "text-end [&>div]:justify-end",
-          cellClassName: "text-end tabular-nums",
-        },
-        size: 64,
-      },
-      {
-        accessorKey: "rt",
-        header: ({ column }) => <DataGridColumnHeader title="Rt" column={column} />,
-        cell: ({ row }) => (
-          <Badge variant={row.original.rt > 1 ? "destructive-light" : "success-light"}>
-            {row.original.rt.toFixed(2)}
-          </Badge>
-        ),
-        meta: {
-          headerClassName: "text-end [&>div]:justify-end",
-          cellClassName: "text-end",
-        },
-        size: 64,
-      },
-      {
-        accessorKey: "hospitalLoad",
-        header: ({ column }) => <DataGridColumnHeader title="Load" column={column} />,
-        cell: ({ row }) => (
-          <span className={row.original.hospitalLoad > 1 ? "text-destructive" : undefined}>
-            {Math.round(row.original.hospitalLoad * 100)}%
-          </span>
-        ),
-        meta: {
-          headerClassName: "text-end [&>div]:justify-end",
-          cellClassName: "text-end tabular-nums",
-        },
-        size: 56,
-      },
-    ],
-    [selected, onSelect, history, day],
-  );
-
-  const table = useTable({
-    features: dataGridFeatures,
-    data: visibleRows,
-    columns,
-    getRowId: (row) => row.id,
-    initialState: { sorting: [{ id: "active", desc: true }] },
-  });
+  // Day-over-day change in active cases, shown beside each row's count.
+  const activeDelta = useMemo(() => {
+    const previous = history.at(day - 1);
+    const deltas = new Map<PatchId, number>();
+    if (!previous) return deltas;
+    for (const row of rows) {
+      const state = previous.patches.get(row.id) ?? previous.aggregates.get(row.id);
+      if (state) deltas.set(row.id, row.active - activeOf(state));
+    }
+    return deltas;
+  }, [history, day, rows]);
 
   const tier = selected ? patchTier(selected) : null;
   const breadcrumb = selected ? patchBreadcrumb(tree, selected) : [];
@@ -265,18 +181,16 @@ export function RegionReadout({
       </FramePanel>
 
       <FramePanel className="p-0">
-        <DataGrid
-          table={table}
-          recordCount={visibleRows.length}
-          onRowClick={(row) => onSelect(row.id)}
-          emptyMessage="No regions at this level."
-          tableLayout={{ dense: true, rowBorder: true, headerBorder: true }}
-          tableClassNames={{ bodyRow: "cursor-pointer" }}
-        >
-          <DataGridScrollArea className="h-36">
-            <DataGridTable />
-          </DataGridScrollArea>
-        </DataGrid>
+        {visibleRows.length > 0 ? (
+          <RegionTable
+            rows={visibleRows}
+            selected={selected}
+            onSelect={onSelect}
+            activeDelta={activeDelta}
+          />
+        ) : (
+          <p className="p-3 text-xs text-muted-foreground">No regions at this level.</p>
+        )}
       </FramePanel>
     </Frame>
   );
