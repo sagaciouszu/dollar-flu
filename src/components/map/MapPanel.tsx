@@ -1,12 +1,18 @@
 // biome-ignore-all lint/a11y/useSemanticElements: interactive SVG map elements cannot be <button>
 import type { Feature, Polygon } from "geojson";
 import { Map as MapIcon, Maximize, Minimize, Minus, Plus, Scan } from "lucide-react";
-import { type MouseEvent, type PointerEvent, useMemo, useRef, useState } from "react";
+import { type MouseEvent, type PointerEvent, useEffect, useMemo, useRef, useState } from "react";
 import { SectionHeading } from "@/components/dashboard/SectionHeading";
 import { ChoroplethLayer } from "@/components/map/ChoroplethLayer";
 import { HotspotLayer, type HotspotMarker } from "@/components/map/HotspotLayer";
 import { MapLegend } from "@/components/map/MapLegend";
-import { MarkerGlyph, POI_SHAPE, SEVERITY_SHAPE } from "@/components/map/markers";
+import {
+  MarkerGlyph,
+  POI_COLOR,
+  POI_SHAPE,
+  SEVERITY_COLOR,
+  SEVERITY_SHAPE,
+} from "@/components/map/markers";
 import {
   nycProjection,
   type ProjectedMap,
@@ -94,20 +100,6 @@ const LEVEL_LABELS: Record<Level, string> = {
   2: "New York City",
 };
 
-const POI_COLOR: Record<string, string> = {
-  airport: "#47e6dc",
-  hub: "#f4ffff",
-  hospital: "#8cc83c",
-  vault: "#ffdb00",
-};
-
-const SEVERITY_COLOR: Record<EventSeverity, string> = {
-  info: "#47e6dc",
-  warning: "#ffdb00",
-  danger: "#ff3300",
-  success: "#8cc83c",
-};
-
 // Which POI keeps its name when two labels cannot share the same space.
 const POI_PRIORITY: Record<string, number> = { hub: 0, hospital: 1, airport: 2, vault: 3 };
 
@@ -164,6 +156,13 @@ export function MapPanel({
   const [hover, setHover] = useState<{ id: PatchId; x: number; y: number } | null>(null);
   const [view, setView] = useState<ZoomView>(IDENTITY_ZOOM);
   const [highlight, setHighlight] = useState<string | null>(null);
+  // A new level is a new map: a leftover zoom window would open it in a corner.
+  useEffect(() => {
+    // Referenced so the dependency is honest: the reset is triggered by `level`.
+    void level;
+    setView(IDENTITY_ZOOM);
+    setHover(null);
+  }, [level]);
   // Legend-driven emphasis: dim every marker class that is not being pointed at.
   const dim = (kind: string) =>
     `transition-opacity duration-200 ${highlight && highlight !== kind ? "opacity-20" : ""}`;
@@ -511,7 +510,7 @@ export function MapPanel({
                     })}
                   </g>
                 )}
-                <g className={dim("travel")}>
+                <g className={`pointer-events-none ${dim("travel")}`}>
                   <TravelArcs links={arcLinks} />
                 </g>
                 <g className={dim("hotspots")}>
@@ -522,149 +521,149 @@ export function MapPanel({
                     onHover={handleHover}
                     inverse={inverse}
                   />
-                  <g className={dim("milestones")}>
-                    {visibleMilestones.map((milestone) => {
-                      const point = milestone.point ?? centroids.get(milestone.patch);
-                      const projected = point ? projection(point) : null;
-                      if (!projected) return null;
-                      const focused = milestone.id === focusedMilestone;
-                      return (
-                        <g
-                          key={milestone.id}
-                          transform={`translate(${projected[0]},${projected[1]})`}
-                          className="cursor-pointer"
-                          onClick={() => onMilestoneSelect?.(milestone.id)}
-                          onKeyDown={(event) => {
-                            if (event.key === "Enter" || event.key === " ") {
-                              event.preventDefault();
-                              onMilestoneSelect?.(milestone.id);
-                            }
-                          }}
-                          tabIndex={0}
-                          role="button"
-                          aria-label={`Milestone: ${milestone.label}`}
-                        >
-                          {focused && (
-                            <circle
-                              r={9 * inverse}
-                              fill="none"
-                              stroke="#ff7f00"
-                              strokeWidth={1.4}
-                              strokeDasharray={`${3 * inverse} ${2 * inverse}`}
-                              className="map-reticle"
-                            />
-                          )}
-                          <MarkerGlyph
-                            shape={SEVERITY_SHAPE[milestone.severity]}
-                            color={SEVERITY_COLOR[milestone.severity]}
-                            size={5 * inverse}
+                </g>
+                <g className={dim("milestones")}>
+                  {visibleMilestones.map((milestone) => {
+                    const point = milestone.point ?? centroids.get(milestone.patch);
+                    const projected = point ? projection(point) : null;
+                    if (!projected) return null;
+                    const focused = milestone.id === focusedMilestone;
+                    return (
+                      <g
+                        key={milestone.id}
+                        transform={`translate(${projected[0]},${projected[1]})`}
+                        className="cursor-pointer"
+                        onClick={() => onMilestoneSelect?.(milestone.id)}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter" || event.key === " ") {
+                            event.preventDefault();
+                            onMilestoneSelect?.(milestone.id);
+                          }
+                        }}
+                        tabIndex={0}
+                        role="button"
+                        aria-label={`Milestone: ${milestone.label}`}
+                      >
+                        {focused && (
+                          <circle
+                            r={9 * inverse}
+                            fill="none"
+                            stroke="#ff7f00"
+                            strokeWidth={1.4}
+                            strokeDasharray={`${3 * inverse} ${2 * inverse}`}
+                            className="map-reticle"
                           />
-                          {milestone.fresh && (
-                            <text
-                              x={-6 * inverse}
-                              y={-7 * inverse}
-                              fontSize={6 * inverse}
-                              fill="#ff7f00"
-                              className="font-data uppercase"
-                            >
-                              New
-                            </text>
-                          )}
+                        )}
+                        <MarkerGlyph
+                          shape={SEVERITY_SHAPE[milestone.severity]}
+                          color={SEVERITY_COLOR[milestone.severity]}
+                          size={5 * inverse}
+                        />
+                        {milestone.fresh && (
                           <text
-                            x={7 * inverse}
-                            y={3 * inverse}
-                            fontSize={8 * inverse}
-                            fill={focused ? "#ff7f00" : "#f4ffff"}
-                            opacity={focused ? 1 : 0.85}
+                            x={-6 * inverse}
+                            y={-7 * inverse}
+                            fontSize={6 * inverse}
+                            fill="#ff7f00"
                             className="font-data uppercase"
                           >
-                            {milestone.label.length > 26
-                              ? `${milestone.label.slice(0, 26)}…`
-                              : milestone.label}
+                            New
                           </text>
-                        </g>
+                        )}
+                        <text
+                          x={7 * inverse}
+                          y={3 * inverse}
+                          fontSize={8 * inverse}
+                          fill={focused ? "#ff7f00" : "#f4ffff"}
+                          opacity={focused ? 1 : 0.85}
+                          className="font-data uppercase"
+                        >
+                          {milestone.label.length > 26
+                            ? `${milestone.label.slice(0, 26)}…`
+                            : milestone.label}
+                        </text>
+                      </g>
+                    );
+                  })}
+                </g>
+                {level < 2 && (
+                  <g className="pointer-events-none">
+                    {labelIds.map((id) => {
+                      const point = centroids.get(id);
+                      const projected = point ? projection(point) : null;
+                      if (!projected) return null;
+                      const name = tree.nodes.get(id)?.name ?? id;
+                      const short =
+                        level === 1
+                          ? id.replace("US-", "")
+                          : name.length > 16
+                            ? `${name.slice(0, 16)}…`
+                            : name;
+                      return (
+                        <text
+                          key={id}
+                          x={projected[0]}
+                          y={projected[1] - 12 * inverse}
+                          textAnchor="middle"
+                          fontSize={9 * inverse}
+                          fill="#f4ffff"
+                          opacity={0.55}
+                          className="font-display uppercase tracking-widest"
+                        >
+                          {short}
+                        </text>
                       );
                     })}
                   </g>
-                  {level < 2 && (
-                    <g className="pointer-events-none">
-                      {labelIds.map((id) => {
-                        const point = centroids.get(id);
-                        const projected = point ? projection(point) : null;
-                        if (!projected) return null;
-                        const name = tree.nodes.get(id)?.name ?? id;
-                        const short =
-                          level === 1
-                            ? id.replace("US-", "")
-                            : name.length > 16
-                              ? `${name.slice(0, 16)}…`
-                              : name;
-                        return (
-                          <text
-                            key={id}
-                            x={projected[0]}
-                            y={projected[1] - 12 * inverse}
-                            textAnchor="middle"
-                            fontSize={9 * inverse}
-                            fill="#f4ffff"
-                            opacity={0.55}
-                            className="font-display uppercase tracking-widest"
-                          >
-                            {short}
-                          </text>
-                        );
-                      })}
-                    </g>
-                  )}
-                  {level === 2 && (
-                    <g className={`pois ${dim("pois")}`}>
-                      {NYC_POIS.map((poi) => {
-                        const point = projection([poi.lon, poi.lat]);
-                        if (!point) return null;
-                        return (
-                          <g key={poi.id} transform={`translate(${point[0]},${point[1]})`}>
-                            <MarkerGlyph
-                              shape={POI_SHAPE[poi.kind]}
-                              color={POI_COLOR[poi.kind]}
-                              size={4.5 * inverse}
-                            />
-                            {visiblePoiLabels?.has(poi.id) && (
-                              <text
-                                x={6 * inverse}
-                                y={2.5 * inverse}
-                                fontSize={8 * inverse}
-                                fill="#f4ffff"
-                                opacity={0.75}
-                                className="font-data uppercase"
-                              >
-                                {poi.name}
-                              </text>
-                            )}
-                          </g>
-                        );
-                      })}
-                      {nodes.map((id) => {
-                        const point = centroids.get(id);
-                        const projected = point ? projection(point) : null;
-                        if (!projected) return null;
-                        return (
-                          <text
-                            key={id}
-                            x={projected[0]}
-                            y={projected[1] - 12 * inverse}
-                            textAnchor="middle"
-                            fontSize={9 * inverse}
-                            fill="#f4ffff"
-                            opacity={0.55}
-                            className="font-display uppercase tracking-widest"
-                          >
-                            {tree.nodes.get(id)?.name ?? id}
-                          </text>
-                        );
-                      })}
-                    </g>
-                  )}
-                </g>
+                )}
+                {level === 2 && (
+                  <g className={`pois pointer-events-none ${dim("pois")}`}>
+                    {NYC_POIS.map((poi) => {
+                      const point = projection([poi.lon, poi.lat]);
+                      if (!point) return null;
+                      return (
+                        <g key={poi.id} transform={`translate(${point[0]},${point[1]})`}>
+                          <MarkerGlyph
+                            shape={POI_SHAPE[poi.kind]}
+                            color={POI_COLOR[poi.kind]}
+                            size={4.5 * inverse}
+                          />
+                          {visiblePoiLabels?.has(poi.id) && (
+                            <text
+                              x={6 * inverse}
+                              y={2.5 * inverse}
+                              fontSize={8 * inverse}
+                              fill="#f4ffff"
+                              opacity={0.75}
+                              className="font-data uppercase"
+                            >
+                              {poi.name}
+                            </text>
+                          )}
+                        </g>
+                      );
+                    })}
+                    {nodes.map((id) => {
+                      const point = centroids.get(id);
+                      const projected = point ? projection(point) : null;
+                      if (!projected) return null;
+                      return (
+                        <text
+                          key={id}
+                          x={projected[0]}
+                          y={projected[1] - 12 * inverse}
+                          textAnchor="middle"
+                          fontSize={9 * inverse}
+                          fill="#f4ffff"
+                          opacity={0.55}
+                          className="font-display uppercase tracking-widest"
+                        >
+                          {tree.nodes.get(id)?.name ?? id}
+                        </text>
+                      );
+                    })}
+                  </g>
+                )}
               </g>
               {selected && nodes.includes(selected) && (
                 <text

@@ -175,7 +175,7 @@ export default function App() {
         patch: seedLocation ?? "US-NY-NYC-MN",
         label: "Patient zero",
         severity: "danger",
-        level: 2,
+        level: levelForRegion(seedLocation ?? "US-NY-NYC-MN"),
         // The Manhattan patch is the whole borough; the story starts in
         // Abel's Department Store, so pin the exact store instead of the centroid.
         point:

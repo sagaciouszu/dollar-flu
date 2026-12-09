@@ -42,8 +42,17 @@ export function HotspotLayer({
               key={spot.id}
               transform={`translate(${spot.point[0]},${spot.point[1]}) scale(${inverse})`}
             >
-              {spot.growing && <circle r={ring} className="hotspot-pulse" fill={color} />}
-              <circle r={ring} fill="none" stroke={color} strokeWidth={1.2} strokeOpacity={0.9} />
+              {spot.growing && (
+                <circle r={ring} className="hotspot-pulse pointer-events-none" fill={color} />
+              )}
+              <circle
+                r={ring}
+                className="pointer-events-none"
+                fill="none"
+                stroke={color}
+                strokeWidth={1.2}
+                strokeOpacity={0.9}
+              />
               <circle
                 r={core}
                 fill={spot.id === selected ? "#f4ffff" : "#ff7f00"}

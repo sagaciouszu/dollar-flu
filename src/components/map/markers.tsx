@@ -11,12 +11,28 @@ export const POI_SHAPE: Record<Poi["kind"], MarkerShape> = {
   vault: "circle",
 };
 
+/** One colour per POI kind, shared by the map and its legend. */
+export const POI_COLOR: Record<Poi["kind"], string> = {
+  airport: "#47e6dc",
+  hub: "#f4ffff",
+  hospital: "#8cc83c",
+  vault: "#ffdb00",
+};
+
 /** One shape per event severity, shared by the map pins and its legend. */
 export const SEVERITY_SHAPE: Record<EventSeverity, MarkerShape> = {
   info: "circle",
   warning: "diamond",
   danger: "triangle",
   success: "square",
+};
+
+/** One colour per event severity, shared by the map pins and its legend. */
+export const SEVERITY_COLOR: Record<EventSeverity, string> = {
+  info: "#47e6dc",
+  warning: "#ffdb00",
+  danger: "#ff3300",
+  success: "#8cc83c",
 };
 
 interface MarkerGlyphProps {
@@ -29,7 +45,14 @@ interface MarkerGlyphProps {
 
 /** A single marker glyph centered on (0, 0), for use inside an SVG. */
 export function MarkerGlyph({ shape, color, size = 5, className }: MarkerGlyphProps) {
-  const common = { fill: color, stroke: "#202226", strokeWidth: 0.8, className };
+  const common = {
+    fill: color,
+    stroke: "#202226",
+    strokeWidth: 0.8,
+    // The glyph shrinks with 1/zoom while this outline stays hairline-thin.
+    vectorEffect: "non-scaling-stroke" as const,
+    className,
+  };
   switch (shape) {
     case "circle":
       return <circle r={size * 0.55} {...common} />;

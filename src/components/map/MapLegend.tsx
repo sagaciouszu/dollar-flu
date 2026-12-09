@@ -1,29 +1,23 @@
 import { Activity, ChevronDown, ChevronUp, HeartPulse, Plane } from "lucide-react";
 import { useState } from "react";
-import { MarkerSwatch, POI_SHAPE, SEVERITY_SHAPE } from "@/components/map/markers";
+import { prevalenceColor } from "@/components/map/colors";
+import {
+  MarkerSwatch,
+  POI_COLOR,
+  POI_SHAPE,
+  SEVERITY_COLOR,
+  SEVERITY_SHAPE,
+} from "@/components/map/markers";
 import { Button } from "@/components/ui/button";
 import type { Level } from "@/sim/types";
 
+// Rendered from the same ramp the map paints with, so the legend cannot drift.
 const RAMP = [
-  { color: "#26282c", label: "0" },
-  { color: "#5c4a2a", label: "100" },
-  { color: "#8a5a18", label: "1k" },
-  { color: "#c96a00", label: "10k+" },
+  { color: prevalenceColor(0), label: "0" },
+  { color: prevalenceColor(100), label: "100" },
+  { color: prevalenceColor(1_000), label: "1k" },
+  { color: prevalenceColor(10_000), label: "10k+" },
 ];
-
-const POI_COLOR: Record<string, string> = {
-  airport: "#47e6dc",
-  hub: "#f4ffff",
-  hospital: "#8cc83c",
-  vault: "#ffdb00",
-};
-
-const SEVERITY_COLOR: Record<string, string> = {
-  danger: "#ff3300",
-  warning: "#ffdb00",
-  info: "#47e6dc",
-  success: "#8cc83c",
-};
 
 export interface MapLegendProps {
   level: Level;
