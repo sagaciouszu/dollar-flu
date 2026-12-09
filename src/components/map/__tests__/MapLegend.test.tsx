@@ -1,15 +1,16 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { MapLegend } from "@/components/map/MapLegend";
 
-it("expands the key and highlights marker classes on demand", () => {
-  const calls: Array<string | null> = [];
+it("expands the panel and toggles a layer", () => {
+  const toggles: string[] = [];
   render(
     <MapLegend
       level={2}
       hasLinks
       hasMilestones
-      onHighlight={(kind) => {
-        calls.push(kind);
+      hidden={new Set()}
+      onToggle={(kind) => {
+        toggles.push(kind);
       }}
     />,
   );
@@ -18,19 +19,32 @@ it("expands the key and highlights marker classes on demand", () => {
   expect(screen.queryByText(/travel routes/i)).not.toBeInTheDocument();
 
   fireEvent.click(screen.getByRole("button", { name: /legend/i }));
-
   expect(screen.getByText(/travel routes/i)).toBeInTheDocument();
 
-  const events = screen.getByRole("button", { name: /events/i });
-  fireEvent.mouseEnter(events);
-  expect(calls).toContain("milestones");
+  fireEvent.click(screen.getByRole("button", { name: /hotspots/i }));
+  expect(toggles).toEqual(["hotspots"]);
+});
 
-  fireEvent.mouseLeave(events);
-  expect(calls[calls.length - 1]).toBeNull();
+it("marks a hidden layer as pressed-off", () => {
+  render(
+    <MapLegend
+      level={2}
+      hasLinks={false}
+      hasMilestones={false}
+      hidden={new Set(["hotspots"])}
+      onToggle={() => {}}
+    />,
+  );
+  fireEvent.click(screen.getByRole("button", { name: /legend/i }));
+  expect(screen.getByRole("button", { name: /hotspots/i }).getAttribute("aria-pressed")).toBe(
+    "false",
+  );
 });
 
 it("drops the POI key when the view has no POIs", () => {
-  render(<MapLegend level={0} hasLinks hasMilestones={false} />);
+  render(
+    <MapLegend level={0} hasLinks hasMilestones={false} hidden={new Set()} onToggle={() => {}} />,
+  );
   fireEvent.click(screen.getByRole("button", { name: /legend/i }));
   expect(screen.queryByText("POIs")).not.toBeInTheDocument();
 });
