@@ -1,6 +1,9 @@
 import { geoArea } from "d3-geo";
 import {
   bordersFromArcs,
+  countVertices,
+  dropTinyPolygons,
+  MIN_WATER_AREA_DEG2,
   normalizeWinding,
   type Ring,
   simplifySharedRings,
@@ -79,4 +82,29 @@ it("classifies shared arcs into state and county borders", () => {
   expect(same.county.length).toBe(1);
   expect(same.state.length).toBe(0);
   expect(cross.state.length).toBe(1);
+});
+
+it("counts vertices across polygon parts", () => {
+  expect(
+    countVertices({ type: "Polygon", coordinates: [[[0, 0], [1, 0], [1, 1], [0, 0]]] }),
+  ).toBe(4);
+  expect(
+    countVertices({
+      type: "MultiPolygon",
+      coordinates: [
+        [[[0, 0], [1, 0], [1, 1], [0, 0]]],
+        [[[2, 2], [3, 2], [3, 3], [2, 2]]],
+      ],
+    }),
+  ).toBe(8);
+});
+
+it("drops imperceptible water and keeps real water", () => {
+  const pond: Ring[] = [
+    [[-74.0, 40.7], [-74.0001, 40.7], [-74.0001, 40.7001], [-74.0, 40.7]],
+  ];
+  const river: Ring[] = [
+    [[-74.0, 40.7], [-73.99, 40.7], [-73.99, 40.71], [-74.0, 40.7]],
+  ];
+  expect(dropTinyPolygons([pond, river], MIN_WATER_AREA_DEG2)).toEqual([river]);
 });
