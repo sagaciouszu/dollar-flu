@@ -3,6 +3,7 @@
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { XIcon } from "lucide-react";
 import type * as React from "react";
+import { useEffect, useId } from "react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -44,10 +45,37 @@ function DialogContent({
 }: DialogPrimitive.Popup.Props & {
   showCloseButton?: boolean;
 }) {
+  const focusId = useId();
+  // A dialog can be launched from a menu, whose focus scope keeps pulling
+  // focus back to the menu item. The popup also mounts a frame or two late, so
+  // claim focus with a short bounded retry and stop as soon as it sticks.
+  useEffect(() => {
+    let cancelled = false;
+    let attempts = 0;
+    let timer = 0;
+    const claim = () => {
+      if (cancelled) return;
+      const popup = [...document.querySelectorAll<HTMLElement>("[data-dialog-focus]")].find(
+        (element) => element.dataset.dialogFocus === focusId,
+      );
+      popup?.focus();
+      if (popup && (document.activeElement === popup || popup.contains(document.activeElement))) {
+        return;
+      }
+      if (attempts++ < 8) timer = window.setTimeout(claim, 100);
+    };
+    claim();
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [focusId]);
   return (
     <DialogPortal>
       <DialogOverlay />
       <DialogPrimitive.Popup
+        data-dialog-focus={focusId}
+        tabIndex={-1}
         data-slot="dialog-content"
         className={cn(
           "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",

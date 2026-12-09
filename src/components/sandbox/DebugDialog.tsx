@@ -1,4 +1,4 @@
-import { Bug, Copy, Trash2 } from "lucide-react";
+import { Copy, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/reui/badge";
@@ -9,7 +9,6 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import { type DebugLevel, debugLog } from "@/lib/debug-log";
 
@@ -23,8 +22,12 @@ const VARIANT: Record<
   error: "destructive-light",
 };
 
-export function DebugDialog() {
-  const [open, setOpen] = useState(false);
+interface DebugDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+export function DebugDialog({ open, onOpenChange }: DebugDialogProps) {
   const [, setTick] = useState(0);
   const entries = [...debugLog.list()].reverse();
 
@@ -34,10 +37,7 @@ export function DebugDialog() {
   }, [open]);
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button size="icon" variant="ghost" aria-label="Debug log" />}>
-        <Bug />
-      </DialogTrigger>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[80vh] sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle>Debug log</DialogTitle>

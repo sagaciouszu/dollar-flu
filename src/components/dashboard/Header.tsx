@@ -1,5 +1,5 @@
 import { MoreHorizontal, Pause, Play, SkipForward } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AboutDialog } from "@/components/sandbox/AboutDialog";
 import { ControlsDialog } from "@/components/sandbox/ControlsDialog";
 import { DebugDialog } from "@/components/sandbox/DebugDialog";
@@ -100,21 +100,40 @@ function ControlsHint() {
 }
 
 function MoreMenu() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
+  const [debugOpen, setDebugOpen] = useState(false);
+  const launchingRef = useRef(false);
+  const launch = (open: (value: boolean) => void) => {
+    launchingRef.current = true;
+    setMenuOpen(false);
+    setTimeout(() => open(true), 0);
+  };
   return (
-    <DropdownMenu>
+    <DropdownMenu
+      open={menuOpen}
+      onOpenChange={(open) => {
+        setMenuOpen(open);
+        if (open) launchingRef.current = false;
+      }}
+    >
       <DropdownMenuTrigger
         render={<Button size="icon" variant="ghost" aria-label="More options" />}
       >
         <MoreHorizontal aria-hidden="true" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="flex flex-col gap-1 p-1">
-        <DropdownMenuItem className="p-0">
-          <AboutDialog />
-        </DropdownMenuItem>
-        <DropdownMenuItem className="p-0">
-          <DebugDialog />
-        </DropdownMenuItem>
+      <DropdownMenuContent
+        align="end"
+        className="flex flex-col gap-1 p-1"
+        // When an item opens a dialog, let the dialog own focus instead of
+        // restoring it to the (now hidden) menu item.
+        finalFocus={() => (launchingRef.current ? null : true)}
+      >
+        <DropdownMenuItem onClick={() => launch(setAboutOpen)}>About the model</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => launch(setDebugOpen)}>Debug log</DropdownMenuItem>
       </DropdownMenuContent>
+      <AboutDialog open={aboutOpen} onOpenChange={setAboutOpen} />
+      <DebugDialog open={debugOpen} onOpenChange={setDebugOpen} />
     </DropdownMenu>
   );
 }

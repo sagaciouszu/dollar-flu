@@ -1,19 +1,21 @@
 import { Ban, BookOpen, Database, Share2, Sigma } from "lucide-react";
 import { Badge } from "@/components/reui/badge";
-import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 
-export function AboutDialog() {
+interface AboutDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+export function AboutDialog({ open, onOpenChange }: AboutDialogProps) {
   return (
-    <Dialog>
-      <DialogTrigger render={<Button size="sm" variant="outline" />}>About the model</DialogTrigger>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[80vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{"Dollar Flu // Outbreak Sandbox"}</DialogTitle>

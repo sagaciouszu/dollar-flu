@@ -1,4 +1,5 @@
 import { Play, Radio, X } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { SectionHeading } from "@/components/dashboard/SectionHeading";
 import { Frame, FrameHeader, FramePanel } from "@/components/reui/frame";
 import { Button } from "@/components/ui/button";
@@ -21,6 +22,16 @@ export function EventDossier() {
   const selectPatch = useSandbox((s) => s.selectPatch);
   const play = useSandbox((s) => s.play);
 
+  // The dossier floats over the rail: move focus into it when it opens and
+  // hand focus back to whatever opened it when it closes.
+  const panelRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!dossierEvent) return;
+    const previous = document.activeElement as HTMLElement | null;
+    panelRef.current?.focus();
+    return () => previous?.focus?.();
+  }, [dossierEvent]);
+
   const event = events.find((entry) => entry.id === dossierEvent);
   if (!event) return null;
 
@@ -33,7 +44,15 @@ export function EventDossier() {
     .reverse();
 
   return (
-    <Frame stacked dense className="absolute inset-x-0 top-0 z-20 max-h-full overflow-hidden">
+    <Frame
+      ref={panelRef}
+      stacked
+      dense
+      role="dialog"
+      aria-label="ISAC dossier"
+      tabIndex={-1}
+      className="absolute inset-x-0 top-0 z-20 max-h-full overflow-hidden outline-none"
+    >
       <FrameHeader>
         <SectionHeading
           icon={Radio}
