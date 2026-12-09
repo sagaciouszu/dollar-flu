@@ -110,6 +110,52 @@ const LEVEL_LABELS: Record<Level, string> = {
 // Which POI keeps its name when two labels cannot share the same space.
 const POI_PRIORITY: Record<string, number> = { hub: 0, hospital: 1, airport: 2, vault: 3 };
 
+/**
+ * Region names on the map: one text style at every level, anchored above the
+ * region's centroid. `shorten` only changes the wording (state codes, ellipses),
+ * never the placement, so a label never jumps when the level changes.
+ */
+function RegionLabels({
+  ids,
+  tree,
+  centroids,
+  projection,
+  inverse,
+  shorten,
+}: {
+  ids: readonly PatchId[];
+  tree: PatchTree;
+  centroids: Map<PatchId, [number, number]>;
+  projection: ProjectedMap;
+  inverse: number;
+  shorten?: (id: PatchId, name: string) => string;
+}) {
+  return (
+    <>
+      {ids.map((id) => {
+        const point = centroids.get(id);
+        const projected = point ? projection(point) : null;
+        if (!projected) return null;
+        const name = tree.nodes.get(id)?.name ?? id;
+        return (
+          <text
+            key={id}
+            x={projected[0]}
+            y={projected[1] - 12 * inverse}
+            textAnchor="middle"
+            fontSize={9 * inverse}
+            fill="#f4ffff"
+            opacity={0.55}
+            className="font-display uppercase tracking-widest"
+          >
+            {shorten ? shorten(id, name) : name}
+          </text>
+        );
+      })}
+    </>
+  );
+}
+
 // The Division overlay is static geometry: build its GeoJSON once per module.
 const divisionFeature = (points: [number, number][]): Feature<Polygon> => ({
   type: "Feature",
@@ -646,32 +692,20 @@ export function MapPanel({
                 </g>
                 {level < 2 && (
                   <g className="pointer-events-none">
-                    {labelIds.map((id) => {
-                      const point = centroids.get(id);
-                      const projected = point ? projection(point) : null;
-                      if (!projected) return null;
-                      const name = tree.nodes.get(id)?.name ?? id;
-                      const short =
+                    <RegionLabels
+                      ids={labelIds}
+                      tree={tree}
+                      centroids={centroids}
+                      projection={projection}
+                      inverse={inverse}
+                      shorten={(id, name) =>
                         level === 1
                           ? id.replace("US-", "")
                           : name.length > 16
                             ? `${name.slice(0, 16)}…`
-                            : name;
-                      return (
-                        <text
-                          key={id}
-                          x={projected[0]}
-                          y={projected[1] - 12 * inverse}
-                          textAnchor="middle"
-                          fontSize={9 * inverse}
-                          fill="#f4ffff"
-                          opacity={0.55}
-                          className="font-display uppercase tracking-widest"
-                        >
-                          {short}
-                        </text>
-                      );
-                    })}
+                            : name
+                      }
+                    />
                   </g>
                 )}
                 {level === 2 && (
@@ -701,25 +735,13 @@ export function MapPanel({
                         </g>
                       );
                     })}
-                    {nodes.map((id) => {
-                      const point = centroids.get(id);
-                      const projected = point ? projection(point) : null;
-                      if (!projected) return null;
-                      return (
-                        <text
-                          key={id}
-                          x={projected[0]}
-                          y={projected[1] - 12 * inverse}
-                          textAnchor="middle"
-                          fontSize={9 * inverse}
-                          fill="#f4ffff"
-                          opacity={0.55}
-                          className="font-display uppercase tracking-widest"
-                        >
-                          {tree.nodes.get(id)?.name ?? id}
-                        </text>
-                      );
-                    })}
+                    <RegionLabels
+                      ids={nodes}
+                      tree={tree}
+                      centroids={centroids}
+                      projection={projection}
+                      inverse={inverse}
+                    />
                   </g>
                 )}
               </g>
