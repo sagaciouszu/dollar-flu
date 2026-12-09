@@ -1,6 +1,7 @@
 import { geoArea } from "d3-geo";
 import {
   bordersFromArcs,
+  clipRingToBox,
   countVertices,
   dropTinyPolygons,
   MIN_WATER_AREA_DEG2,
@@ -86,14 +87,38 @@ it("classifies shared arcs into state and county borders", () => {
 
 it("counts vertices across polygon parts", () => {
   expect(
-    countVertices({ type: "Polygon", coordinates: [[[0, 0], [1, 0], [1, 1], [0, 0]]] }),
+    countVertices({
+      type: "Polygon",
+      coordinates: [
+        [
+          [0, 0],
+          [1, 0],
+          [1, 1],
+          [0, 0],
+        ],
+      ],
+    }),
   ).toBe(4);
   expect(
     countVertices({
       type: "MultiPolygon",
       coordinates: [
-        [[[0, 0], [1, 0], [1, 1], [0, 0]]],
-        [[[2, 2], [3, 2], [3, 3], [2, 2]]],
+        [
+          [
+            [0, 0],
+            [1, 0],
+            [1, 1],
+            [0, 0],
+          ],
+        ],
+        [
+          [
+            [2, 2],
+            [3, 2],
+            [3, 3],
+            [2, 2],
+          ],
+        ],
       ],
     }),
   ).toBe(8);
@@ -101,10 +126,45 @@ it("counts vertices across polygon parts", () => {
 
 it("drops imperceptible water and keeps real water", () => {
   const pond: Ring[] = [
-    [[-74.0, 40.7], [-74.0001, 40.7], [-74.0001, 40.7001], [-74.0, 40.7]],
+    [
+      [-74.0, 40.7],
+      [-74.0001, 40.7],
+      [-74.0001, 40.7001],
+      [-74.0, 40.7],
+    ],
   ];
   const river: Ring[] = [
-    [[-74.0, 40.7], [-73.99, 40.7], [-73.99, 40.71], [-74.0, 40.7]],
+    [
+      [-74.0, 40.7],
+      [-73.99, 40.7],
+      [-73.99, 40.71],
+      [-74.0, 40.7],
+    ],
   ];
   expect(dropTinyPolygons([pond, river], MIN_WATER_AREA_DEG2)).toEqual([river]);
+});
+
+it("clips a ring to the frame box", () => {
+  const box = { minLon: -74.02, maxLon: -73.98, minLat: 40.68, maxLat: 40.72 };
+  const ring: Ring = [
+    [-74.0, 40.7],
+    [-74.0, 40.73],
+    [-74.03, 40.73],
+    [-74.03, 40.7],
+    [-74.0, 40.7],
+  ];
+  const clipped = clipRingToBox(ring, box);
+  for (const [lon, lat] of clipped) {
+    expect(lon).toBeGreaterThanOrEqual(box.minLon - 1e-12);
+    expect(lon).toBeLessThanOrEqual(box.maxLon + 1e-12);
+    expect(lat).toBeGreaterThanOrEqual(box.minLat - 1e-12);
+    expect(lat).toBeLessThanOrEqual(box.maxLat + 1e-12);
+  }
+  expect(clipped.length).toBeGreaterThan(2);
+});
+
+it("drops a ring entirely outside the box", () => {
+  const box = { minLon: -74.02, maxLon: -73.98, minLat: 40.68, maxLat: 40.72 };
+  const ring = square(true).map(([lon, lat]) => [lon + 1, lat] as [number, number]);
+  expect(clipRingToBox(ring, box)).toEqual([]);
 });
