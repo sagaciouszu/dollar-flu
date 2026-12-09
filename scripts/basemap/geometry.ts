@@ -148,6 +148,25 @@ export function simplifySharedRings(rings: Ring[]): { rings: Ring[]; shared: Sha
   const isShared = (a: [number, number], b: [number, number]): boolean =>
     (counts.get(edgeKey(a, b)) ?? 0) > 1;
 
+  // Degree of each vertex inside the shared-edge graph: at branches (three or
+  // more shared edges meeting) a run must split, or the two rings on one side
+  // would key different edge sets and lose their pairing. Each shared edge is
+  // counted once, not once per ring that traverses it.
+  const vertexKey = (p: [number, number]): string => `${p[0]},${p[1]}`;
+  const sharedDegree = new Map<string, number>();
+  const seenShared = new Set<string>();
+  for (const ring of closed) {
+    for (let i = 0; i < ring.length - 1; i++) {
+      const key = edgeKey(ring[i], ring[i + 1]);
+      if ((counts.get(key) ?? 0) < 2 || seenShared.has(key)) continue;
+      seenShared.add(key);
+      for (const p of [ring[i], ring[i + 1]]) {
+        sharedDegree.set(vertexKey(p), (sharedDegree.get(vertexKey(p)) ?? 0) + 1);
+      }
+    }
+  }
+  const isBranch = (p: [number, number]): boolean => (sharedDegree.get(vertexKey(p)) ?? 0) !== 2;
+
   interface Run {
     shared: boolean;
     points: Ring;
@@ -176,34 +195,46 @@ export function simplifySharedRings(rings: Ring[]): { rings: Ring[]; shared: Sha
     for (let offset = 0; offset < n; offset++) {
       const i = (start + offset) % n;
       const shared = isShared(ring[i], ring[(i + 1) % n]);
-      if (!current || current.shared !== shared) {
+      if (!current || current.shared !== shared || (shared && isBranch(ring[i]))) {
         current = { shared, points: [ring[i]], ring: r };
         runs.push(current);
       }
       current.points.push(ring[(i + 1) % n]);
     }
     // The rotation can split one cyclic run into the first and last run.
-    if (runs.length > 1 && runs[0].shared === runs[runs.length - 1].shared) {
+    if (
+      runs.length > 1 &&
+      runs[0].shared === runs[runs.length - 1].shared &&
+      (!runs[0].shared || !isBranch(ring[start]))
+    ) {
       const last = runs.pop() as Run;
       runs[0].points = [...last.points.slice(0, -1), ...runs[0].points];
     }
     runsPerRing.push(runs);
   }
 
-  // One simplified geometry per distinct shared run, keyed canonically.
-  const canonical = (points: Ring): { key: string; points: Ring } => {
+  // One simplified geometry per distinct shared run. The key is the run's
+  // EDGE SET, not its vertex sequence: a run that wraps a ring's start is
+  // rotated differently per ring, but its edges are the same set everywhere.
+  const arcKey = (points: Ring): string => {
+    const edges: string[] = [];
+    for (let i = 0; i < points.length - 1; i++) edges.push(edgeKey(points[i], points[i + 1]));
+    return edges.sort().join(";");
+  };
+  const orient = (points: Ring): Ring => {
     const forward = JSON.stringify(points);
     const backward = JSON.stringify([...points].reverse());
-    return forward <= backward
-      ? { key: forward, points }
-      : { key: backward, points: [...points].reverse() };
+    return forward <= backward ? points : [...points].reverse();
   };
   const sharedSources = new Map<string, { points: Ring; rings: Set<number> }>();
   for (const runs of runsPerRing) {
     for (const run of runs) {
       if (!run.shared) continue;
-      const { key, points } = canonical(run.points);
-      const entry = sharedSources.get(key) ?? { points, rings: new Set<number>() };
+      const key = arcKey(run.points);
+      const entry = sharedSources.get(key) ?? {
+        points: orient(run.points),
+        rings: new Set<number>(),
+      };
       entry.rings.add(run.ring);
       sharedSources.set(key, entry);
     }
@@ -212,6 +243,17 @@ export function simplifySharedRings(rings: Ring[]): { rings: Ring[]; shared: Sha
   for (const [key, entry] of sharedSources) {
     simplifiedShared.set(key, simplifyRing(entry.points, toleranceFor(centreOf(entry.points))));
   }
+  /** Whether a ring's run traverses the stored arc in its stored direction. */
+  const traversesForward = (run: Ring, stored: Ring): boolean | null => {
+    const same = (a: [number, number], b: [number, number]) => a[0] === b[0] && a[1] === b[1];
+    if (same(run[0], stored[0])) return true;
+    if (same(run[0], stored[stored.length - 1])) return false;
+    if (run.length > 1) {
+      if (same(run[1], stored[0])) return true;
+      if (same(run[1], stored[stored.length - 2])) return false;
+    }
+    return null;
+  };
 
   const rebuilt: Ring[] = [];
   for (let r = 0; r < runsPerRing.length; r++) {
@@ -224,9 +266,11 @@ export function simplifySharedRings(rings: Ring[]): { rings: Ring[]; shared: Sha
     for (const run of runs) {
       let segment: Ring;
       if (run.shared) {
-        const { key, points: canonicalPoints } = canonical(run.points);
+        const key = arcKey(run.points);
         segment = simplifiedShared.get(key) as Ring;
-        if (canonicalPoints !== run.points) segment = [...segment].reverse();
+        if (traversesForward(run.points, sharedSources.get(key)?.points as Ring) === false) {
+          segment = [...segment].reverse();
+        }
       } else {
         segment = simplifyRing(run.points, toleranceFor(centreOf(run.points)));
       }
@@ -286,10 +330,10 @@ export function countVertices(geometry: Geometry | null): number {
 export const MIN_WATER_AREA_DEG2 = 6e-7;
 
 /** Total committed vertices allowed across land, water and borders. */
-export const VERTEX_BUDGET = 16_000;
+export const VERTEX_BUDGET = 40_000;
 
 /** Planar exterior-ring area in square degrees; fine at city scale. */
-function ringArea(ring: Ring): number {
+export function ringAreaDeg2(ring: Ring): number {
   let area = 0;
   for (let i = 0; i < ring.length; i++) {
     const [x1, y1] = ring[i];
@@ -301,5 +345,73 @@ function ringArea(ring: Ring): number {
 
 /** Drops water polygons too small to see at this scale (ponds, ditches). */
 export function dropTinyPolygons(polygons: Ring[][], minAreaDeg2: number): Ring[][] {
-  return polygons.filter((polygon) => polygon.length > 0 && ringArea(polygon[0]) >= minAreaDeg2);
+  return polygons.filter(
+    (polygon) => polygon.length > 0 && ringAreaDeg2(polygon[0]) >= minAreaDeg2,
+  );
+}
+
+export interface Box {
+  minLon: number;
+  maxLon: number;
+  minLat: number;
+  maxLat: number;
+}
+
+function clipEdge(
+  points: Ring,
+  inside: (p: [number, number]) => boolean,
+  intersect: (a: [number, number], b: [number, number]) => [number, number],
+): Ring {
+  const out: Ring = [];
+  for (let i = 0; i < points.length; i++) {
+    const a = points[(i + points.length - 1) % points.length];
+    const b = points[i];
+    const aIn = inside(a);
+    const bIn = inside(b);
+    if (bIn) {
+      if (!aIn) out.push(intersect(a, b));
+      out.push(b);
+    } else if (aIn) {
+      out.push(intersect(a, b));
+    }
+  }
+  return out;
+}
+
+/**
+ * Sutherland-Hodgman clip of a closed ring to an axis-aligned box. Rings far
+ * outside the frame carry most of a national dataset's vertices; clipping
+ * first spends the detail budget where it can actually be seen.
+ */
+export function clipRingToBox(ring: Ring, box: Box): Ring {
+  const lerpLon = (a: [number, number], b: [number, number], lon: number): [number, number] => [
+    lon,
+    a[1] + ((b[1] - a[1]) * (lon - a[0])) / (b[0] - a[0]),
+  ];
+  const lerpLat = (a: [number, number], b: [number, number], lat: number): [number, number] => [
+    a[0] + ((b[0] - a[0]) * (lat - a[1])) / (b[1] - a[1]),
+    lat,
+  ];
+  let points = ring;
+  points = clipEdge(
+    points,
+    (p) => p[0] >= box.minLon,
+    (a, b) => lerpLon(a, b, box.minLon),
+  );
+  points = clipEdge(
+    points,
+    (p) => p[0] <= box.maxLon,
+    (a, b) => lerpLon(a, b, box.maxLon),
+  );
+  points = clipEdge(
+    points,
+    (p) => p[1] >= box.minLat,
+    (a, b) => lerpLat(a, b, box.minLat),
+  );
+  points = clipEdge(
+    points,
+    (p) => p[1] <= box.maxLat,
+    (a, b) => lerpLat(a, b, box.maxLat),
+  );
+  return points;
 }

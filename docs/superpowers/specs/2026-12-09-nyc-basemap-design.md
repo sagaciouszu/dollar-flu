@@ -114,8 +114,8 @@ Output shape:
 }
 ```
 
-Budget: total vertices under 16,000 in the committed file (land <= 7k, water
-<= 7k, borders <= 2k). The script prints counts and fails if over budget. The
+Budget: total vertices under 40,000 in the committed file (land <= 4k, water
+<= 34k, borders <= 3k). The script prints counts and fails if over budget. The
 budget is a zoom-1 artifact: it keeps the backdrop readable at 8x without
 inflating the file.
 
