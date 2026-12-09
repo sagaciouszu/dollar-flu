@@ -5,11 +5,18 @@ import { Button } from "@/components/ui/button";
 import type { EventSeverity } from "@/sim/types";
 import { useSandbox } from "@/store/sandbox";
 
-const SEVERITY_META: Record<EventSeverity, { border: string; text: string; Icon: typeof Info }> = {
-  info: { border: "border-l-info", text: "text-info", Icon: Info },
-  warning: { border: "border-l-warning", text: "text-warning", Icon: TriangleAlert },
-  danger: { border: "border-l-destructive", text: "text-destructive", Icon: OctagonX },
-  success: { border: "border-l-success", text: "text-success", Icon: CircleCheck },
+const SEVERITY_META: Record<
+  EventSeverity,
+  {
+    border: string;
+    badge: "info-light" | "warning-light" | "destructive-light" | "success-light";
+    Icon: typeof Info;
+  }
+> = {
+  info: { border: "border-l-info", badge: "info-light", Icon: Info },
+  warning: { border: "border-l-warning", badge: "warning-light", Icon: TriangleAlert },
+  danger: { border: "border-l-destructive", badge: "destructive-light", Icon: OctagonX },
+  success: { border: "border-l-success", badge: "success-light", Icon: CircleCheck },
 };
 
 const LEVEL_LABEL = { 0: "WORLD", 1: "US", 2: "NYC" } as const;
@@ -31,13 +38,11 @@ export function EventFeed() {
   const alerts = visible.filter(
     (event) => event.severity === "danger" || event.severity === "warning",
   ).length;
+  const isInfo = (event: { severity: EventSeverity }) =>
+    event.severity === "info" || event.severity === "success";
   const shown = visible
     .filter((event) =>
-      filter === "all"
-        ? true
-        : filter === "info"
-          ? event.severity === "info"
-          : event.severity === "danger" || event.severity === "warning",
+      filter === "all" ? true : filter === "info" ? isInfo(event) : !isInfo(event),
     )
     .slice()
     .reverse();
@@ -66,7 +71,7 @@ export function EventFeed() {
       <div className="flex flex-wrap items-center font-data text-xs uppercase tracking-widest">
         {filters.map((entry, index) => (
           <span key={entry.id} className="flex items-center">
-            {index > 0 && <span className="px-1 text-border">/</span>}
+            {index > 0 && <span className="px-1 text-muted-foreground/60">/</span>}
             <Button
               size="xs"
               variant="ghost"
@@ -111,10 +116,10 @@ export function EventFeed() {
                 }`}
               >
                 <div className="flex items-baseline gap-2">
-                  <Icon
-                    className={`size-3.5 shrink-0 self-center ${meta.text}`}
-                    aria-hidden="true"
-                  />
+                  <Badge variant={meta.badge} size="xs" className="shrink-0 self-center">
+                    <Icon className="size-3" aria-hidden="true" />
+                    <span className="sr-only">{event.severity}</span>
+                  </Badge>
                   <span className="font-data text-xs text-muted-foreground">D{event.day}</span>
                   <button
                     type="button"

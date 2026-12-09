@@ -208,7 +208,7 @@ export function RegionReadout({
                 >
                   Clear
                 </button>
-                <span className="text-border">/</span>
+                <span className="text-muted-foreground/60">/</span>
                 <button
                   type="button"
                   className="text-primary hover:underline"

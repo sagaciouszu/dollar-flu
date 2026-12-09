@@ -36,6 +36,7 @@ export function ComparePanel() {
   const [bId, setBId] = useState<PresetId>("aggressive");
   const [result, setResult] = useState<CompareResult | null>(null);
   const [running, setRunning] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const workerRef = useRef<Worker | null>(null);
   const requestRef = useRef(0);
 
@@ -48,6 +49,7 @@ export function ComparePanel() {
   );
 
   const run = () => {
+    setError(null);
     if (!workerRef.current) {
       workerRef.current = new Worker(new URL("../../lib/compare.worker.ts", import.meta.url), {
         type: "module",
@@ -60,6 +62,10 @@ export function ComparePanel() {
           setRunning(false);
         },
       );
+      workerRef.current.addEventListener("error", (event) => {
+        setError(event.message || "The comparison worker failed.");
+        setRunning(false);
+      });
     }
     requestRef.current += 1;
     setRunning(true);
@@ -124,6 +130,22 @@ export function ComparePanel() {
         {running ? "Running…" : "Run comparison"}
       </Button>
       {running && <Skeleton className="h-32 w-full" />}
+      {error && !running && (
+        <div
+          role="alert"
+          className="flex items-center justify-between gap-2 border border-destructive/30 bg-destructive/10 px-2 py-1.5 text-xs text-destructive"
+        >
+          <span>{error}</span>
+          <Button size="xs" variant="outline" onClick={run}>
+            Retry
+          </Button>
+        </div>
+      )}
+      {!result && !running && !error && (
+        <p className="text-xs text-muted-foreground">
+          Run a comparison to see how the two response strategies differ.
+        </p>
+      )}
 
       {result && (
         <>
@@ -152,7 +174,11 @@ export function ComparePanel() {
             </Badge>
           </div>
           <ChartContainer config={chartConfig} className="h-32 w-full">
-            <LineChart data={data} margin={{ top: 4, right: 4, bottom: 0, left: 4 }}>
+            <LineChart
+              accessibilityLayer
+              data={data}
+              margin={{ top: 4, right: 4, bottom: 0, left: 4 }}
+            >
               <CartesianGrid vertical={false} strokeDasharray="3 3" />
               <XAxis
                 dataKey="day"
