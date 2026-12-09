@@ -1,5 +1,11 @@
 import { geoArea } from "d3-geo";
-import { normalizeWinding, type Ring, toleranceFor } from "../geometry";
+import {
+  bordersFromArcs,
+  normalizeWinding,
+  type Ring,
+  simplifySharedRings,
+  toleranceFor,
+} from "../geometry";
 
 const square = (clockwise: boolean): Ring => {
   const ring: Ring = [
@@ -27,4 +33,50 @@ it("scales tolerance from the city centre to the frame edge", () => {
   expect(toleranceFor([-73.98, 40.7])).toBeCloseTo(0.3 * 0.00102, 3);
   expect(toleranceFor([-74.468, 40.49])).toBeGreaterThan(toleranceFor([-73.98, 40.7]));
   expect(toleranceFor([-74.468, 40.49])).toBeLessThanOrEqual(0.8 * 0.00102 + 1e-9);
+});
+
+it("keeps adjacent rings glued after simplification", () => {
+  const left: Ring = [
+    [-74.01, 40.7],
+    [-74.0, 40.7],
+    [-74.001, 40.705],
+    [-74.0, 40.71],
+    [-74.01, 40.71],
+    [-74.01, 40.7],
+  ];
+  const right: Ring = [
+    [-74.0, 40.7],
+    [-73.99, 40.7],
+    [-73.99, 40.71],
+    [-74.0, 40.71],
+    [-74.001, 40.705],
+    [-74.0, 40.7],
+  ];
+  const { rings } = simplifySharedRings([left, right]);
+  const sharedLeft = rings[0].filter((p) => p[0] === -74.0 || p[0] === -74.001);
+  const sharedRight = rings[1].filter((p) => p[0] === -74.0 || p[0] === -74.001);
+  expect(sharedLeft).toEqual([...sharedRight].reverse());
+});
+
+it("classifies shared arcs into state and county borders", () => {
+  const a: Ring = [
+    [-74.0, 40.7],
+    [-73.99, 40.7],
+    [-73.99, 40.71],
+    [-74.0, 40.71],
+    [-74.0, 40.7],
+  ];
+  const b: Ring = [
+    [-73.99, 40.7],
+    [-73.98, 40.7],
+    [-73.98, 40.71],
+    [-73.99, 40.71],
+    [-73.99, 40.7],
+  ];
+  const { shared } = simplifySharedRings([a, b]);
+  const same = bordersFromArcs(shared, ["36", "36"]);
+  const cross = bordersFromArcs(shared, ["34", "36"]);
+  expect(same.county.length).toBe(1);
+  expect(same.state.length).toBe(0);
+  expect(cross.state.length).toBe(1);
 });
