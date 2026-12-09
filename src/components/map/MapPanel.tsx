@@ -589,7 +589,9 @@ export function MapPanel({
                         key={milestone.id}
                         transform={`translate(${projected[0]},${projected[1]})`}
                         className="cursor-pointer"
-                        onClick={() => onMilestoneSelect?.(milestone.id)}
+                        onClick={() => {
+                          if (!suppressClickRef.current) onMilestoneSelect?.(milestone.id);
+                        }}
                         onKeyDown={(event) => {
                           if (event.key === "Enter" || event.key === " ") {
                             event.preventDefault();

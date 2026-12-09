@@ -107,6 +107,7 @@ export function ResponsePanel() {
                     <Button
                       size="xs"
                       variant={active ? "default" : "outline"}
+                      aria-pressed={active}
                       onClick={() => toggle(kind)}
                     />
                   }
