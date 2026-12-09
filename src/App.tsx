@@ -11,6 +11,7 @@ import { Timeline } from "@/components/dashboard/Timeline";
 import { type MapMilestone, MapPanel } from "@/components/map/MapPanel";
 import { Frame, FrameHeader, FramePanel } from "@/components/reui/frame";
 import { Button } from "@/components/ui/button";
+import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { appConfig } from "@/config/app";
 import { patchCentroids } from "@/data/geo";
@@ -346,9 +347,10 @@ export default function App() {
               {label}
             </span>
           ))}
-          <span className="ml-auto opacity-50">v{appConfig.version}</span>
+          <span className="ml-auto">v{appConfig.version}</span>
         </footer>
       </div>
+      <Toaster />
     </TooltipProvider>
   );
 }

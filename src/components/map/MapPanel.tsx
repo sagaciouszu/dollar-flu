@@ -236,35 +236,45 @@ export function MapPanel({
     );
   };
 
-  const allHotspots: HotspotMarker[] = [];
-  const nodeStats = nodes.map((id) => {
-    const state = epiFor(id);
-    const population = Math.max(1, tree.nodes.get(id)?.population ?? 1);
-    const capacity = params ? (params.capacityPer100k * population) / 1e5 : 0;
-    const rt = params ? patchRt(state, population, params, contactModifier) : 1;
-    const active = activeOf(state);
-    const point = centroids.get(id);
-    const projected = point ? projection(point) : null;
-    if (projected) {
-      allHotspots.push({
-        id,
-        name: tree.nodes.get(id)?.name ?? id,
-        point: projected,
-        active,
-        pressure: capacity > 0 ? state.h / capacity : 0,
-        growing: rt > 1,
-      });
+  // Expensive per-day derivations: hover and zoom re-renders must not rebuild
+  // them, so they are memoized on the data they actually read.
+  const { nodeStats, allHotspots } = useMemo(() => {
+    const stats: { id: PatchId; active: number; population: number }[] = [];
+    const spots: HotspotMarker[] = [];
+    for (const id of nodes) {
+      const state = epiFor(id);
+      const population = Math.max(1, tree.nodes.get(id)?.population ?? 1);
+      const capacity = params ? (params.capacityPer100k * population) / 1e5 : 0;
+      const rt = params ? patchRt(state, population, params, contactModifier) : 1;
+      const active = activeOf(state);
+      const point = centroids.get(id);
+      const projected = point ? projection(point) : null;
+      if (projected) {
+        spots.push({
+          id,
+          name: tree.nodes.get(id)?.name ?? id,
+          point: projected,
+          active,
+          pressure: capacity > 0 ? state.h / capacity : 0,
+          growing: rt > 1,
+        });
+      }
+      stats.push({ id, active, population });
     }
-    return { id, active, population };
-  });
+    return { nodeStats: stats, allHotspots: spots };
+  }, [nodes, epiFor, params, contactModifier, tree, centroids, projection]);
 
   // Worlds do not get the same detail as a city: cap markers per level and
   // only pulse the few most active - hundreds of animated markers are heavy.
   const markerCap = level === 0 ? 8 : level === 1 ? 12 : allHotspots.length;
-  const hotspots = [...allHotspots]
-    .sort((a, b) => b.active - a.active)
-    .slice(0, markerCap)
-    .map((spot, index) => ({ ...spot, growing: spot.growing && index < 3 }));
+  const hotspots = useMemo(
+    () =>
+      [...allHotspots]
+        .sort((a, b) => b.active - a.active)
+        .slice(0, markerCap)
+        .map((spot, index) => ({ ...spot, growing: spot.growing && index < 3 })),
+    [allHotspots, markerCap],
+  );
 
   const visibleMilestones = milestones.filter((milestone) => milestone.level <= level);
 
@@ -307,13 +317,16 @@ export function MapPanel({
 
   // Same labeling convention at every level: name what the view actually shows
   // - the busiest regions first, then the most populous - plus the origin.
-  const labelIds: PatchId[] =
-    level < 2
-      ? prioritizeLabelIds(nodeStats, {
-          cap: (level === 0 ? 8 : 12) * (view.k >= 1.6 ? 2 : 1),
-          origin: level === 0 ? "US" : "US-NY",
-        })
-      : [];
+  const labelIds: PatchId[] = useMemo(
+    () =>
+      level < 2
+        ? prioritizeLabelIds(nodeStats, {
+            cap: (level === 0 ? 8 : 12) * (view.k >= 1.6 ? 2 : 1),
+            origin: level === 0 ? "US" : "US-NY",
+          })
+        : [],
+    [level, nodeStats, view.k],
+  );
 
   // Labels are culled, markers are not: Manhattan cannot carry five POI names
   // at street zoom, so the higher-priority ones claim the space first and the
@@ -367,11 +380,15 @@ export function MapPanel({
     return new Set(declutterLabels(boxes, { occupied }));
   }, [level, view, tree, centroids, projection, nodes]);
 
-  const arcLinks: ArcLink[] = links.flatMap((link) => {
-    const from = projection(link.from);
-    const to = projection(link.to);
-    return from && to ? [{ from, to, weight: link.weight }] : [];
-  });
+  const arcLinks: ArcLink[] = useMemo(
+    () =>
+      links.flatMap((link) => {
+        const from = projection(link.from);
+        const to = projection(link.to);
+        return from && to ? [{ from, to, weight: link.weight }] : [];
+      }),
+    [links, projection],
+  );
 
   const hovered = hover ? { node: tree.nodes.get(hover.id), state: epiFor(hover.id) } : null;
   const hoveredPopulation = hover ? Math.max(1, tree.nodes.get(hover.id)?.population ?? 1) : 1;

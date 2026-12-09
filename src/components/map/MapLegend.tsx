@@ -53,6 +53,7 @@ export function MapLegend({ level, hasLinks, hasMilestones, onHighlight }: MapLe
           size="xs"
           variant="ghost"
           aria-expanded={open}
+          aria-controls="map-legend-detail"
           className="uppercase tracking-widest text-muted-foreground"
           onClick={() => setOpen((value) => !value)}
         >
@@ -60,7 +61,7 @@ export function MapLegend({ level, hasLinks, hasMilestones, onHighlight }: MapLe
         </Button>
       </div>
       {open && (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <div id="map-legend-detail" className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <button
             type="button"
             className="flex items-center gap-1"

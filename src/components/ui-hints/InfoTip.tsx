@@ -14,7 +14,10 @@ export function InfoTip({ hint, children, side = "top" }: InfoTipProps) {
     <Tooltip>
       <TooltipTrigger
         render={
-          <span className="inline-flex cursor-help items-center gap-1 border-b border-dotted border-muted-foreground/50" />
+          <button
+            type="button"
+            className="inline-flex cursor-help items-center gap-1 border-b border-dotted border-muted-foreground/50 bg-transparent p-0 text-inherit"
+          />
         }
       >
         {children}
