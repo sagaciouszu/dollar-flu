@@ -259,3 +259,47 @@ export function bordersFromArcs(
   }
   return { state, county };
 }
+
+/** Total vertex count of a geometry, across every part and ring. */
+export function countVertices(geometry: Geometry | null): number {
+  if (!geometry) return 0;
+  switch (geometry.type) {
+    case "Polygon":
+      return geometry.coordinates.reduce((n, ring) => n + ring.length, 0);
+    case "MultiPolygon":
+      return geometry.coordinates.reduce(
+        (n, polygon) => n + polygon.reduce((m, ring) => m + ring.length, 0),
+        0,
+      );
+    case "LineString":
+      return geometry.coordinates.length;
+    case "MultiLineString":
+      return geometry.coordinates.reduce((n, line) => n + line.length, 0);
+    case "GeometryCollection":
+      return geometry.geometries.reduce((n, part) => n + countVertices(part), 0);
+    default:
+      return 0;
+  }
+}
+
+/** About 0.6 px^2 at zoom 1 (one pixel is roughly 1.04e-6 square degrees). */
+export const MIN_WATER_AREA_DEG2 = 6e-7;
+
+/** Total committed vertices allowed across land, water and borders. */
+export const VERTEX_BUDGET = 16_000;
+
+/** Planar exterior-ring area in square degrees; fine at city scale. */
+function ringArea(ring: Ring): number {
+  let area = 0;
+  for (let i = 0; i < ring.length; i++) {
+    const [x1, y1] = ring[i];
+    const [x2, y2] = ring[(i + 1) % ring.length];
+    area += x1 * y2 - x2 * y1;
+  }
+  return Math.abs(area) / 2;
+}
+
+/** Drops water polygons too small to see at this scale (ponds, ditches). */
+export function dropTinyPolygons(polygons: Ring[][], minAreaDeg2: number): Ring[][] {
+  return polygons.filter((polygon) => polygon.length > 0 && ringArea(polygon[0]) >= minAreaDeg2);
+}
