@@ -12,7 +12,7 @@ import {
 import { DataGridColumnHeader } from "@/components/reui/data-grid/data-grid-column-header";
 import { DataGridScrollArea } from "@/components/reui/data-grid/data-grid-scroll-area";
 import { DataGridTable } from "@/components/reui/data-grid/data-grid-table";
-import { Frame, FrameHeader, FramePanel } from "@/components/reui/frame";
+import { Frame, FrameHeader, FramePanel } from "@/components/shd/frame";
 import { Button } from "@/components/ui/button";
 import { appConfig } from "@/config/app";
 import { downloadCsv, seriesCsv } from "@/lib/export";

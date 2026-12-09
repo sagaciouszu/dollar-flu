@@ -23,7 +23,7 @@ import {
 import { RegionLabels } from "@/components/map/RegionLabels";
 import { type ArcLink, TravelArcs } from "@/components/map/TravelArcs";
 import { useMapZoom } from "@/components/map/useMapZoom";
-import { Frame, FrameHeader, FramePanel } from "@/components/reui/frame";
+import { Frame, FrameHeader, FramePanel } from "@/components/shd/frame";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DIVISION_ZONES } from "@/data/division";
@@ -363,8 +363,10 @@ export function MapPanel({
                     {basemap.land.map((d) => (
                       <path key={d.slice(0, 32)} d={d} className="basemap-fill" />
                     ))}
-                    <path d={basemap.water} className="basemap-water" />
+                    {/* County lines go under the water so they never mesh across
+                        the harbor; state lines stay above it, where they belong. */}
                     <path d={basemap.countyBorders} className="basemap-county-border" />
+                    <path d={basemap.water} className="basemap-water" />
                     <path d={basemap.stateBorders} className="basemap-state-border" />
                     {basemap.labels.map((label) => (
                       <text

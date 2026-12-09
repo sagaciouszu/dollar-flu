@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { SectionHeading } from "@/components/dashboard/SectionHeading";
 import { Sparkline } from "@/components/dashboard/Sparkline";
 import { Badge } from "@/components/reui/badge";
-import { Frame, FrameHeader, FramePanel } from "@/components/reui/frame";
+import { Frame, FrameHeader, FramePanel } from "@/components/shd/frame";
 import { InfoTip } from "@/components/ui-hints/InfoTip";
 import { appConfig } from "@/config/app";
 import { formatCompact, kpis, toSeries } from "@/lib/series";

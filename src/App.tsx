@@ -9,7 +9,8 @@ import { RegionReadout } from "@/components/dashboard/RegionReadout";
 import { SectionHeading } from "@/components/dashboard/SectionHeading";
 import { Timeline } from "@/components/dashboard/Timeline";
 import { type MapMilestone, MapPanel } from "@/components/map/MapPanel";
-import { Frame, FrameHeader, FramePanel } from "@/components/reui/frame";
+import { Frame, FrameHeader, FramePanel } from "@/components/shd/frame";
+import { HudOverlay } from "@/components/shd/HudOverlay";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -211,6 +212,7 @@ export default function App() {
 
   return (
     <TooltipProvider delay={0}>
+      <HudOverlay />
       <div className="flex min-h-dvh flex-col gap-3 p-3 text-foreground lg:h-dvh">
         <a
           href="#main"
