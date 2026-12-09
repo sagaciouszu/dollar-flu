@@ -8,7 +8,8 @@
       "!!.superpowers",
       "!!.research",
       "!**/*.css",
-      "!src/data/nyc-boroughs.json"
+      "!src/data/nyc-boroughs.json",
+      "!src/data/nyc-basemap.json"
     ]
   },
   "formatter": {
