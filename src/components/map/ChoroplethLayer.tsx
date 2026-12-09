@@ -14,8 +14,6 @@ interface ChoroplethLayerProps {
   selected: PatchId | null;
   onSelect: (id: PatchId) => void;
   onHover?: (id: PatchId | null, event?: MouseEvent) => void;
-  /** 1 / zoom scale, so the reticle's dash pattern stays screen-sized. */
-  inverse?: number;
 }
 
 export function ChoroplethLayer({
@@ -27,7 +25,6 @@ export function ChoroplethLayer({
   selected,
   onSelect,
   onHover,
-  inverse = 1,
 }: ChoroplethLayerProps) {
   // Geometry is static per level; memoize it so tick updates and hover
   // re-renders only recompute the colours.
@@ -80,13 +77,6 @@ export function ChoroplethLayer({
               onFocus={() => onHover?.(region.patchId)}
               onBlur={() => onHover?.(null)}
             />
-            {region.patchId === selected && (
-              <path
-                d={region.path}
-                className="map-reticle"
-                strokeDasharray={`${6 * inverse} ${4 * inverse}`}
-              />
-            )}
           </g>
         );
       })}

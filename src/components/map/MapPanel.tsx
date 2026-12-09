@@ -21,6 +21,7 @@ import {
   worldProjection,
 } from "@/components/map/projection";
 import { RegionLabels } from "@/components/map/RegionLabels";
+import { SelectionReticle } from "@/components/map/SelectionReticle";
 import { type ArcLink, TravelArcs } from "@/components/map/TravelArcs";
 import { useMapZoom } from "@/components/map/useMapZoom";
 import { Frame, FrameHeader, FramePanel } from "@/components/shd/frame";
@@ -391,7 +392,6 @@ export function MapPanel({
                   selected={selected}
                   onSelect={select}
                   onHover={handleHover}
-                  inverse={inverse}
                 />
                 {level === 2 && <DivisionOverlay projection={projection} inverse={inverse} />}
                 <g className={`pointer-events-none ${dim("travel")}`}>
@@ -406,6 +406,16 @@ export function MapPanel({
                     inverse={inverse}
                   />
                 </g>
+                {selected &&
+                  nodes.includes(selected) &&
+                  !focusedMilestone &&
+                  (() => {
+                    const point = centroids.get(selected);
+                    const projected = point ? projection(point) : null;
+                    return projected ? (
+                      <SelectionReticle point={projected} inverse={inverse} radius={13} />
+                    ) : null;
+                  })()}
                 <g className={dim("milestones")}>
                   {visibleMilestones.map((milestone) => {
                     const point = milestone.point ?? centroids.get(milestone.patch);
@@ -430,16 +440,7 @@ export function MapPanel({
                         role="button"
                         aria-label={`Milestone: ${milestone.label}`}
                       >
-                        {focused && (
-                          <circle
-                            r={9 * inverse}
-                            fill="none"
-                            stroke="#ff7f00"
-                            strokeWidth={1.4}
-                            strokeDasharray={`${3 * inverse} ${2 * inverse}`}
-                            className="map-reticle"
-                          />
-                        )}
+                        {focused && <SelectionReticle point={[0, 0]} inverse={inverse} />}
                         <MarkerGlyph
                           shape={SEVERITY_SHAPE[milestone.severity]}
                           color={SEVERITY_COLOR[milestone.severity]}

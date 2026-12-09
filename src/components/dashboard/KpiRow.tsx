@@ -58,7 +58,9 @@ function Stat({
       <span className="truncate text-xs uppercase tracking-widest text-muted-foreground">
         {hint ? <InfoTip hint={hint}>{label}</InfoTip> : label}
       </span>
-      <span className={`font-data text-sm leading-none tabular-nums ${valueClassName ?? ""}`}>
+      <span
+        className={`block h-4 truncate font-data text-sm leading-none tabular-nums ${valueClassName ?? ""}`}
+      >
         {value}
       </span>
       {meter !== undefined && <Meter value={meter} tone={meterTone} />}
@@ -123,7 +125,7 @@ export function KpiRow() {
                 Active cases
               </span>
               <span
-                className={`font-data text-xs tabular-nums ${
+                className={`min-w-14 text-right font-data text-xs tabular-nums ${
                   delta > 0
                     ? "text-destructive"
                     : delta < 0
@@ -135,7 +137,7 @@ export function KpiRow() {
               </span>
             </div>
             <div className="flex items-end justify-between gap-2">
-              <span className="font-data text-3xl leading-none tabular-nums text-primary">
+              <span className="min-w-24 truncate font-data text-3xl leading-none tabular-nums text-primary">
                 {formatCompact(k.active)}
               </span>
               <span className="font-data text-xs tabular-nums text-muted-foreground">
@@ -166,17 +168,16 @@ export function KpiRow() {
             </div>
             <div className="grid grid-cols-4 gap-2">
               {composition.map((part) => (
-                <span key={part.key} className="flex flex-col gap-0.5">
-                  <span className="flex items-center gap-1 text-xs uppercase tracking-widest text-muted-foreground">
+                <span key={part.key} className="flex min-w-0 flex-col gap-0.5">
+                  <span className="flex min-w-0 items-center gap-1 text-xs uppercase tracking-widest text-muted-foreground">
                     <span className={`size-1.5 shrink-0 ${part.className}`} aria-hidden="true" />
-                    {part.label}
+                    <span className="truncate">{part.label}</span>
                   </span>
-                  <span className="font-data text-xs tabular-nums">
+                  <span className="truncate font-data text-xs leading-none tabular-nums">
                     {formatCompact(part.count)}
-                    <span className="text-muted-foreground">
-                      {" · "}
-                      {shareOf(part.count, k.population)}%
-                    </span>
+                  </span>
+                  <span className="truncate font-data text-xs leading-none tabular-nums text-muted-foreground">
+                    {shareOf(part.count, k.population)}%
                   </span>
                 </span>
               ))}
@@ -223,7 +224,7 @@ export function KpiRow() {
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-1 border-t border-border/60 pt-2">
+          <div className="flex min-h-5 flex-nowrap items-center gap-1 overflow-hidden border-t border-border/60 pt-2 whitespace-nowrap">
             <Badge variant={k.rt > 1 ? "destructive-light" : "success-light"}>
               {k.rt > 1 ? "Growing" : "Contained"}
             </Badge>

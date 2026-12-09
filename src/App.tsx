@@ -256,17 +256,14 @@ export default function App() {
                     icon={ChartSpline}
                     title="Epidemic Curve"
                     right={
-                      <>
-                        <span>Active · Hosp · Deaths</span>
-                        <Button
-                          size="icon-sm"
-                          variant="ghost"
-                          aria-label="Export curve as CSV"
-                          onClick={exportCurve}
-                        >
-                          <Download aria-hidden="true" />
-                        </Button>
-                      </>
+                      <Button
+                        size="icon-sm"
+                        variant="ghost"
+                        aria-label="Export curve as CSV"
+                        onClick={exportCurve}
+                      >
+                        <Download aria-hidden="true" />
+                      </Button>
                     }
                   />
                 </FrameHeader>
