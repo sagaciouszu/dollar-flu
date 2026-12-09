@@ -183,8 +183,14 @@ export function nycBoroughFeatures(): FeatureCollection {
 let contextFc: FeatureCollection | null = null;
 let contextLandFc: Feature | null = null;
 
-/** Padded bounds of the NYC view; rings outside them are invisible and only cost render time. */
-const NYC_CONTEXT_BOUNDS = { minLon: -75.2, maxLon: -72.6, minLat: 39.6, maxLat: 41.8 };
+/**
+ * Exactly what the NYC view can show. The projection fits the boroughs into a
+ * 960x540 frame, so at zoom 1 the viewBox spans lon -74.468..-73.487 and
+ * lat 40.497..40.915; pan clamping keeps every zoomed view inside that same
+ * rectangle. A small margin covers strokes at the edge. Rings outside it are
+ * invisible and only cost render time.
+ */
+const NYC_CONTEXT_BOUNDS = { minLon: -74.49, maxLon: -73.47, minLat: 40.48, maxLat: 40.94 };
 
 function nearContext(feature: Feature): boolean {
   const [[minLon, minLat], [maxLon, maxLat]] = geoBounds(feature);
@@ -301,21 +307,12 @@ function usCountyFeatures(): FeatureCollection {
 
 let contextCountyFc: FeatureCollection | null = null;
 
-/** County boundaries inside the context states: the internal line-work of the overmap. */
+/** County boundaries inside the view: the internal line-work of the overmap. */
 export function nycContextCounties(): FeatureCollection {
   if (!contextCountyFc) {
-    const prefixes = new Set(
-      nycContextFeatures().features.map((f) => String(f.id ?? "").padStart(2, "0")),
-    );
     contextCountyFc = {
       type: "FeatureCollection",
-      features: usCountyFeatures().features.filter((f) =>
-        prefixes.has(
-          String(f.id ?? "")
-            .padStart(5, "0")
-            .slice(0, 2),
-        ),
-      ),
+      features: usCountyFeatures().features.filter(nearContext),
     };
   }
   return contextCountyFc;
