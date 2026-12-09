@@ -27,6 +27,9 @@ import {
 const ENVELOPE: Box = { minLon: -74.49, maxLon: -73.47, minLat: 40.48, maxLat: 40.94 };
 
 /** The city itself comes from NYC OpenData borough shapes, drawn on top. */
+/** Borough polygon parts under ~2 px^2 at zoom 1 are speckle, not map. */
+const MIN_BOROUGH_AREA_DEG2 = 2e-6;
+
 const BOROUGH_COUNTIES = new Set([
   "Bronx County",
   "Kings County",
@@ -45,6 +48,8 @@ const HYDRO_URL = `${TIGERWEB}/Hydro/MapServer/1`;
 /** USGS NHD area and waterbody, filling gaps in the TIGER water union. */
 const NHD_AREA_URL = `${NHD}/9`;
 const NHD_BODY_URL = `${NHD}/12`;
+/** NYC OpenData borough boundaries: the shoreline authority for the city. */
+const BOROUGHS_URL = "https://data.cityofnewyork.us/resource/gthc-hcne.geojson?$limit=10";
 
 interface GeoJsonResponse {
   type: string;
@@ -55,6 +60,20 @@ interface GeoJsonResponse {
 
 /** Raw responses are cached so iterating on the pipeline does not refetch. */
 const CACHE_DIR = new URL("../node_modules/.cache/nyc-basemap/", import.meta.url);
+
+/** Fetches any GeoJSON endpoint through the same cache. */
+async function fetchGeoJson(url: string): Promise<Feature[]> {
+  const cacheFile = new URL(`${url.replace(/[^a-z0-9]+/gi, "-")}.json`, CACHE_DIR);
+  if (existsSync(cacheFile)) return JSON.parse(readFileSync(cacheFile, "utf8")) as Feature[];
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
+  const body = (await response.json()) as GeoJsonResponse;
+  if (body.error) throw new Error(`${url}: ${body.error.message}`);
+  const features = body.features ?? [];
+  mkdirSync(CACHE_DIR, { recursive: true });
+  writeFileSync(cacheFile, JSON.stringify(features));
+  return features;
+}
 
 async function query(url: string, offset = 0): Promise<Feature[]> {
   const cacheFile = new URL(`${url.replace(/[^a-z0-9]+/gi, "-")}-${offset}.json`, CACHE_DIR);
@@ -163,7 +182,7 @@ async function main(): Promise<void> {
     "raw verts:",
     waterPolygons.reduce((n, polygon) => n + polygon.reduce((m, ring) => m + ring.length, 0), 0),
   );
-  const waterRings = keptWater.flatMap((polygon) => polygon);
+  const waterRings = keptWater.flat();
   const { rings: simplifiedWaterRings } = simplifySharedRings(waterRings);
   const simplifiedWater: Ring[][] = [];
   let cursor = 0;
@@ -201,6 +220,47 @@ async function main(): Promise<void> {
     properties: {},
     geometry: line(stateBorderRings),
   };
+
+  // Boroughs: the same detail treatment as the surrounding basemap, at the
+  // focus layer's own scale. No corner-cutting smoothing - Douglas-Peucker at
+  // the shared-arc budget keeps the shoreline honest.
+  const boroughs = await fetchGeoJson(BOROUGHS_URL);
+  const boroughRings: Ring[] = [];
+  const boroughCounts: number[][] = [];
+  for (const feature of boroughs) {
+    const counts: number[] = [];
+    for (const polygon of polygonsOfFeature(feature)) {
+      if (ringAreaDeg2(polygon[0]) < MIN_BOROUGH_AREA_DEG2) continue;
+      const normalized = normalizeWinding(polygon);
+      counts.push(normalized.length);
+      boroughRings.push(...normalized);
+    }
+    boroughCounts.push(counts);
+  }
+  const { rings: simplifiedBoroughRings } = simplifySharedRings(boroughRings);
+  let boroughCursor = 0;
+  const boroughFeatures = boroughs.map((feature, index) => {
+    const polygons = boroughCounts[index].map((count) => {
+      const rings = simplifiedBoroughRings.slice(boroughCursor, boroughCursor + count);
+      boroughCursor += count;
+      return rings;
+    });
+    return {
+      type: "Feature",
+      id: index + 1,
+      properties: {
+        BoroCode: Number(feature.properties?.borocode),
+        BoroName: String(feature.properties?.boroname),
+      },
+      geometry: { type: "MultiPolygon", coordinates: polygons },
+    };
+  });
+  const boroughVertices = simplifiedBoroughRings.reduce((n, ring) => n + ring.length, 0);
+  console.log("borough vertices:", boroughVertices);
+  writeFileSync(
+    new URL("../src/data/nyc-boroughs.json", import.meta.url),
+    JSON.stringify({ type: "FeatureCollection", features: boroughFeatures }),
+  );
 
   const labels = [
     { text: "NEW JERSEY", lon: -74.3, lat: 40.76, kind: "state" },
