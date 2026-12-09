@@ -1,0 +1,477 @@
+import type {
+  EventRecord,
+  EventSeverity,
+  EventStat,
+  InterventionKind,
+  Level,
+  PatchEpi,
+  PatchId,
+  PatchTree,
+} from "@/sim/types";
+
+export interface EventContext {
+  day: number;
+  tree: PatchTree;
+  aggregate: (id: PatchId) => PatchEpi;
+  capacity: (id: PatchId) => number;
+  interventions: ReadonlySet<InterventionKind>;
+}
+
+export interface EventDef {
+  id: string;
+  level: Level;
+  patch?: PatchId;
+  poi?: string;
+  title: string;
+  body: string;
+  severity: EventSeverity;
+  requires?: string[];
+  when: (ctx: EventContext) => boolean;
+  /** Extra numbers to flesh out the feed entry at fire time. */
+  stats?: (ctx: EventContext) => EventStat[];
+}
+
+export function evaluateEvents(
+  defs: readonly EventDef[],
+  ctx: EventContext,
+  fired: Set<string>,
+): EventRecord[] {
+  const out: EventRecord[] = [];
+  for (const def of defs) {
+    if (fired.has(def.id)) continue;
+    if (def.requires?.some((id) => !fired.has(id))) continue;
+    if (!def.when(ctx)) continue;
+    fired.add(def.id);
+    out.push({
+      id: def.id,
+      day: ctx.day,
+      level: def.level,
+      patch: def.patch,
+      poi: def.poi,
+      title: def.title,
+      body: def.body,
+      severity: def.severity,
+      stats: def.stats?.(ctx),
+    });
+  }
+  return out;
+}
+
+const compact = (n: number): string => {
+  if (n >= 1e9) return `${Math.floor((n / 1e9) * 10) / 10}B`;
+  if (n >= 1e6) return `${Math.floor((n / 1e6) * 10) / 10}M`;
+  if (n >= 1e3) return `${Math.floor((n / 1e3) * 10) / 10}K`;
+  return `${Math.round(n)}`;
+};
+
+const activeOf = (state: PatchEpi): number =>
+  state.e.reduce((acc, value) => acc + value, 0) +
+  state.i.reduce((acc, value) => acc + value, 0) +
+  state.h;
+
+/** Population of a patch or aggregate, read straight from the built tree. */
+const populationOf = (ctx: EventContext, id: PatchId): number =>
+  ctx.tree.nodes.get(id)?.population ?? 0;
+
+/** Active cases as a share of the patch population - preset-independent thresholds. */
+const prevalence = (ctx: EventContext, id: PatchId): number =>
+  activeOf(ctx.aggregate(id)) / Math.max(1, populationOf(ctx, id));
+
+const countPatches = (ctx: EventContext, prefix: string): number =>
+  ctx.tree.leaves.filter((leaf) => leaf.startsWith(prefix) && activeOf(ctx.aggregate(leaf)) > 0)
+    .length;
+
+const outsideUsInfected = (ctx: EventContext): boolean => {
+  for (const leaf of ctx.tree.leaves) {
+    if (leaf.startsWith("US")) continue;
+    if (activeOf(ctx.aggregate(leaf)) > 0) return true;
+  }
+  return false;
+};
+
+export const DEFAULT_EVENTS: EventDef[] = [
+  // New York City
+  {
+    id: "index-cluster",
+    level: 2,
+    patch: "US-NY-NYC-MN",
+    poi: "Mount Sinai ER",
+    title: "Unexplained febrile cluster",
+    body: "Three severe fever-and-rash cases arrive at Manhattan emergency rooms within 48 hours. No common contact is found.",
+    severity: "warning",
+    when: (ctx) => ctx.day === 0,
+    stats: () => [
+      { label: "Cases", value: "3" },
+      { label: "Hospitals", value: "2" },
+    ],
+  },
+  {
+    id: "cash-traceback",
+    level: 2,
+    patch: "US-NY-NYC-MN",
+    poi: "Cash Processing Facility",
+    title: "Traceback points at contaminated currency",
+    body: "Epidemiologists link the first cluster to a cash-processing facility in Manhattan. Banknotes are being tested.",
+    severity: "warning",
+    requires: ["index-cluster"],
+    when: (ctx) => ctx.day >= 2,
+  },
+  {
+    id: "er-surge",
+    level: 2,
+    patch: "US-NY-NYC-QN",
+    title: "Emergency rooms overwhelmed",
+    body: "Hospitals across the boroughs report a surge of hemorrhagic fevers with no confirmed diagnosis.",
+    severity: "warning",
+    requires: ["index-cluster"],
+    when: (ctx) => activeOf(ctx.aggregate("US-NY-NYC")) > 300,
+    stats: (ctx) => [
+      { label: "Active NYC", value: compact(activeOf(ctx.aggregate("US-NY-NYC"))) },
+      { label: "Beds", value: compact(ctx.capacity("US-NY-NYC")) },
+    ],
+  },
+  {
+    id: "orthopox-id",
+    level: 2,
+    patch: "US-NY-NYC-MN",
+    poi: "CDC Lab",
+    title: "Orthopoxvirus identified",
+    body: "The CDC lab confirms a smallpox-family virus. Isolation of patients begins.",
+    severity: "danger",
+    requires: ["er-surge"],
+    when: (ctx) => ctx.day >= 10,
+  },
+  {
+    id: "nyc-emergency",
+    level: 2,
+    patch: "US-NY-NYC-MN",
+    poi: "City Hall",
+    title: "New York City declares an emergency",
+    body: "The city declares a public health emergency and announces quarantine zones across the five boroughs.",
+    severity: "danger",
+    requires: ["orthopox-id"],
+    when: () => true,
+  },
+  {
+    id: "schools-closed",
+    level: 2,
+    patch: "US-NY-NYC-BK",
+    title: "Schools closed citywide",
+    body: "NYC schools are closed as a distancing measure; the subway continues to run at reduced service.",
+    severity: "info",
+    requires: ["nyc-emergency"],
+    when: (ctx) => ctx.interventions.has("schoolClosure"),
+  },
+  {
+    id: "nyc-hospitals-full",
+    level: 2,
+    patch: "US-NY-NYC-BX",
+    poi: "Bellevue Hospital",
+    title: "NYC hospitals at capacity",
+    body: "Beds and ventilators are exhausted. Triage tents are being set up outside the hospitals.",
+    severity: "danger",
+    when: (ctx) => ctx.aggregate("US-NY-NYC").h > ctx.capacity("US-NY-NYC"),
+    stats: (ctx) => [
+      { label: "Hospitalized", value: compact(ctx.aggregate("US-NY-NYC").h) },
+      { label: "Beds", value: compact(ctx.capacity("US-NY-NYC")) },
+    ],
+  },
+  {
+    id: "airports-closed",
+    level: 2,
+    patch: "US-NY-NYC-QN",
+    poi: "JFK",
+    title: "Air traffic restricted",
+    body: "JFK and LaGuardia reduce operations as travel restrictions take effect.",
+    severity: "info",
+    requires: ["nyc-emergency"],
+    when: (ctx) => ctx.interventions.has("travelIntl") || ctx.interventions.has("travelDomestic"),
+  },
+
+  // United States
+  {
+    id: "us-first-cases",
+    level: 1,
+    patch: "US-CA",
+    title: "Cases confirmed outside New York",
+    body: "Laboratories in California and Illinois confirm cases. Contact tracing is underway nationwide.",
+    severity: "warning",
+    when: (ctx) => ctx.day > 10 && activeOf(ctx.aggregate("US")) > 5_000,
+    stats: (ctx) => [
+      { label: "Active US", value: compact(activeOf(ctx.aggregate("US"))) },
+      { label: "States hit", value: `${countPatches(ctx, "US")}` },
+    ],
+  },
+  {
+    id: "us-emergency",
+    level: 1,
+    patch: "US-DC",
+    title: "Federal emergency declared",
+    body: "The President declares a national emergency and activates the Strategic National Stockpile.",
+    severity: "danger",
+    requires: ["us-first-cases"],
+    when: () => true,
+  },
+  {
+    id: "vaccine-release",
+    level: 1,
+    patch: "US-MD",
+    title: "Smallpox vaccine released",
+    body: "The stockpile releases vaccine doses under an emergency protocol; distribution begins.",
+    severity: "info",
+    requires: ["us-emergency"],
+    when: (ctx) => ctx.day >= 20,
+  },
+  {
+    id: "ring-vax",
+    level: 1,
+    patch: "US-NY",
+    title: "Ring vaccination begins",
+    body: "Contact rings around confirmed cases are being vaccinated to interrupt chains of transmission.",
+    severity: "info",
+    requires: ["vaccine-release"],
+    when: (ctx) => ctx.interventions.has("ringVax"),
+  },
+  {
+    id: "mass-vax",
+    level: 1,
+    patch: "US-MD",
+    title: "Mass vaccination campaign",
+    body: "Mass vaccination sites open nationwide; doses are being administered faster than the outbreak can be traced.",
+    severity: "success",
+    when: (ctx) => ctx.interventions.has("massVax"),
+  },
+  {
+    id: "us-hospitals-full",
+    level: 1,
+    patch: "US-TX",
+    title: "US hospitals overwhelmed",
+    body: "National hospital capacity is exhausted; fatality rates rise as care collapses.",
+    severity: "danger",
+    when: (ctx) => ctx.aggregate("US").h > ctx.capacity("US"),
+  },
+  {
+    id: "us-100k-deaths",
+    level: 1,
+    title: "100,000 dead in the United States",
+    body: "Reported deaths cross one hundred thousand. Morgues and funeral homes are overwhelmed.",
+    severity: "danger",
+    when: (ctx) => ctx.aggregate("US").d > 100_000,
+    stats: (ctx) => [
+      { label: "Deaths", value: compact(ctx.aggregate("US").d) },
+      { label: "Day", value: `${ctx.day}` },
+    ],
+  },
+  {
+    id: "us-1m-deaths",
+    level: 1,
+    title: "One million dead in the United States",
+    body: "The death toll passes a million - larger than the American Civil War and the 1918 flu combined in absolute terms.",
+    severity: "danger",
+    when: (ctx) => ctx.aggregate("US").d > 1_000_000,
+  },
+  {
+    id: "second-wave",
+    level: 1,
+    title: "A second wave builds",
+    body: "After a brief lull, cases are rising again outside the vaccinated cohorts.",
+    severity: "warning",
+    requires: ["us-emergency"],
+    when: (ctx) => ctx.day > 150 && activeOf(ctx.aggregate("US")) > 1_000_000,
+  },
+
+  // World
+  {
+    id: "pandemic-first-export",
+    level: 0,
+    patch: "GB",
+    title: "First case outside the United States",
+    body: "A traveller from New York is confirmed positive in London.",
+    severity: "warning",
+    when: outsideUsInfected,
+  },
+  {
+    id: "pandemic-pheic",
+    level: 0,
+    title: "WHO declares a public health emergency",
+    body: "The WHO declares a Public Health Emergency of International Concern (PHEIC).",
+    severity: "danger",
+    requires: ["pandemic-first-export"],
+    when: (ctx) => activeOf(ctx.aggregate("WORLD")) > 1_000,
+  },
+  {
+    id: "pandemic-declared",
+    level: 0,
+    title: "WHO declares a pandemic",
+    body: "Sustained global transmission is confirmed; the WHO declares a pandemic.",
+    severity: "danger",
+    requires: ["pandemic-pheic"],
+    when: (ctx) => activeOf(ctx.aggregate("WORLD")) > 10_000,
+  },
+  {
+    id: "pandemic-global-vaccine",
+    level: 0,
+    title: "Vaccine distributed internationally",
+    body: "COVAX-style distribution starts, but doses are scarce and the queue is long.",
+    severity: "info",
+    requires: ["us-emergency"],
+    when: (ctx) => ctx.day >= 90,
+  },
+  {
+    id: "pandemic-1m-deaths",
+    level: 0,
+    title: "One million dead worldwide",
+    body: "Global reported deaths pass one million.",
+    severity: "danger",
+    when: (ctx) => ctx.aggregate("WORLD").d > 1_000_000,
+    stats: (ctx) => [
+      { label: "Deaths", value: compact(ctx.aggregate("WORLD").d) },
+      { label: "Day", value: `${ctx.day}` },
+    ],
+  },
+  {
+    id: "pandemic-10m-deaths",
+    level: 0,
+    title: "Ten million dead worldwide",
+    body: "Global reported deaths pass ten million - beyond any pandemic in recorded history.",
+    severity: "danger",
+    when: (ctx) => ctx.aggregate("WORLD").d > 10_000_000,
+  },
+  {
+    id: "bank-run",
+    level: 2,
+    patch: "US-NY-NYC-MN",
+    poi: "Cash Processing Facility",
+    title: "Bank run",
+    body: "Withdrawals spike as rumours about the money spread. Banks ration cash and digital payments surge.",
+    severity: "danger",
+    requires: ["cash-traceback"],
+    when: (ctx) => ctx.day >= 10 && prevalence(ctx, "US-NY-NYC") >= 0.0025,
+    stats: (ctx) => [
+      { label: "Active NYC", value: compact(activeOf(ctx.aggregate("US-NY-NYC"))) },
+      { label: "Prevalence", value: `${(prevalence(ctx, "US-NY-NYC") * 100).toFixed(2)}%` },
+      { label: "ATM limit", value: "$1,000/day" },
+    ],
+  },
+  {
+    id: "cash-hoarding",
+    level: 1,
+    title: "Cash hoarding",
+    body: "Currency demand jumps as households withdraw cash. $100 notes lead the increase while cash payments fall.",
+    severity: "info",
+    requires: ["us-first-cases"],
+    when: (ctx) =>
+      ctx.day >= 14 &&
+      prevalence(ctx, "US") >= 0.0005 &&
+      !ctx.interventions.has("depositGuarantee"),
+    stats: (ctx) => [
+      { label: "Active US", value: compact(activeOf(ctx.aggregate("US"))) },
+      { label: "Cash outstanding", value: "$2.4T" },
+      { label: "$100 share of value", value: "83%" },
+    ],
+  },
+  {
+    id: "atm-shortage",
+    level: 2,
+    patch: "US-NY-NYC-MN",
+    title: "ATMs run dry",
+    body: "Cash machines empty faster than armoured carriers can refill them. Card payments surge and queues form outside open branches.",
+    severity: "warning",
+    requires: ["bank-run"],
+    when: (ctx) => ctx.day >= 13,
+    stats: () => [
+      { label: "ATM limit", value: "$1,000/day" },
+      { label: "Machines", value: "451,500" },
+      { label: "Cash share", value: "14%" },
+    ],
+  },
+  {
+    id: "bank-failure",
+    level: 1,
+    patch: "US-DC",
+    title: "A major bank fails",
+    body: "Deposits flee an under-insured regional bank. The FDIC is appointed receiver; only insured balances are protected unless Treasury invokes the systemic risk exception.",
+    severity: "danger",
+    requires: ["bank-run"],
+    when: (ctx) => ctx.aggregate("US").d >= 5_000 && !ctx.interventions.has("depositGuarantee"),
+    stats: (ctx) => [
+      { label: "Deaths", value: compact(ctx.aggregate("US").d) },
+      { label: "Insured share", value: "57%" },
+      { label: "DIF", value: "$164B" },
+    ],
+  },
+  {
+    id: "deposit-guarantee",
+    level: 1,
+    patch: "US-DC",
+    title: "Deposits guaranteed",
+    body: "Treasury and the Fed backstop the banks. With a credible guarantee, withdrawals stop and hoarded cash begins to return.",
+    severity: "success",
+    requires: ["bank-run"],
+    when: (ctx) => ctx.interventions.has("depositGuarantee"),
+    stats: () => [
+      { label: "Statutory limit", value: "$250K" },
+      { label: "Uninsured deposits", value: "$8.1T" },
+      { label: "DIF", value: "$164B" },
+    ],
+  },
+  {
+    id: "subway-cut",
+    level: 2,
+    patch: "US-NY-NYC-QN",
+    poi: "Penn",
+    title: "Subway service cut",
+    body: "The MTA cuts service to reduce crowding; essential workers lose their main way around the city.",
+    severity: "info",
+    requires: ["nyc-emergency"],
+    when: (ctx) => ctx.day >= 8,
+  },
+  {
+    id: "unrest",
+    level: 2,
+    patch: "US-NY-NYC-BX",
+    title: "Unrest in the outer boroughs",
+    body: "Quarantine friction boils over: shortages, rumours and confrontations at checkpoints.",
+    severity: "warning",
+    requires: ["nyc-emergency"],
+    when: (ctx) => activeOf(ctx.aggregate("US-NY-NYC")) > 50_000,
+    stats: (ctx) => [{ label: "Active NYC", value: compact(activeOf(ctx.aggregate("US-NY-NYC"))) }],
+  },
+  {
+    id: "guard-deployed",
+    level: 1,
+    patch: "US-NY",
+    title: "National Guard deployed",
+    body: "Troops set up quarantine checkpoints and field hospitals in the Bronx and Queens.",
+    severity: "info",
+    requires: ["us-emergency"],
+    when: (ctx) => ctx.day >= 30,
+  },
+  {
+    id: "vaccine-sites",
+    level: 1,
+    patch: "US-CA",
+    title: "Vaccination sites open",
+    body: "Stadiums and schools become vaccination sites; queues stretch for blocks.",
+    severity: "success",
+    when: (ctx) => ctx.interventions.has("massVax"),
+  },
+  {
+    id: "global-vaccine-race",
+    level: 0,
+    title: "Global vaccine race",
+    body: "Every manufacturer with an orthopox platform is being pressed into production. Doses decide outcomes now.",
+    severity: "info",
+    requires: ["pandemic-declared"],
+    when: (ctx) => ctx.day >= 120,
+  },
+  {
+    id: "pandemic-burnout",
+    level: 0,
+    title: "The outbreak burns out",
+    body: "Active cases fall to zero. Survivors inherit whatever remains of the world that made the banknotes.",
+    severity: "success",
+    requires: ["pandemic-pheic"],
+    when: (ctx) => activeOf(ctx.aggregate("WORLD")) < 1 && ctx.aggregate("WORLD").d > 0,
+  },
+];

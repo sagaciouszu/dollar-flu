@@ -1,0 +1,110 @@
+export type Level = 0 | 1 | 2;
+
+export type PatchId = string;
+
+export interface PatchNode {
+  id: PatchId;
+  name: string;
+  parent: PatchId | null;
+  children: PatchId[];
+  population: number;
+  geoKey?: string;
+}
+
+export interface PatchTree {
+  nodes: Map<PatchId, PatchNode>;
+  leaves: PatchId[];
+  worldId: PatchId;
+}
+
+export interface PopulationRow {
+  id: PatchId;
+  name: string;
+  population: number;
+  geoKey?: string;
+}
+
+export interface Snapshot {
+  day: number;
+  patches: ReadonlyMap<PatchId, PatchEpi>;
+  aggregates: ReadonlyMap<PatchId, PatchEpi>;
+}
+
+export interface DiseaseParams {
+  r0: number;
+  incubationDays: number;
+  infectiousDays: number;
+  cfr: number;
+  cfrOverwhelmed: number;
+  hospFraction: number;
+  hospDays: number;
+  capacityPer100k: number;
+}
+
+/** Compartment counts for one patch. `e` and `i` hold three progression stages each. */
+export interface PatchEpi {
+  s: number;
+  e: number[];
+  i: number[];
+  h: number;
+  r: number;
+  d: number;
+}
+
+export type InterventionKind =
+  | "isolation"
+  | "ringVax"
+  | "massVax"
+  | "schoolClosure"
+  | "workplace"
+  | "masking"
+  | "travelDomestic"
+  | "travelIntl"
+  | "surge"
+  | "bankHoliday"
+  | "depositGuarantee";
+
+export interface Intervention {
+  kind: InterventionKind;
+  startDay: number;
+  /** Bank holidays and cash controls are temporary; omit for open-ended measures. */
+  endDay?: number;
+  strength: number;
+}
+
+export type AutoResponse = "off" | "standard" | "aggressive";
+
+export interface RunConfig {
+  seed: number;
+  startDate: string;
+  params: DiseaseParams;
+  interventions: Intervention[];
+  autoResponse: AutoResponse;
+  initialInfections: number;
+  seedLocation: PatchId | null;
+  responseLagDays: number;
+  panicBehavior: boolean;
+  /** Public trust in institutions (0-1); scales adherence. Defaults to 0.5. */
+  trust?: number;
+  /** Turn off the measure-specific adherence decay. Defaults to on. */
+  adherenceDecay?: boolean;
+}
+
+export type EventSeverity = "info" | "warning" | "danger" | "success";
+
+export interface EventStat {
+  label: string;
+  value: string;
+}
+
+export interface EventRecord {
+  id: string;
+  day: number;
+  level: Level;
+  patch?: PatchId;
+  poi?: string;
+  title: string;
+  body: string;
+  severity: EventSeverity;
+  stats?: EventStat[];
+}

@@ -1,0 +1,222 @@
+import { patchCentroids } from "@/data/geo";
+import { AGGREGATE_IDS, emptyEpi, sumLeaves } from "@/sim/aggregate";
+import { stepPatch } from "@/sim/disease";
+import { DEFAULT_EVENTS, type EventContext, evaluateEvents } from "@/sim/events";
+import { activeModifiers, combinedModifier } from "@/sim/interventions";
+import { type Attribution, attribution } from "@/sim/rt";
+import {
+  applyTravel,
+  buildTravelMatrix,
+  HUB_BOOST,
+  TRAVEL_CALIBRATION,
+  type TravelMatrix,
+  travelScaleFor,
+} from "@/sim/travel";
+import type {
+  DiseaseParams,
+  EventRecord,
+  Intervention,
+  Level,
+  PatchEpi,
+  PatchId,
+  PatchTree,
+  RunConfig,
+  Snapshot,
+} from "@/sim/types";
+
+/** Daily travellers modelled at each level: world air, US domestic, NYC metro. */
+export const TRAVEL_SCALE: Record<Level, number> = {
+  0: 9_000_000,
+  1: 2_500_000,
+  2: 3_000_000,
+};
+
+export class OutbreakEngine {
+  readonly tree: PatchTree;
+  private config: RunConfig;
+  private readonly matrices: Record<Level, TravelMatrix>;
+  private readonly patches = new Map<PatchId, PatchEpi>();
+  private readonly fired = new Set<string>();
+  private readonly records: EventRecord[] = [];
+  private currentDay = 0;
+  private interventions: Intervention[];
+
+  constructor(tree: PatchTree, config: RunConfig) {
+    this.tree = tree;
+    this.config = config;
+    this.interventions = [...config.interventions];
+    const centroids = patchCentroids(tree);
+    this.matrices = {
+      0: buildTravelMatrix(tree, 0, centroids, {
+        totalDailyTravelers: TRAVEL_SCALE[0],
+        hubBoost: HUB_BOOST[0],
+        ...TRAVEL_CALIBRATION[0],
+      }),
+      1: buildTravelMatrix(tree, 1, centroids, {
+        totalDailyTravelers: TRAVEL_SCALE[1],
+        hubBoost: HUB_BOOST[1],
+        ...TRAVEL_CALIBRATION[1],
+      }),
+      2: buildTravelMatrix(tree, 2, centroids, {
+        totalDailyTravelers: TRAVEL_SCALE[2],
+        hubBoost: HUB_BOOST[2],
+        ...TRAVEL_CALIBRATION[2],
+      }),
+    };
+    for (const leaf of tree.leaves) {
+      const population = tree.nodes.get(leaf)?.population ?? 0;
+      this.patches.set(leaf, { ...emptyEpi(), s: population });
+    }
+    this.seed();
+    this.collectEvents(0);
+  }
+
+  private collectEvents(day: number): void {
+    const ctx: EventContext = {
+      day,
+      tree: this.tree,
+      aggregate: (id) => this.aggregate(id),
+      capacity: (id) =>
+        (this.config.params.capacityPer100k * (this.tree.nodes.get(id)?.population ?? 0)) / 1e5,
+      interventions: new Set(this.config.interventions.map((entry) => entry.kind)),
+    };
+    this.records.push(...evaluateEvents(DEFAULT_EVENTS, ctx, this.fired));
+  }
+
+  private seed(): void {
+    const target = this.config.seedLocation ? this.patches.get(this.config.seedLocation) : null;
+    if (target) {
+      const amount = Math.min(this.config.initialInfections, Math.max(0, target.s));
+      target.i[0] += amount;
+      target.s -= amount;
+      return;
+    }
+    const nycLeaves = this.tree.leaves.filter((id) => id.startsWith("US-NY-NYC-"));
+    const total = nycLeaves.reduce(
+      (acc, id) => acc + (this.tree.nodes.get(id)?.population ?? 0),
+      0,
+    );
+    let remaining = this.config.initialInfections;
+    for (const id of nycLeaves) {
+      const share = total > 0 ? (this.tree.nodes.get(id)?.population ?? 0) / total : 0;
+      const count = Math.round(this.config.initialInfections * share);
+      const state = this.patches.get(id);
+      if (!state) continue;
+      state.i[0] += count;
+      state.s -= count;
+      remaining -= count;
+    }
+    // rounding leftovers go to the largest NYC patch
+    if (remaining > 0 && nycLeaves.length > 0) {
+      const largest = nycLeaves.reduce((best, id) =>
+        (this.tree.nodes.get(id)?.population ?? 0) > (this.tree.nodes.get(best)?.population ?? 0)
+          ? id
+          : best,
+      );
+      const state = this.patches.get(largest);
+      if (state) {
+        state.i[0] += remaining;
+        state.s -= remaining;
+      }
+    }
+  }
+
+  get day(): number {
+    return this.currentDay;
+  }
+
+  get configRef(): RunConfig {
+    return { ...this.config, interventions: this.interventions };
+  }
+
+  setInterventions(interventions: Intervention[]): void {
+    this.interventions = [...interventions];
+    this.config = { ...this.config, interventions: [...interventions] };
+  }
+
+  /** Multiplier on transmission from scheduled interventions. */
+  private interventionModifier(): number {
+    return combinedModifier({ ...this.config, interventions: this.interventions }, this.currentDay);
+  }
+
+  /** Behaviour change as deaths become visible, when the run has panic enabled. */
+  private panicModifier(): number {
+    if (!this.config.panicBehavior) return 1;
+    const deaths = this.aggregate("US").d;
+    const population = this.tree.nodes.get("US")?.population ?? 1;
+    return 1 - Math.min(0.3, (deaths / population) * 300);
+  }
+
+  /** Disease parameters after hospital-surge measures raise effective capacity. */
+  private effectiveParams(day: number): DiseaseParams {
+    const surge =
+      activeModifiers({ ...this.config, interventions: this.interventions }, day).surge ?? 0;
+    if (surge <= 0) return this.config.params;
+    return {
+      ...this.config.params,
+      capacityPer100k: this.config.params.capacityPer100k * (1 + 1.5 * surge),
+    };
+  }
+
+  /** Fraction of travel still running under border restrictions or a lockdown. */
+  private travelScale(level: Level): number {
+    const modifiers = activeModifiers(
+      { ...this.config, interventions: this.interventions },
+      this.currentDay,
+    );
+    const strength = level === 0 ? (modifiers.travelIntl ?? 0) : (modifiers.travelDomestic ?? 0);
+    return travelScaleFor(level, strength);
+  }
+
+  step(): void {
+    const day = this.currentDay;
+    const contactModifier = this.interventionModifier() * this.panicModifier();
+    for (const leaf of this.tree.leaves) {
+      const population = this.tree.nodes.get(leaf)?.population ?? 0;
+      if (population <= 0) continue;
+      const state = this.patches.get(leaf) ?? emptyEpi();
+      this.patches.set(
+        leaf,
+        stepPatch(state, population, this.effectiveParams(day), {
+          seed: this.config.seed,
+          patch: leaf,
+          day,
+          contactModifier,
+        }),
+      );
+    }
+    for (let level = 2 as Level; level >= 0; level--) {
+      applyTravel(this.patches, this.matrices[level], this.tree, this.travelScale(level));
+    }
+    this.collectEvents(day);
+    this.currentDay++;
+  }
+
+  runTo(day: number): void {
+    while (this.currentDay < day) this.step();
+  }
+
+  patchState(id: PatchId): PatchEpi {
+    const leaf = this.patches.get(id);
+    if (leaf) return leaf;
+    return sumLeaves(this.tree, this.patches, id);
+  }
+
+  aggregate(id: PatchId): PatchEpi {
+    return sumLeaves(this.tree, this.patches, id);
+  }
+
+  snapshot(): Snapshot {
+    const aggregates = new Map<PatchId, PatchEpi>();
+    for (const id of AGGREGATE_IDS) aggregates.set(id, this.aggregate(id));
+    return { day: this.currentDay, patches: new Map(this.patches), aggregates };
+  }
+
+  events(): readonly EventRecord[] {
+    return this.records;
+  }
+
+  attribution(): Attribution[] {
+    return attribution(this);
+  }
+}

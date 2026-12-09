@@ -1,0 +1,146 @@
+import { draw } from "@/sim/rng";
+import type { DiseaseParams, PatchEpi, PatchId } from "@/sim/types";
+
+const STAGES = 3;
+
+export function epiTotal(state: PatchEpi): number {
+  return (
+    state.s +
+    state.e.reduce((acc, value) => acc + value, 0) +
+    state.i.reduce((acc, value) => acc + value, 0) +
+    state.h +
+    state.r +
+    state.d
+  );
+}
+
+/** People currently able to pass the infection on (hospitalized cases are less infectious). */
+export function epiInfectious(state: PatchEpi): number {
+  return state.i.reduce((acc, value) => acc + value, 0) + 0.5 * state.h;
+}
+
+/** Inverse standard-normal CDF (Acklam's approximation). */
+function normalQuantile(u: number): number {
+  const a = [-3.969683028665376e1, 2.209460984245205e2, -2.759285104469687e2];
+  const b = [-5.447609879822406e1, 1.615858368580409e2, -1.556989798598866e2];
+  const c = [-7.784894002430293e-3, -3.223964580411365e-1, -2.400758277161838];
+  const d = [7.784695709041462e-3, 3.224671290700398e-1, 2.445134137142996];
+  const low = 0.02425;
+  const p = Math.min(Math.max(u, 1e-12), 1 - 1e-12);
+  if (p < low) {
+    const q = Math.sqrt(-2 * Math.log(p));
+    return (
+      (((((c[0] * q + c[1]) * q + c[2]) * q + a[0]) * q + a[1]) * q + a[2]) /
+      ((((d[0] * q + d[1]) * q + d[2]) * q + b[0]) * q + b[1]) /
+      q
+    );
+  }
+  if (p > 1 - low) return -normalQuantile(1 - p);
+  const q = p - 0.5;
+  const r = q * q;
+  return (
+    ((((((a[0] * r + a[1]) * r + a[2]) * r + b[0]) * r + b[1]) * r + b[2]) * q) /
+    (((((c[0] * r + c[1]) * r + c[2]) * r + d[0]) * r + d[1]) * r + 1)
+  );
+}
+
+/**
+ * One binomial sample from one uniform. Exact inverse-CDF for small means,
+ * normal approximation when both tails are large enough for it to be honest.
+ */
+function binomial(n: number, p: number, u: number): number {
+  if (n <= 0 || p <= 0) return 0;
+  if (p >= 1) return n;
+  const mean = n * p;
+  if (mean > 30 && n * (1 - p) > 30) {
+    const sd = Math.sqrt(mean * (1 - p));
+    return Math.min(n, Math.max(0, Math.round(mean + sd * normalQuantile(u))));
+  }
+  let pmf = (1 - p) ** n;
+  let acc = pmf;
+  if (u < acc) return 0;
+  for (let k = 1; k <= n; k++) {
+    pmf *= ((n - k + 1) / k) * (p / (1 - p));
+    acc += pmf;
+    if (u < acc) return k;
+  }
+  return n;
+}
+
+/**
+ * Advances one patch by one day: staged SEIR with hospitalization, capacity-aware
+ * fatality, and counter-based stochastic draws.
+ */
+export function stepPatch(
+  state: PatchEpi,
+  population: number,
+  params: DiseaseParams,
+  ctx: { seed: number; patch: PatchId; day: number; contactModifier: number },
+): PatchEpi {
+  const next: PatchEpi = {
+    s: state.s,
+    e: [...state.e],
+    i: [...state.i],
+    h: state.h,
+    r: state.r,
+    d: state.d,
+  };
+  let slot = 0;
+  const u = () => draw(ctx.seed, ctx.patch, ctx.day, slot++);
+  const n = Math.max(population, 1);
+
+  // New infections from the current infectious pool.
+  const beta = (params.r0 / params.infectiousDays) * ctx.contactModifier;
+  const force = (beta * epiInfectious(next)) / n;
+  const newInfections = binomial(next.s, 1 - Math.exp(-force), u());
+  next.s -= newInfections;
+
+  // Exposed stages -> infectious.
+  let enteringInfectious = newInfections;
+  const pExposed = Math.min(1, STAGES / params.incubationDays);
+  for (let stage = 0; stage < STAGES; stage++) {
+    const flow = binomial(next.e[stage], pExposed, u());
+    next.e[stage] -= flow;
+    if (stage < STAGES - 1) next.e[stage + 1] += flow;
+    else enteringInfectious += flow;
+  }
+  next.i[0] += enteringInfectious;
+
+  // Infectious stages -> outcomes.
+  let leaving = 0;
+  const pInfectious = Math.min(1, STAGES / params.infectiousDays);
+  for (let stage = 0; stage < STAGES; stage++) {
+    const flow = binomial(next.i[stage], pInfectious, u());
+    next.i[stage] -= flow;
+    if (stage < STAGES - 1) next.i[stage + 1] += flow;
+    else leaving += flow;
+  }
+
+  const capacity = (params.capacityPer100k * n) / 1e5;
+  const overwhelmed = next.h > capacity;
+  // Being overwhelmed can never make the disease less lethal than its baseline.
+  const pDeath = overwhelmed ? Math.max(params.cfr, params.cfrOverwhelmed) : params.cfr;
+
+  const toHospital = binomial(leaving, params.hospFraction, u());
+  const rest = leaving - toHospital;
+  // Split the intended fatality across the two paths: hospitalized share + the rest.
+  const restShare = 1 - params.hospFraction;
+  const pDieRest = restShare > 1e-9 ? Math.max(0, (pDeath - params.hospFraction) / restShare) : 0;
+  const dieOutside = binomial(rest, Math.min(1, pDieRest), u());
+  next.h += toHospital;
+  next.r += rest - dieOutside;
+  next.d += dieOutside;
+
+  // Hospital discharges.
+  const leavingHospital = binomial(next.h, Math.min(1, 1 / params.hospDays), u());
+  next.h -= leavingHospital;
+  const dieInHospital = binomial(
+    leavingHospital,
+    Math.min(1, pDeath / Math.max(params.hospFraction, 1e-9)),
+    u(),
+  );
+  next.d += dieInHospital;
+  next.r += leavingHospital - dieInHospital;
+
+  return next;
+}

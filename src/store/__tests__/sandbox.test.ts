@@ -1,0 +1,69 @@
+import { PRESETS } from "@/sim/presets";
+import { createSandboxStore } from "@/store/sandbox";
+
+it("starts, steps, and clamps seek", () => {
+  const store = createSandboxStore();
+  store.getState().start(PRESETS.extrapolated);
+  store.getState().stepOnce();
+  expect(store.getState().day).toBe(1);
+  store.getState().seek(-5);
+  expect(store.getState().day).toBe(0);
+  store.getState().seek(10_000);
+  expect(store.getState().day).toBe(720);
+  expect(store.getState().history.at(0)).not.toBeNull();
+});
+
+it("loading a scenario resets the run", () => {
+  const store = createSandboxStore();
+  store.getState().start(PRESETS.extrapolated);
+  store.getState().stepOnce();
+  const scenario = {
+    v: 1,
+    name: "x",
+    createdAt: "2026-12-08",
+    config: PRESETS.canon,
+  };
+  store.getState().loadScenario(scenario);
+  expect(store.getState().day).toBe(0);
+  expect(store.getState().config.params.cfr).toBe(0.85);
+});
+
+it("records history as the run advances", () => {
+  const store = createSandboxStore();
+  store.getState().start(PRESETS.extrapolated);
+  store.getState().stepOnce();
+  store.getState().stepOnce();
+  const { history, day } = store.getState();
+  expect(day).toBe(2);
+  expect(history.at(2)).not.toBeNull();
+  expect(history.at(1)).not.toBeNull();
+});
+
+it("enacts agency measures once the outbreak is detected", () => {
+  const store = createSandboxStore();
+  store.getState().start({ ...PRESETS.extrapolated, autoResponse: "standard" });
+  store.getState().advanceDays(120);
+  expect(store.getState().config.interventions.length).toBeGreaterThan(0);
+});
+
+it("leaves the response manual when auto-response is off", () => {
+  const store = createSandboxStore();
+  store.getState().start({ ...PRESETS["no-response"] });
+  store.getState().advanceDays(120);
+  expect(store.getState().config.interventions).toHaveLength(0);
+});
+
+it("applies config updates by restarting", () => {
+  const store = createSandboxStore();
+  store.getState().updateConfig({ seedLocation: "US-NY-NYC-BX", initialInfections: 100 });
+  expect(store.getState().config.seedLocation).toBe("US-NY-NYC-BX");
+  expect(store.getState().day).toBe(0);
+});
+
+it("updates the strength of an active measure", () => {
+  const store = createSandboxStore();
+  store.getState().toggleIntervention("masking");
+  const kind = store.getState().config.interventions[0].kind;
+  store.getState().setInterventionStrength(kind, 0.2);
+  expect(store.getState().config.interventions[0].strength).toBe(0.2);
+});

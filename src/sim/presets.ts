@@ -1,0 +1,76 @@
+import type { DiseaseParams, RunConfig } from "@/sim/types";
+
+export type PresetId =
+  | "canon"
+  | "extrapolated"
+  | "smallpox-realistic"
+  | "mild"
+  | "no-response"
+  | "aggressive";
+
+const EXTRAPOLATED_PARAMS: DiseaseParams = {
+  r0: 4.5,
+  incubationDays: 11,
+  infectiousDays: 11,
+  cfr: 0.3,
+  cfrOverwhelmed: 0.55,
+  hospFraction: 0.3,
+  hospDays: 10,
+  capacityPer100k: 250,
+};
+
+const BASE: RunConfig = {
+  seed: 42,
+  startDate: "2026-12-08",
+  params: EXTRAPOLATED_PARAMS,
+  interventions: [],
+  autoResponse: "standard",
+  initialInfections: 500,
+  seedLocation: null,
+  responseLagDays: 14,
+  panicBehavior: true,
+};
+
+export const PRESETS: Record<PresetId, RunConfig> = {
+  extrapolated: { ...BASE },
+  canon: {
+    ...BASE,
+    params: {
+      ...EXTRAPOLATED_PARAMS,
+      r0: 6,
+      incubationDays: 7,
+      infectiousDays: 12,
+      cfr: 0.85,
+      cfrOverwhelmed: 0.95,
+      hospFraction: 0.4,
+      hospDays: 7,
+    },
+  },
+  "smallpox-realistic": {
+    ...BASE,
+    params: {
+      ...EXTRAPOLATED_PARAMS,
+      r0: 4.5,
+      incubationDays: 12,
+      infectiousDays: 10,
+      cfr: 0.3,
+      cfrOverwhelmed: 0.45,
+      hospFraction: 0.4,
+      hospDays: 14,
+      capacityPer100k: 250,
+    },
+  },
+  mild: {
+    ...BASE,
+    params: {
+      ...EXTRAPOLATED_PARAMS,
+      r0: 2.2,
+      incubationDays: 7,
+      infectiousDays: 7,
+      cfr: 0.02,
+      cfrOverwhelmed: 0.06,
+    },
+  },
+  "no-response": { ...BASE, autoResponse: "off", interventions: [] },
+  aggressive: { ...BASE, autoResponse: "aggressive" },
+};

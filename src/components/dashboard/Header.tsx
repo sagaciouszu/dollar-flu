@@ -1,0 +1,196 @@
+import { MoreHorizontal, Pause, Play, SkipForward } from "lucide-react";
+import { useEffect, useState } from "react";
+import { AboutDialog } from "@/components/sandbox/AboutDialog";
+import { ControlsDialog } from "@/components/sandbox/ControlsDialog";
+import { DebugDialog } from "@/components/sandbox/DebugDialog";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { appConfig } from "@/config/app";
+import { type Speed, useSandbox } from "@/store/sandbox";
+
+const SPEEDS: Speed[] = [1, 4, 16, 64];
+
+const dateFormatter = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+function dateFor(startDate: string, day: number): string {
+  const date = new Date(`${startDate}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + day);
+  return dateFormatter.format(date);
+}
+
+function ShdMark() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="size-7 text-primary"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.4}
+      aria-hidden="true"
+    >
+      <path d="M12 2.5 20.5 7v10L12 21.5 3.5 17V7L12 2.5Z" />
+      <path d="M12 6.5 17 9.3v5.4L12 17.5 7 14.7V9.3L12 6.5Z" strokeWidth={0.8} />
+      <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+const HINT_KEY = "dollar-flu:controls-hint";
+
+/** One-time callout pointing at the controls; auto-dismisses and stays dismissed. */
+function ControlsHint() {
+  const [visible, setVisible] = useState(() => {
+    try {
+      return !window.localStorage.getItem(HINT_KEY);
+    } catch {
+      return true;
+    }
+  });
+
+  useEffect(() => {
+    if (!visible) return;
+    const timer = window.setTimeout(() => {
+      setVisible(false);
+      try {
+        window.localStorage.setItem(HINT_KEY, "1");
+      } catch {
+        // private mode: the hint simply shows again next time
+      }
+    }, 7000);
+    return () => window.clearTimeout(timer);
+  }, [visible]);
+
+  if (!visible) return null;
+  const dismiss = () => {
+    setVisible(false);
+    try {
+      window.localStorage.setItem(HINT_KEY, "1");
+    } catch {
+      // private mode: the hint simply shows again next time
+    }
+  };
+  return (
+    <button
+      type="button"
+      onClick={dismiss}
+      className="absolute top-full right-0 z-10 mt-2 flex w-56 flex-col gap-0.5 border border-border bg-popover px-2 py-1.5 text-left animate-in fade-in slide-in-from-top-1 duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:animate-none"
+    >
+      <span className="absolute -top-1 right-16 size-2 rotate-45 border-t border-l border-border bg-popover" />
+      <span className="flex items-center gap-1 text-xs font-semibold uppercase tracking-widest text-primary">
+        Controls
+      </span>
+      <span className="text-xs text-muted-foreground">
+        Outbreak, response and scenario settings live here.
+      </span>
+      <span className="font-data text-xs text-muted-foreground">
+        SPACE play · → step · 1-4 speed
+      </span>
+    </button>
+  );
+}
+
+function MoreMenu() {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={<Button size="icon" variant="ghost" aria-label="More options" />}
+      >
+        <MoreHorizontal aria-hidden="true" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="flex flex-col gap-1 p-1">
+        <DropdownMenuItem className="p-0">
+          <AboutDialog />
+        </DropdownMenuItem>
+        <DropdownMenuItem className="p-0">
+          <DebugDialog />
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+export function Header() {
+  const playing = useSandbox((s) => s.playing);
+  const speed = useSandbox((s) => s.speed);
+  const day = useSandbox((s) => s.day);
+  const config = useSandbox((s) => s.config);
+  const play = useSandbox((s) => s.play);
+  const pause = useSandbox((s) => s.pause);
+  const setSpeed = useSandbox((s) => s.setSpeed);
+  const stepOnce = useSandbox((s) => s.stepOnce);
+
+  return (
+    <header className="flex shrink-0 flex-wrap items-center justify-between gap-3">
+      <div className="flex items-center gap-3">
+        <ShdMark />
+        <div className="flex flex-col">
+          <h1 className="font-display text-2xl leading-none font-semibold uppercase tracking-tight">
+            {appConfig.name}
+          </h1>
+          <span className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
+            SHD {"//"} {appConfig.tagline}
+          </span>
+        </div>
+        {playing && (
+          <span className="flex items-center gap-1.5 text-xs uppercase tracking-widest text-primary">
+            <span className="size-2 animate-pulse rounded-full bg-primary motion-reduce:animate-none" />
+            Live
+          </span>
+        )}
+      </div>
+
+      <div className="flex items-center gap-2">
+        <div className="flex flex-col items-end leading-none">
+          <span className="font-data text-xl tabular-nums text-primary">T+{day}</span>
+          <span className="font-data text-xs text-muted-foreground">
+            {dateFor(config.startDate, day)}
+          </span>
+        </div>
+        <div className="mx-1 h-8 w-px bg-border" />
+        <Button size="icon" variant="ghost" onClick={stepOnce} aria-label="Step one day">
+          <SkipForward aria-hidden="true" />
+        </Button>
+        {playing ? (
+          <Button size="sm" onClick={pause}>
+            <Pause aria-hidden="true" /> Pause
+          </Button>
+        ) : (
+          <Button size="sm" onClick={play}>
+            <Play aria-hidden="true" /> Play
+          </Button>
+        )}
+        <div className="flex items-center">
+          {SPEEDS.map((option) => (
+            <Button
+              key={option}
+              size="xs"
+              variant="ghost"
+              aria-pressed={speed === option}
+              aria-label={`Playback speed ${option}×`}
+              className={speed === option ? "text-primary" : "text-muted-foreground"}
+              onClick={() => setSpeed(option)}
+            >
+              {option}×
+            </Button>
+          ))}
+        </div>
+        <span className="font-data text-xs text-muted-foreground">SEED {config.seed}</span>
+        <span className="relative">
+          <ControlsDialog />
+          <ControlsHint />
+        </span>
+        <MoreMenu />
+      </div>
+    </header>
+  );
+}

@@ -1,0 +1,226 @@
+import { create } from "zustand";
+import { PATCH_META, POPULATION_ROWS } from "@/data/populations";
+import { autoResponseStep, isDetected } from "@/lib/auto-response";
+import { debugLog } from "@/lib/debug-log";
+import { applyIntervention, removeIntervention } from "@/lib/interventions";
+import { OutbreakEngine } from "@/sim/engine";
+import { History } from "@/sim/history";
+import { HORIZON_DAYS } from "@/sim/interventions";
+import { PRESETS, type PresetId } from "@/sim/presets";
+import { buildPatchTree } from "@/sim/tree";
+import type {
+  AutoResponse,
+  DiseaseParams,
+  EventRecord,
+  InterventionKind,
+  Level,
+  PatchId,
+  RunConfig,
+} from "@/sim/types";
+
+export const PATCH_TREE = buildPatchTree(POPULATION_ROWS, PATCH_META);
+
+export type Speed = 1 | 4 | 16 | 64;
+
+export interface ScenarioLike {
+  config: RunConfig;
+}
+
+interface RunState {
+  config: RunConfig;
+  engine: OutbreakEngine;
+  history: History;
+  day: number;
+  events: EventRecord[];
+}
+
+export interface SandboxState extends RunState {
+  playing: boolean;
+  speed: Speed;
+  level: Level;
+  selectedPatch: PatchId | null;
+  compare: { a: RunConfig; b: RunConfig } | null;
+  detectedDay: number | null;
+  presetId: PresetId | null;
+  focusedEvent: string | null;
+  focusEvent: (id: string | null) => void;
+  /** Expanded intel dossier for an event; open pauses the run. */
+  dossierEvent: string | null;
+  openDossier: (id: string) => void;
+  closeDossier: () => void;
+  applyPreset: (id: PresetId) => void;
+  start: (config: RunConfig) => void;
+  play: () => void;
+  pause: () => void;
+  setSpeed: (speed: Speed) => void;
+  stepOnce: () => void;
+  seek: (day: number) => void;
+  advanceDays: (days: number) => void;
+  updateConfig: (partial: Partial<RunConfig>) => void;
+  setInterventionStrength: (kind: InterventionKind, strength: number) => void;
+  setLevel: (level: Level) => void;
+  selectPatch: (id: PatchId | null) => void;
+  setParam: <K extends keyof DiseaseParams>(key: K, value: DiseaseParams[K]) => void;
+  toggleIntervention: (kind: InterventionKind, startDay?: number) => void;
+  setAutoResponse: (auto: AutoResponse) => void;
+  loadScenario: (scenario: ScenarioLike) => void;
+  setCompare: (a: RunConfig, b: RunConfig) => void;
+  clearCompare: () => void;
+}
+
+function freshRun(config: RunConfig): RunState {
+  const engine = new OutbreakEngine(PATCH_TREE, config);
+  const history = new History(PATCH_TREE.leaves, HORIZON_DAYS + 1);
+  history.record(0, engine.snapshot());
+  return { config, engine, history, day: 0, events: [...engine.events()] };
+}
+
+const clampDay = (day: number): number => Math.max(0, Math.min(HORIZON_DAYS, Math.round(day)));
+
+export const createSandboxStore = () =>
+  create<SandboxState>()((set, get) => {
+    const advanceOneDay = (): void => {
+      const { engine, history } = get();
+      const seenEvents = get().events.length;
+      engine.step();
+      const snapshot = engine.snapshot();
+      history.record(engine.day, snapshot);
+
+      for (const event of engine.events().slice(seenEvents)) {
+        debugLog.info("event", `${event.id}: ${event.title}`, {
+          day: event.day,
+          severity: event.severity,
+        });
+      }
+
+      let detectedDay = get().detectedDay;
+      if (detectedDay === null && isDetected(snapshot)) {
+        detectedDay = engine.day;
+        debugLog.warn("outbreak", "detected by agencies", { day: engine.day });
+      }
+      const step = autoResponseStep(get().config, engine.day, snapshot, detectedDay);
+      if (step) {
+        const config = applyIntervention(get().config, step.kind, step.startDay, step.strength);
+        engine.setInterventions(config.interventions);
+        debugLog.info("response", "auto-response enacted", {
+          kind: step.kind,
+          strength: step.strength,
+          day: engine.day,
+        });
+        set({ config });
+      }
+      set({ day: engine.day, events: [...engine.events()], detectedDay });
+    };
+
+    const advance = (days: number): void => {
+      const target = Math.min(get().engine.day + days, HORIZON_DAYS);
+      while (get().engine.day < target) advanceOneDay();
+    };
+
+    return {
+      ...freshRun(PRESETS.canon),
+      playing: false,
+      speed: 4,
+      level: 2,
+      selectedPatch: "US-NY-NYC-MN",
+      compare: null,
+      detectedDay: null,
+      presetId: "canon",
+      focusedEvent: null,
+      dossierEvent: null,
+
+      focusEvent: (focusedEvent) => set({ focusedEvent }),
+      openDossier: (dossierEvent) => {
+        get().pause();
+        set({ dossierEvent, focusedEvent: dossierEvent });
+      },
+      closeDossier: () => set({ dossierEvent: null }),
+      applyPreset: (id) => {
+        debugLog.info("run", "preset applied", { preset: id });
+        set({ ...freshRun(PRESETS[id]), playing: false, detectedDay: null, presetId: id });
+      },
+      start: (config) => {
+        debugLog.info("run", "started", {
+          seed: config.seed,
+          autoResponse: config.autoResponse,
+          interventions: config.interventions.length,
+          initialInfections: config.initialInfections,
+        });
+        set({ ...freshRun(config), playing: false, detectedDay: null });
+      },
+      play: () => {
+        debugLog.debug("playback", "play");
+        set({ playing: true });
+      },
+      pause: () => {
+        debugLog.debug("playback", "pause");
+        set({ playing: false });
+      },
+      setSpeed: (speed) => {
+        debugLog.debug("playback", "speed", { speed });
+        set({ speed });
+      },
+      stepOnce: () => advance(1),
+      seek: (raw) => {
+        const target = clampDay(raw);
+        if (target > get().engine.day) advance(target - get().engine.day);
+        else set({ day: target });
+      },
+      advanceDays: (days) => advance(days),
+      updateConfig: (partial) => {
+        const config = { ...get().config, ...partial };
+        set({ ...freshRun(config), detectedDay: null, presetId: null });
+      },
+      setInterventionStrength: (kind, strength) => {
+        const config = get().config;
+        const entry = config.interventions.find((item) => item.kind === kind);
+        if (!entry) return;
+        const next = applyIntervention(config, kind, entry.startDay, strength, entry.endDay);
+        get().engine.setInterventions(next.interventions);
+        set({ config: next });
+      },
+      setLevel: (level) => {
+        debugLog.debug("view", "level", { level });
+        set({ level });
+      },
+      selectPatch: (selectedPatch) => {
+        debugLog.debug("view", "patch selected", { selectedPatch });
+        set({ selectedPatch });
+      },
+      setParam: (key, value) => {
+        const config = get().config;
+        const next: RunConfig = {
+          ...config,
+          params: { ...config.params, [key]: value },
+        };
+        set({ ...freshRun(next), presetId: null });
+      },
+      toggleIntervention: (kind, startDay) => {
+        const config = get().config;
+        const existing = config.interventions.find((entry) => entry.kind === kind);
+        const from = startDay ?? get().day;
+        // A bank holiday is temporary by nature (1933: 9 days; Greece 2015: ~21).
+        const endDay = kind === "bankHoliday" ? from + 14 : undefined;
+        const next = existing
+          ? removeIntervention(config, kind)
+          : applyIntervention(config, kind, from, 0.7, endDay);
+        get().engine.setInterventions(next.interventions);
+        set({ config: next });
+      },
+      setAutoResponse: (autoResponse) => {
+        debugLog.info("response", "auto-response mode", { autoResponse });
+        set({ config: { ...get().config, autoResponse } });
+      },
+      loadScenario: (scenario) => {
+        debugLog.info("scenario", "loaded", { seed: scenario.config.seed });
+        set({ ...freshRun(scenario.config), playing: false, detectedDay: null, presetId: null });
+      },
+      setCompare: (a, b) => {
+        debugLog.info("compare", "runs set", { a: a.seed, b: b.seed });
+        set({ compare: { a, b } });
+      },
+      clearCompare: () => set({ compare: null }),
+    };
+  });
+
+export const useSandbox = createSandboxStore();

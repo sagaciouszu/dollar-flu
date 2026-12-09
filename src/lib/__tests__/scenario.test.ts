@@ -1,0 +1,50 @@
+import {
+  decodeShareCode,
+  encodeShareCode,
+  listScenarios,
+  loadScenario,
+  type Scenario,
+  saveScenario,
+} from "@/lib/scenario";
+import { PRESETS } from "@/sim/presets";
+
+function memoryStorage(): Storage {
+  const map = new Map<string, string>();
+  return {
+    get length() {
+      return map.size;
+    },
+    clear: () => map.clear(),
+    getItem: (key) => map.get(key) ?? null,
+    key: (index) => [...map.keys()][index] ?? null,
+    removeItem: (key) => void map.delete(key),
+    setItem: (key, value) => void map.set(key, value),
+  };
+}
+
+const SCENARIO: Scenario = {
+  v: 1,
+  name: "wow",
+  createdAt: "2026-12-08",
+  config: PRESETS.extrapolated,
+};
+
+it("round-trips a scenario through a share code", () => {
+  expect(decodeShareCode(encodeShareCode(SCENARIO))).toEqual(SCENARIO);
+});
+
+it("rejects corrupt and stale codes readably", () => {
+  expect(() => decodeShareCode("DF1.not-base64!!")).toThrow(/invalid|corrupt/i);
+  const stale = btoa(JSON.stringify({ v: 2, name: "x", createdAt: "2026-12-08", config: {} }));
+  expect(() => decodeShareCode(`DF1.${stale}`)).toThrow(/version/i);
+});
+
+it("never persists results", () => {
+  const storage = memoryStorage();
+  saveScenario(SCENARIO, storage);
+  const raw = JSON.parse(storage.getItem("dollar-flu.scenarios") ?? "[]")[0];
+  expect(Object.keys(raw).sort()).toEqual(["config", "createdAt", "name", "v"]);
+  expect(listScenarios(storage).map((s) => s.name)).toEqual(["wow"]);
+  expect(loadScenario("wow", storage)?.config.seed).toBe(SCENARIO.config.seed);
+  expect(loadScenario("nope", storage)).toBeNull();
+});
