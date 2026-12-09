@@ -249,6 +249,11 @@
     stroke-opacity: 1;
     stroke-width: 1.2;
   }
+  .map-region:focus-visible {
+    outline: none;
+    stroke: var(--ring);
+    stroke-width: 2;
+  }
   .hotspot-pulse {
     animation: hotspot-pulse 2.4s ease-out infinite;
     transform-box: fill-box;

@@ -34,6 +34,7 @@ export function TravelArcs({ links }: TravelArcsProps) {
             strokeOpacity={0.15 + strength * 0.5}
             strokeWidth={0.5 + strength * 1.5}
             strokeDasharray="3 5"
+            vectorEffect="non-scaling-stroke"
           />
         );
       })}

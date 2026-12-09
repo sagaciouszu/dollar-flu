@@ -1,4 +1,4 @@
-import { geoArea, geoBounds, geoCentroid } from "d3-geo";
+import { geoArea, geoBounds, geoCentroid, geoContains } from "d3-geo";
 import type { Feature, FeatureCollection } from "geojson";
 import { feature, merge } from "topojson-client";
 import type { GeometryCollection, Topology } from "topojson-specification";
@@ -25,10 +25,56 @@ function centroidsByFeatureId(
   const out = new Map<string, [number, number]>();
   for (const f of fc.features as Feature[]) {
     if (f.id === undefined || f.id === null) continue;
-    const [lon, lat] = geoCentroid(f);
-    out.set(String(f.id), [lon, lat]);
+    out.set(String(f.id), anchorPoint(f));
   }
   return out;
+}
+
+/**
+ * A point guaranteed to sit on the feature, for markers and labels.
+ *
+ * geoCentroid is a spherical average: for concave or multi-part shapes
+ * (Hawaii, France, Indonesia...) it lands in open water. Try the centroid
+ * first, then the centroid of each polygon part largest-first, then the
+ * bounding-box centre - whichever is actually contained by the feature.
+ */
+export function anchorPoint(f: Feature): [number, number] {
+  const centroid = geoCentroid(f);
+  if (geoContains(f, centroid)) return centroid;
+  const geometry = f.geometry;
+  const polygons =
+    geometry.type === "Polygon"
+      ? [geometry.coordinates]
+      : geometry.type === "MultiPolygon"
+        ? geometry.coordinates
+        : [];
+  const ranked = polygons
+    .map((p) => ({ p, area: geoArea({ type: "Polygon", coordinates: p } as never) }))
+    .sort((a, b) => b.area - a.area);
+  for (const { p } of ranked) {
+    const part = {
+      type: "Feature",
+      properties: {},
+      geometry: { type: "Polygon", coordinates: p },
+    } as Feature;
+    const c = geoCentroid(part);
+    if (geoContains(f, c)) return c;
+  }
+  const [[west, south], [east, north]] = geoBounds(f);
+  const boxCentre: [number, number] = [(west + east) / 2, (south + north) / 2];
+  if (geoContains(f, boxCentre)) return boxCentre;
+  // Last resort for shapes with holes: scan the bounding box.
+  const steps = 8;
+  for (let i = 1; i < steps; i++) {
+    for (let j = 1; j < steps; j++) {
+      const candidate: [number, number] = [
+        west + ((east - west) * i) / steps,
+        south + ((north - south) * j) / steps,
+      ];
+      if (geoContains(f, candidate)) return candidate;
+    }
+  }
+  return centroid;
 }
 
 let cache: {
@@ -99,10 +145,13 @@ const BORO_CODE: Record<number, string> = {
 
 // A few source polygons are wound the wrong way for spherical GeoJSON, which
 // makes d3-geo treat them as the whole planet minus a speck (world-sized bounds).
+// Decide on the exterior ring only, then reverse every ring of that polygon so
+// the holes keep their relation to it. A well-wound exterior with an odd hole
+// must not be flipped.
 function rewindPolygon(polygon: number[][][]): number[][][] {
-  const area = geoArea({ type: "Polygon", coordinates: polygon } as never);
-  if (area <= 2 * Math.PI) return polygon;
-  return polygon.map((ring) => [...ring].reverse());
+  const exteriorArea = geoArea({ type: "Polygon", coordinates: [polygon[0]] } as never);
+  if (exteriorArea <= 2 * Math.PI) return polygon;
+  return polygon.map((ring) => [...ring].reverse()) as number[][][];
 }
 
 export function nycBoroughFeatures(): FeatureCollection {
@@ -117,7 +166,13 @@ export function nycBoroughFeatures(): FeatureCollection {
         return {
           ...f,
           id: code ?? "??",
-          geometry: { ...geometry, coordinates: geometry.coordinates.map(rewindPolygon) },
+          geometry: {
+            ...geometry,
+            coordinates:
+              geometry.type === "Polygon"
+                ? [rewindPolygon(geometry.coordinates as unknown as number[][][])]
+                : geometry.coordinates.map(rewindPolygon),
+          },
         };
       }),
     } as unknown as FeatureCollection;

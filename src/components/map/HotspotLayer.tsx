@@ -59,6 +59,11 @@ export function HotspotLayer({
                 fillOpacity={0.9}
                 stroke="#202226"
                 strokeWidth={0.8}
+              />
+              {/* The hit area matches the visible ring, not just the small core. */}
+              <circle
+                r={ring}
+                fill="transparent"
                 onClick={() => onSelect(spot.id)}
                 onKeyDown={(event) => {
                   if (event.key === "Enter" || event.key === " ") {

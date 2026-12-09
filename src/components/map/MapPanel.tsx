@@ -1,7 +1,7 @@
 // biome-ignore-all lint/a11y/useSemanticElements: interactive SVG map elements cannot be <button>
 import type { Feature, Polygon } from "geojson";
 import { Map as MapIcon, Maximize, Minimize, Minus, Plus, Scan } from "lucide-react";
-import { type MouseEvent, type PointerEvent, useEffect, useMemo, useRef, useState } from "react";
+import { type MouseEvent, useEffect, useMemo, useRef, useState } from "react";
 import { SectionHeading } from "@/components/dashboard/SectionHeading";
 import { ChoroplethLayer } from "@/components/map/ChoroplethLayer";
 import { HotspotLayer, type HotspotMarker } from "@/components/map/HotspotLayer";
@@ -41,7 +41,14 @@ import {
 import { NYC_POIS } from "@/data/pois";
 import { declutterLabels, type LabelBox, prioritizeLabelIds } from "@/lib/regions";
 import { formatCompact } from "@/lib/series";
-import { clampPan, IDENTITY_ZOOM, type ZoomView, zoomAt, zoomTransform } from "@/lib/zoom";
+import {
+  clampPan,
+  IDENTITY_ZOOM,
+  viewBoxPoint,
+  type ZoomView,
+  zoomAt,
+  zoomTransform,
+} from "@/lib/zoom";
 import { activeOf } from "@/sim/aggregate";
 import { patchRt } from "@/sim/rt";
 import { viewNodes } from "@/sim/tree";
@@ -163,6 +170,45 @@ export function MapPanel({
     setView(IDENTITY_ZOOM);
     setHover(null);
   }, [level]);
+
+  // The SVG is fitted from its 960x540 viewBox into the panel: markers must
+  // divide by that fit scale too, not only by the zoom, to stay screen-sized.
+  const [frameSize, setFrameSize] = useState({ width: WIDTH, height: HEIGHT });
+  useEffect(() => {
+    const el = svgRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const measure = () => {
+      const rect = el.getBoundingClientRect();
+      if (rect.width && rect.height) setFrameSize({ width: rect.width, height: rect.height });
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  // React attaches wheel listeners passively at the root, so preventDefault
+  // there is ignored; own the listener to stop the page scrolling while zooming.
+  useEffect(() => {
+    const el = svgRef.current;
+    if (!el) return;
+    const handleWheel = (event: WheelEvent) => {
+      const point = viewBoxPoint(el.getBoundingClientRect(), event.clientX, event.clientY, [
+        WIDTH,
+        HEIGHT,
+      ]);
+      if (!point) return;
+      event.preventDefault();
+      setView((current) =>
+        clampPan(zoomAt(current, event.deltaY < 0 ? 1.2 : 0.8, point, [WIDTH, HEIGHT]), [
+          WIDTH,
+          HEIGHT,
+        ]),
+      );
+    };
+    el.addEventListener("wheel", handleWheel, { passive: false });
+    return () => el.removeEventListener("wheel", handleWheel);
+  }, []);
   // Legend-driven emphasis: dim every marker class that is not being pointed at.
   const dim = (kind: string) =>
     `transition-opacity duration-200 ${highlight && highlight !== kind ? "opacity-20" : ""}`;
@@ -188,19 +234,6 @@ export function MapPanel({
     setView((current) =>
       clampPan(zoomAt(current, factor, [WIDTH / 2, HEIGHT / 2], [WIDTH, HEIGHT]), [WIDTH, HEIGHT]),
     );
-  };
-
-  const toViewBox = (event: MouseEvent | PointerEvent): [number, number] | null => {
-    const rect = svgRef.current?.getBoundingClientRect();
-    if (!rect) return null;
-    const scale = Math.min(rect.width / WIDTH, rect.height / HEIGHT);
-    if (!scale) return null;
-    const offsetX = (rect.width - WIDTH * scale) / 2;
-    const offsetY = (rect.height - HEIGHT * scale) / 2;
-    return [
-      (event.clientX - rect.left - offsetX) / scale,
-      (event.clientY - rect.top - offsetY) / scale,
-    ];
   };
 
   const allHotspots: HotspotMarker[] = [];
@@ -237,7 +270,8 @@ export function MapPanel({
 
   // Zoom-adaptive detail: text and markers keep their screen size while the
   // geometry zooms, and a closer view is allowed to carry more labels.
-  const inverse = 1 / Math.max(1, view.k);
+  const viewScale = Math.min(frameSize.width / WIDTH, frameSize.height / HEIGHT) || 1;
+  const inverse = 1 / (Math.max(1, view.k) * viewScale);
 
   // Path strings are pure functions of the projection and the static geometry:
   // memoize them so hover and zoom re-renders never re-project the map.
@@ -250,12 +284,25 @@ export function MapPanel({
     () => (level === 2 ? projection.path(nycContextCounties()) : ""),
     [level, projection],
   );
-  const playspacePath = useMemo(() => projection.path(PLAYSPACE_SHAPE), [projection]);
-  const westSidePierPath = useMemo(() => projection.path(WEST_SIDE_PIER_SHAPE), [projection]);
-  const darkZoneOutlinePath = useMemo(() => projection.path(DARK_ZONE_OUTLINE_SHAPE), [projection]);
+  // The Division overlay only exists on the NYC view: don't project it elsewhere.
+  const playspacePath = useMemo(
+    () => (level === 2 ? projection.path(PLAYSPACE_SHAPE) : ""),
+    [level, projection],
+  );
+  const westSidePierPath = useMemo(
+    () => (level === 2 ? projection.path(WEST_SIDE_PIER_SHAPE) : ""),
+    [level, projection],
+  );
+  const darkZoneOutlinePath = useMemo(
+    () => (level === 2 ? projection.path(DARK_ZONE_OUTLINE_SHAPE) : ""),
+    [level, projection],
+  );
   const darkZoneSectorPaths = useMemo(
-    () => DARK_ZONE_SECTOR_SHAPES.map((s) => ({ id: s.sector.id, d: projection.path(s.feature) })),
-    [projection],
+    () =>
+      level === 2
+        ? DARK_ZONE_SECTOR_SHAPES.map((s) => ({ id: s.sector.id, d: projection.path(s.feature) }))
+        : [],
+    [level, projection],
   );
 
   // Same labeling convention at every level: name what the view actually shows
@@ -363,19 +410,10 @@ export function MapPanel({
               viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
               className="h-full w-full cursor-grab touch-none active:cursor-grabbing"
               preserveAspectRatio="xMidYMid meet"
-              role="img"
+              role="group"
               aria-label={`${LEVEL_LABELS[level]} outbreak map`}
-              onWheel={(event) => {
-                const point = toViewBox(event);
-                if (!point) return;
-                setView((current) =>
-                  clampPan(zoomAt(current, event.deltaY < 0 ? 1.2 : 0.8, point, [WIDTH, HEIGHT]), [
-                    WIDTH,
-                    HEIGHT,
-                  ]),
-                );
-              }}
               onPointerDown={(event) => {
+                event.currentTarget.setPointerCapture?.(event.pointerId);
                 dragRef.current = { x: event.clientX, y: event.clientY, moved: false };
               }}
               onPointerMove={(event) => {
@@ -396,7 +434,8 @@ export function MapPanel({
                   ]),
                 );
               }}
-              onPointerUp={() => {
+              onPointerUp={(event) => {
+                event.currentTarget.releasePointerCapture?.(event.pointerId);
                 if (dragRef.current?.moved) {
                   suppressClickRef.current = true;
                   setTimeout(() => {

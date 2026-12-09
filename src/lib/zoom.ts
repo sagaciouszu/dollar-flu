@@ -41,3 +41,29 @@ export function zoomTransform(view: ZoomView, frame: [number, number]): string {
   const [cx, cy] = [frame[0] / 2, frame[1] / 2];
   return `translate(${view.x} ${view.y}) translate(${cx} ${cy}) scale(${view.k}) translate(${-cx} ${-cy})`;
 }
+
+/** The box an SVG occupies on screen, in CSS pixels. */
+export interface ViewBoxRect {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+/**
+ * Maps a client-space point onto viewBox coordinates, honouring the
+ * `preserveAspectRatio="xMidYMid meet"` letterboxing the map uses.
+ * Returns null when the element has no laid-out size.
+ */
+export function viewBoxPoint(
+  rect: ViewBoxRect,
+  clientX: number,
+  clientY: number,
+  frame: [number, number],
+): [number, number] | null {
+  const scale = Math.min(rect.width / frame[0], rect.height / frame[1]);
+  if (!scale) return null;
+  const offsetX = (rect.width - frame[0] * scale) / 2;
+  const offsetY = (rect.height - frame[1] * scale) / 2;
+  return [(clientX - rect.left - offsetX) / scale, (clientY - rect.top - offsetY) / scale];
+}
