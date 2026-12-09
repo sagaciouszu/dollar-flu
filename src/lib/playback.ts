@@ -14,6 +14,8 @@ export interface PlaybackOptions {
   getSpeed: () => number;
   getDay: () => number;
   maxDays: number;
+  /** Called once the horizon is reached, so the UI can leave its playing state. */
+  onComplete?: () => void;
 }
 
 /** requestAnimationFrame driver for the simulation clock. */
@@ -46,6 +48,7 @@ export class PlaybackLoop {
     if (days > 0) {
       if (this.options.getDay() >= this.options.maxDays) {
         this.stop();
+        this.options.onComplete?.();
         return;
       }
       this.options.advance(days);

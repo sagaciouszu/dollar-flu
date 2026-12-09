@@ -120,7 +120,14 @@ export function EventDossier() {
           <span className="text-xs text-muted-foreground">
             Simulation paused while the dossier is open.
           </span>
-          <Button size="xs" variant="outline" onClick={play}>
+          <Button
+            size="xs"
+            variant="outline"
+            onClick={() => {
+              closeDossier();
+              play();
+            }}
+          >
             <Play aria-hidden="true" /> Resume
           </Button>
         </div>

@@ -1,4 +1,4 @@
-import { daysToAdvance } from "@/lib/playback";
+import { daysToAdvance, PlaybackLoop } from "@/lib/playback";
 
 it("accumulates whole days at the requested speed", () => {
   expect(daysToAdvance(1000, 4, 0)).toEqual({ days: 4, carry: 0 });
@@ -18,4 +18,28 @@ it("carries the fraction to the next frame", () => {
   const fifth = daysToAdvance(100, 1, fourth.carry);
   expect(fifth.days).toBe(0);
   expect(daysToAdvance(1000, 1, 0).days).toBe(1);
+});
+
+it("reports completion instead of silently stopping at the horizon", () => {
+  let frame: FrameRequestCallback | null = null;
+  vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
+    frame = callback;
+    return 1;
+  });
+  vi.stubGlobal("cancelAnimationFrame", () => {});
+  const advance = vi.fn();
+  const onComplete = vi.fn();
+  const loop = new PlaybackLoop({
+    advance,
+    getSpeed: () => 4,
+    getDay: () => 720,
+    maxDays: 720,
+    onComplete,
+  });
+  loop.start();
+  (frame as unknown as FrameRequestCallback)(1000); // first frame: no elapsed time
+  (frame as unknown as FrameRequestCallback)(2000); // one second at 4x: past the horizon
+  expect(advance).not.toHaveBeenCalled();
+  expect(onComplete).toHaveBeenCalledTimes(1);
+  vi.unstubAllGlobals();
 });

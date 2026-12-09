@@ -45,6 +45,7 @@ export default function App() {
       getSpeed: () => useSandbox.getState().speed,
       getDay: () => useSandbox.getState().day,
       maxDays: HORIZON_DAYS,
+      onComplete: () => useSandbox.getState().pause(),
     });
     loop.start();
     loopRef.current = loop;

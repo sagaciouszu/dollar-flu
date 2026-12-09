@@ -24,6 +24,7 @@ export interface MapZoom {
     onPointerDown: (event: PointerEvent<SVGSVGElement>) => void;
     onPointerMove: (event: PointerEvent<SVGSVGElement>) => void;
     onPointerUp: (event: PointerEvent<SVGSVGElement>) => void;
+    onPointerCancel: () => void;
     onPointerLeave: () => void;
   };
 }
@@ -98,7 +99,13 @@ export function useMapZoom({ level, svgRef, width, height }: UseMapZoomOptions):
     clickSuppressed: () => suppressClickRef.current,
     pointerHandlers: {
       onPointerDown: (event) => {
-        event.currentTarget.setPointerCapture?.(event.pointerId);
+        // Capture keeps the drag alive outside the SVG, but the pointer may
+        // already be gone (a cancelled touch, a synthetic event): drag anyway.
+        try {
+          event.currentTarget.setPointerCapture(event.pointerId);
+        } catch {
+          // no active pointer to capture - pointermove still works while inside
+        }
         dragRef.current = { x: event.clientX, y: event.clientY, moved: false };
       },
       onPointerMove: (event) => {
@@ -117,13 +124,21 @@ export function useMapZoom({ level, svgRef, width, height }: UseMapZoomOptions):
         );
       },
       onPointerUp: (event) => {
-        event.currentTarget.releasePointerCapture?.(event.pointerId);
+        try {
+          event.currentTarget.releasePointerCapture(event.pointerId);
+        } catch {
+          // capture was never taken, or the pointer is already gone
+        }
         if (dragRef.current?.moved) {
           suppressClickRef.current = true;
           setTimeout(() => {
             suppressClickRef.current = false;
           }, 0);
         }
+        dragRef.current = null;
+      },
+      onPointerCancel: () => {
+        // A cancelled gesture produces no click, so nothing to suppress.
         dragRef.current = null;
       },
       onPointerLeave: () => {
