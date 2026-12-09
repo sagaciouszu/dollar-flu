@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { AboutDialog } from "@/components/sandbox/AboutDialog";
 import { ControlsDialog } from "@/components/sandbox/ControlsDialog";
 import { DebugDialog } from "@/components/sandbox/DebugDialog";
+import { StatusBadge } from "@/components/shd/StatusBadge";
+import { TickRule } from "@/components/shd/TickRule";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -149,23 +151,26 @@ export function Header() {
   const stepOnce = useSandbox((s) => s.stepOnce);
 
   return (
-    <header className="flex shrink-0 flex-wrap items-center justify-between gap-3">
+    <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-border/50 pb-2">
       <div className="flex items-center gap-3">
         <ShdMark />
         <div className="flex flex-col">
           <h1 className="font-display text-2xl leading-none font-semibold uppercase tracking-tight">
             {appConfig.name}
           </h1>
-          <span className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
+          <span className="flex items-center gap-1 font-data text-xs uppercase tracking-[0.2em] text-muted-foreground">
+            <span className="text-primary" aria-hidden="true">
+              ▸
+            </span>
             SHD {"//"} {appConfig.tagline}
           </span>
         </div>
-        {playing && (
-          <span className="flex items-center gap-1.5 text-xs uppercase tracking-widest text-primary">
-            <span className="size-2 animate-pulse rounded-full bg-primary motion-reduce:animate-none" />
-            Live
-          </span>
+        {playing ? (
+          <StatusBadge status="nominal">Live</StatusBadge>
+        ) : (
+          <StatusBadge status="standby">Held</StatusBadge>
         )}
+        <TickRule className="hidden min-w-8 flex-1 sm:block" />
       </div>
 
       <div className="flex flex-wrap items-center justify-end gap-2">
