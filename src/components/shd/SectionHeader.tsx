@@ -27,7 +27,7 @@ export function SectionHeader({ icon: Icon, title, right, glyph = "▸" }: Secti
       </h2>
       <TickRule className="min-w-2 flex-1" />
       {right && (
-        <div className="flex shrink-0 items-center gap-1 font-data text-xs uppercase tracking-widest text-muted-foreground">
+        <div className="hud-meta flex shrink-0 items-center gap-1">
           {right}
         </div>
       )}

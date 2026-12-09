@@ -354,7 +354,18 @@ export function MapPanel({
             No map data for this level.
           </div>
         ) : (
-          <div ref={containerRef} className="map-field relative min-h-72 flex-1">
+          <div
+            ref={containerRef}
+            className="map-field relative min-h-72 flex-1 border border-border/40"
+          >
+            <span className="shd-corner hud-map-corner shd-corner-tl" aria-hidden="true" />
+            <span className="shd-corner hud-map-corner shd-corner-tr" aria-hidden="true" />
+            <span className="shd-corner hud-map-corner shd-corner-bl" aria-hidden="true" />
+            <span className="shd-corner hud-map-corner shd-corner-br" aria-hidden="true" />
+            <span className="hud-map-ticks" aria-hidden="true" />
+            <span className="hud-meta pointer-events-none absolute top-1 left-2 z-10">
+              {LEVEL_LABELS[level]} {"//"} {nodes.length} REGIONS {"//"} x{view.k.toFixed(1)}
+            </span>
             <svg
               ref={svgRef}
               viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
