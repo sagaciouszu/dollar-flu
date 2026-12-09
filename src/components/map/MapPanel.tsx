@@ -148,7 +148,7 @@ export function MapPanel({
   const containerRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const [hover, setHover] = useState<{ id: PatchId; x: number; y: number } | null>(null);
-  const [highlight, setHighlight] = useState<string | null>(null);
+  const [hiddenLayers, setHiddenLayers] = useState<Set<string>>(() => new Set());
   const zoom = useMapZoom({ level, svgRef, width: WIDTH, height: HEIGHT });
   const { view, inverse } = zoom;
 
@@ -159,9 +159,16 @@ export function MapPanel({
     setHover(null);
   }, [level]);
 
-  // Legend-driven emphasis: dim every marker class that is not being pointed at.
+  // Legend-driven layer switches: a hidden layer is dimmed to the background.
   const dim = (kind: string) =>
-    `transition-opacity duration-200 ${highlight && highlight !== kind ? "opacity-20" : ""}`;
+    `transition-opacity duration-200 ${hiddenLayers.has(kind) ? "opacity-20" : ""}`;
+  const toggleLayer = (kind: string) =>
+    setHiddenLayers((current) => {
+      const next = new Set(current);
+      if (next.has(kind)) next.delete(kind);
+      else next.add(kind);
+      return next;
+    });
 
   const handleHover = (id: PatchId | null, event?: MouseEvent) => {
     if (!id) {
@@ -404,6 +411,7 @@ export function MapPanel({
                     onSelect={select}
                     onHover={handleHover}
                     inverse={inverse}
+                    showLabels={view.k >= 2}
                   />
                 </g>
                 {selected &&
@@ -646,7 +654,8 @@ export function MapPanel({
             <div className="absolute right-2 bottom-2">
               <MapLegend
                 level={level}
-                onHighlight={setHighlight}
+                hidden={hiddenLayers}
+                onToggle={toggleLayer}
                 hasLinks={arcLinks.length > 0}
                 hasMilestones={visibleMilestones.length > 0}
               />
