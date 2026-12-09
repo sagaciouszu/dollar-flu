@@ -1,0 +1,134 @@
+import { type PointerEvent, type RefObject, useEffect, useRef, useState } from "react";
+import { clampPan, IDENTITY_ZOOM, viewBoxPoint, type ZoomView, zoomAt } from "@/lib/zoom";
+import type { Level } from "@/sim/types";
+
+interface UseMapZoomOptions {
+  level: Level;
+  svgRef: RefObject<SVGSVGElement | null>;
+  width: number;
+  height: number;
+}
+
+export interface MapZoom {
+  view: ZoomView;
+  /**
+   * Screen-size compensation for markers and text: 1 divided by the zoom and
+   * by the viewBox fit scale, so glyphs keep their pixel size at any zoom.
+   */
+  inverse: number;
+  zoomBy: (factor: number) => void;
+  reset: () => void;
+  /** True for the click that ends a drag: callers must ignore it. */
+  clickSuppressed: () => boolean;
+  pointerHandlers: {
+    onPointerDown: (event: PointerEvent<SVGSVGElement>) => void;
+    onPointerMove: (event: PointerEvent<SVGSVGElement>) => void;
+    onPointerUp: (event: PointerEvent<SVGSVGElement>) => void;
+    onPointerLeave: () => void;
+  };
+}
+
+/**
+ * Zoom and pan for the outbreak map: wheel zoom about the cursor, drag to pan,
+ * buttons for both, and the fit-scale measurement that keeps markers honest.
+ * A level change is a new map, so the view resets with it.
+ */
+export function useMapZoom({ level, svgRef, width, height }: UseMapZoomOptions): MapZoom {
+  const frame: [number, number] = [width, height];
+  const [view, setView] = useState<ZoomView>(IDENTITY_ZOOM);
+  const dragRef = useRef<{ x: number; y: number; moved: boolean } | null>(null);
+  const suppressClickRef = useRef(false);
+
+  // A new level is a new map: a leftover zoom window would open it in a corner.
+  useEffect(() => {
+    void level;
+    setView(IDENTITY_ZOOM);
+  }, [level]);
+
+  // The SVG is fitted from its viewBox into the panel: markers must divide by
+  // that fit scale too, not only by the zoom, to stay screen-sized.
+  const [frameSize, setFrameSize] = useState({ width, height });
+  useEffect(() => {
+    const el = svgRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const measure = () => {
+      const rect = el.getBoundingClientRect();
+      if (rect.width && rect.height) setFrameSize({ width: rect.width, height: rect.height });
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [svgRef]);
+
+  // React attaches wheel listeners passively at the root, so preventDefault
+  // there is ignored; own the listener to stop the page scrolling while zooming.
+  useEffect(() => {
+    const el = svgRef.current;
+    if (!el) return;
+    const handleWheel = (event: WheelEvent) => {
+      const point = viewBoxPoint(el.getBoundingClientRect(), event.clientX, event.clientY, [
+        width,
+        height,
+      ]);
+      if (!point) return;
+      event.preventDefault();
+      setView((current) =>
+        clampPan(zoomAt(current, event.deltaY < 0 ? 1.2 : 0.8, point, [width, height]), [
+          width,
+          height,
+        ]),
+      );
+    };
+    el.addEventListener("wheel", handleWheel, { passive: false });
+    return () => el.removeEventListener("wheel", handleWheel);
+  }, [svgRef, width, height]);
+
+  const viewScale = Math.min(frameSize.width / width, frameSize.height / height) || 1;
+  const inverse = 1 / (Math.max(1, view.k) * viewScale);
+
+  const zoomBy = (factor: number) =>
+    setView((current) => clampPan(zoomAt(current, factor, [width / 2, height / 2], frame), frame));
+
+  return {
+    view,
+    inverse,
+    zoomBy,
+    reset: () => setView(IDENTITY_ZOOM),
+    clickSuppressed: () => suppressClickRef.current,
+    pointerHandlers: {
+      onPointerDown: (event) => {
+        event.currentTarget.setPointerCapture?.(event.pointerId);
+        dragRef.current = { x: event.clientX, y: event.clientY, moved: false };
+      },
+      onPointerMove: (event) => {
+        const drag = dragRef.current;
+        if (!drag) return;
+        const dx = event.clientX - drag.x;
+        const dy = event.clientY - drag.y;
+        if (!drag.moved && Math.hypot(dx, dy) < 3) return;
+        drag.moved = true;
+        drag.x = event.clientX;
+        drag.y = event.clientY;
+        const rect = svgRef.current?.getBoundingClientRect();
+        const scale = rect ? Math.min(rect.width / width, rect.height / height) || 1 : 1;
+        setView((current) =>
+          clampPan({ ...current, x: current.x + dx / scale, y: current.y + dy / scale }, frame),
+        );
+      },
+      onPointerUp: (event) => {
+        event.currentTarget.releasePointerCapture?.(event.pointerId);
+        if (dragRef.current?.moved) {
+          suppressClickRef.current = true;
+          setTimeout(() => {
+            suppressClickRef.current = false;
+          }, 0);
+        }
+        dragRef.current = null;
+      },
+      onPointerLeave: () => {
+        dragRef.current = null;
+      },
+    },
+  };
+}

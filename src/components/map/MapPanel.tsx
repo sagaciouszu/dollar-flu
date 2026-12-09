@@ -1,9 +1,9 @@
 // biome-ignore-all lint/a11y/useSemanticElements: interactive SVG map elements cannot be <button>
-import type { Feature, Polygon } from "geojson";
 import { Map as MapIcon, Maximize, Minimize, Minus, Plus, Scan } from "lucide-react";
 import { type MouseEvent, useEffect, useMemo, useRef, useState } from "react";
 import { SectionHeading } from "@/components/dashboard/SectionHeading";
 import { ChoroplethLayer } from "@/components/map/ChoroplethLayer";
+import { DivisionOverlay } from "@/components/map/DivisionOverlay";
 import { HotspotLayer, type HotspotMarker } from "@/components/map/HotspotLayer";
 import { MapLegend } from "@/components/map/MapLegend";
 import {
@@ -19,17 +19,13 @@ import {
   usProjection,
   worldProjection,
 } from "@/components/map/projection";
+import { RegionLabels } from "@/components/map/RegionLabels";
 import { type ArcLink, TravelArcs } from "@/components/map/TravelArcs";
+import { useMapZoom } from "@/components/map/useMapZoom";
 import { Frame, FrameHeader, FramePanel } from "@/components/reui/frame";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  DARK_ZONE_SECTORS,
-  DARK_ZONE_ZONE,
-  DIVISION_PLAYSPACE,
-  DIVISION_ZONES,
-  WEST_SIDE_PIER,
-} from "@/data/division";
+import { DIVISION_ZONES } from "@/data/division";
 import {
   nycBoroughFeatures,
   nycContextCounties,
@@ -41,14 +37,7 @@ import {
 import { NYC_POIS } from "@/data/pois";
 import { declutterLabels, type LabelBox, prioritizeLabelIds } from "@/lib/regions";
 import { formatCompact } from "@/lib/series";
-import {
-  clampPan,
-  IDENTITY_ZOOM,
-  viewBoxPoint,
-  type ZoomView,
-  zoomAt,
-  zoomTransform,
-} from "@/lib/zoom";
+import { zoomTransform } from "@/lib/zoom";
 import { activeOf } from "@/sim/aggregate";
 import { patchRt } from "@/sim/rt";
 import { viewNodes } from "@/sim/tree";
@@ -110,66 +99,6 @@ const LEVEL_LABELS: Record<Level, string> = {
 // Which POI keeps its name when two labels cannot share the same space.
 const POI_PRIORITY: Record<string, number> = { hub: 0, hospital: 1, airport: 2, vault: 3 };
 
-/**
- * Region names on the map: one text style at every level, anchored above the
- * region's centroid. `shorten` only changes the wording (state codes, ellipses),
- * never the placement, so a label never jumps when the level changes.
- */
-function RegionLabels({
-  ids,
-  tree,
-  centroids,
-  projection,
-  inverse,
-  shorten,
-}: {
-  ids: readonly PatchId[];
-  tree: PatchTree;
-  centroids: Map<PatchId, [number, number]>;
-  projection: ProjectedMap;
-  inverse: number;
-  shorten?: (id: PatchId, name: string) => string;
-}) {
-  return (
-    <>
-      {ids.map((id) => {
-        const point = centroids.get(id);
-        const projected = point ? projection(point) : null;
-        if (!projected) return null;
-        const name = tree.nodes.get(id)?.name ?? id;
-        return (
-          <text
-            key={id}
-            x={projected[0]}
-            y={projected[1] - 12 * inverse}
-            textAnchor="middle"
-            fontSize={9 * inverse}
-            fill="#f4ffff"
-            opacity={0.55}
-            className="font-display uppercase tracking-widest"
-          >
-            {shorten ? shorten(id, name) : name}
-          </text>
-        );
-      })}
-    </>
-  );
-}
-
-// The Division overlay is static geometry: build its GeoJSON once per module.
-const divisionFeature = (points: [number, number][]): Feature<Polygon> => ({
-  type: "Feature",
-  properties: {},
-  geometry: { type: "Polygon", coordinates: [points] },
-});
-const PLAYSPACE_SHAPE = divisionFeature(DIVISION_PLAYSPACE.points);
-const WEST_SIDE_PIER_SHAPE = divisionFeature(WEST_SIDE_PIER.points);
-const DARK_ZONE_OUTLINE_SHAPE = divisionFeature(DARK_ZONE_ZONE.points);
-const DARK_ZONE_SECTOR_SHAPES = DARK_ZONE_SECTORS.map((sector) => ({
-  sector,
-  feature: divisionFeature(sector.points),
-}));
-
 export function MapPanel({
   tree,
   level,
@@ -204,57 +133,18 @@ export function MapPanel({
   const centroids = useMemo(() => patchCentroids(tree), [tree]);
   const containerRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
-  const dragRef = useRef<{ x: number; y: number; moved: boolean } | null>(null);
-  const suppressClickRef = useRef(false);
   const [hover, setHover] = useState<{ id: PatchId; x: number; y: number } | null>(null);
-  const [view, setView] = useState<ZoomView>(IDENTITY_ZOOM);
   const [highlight, setHighlight] = useState<string | null>(null);
+  const zoom = useMapZoom({ level, svgRef, width: WIDTH, height: HEIGHT });
+  const { view, inverse } = zoom;
+
   // A new level is a new map: a leftover zoom window would open it in a corner.
   useEffect(() => {
     // Referenced so the dependency is honest: the reset is triggered by `level`.
     void level;
-    setView(IDENTITY_ZOOM);
     setHover(null);
   }, [level]);
 
-  // The SVG is fitted from its 960x540 viewBox into the panel: markers must
-  // divide by that fit scale too, not only by the zoom, to stay screen-sized.
-  const [frameSize, setFrameSize] = useState({ width: WIDTH, height: HEIGHT });
-  useEffect(() => {
-    const el = svgRef.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
-    const measure = () => {
-      const rect = el.getBoundingClientRect();
-      if (rect.width && rect.height) setFrameSize({ width: rect.width, height: rect.height });
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  // React attaches wheel listeners passively at the root, so preventDefault
-  // there is ignored; own the listener to stop the page scrolling while zooming.
-  useEffect(() => {
-    const el = svgRef.current;
-    if (!el) return;
-    const handleWheel = (event: WheelEvent) => {
-      const point = viewBoxPoint(el.getBoundingClientRect(), event.clientX, event.clientY, [
-        WIDTH,
-        HEIGHT,
-      ]);
-      if (!point) return;
-      event.preventDefault();
-      setView((current) =>
-        clampPan(zoomAt(current, event.deltaY < 0 ? 1.2 : 0.8, point, [WIDTH, HEIGHT]), [
-          WIDTH,
-          HEIGHT,
-        ]),
-      );
-    };
-    el.addEventListener("wheel", handleWheel, { passive: false });
-    return () => el.removeEventListener("wheel", handleWheel);
-  }, []);
   // Legend-driven emphasis: dim every marker class that is not being pointed at.
   const dim = (kind: string) =>
     `transition-opacity duration-200 ${highlight && highlight !== kind ? "opacity-20" : ""}`;
@@ -273,13 +163,7 @@ export function MapPanel({
   };
 
   const select = (id: PatchId) => {
-    if (!suppressClickRef.current) onSelect(id);
-  };
-
-  const zoomBy = (factor: number) => {
-    setView((current) =>
-      clampPan(zoomAt(current, factor, [WIDTH / 2, HEIGHT / 2], [WIDTH, HEIGHT]), [WIDTH, HEIGHT]),
-    );
+    if (!zoom.clickSuppressed()) onSelect(id);
   };
 
   // Expensive per-day derivations: hover and zoom re-renders must not rebuild
@@ -326,9 +210,6 @@ export function MapPanel({
 
   // Zoom-adaptive detail: text and markers keep their screen size while the
   // geometry zooms, and a closer view is allowed to carry more labels.
-  const viewScale = Math.min(frameSize.width / WIDTH, frameSize.height / HEIGHT) || 1;
-  const inverse = 1 / (Math.max(1, view.k) * viewScale);
-
   // Path strings are pure functions of the projection and the static geometry:
   // memoize them so hover and zoom re-renders never re-project the map.
   const graticulePath = useMemo(() => projection.graticule(), [projection]);
@@ -341,26 +222,6 @@ export function MapPanel({
     [level, projection],
   );
   // The Division overlay only exists on the NYC view: don't project it elsewhere.
-  const playspacePath = useMemo(
-    () => (level === 2 ? projection.path(PLAYSPACE_SHAPE) : ""),
-    [level, projection],
-  );
-  const westSidePierPath = useMemo(
-    () => (level === 2 ? projection.path(WEST_SIDE_PIER_SHAPE) : ""),
-    [level, projection],
-  );
-  const darkZoneOutlinePath = useMemo(
-    () => (level === 2 ? projection.path(DARK_ZONE_OUTLINE_SHAPE) : ""),
-    [level, projection],
-  );
-  const darkZoneSectorPaths = useMemo(
-    () =>
-      level === 2
-        ? DARK_ZONE_SECTOR_SHAPES.map((s) => ({ id: s.sector.id, d: projection.path(s.feature) }))
-        : [],
-    [level, projection],
-  );
-
   // Same labeling convention at every level: name what the view actually shows
   // - the busiest regions first, then the most populous - plus the origin.
   const labelIds: PatchId[] = useMemo(
@@ -475,41 +336,7 @@ export function MapPanel({
               preserveAspectRatio="xMidYMid meet"
               role="group"
               aria-label={`${LEVEL_LABELS[level]} outbreak map`}
-              onPointerDown={(event) => {
-                event.currentTarget.setPointerCapture?.(event.pointerId);
-                dragRef.current = { x: event.clientX, y: event.clientY, moved: false };
-              }}
-              onPointerMove={(event) => {
-                const drag = dragRef.current;
-                if (!drag) return;
-                const dx = event.clientX - drag.x;
-                const dy = event.clientY - drag.y;
-                if (!drag.moved && Math.hypot(dx, dy) < 3) return;
-                drag.moved = true;
-                drag.x = event.clientX;
-                drag.y = event.clientY;
-                const rect = svgRef.current?.getBoundingClientRect();
-                const scale = rect ? Math.min(rect.width / WIDTH, rect.height / HEIGHT) || 1 : 1;
-                setView((current) =>
-                  clampPan({ ...current, x: current.x + dx / scale, y: current.y + dy / scale }, [
-                    WIDTH,
-                    HEIGHT,
-                  ]),
-                );
-              }}
-              onPointerUp={(event) => {
-                event.currentTarget.releasePointerCapture?.(event.pointerId);
-                if (dragRef.current?.moved) {
-                  suppressClickRef.current = true;
-                  setTimeout(() => {
-                    suppressClickRef.current = false;
-                  }, 0);
-                }
-                dragRef.current = null;
-              }}
-              onPointerLeave={() => {
-                dragRef.current = null;
-              }}
+              {...zoom.pointerHandlers}
             >
               <g transform={zoomTransform(view, [WIDTH, HEIGHT])}>
                 <path d={graticulePath} className="map-graticule" />
@@ -567,51 +394,7 @@ export function MapPanel({
                   onHover={handleHover}
                   inverse={inverse}
                 />
-                {level === 2 && (
-                  <g className="pointer-events-none">
-                    <defs>
-                      <pattern
-                        id="dz-hatch"
-                        width="6"
-                        height="6"
-                        patternUnits="userSpaceOnUse"
-                        patternTransform="rotate(45)"
-                      >
-                        <rect width="6" height="6" fill="rgb(255 51 0 / 0.05)" />
-                        <line
-                          x1="0"
-                          y1="0"
-                          x2="0"
-                          y2="6"
-                          stroke="rgb(255 51 0 / 0.4)"
-                          strokeWidth="0.8"
-                        />
-                      </pattern>
-                    </defs>
-                    <path d={playspacePath} className="division-zone division-playspace" />
-                    <path d={westSidePierPath} className="division-zone division-pier" />
-                    {darkZoneSectorPaths.map((sector) => (
-                      <path key={sector.id} d={sector.d} className="division-sector" />
-                    ))}
-                    <path d={darkZoneOutlinePath} className="division-zone division-darkzone" />
-                    {DIVISION_ZONES.map((zone) => {
-                      const projected = projection(zone.label);
-                      if (!projected) return null;
-                      return (
-                        <text
-                          key={zone.id}
-                          x={projected[0]}
-                          y={projected[1]}
-                          textAnchor="middle"
-                          fontSize={8 * inverse}
-                          className={`division-label division-label-${zone.id} font-display uppercase tracking-widest`}
-                        >
-                          {zone.short}
-                        </text>
-                      );
-                    })}
-                  </g>
-                )}
+                {level === 2 && <DivisionOverlay projection={projection} inverse={inverse} />}
                 <g className={`pointer-events-none ${dim("travel")}`}>
                   <TravelArcs links={arcLinks} />
                 </g>
@@ -636,7 +419,7 @@ export function MapPanel({
                         transform={`translate(${projected[0]},${projected[1]})`}
                         className="cursor-pointer"
                         onClick={() => {
-                          if (!suppressClickRef.current) onMilestoneSelect?.(milestone.id);
+                          if (!zoom.clickSuppressed()) onMilestoneSelect?.(milestone.id);
                         }}
                         onKeyDown={(event) => {
                           if (event.key === "Enter" || event.key === " ") {
@@ -781,7 +564,7 @@ export function MapPanel({
                 size="icon-sm"
                 variant="ghost"
                 aria-label="Zoom in"
-                onClick={() => zoomBy(1.4)}
+                onClick={() => zoom.zoomBy(1.4)}
               >
                 <Plus aria-hidden="true" />
               </Button>
@@ -789,16 +572,11 @@ export function MapPanel({
                 size="icon-sm"
                 variant="ghost"
                 aria-label="Zoom out"
-                onClick={() => zoomBy(1 / 1.4)}
+                onClick={() => zoom.zoomBy(1 / 1.4)}
               >
                 <Minus aria-hidden="true" />
               </Button>
-              <Button
-                size="icon-sm"
-                variant="ghost"
-                aria-label="Reset zoom"
-                onClick={() => setView(IDENTITY_ZOOM)}
-              >
+              <Button size="icon-sm" variant="ghost" aria-label="Reset zoom" onClick={zoom.reset}>
                 <Scan aria-hidden="true" />
               </Button>
               <Button
