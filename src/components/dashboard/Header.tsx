@@ -175,7 +175,7 @@ export function Header() {
 
       <div className="flex flex-wrap items-center justify-end gap-2">
         <div className="flex flex-col items-end leading-none">
-          <span className="font-data text-xl tabular-nums text-primary">T+{day}</span>
+          <span className="hud-glow font-data text-xl tabular-nums text-primary">T+{day}</span>
           <span className="font-data text-xs text-muted-foreground">
             {dateFor(config.startDate, day)}
           </span>

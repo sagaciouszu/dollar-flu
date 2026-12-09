@@ -31,3 +31,23 @@ it("shows the value label only when asked", () => {
   );
   expect(queryByText("100")).toBeTruthy();
 });
+
+it("grows the core with active cases", () => {
+  const coreOf = (container: HTMLElement) => {
+    const circles = [...container.querySelectorAll("circle")];
+    return Number(circles[circles.length - 1]?.getAttribute("r"));
+  };
+  const small = render(
+    <svg>
+      <title>small</title>
+      <HotspotGlyph active={1} pressure={0.2} growing={false} />
+    </svg>,
+  );
+  const big = render(
+    <svg>
+      <title>big</title>
+      <HotspotGlyph active={10_000} pressure={0.2} growing={false} />
+    </svg>,
+  );
+  expect(coreOf(big.container)).toBeGreaterThan(coreOf(small.container) + 6);
+});

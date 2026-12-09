@@ -136,8 +136,10 @@ export function HotspotGlyph({
   label,
 }: HotspotGlyphProps) {
   const color = pressureColor(pressure);
-  const core = 2 + Math.min(6, Math.sqrt(Math.max(0, active)) / 8);
-  const ring = core + 4;
+  // Log scale across four orders of magnitude: 1 case is a speck, 10k fills
+  // the ring. This is what makes the glyphs grow on the map.
+  const core = 2.5 + Math.min(11, Math.log10(Math.max(0, active) + 1) * 3.2);
+  const ring = core + 4.5;
   const circumference = 2 * Math.PI * ring;
   const arc = circumference * Math.min(1, Math.max(0.08, pressure));
   return (

@@ -658,6 +658,11 @@ export function MapPanel({
                 onToggle={toggleLayer}
                 hasLinks={arcLinks.length > 0}
                 hasMilestones={visibleMilestones.length > 0}
+                hotspots={{
+                  count: hotspots.length,
+                  growing: hotspots.filter((spot) => spot.growing).length,
+                  over: hotspots.filter((spot) => spot.pressure > 1).length,
+                }}
               />
             </div>
           </div>
