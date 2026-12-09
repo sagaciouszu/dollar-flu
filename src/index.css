@@ -330,31 +330,43 @@
     repeating-linear-gradient(45deg, rgb(244 255 255 / 0.02) 0 1px, transparent 1px 7px);
 }
 
-.basemap-counties {
-  fill: none;
-  stroke: rgb(244 255 255 / 0.09);
-  stroke-width: 0.4;
-  vector-effect: non-scaling-stroke;
-  pointer-events: none;
-}
-
-/* One atlas, zoomed in: inaccessible land is drawn with the same choropleth
-   language as the city - the ramp's zero-prevalence colour and the same
-   hairline - just dimmed. Fill per state (no gaps), outline once for the
-   merged landmass so shared borders are never double-stroked. */
+/* One atlas, zoomed in: surrounding land is a muted plate under the city. */
 .basemap-fill {
-  /* Inaccessible land: clearly readable against the void (#16181b), still far
-     below the amber choropleth of the city itself. */
   fill: #2b2d32;
   pointer-events: none;
 }
 
-.basemap-outline {
+/* Tidal water drawn over the land plate; matches the field background so the
+   harbor reads as one continuous surface with the frame. */
+.basemap-water {
+  fill: var(--background);
+  pointer-events: none;
+}
+
+.basemap-county-border {
   fill: none;
-  stroke: rgb(244 255 255 / 0.08);
+  stroke: rgb(244 255 255 / 0.07);
   stroke-width: 0.5;
   vector-effect: non-scaling-stroke;
   pointer-events: none;
+}
+
+.basemap-state-border {
+  fill: none;
+  stroke: rgb(244 255 255 / 0.16);
+  stroke-width: 0.7;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.basemap-label {
+  fill: #f4ffff;
+  opacity: 0.26;
+  pointer-events: none;
+}
+
+.basemap-label-state {
+  opacity: 0.34;
 }
 
 /* The Division (2016) overlay: the base-game playspace as a dashed boundary

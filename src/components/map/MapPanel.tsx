@@ -1,4 +1,5 @@
 // biome-ignore-all lint/a11y/useSemanticElements: interactive SVG map elements cannot be <button>
+import type { Feature, FeatureCollection, MultiLineString, MultiPolygon } from "geojson";
 import { Map as MapIcon, Maximize, Minimize, Minus, Plus, Scan } from "lucide-react";
 import { type MouseEvent, useEffect, useMemo, useRef, useState } from "react";
 import { SectionHeading } from "@/components/dashboard/SectionHeading";
@@ -26,14 +27,8 @@ import { Frame, FrameHeader, FramePanel } from "@/components/reui/frame";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DIVISION_ZONES } from "@/data/division";
-import {
-  nycBoroughFeatures,
-  nycContextCounties,
-  nycContextLand,
-  patchCentroids,
-  usStateFeatures,
-  worldFeatures,
-} from "@/data/geo";
+import { nycBoroughFeatures, patchCentroids, usStateFeatures, worldFeatures } from "@/data/geo";
+import nycBasemap from "@/data/nyc-basemap.json";
 import { NYC_POIS } from "@/data/pois";
 import { declutterLabels, type LabelBox, prioritizeLabelIds } from "@/lib/regions";
 import { formatCompact } from "@/lib/series";
@@ -95,6 +90,24 @@ const LEVEL_LABELS: Record<Level, string> = {
   1: "United States",
   2: "New York City",
 };
+
+interface BasemapLabel {
+  text: string;
+  lon: number;
+  lat: number;
+  kind: "state" | "county" | "city";
+}
+
+interface BasemapData {
+  land: FeatureCollection;
+  water: Feature<MultiPolygon>;
+  countyBorders: Feature<MultiLineString>;
+  stateBorders: Feature<MultiLineString>;
+  labels: BasemapLabel[];
+}
+
+/** Preprocessed TIGER geometry, see scripts/build-nyc-basemap.ts. */
+const BASEMAP = nycBasemap as unknown as BasemapData;
 
 // Which POI keeps its name when two labels cannot share the same space.
 const POI_PRIORITY: Record<string, number> = { hub: 0, hospital: 1, airport: 2, vault: 3 };
@@ -213,14 +226,19 @@ export function MapPanel({
   // Path strings are pure functions of the projection and the static geometry:
   // memoize them so hover and zoom re-renders never re-project the map.
   const graticulePath = useMemo(() => projection.graticule(), [projection]);
-  const basemapPath = useMemo(
-    () => (level === 2 ? projection.path(nycContextLand()) : ""),
-    [level, projection],
-  );
-  const countiesPath = useMemo(
-    () => (level === 2 ? projection.path(nycContextCounties()) : ""),
-    [level, projection],
-  );
+  const basemap = useMemo(() => {
+    if (level !== 2) return null;
+    return {
+      land: BASEMAP.land.features.map((feature) => projection.path(feature)),
+      water: projection.path(BASEMAP.water),
+      countyBorders: projection.path(BASEMAP.countyBorders),
+      stateBorders: projection.path(BASEMAP.stateBorders),
+      labels: BASEMAP.labels.flatMap((label) => {
+        const point = projection([label.lon, label.lat]);
+        return point ? [{ ...label, point }] : [];
+      }),
+    };
+  }, [level, projection]);
   // The Division overlay only exists on the NYC view: don't project it elsewhere.
   // Same labeling convention at every level: name what the view actually shows
   // - the busiest regions first, then the most populous - plus the origin.
@@ -340,47 +358,26 @@ export function MapPanel({
             >
               <g transform={zoomTransform(view, [WIDTH, HEIGHT])}>
                 <path d={graticulePath} className="map-graticule" />
-                {level === 2 && (
-                  <g>
-                    <path d={basemapPath} className="basemap-fill" />
-                    <path d={basemapPath} className="basemap-outline" />
-                    {(() => {
-                      const cityPoint = centroids.get("US-NY-NYC-MN");
-                      const city = cityPoint ? projection(cityPoint) : null;
-                      const cx = city ? city[0] : WIDTH / 2;
-                      const cy = city ? city[1] : HEIGHT / 2;
-                      return (
-                        <>
-                          <defs>
-                            <radialGradient
-                              id="county-fade"
-                              gradientUnits="userSpaceOnUse"
-                              cx={cx}
-                              cy={cy}
-                              r={WIDTH * 0.32}
-                            >
-                              <stop offset="0%" stopColor="#fff" stopOpacity={0.9} />
-                              <stop offset="55%" stopColor="#fff" stopOpacity={0.3} />
-                              <stop offset="100%" stopColor="#fff" stopOpacity={0} />
-                            </radialGradient>
-                            <mask id="county-mask">
-                              <rect
-                                x={-WIDTH}
-                                y={-HEIGHT}
-                                width={WIDTH * 3}
-                                height={HEIGHT * 3}
-                                fill="url(#county-fade)"
-                              />
-                            </mask>
-                          </defs>
-                          <path
-                            d={countiesPath}
-                            className="basemap-counties"
-                            mask="url(#county-mask)"
-                          />
-                        </>
-                      );
-                    })()}
+                {basemap && (
+                  <g className="pointer-events-none">
+                    {basemap.land.map((d) => (
+                      <path key={d.slice(0, 32)} d={d} className="basemap-fill" />
+                    ))}
+                    <path d={basemap.water} className="basemap-water" />
+                    <path d={basemap.countyBorders} className="basemap-county-border" />
+                    <path d={basemap.stateBorders} className="basemap-state-border" />
+                    {basemap.labels.map((label) => (
+                      <text
+                        key={label.text}
+                        x={label.point[0]}
+                        y={label.point[1]}
+                        textAnchor="middle"
+                        fontSize={9 * inverse}
+                        className={`basemap-label basemap-label-${label.kind} font-display uppercase tracking-widest`}
+                      >
+                        {label.text}
+                      </text>
+                    ))}
                   </g>
                 )}
                 <ChoroplethLayer
