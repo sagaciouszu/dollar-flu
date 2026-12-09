@@ -464,6 +464,7 @@ export function MapPanel({
                   selected={selected}
                   onSelect={select}
                   onHover={handleHover}
+                  inverse={inverse}
                 />
                 {level === 2 && (
                   <g className="pointer-events-none">
@@ -549,7 +550,7 @@ export function MapPanel({
                               fill="none"
                               stroke="#ff7f00"
                               strokeWidth={1.4}
-                              strokeDasharray="3 2"
+                              strokeDasharray={`${3 * inverse} ${2 * inverse}`}
                               className="map-reticle"
                             />
                           )}
