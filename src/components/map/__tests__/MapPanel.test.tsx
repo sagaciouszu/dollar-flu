@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react";
+import { fireEvent, render } from "@testing-library/react";
 import { MapPanel } from "@/components/map/MapPanel";
 import { PATCH_META, POPULATION_ROWS } from "@/data/populations";
 import { emptyEpi } from "@/sim/aggregate";
@@ -30,4 +30,56 @@ it("shows a legend and marks the selected patch", () => {
   expect(container.querySelectorAll("path.map-region.selected").length).toBe(1);
   rerender(<MapPanel {...props} level={2} selected={null} />);
   expect(container.querySelectorAll("path.map-region.selected").length).toBe(0);
+});
+
+it("does not capture the pointer on a plain click, so region selection fires", () => {
+  const onSelect = vi.fn();
+  const { container } = render(<MapPanel {...props} level={0} onSelect={onSelect} />);
+  const svg = container.querySelector("svg[role='group']") as SVGSVGElement;
+  const region = container.querySelector("path.map-region") as SVGPathElement;
+  const capture = vi.fn();
+  svg.setPointerCapture = capture;
+  svg.releasePointerCapture = vi.fn();
+
+  fireEvent.pointerDown(region, { pointerId: 1, clientX: 10, clientY: 10 });
+  fireEvent.pointerUp(region, { pointerId: 1, clientX: 10, clientY: 10 });
+  fireEvent.click(region);
+
+  expect(capture).not.toHaveBeenCalled();
+  expect(onSelect).toHaveBeenCalledTimes(1);
+});
+
+it("captures the pointer once a drag starts and suppresses the trailing click", () => {
+  const onSelect = vi.fn();
+  const { container } = render(<MapPanel {...props} level={0} onSelect={onSelect} />);
+  const svg = container.querySelector("svg[role='group']") as SVGSVGElement;
+  const region = container.querySelector("path.map-region") as SVGPathElement;
+  const capture = vi.fn();
+  svg.setPointerCapture = capture;
+  svg.releasePointerCapture = vi.fn();
+
+  fireEvent.pointerDown(region, { pointerId: 1, clientX: 10, clientY: 10 });
+  fireEvent.pointerMove(svg, { pointerId: 1, clientX: 40, clientY: 30 });
+
+  expect(capture).toHaveBeenCalledWith(1);
+
+  fireEvent.pointerUp(svg, { pointerId: 1, clientX: 40, clientY: 30 });
+  fireEvent.click(region);
+
+  expect(onSelect).not.toHaveBeenCalled();
+});
+
+it("keeps dragging when the pointer leaves the map mid-press", () => {
+  const { container } = render(<MapPanel {...props} level={0} />);
+  const svg = container.querySelector("svg[role='group']") as SVGSVGElement;
+  const region = container.querySelector("path.map-region") as SVGPathElement;
+  const capture = vi.fn();
+  svg.setPointerCapture = capture;
+  svg.releasePointerCapture = vi.fn();
+
+  fireEvent.pointerDown(region, { pointerId: 1, clientX: 10, clientY: 10 });
+  fireEvent.pointerLeave(svg, { pointerId: 1, clientX: 600, clientY: 400, buttons: 1 });
+  fireEvent.pointerMove(svg, { pointerId: 1, clientX: 40, clientY: 30 });
+
+  expect(capture).toHaveBeenCalledWith(1);
 });
