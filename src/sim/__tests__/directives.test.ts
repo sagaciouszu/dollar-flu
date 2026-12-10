@@ -39,7 +39,12 @@ it("prices every order at a quarter of its positive effect", () => {
   expect(directiveCost(schools).trust).toBeCloseTo(0.035, 6);
   for (const directive of Object.values(DIRECTIVES)) {
     const cost = directiveCost(directive);
-    expect(cost.trust).toBeGreaterThan(0);
+    if (directive.trustDelta !== undefined) {
+      // Reassurance, not a burden: it gives trust back.
+      expect(cost.trust).toBeLessThan(0);
+    } else {
+      expect(cost.trust).toBeGreaterThan(0);
+    }
     expect(cost.strain).toBeUndefined();
   }
 });

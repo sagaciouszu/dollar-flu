@@ -142,3 +142,11 @@ it("pays a directive's cost in public trust", () => {
   store.getState().issueDirective("close-schools", { eventId: "e1", level: 2 });
   expect(store.getState().config.trust ?? 0.5).toBeLessThan(before);
 });
+
+it("lets a reassuring directive raise public trust", () => {
+  const store = createSandboxStore();
+  store.getState().start(PRESETS.canon);
+  const before = store.getState().config.trust ?? 0.5;
+  store.getState().issueDirective("guarantee-deposits", { eventId: "e1", level: 2 });
+  expect(store.getState().config.trust ?? 0.5).toBeGreaterThan(before);
+});
