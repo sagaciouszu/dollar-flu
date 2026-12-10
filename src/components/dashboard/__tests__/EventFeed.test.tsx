@@ -1,9 +1,11 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { beforeEach } from "vitest";
+import { beforeEach, vi } from "vitest";
 import { EventFeed } from "@/components/dashboard/EventFeed";
 import { useSandbox } from "@/store/sandbox";
 
 beforeEach(() => {
+  // jsdom does not implement scrollIntoView; the feed calls it on focus.
+  Element.prototype.scrollIntoView = vi.fn();
   useSandbox.setState({
     level: 2,
     day: 0,
@@ -76,6 +78,19 @@ it("renders an issued directive as its own row", () => {
   render(<EventFeed />);
   expect(screen.getByText("ORDER ISSUED")).toBeInTheDocument();
   expect(screen.getByText("Masks mandatory")).toBeInTheDocument();
+});
+
+it("scrolls the focused event into view", () => {
+  useSandbox.setState({
+    events: [
+      { id: "e1", day: 0, level: 2, title: "Earlier event", body: "", severity: "info" },
+      { id: "e2", day: 0, level: 2, title: "Focused event", body: "", severity: "danger" },
+    ],
+    focusedEvent: "e2",
+  });
+  render(<EventFeed />);
+  expect(screen.getByText("Focused event").closest("li")).toHaveClass("ring-1");
+  expect(vi.mocked(Element.prototype.scrollIntoView)).toHaveBeenCalledWith({ block: "nearest" });
 });
 
 it("offers a topic filter when events carry topics", () => {

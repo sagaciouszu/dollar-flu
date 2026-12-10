@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
+import { eventKey } from "@/lib/event-key";
 import { HORIZON_DAYS } from "@/sim/interventions";
 import { useSandbox } from "@/store/sandbox";
 
@@ -37,7 +38,7 @@ export function Timeline() {
               .filter((event) => event.day <= day)
               .map((event) => (
                 <span
-                  key={event.id}
+                  key={eventKey(event)}
                   className="absolute h-3 w-px bg-primary/70"
                   style={{ left: `${(event.day / HORIZON_DAYS) * 100}%` }}
                 />

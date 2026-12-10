@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { PATCH_META, POPULATION_ROWS } from "@/data/populations";
 import { autoResponseStep, isDetected } from "@/lib/auto-response";
 import { debugLog } from "@/lib/debug-log";
+import { eventKey } from "@/lib/event-key";
 import { applyIntervention, removeIntervention } from "@/lib/interventions";
 import { surgedCapacityPer100k, surgeOf } from "@/sim/capacity";
 import { directiveById } from "@/sim/directives";
@@ -192,7 +193,8 @@ export const createSandboxStore = () =>
         // The dossier must never show the future: stepping back past its
         // event closes it (the focused event may stay).
         const { dossierEvent, events } = get();
-        const entry = dossierEvent === null ? undefined : events.find((e) => e.id === dossierEvent);
+        const entry =
+          dossierEvent === null ? undefined : events.find((e) => eventKey(e) === dossierEvent);
         if (entry && target < entry.day) set({ dossierEvent: null });
       },
       advanceDays: (days) => advance(days),

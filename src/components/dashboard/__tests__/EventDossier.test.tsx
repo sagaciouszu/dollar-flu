@@ -38,6 +38,20 @@ it("disables directives while reviewing a past day", () => {
   expect(screen.getByRole("button", { name: /surge hospital beds/i })).toBeDisabled();
 });
 
+it("does not navigate into the future while reviewing a past day", () => {
+  useSandbox.getState().advanceDays(10);
+  useSandbox.setState({
+    level: 2,
+    day: 1,
+    events: [event, { ...event, id: "e2", day: 5, title: "Later transmission" }],
+    dossierEvent: "e1",
+    focusedEvent: "e1",
+  });
+  render(<EventDossier />);
+  expect(screen.getByRole("button", { name: /next event/i })).toBeDisabled();
+  expect(screen.queryByText("Later transmission")).not.toBeInTheDocument();
+});
+
 it("navigates to the next event and moves the map with it", () => {
   useSandbox.setState({
     level: 2,

@@ -14,6 +14,7 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart";
+import { eventKey } from "@/lib/event-key";
 import { formatCompact, toSeries } from "@/lib/series";
 import { STATUS, statusOfSeverity } from "@/lib/status";
 import { PATCH_TREE, useCapacityPer100k, useSandbox } from "@/store/sandbox";
@@ -209,7 +210,7 @@ export function EpidemicCurve() {
         <div className="relative h-1.5" aria-hidden="true">
           {levelEvents.map((event) => (
             <span
-              key={event.id}
+              key={eventKey(event)}
               title={`D${event.day} · ${event.title}`}
               className="absolute top-0 h-1.5 w-0.5"
               style={{

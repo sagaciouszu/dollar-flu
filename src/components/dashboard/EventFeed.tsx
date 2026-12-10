@@ -9,6 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { eventKey } from "@/lib/event-key";
 import { filterFeed, mergeFeed } from "@/lib/feed";
 import { levelForRegion } from "@/lib/regions";
 import type { EventSeverity, Level } from "@/sim/types";
@@ -72,6 +73,13 @@ export function EventFeed() {
   const topKey = shown[0]?.key ?? null;
   const [newKey, setNewKey] = useState<string | null>(null);
   const previousTop = useRef<string | null>(null);
+  const focusedRow = useRef<HTMLLIElement | null>(null);
+
+  // Keep the focused event on screen when focus arrives from the map or dossier.
+  useEffect(() => {
+    if (!focusedEvent) return;
+    focusedRow.current?.scrollIntoView({ block: "nearest" });
+  }, [focusedEvent]);
 
   useEffect(() => {
     if (topKey && previousTop.current && topKey !== previousTop.current) {
@@ -210,8 +218,9 @@ export function EventFeed() {
             return (
               <li
                 key={entry.key}
+                ref={eventKey(event) === focusedEvent ? focusedRow : undefined}
                 className={`flex flex-col gap-1 border-l-2 pl-2 ${meta.border} ${
-                  event.id === focusedEvent ? "bg-muted/40 ring-1 ring-primary/40" : ""
+                  eventKey(event) === focusedEvent ? "bg-muted/40 ring-1 ring-primary/40" : ""
                 }`}
               >
                 <div className="flex items-baseline gap-2">
@@ -224,13 +233,13 @@ export function EventFeed() {
                     type="button"
                     className="text-left font-display text-sm font-semibold uppercase tracking-tight hover:text-primary"
                     onClick={() => {
-                      focusEvent(event.id);
+                      focusEvent(eventKey(event));
                       if (event.patch) {
                         selectPatch(event.patch);
                         // Show the patch on the level that actually draws it.
                         setLevel(levelForRegion(event.patch));
                       }
-                      openDossier(event.id);
+                      openDossier(eventKey(event));
                     }}
                   >
                     {event.title}
