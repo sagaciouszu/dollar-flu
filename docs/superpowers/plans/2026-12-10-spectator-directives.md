@@ -463,6 +463,8 @@ Containment (~8 beats): a faster response arc - early isolation, ring vaccinatio
 
 Also add `lore` and `actions` to the most significant `DEFAULT_EVENTS` (at least `index-cluster`, `er-surge`, `bank-run`).
 
+Then make the record carry the new fields: `evaluateEvents` currently drops `lore`, `actions`, `topic` and `chapter` when it builds the `EventRecord` (Task 1 already copies `nature`/`repeatKey`). Extend the record construction so all of them reach the UI, and add one assertion to the stories test that a beat's `lore` and `actions` survive `evaluateEvents`.
+
 - [ ] **Step 4: Run to verify pass**
 
 Run: `bun run test -- src/sim/__tests__/stories.test.ts src/sim/__tests__/events.test.ts`
