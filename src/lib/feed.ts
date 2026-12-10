@@ -1,3 +1,4 @@
+import { eventKey } from "@/lib/event-key";
 import type { EventRecord, Level } from "@/sim/types";
 import type { DirectiveRecord } from "@/store/sandbox";
 
@@ -21,7 +22,7 @@ export function mergeFeed(events: EventRecord[], directives: DirectiveRecord[]):
   const entries: FeedEntry[] = [
     ...[...events]
       .reverse()
-      .map((event): FeedEntry => ({ key: event.id, day: event.day, kind: "event", event })),
+      .map((event): FeedEntry => ({ key: eventKey(event), day: event.day, kind: "event", event })),
     ...[...directives].reverse().map(
       (directive): FeedEntry => ({
         key: directive.key,

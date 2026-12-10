@@ -8,6 +8,35 @@ it("merges events and directives newest first", () => {
   expect(merged.map((entry) => entry.key)).toEqual(["d", "a"]);
 });
 
+it("gives each firing of a repeating event a distinct feed key", () => {
+  const merged = mergeFeed(
+    [
+      {
+        id: "bank-run",
+        day: 10,
+        level: 2,
+        title: "Bank run",
+        body: "",
+        severity: "danger",
+        repeatKey: "bank-run:1",
+      },
+      {
+        id: "bank-run",
+        day: 20,
+        level: 2,
+        title: "Bank run",
+        body: "",
+        severity: "danger",
+        repeatKey: "bank-run:2",
+      },
+      { id: "one-off", day: 5, level: 2, title: "One off", body: "", severity: "info" },
+    ],
+    [],
+  );
+  expect(merged.map((entry) => entry.key)).toEqual(["bank-run:2", "bank-run:1", "one-off"]);
+  expect(new Set(merged.map((entry) => entry.key)).size).toBe(merged.length);
+});
+
 it("filters by severity, level and topic", () => {
   const entries = mergeFeed(
     [

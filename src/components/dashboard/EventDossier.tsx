@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import { SectionHeading } from "@/components/dashboard/SectionHeading";
 import { Frame, FrameHeader, FramePanel } from "@/components/shd/frame";
 import { Button } from "@/components/ui/button";
+import { eventKey } from "@/lib/event-key";
 import { levelForRegion } from "@/lib/regions";
 import { directiveById } from "@/sim/directives";
 import type { EventSeverity } from "@/sim/types";
@@ -39,7 +40,7 @@ export function EventDossier() {
     return () => previous?.focus?.();
   }, [dossierEvent]);
 
-  const event = events.find((entry) => entry.id === dossierEvent);
+  const event = events.find((entry) => eventKey(entry) === dossierEvent);
   if (!event) return null;
 
   // A displayed day behind the live engine day is a review of the past: the
@@ -47,13 +48,15 @@ export function EventDossier() {
   const reviewing = day < engine.day;
   const actions = event.actions ?? [];
 
-  const ordered = events.filter((entry) => entry.level <= level).sort((a, b) => a.day - b.day);
-  const index = ordered.findIndex((entry) => entry.id === event.id);
+  const ordered = events
+    .filter((entry) => entry.level <= level && entry.day <= day)
+    .sort((a, b) => a.day - b.day);
+  const index = ordered.findIndex((entry) => eventKey(entry) === eventKey(event));
   const previous = index > 0 ? ordered[index - 1] : undefined;
   const next = index >= 0 && index < ordered.length - 1 ? ordered[index + 1] : undefined;
 
   const open = (id: string): void => {
-    const target = events.find((entry) => entry.id === id);
+    const target = events.find((entry) => eventKey(entry) === id);
     openDossier(id);
     if (target?.patch) {
       selectPatch(target.patch);
@@ -64,7 +67,9 @@ export function EventDossier() {
   const related = events
     .filter(
       (entry) =>
-        entry.id !== event.id && (entry.patch === event.patch || entry.severity === event.severity),
+        entry.day <= day &&
+        eventKey(entry) !== eventKey(event) &&
+        (entry.patch === event.patch || entry.severity === event.severity),
     )
     .slice(-4)
     .reverse();
@@ -118,7 +123,7 @@ export function EventDossier() {
                 variant="ghost"
                 aria-label="Previous event"
                 disabled={!previous}
-                onClick={() => previous && open(previous.id)}
+                onClick={() => previous && open(eventKey(previous))}
               >
                 <ChevronLeft aria-hidden="true" /> Prev
               </Button>
@@ -130,7 +135,7 @@ export function EventDossier() {
                 variant="ghost"
                 aria-label="Next event"
                 disabled={!next}
-                onClick={() => next && open(next.id)}
+                onClick={() => next && open(eventKey(next))}
               >
                 Next <ChevronRight aria-hidden="true" />
               </Button>
@@ -202,10 +207,10 @@ export function EventDossier() {
               </span>
               {related.map((entry) => (
                 <button
-                  key={entry.id}
+                  key={eventKey(entry)}
                   type="button"
                   className="flex items-baseline gap-2 text-left text-xs transition-colors hover:text-primary"
-                  onClick={() => open(entry.id)}
+                  onClick={() => open(eventKey(entry))}
                 >
                   <span className="font-data text-muted-foreground">D{entry.day}</span>
                   <span className="font-display uppercase tracking-tight">{entry.title}</span>

@@ -18,6 +18,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { appConfig } from "@/config/app";
 import { patchCentroids } from "@/data/geo";
 import { ABELS_DEPARTMENT_STORE } from "@/data/pois";
+import { eventKey } from "@/lib/event-key";
 import { downloadCsv, seriesCsv } from "@/lib/export";
 import { PlaybackLoop } from "@/lib/playback";
 import { levelForRegion } from "@/lib/regions";
@@ -189,7 +190,7 @@ export default function App() {
         event.patch
           ? [
               {
-                id: event.id,
+                id: eventKey(event),
                 patch: event.patch,
                 label: event.title,
                 severity: event.severity,
@@ -272,7 +273,7 @@ export default function App() {
               focusedMilestone={focusedEvent}
               onMilestoneSelect={(id) => {
                 focusEvent(focusedEvent === id ? null : id);
-                const event = events.find((entry) => entry.id === id);
+                const event = events.find((entry) => eventKey(entry) === id);
                 if (event?.patch) {
                   selectPatch(event.patch);
                   setLevel(levelForRegion(event.patch));
