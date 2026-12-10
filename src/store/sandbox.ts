@@ -189,6 +189,11 @@ export const createSandboxStore = () =>
         set({ playing: false });
         if (target > get().engine.day) advance(target - get().engine.day);
         else set({ day: target });
+        // The dossier must never show the future: stepping back past its
+        // event closes it (the focused event may stay).
+        const { dossierEvent, events } = get();
+        const entry = dossierEvent === null ? undefined : events.find((e) => e.id === dossierEvent);
+        if (entry && target < entry.day) set({ dossierEvent: null });
       },
       advanceDays: (days) => advance(days),
       updateConfig: (partial) => {

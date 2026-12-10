@@ -89,6 +89,17 @@ it("treats scrubbing back as review: it pauses and Play returns to live", () => 
   expect(store.getState().playing).toBe(true);
 });
 
+it("closes the dossier when stepping before its event", () => {
+  const store = createSandboxStore();
+  store.getState().start(PRESETS.canon);
+  store.getState().advanceDays(10);
+  const event = store.getState().events.find((entry) => entry.day > 0);
+  expect(event).toBeDefined();
+  store.getState().openDossier(event!.id);
+  store.getState().seek(0);
+  expect(store.getState().dossierEvent).toBeNull();
+});
+
 it("issues a directive at the live day and logs it", () => {
   const store = createSandboxStore();
   store.getState().start(PRESETS.canon);
