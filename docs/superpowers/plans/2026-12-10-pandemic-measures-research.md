@@ -14,7 +14,7 @@
 
 - Every quantitative claim carries a source URL and a confidence label: High (primary agency or peer-reviewed direct number), Medium (secondary or model-derived), Low (inferred or assumption).
 - Distinguish association from causal effect. State the study design (observational, natural experiment, model, RCT) next to each effect size.
-- Cover COVID-19 plus at least the 1918 influenza, 2009 H1N1, SARS, MERS and Ebola responses. A finding that exists only for COVID must say so.
+- Cover every modern pandemic with usable evidence, 1918 onward: at least the 1918 influenza, 1957 and 1968 influenza, 2009 H1N1, SARS, MERS, Ebola and COVID-19, plus others where sources allow. A finding that exists only for COVID must say so.
 - Timing is reported in days from a named anchor: first case, first death, detection, or declaration. Never just "early" or "late".
 - Raw data files go to `.research/` (git-ignored). Only markdown summaries go to `docs/research/`.
 - Do not modify the existing files in `.research/`.
