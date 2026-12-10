@@ -4,6 +4,7 @@ import { autoResponseStep, isDetected } from "@/lib/auto-response";
 import { debugLog } from "@/lib/debug-log";
 import { applyIntervention, removeIntervention } from "@/lib/interventions";
 import { surgedCapacityPer100k, surgeOf } from "@/sim/capacity";
+import { directiveById } from "@/sim/directives";
 import { OutbreakEngine } from "@/sim/engine";
 import { History } from "@/sim/history";
 import { HORIZON_DAYS } from "@/sim/interventions";
@@ -11,6 +12,7 @@ import { PRESETS, type PresetId } from "@/sim/presets";
 import { buildPatchTree } from "@/sim/tree";
 import type {
   AutoResponse,
+  DirectiveId,
   DiseaseParams,
   EventRecord,
   InterventionKind,
@@ -27,12 +29,24 @@ export interface ScenarioLike {
   config: RunConfig;
 }
 
+/** One issued directive, kept as a run log entry. */
+export interface DirectiveRecord {
+  key: string;
+  directiveId: DirectiveId;
+  day: number;
+  level: Level;
+  patch?: PatchId;
+  label: string;
+  eventId: string;
+}
+
 interface RunState {
   config: RunConfig;
   engine: OutbreakEngine;
   history: History;
   day: number;
   events: EventRecord[];
+  directives: DirectiveRecord[];
 }
 
 export interface SandboxState extends RunState {
@@ -63,6 +77,10 @@ export interface SandboxState extends RunState {
   selectPatch: (id: PatchId | null) => void;
   setParam: <K extends keyof DiseaseParams>(key: K, value: DiseaseParams[K]) => void;
   toggleIntervention: (kind: InterventionKind, startDay?: number) => void;
+  issueDirective: (
+    directiveId: DirectiveId,
+    source: { eventId: string; level: Level; patch?: PatchId },
+  ) => boolean;
   setAutoResponse: (auto: AutoResponse) => void;
   loadScenario: (scenario: ScenarioLike) => void;
   setCompare: (a: RunConfig, b: RunConfig) => void;
@@ -73,7 +91,7 @@ function freshRun(config: RunConfig): RunState {
   const engine = new OutbreakEngine(PATCH_TREE, config);
   const history = new History(PATCH_TREE.leaves, HORIZON_DAYS + 1);
   history.record(0, engine.snapshot());
-  return { config, engine, history, day: 0, events: [...engine.events()] };
+  return { config, engine, history, day: 0, events: [...engine.events()], directives: [] };
 }
 
 const clampDay = (day: number): number => Math.max(0, Math.min(HORIZON_DAYS, Math.round(day)));
@@ -212,6 +230,29 @@ export const createSandboxStore = () =>
           : applyIntervention(config, kind, from, 0.7, endDay);
         get().engine.setInterventions(next.interventions);
         set({ config: next });
+      },
+      issueDirective: (directiveId, source) => {
+        const { engine, config, directives } = get();
+        // Reviewing a past day: the live run has moved on, so the order would
+        // land in the wrong place. Refuse and let the caller explain why.
+        if (get().day < engine.day) return false;
+        const day = engine.day;
+        const directive = directiveById(directiveId);
+        const { kind, strength, days } = directive.intervention;
+        const next = applyIntervention(config, kind, day, strength, days ? day + days : undefined);
+        engine.setInterventions(next.interventions);
+        debugLog.info("response", "directive issued", { directiveId, patch: source.patch });
+        const record: DirectiveRecord = {
+          key: `${directiveId}-${day}-${directives.length}`,
+          directiveId,
+          day,
+          level: source.level,
+          ...(source.patch === undefined ? {} : { patch: source.patch }),
+          label: directive.label,
+          eventId: source.eventId,
+        };
+        set({ config: next, directives: [...directives, record] });
+        return true;
       },
       setAutoResponse: (autoResponse) => {
         debugLog.info("response", "auto-response mode", { autoResponse });
