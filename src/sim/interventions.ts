@@ -1,4 +1,5 @@
 import { FATIGUE_HALF_LIFE_DAYS, MODIFIER_STRENGTHS } from "@/sim/model/measures";
+import { DEFAULT_TRUST, resolveTrust, trustUseForKind } from "@/sim/resources";
 import type { InterventionKind, RunConfig } from "@/sim/types";
 
 export const HORIZON_DAYS = 720;
@@ -7,7 +8,8 @@ export { FATIGUE_HALF_LIFE_DAYS, MODIFIER_STRENGTHS };
 
 /** Even a tired population keeps some of a measure's effect. */
 export const ADHERENCE_FLOOR = 0.4;
-export const DEFAULT_TRUST = 0.5;
+
+export { DEFAULT_TRUST };
 
 /**
  * Fraction of a measure's nominal strength still observed after `daysActive`.
@@ -63,7 +65,11 @@ export function combinedModifier(
     const decay =
       config.adherenceDecay === false
         ? 1
-        : adherence(day - entry.startDay, entry.kind, config.trust ?? DEFAULT_TRUST);
+        : adherence(
+            day - entry.startDay,
+            entry.kind,
+            resolveTrust(config, trustUseForKind(entry.kind)),
+          );
     modifier *= 1 - strength * decay * MODIFIER_STRENGTHS[entry.kind];
   }
   return Math.max(0.05, modifier);

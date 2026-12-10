@@ -4,6 +4,7 @@ import { surgedCapacityPer100k, surgeOf } from "@/sim/capacity";
 import { stepPatch } from "@/sim/disease";
 import { type EventContext, type EventDef, type EventMemory, evaluateEvents } from "@/sim/events";
 import { activeModifiers, combinedModifier } from "@/sim/interventions";
+import type { TrustTarget } from "@/sim/resources";
 import { type Attribution, attribution } from "@/sim/rt";
 import { eventDefsFor } from "@/sim/stories";
 import {
@@ -145,6 +146,15 @@ export class OutbreakEngine {
   /** Applies a trust change (an order's cost) to the running model. */
   setTrust(trust: number): void {
     this.config = { ...this.config, trust: Math.max(0, Math.min(1, trust)) };
+  }
+
+  /** Sets one trust reservoir (government or public health), clamped to 0-1. */
+  setTrustReservoir(target: TrustTarget, value: number): void {
+    const clamped = Math.max(0, Math.min(1, value));
+    this.config =
+      target === "government"
+        ? { ...this.config, trustGovernment: clamped }
+        : { ...this.config, trustPublicHealth: clamped };
   }
 
   /** Multiplier on transmission from scheduled interventions. */

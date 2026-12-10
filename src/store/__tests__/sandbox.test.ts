@@ -1,4 +1,5 @@
 import { PRESETS } from "@/sim/presets";
+import { resolveTrust } from "@/sim/resources";
 import { createSandboxStore } from "@/store/sandbox";
 
 it("starts, steps, and clamps seek", () => {
@@ -135,18 +136,39 @@ it("allows one directive per event", () => {
   expect(store.getState().issueDirective("mask-up", { eventId: "e2", level: 2 })).toBe(true);
 });
 
-it("pays a directive's cost in public trust", () => {
+it("pays a directive's cost in government trust", () => {
   const store = createSandboxStore();
   store.getState().start(PRESETS.canon);
-  const before = store.getState().config.trust ?? 0.5;
+  const before = resolveTrust(store.getState().config, "contact");
   store.getState().issueDirective("close-schools", { eventId: "e1", level: 2 });
-  expect(store.getState().config.trust ?? 0.5).toBeLessThan(before);
+  expect(resolveTrust(store.getState().config, "contact")).toBeLessThan(before);
+  expect(store.getState().directives[0].trustTarget).toBe("government");
 });
 
-it("lets a reassuring directive raise public trust", () => {
+it("lets a reassuring directive raise government trust", () => {
   const store = createSandboxStore();
   store.getState().start(PRESETS.canon);
-  const before = store.getState().config.trust ?? 0.5;
+  const before = resolveTrust(store.getState().config, "contact");
   store.getState().issueDirective("guarantee-deposits", { eventId: "e1", level: 2 });
-  expect(store.getState().config.trust ?? 0.5).toBeGreaterThan(before);
+  expect(resolveTrust(store.getState().config, "contact")).toBeGreaterThan(before);
+});
+
+it("pays a medical directive's cost in public-health trust only", () => {
+  const store = createSandboxStore();
+  store.getState().start(PRESETS.canon);
+  const govBefore = resolveTrust(store.getState().config, "contact");
+  const medBefore = resolveTrust(store.getState().config, "medical");
+  store.getState().issueDirective("isolate-cases", { eventId: "e1", level: 2 });
+  expect(resolveTrust(store.getState().config, "medical")).toBeLessThan(medBefore);
+  expect(resolveTrust(store.getState().config, "contact")).toBe(govBefore);
+  expect(store.getState().directives[0].trustTarget).toBe("publicHealth");
+});
+
+it("sets a trust reservoir on the engine, clamped", () => {
+  const store = createSandboxStore();
+  store.getState().start(PRESETS.canon);
+  store.getState().engine.setTrustReservoir("publicHealth", 2);
+  expect(store.getState().engine.configRef.trustPublicHealth).toBe(1);
+  store.getState().engine.setTrustReservoir("government", -1);
+  expect(store.getState().engine.configRef.trustGovernment).toBe(0);
 });

@@ -11,6 +11,7 @@ import { OutbreakEngine } from "@/sim/engine";
 import { History } from "@/sim/history";
 import { HORIZON_DAYS } from "@/sim/interventions";
 import { PRESETS, type PresetId } from "@/sim/presets";
+import { resolveTrust, type TrustTarget } from "@/sim/resources";
 import { buildPatchTree } from "@/sim/tree";
 import type {
   AutoResponse,
@@ -40,6 +41,8 @@ export interface DirectiveRecord {
   patch?: PatchId;
   label: string;
   eventId: string;
+  /** Reservoir the order's trust cost was paid from; defaults to government. */
+  trustTarget?: TrustTarget;
 }
 
 interface RunState {
@@ -269,15 +272,21 @@ export const createSandboxStore = () =>
         const directive = directiveById(directiveId);
         const { kind, strength, days } = directive.intervention;
         const next = applyIntervention(config, kind, day, strength, days ? day + days : undefined);
-        // The order's cost is paid in public trust, never shown as a number.
+        // The order's cost is paid in trust, never shown as a number: medical
+        // orders draw on public-health trust, the rest on government trust.
         const cost = directiveCost(directive);
+        const trustTarget: TrustTarget = cost.trustTarget ?? directive.trustTarget ?? "government";
+        const current = resolveTrust(next, trustTarget === "government" ? "contact" : "medical");
         const trust =
-          cost.trust === undefined
-            ? next.trust
-            : Math.min(1, Math.max(0, (next.trust ?? 0.5) - cost.trust));
-        const withCost = trust === next.trust ? next : { ...next, trust };
+          cost.trust === undefined ? current : Math.min(1, Math.max(0, current - cost.trust));
+        const withCost =
+          trust === current
+            ? next
+            : trustTarget === "government"
+              ? { ...next, trustGovernment: trust }
+              : { ...next, trustPublicHealth: trust };
         engine.setInterventions(withCost.interventions);
-        if (trust !== next.trust) engine.setTrust(trust ?? 0.5);
+        if (trust !== current) engine.setTrustReservoir(trustTarget, trust);
         debugLog.info("response", "directive issued", { directiveId, patch: source.patch });
         const record: DirectiveRecord = {
           key: `${directiveId}-${day}-${directives.length}`,
@@ -287,6 +296,7 @@ export const createSandboxStore = () =>
           ...(source.patch === undefined ? {} : { patch: source.patch }),
           label: directive.label,
           eventId: source.eventId,
+          trustTarget,
         };
         set({ config: withCost, directives: [...directives, record] });
         return true;

@@ -98,6 +98,14 @@ export interface RunConfig {
   panicBehavior: boolean;
   /** Public trust in institutions (0-1); scales adherence. Defaults to 0.5. */
   trust?: number;
+  /** Trust in government (0-1); scales contact-measure adherence. Falls back to trust. */
+  trustGovernment?: number;
+  /** Trust in public-health authorities (0-1); scales medical adherence. Falls back to trust. */
+  trustPublicHealth?: number;
+  /** Accumulated social strain from sustained restrictions. Defaults to 0. */
+  strain?: number;
+  /** Vaccine doses available for ring/mass vaccination. Defaults to 0. */
+  vaccineDoses?: number;
   /** Turn off the measure-specific adherence decay. Defaults to on. */
   adherenceDecay?: boolean;
   /** Story track for the deterministic arc. Defaults to "canon". */
