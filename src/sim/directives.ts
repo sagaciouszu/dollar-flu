@@ -1,0 +1,84 @@
+import type { DirectiveId, DiseaseParams, InterventionKind, PatchId } from "@/sim/types";
+
+/** A spectator-facing order: the intervention it applies and what it does. */
+export interface Directive {
+  id: DirectiveId;
+  label: string;
+  description: string;
+  scope: "agency" | PatchId;
+  intervention: { kind: InterventionKind; strength: number; days?: number };
+  params?: Partial<DiseaseParams>;
+}
+
+/** One directive per id, each mapping to an existing intervention kind. */
+export const DIRECTIVES: Record<DirectiveId, Directive> = {
+  "suspend-intl-travel": {
+    id: "suspend-intl-travel",
+    label: "Suspend international travel",
+    description: "Agency-wide: seal the borders - international travel cut to 20% of normal",
+    scope: "agency",
+    intervention: { kind: "travelIntl", strength: 1 },
+  },
+  "ground-domestic-travel": {
+    id: "ground-domestic-travel",
+    label: "Ground domestic travel",
+    description: "Agency-wide: halt non-essential domestic movement - travel cut to 5%",
+    scope: "agency",
+    intervention: { kind: "travelDomestic", strength: 1 },
+  },
+  "close-schools": {
+    id: "close-schools",
+    label: "Close schools and universities",
+    description: "Agency-wide: close schools and universities - contact rate down 70%",
+    scope: "agency",
+    intervention: { kind: "schoolClosure", strength: 0.7 },
+  },
+  "close-workplaces": {
+    id: "close-workplaces",
+    label: "Close non-essential workplaces",
+    description: "Agency-wide: close non-essential workplaces - contact rate down 70%",
+    scope: "agency",
+    intervention: { kind: "workplace", strength: 0.7 },
+  },
+  "mask-up": {
+    id: "mask-up",
+    label: "Mandate masks",
+    description:
+      "Agency-wide: mandate masks in public - contact rate down 70%, no adherence fatigue",
+    scope: "agency",
+    intervention: { kind: "masking", strength: 0.7 },
+  },
+  "isolate-cases": {
+    id: "isolate-cases",
+    label: "Isolate confirmed cases",
+    description: "Agency-wide: isolate the sick - contact rate down 70%",
+    scope: "agency",
+    intervention: { kind: "isolation", strength: 0.7 },
+  },
+  "surge-beds": {
+    id: "surge-beds",
+    label: "Surge hospital beds",
+    description: "Agency-wide: stand up emergency beds and staff - hospital capacity up 80%",
+    scope: "agency",
+    intervention: { kind: "surge", strength: 0.8 },
+  },
+  "bank-holiday": {
+    id: "bank-holiday",
+    label: "Declare a bank holiday",
+    description: "Agency-wide: close the banks for 14 days - contacts down 70%, cash runs short",
+    scope: "agency",
+    intervention: { kind: "bankHoliday", strength: 0.7, days: 14 },
+  },
+  "guarantee-deposits": {
+    id: "guarantee-deposits",
+    label: "Guarantee bank deposits",
+    description:
+      "Agency-wide: back every deposit - stops the bank run and brings hoarded cash back",
+    scope: "agency",
+    intervention: { kind: "depositGuarantee", strength: 1 },
+  },
+};
+
+export function directiveById(id: DirectiveId): Directive {
+  return DIRECTIVES[id];
+}
