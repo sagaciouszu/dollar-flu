@@ -449,7 +449,7 @@ export function MapPanel({
                       <g
                         key={milestone.id}
                         transform={`translate(${projected[0]},${projected[1]})`}
-                        className="cursor-pointer"
+                        className="map-hit cursor-pointer"
                         onClick={() => {
                           if (!zoom.clickSuppressed()) onMilestoneSelect?.(milestone.id);
                         }}
