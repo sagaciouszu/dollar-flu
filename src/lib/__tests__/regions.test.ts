@@ -187,7 +187,7 @@ it("places region labels before POI labels when they collide", () => {
     { id: "mn", kind: "region", x: 100, y: 100, text: "MANHATTAN", fontPx: 10, anchor: "middle" },
   ]);
   expect(placed.get("region")).toEqual(new Set(["mn"]));
-  expect(placed.get("poi")).toBeUndefined();
+  expect(placed.get("poi")).toEqual(new Set());
 });
 
 it("keeps labels apart when there is room", () => {

@@ -144,22 +144,25 @@ export function layoutMapLabels(
 ): Map<MapLabelKind, Set<string>> {
   const ordered = [...labels].sort((a, b) => LABEL_PRIORITY[a.kind] - LABEL_PRIORITY[b.kind]);
   const boxes: LabelBox[] = ordered.map((label) => {
-    const width = label.text.length * label.fontPx * 0.62;
+    // Generous per-character width: the SHD display face is wide and uses
+    // tracking-widest, so a tight estimate lets real overlaps through.
+    const width = label.text.length * label.fontPx * 0.95;
     return {
       id: `${label.kind}:${label.id}`,
       x: label.anchor === "middle" ? label.x - width / 2 : label.x,
+      // Glyphs sit above the baseline and descend a little below it.
       y: label.y - label.fontPx,
       width,
-      height: label.fontPx,
+      height: label.fontPx * 1.25,
     };
   });
   const placed = new Set(declutterLabels(boxes, { gap }));
   const out = new Map<MapLabelKind, Set<string>>();
+  // Every class present gets a set, even an empty one: callers use the set as
+  // an allow-list, so a missing set would mean "show everything".
+  for (const label of ordered) if (!out.has(label.kind)) out.set(label.kind, new Set());
   for (const label of ordered) {
-    if (!placed.has(`${label.kind}:${label.id}`)) continue;
-    const set = out.get(label.kind) ?? new Set<string>();
-    set.add(label.id);
-    out.set(label.kind, set);
+    if (placed.has(`${label.kind}:${label.id}`)) out.get(label.kind)?.add(label.id);
   }
   return out;
 }
