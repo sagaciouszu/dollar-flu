@@ -76,12 +76,26 @@ export type DirectiveId =
   | "bank-holiday"
   | "guarantee-deposits";
 
+/**
+ * How hard a measure presses on daily life, separate from its strength.
+ * restriction 0-5 (R0-R5), enforcement 0-3, legality 0-3 (3 = vulnerable to
+ * court invalidation), coverage 0-1 share of the population under it.
+ * Absent means today's behaviour exactly: no strain, base fatigue half-life.
+ */
+export interface SeverityProfile {
+  restriction: 0 | 1 | 2 | 3 | 4 | 5;
+  enforcement: 0 | 1 | 2 | 3;
+  legality: 0 | 1 | 2 | 3;
+  coverage: number;
+}
+
 export interface Intervention {
   kind: InterventionKind;
   startDay: number;
   /** Bank holidays and cash controls are temporary; omit for open-ended measures. */
   endDay?: number;
   strength: number;
+  severity?: SeverityProfile;
 }
 
 export type AutoResponse = "off" | "standard" | "aggressive";
@@ -141,6 +155,12 @@ export interface EventStat {
   value: string;
 }
 
+/** Side effects applied by the engine when an event fires. */
+export interface EventEffects {
+  /** Delta applied to government trust (clamped 0-1 by the engine). */
+  trustGovernment?: number;
+}
+
 export interface EventRecord {
   id: string;
   day: number;
@@ -159,4 +179,10 @@ export interface EventRecord {
   topic?: string;
   chapter?: string;
   actions?: DirectiveId[];
+  /** Effects the engine applied when this record fired. */
+  effects?: EventEffects;
+  /** Per-instance key (e.g. kind:startDay) for multi-instance events. */
+  instanceKey?: string;
+  /** The engine removed the firing instance's intervention entry. */
+  invalidatesInstance?: boolean;
 }

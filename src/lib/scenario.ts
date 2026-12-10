@@ -15,6 +15,20 @@ const ParamsSchema = z.object({
   capacityPer100k: z.number(),
 });
 
+const SeverityProfileSchema = z.object({
+  restriction: z.union([
+    z.literal(0),
+    z.literal(1),
+    z.literal(2),
+    z.literal(3),
+    z.literal(4),
+    z.literal(5),
+  ]),
+  enforcement: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]),
+  legality: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]),
+  coverage: z.number(),
+});
+
 const InterventionSchema = z.object({
   kind: z.enum([
     "isolation",
@@ -32,6 +46,7 @@ const InterventionSchema = z.object({
   startDay: z.number(),
   endDay: z.number().optional(),
   strength: z.number(),
+  severity: SeverityProfileSchema.optional(),
 });
 
 const DirectiveIdSchema = z.enum([
