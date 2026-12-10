@@ -27,6 +27,7 @@ type FeedFilter = "all" | "alerts" | "info";
 export function EventFeed() {
   const events = useSandbox((s) => s.events);
   const level = useSandbox((s) => s.level);
+  const day = useSandbox((s) => s.day);
   const playing = useSandbox((s) => s.playing);
   const play = useSandbox((s) => s.play);
   const focusedEvent = useSandbox((s) => s.focusedEvent);
@@ -36,7 +37,8 @@ export function EventFeed() {
   const setLevel = useSandbox((s) => s.setLevel);
   const [filter, setFilter] = useState<FeedFilter>("all");
 
-  const visible = events.filter((event) => event.level <= level);
+  // The feed shows what has happened by the displayed day, not the future.
+  const visible = events.filter((event) => event.level <= level && event.day <= day);
   const alerts = visible.filter(
     (event) => event.severity === "danger" || event.severity === "warning",
   ).length;

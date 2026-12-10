@@ -8,7 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Slider } from "@/components/ui/slider";
+import { CommitSlider } from "@/components/ui/slider";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { InfoTip } from "@/components/ui-hints/InfoTip";
 import { CONFIG_HINTS, INTERVENTION_HINTS, INTERVENTION_LABELS } from "@/lib/labels";
@@ -79,16 +79,14 @@ export function ResponsePanel() {
         label={<InfoTip hint={CONFIG_HINTS.trust}>Public trust</InfoTip>}
         value={`${Math.round(trust * 100)}%`}
       >
-        <Slider
+        <CommitSlider
           className="w-32"
           aria-label="Public trust"
           value={[trust]}
           min={0}
           max={1}
           step={0.05}
-          onValueChange={(value) =>
-            updateConfig({ trust: Array.isArray(value) ? value[0] : value })
-          }
+          onCommit={(value) => updateConfig({ trust: value })}
         />
       </SettingRow>
 
@@ -135,16 +133,14 @@ export function ResponsePanel() {
               label={INTERVENTION_LABELS[entry.kind]}
               value={`${Math.round(entry.strength * 100)}%`}
             >
-              <Slider
+              <CommitSlider
                 className="w-32"
                 aria-label={`${INTERVENTION_LABELS[entry.kind]} strength`}
                 value={[entry.strength]}
                 min={0}
                 max={1}
                 step={0.05}
-                onValueChange={(value) =>
-                  setStrength(entry.kind, Array.isArray(value) ? value[0] : value)
-                }
+                onCommit={(value) => setStrength(entry.kind, value)}
               />
             </SettingRow>
           ))}

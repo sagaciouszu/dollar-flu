@@ -1,4 +1,5 @@
 import { Slider as SliderPrimitive } from "@base-ui/react/slider";
+import { useState } from "react";
 import { cn } from "@/lib/utils";
 
 function Slider({
@@ -50,3 +51,31 @@ function Slider({
 }
 
 export { Slider };
+
+interface CommitSliderProps extends SliderPrimitive.Root.Props {
+  onCommit?: (value: number) => void;
+}
+
+/**
+ * A slider that reports its value only when the drag ends. Live-tuning a run
+ * rebuilds the simulation, so committing per tick would restart it dozens of
+ * times per drag; the thumb still follows the pointer via a local draft.
+ */
+function CommitSlider({ value, onCommit, ...props }: CommitSliderProps) {
+  const [draft, setDraft] = useState<number | null>(null);
+  const committed = Array.isArray(value) ? value[0] : value;
+  const shown = draft ?? committed ?? props.min ?? 0;
+  return (
+    <Slider
+      {...props}
+      value={[shown]}
+      onValueChange={(next) => setDraft(Array.isArray(next) ? next[0] : next)}
+      onValueCommitted={(next) => {
+        setDraft(null);
+        onCommit?.(Array.isArray(next) ? next[0] : next);
+      }}
+    />
+  );
+}
+
+export { CommitSlider };

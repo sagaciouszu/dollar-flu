@@ -96,7 +96,7 @@ export function stepPatch(
   next.s -= newInfections;
 
   // Exposed stages -> infectious.
-  let enteringInfectious = newInfections;
+  let enteringInfectious = 0;
   const pExposed = Math.min(1, STAGES / params.incubationDays);
   for (let stage = 0; stage < STAGES; stage++) {
     const flow = binomial(next.e[stage], pExposed, u());
@@ -105,6 +105,10 @@ export function stepPatch(
     else enteringInfectious += flow;
   }
   next.i[0] += enteringInfectious;
+  // Today's new infections enter the first exposed stage - adding them after
+  // the loop keeps them from advancing in the same step - so incubation
+  // actually delays them.
+  next.e[0] += newInfections;
 
   // Infectious stages -> outcomes.
   let leaving = 0;
