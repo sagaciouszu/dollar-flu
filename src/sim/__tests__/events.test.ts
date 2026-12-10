@@ -2,7 +2,13 @@ import { PATCH_META, POPULATION_ROWS } from "@/data/populations";
 import { eventsOnDay, runAndCollect, TEST_CONFIG } from "@/sim/__tests__/helpers";
 import { emptyEpi } from "@/sim/aggregate";
 import { OutbreakEngine } from "@/sim/engine";
-import { DEFAULT_EVENTS, type EventContext, evaluateEvents } from "@/sim/events";
+import {
+  DEFAULT_EVENTS,
+  type EventContext,
+  type EventDef,
+  type EventMemory,
+  evaluateEvents,
+} from "@/sim/events";
 import { buildPatchTree } from "@/sim/tree";
 import type { InterventionKind, PatchEpi } from "@/sim/types";
 
@@ -61,8 +67,38 @@ function makeCtx(input: {
   };
 }
 
-const idsFired = (ctx: EventContext, fired: string[]): string[] =>
-  evaluateEvents(DEFAULT_EVENTS, ctx, new Set(fired)).map((event) => event.id);
+const idsFired = (ctx: EventContext, fired: string[]): string[] => {
+  const m: EventMemory = { fired: new Set(fired), lastDay: new Map(), counts: new Map() };
+  return evaluateEvents(DEFAULT_EVENTS, ctx, m).map((event) => event.id);
+};
+
+const memory = (): EventMemory => ({ fired: new Set(), lastDay: new Map(), counts: new Map() });
+const repeatDef: EventDef = {
+  id: "r",
+  level: 2,
+  title: "Repeat",
+  body: "b",
+  severity: "info",
+  repeat: { cooldownDays: 2 },
+  when: () => true,
+};
+
+it("re-fires a repeating event after its cooldown", () => {
+  const m = memory();
+  expect(evaluateEvents([repeatDef], makeCtx({ day: 3 }), m)).toHaveLength(1);
+  expect(evaluateEvents([repeatDef], makeCtx({ day: 4 }), m)).toHaveLength(0);
+  const again = evaluateEvents([repeatDef], makeCtx({ day: 5 }), m);
+  expect(again).toHaveLength(1);
+  expect(again[0]?.repeatKey).toBe("r:2");
+});
+
+it("caps a repeating event at its max", () => {
+  const m = memory();
+  const def = { ...repeatDef, repeat: { cooldownDays: 1, max: 2 } };
+  expect(evaluateEvents([def], makeCtx({ day: 1 }), m)).toHaveLength(1);
+  expect(evaluateEvents([def], makeCtx({ day: 2 }), m)).toHaveLength(1);
+  expect(evaluateEvents([def], makeCtx({ day: 3 }), m)).toHaveLength(0);
+});
 
 it("needs a real NYC epidemic before a bank run", () => {
   const fired = ["cash-traceback"];
