@@ -67,7 +67,7 @@ export function HotspotLayer({
                 tabIndex={0}
                 role="button"
                 aria-label={`${spot.name} hotspot`}
-                className="cursor-pointer"
+                className="map-hit cursor-pointer"
               />
             </g>
           );

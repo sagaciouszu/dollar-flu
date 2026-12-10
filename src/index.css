@@ -224,6 +224,16 @@
     stroke: var(--ring);
     stroke-width: 2;
   }
+  /* SVG groups get the browser's default focus ring, tinted orange by the
+     global outline-ring rule; it reads as a stray selection box. Milestones
+     already get the ISAC reticle, hotspots get this ring instead. */
+  .map-hit:focus {
+    outline: none;
+  }
+  .map-hit:focus-visible {
+    stroke: var(--ring);
+    stroke-width: 1.5;
+  }
   .hotspot-pulse {
     animation: hotspot-pulse 2.4s ease-out infinite;
     transform-box: fill-box;
