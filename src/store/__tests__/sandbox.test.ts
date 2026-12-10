@@ -67,3 +67,16 @@ it("updates the strength of an active measure", () => {
   store.getState().setInterventionStrength(kind, 0.2);
   expect(store.getState().config.interventions[0].strength).toBe(0.2);
 });
+
+it("treats scrubbing back as review: it pauses and Play returns to live", () => {
+  const store = createSandboxStore();
+  store.getState().start(PRESETS.extrapolated);
+  store.getState().advanceDays(10);
+  store.getState().play();
+  store.getState().seek(3);
+  expect(store.getState().day).toBe(3);
+  expect(store.getState().playing).toBe(false);
+  store.getState().play();
+  expect(store.getState().day).toBe(10);
+  expect(store.getState().playing).toBe(true);
+});

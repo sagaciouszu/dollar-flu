@@ -77,3 +77,21 @@ it("kills more when hospitals are overwhelmed", () => {
   const stocked = runDays(seedState, { ...P, capacityPer100k: 100_000 }, 200);
   expect(starved.d).toBeGreaterThan(stocked.d);
 });
+
+it("routes new infections through the exposed stages", () => {
+  const seeded: PatchEpi = { s: 1_000_000, e: [0, 0, 0], i: [50, 0, 0], h: 0, r: 0, d: 0 };
+  const next = stepPatch(
+    seeded,
+    1_000_000,
+    { ...P, incubationDays: 12 },
+    {
+      seed: 7,
+      patch: "X",
+      day: 0,
+      contactModifier: 1,
+    },
+  );
+  const exposed = next.e.reduce((sum, stage) => sum + stage, 0);
+  expect(next.s).toBeLessThan(seeded.s);
+  expect(exposed).toBeGreaterThan(0);
+});

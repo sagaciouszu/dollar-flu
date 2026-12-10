@@ -7,7 +7,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Slider } from "@/components/ui/slider";
+import { CommitSlider } from "@/components/ui/slider";
 import { InfoTip } from "@/components/ui-hints/InfoTip";
 import { CONFIG_HINTS, PARAM_HINTS, PRESET_HINTS, PRESET_LABELS } from "@/lib/labels";
 import type { PresetId } from "@/sim/presets";
@@ -108,16 +108,14 @@ export function OutbreakPanel() {
             label={<InfoTip hint={PARAM_HINTS[control.key]}>{control.label}</InfoTip>}
             value={(control.format ?? ((v: number) => v.toString()))(params[control.key] as number)}
           >
-            <Slider
+            <CommitSlider
               className="w-36"
               aria-label={control.label}
               value={[params[control.key] as number]}
               min={control.min}
               max={control.max}
               step={control.step}
-              onValueChange={(value) =>
-                setParam(control.key, Array.isArray(value) ? value[0] : value)
-              }
+              onCommit={(value) => setParam(control.key, value)}
             />
           </SettingRow>
         ))}
@@ -127,16 +125,14 @@ export function OutbreakPanel() {
         label={<InfoTip hint={CONFIG_HINTS.initialInfections}>Initial infections</InfoTip>}
         value={config.initialInfections}
       >
-        <Slider
+        <CommitSlider
           className="w-36"
           aria-label="Initial infections"
           value={[config.initialInfections]}
           min={10}
           max={5000}
           step={10}
-          onValueChange={(value) =>
-            updateConfig({ initialInfections: Array.isArray(value) ? value[0] : value })
-          }
+          onCommit={(value) => updateConfig({ initialInfections: value })}
         />
       </SettingRow>
 
@@ -144,16 +140,14 @@ export function OutbreakPanel() {
         label={<InfoTip hint={CONFIG_HINTS.responseLagDays}>Response lag (days)</InfoTip>}
         value={config.responseLagDays}
       >
-        <Slider
+        <CommitSlider
           className="w-36"
           aria-label="Response lag"
           value={[config.responseLagDays]}
           min={0}
           max={30}
           step={1}
-          onValueChange={(value) =>
-            updateConfig({ responseLagDays: Array.isArray(value) ? value[0] : value })
-          }
+          onCommit={(value) => updateConfig({ responseLagDays: value })}
         />
       </SettingRow>
 

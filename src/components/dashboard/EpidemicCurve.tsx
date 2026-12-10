@@ -59,7 +59,7 @@ export function EpidemicCurve() {
   );
   const population = Math.max(1, PATCH_TREE.nodes.get(id)?.population ?? 1);
   const capacity = (capacityPer100k * population) / 1e5;
-  const levelEvents = events.filter((event) => event.level <= level);
+  const levelEvents = events.filter((event) => event.level <= level && event.day <= day);
 
   const toggle = (key: SeriesKey) =>
     setHidden((current) => {

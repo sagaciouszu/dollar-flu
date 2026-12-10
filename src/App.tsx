@@ -182,7 +182,7 @@ export default function App() {
 
   const milestones = useMemo<MapMilestone[]>(() => {
     const pins: MapMilestone[] = events
-      .filter((event) => event.severity !== "info")
+      .filter((event) => event.severity !== "info" && event.day <= day)
       .slice(-8)
       .flatMap((event) =>
         event.patch
@@ -193,7 +193,7 @@ export default function App() {
                 label: event.title,
                 severity: event.severity,
                 level: event.level,
-                fresh: day - event.day <= 2,
+                fresh: day >= event.day && day - event.day <= 2,
               },
             ]
           : [],
@@ -234,7 +234,7 @@ export default function App() {
     return links.sort((x, y) => y.weight - x.weight).slice(0, 36);
   }, [level]);
 
-  const visibleEvents = events.filter((event) => event.level <= level).length;
+  const visibleEvents = events.filter((event) => event.level <= level && event.day <= day).length;
 
   return (
     <TooltipProvider delay={0}>

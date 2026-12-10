@@ -151,7 +151,10 @@ export const createSandboxStore = () =>
       },
       play: () => {
         debugLog.debug("playback", "play");
-        set({ playing: true });
+        // Playing from a reviewed day means resuming live, not replaying from
+        // the past: the engine only moves forward.
+        const { day, engine } = get();
+        set(day < engine.day ? { playing: true, day: engine.day } : { playing: true });
       },
       pause: () => {
         debugLog.debug("playback", "pause");
@@ -164,13 +167,15 @@ export const createSandboxStore = () =>
       stepOnce: () => advance(1),
       seek: (raw) => {
         const target = clampDay(raw);
+        // Scrubbing is a review action: hold the clock so the view stays put.
+        set({ playing: false });
         if (target > get().engine.day) advance(target - get().engine.day);
         else set({ day: target });
       },
       advanceDays: (days) => advance(days),
       updateConfig: (partial) => {
         const config = { ...get().config, ...partial };
-        set({ ...freshRun(config), detectedDay: null, presetId: null });
+        set({ ...freshRun(config), playing: false, detectedDay: null, presetId: null });
       },
       setInterventionStrength: (kind, strength) => {
         const config = get().config;
@@ -194,7 +199,7 @@ export const createSandboxStore = () =>
           ...config,
           params: { ...config.params, [key]: value },
         };
-        set({ ...freshRun(next), presetId: null });
+        set({ ...freshRun(next), playing: false, detectedDay: null, presetId: null });
       },
       toggleIntervention: (kind, startDay) => {
         const config = get().config;
