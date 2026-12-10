@@ -17,6 +17,21 @@ it("respects the zoom limits", () => {
   expect(zoomAt(IDENTITY_ZOOM, 0.5, [480, 270], FRAME).k).toBe(1);
 });
 
+it("keeps the point under the cursor fixed after a pan", () => {
+  // The view maps p to k(p - c) + c + x. Zooming must leave that mapping
+  // unchanged for the point currently under the cursor.
+  const view = { k: 2, x: 100, y: -60 };
+  const cursor: [number, number] = [580, 300];
+  const c: [number, number] = [FRAME[0] / 2, FRAME[1] / 2];
+  const under = [
+    (cursor[0] - c[0] - view.x) / view.k + c[0],
+    (cursor[1] - c[1] - view.y) / view.k + c[1],
+  ];
+  const zoomed = zoomAt(view, 2, cursor, FRAME);
+  expect(zoomed.k * (under[0] - c[0]) + c[0] + zoomed.x).toBeCloseTo(cursor[0], 6);
+  expect(zoomed.k * (under[1] - c[1]) + c[1] + zoomed.y).toBeCloseTo(cursor[1], 6);
+});
+
 it("clamps panning to the frame", () => {
   const clamped = clampPan({ k: 2, x: 10_000, y: -10_000 }, FRAME);
   expect(clamped.x).toBe(480);

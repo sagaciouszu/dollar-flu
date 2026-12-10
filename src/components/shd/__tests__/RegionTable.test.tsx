@@ -76,3 +76,18 @@ it("shows the active delta when given one", () => {
   );
   expect(getByText("▲", { exact: false })).toBeTruthy();
 });
+
+it("sorts the whole list before applying the row limit", () => {
+  const many: RegionRow[] = [
+    { ...rows[0], id: "A", name: "Alpha", active: 1 },
+    { ...rows[0], id: "B", name: "Bravo", active: 30 },
+    { ...rows[0], id: "C", name: "Charlie", active: 20 },
+  ];
+  const { getAllByRole, queryByText } = render(
+    <RegionTable rows={many} selected={null} onSelect={() => {}} limit={2} />,
+  );
+  // Active descending: Bravo, Charlie - Alpha is cut, not merely unsorted.
+  expect(getAllByRole("row")[1].textContent).toContain("Bravo");
+  expect(getAllByRole("row")[2].textContent).toContain("Charlie");
+  expect(queryByText("Alpha")).toBeNull();
+});

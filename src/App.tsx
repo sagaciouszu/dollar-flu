@@ -23,6 +23,7 @@ import { levelForRegion } from "@/lib/regions";
 import { decodeShareCode } from "@/lib/scenario";
 import { toSeries } from "@/lib/series";
 import { sumLeaves } from "@/sim/aggregate";
+import { surgedCapacityPer100k, surgeOf } from "@/sim/capacity";
 import { TRAVEL_SCALE } from "@/sim/engine";
 import { combinedModifier, HORIZON_DAYS } from "@/sim/interventions";
 import { buildTravelMatrix, HUB_BOOST, TRAVEL_CALIBRATION } from "@/sim/travel";
@@ -152,6 +153,13 @@ export default function App() {
   );
 
   const contactModifier = combinedModifier(config, day);
+  // The engine raises capacity under hospital surge; every readout gets the
+  // same effective parameters so "over capacity" means one thing.
+  const capacityPer100k = surgedCapacityPer100k(params, surgeOf(config, day));
+  const effectiveParams = useMemo(
+    () => (capacityPer100k === params.capacityPer100k ? params : { ...params, capacityPer100k }),
+    [params, capacityPer100k],
+  );
   const viewNodeIds = useMemo(() => viewNodes(PATCH_TREE, level), [level]);
 
   const milestones = useMemo<MapMilestone[]>(() => {
@@ -233,7 +241,7 @@ export default function App() {
               tree={PATCH_TREE}
               level={level}
               epiFor={epiFor}
-              params={params}
+              params={effectiveParams}
               contactModifier={contactModifier}
               selected={selected}
               onSelect={selectPatch}
@@ -284,7 +292,7 @@ export default function App() {
                 level={level}
                 nodes={viewNodeIds}
                 epiFor={epiFor}
-                params={params}
+                params={effectiveParams}
                 contactModifier={contactModifier}
                 selected={selected}
                 onSelect={selectPatch}

@@ -1,8 +1,8 @@
-import { activeOf } from "@/sim/aggregate";
+import { activeOf, sumLeaves } from "@/sim/aggregate";
 import { epiTotal } from "@/sim/disease";
 import type { History } from "@/sim/history";
 import { patchRt } from "@/sim/rt";
-import type { DiseaseParams, PatchEpi, PatchId, Snapshot } from "@/sim/types";
+import type { DiseaseParams, PatchEpi, PatchId, PatchTree, Snapshot } from "@/sim/types";
 
 export interface SeriesPoint {
   day: number;
@@ -29,8 +29,15 @@ export interface Kpis {
 
 const ZERO: PatchEpi = { s: 0, e: [0, 0, 0], i: [0, 0, 0], h: 0, r: 0, d: 0 };
 
-function stateFor(snapshot: Snapshot, id: PatchId): PatchEpi {
-  return snapshot.patches.get(id) ?? snapshot.aggregates.get(id) ?? ZERO;
+/**
+ * A snapshot only stores leaves plus four fixed aggregates, so any other
+ * interior id (a country, a state) is summed from its leaves when the tree
+ * is at hand - otherwise every country row would read as zero.
+ */
+function stateFor(snapshot: Snapshot, id: PatchId, tree?: PatchTree): PatchEpi {
+  const direct = snapshot.patches.get(id) ?? snapshot.aggregates.get(id);
+  if (direct) return direct;
+  return tree ? sumLeaves(tree, snapshot.patches, id) : ZERO;
 }
 
 export function kpis(
@@ -54,10 +61,10 @@ export function kpis(
   };
 }
 
-export function toSeries(history: History, id: PatchId): SeriesPoint[] {
+export function toSeries(history: History, id: PatchId, tree?: PatchTree): SeriesPoint[] {
   return history.days.map((day) => {
     const snapshot = history.at(day);
-    const state = snapshot ? stateFor(snapshot, id) : ZERO;
+    const state = snapshot ? stateFor(snapshot, id, tree) : ZERO;
     const total = Math.max(1, epiTotal(state));
     return {
       day,

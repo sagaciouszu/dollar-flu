@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/chart";
 import { formatCompact, toSeries } from "@/lib/series";
 import { STATUS, statusOfSeverity } from "@/lib/status";
-import { PATCH_TREE, useSandbox } from "@/store/sandbox";
+import { PATCH_TREE, useCapacityPer100k, useSandbox } from "@/store/sandbox";
 
 const chartConfig = {
   active: { label: "Active", color: "var(--chart-1)" },
@@ -43,7 +43,7 @@ export function EpidemicCurve() {
   const level = useSandbox((s) => s.level);
   const day = useSandbox((s) => s.day);
   const events = useSandbox((s) => s.events);
-  const config = useSandbox((s) => s.config);
+  const capacityPer100k = useCapacityPer100k();
   const id = level === 0 ? "WORLD" : level === 1 ? "US" : "US-NY-NYC";
   const [hidden, setHidden] = useState<Set<SeriesKey>>(() => new Set());
 
@@ -58,7 +58,7 @@ export function EpidemicCurve() {
     [data],
   );
   const population = Math.max(1, PATCH_TREE.nodes.get(id)?.population ?? 1);
-  const capacity = (config.params.capacityPer100k * population) / 1e5;
+  const capacity = (capacityPer100k * population) / 1e5;
   const levelEvents = events.filter((event) => event.level <= level);
 
   const toggle = (key: SeriesKey) =>

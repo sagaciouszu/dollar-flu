@@ -1,5 +1,6 @@
 import { patchCentroids } from "@/data/geo";
 import { AGGREGATE_IDS, emptyEpi, sumLeaves } from "@/sim/aggregate";
+import { surgedCapacityPer100k, surgeOf } from "@/sim/capacity";
 import { stepPatch } from "@/sim/disease";
 import { DEFAULT_EVENTS, type EventContext, evaluateEvents } from "@/sim/events";
 import { activeModifiers, combinedModifier } from "@/sim/interventions";
@@ -149,12 +150,11 @@ export class OutbreakEngine {
 
   /** Disease parameters after hospital-surge measures raise effective capacity. */
   private effectiveParams(day: number): DiseaseParams {
-    const surge =
-      activeModifiers({ ...this.config, interventions: this.interventions }, day).surge ?? 0;
+    const surge = surgeOf({ ...this.config, interventions: this.interventions }, day);
     if (surge <= 0) return this.config.params;
     return {
       ...this.config.params,
-      capacityPer100k: this.config.params.capacityPer100k * (1 + 1.5 * surge),
+      capacityPer100k: surgedCapacityPer100k(this.config.params, surge),
     };
   }
 

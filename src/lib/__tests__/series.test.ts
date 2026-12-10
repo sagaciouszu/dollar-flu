@@ -1,6 +1,7 @@
 import { formatCompact, kpis, toSeries } from "@/lib/series";
 import { TEST_PARAMS as P, snapOf } from "@/sim/__tests__/helpers";
 import { History } from "@/sim/history";
+import { buildPatchTree } from "@/sim/tree";
 
 it("formats compact counts", () => {
   expect(formatCompact(999)).toBe("999");
@@ -38,4 +39,22 @@ it("falls back to aggregates when the id is not a leaf", () => {
     aggregates: new Map([["US", snap.patches.get("A")!]]),
   });
   expect(toSeries(history, "US")[0].active).toBe(10);
+});
+
+it("sums leaves for an interior id the snapshot does not store", () => {
+  const tree = buildPatchTree([
+    { id: "P-A", name: "A", population: 100 },
+    { id: "P-B", name: "B", population: 100 },
+  ]);
+  const history = new History(["P-A", "P-B"]);
+  const a = snapOf(1, "P-A", 10);
+  const b = snapOf(1, "P-B", 5);
+  history.record(1, {
+    day: 1,
+    patches: new Map([...a.patches, ...b.patches]),
+    aggregates: new Map(),
+  });
+  // Without the tree an interior id reads as zero; with it, its leaves sum.
+  expect(toSeries(history, "P")[0].active).toBe(0);
+  expect(toSeries(history, "P", tree)[0].active).toBe(15);
 });

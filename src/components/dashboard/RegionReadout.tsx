@@ -10,7 +10,7 @@ import { appConfig } from "@/config/app";
 import { downloadCsv, seriesCsv } from "@/lib/export";
 import { patchBreadcrumb, patchTier, regionRows } from "@/lib/regions";
 import { formatCompact, toSeries } from "@/lib/series";
-import { AGGREGATE_IDS, activeOf } from "@/sim/aggregate";
+import { AGGREGATE_IDS, activeOf, sumLeaves } from "@/sim/aggregate";
 import type { History } from "@/sim/history";
 import type { DiseaseParams, Level, PatchEpi, PatchId, PatchTree } from "@/sim/types";
 
@@ -54,7 +54,6 @@ export function RegionReadout({
     () => regionRows(tree, nodes, epiFor, params, contactModifier),
     [tree, nodes, epiFor, params, contactModifier],
   );
-  const visibleRows = useMemo(() => rows.slice(0, ROW_LIMIT), [rows]);
   const selectedRow = useMemo(
     () => (selected ? regionRows(tree, [selected], epiFor, params, contactModifier)[0] : null),
     [tree, selected, epiFor, params, contactModifier],
@@ -65,7 +64,7 @@ export function RegionReadout({
     const known =
       tree.leaves.includes(selected) || (AGGREGATE_IDS as readonly string[]).includes(selected);
     if (!known) return [];
-    return toSeries(history, selected)
+    return toSeries(history, selected, tree)
       .filter((point) => point.day <= day)
       .map((point) => point.active)
       .slice(-60);
@@ -77,11 +76,14 @@ export function RegionReadout({
     const deltas = new Map<PatchId, number>();
     if (!previous) return deltas;
     for (const row of rows) {
-      const state = previous.patches.get(row.id) ?? previous.aggregates.get(row.id);
-      if (state) deltas.set(row.id, row.active - activeOf(state));
+      const state =
+        previous.patches.get(row.id) ??
+        previous.aggregates.get(row.id) ??
+        sumLeaves(tree, previous.patches, row.id);
+      deltas.set(row.id, row.active - activeOf(state));
     }
     return deltas;
-  }, [history, day, rows]);
+  }, [history, day, rows, tree]);
 
   const tier = selected ? patchTier(selected) : null;
   const breadcrumb = selected ? patchBreadcrumb(tree, selected) : [];
@@ -94,7 +96,8 @@ export function RegionReadout({
           title="Regional Readout"
           right={
             <span>
-              {appConfig.levels[level]} · {Math.min(rows.length, ROW_LIMIT)}
+              {appConfig.levels[level]} ·{" "}
+              {rows.length > ROW_LIMIT ? `${ROW_LIMIT} of ${rows.length}` : rows.length}
             </span>
           }
         />
@@ -132,7 +135,7 @@ export function RegionReadout({
                     onClick={() =>
                       downloadCsv(
                         `dollar-flu-${selected}-day${day}.csv`,
-                        seriesCsv(toSeries(history, selected)),
+                        seriesCsv(toSeries(history, selected, tree)),
                       )
                     }
                   >
@@ -189,12 +192,13 @@ export function RegionReadout({
       </FramePanel>
 
       <FramePanel className="p-0">
-        {visibleRows.length > 0 ? (
+        {rows.length > 0 ? (
           <RegionTable
-            rows={visibleRows}
+            rows={rows}
             selected={selected}
             onSelect={onSelect}
             activeDelta={activeDelta}
+            limit={ROW_LIMIT}
           />
         ) : (
           <p className="p-3 text-xs text-muted-foreground">No regions at this level.</p>
