@@ -3,9 +3,10 @@ import { AGGREGATE_IDS, emptyEpi, sumLeaves } from "@/sim/aggregate";
 import { surgedCapacityPer100k, surgeOf } from "@/sim/capacity";
 import { stepPatch } from "@/sim/disease";
 import { type EventContext, type EventDef, type EventMemory, evaluateEvents } from "@/sim/events";
-import { activeModifiers, combinedModifier } from "@/sim/interventions";
-import type { TrustTarget } from "@/sim/resources";
+import { activeInterventions, activeModifiers, combinedModifier } from "@/sim/interventions";
+import { resolveTrust, type TrustTarget } from "@/sim/resources";
 import { type Attribution, attribution } from "@/sim/rt";
+import { strainPerDay } from "@/sim/severity";
 import { eventDefsFor } from "@/sim/stories";
 import {
   applyTravel,
@@ -81,6 +82,7 @@ export class OutbreakEngine {
   }
 
   private collectEvents(day: number): void {
+    const runConfig = { ...this.config, interventions: this.interventions };
     const ctx: EventContext = {
       day,
       tree: this.tree,
@@ -88,8 +90,42 @@ export class OutbreakEngine {
       capacity: (id) =>
         (this.config.params.capacityPer100k * (this.tree.nodes.get(id)?.population ?? 0)) / 1e5,
       interventions: new Set(this.config.interventions.map((entry) => entry.kind)),
+      strain: this.config.strain ?? 0,
+      trustGovernment: resolveTrust(this.config, "contact"),
+      entries: activeInterventions(runConfig, day),
     };
-    this.records.push(...evaluateEvents(this.eventDefs, ctx, this.eventMemory));
+    const records = evaluateEvents(this.eventDefs, ctx, this.eventMemory);
+    for (const record of records) {
+      const delta = record.effects?.trustGovernment;
+      if (delta) {
+        this.setTrustReservoir("government", resolveTrust(this.config, "contact") + delta);
+      }
+      if (record.invalidatesInstance && record.instanceKey) {
+        const sep = record.instanceKey.lastIndexOf(":");
+        const kind = record.instanceKey.slice(0, sep);
+        const startDay = Number(record.instanceKey.slice(sep + 1));
+        this.interventions = this.interventions.filter(
+          (entry) => !(entry.kind === kind && entry.startDay === startDay),
+        );
+        this.config = { ...this.config, interventions: [...this.interventions] };
+      }
+    }
+    this.records.push(...records);
+  }
+
+  /** Sets accumulated social strain (never negative), like setTrust. */
+  setStrain(value: number): void {
+    this.config = { ...this.config, strain: Math.max(0, value) };
+  }
+
+  /** Accrues one day of strain from the interventions active that day. */
+  private accrueStrain(day: number): void {
+    const runConfig = { ...this.config, interventions: this.interventions };
+    const added = activeInterventions(runConfig, day).reduce(
+      (sum, entry) => sum + strainPerDay(entry),
+      0,
+    );
+    if (added > 0) this.setStrain((this.config.strain ?? 0) + added);
   }
 
   private seed(): void {
@@ -210,6 +246,7 @@ export class OutbreakEngine {
     for (let level = 2 as Level; level >= 0; level--) {
       applyTravel(this.patches, this.matrices[level], this.tree, this.travelScale(level));
     }
+    this.accrueStrain(day);
     this.collectEvents(day);
     this.currentDay++;
   }

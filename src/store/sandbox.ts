@@ -107,6 +107,20 @@ export const createSandboxStore = () =>
       const { engine, history } = get();
       const seenEvents = get().events.length;
       engine.step();
+      // Strain (and any event-driven trust/invalidation) accrues in the
+      // engine's run config; mirror just those live fields back so the store
+      // config stays live without reverting store-only settings.
+      const live = engine.configRef;
+      set({
+        config: {
+          ...get().config,
+          strain: live.strain,
+          trust: live.trust,
+          trustGovernment: live.trustGovernment,
+          trustPublicHealth: live.trustPublicHealth,
+          interventions: live.interventions,
+        },
+      });
       const snapshot = engine.snapshot();
       history.record(engine.day, snapshot);
 

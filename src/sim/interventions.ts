@@ -1,6 +1,7 @@
 import { FATIGUE_HALF_LIFE_DAYS, MODIFIER_STRENGTHS } from "@/sim/model/measures";
 import { DEFAULT_TRUST, resolveTrust, trustUseForKind } from "@/sim/resources";
-import type { InterventionKind, RunConfig } from "@/sim/types";
+import { fatigueHalfLife } from "@/sim/severity";
+import type { Intervention, InterventionKind, RunConfig } from "@/sim/types";
 
 export const HORIZON_DAYS = 720;
 
@@ -20,8 +21,10 @@ export function adherence(
   daysActive: number,
   kind: InterventionKind,
   trust = DEFAULT_TRUST,
+  entry?: Pick<Intervention, "severity">,
 ): number {
-  const halfLife = FATIGUE_HALF_LIFE_DAYS[kind] ?? 60;
+  const base = FATIGUE_HALF_LIFE_DAYS[kind] ?? 60;
+  const halfLife = entry ? fatigueHalfLife(entry, base) : base;
   const days = Math.max(0, daysActive);
   const fatigue = Number.isFinite(halfLife)
     ? ADHERENCE_FLOOR + (1 - ADHERENCE_FLOOR) * 0.5 ** (days / halfLife)
@@ -69,6 +72,7 @@ export function combinedModifier(
             day - entry.startDay,
             entry.kind,
             resolveTrust(config, trustUseForKind(entry.kind)),
+            entry,
           );
     modifier *= 1 - strength * decay * MODIFIER_STRENGTHS[entry.kind];
   }
