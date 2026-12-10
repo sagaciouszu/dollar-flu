@@ -274,6 +274,10 @@ export function MapPanel({
   const fontPx = labelPx(view.k);
   const mapLabels = useMemo(() => {
     const inputs: MapLabel[] = [];
+    // The layout works in viewBox units: u is one screen pixel, labelFont the
+    // text height in the same space.
+    const u = inverse * view.k;
+    const labelFont = fontPx * u;
     const at = (point: [number, number]) => viewToFrame(view, [WIDTH, HEIGHT], point);
 
     const regionIds = level < 2 ? labelIds : nodes;
@@ -289,7 +293,15 @@ export function MapPanel({
             ? `${name.slice(0, 16)}\u2026`
             : name;
       const [x, y] = at(projected);
-      inputs.push({ id, kind: "region", x, y: y - 12 * inverse, text, fontPx, anchor: "middle" });
+      inputs.push({
+        id,
+        kind: "region",
+        x,
+        y: y - 12 * u,
+        text,
+        fontPx: labelFont,
+        anchor: "middle",
+      });
     }
 
     const severityRank: Record<EventSeverity, number> = {
@@ -309,14 +321,25 @@ export function MapPanel({
       const projected = point ? projection(point) : null;
       if (!projected) continue;
       const [x, y] = at(projected);
+      if (milestone.fresh) {
+        inputs.push({
+          id: `${milestone.id}:new`,
+          kind: "milestone",
+          x: x - 6 * u,
+          y: y - 7 * u,
+          text: "NEW",
+          fontPx: Math.max(6, fontPx * 0.65) * u,
+          anchor: "middle",
+        });
+      }
       inputs.push({
         id: milestone.id,
         kind: "milestone",
-        x: x + 7 * inverse,
-        y: y + 3 * inverse,
+        x: x + 7 * u,
+        y: y + 3 * u,
         text:
           milestone.label.length > 26 ? `${milestone.label.slice(0, 26)}\u2026` : milestone.label,
-        fontPx,
+        fontPx: labelFont,
         anchor: "start",
       });
     }
@@ -327,10 +350,10 @@ export function MapPanel({
         inputs.push({
           id: spot.id,
           kind: "hotspot",
-          x: x + 18 * inverse,
+          x: x + 18 * u,
           y,
           text: formatCompact(spot.active),
-          fontPx,
+          fontPx: labelFont,
           anchor: "start",
         });
       }
@@ -346,10 +369,10 @@ export function MapPanel({
         inputs.push({
           id: poi.id,
           kind: "poi",
-          x: x + 6 * inverse,
-          y: y + 3 * inverse,
+          x: x + 6 * u,
+          y: y + 3 * u,
           text: poi.name,
-          fontPx,
+          fontPx: labelFont,
           anchor: "start",
         });
       }
@@ -363,7 +386,7 @@ export function MapPanel({
           x,
           y,
           text: zone.short,
-          fontPx,
+          fontPx: labelFont,
           anchor: "middle",
         });
       }
@@ -547,17 +570,18 @@ export function MapPanel({
                           color={SEVERITY_COLOR[milestone.severity]}
                           size={markerPx(view.k) * inverse}
                         />
-                        {milestone.fresh && (
-                          <text
-                            x={-6 * inverse}
-                            y={-7 * inverse}
-                            fontSize={Math.max(6, fontPx * 0.65) * inverse}
-                            fill="#ff7f00"
-                            className="font-data uppercase"
-                          >
-                            New
-                          </text>
-                        )}
+                        {milestone.fresh &&
+                          mapLabels.get("milestone")?.has(`${milestone.id}:new`) && (
+                            <text
+                              x={-6 * inverse}
+                              y={-7 * inverse}
+                              fontSize={Math.max(6, fontPx * 0.65) * inverse}
+                              fill="#ff7f00"
+                              className="font-data uppercase"
+                            >
+                              New
+                            </text>
+                          )}
                         {mapLabels.get("milestone")?.has(milestone.id) && (
                           <text
                             x={7 * inverse}
