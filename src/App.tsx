@@ -12,7 +12,7 @@ import { Frame, FrameHeader, FramePanel } from "@/components/shd/frame";
 import { HudOverlay } from "@/components/shd/HudOverlay";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { appConfig } from "@/config/app";
 import { patchCentroids } from "@/data/geo";
 import { ABELS_DEPARTMENT_STORE } from "@/data/pois";
@@ -355,7 +355,25 @@ export default function App() {
               {label}
             </span>
           ))}
-          <span className="ml-auto">v{appConfig.version}</span>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <a
+                  href={`${appConfig.repoUrl}/commit/${__GIT_COMMIT__.replace(/\+$/, "")}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="ml-auto transition-colors hover:text-foreground"
+                />
+              }
+            >
+              v{appConfig.version}
+            </TooltipTrigger>
+            <TooltipContent>
+              Built from commit {__GIT_COMMIT__}
+              {__GIT_COMMIT__.endsWith("+") ? " with uncommitted changes" : ""} ·{" "}
+              {appConfig.repoUrl.replace("https://", "")}
+            </TooltipContent>
+          </Tooltip>
         </footer>
       </div>
       <Toaster />
