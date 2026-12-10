@@ -463,6 +463,8 @@ Containment (~8 beats): a faster response arc - early isolation, ring vaccinatio
 
 Also add `lore` and `actions` to the most significant `DEFAULT_EVENTS` (at least `index-cluster`, `er-surge`, `bank-run`).
 
+While writing the copy, make each directive description state the real engine effect (strength times the measure's modifier), not the raw strength: close-schools at 0.7 strength cuts contacts by about 14%, not 70%.
+
 Then make the record carry the new fields: `evaluateEvents` currently drops `lore`, `actions`, `topic` and `chapter` when it builds the `EventRecord` (Task 1 already copies `nature`/`repeatKey`). Extend the record construction so all of them reach the UI, and add one assertion to the stories test that a beat's `lore` and `actions` survive `evaluateEvents`.
 
 - [ ] **Step 4: Run to verify pass**
