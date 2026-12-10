@@ -64,6 +64,18 @@ export type InterventionKind =
   | "bankHoliday"
   | "depositGuarantee";
 
+/** A spectator directive the agency can issue in response to the outbreak. */
+export type DirectiveId =
+  | "suspend-intl-travel"
+  | "ground-domestic-travel"
+  | "close-schools"
+  | "close-workplaces"
+  | "mask-up"
+  | "isolate-cases"
+  | "surge-beds"
+  | "bank-holiday"
+  | "guarantee-deposits";
+
 export interface Intervention {
   kind: InterventionKind;
   startDay: number;
@@ -88,9 +100,30 @@ export interface RunConfig {
   trust?: number;
   /** Turn off the measure-specific adherence decay. Defaults to on. */
   adherenceDecay?: boolean;
+  /** Story track for the deterministic arc. Defaults to "canon". */
+  story?: StoryId;
+  /** Authored beats; when present they replace the selected track's beats. */
+  script?: ScriptedBeat[];
 }
 
 export type EventSeverity = "info" | "warning" | "danger" | "success";
+
+export type StoryId = "canon" | "containment";
+
+/** One authored story beat, serialized in the run config and share codes. */
+export interface ScriptedBeat {
+  id: string;
+  day: number;
+  level: Level;
+  patch?: PatchId;
+  title: string;
+  body: string;
+  lore?: string;
+  severity: EventSeverity;
+  topic?: string;
+  chapter?: string;
+  actions?: DirectiveId[];
+}
 
 /** Where an event comes from: the script, the unfolding model, or the spectator's responses. */
 export type EventNature = "scripted" | "emergent" | "responsive";

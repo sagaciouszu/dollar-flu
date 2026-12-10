@@ -6,6 +6,7 @@ import {
   type Scenario,
   saveScenario,
 } from "@/lib/scenario";
+import { TEST_CONFIG } from "@/sim/__tests__/helpers";
 import { PRESETS } from "@/sim/presets";
 
 function memoryStorage(): Storage {
@@ -47,4 +48,24 @@ it("never persists results", () => {
   expect(listScenarios(storage).map((s) => s.name)).toEqual(["wow"]);
   expect(loadScenario("wow", storage)?.config.seed).toBe(SCENARIO.config.seed);
   expect(loadScenario("nope", storage)).toBeNull();
+});
+
+const beat = {
+  id: "x",
+  day: 2,
+  level: 0 as const,
+  title: "X",
+  body: "Y",
+  severity: "info" as const,
+};
+
+it("round-trips an authored script through a share code", () => {
+  const config = { ...TEST_CONFIG, script: [beat] };
+  const decoded = decodeShareCode(encodeShareCode({ ...SCENARIO, config }));
+  expect(decoded.config.script).toEqual(config.script);
+});
+
+it("rejects a script beat outside the horizon", () => {
+  const config = { ...TEST_CONFIG, script: [{ ...beat, day: 9999 }] };
+  expect(() => decodeShareCode(encodeShareCode({ ...SCENARIO, config }))).toThrow();
 });
