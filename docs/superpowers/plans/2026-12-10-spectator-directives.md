@@ -607,8 +607,14 @@ Then: `git add -A && git commit -m "feat(ui): event-first feed with directives, 
 
 ```tsx
 const event = {
-  id: "e1", day: 1, level: 2 as const, patch: "US-NY-NYC-MN", title: "ER overwhelmed",
-  body: "Beds are full.", lore: "Analysts note the first ward closures.", severity: "danger" as const,
+  id: "e1",
+  day: 1,
+  level: 2 as const,
+  patch: "US-NY-NYC-MN",
+  title: "ER overwhelmed",
+  body: "Beds are full.",
+  lore: "Analysts note the first ward closures.",
+  severity: "danger" as const,
   actions: ["surge-beds" as const],
 };
 
