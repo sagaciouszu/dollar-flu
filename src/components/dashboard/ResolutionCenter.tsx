@@ -1,8 +1,10 @@
-import { ListChecks } from "lucide-react";
+import { ListChecks, Radar, Radio } from "lucide-react";
+import { EventFeed } from "@/components/dashboard/EventFeed";
 import { RunControls } from "@/components/dashboard/RunControls";
 import { SectionHeading } from "@/components/dashboard/SectionHeading";
 import { Timeline } from "@/components/dashboard/Timeline";
 import { Frame, FrameHeader, FramePanel } from "@/components/shd/frame";
+import { TickRule } from "@/components/shd/TickRule";
 import { Button } from "@/components/ui/button";
 import { eventKey } from "@/lib/event-key";
 import { INTERVENTION_LABELS } from "@/lib/labels";
@@ -11,9 +13,9 @@ import { directiveById } from "@/sim/directives";
 import { useSandbox } from "@/store/sandbox";
 
 /**
- * The operations deck: the command deck (objectives, active measures, run
- * controls) takes two thirds, the intel board the last third. It is where the
- * game actually happens, so it sits under the map rather than behind a menu.
+ * The operations strip under the map: the event log first, the command deck
+ * second, the intel board last. It is where the game happens, so it sits in
+ * the open rather than behind a menu.
  */
 export function ResolutionCenter() {
   const events = useSandbox((s) => s.events);
@@ -25,6 +27,7 @@ export function ResolutionCenter() {
   const openDossier = useSandbox((s) => s.openDossier);
   const toggleIntervention = useSandbox((s) => s.toggleIntervention);
 
+  const visible = events.filter((event) => event.level <= level && event.day <= day);
   const issued = new Set(directives.map((entry) => entry.eventId));
   const objectives = events
     .filter(
@@ -40,21 +43,30 @@ export function ResolutionCenter() {
     (entry) => entry.startDay <= day && (entry.endDay === undefined || day < entry.endDay),
   );
   const recentOrders = [...directives].slice(-4).reverse();
+  const chapter = [...events].reverse().find((event) => event.chapter)?.chapter ?? "Prologue";
   const trust = config.trust ?? 0.5;
   const band = trustBand(trust);
-  const chapter = [...events].reverse().find((event) => event.chapter)?.chapter ?? "Prologue";
 
   return (
-    <Frame stacked dense className="min-h-0 flex-1 overflow-hidden">
-      <FrameHeader>
-        <SectionHeading
-          icon={ListChecks}
-          title="Operations"
-          right={<span>{objectives.length} open</span>}
-        />
-      </FrameHeader>
-      <FramePanel className="grid min-h-0 flex-1 gap-3 overflow-hidden lg:grid-cols-3">
-        <div className="flex min-h-0 flex-col gap-3 overflow-y-auto lg:col-span-2">
+    <div className="grid min-h-0 flex-1 gap-3 overflow-hidden lg:grid-cols-3">
+      <Frame stacked dense className="min-h-0 overflow-hidden">
+        <FrameHeader>
+          <SectionHeading icon={Radio} title="Event Log" right={<span>{visible.length}</span>} />
+        </FrameHeader>
+        <FramePanel className="flex min-h-0 flex-1 flex-col overflow-y-auto p-2">
+          <EventFeed />
+        </FramePanel>
+      </Frame>
+
+      <Frame stacked dense className="min-h-0 overflow-hidden">
+        <FrameHeader>
+          <SectionHeading
+            icon={ListChecks}
+            title="Operations"
+            right={<span>{objectives.length} open</span>}
+          />
+        </FrameHeader>
+        <FramePanel className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
           <section aria-label="Command deck" className="flex flex-col gap-2">
             <span className="hud-meta">Objectives</span>
             {objectives.length === 0 ? (
@@ -63,7 +75,15 @@ export function ResolutionCenter() {
               </p>
             ) : (
               objectives.map((event) => (
-                <article key={eventKey(event)} className="border border-border/60 p-2">
+                // biome-ignore lint/a11y/useKeyWithClickEvents: the title button inside is the keyboard path
+                <article
+                  key={eventKey(event)}
+                  onClick={(click) => {
+                    if ((click.target as HTMLElement).closest("button")) return;
+                    openDossier(eventKey(event));
+                  }}
+                  className="cursor-pointer border border-border/60 p-2 transition-colors hover:border-primary/60"
+                >
                   <div className="flex items-baseline justify-between gap-2">
                     <button
                       type="button"
@@ -127,23 +147,26 @@ export function ResolutionCenter() {
             )}
           </section>
 
-          <div className="flex flex-col gap-2 border-t border-border/60 pt-2">
+          <TickRule />
+          <div className="flex flex-col gap-2">
             <RunControls />
             <Timeline />
           </div>
-        </div>
+        </FramePanel>
+      </Frame>
 
-        <aside
-          aria-label="Intel board"
-          className="flex min-h-0 flex-col gap-2 overflow-y-auto border-t border-border/60 pt-2 lg:border-t-0 lg:border-l lg:pl-3 lg:pt-0"
-        >
-          <span className="hud-meta">Intel board</span>
+      <Frame stacked dense className="min-h-0 overflow-hidden">
+        <FrameHeader>
+          <SectionHeading icon={Radar} title="Intel" />
+        </FrameHeader>
+        <FramePanel className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
           <div className="flex flex-col gap-0.5">
             <span className="text-xs uppercase tracking-widest text-muted-foreground">Chapter</span>
             <span className="font-display text-xs uppercase tracking-tight text-primary">
               {chapter}
             </span>
           </div>
+          <TickRule />
           <div className="flex flex-col gap-1">
             <span className="text-xs uppercase tracking-widest text-muted-foreground">
               Recent orders
@@ -161,6 +184,7 @@ export function ResolutionCenter() {
               ))
             )}
           </div>
+          <TickRule />
           <div className="flex flex-col gap-1">
             <span className="text-xs uppercase tracking-widest text-muted-foreground">
               Public trust
@@ -184,8 +208,8 @@ export function ResolutionCenter() {
               {measures.length} measures · {directives.length} orders
             </span>
           </div>
-        </aside>
-      </FramePanel>
-    </Frame>
+        </FramePanel>
+      </Frame>
+    </div>
   );
 }

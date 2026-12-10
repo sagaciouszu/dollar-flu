@@ -1,16 +1,11 @@
-import { ChevronDown, ChevronUp, Radio } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { EventDossier } from "@/components/dashboard/EventDossier";
-import { EventFeed } from "@/components/dashboard/EventFeed";
 import { Header } from "@/components/dashboard/Header";
 import { KpiRow } from "@/components/dashboard/KpiRow";
 import { RegionReadout } from "@/components/dashboard/RegionReadout";
 import { ResolutionCenter } from "@/components/dashboard/ResolutionCenter";
-import { SectionHeading } from "@/components/dashboard/SectionHeading";
 import { type MapMilestone, MapPanel } from "@/components/map/MapPanel";
-import { Frame, FrameHeader, FramePanel } from "@/components/shd/frame";
 import { HudOverlay } from "@/components/shd/HudOverlay";
-import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { appConfig } from "@/config/app";
@@ -84,7 +79,6 @@ export default function App() {
     if (Number.isInteger(level) && isLevel(level)) useSandbox.getState().setLevel(level);
   }, []);
 
-  const [logOpen, setLogOpen] = useState(true);
   const [mapFocused, setMapFocused] = useState(false);
   const mapFocusedRef = useRef(false);
   mapFocusedRef.current = mapFocused;
@@ -235,8 +229,6 @@ export default function App() {
     };
   }, [level]);
 
-  const visibleEvents = events.filter((event) => event.level <= level && event.day <= day).length;
-
   return (
     <TooltipProvider delay={0}>
       <HudOverlay />
@@ -286,7 +278,6 @@ export default function App() {
           {!mapFocused && (
             <aside className="relative flex min-h-0 flex-col gap-3 lg:overflow-y-auto">
               <EventDossier />
-              <KpiRow />
               <RegionReadout
                 tree={PATCH_TREE}
                 level={level}
@@ -299,42 +290,7 @@ export default function App() {
                 history={history}
                 day={day}
               />
-
-              <Frame
-                stacked
-                dense
-                className={logOpen ? "min-h-48 flex-1 overflow-hidden" : "shrink-0 overflow-hidden"}
-              >
-                <FrameHeader>
-                  <SectionHeading
-                    icon={Radio}
-                    title="Event Log"
-                    right={
-                      <>
-                        <span>{visibleEvents}</span>
-                        <Button
-                          size="icon-sm"
-                          variant="ghost"
-                          aria-label={logOpen ? "Collapse event log" : "Expand event log"}
-                          aria-expanded={logOpen}
-                          onClick={() => setLogOpen((open) => !open)}
-                        >
-                          {logOpen ? (
-                            <ChevronUp aria-hidden="true" />
-                          ) : (
-                            <ChevronDown aria-hidden="true" />
-                          )}
-                        </Button>
-                      </>
-                    }
-                  />
-                </FrameHeader>
-                {logOpen && (
-                  <FramePanel className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-                    <EventFeed />
-                  </FramePanel>
-                )}
-              </Frame>
+              <KpiRow />
             </aside>
           )}
         </main>
