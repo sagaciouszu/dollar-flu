@@ -151,6 +151,12 @@ export function MapLegend({
               </span>
             </span>,
           )}
+          {level === 1 &&
+            row(
+              "roads",
+              <span className="h-px w-3 bg-info/60" aria-hidden="true" />,
+              <>interstate traffic, brighter where flow is higher</>,
+            )}
           {hasLinks &&
             row(
               "travel",

@@ -269,6 +269,13 @@
   }
 }
 
+.map-roads path {
+  fill: none;
+  stroke: var(--info);
+  stroke-width: 0.5;
+  vector-effect: non-scaling-stroke;
+}
+
 .map-graticule {
   fill: none;
   stroke: rgb(244 255 255 / 0.06);
