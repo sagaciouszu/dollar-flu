@@ -100,6 +100,25 @@ it("caps a repeating event at its max", () => {
   expect(evaluateEvents([def], makeCtx({ day: 3 }), m)).toHaveLength(0);
 });
 
+const beatDef: EventDef = {
+  id: "beat",
+  level: 0,
+  title: "Beat",
+  body: "b",
+  severity: "info",
+  atDay: 5,
+};
+
+it("fires a scripted beat on its day regardless of state", () => {
+  expect(evaluateEvents([beatDef], makeCtx({ day: 4 }), memory())).toHaveLength(0);
+  expect(evaluateEvents([beatDef], makeCtx({ day: 5 }), memory())[0]?.id).toBe("beat");
+});
+
+it("lets a condition fire a scripted beat early", () => {
+  const early = { ...beatDef, when: (ctx: EventContext) => ctx.day >= 3 };
+  expect(evaluateEvents([early], makeCtx({ day: 3 }), memory())).toHaveLength(1);
+});
+
 it("needs a real NYC epidemic before a bank run", () => {
   const fired = ["cash-traceback"];
   expect(idsFired(makeCtx({ day: 10, nycActive: 1_000 }), fired)).not.toContain("bank-run");

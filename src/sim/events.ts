@@ -27,7 +27,9 @@ export interface EventDef {
   body: string;
   severity: EventSeverity;
   requires?: string[];
-  when: (ctx: EventContext) => boolean;
+  when?: (ctx: EventContext) => boolean;
+  /** Scripted beat: fires once the day reaches this value even if `when` is never true. */
+  atDay?: number;
   /** Extra numbers to flesh out the feed entry at fire time. */
   stats?: (ctx: EventContext) => EventStat[];
   nature?: EventNature;
@@ -58,7 +60,9 @@ export function evaluateEvents(
       continue;
     }
     if (def.requires?.some((id) => !memory.fired.has(id))) continue;
-    if (!def.when(ctx)) continue;
+    const conditionMet = def.when?.(ctx) ?? false;
+    const due = def.atDay !== undefined && ctx.day >= def.atDay;
+    if (!conditionMet && !due) continue;
     memory.fired.add(def.id);
     memory.lastDay.set(def.id, ctx.day);
     const count = (memory.counts.get(def.id) ?? 0) + 1;
