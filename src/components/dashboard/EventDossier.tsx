@@ -44,94 +44,96 @@ export function EventDossier() {
     .reverse();
 
   return (
-    <Frame
-      ref={panelRef}
-      stacked
-      dense
-      role="dialog"
-      aria-label="ISAC dossier"
-      tabIndex={-1}
-      className="absolute inset-x-0 top-0 z-20 max-h-full overflow-hidden outline-none"
-    >
-      <FrameHeader>
-        <SectionHeading
-          icon={Radio}
-          title="ISAC Dossier"
-          right={
-            <Button
-              size="icon-sm"
-              variant="ghost"
-              aria-label="Dismiss dossier"
-              onClick={closeDossier}
-            >
-              <X aria-hidden="true" />
-            </Button>
-          }
-        />
-      </FrameHeader>
-      <FramePanel className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
-        <div className="flex flex-col gap-0.5">
-          <span className="font-display text-base font-semibold uppercase tracking-tight">
-            {event.title}
-          </span>
-          <span className="font-data text-xs uppercase tracking-widest text-muted-foreground">
-            D{event.day} · {event.severity} · {event.patch ?? "aggregate"}
-          </span>
-        </div>
-        <p className="text-sm text-muted-foreground">{event.body}</p>
-        {event.stats !== undefined && event.stats.length > 0 && (
-          <div className="flex flex-wrap gap-1">
-            {event.stats.map((stat) => (
-              <span
-                key={stat.label}
-                className="flex items-baseline gap-1 border border-border px-1 font-data text-xs"
+    <div className="fixed inset-3 z-30 bg-background lg:absolute lg:inset-0 lg:z-20">
+      <Frame
+        ref={panelRef}
+        stacked
+        dense
+        role="dialog"
+        aria-label="ISAC dossier"
+        tabIndex={-1}
+        className="h-full overflow-hidden bg-card outline-none"
+      >
+        <FrameHeader>
+          <SectionHeading
+            icon={Radio}
+            title="ISAC Dossier"
+            right={
+              <Button
+                size="icon-sm"
+                variant="ghost"
+                aria-label="Dismiss dossier"
+                onClick={closeDossier}
               >
-                <span className="text-muted-foreground">{stat.label}</span>
-                {stat.value}
-              </span>
-            ))}
-          </div>
-        )}
-        <p className="text-xs text-muted-foreground">
-          SHD assessment: {ASSESSMENT[event.severity]}.
-        </p>
-        {related.length > 0 && (
-          <div className="flex flex-col gap-1 border-t border-border/60 pt-2">
-            <span className="text-xs uppercase tracking-widest text-muted-foreground">
-              Related transmissions
+                <X aria-hidden="true" />
+              </Button>
+            }
+          />
+        </FrameHeader>
+        <FramePanel className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
+          <div className="flex flex-col gap-0.5">
+            <span className="font-display text-base font-semibold uppercase tracking-tight">
+              {event.title}
             </span>
-            {related.map((entry) => (
-              <button
-                key={entry.id}
-                type="button"
-                className="flex items-baseline gap-2 text-left text-xs hover:text-primary"
-                onClick={() => {
-                  openDossier(entry.id);
-                  if (entry.patch) selectPatch(entry.patch);
-                }}
-              >
-                <span className="font-data text-muted-foreground">D{entry.day}</span>
-                <span className="font-display uppercase tracking-tight">{entry.title}</span>
-              </button>
-            ))}
+            <span className="font-data text-xs uppercase tracking-widest text-muted-foreground">
+              D{event.day} · {event.severity} · {event.patch ?? "aggregate"}
+            </span>
           </div>
-        )}
-        <div className="flex items-center justify-between gap-2 border-t border-border/60 pt-2">
-          <span className="text-xs text-muted-foreground">
-            Simulation paused while the dossier is open.
-          </span>
-          <Button
-            size="xs"
-            variant="outline"
-            onClick={() => {
-              closeDossier();
-              play();
-            }}
-          >
-            <Play aria-hidden="true" /> Resume
-          </Button>
-        </div>
-      </FramePanel>
-    </Frame>
+          <p className="text-sm text-muted-foreground">{event.body}</p>
+          {event.stats !== undefined && event.stats.length > 0 && (
+            <div className="flex flex-wrap gap-1">
+              {event.stats.map((stat) => (
+                <span
+                  key={stat.label}
+                  className="flex items-baseline gap-1 border border-border px-1 font-data text-xs"
+                >
+                  <span className="text-muted-foreground">{stat.label}</span>
+                  {stat.value}
+                </span>
+              ))}
+            </div>
+          )}
+          <p className="text-xs text-muted-foreground">
+            SHD assessment: {ASSESSMENT[event.severity]}.
+          </p>
+          {related.length > 0 && (
+            <div className="flex flex-col gap-1 border-t border-border/60 pt-2">
+              <span className="text-xs uppercase tracking-widest text-muted-foreground">
+                Related transmissions
+              </span>
+              {related.map((entry) => (
+                <button
+                  key={entry.id}
+                  type="button"
+                  className="flex items-baseline gap-2 text-left text-xs hover:text-primary"
+                  onClick={() => {
+                    openDossier(entry.id);
+                    if (entry.patch) selectPatch(entry.patch);
+                  }}
+                >
+                  <span className="font-data text-muted-foreground">D{entry.day}</span>
+                  <span className="font-display uppercase tracking-tight">{entry.title}</span>
+                </button>
+              ))}
+            </div>
+          )}
+          <div className="flex items-center justify-between gap-2 border-t border-border/60 pt-2">
+            <span className="text-xs text-muted-foreground">
+              Simulation paused while the dossier is open.
+            </span>
+            <Button
+              size="xs"
+              variant="outline"
+              onClick={() => {
+                closeDossier();
+                play();
+              }}
+            >
+              <Play aria-hidden="true" /> Resume
+            </Button>
+          </div>
+        </FramePanel>
+      </Frame>
+    </div>
   );
 }
