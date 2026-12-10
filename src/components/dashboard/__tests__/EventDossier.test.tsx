@@ -1,0 +1,59 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { beforeEach } from "vitest";
+import { EventDossier } from "@/components/dashboard/EventDossier";
+import { PRESETS } from "@/sim/presets";
+import type { EventRecord } from "@/sim/types";
+import { useSandbox } from "@/store/sandbox";
+
+const event: EventRecord = {
+  id: "e1",
+  day: 1,
+  level: 2,
+  patch: "US-NY-NYC-MN",
+  title: "ER overwhelmed",
+  body: "Beds are full.",
+  lore: "Analysts note the first ward closures.",
+  severity: "danger",
+  actions: ["surge-beds"],
+};
+
+beforeEach(() => {
+  useSandbox.getState().start(PRESETS.canon);
+  useSandbox.setState({ events: [], dossierEvent: null, focusedEvent: null, day: 0 });
+});
+
+it("shows lore and issues a directive", () => {
+  useSandbox.setState({ events: [event], dossierEvent: "e1", focusedEvent: "e1", day: 1 });
+  render(<EventDossier />);
+  expect(screen.getByText(/first ward closures/)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: /surge hospital beds/i }));
+  expect(useSandbox.getState().config.interventions.some((i) => i.kind === "surge")).toBe(true);
+});
+
+it("disables directives while reviewing a past day", () => {
+  useSandbox.getState().advanceDays(5);
+  // Re-pin the dossier after advancing: the step replaces the event list.
+  useSandbox.setState({ events: [event], dossierEvent: "e1", focusedEvent: "e1", day: 1 });
+  render(<EventDossier />);
+  expect(screen.getByRole("button", { name: /surge hospital beds/i })).toBeDisabled();
+});
+
+it("navigates to the next event and moves the map with it", () => {
+  useSandbox.setState({
+    level: 2,
+    day: 3,
+    events: [
+      event,
+      { ...event, id: "e2", day: 2, level: 1, patch: "US-CA", title: "West coast cases" },
+      { ...event, id: "e3", day: 3, level: 0, patch: "WORLD", title: "Global alert" },
+    ],
+    dossierEvent: "e1",
+    focusedEvent: "e1",
+  });
+  render(<EventDossier />);
+  expect(screen.getByRole("button", { name: /previous event/i })).toBeDisabled();
+  fireEvent.click(screen.getByRole("button", { name: /next event/i }));
+  expect(useSandbox.getState().dossierEvent).toBe("e2");
+  expect(useSandbox.getState().selectedPatch).toBe("US-CA");
+  expect(useSandbox.getState().level).toBe(1);
+});

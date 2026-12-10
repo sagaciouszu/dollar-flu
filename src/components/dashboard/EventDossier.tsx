@@ -1,9 +1,10 @@
-import { Play, Radio, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Play, Radio, X } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { SectionHeading } from "@/components/dashboard/SectionHeading";
 import { Frame, FrameHeader, FramePanel } from "@/components/shd/frame";
 import { Button } from "@/components/ui/button";
 import { levelForRegion } from "@/lib/regions";
+import { directiveById } from "@/sim/directives";
 import type { EventSeverity } from "@/sim/types";
 import { useSandbox } from "@/store/sandbox";
 
@@ -23,6 +24,10 @@ export function EventDossier() {
   const selectPatch = useSandbox((s) => s.selectPatch);
   const setLevel = useSandbox((s) => s.setLevel);
   const play = useSandbox((s) => s.play);
+  const issueDirective = useSandbox((s) => s.issueDirective);
+  const level = useSandbox((s) => s.level);
+  const day = useSandbox((s) => s.day);
+  const engine = useSandbox((s) => s.engine);
 
   // The dossier floats over the rail: move focus into it when it opens and
   // hand focus back to whatever opened it when it closes.
@@ -36,6 +41,25 @@ export function EventDossier() {
 
   const event = events.find((entry) => entry.id === dossierEvent);
   if (!event) return null;
+
+  // A displayed day behind the live engine day is a review of the past: the
+  // order would land at the wrong point in the run, so the store refuses it.
+  const reviewing = day < engine.day;
+  const actions = event.actions ?? [];
+
+  const ordered = events.filter((entry) => entry.level <= level).sort((a, b) => a.day - b.day);
+  const index = ordered.findIndex((entry) => entry.id === event.id);
+  const previous = index > 0 ? ordered[index - 1] : undefined;
+  const next = index >= 0 && index < ordered.length - 1 ? ordered[index + 1] : undefined;
+
+  const open = (id: string): void => {
+    const target = events.find((entry) => entry.id === id);
+    openDossier(id);
+    if (target?.patch) {
+      selectPatch(target.patch);
+      setLevel(levelForRegion(target.patch));
+    }
+  };
 
   const related = events
     .filter(
@@ -80,8 +104,41 @@ export function EventDossier() {
             <span className="font-data text-xs uppercase tracking-widest text-muted-foreground">
               D{event.day} · {event.severity} · {event.patch ?? "aggregate"}
             </span>
+            {(event.chapter || event.topic) && (
+              <span className="font-data text-xs uppercase tracking-widest text-primary">
+                {[event.chapter, event.topic].filter(Boolean).join(" · ")}
+              </span>
+            )}
           </div>
+
+          {index >= 0 && (
+            <div className="flex items-center justify-between gap-2 border-b border-border/60 pb-2">
+              <Button
+                size="xs"
+                variant="ghost"
+                aria-label="Previous event"
+                disabled={!previous}
+                onClick={() => previous && open(previous.id)}
+              >
+                <ChevronLeft aria-hidden="true" /> Prev
+              </Button>
+              <span className="font-data text-xs tabular-nums text-muted-foreground">
+                {index + 1} / {ordered.length}
+              </span>
+              <Button
+                size="xs"
+                variant="ghost"
+                aria-label="Next event"
+                disabled={!next}
+                onClick={() => next && open(next.id)}
+              >
+                Next <ChevronRight aria-hidden="true" />
+              </Button>
+            </div>
+          )}
+
           <p className="text-sm text-muted-foreground">{event.body}</p>
+          {event.lore && <p className="text-sm text-muted-foreground">{event.lore}</p>}
           {event.stats !== undefined && event.stats.length > 0 && (
             <div className="flex flex-wrap gap-1">
               {event.stats.map((stat) => (
@@ -98,6 +155,46 @@ export function EventDossier() {
           <p className="text-xs text-muted-foreground">
             SHD assessment: {ASSESSMENT[event.severity]}.
           </p>
+
+          {actions.length > 0 && (
+            <div className="flex flex-col gap-1 border-t border-border/60 pt-2">
+              <span className="text-xs uppercase tracking-widest text-muted-foreground">
+                Directives
+              </span>
+              {actions.map((id) => {
+                const directive = directiveById(id);
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    disabled={reviewing}
+                    title={reviewing ? "Return to live to issue" : undefined}
+                    onClick={() =>
+                      issueDirective(id, {
+                        eventId: event.id,
+                        level: event.level,
+                        patch: event.patch,
+                      })
+                    }
+                    className={`flex flex-col gap-0.5 border p-2 text-left transition-colors ${
+                      reviewing
+                        ? "cursor-not-allowed border-border/60 opacity-50"
+                        : "border-border/60 hover:border-primary hover:text-primary"
+                    }`}
+                  >
+                    <span className="font-display text-xs font-semibold uppercase tracking-tight">
+                      {directive.label}
+                    </span>
+                    <span className="text-xs text-muted-foreground">{directive.description}</span>
+                  </button>
+                );
+              })}
+              {reviewing && (
+                <p className="text-xs text-muted-foreground">Return to live to issue.</p>
+              )}
+            </div>
+          )}
+
           {related.length > 0 && (
             <div className="flex flex-col gap-1 border-t border-border/60 pt-2">
               <span className="text-xs uppercase tracking-widest text-muted-foreground">
@@ -107,14 +204,8 @@ export function EventDossier() {
                 <button
                   key={entry.id}
                   type="button"
-                  className="flex items-baseline gap-2 text-left text-xs hover:text-primary"
-                  onClick={() => {
-                    openDossier(entry.id);
-                    if (entry.patch) {
-                      selectPatch(entry.patch);
-                      setLevel(levelForRegion(entry.patch));
-                    }
-                  }}
+                  className="flex items-baseline gap-2 text-left text-xs transition-colors hover:text-primary"
+                  onClick={() => open(entry.id)}
                 >
                   <span className="font-data text-muted-foreground">D{entry.day}</span>
                   <span className="font-display uppercase tracking-tight">{entry.title}</span>
@@ -122,6 +213,7 @@ export function EventDossier() {
               ))}
             </div>
           )}
+
           <div className="flex items-center justify-between gap-2 border-t border-border/60 pt-2">
             <span className="text-xs text-muted-foreground">
               Simulation paused while the dossier is open.
