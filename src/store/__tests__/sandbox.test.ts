@@ -60,6 +60,14 @@ it("applies config updates by restarting", () => {
   expect(store.getState().day).toBe(0);
 });
 
+it("restarts the run when the story track changes", () => {
+  const store = createSandboxStore();
+  store.getState().advanceDays(4);
+  store.getState().updateConfig({ story: "containment" });
+  expect(store.getState().config.story).toBe("containment");
+  expect(store.getState().day).toBe(0);
+});
+
 it("updates the strength of an active measure", () => {
   const store = createSandboxStore();
   store.getState().toggleIntervention("masking");

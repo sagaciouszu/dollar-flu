@@ -5,6 +5,13 @@ import { Button } from "@/components/ui/button";
 import { DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   decodeShareCode,
   deleteScenario,
   encodeShareCode,
@@ -15,7 +22,11 @@ import {
   scenarioFromConfig,
   scenarioPermalink,
 } from "@/lib/scenario";
+import { STORIES } from "@/sim/stories";
+import type { StoryId } from "@/sim/types";
 import { useSandbox } from "@/store/sandbox";
+
+const STORY_OPTIONS = Object.values(STORIES).map(({ id, label }) => ({ value: id, label }));
 
 function copy(text: string, label: string): void {
   navigator.clipboard
@@ -27,6 +38,7 @@ function copy(text: string, label: string): void {
 export function ScenarioPanel() {
   const config = useSandbox((s) => s.config);
   const load = useSandbox((s) => s.loadScenario);
+  const updateConfig = useSandbox((s) => s.updateConfig);
   const [importCode, setImportCode] = useState("");
   const [importError, setImportError] = useState<string | null>(null);
   const [saved, setSaved] = useState<Scenario[]>(() => listScenarios());
@@ -102,6 +114,29 @@ export function ScenarioPanel() {
             {importError}
           </p>
         )}
+      </div>
+
+      <div className="flex flex-col gap-1">
+        <span className="text-xs uppercase tracking-widest text-muted-foreground">Story track</span>
+        <Select
+          items={STORY_OPTIONS}
+          value={config.story ?? "canon"}
+          onValueChange={(value) => updateConfig({ story: value as StoryId })}
+        >
+          <SelectTrigger size="sm" aria-label="Story track">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {STORY_OPTIONS.map(({ value, label }) => (
+              <SelectItem key={value} value={value}>
+                {label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <p className="text-xs text-muted-foreground">
+          Switching the track restarts the run from day 0.
+        </p>
       </div>
 
       <div className="flex flex-col gap-1">
