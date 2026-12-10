@@ -1,4 +1,5 @@
 import { MODIFIER_STRENGTHS } from "@/sim/interventions";
+import { type TrustTarget, trustTargetForKind } from "@/sim/resources";
 import type { DirectiveId, DiseaseParams, InterventionKind, PatchId } from "@/sim/types";
 
 /** A spectator-facing order: the intervention it applies and what it does. */
@@ -14,12 +15,16 @@ export interface Directive {
    * public (guaranteeing deposits), negative is handled like any other cost.
    */
   trustDelta?: number;
+  /** Reservoir the trust cost is paid from; defaults by intervention kind. */
+  trustTarget?: TrustTarget;
 }
 
 /** What an order costs. `strain` is reserved for a later social-cost stat. */
 export interface DirectiveCost {
   trust?: number;
   strain?: number;
+  /** Reservoir the trust cost is paid from; medical kinds use public health. */
+  trustTarget?: TrustTarget;
 }
 
 /**
@@ -28,10 +33,11 @@ export interface DirectiveCost {
  * price (travel, surge, banking) use a nominal effect so they still cost.
  */
 export function directiveCost(directive: Directive): DirectiveCost {
-  if (directive.trustDelta !== undefined) return { trust: -directive.trustDelta };
+  const trustTarget = directive.trustTarget ?? trustTargetForKind(directive.intervention.kind);
+  if (directive.trustDelta !== undefined) return { trust: -directive.trustDelta, trustTarget };
   const modifier = MODIFIER_STRENGTHS[directive.intervention.kind];
   const positive = modifier > 0 ? modifier * directive.intervention.strength : 0.2;
-  return { trust: positive / 4 };
+  return { trust: positive / 4, trustTarget };
 }
 
 /** One directive per id, each mapping to an existing intervention kind. */
