@@ -42,6 +42,7 @@ Already gathered in the repo (fold in, do not re-research):
 ## File structure
 
 - `docs/research/pandemic-measures/README.md` - index, method, confidence legend, executive synthesis.
+- `docs/research/pandemic-measures/00-green-poison.md` - the fictional Green Poison / Dollar Flu canon dossier.
 - `docs/research/pandemic-measures/01-existing-evidence.md` - the corpus above, consolidated with sources.
 - `docs/research/pandemic-measures/02-npi-effectiveness.md` - effectiveness by measure.
 - `docs/research/pandemic-measures/03-timing.md` - when measures were started.
@@ -67,6 +68,21 @@ Already gathered in the repo (fold in, do not re-research):
 - [ ] **Step 1: Extract** every measure-related number (effectiveness, adherence, timing, mobility, trust) from the corpus with its source URL and confidence, without re-searching the web.
 - [ ] **Step 2: Verify** ten random rows against the source file they cite.
 - [ ] **Step 3: Write the report** with the grouped table and the gaps list, and commit it.
+
+---
+
+### Task 1b: Green Poison canon dossier
+
+**Files:**
+- Create: `docs/research/pandemic-measures/00-green-poison.md`
+- Read: `.research/virology-medical.md` (section 1 already covers the canon baseline)
+
+**Interfaces:**
+- Produces: `| Claim | Canon source | Confidence |` grouped by origin, strain and virology, transmission, symptoms and course, lethality, response and cure, and key people.
+
+- [ ] **Step 1: Research** the fictional disease intricately: its origin and release (dollar bills, Black Friday), the engineered strain, incubation, transmission, symptoms, mortality, the antiviral and vaccine story, and the named characters, from in-game intel, the New York Collapse book, developer statements and the wiki.
+- [ ] **Step 2: Separate** confirmed canon (in-game text, official material) from fan-wiki interpretation, and label each claim.
+- [ ] **Step 3: Compare** canon with the simulator's `canon` preset values, and write the report, then commit it.
 
 ---
 
