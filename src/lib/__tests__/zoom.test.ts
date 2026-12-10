@@ -1,4 +1,4 @@
-import { clampPan, IDENTITY_ZOOM, viewBoxPoint, zoomAt } from "@/lib/zoom";
+import { clampPan, IDENTITY_ZOOM, viewBoxPoint, viewToFrame, zoomAt } from "@/lib/zoom";
 
 const FRAME: [number, number] = [960, 540];
 
@@ -49,4 +49,11 @@ it("maps client points through the letterboxed fit", () => {
   expect(point?.[0]).toBeCloseTo(480, 6);
   expect(point?.[1]).toBeCloseTo(270, 6);
   expect(viewBoxPoint({ left: 0, top: 0, width: 0, height: 0 }, 0, 0, FRAME)).toBeNull();
+});
+
+it("maps a point through the zoom view", () => {
+  expect(viewToFrame(IDENTITY_ZOOM, FRAME, [100, 50])).toEqual([100, 50]);
+  expect(viewToFrame({ k: 1, x: 10, y: 0 }, FRAME, [100, 50])).toEqual([110, 50]);
+  // Zoom 2 about the frame centre: 380 is 100 left of centre, so it doubles.
+  expect(viewToFrame({ k: 2, x: 0, y: 0 }, FRAME, [380, 270])).toEqual([280, 270]);
 });

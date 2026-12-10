@@ -1,6 +1,9 @@
 import {
   declutterLabels,
+  labelPx,
+  layoutMapLabels,
   levelForRegion,
+  markerPx,
   patchBreadcrumb,
   patchTier,
   prioritizeLabelIds,
@@ -165,4 +168,32 @@ describe("patch location helpers", () => {
     expect(levelForRegion("US-TX")).toBe(1);
     expect(levelForRegion("BR")).toBe(0);
   });
+});
+
+it("grows the map type with zoom up to a cap", () => {
+  expect(labelPx(1)).toBe(10);
+  expect(labelPx(2)).toBe(12);
+  expect(labelPx(4)).toBe(14);
+  expect(labelPx(8)).toBe(16);
+  expect(labelPx(16)).toBe(16);
+  expect(markerPx(1)).toBe(5);
+  expect(markerPx(8)).toBeGreaterThan(markerPx(1));
+  expect(markerPx(64)).toBeLessThanOrEqual(11);
+});
+
+it("places region labels before POI labels when they collide", () => {
+  const placed = layoutMapLabels([
+    { id: "poi", kind: "poi", x: 100, y: 100, text: "POI NAME", fontPx: 10, anchor: "start" },
+    { id: "mn", kind: "region", x: 100, y: 100, text: "MANHATTAN", fontPx: 10, anchor: "middle" },
+  ]);
+  expect(placed.get("region")).toEqual(new Set(["mn"]));
+  expect(placed.get("poi")).toBeUndefined();
+});
+
+it("keeps labels apart when there is room", () => {
+  const placed = layoutMapLabels([
+    { id: "a", kind: "poi", x: 0, y: 0, text: "A", fontPx: 10, anchor: "start" },
+    { id: "b", kind: "poi", x: 0, y: 40, text: "B", fontPx: 10, anchor: "start" },
+  ]);
+  expect(placed.get("poi")).toEqual(new Set(["a", "b"]));
 });

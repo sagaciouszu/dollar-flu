@@ -100,6 +100,70 @@ export function declutterLabels(
   return ids;
 }
 
+/** On-screen map label size: grows with zoom so detail improves instead of staying 8px. */
+export function labelPx(k: number): number {
+  return Math.min(16, 10 + 2 * Math.log2(Math.max(1, k)));
+}
+
+/** On-screen marker half-extent: grows more slowly than text, and caps. */
+export function markerPx(k: number): number {
+  return Math.min(11, 5 + 1.5 * Math.log2(Math.max(1, k)));
+}
+
+export type MapLabelKind = "region" | "milestone" | "hotspot" | "poi" | "division";
+
+export interface MapLabel {
+  id: string;
+  kind: MapLabelKind;
+  /** Text anchor position in final viewBox units (after zoom and pan). */
+  x: number;
+  y: number;
+  text: string;
+  /** Rendered font size in the same units. */
+  fontPx: number;
+  anchor?: "start" | "middle";
+}
+
+const LABEL_PRIORITY: Record<MapLabelKind, number> = {
+  region: 0,
+  milestone: 1,
+  hotspot: 2,
+  poi: 3,
+  division: 4,
+};
+
+/**
+ * Greedy placement over every map label class at once: regions claim space
+ * first, then milestones, hotspot values, POIs and Division names. Boxes are
+ * in one shared space (final viewBox units), so the decision is the same at
+ * any zoom. Returns the kept ids per class.
+ */
+export function layoutMapLabels(
+  labels: readonly MapLabel[],
+  gap = 2,
+): Map<MapLabelKind, Set<string>> {
+  const ordered = [...labels].sort((a, b) => LABEL_PRIORITY[a.kind] - LABEL_PRIORITY[b.kind]);
+  const boxes: LabelBox[] = ordered.map((label) => {
+    const width = label.text.length * label.fontPx * 0.62;
+    return {
+      id: `${label.kind}:${label.id}`,
+      x: label.anchor === "middle" ? label.x - width / 2 : label.x,
+      y: label.y - label.fontPx,
+      width,
+      height: label.fontPx,
+    };
+  });
+  const placed = new Set(declutterLabels(boxes, { gap }));
+  const out = new Map<MapLabelKind, Set<string>>();
+  for (const label of ordered) {
+    if (!placed.has(`${label.kind}:${label.id}`)) continue;
+    const set = out.get(label.kind) ?? new Set<string>();
+    set.add(label.id);
+    out.set(label.kind, set);
+  }
+  return out;
+}
+
 export interface RegionRow {
   id: PatchId;
   name: string;

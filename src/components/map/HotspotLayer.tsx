@@ -20,10 +20,12 @@ interface HotspotLayerProps {
   selected: PatchId | null;
   onSelect: (id: PatchId) => void;
   onHover?: (id: PatchId | null, event?: MouseEvent) => void;
-  /** 1 / zoom scale, so markers stay screen-sized while the map zooms. */
+  /** 1 / zoom scale, so markers keep a readable size while the map zooms. */
   inverse?: number;
-  /** Zoomed in far enough that the active-case value can sit beside the ring. */
-  showLabels?: boolean;
+  /** Extra scale so glyphs grow with zoom instead of staying at 5px. */
+  grow?: number;
+  /** Ids kept by the map's shared label layout. */
+  labelIds?: ReadonlySet<PatchId>;
 }
 
 export function HotspotLayer({
@@ -32,24 +34,25 @@ export function HotspotLayer({
   onSelect,
   onHover,
   inverse = 1,
-  showLabels = false,
+  grow = 1,
+  labelIds,
 }: HotspotLayerProps) {
   return (
     <g className="hotspots">
       {hotspots
         .filter((spot) => spot.active > 0)
-        .map((spot, index) => {
+        .map((spot) => {
           return (
             <g
               key={spot.id}
-              transform={`translate(${spot.point[0]},${spot.point[1]}) scale(${inverse})`}
+              transform={`translate(${spot.point[0]},${spot.point[1]}) scale(${inverse * grow})`}
             >
               <HotspotGlyph
                 active={spot.active}
                 pressure={spot.pressure}
                 growing={spot.growing}
                 selected={spot.id === selected}
-                label={showLabels && index < 6 ? formatCompact(spot.active) : undefined}
+                label={labelIds?.has(spot.id) ? formatCompact(spot.active) : undefined}
               />
               {/* Generous hit area across the whole glyph. */}
               <circle
