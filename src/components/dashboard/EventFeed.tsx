@@ -2,6 +2,7 @@ import { CircleCheck, Info, Layers, OctagonX, TriangleAlert } from "lucide-react
 import { useEffect, useRef, useState } from "react";
 import { Badge } from "@/components/reui/badge";
 import { Button } from "@/components/ui/button";
+import { levelForRegion } from "@/lib/regions";
 import type { EventSeverity } from "@/sim/types";
 import { useSandbox } from "@/store/sandbox";
 
@@ -32,6 +33,7 @@ export function EventFeed() {
   const focusEvent = useSandbox((s) => s.focusEvent);
   const openDossier = useSandbox((s) => s.openDossier);
   const selectPatch = useSandbox((s) => s.selectPatch);
+  const setLevel = useSandbox((s) => s.setLevel);
   const [filter, setFilter] = useState<FeedFilter>("all");
 
   const visible = events.filter((event) => event.level <= level);
@@ -130,7 +132,11 @@ export function EventFeed() {
                         return;
                       }
                       focusEvent(event.id);
-                      if (event.patch) selectPatch(event.patch);
+                      if (event.patch) {
+                        selectPatch(event.patch);
+                        // Show the patch on the level that actually draws it.
+                        setLevel(levelForRegion(event.patch));
+                      }
                     }}
                   >
                     {event.title}
