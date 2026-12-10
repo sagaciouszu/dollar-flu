@@ -19,6 +19,7 @@ import { ABELS_DEPARTMENT_STORE } from "@/data/pois";
 import { eventKey } from "@/lib/event-key";
 import { PlaybackLoop } from "@/lib/playback";
 import { levelForRegion } from "@/lib/regions";
+import { roadFlowShares } from "@/lib/roads";
 import { decodeShareCode } from "@/lib/scenario";
 import { sumLeaves } from "@/sim/aggregate";
 import { surgedCapacityPer100k, surgeOf } from "@/sim/capacity";
@@ -206,8 +207,13 @@ export default function App() {
     ];
   }, [events, seedLocation, day]);
 
-  const travelLinks = useMemo(() => {
-    if (level === 2) return [];
+  const { travelLinks, roadFlow } = useMemo(() => {
+    if (level === 2) {
+      return {
+        travelLinks: [] as Array<{ from: [number, number]; to: [number, number]; weight: number }>,
+        roadFlow: new Map<PatchId, number>(),
+      };
+    }
     const centroids = patchCentroids(PATCH_TREE);
     const matrix = buildTravelMatrix(PATCH_TREE, level, centroids, {
       totalDailyTravelers: TRAVEL_SCALE[level],
@@ -223,7 +229,10 @@ export default function App() {
         if (ca && cb) links.push({ from: ca, to: cb, weight: flow });
       }
     }
-    return links.sort((x, y) => y.weight - x.weight).slice(0, 36);
+    return {
+      travelLinks: links.sort((x, y) => y.weight - x.weight).slice(0, 36),
+      roadFlow: level === 1 ? roadFlowShares(matrix) : new Map<PatchId, number>(),
+    };
   }, [level]);
 
   const visibleEvents = events.filter((event) => event.level <= level && event.day <= day).length;
@@ -259,6 +268,7 @@ export default function App() {
               focused={mapFocused}
               onToggleFocus={() => setMapFocused((value) => !value)}
               links={travelLinks}
+              roadFlow={roadFlow}
               milestones={milestones}
               focusedMilestone={focusedEvent}
               onMilestoneSelect={(id) => {

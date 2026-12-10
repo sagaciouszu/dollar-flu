@@ -21,6 +21,7 @@ import {
   worldProjection,
 } from "@/components/map/projection";
 import { RegionLabels } from "@/components/map/RegionLabels";
+import { RoadsLayer } from "@/components/map/RoadsLayer";
 import { SelectionReticle } from "@/components/map/SelectionReticle";
 import { type ArcLink, TravelArcs } from "@/components/map/TravelArcs";
 import { useMapZoom } from "@/components/map/useMapZoom";
@@ -84,6 +85,8 @@ export interface MapPanelProps {
   onSelect: (id: PatchId) => void;
   onLevelChange: (level: Level) => void;
   links?: LonLatLink[];
+  /** Normalized domestic flow per patch, used to shade the interstate layer. */
+  roadFlow?: ReadonlyMap<PatchId, number>;
   milestones?: MapMilestone[];
   focusedMilestone?: string | null;
   onMilestoneSelect?: (id: string) => void;
@@ -119,6 +122,8 @@ const BASEMAP = nycBasemap as unknown as BasemapData;
 // Which POI keeps its name when two labels cannot share the same space.
 const POI_PRIORITY: Record<string, number> = { hub: 0, hospital: 1, airport: 2, vault: 3 };
 
+const EMPTY_FLOW: ReadonlyMap<PatchId, number> = new Map();
+
 export function MapPanel({
   tree,
   level,
@@ -129,6 +134,7 @@ export function MapPanel({
   onSelect,
   onLevelChange,
   links = [],
+  roadFlow = EMPTY_FLOW,
   milestones = [],
   focusedMilestone = null,
   onMilestoneSelect,
@@ -506,6 +512,16 @@ export function MapPanel({
                   onSelect={select}
                   onHover={handleHover}
                 />
+                {level === 1 && (
+                  <g className={dim("roads")}>
+                    <RoadsLayer
+                      projection={projection}
+                      states={features}
+                      tree={tree}
+                      flow={roadFlow}
+                    />
+                  </g>
+                )}
                 {level === 2 && (
                   <g className={dim("division")}>
                     <DivisionOverlay
