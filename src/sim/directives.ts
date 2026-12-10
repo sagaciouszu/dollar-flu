@@ -1,3 +1,4 @@
+import { MODIFIER_STRENGTHS } from "@/sim/interventions";
 import type { DirectiveId, DiseaseParams, InterventionKind, PatchId } from "@/sim/types";
 
 /** A spectator-facing order: the intervention it applies and what it does. */
@@ -8,6 +9,23 @@ export interface Directive {
   scope: "agency" | PatchId;
   intervention: { kind: InterventionKind; strength: number; days?: number };
   params?: Partial<DiseaseParams>;
+}
+
+/** What an order costs. `strain` is reserved for a later social-cost stat. */
+export interface DirectiveCost {
+  trust?: number;
+  strain?: number;
+}
+
+/**
+ * Every order carries a cost: a quarter of its positive effect. Contact
+ * measures use their real modifier; measures the modifier table does not
+ * price (travel, surge, banking) use a nominal effect so they still cost.
+ */
+export function directiveCost(directive: Directive): DirectiveCost {
+  const modifier = MODIFIER_STRENGTHS[directive.intervention.kind];
+  const positive = modifier > 0 ? modifier * directive.intervention.strength : 0.2;
+  return { trust: positive / 4 };
 }
 
 /** One directive per id, each mapping to an existing intervention kind. */

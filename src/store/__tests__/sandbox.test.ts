@@ -134,3 +134,11 @@ it("allows one directive per event", () => {
   expect(store.getState().directives).toHaveLength(1);
   expect(store.getState().issueDirective("mask-up", { eventId: "e2", level: 2 })).toBe(true);
 });
+
+it("pays a directive's cost in public trust", () => {
+  const store = createSandboxStore();
+  store.getState().start(PRESETS.canon);
+  const before = store.getState().config.trust ?? 0.5;
+  store.getState().issueDirective("close-schools", { eventId: "e1", level: 2 });
+  expect(store.getState().config.trust ?? 0.5).toBeLessThan(before);
+});

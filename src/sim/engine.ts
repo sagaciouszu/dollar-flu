@@ -142,6 +142,11 @@ export class OutbreakEngine {
     this.config = { ...this.config, interventions: [...interventions] };
   }
 
+  /** Applies a trust change (an order's cost) to the running model. */
+  setTrust(trust: number): void {
+    this.config = { ...this.config, trust: Math.max(0, Math.min(1, trust)) };
+  }
+
   /** Multiplier on transmission from scheduled interventions. */
   private interventionModifier(): number {
     return combinedModifier({ ...this.config, interventions: this.interventions }, this.currentDay);

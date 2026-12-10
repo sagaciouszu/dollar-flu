@@ -4,8 +4,9 @@ import { autoResponseStep, isDetected } from "@/lib/auto-response";
 import { debugLog } from "@/lib/debug-log";
 import { eventKey } from "@/lib/event-key";
 import { applyIntervention, removeIntervention } from "@/lib/interventions";
+import { levelForRegion } from "@/lib/regions";
 import { surgedCapacityPer100k, surgeOf } from "@/sim/capacity";
-import { directiveById } from "@/sim/directives";
+import { directiveById, directiveCost } from "@/sim/directives";
 import { OutbreakEngine } from "@/sim/engine";
 import { History } from "@/sim/history";
 import { HORIZON_DAYS } from "@/sim/interventions";
@@ -106,11 +107,23 @@ export const createSandboxStore = () =>
       const snapshot = engine.snapshot();
       history.record(engine.day, snapshot);
 
-      for (const event of engine.events().slice(seenEvents)) {
+      const arrived = engine.events().slice(seenEvents);
+      for (const event of arrived) {
         debugLog.info("event", `${event.id}: ${event.title}`, {
           day: event.day,
           severity: event.severity,
         });
+      }
+      // An actionable event is the player's cue: stop the clock and put the
+      // map where it happened, instead of letting it scroll past.
+      const actionable = arrived.filter((event) => (event.actions?.length ?? 0) > 0);
+      if (actionable.length > 0 && get().playing) {
+        set({ playing: false });
+        const newest = actionable[actionable.length - 1];
+        if (newest.patch) {
+          get().selectPatch(newest.patch);
+          get().setLevel(levelForRegion(newest.patch));
+        }
       }
 
       let detectedDay = get().detectedDay;
@@ -152,6 +165,13 @@ export const createSandboxStore = () =>
       focusEvent: (focusedEvent) => set({ focusedEvent }),
       openDossier: (dossierEvent) => {
         get().pause();
+        // One place decides where an event takes the map: its own patch, on
+        // the level that actually draws it.
+        const event = get().events.find((entry) => eventKey(entry) === dossierEvent);
+        if (event?.patch) {
+          get().selectPatch(event.patch);
+          get().setLevel(levelForRegion(event.patch));
+        }
         set({ dossierEvent, focusedEvent: dossierEvent });
       },
       closeDossier: () => set({ dossierEvent: null }),
@@ -249,7 +269,13 @@ export const createSandboxStore = () =>
         const directive = directiveById(directiveId);
         const { kind, strength, days } = directive.intervention;
         const next = applyIntervention(config, kind, day, strength, days ? day + days : undefined);
-        engine.setInterventions(next.interventions);
+        // The order's cost is paid in public trust, never shown as a number.
+        const cost = directiveCost(directive);
+        const trust =
+          cost.trust === undefined ? next.trust : Math.max(0, (next.trust ?? 0.5) - cost.trust);
+        const withCost = trust === next.trust ? next : { ...next, trust };
+        engine.setInterventions(withCost.interventions);
+        if (trust !== next.trust) engine.setTrust(trust ?? 0.5);
         debugLog.info("response", "directive issued", { directiveId, patch: source.patch });
         const record: DirectiveRecord = {
           key: `${directiveId}-${day}-${directives.length}`,
@@ -260,7 +286,7 @@ export const createSandboxStore = () =>
           label: directive.label,
           eventId: source.eventId,
         };
-        set({ config: next, directives: [...directives, record] });
+        set({ config: withCost, directives: [...directives, record] });
         return true;
       },
       setAutoResponse: (autoResponse) => {
