@@ -25,7 +25,7 @@ export interface MapZoom {
     onPointerMove: (event: PointerEvent<SVGSVGElement>) => void;
     onPointerUp: (event: PointerEvent<SVGSVGElement>) => void;
     onPointerCancel: () => void;
-    onPointerLeave: () => void;
+    onPointerLeave: (event: PointerEvent<SVGSVGElement>) => void;
   };
 }
 
@@ -99,13 +99,9 @@ export function useMapZoom({ level, svgRef, width, height }: UseMapZoomOptions):
     clickSuppressed: () => suppressClickRef.current,
     pointerHandlers: {
       onPointerDown: (event) => {
-        // Capture keeps the drag alive outside the SVG, but the pointer may
-        // already be gone (a cancelled touch, a synthetic event): drag anyway.
-        try {
-          event.currentTarget.setPointerCapture(event.pointerId);
-        } catch {
-          // no active pointer to capture - pointermove still works while inside
-        }
+        // Do not capture yet: capturing on pointerdown retargets the
+        // pointerup/mouseup/click to the SVG, so a tap on a region would
+        // never reach the region's onClick. Capture once it is a drag.
         dragRef.current = { x: event.clientX, y: event.clientY, moved: false };
       },
       onPointerMove: (event) => {
@@ -114,6 +110,15 @@ export function useMapZoom({ level, svgRef, width, height }: UseMapZoomOptions):
         const dx = event.clientX - drag.x;
         const dy = event.clientY - drag.y;
         if (!drag.moved && Math.hypot(dx, dy) < 3) return;
+        if (!drag.moved) {
+          // Capture keeps the drag alive outside the SVG, but the pointer may
+          // already be gone (a cancelled touch, a synthetic event): drag anyway.
+          try {
+            event.currentTarget.setPointerCapture(event.pointerId);
+          } catch {
+            // no active pointer to capture - pointermove still works while inside
+          }
+        }
         drag.moved = true;
         drag.x = event.clientX;
         drag.y = event.clientY;
@@ -141,8 +146,12 @@ export function useMapZoom({ level, svgRef, width, height }: UseMapZoomOptions):
         // A cancelled gesture produces no click, so nothing to suppress.
         dragRef.current = null;
       },
-      onPointerLeave: () => {
-        dragRef.current = null;
+      onPointerLeave: (event) => {
+        // Leaving the SVG while a button is held must not end the drag: the
+        // pressed target can be replaced mid-press (SVG labels re-render) and
+        // browsers then fire a leave with no related target. Capture, taken on
+        // the first move, keeps the drag alive past the edge.
+        if (event.buttons === 0) dragRef.current = null;
       },
     },
   };
