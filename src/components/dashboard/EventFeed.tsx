@@ -215,11 +215,25 @@ export function EventFeed() {
             if (!event) return null;
             const meta = SEVERITY_META[event.severity];
             const Icon = meta.Icon;
+            const activate = () => {
+              focusEvent(eventKey(event));
+              if (event.patch) {
+                selectPatch(event.patch);
+                // Show the patch on the level that actually draws it.
+                setLevel(levelForRegion(event.patch));
+              }
+              openDossier(eventKey(event));
+            };
             return (
+              // biome-ignore lint/a11y/useKeyWithClickEvents: the title button inside is the keyboard path
               <li
                 key={entry.key}
                 ref={eventKey(event) === focusedEvent ? focusedRow : undefined}
-                className={`flex flex-col gap-1 border-l-2 pl-2 ${meta.border} ${
+                onClick={(click) => {
+                  if ((click.target as HTMLElement).closest("button")) return;
+                  activate();
+                }}
+                className={`flex cursor-pointer flex-col gap-1 border-l-2 pl-2 transition-colors hover:bg-muted/20 ${meta.border} ${
                   eventKey(event) === focusedEvent ? "bg-muted/40 ring-1 ring-primary/40" : ""
                 }`}
               >
@@ -232,15 +246,7 @@ export function EventFeed() {
                   <button
                     type="button"
                     className="text-left font-display text-sm font-semibold uppercase tracking-tight hover:text-primary"
-                    onClick={() => {
-                      focusEvent(eventKey(event));
-                      if (event.patch) {
-                        selectPatch(event.patch);
-                        // Show the patch on the level that actually draws it.
-                        setLevel(levelForRegion(event.patch));
-                      }
-                      openDossier(eventKey(event));
-                    }}
+                    onClick={activate}
                   >
                     {event.title}
                   </button>
@@ -254,7 +260,7 @@ export function EventFeed() {
                     </Badge>
                   )}
                 </div>
-                <p className="text-xs text-muted-foreground">{event.body}</p>
+                <p className="line-clamp-2 text-xs text-muted-foreground">{event.body}</p>
                 {event.stats && event.stats.length > 0 && (
                   <div className="flex flex-wrap gap-1">
                     {event.stats.map((stat) => (
