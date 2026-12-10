@@ -55,7 +55,7 @@ function Stat({
 }) {
   return (
     <div className="flex min-w-0 flex-col gap-1">
-      <span className="truncate text-xs uppercase tracking-widest text-muted-foreground">
+      <span className="hud-meta truncate">
         {hint ? <InfoTip hint={hint}>{label}</InfoTip> : label}
       </span>
       <span
@@ -121,9 +121,7 @@ export function KpiRow() {
         <FramePanel className="flex flex-col gap-3">
           <div className="flex flex-col gap-1">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs uppercase tracking-widest text-muted-foreground">
-                Active cases
-              </span>
+              <span className="hud-meta">Active cases</span>
               <span
                 className={`min-w-14 text-right font-data text-xs tabular-nums ${
                   delta > 0
@@ -137,8 +135,8 @@ export function KpiRow() {
               </span>
             </div>
             <div className="flex items-end justify-between gap-2">
-              <span className="hud-glow min-w-24 truncate font-data text-3xl leading-none tabular-nums text-primary">
-                {formatCompact(k.active)}
+              <span className="hud-glow hud-value min-w-24 truncate text-3xl leading-none text-primary">
+                [ {formatCompact(k.active)} ]
               </span>
               <span className="font-data text-xs tabular-nums text-muted-foreground">
                 {Math.round(activePer100k)} / 100k
@@ -148,9 +146,7 @@ export function KpiRow() {
           </div>
 
           <div className="flex flex-col gap-1">
-            <span className="text-xs uppercase tracking-widest text-muted-foreground">
-              Population state
-            </span>
+            <span className="hud-meta">Population state</span>
             <div
               className="hud-segments flex h-1 w-full overflow-hidden bg-muted"
               aria-hidden="true"

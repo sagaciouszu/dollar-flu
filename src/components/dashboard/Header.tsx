@@ -166,7 +166,9 @@ export function Header() {
           </span>
         </div>
         {playing ? (
-          <StatusBadge status="nominal">Live</StatusBadge>
+          <StatusBadge status="nominal" pulse>
+            Live
+          </StatusBadge>
         ) : (
           <StatusBadge status="standby">Held</StatusBadge>
         )}
