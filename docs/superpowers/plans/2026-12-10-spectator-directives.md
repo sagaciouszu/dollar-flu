@@ -605,7 +605,7 @@ Then: `git add -A && git commit -m "feat(ui): event-first feed with directives, 
 
 - [ ] **Step 1: Write the failing test**
 
-````tsx
+```tsx
 const event = {
   id: "e1", day: 1, level: 2 as const, patch: "US-NY-NYC-MN", title: "ER overwhelmed",
   body: "Beds are full.", lore: "Analysts note the first ward closures.", severity: "danger" as const,
@@ -628,6 +628,7 @@ it("disables directives while reviewing a past day", () => {
   render(<EventDossier />);
   expect(screen.getByRole("button", { name: /surge beds/i })).toBeDisabled();
 });
+```
 
 - [ ] **Step 2: Run to verify failure**
 
@@ -684,7 +685,7 @@ it("finds the next and previous event days", () => {
   expect(previousEventDay(events, 8)).toBe(7);
   expect(previousEventDay(events, 1)).toBeNull();
 });
-````
+```
 
 RunControls test with a stubbed seek:
 
