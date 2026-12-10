@@ -1,5 +1,6 @@
 import { Activity } from "lucide-react";
 import type { ReactNode } from "react";
+import { EpidemicCurve } from "@/components/dashboard/EpidemicCurve";
 import { SectionHeading } from "@/components/dashboard/SectionHeading";
 import { Sparkline } from "@/components/dashboard/Sparkline";
 import { Badge } from "@/components/reui/badge";
@@ -239,6 +240,10 @@ export function KpiRow() {
             <span className="ml-auto font-data text-xs tabular-nums text-muted-foreground">
               herd ~{Math.round(herdTarget)}%
             </span>
+          </div>
+
+          <div className="border-t border-border/60 pt-2">
+            <EpidemicCurve />
           </div>
         </FramePanel>
       </Frame>

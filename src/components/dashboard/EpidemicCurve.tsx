@@ -1,3 +1,4 @@
+import { Download } from "lucide-react";
 import { useMemo, useState } from "react";
 import {
   Area,
@@ -8,6 +9,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { Button } from "@/components/ui/button";
 import {
   type ChartConfig,
   ChartContainer,
@@ -15,6 +17,7 @@ import {
   ChartTooltipContent,
 } from "@/components/ui/chart";
 import { eventKey } from "@/lib/event-key";
+import { downloadCsv, seriesCsv } from "@/lib/export";
 import { formatCompact, toSeries } from "@/lib/series";
 import { STATUS, statusOfSeverity } from "@/lib/status";
 import { PATCH_TREE, useCapacityPer100k, useSandbox } from "@/store/sandbox";
@@ -106,7 +109,22 @@ export function EpidemicCurve() {
         </span>
       </div>
 
-      <ChartContainer config={chartConfig} className="h-32 w-full">
+      <div className="flex items-center justify-between gap-2">
+        <span className="hud-meta">Epidemic curve</span>
+        <Button
+          size="icon-sm"
+          variant="ghost"
+          aria-label="Export curve as CSV"
+          onClick={() => {
+            const id = level === 0 ? "WORLD" : level === 1 ? "US" : "US-NY-NYC";
+            downloadCsv(`dollar-flu-${id}-day${day}.csv`, seriesCsv(toSeries(history, id)));
+          }}
+        >
+          <Download aria-hidden="true" />
+        </Button>
+      </div>
+
+      <ChartContainer config={chartConfig} className="h-36 w-full">
         <AreaChart accessibilityLayer data={data} margin={{ top: 4, right: 0, bottom: 0, left: 0 }}>
           <defs>
             <linearGradient id="curve-active" x1="0" y1="0" x2="0" y2="1">

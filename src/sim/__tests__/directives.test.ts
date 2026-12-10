@@ -1,4 +1,4 @@
-import { DIRECTIVES, directiveById } from "@/sim/directives";
+import { DIRECTIVES, directiveById, directiveCost } from "@/sim/directives";
 
 it("registers one complete directive per id", () => {
   for (const [key, directive] of Object.entries(DIRECTIVES)) {
@@ -31,4 +31,15 @@ it("maps each directive to its intervention kind", () => {
     "guarantee-deposits": "depositGuarantee",
   });
   expect(DIRECTIVES["bank-holiday"].intervention.days).toBe(14);
+});
+
+it("prices every order at a quarter of its positive effect", () => {
+  const schools = directiveById("close-schools");
+  // 0.7 strength times the 0.2 school modifier is 0.14; a quarter is 0.035.
+  expect(directiveCost(schools).trust).toBeCloseTo(0.035, 6);
+  for (const directive of Object.values(DIRECTIVES)) {
+    const cost = directiveCost(directive);
+    expect(cost.trust).toBeGreaterThan(0);
+    expect(cost.strain).toBeUndefined();
+  }
 });

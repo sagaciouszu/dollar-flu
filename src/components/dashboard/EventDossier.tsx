@@ -205,6 +205,9 @@ export function EventDossier() {
                       {isIssued && <span className="font-data text-primary">Issued</span>}
                     </span>
                     <span className="text-xs text-muted-foreground">{directive.description}</span>
+                    <span className="font-data text-xs uppercase tracking-widest text-muted-foreground/80">
+                      Cost: public trust
+                    </span>
                   </button>
                 );
               })}

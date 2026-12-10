@@ -1,14 +1,12 @@
-import { ChartSpline, ChevronDown, ChevronUp, Download, Radio } from "lucide-react";
+import { ChevronDown, ChevronUp, Radio } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { EpidemicCurve } from "@/components/dashboard/EpidemicCurve";
 import { EventDossier } from "@/components/dashboard/EventDossier";
 import { EventFeed } from "@/components/dashboard/EventFeed";
 import { Header } from "@/components/dashboard/Header";
 import { KpiRow } from "@/components/dashboard/KpiRow";
 import { RegionReadout } from "@/components/dashboard/RegionReadout";
-import { RunControls } from "@/components/dashboard/RunControls";
+import { ResolutionCenter } from "@/components/dashboard/ResolutionCenter";
 import { SectionHeading } from "@/components/dashboard/SectionHeading";
-import { Timeline } from "@/components/dashboard/Timeline";
 import { type MapMilestone, MapPanel } from "@/components/map/MapPanel";
 import { Frame, FrameHeader, FramePanel } from "@/components/shd/frame";
 import { HudOverlay } from "@/components/shd/HudOverlay";
@@ -19,11 +17,9 @@ import { appConfig } from "@/config/app";
 import { patchCentroids } from "@/data/geo";
 import { ABELS_DEPARTMENT_STORE } from "@/data/pois";
 import { eventKey } from "@/lib/event-key";
-import { downloadCsv, seriesCsv } from "@/lib/export";
 import { PlaybackLoop } from "@/lib/playback";
 import { levelForRegion } from "@/lib/regions";
 import { decodeShareCode } from "@/lib/scenario";
-import { toSeries } from "@/lib/series";
 import { sumLeaves } from "@/sim/aggregate";
 import { surgedCapacityPer100k, surgeOf } from "@/sim/capacity";
 import { TRAVEL_SCALE } from "@/sim/engine";
@@ -91,12 +87,6 @@ export default function App() {
   const [mapFocused, setMapFocused] = useState(false);
   const mapFocusedRef = useRef(false);
   mapFocusedRef.current = mapFocused;
-
-  const exportCurve = useCallback(() => {
-    const state = useSandbox.getState();
-    const id = state.level === 0 ? "WORLD" : state.level === 1 ? "US" : "US-NY-NYC";
-    downloadCsv(`dollar-flu-${id}-day${state.day}.csv`, seriesCsv(toSeries(state.history, id)));
-  }, []);
 
   useEffect(() => {
     // Keyboard shortcuts for playback; ignored while typing, while a control
@@ -280,31 +270,7 @@ export default function App() {
                 }
               }}
             />
-            <RunControls />
-            {!mapFocused && (
-              <Frame stacked dense className="shrink-0">
-                <FrameHeader>
-                  <SectionHeading
-                    icon={ChartSpline}
-                    title="Epidemic Curve"
-                    right={
-                      <Button
-                        size="icon-sm"
-                        variant="ghost"
-                        aria-label="Export curve as CSV"
-                        onClick={exportCurve}
-                      >
-                        <Download aria-hidden="true" />
-                      </Button>
-                    }
-                  />
-                </FrameHeader>
-                <FramePanel className="flex flex-col gap-3">
-                  <EpidemicCurve />
-                  <Timeline />
-                </FramePanel>
-              </Frame>
-            )}
+            {!mapFocused && <ResolutionCenter />}
           </section>
 
           {!mapFocused && (
