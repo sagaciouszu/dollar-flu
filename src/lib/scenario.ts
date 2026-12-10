@@ -34,6 +34,32 @@ const InterventionSchema = z.object({
   strength: z.number(),
 });
 
+const DirectiveIdSchema = z.enum([
+  "suspend-intl-travel",
+  "ground-domestic-travel",
+  "close-schools",
+  "close-workplaces",
+  "mask-up",
+  "isolate-cases",
+  "surge-beds",
+  "bank-holiday",
+  "guarantee-deposits",
+]);
+
+const ScriptedBeatSchema = z.object({
+  id: z.string(),
+  day: z.number().int().min(0).max(720),
+  level: z.union([z.literal(0), z.literal(1), z.literal(2)]),
+  patch: z.string().optional(),
+  title: z.string(),
+  body: z.string(),
+  lore: z.string().optional(),
+  severity: z.enum(["info", "warning", "danger", "success"]),
+  topic: z.string().optional(),
+  chapter: z.string().optional(),
+  actions: z.array(DirectiveIdSchema).optional(),
+});
+
 export const RunConfigSchema = z.object({
   seed: z.number().int(),
   startDate: z.string(),
@@ -46,6 +72,8 @@ export const RunConfigSchema = z.object({
   panicBehavior: z.boolean(),
   trust: z.number().optional(),
   adherenceDecay: z.boolean().optional(),
+  story: z.enum(["canon", "containment"]).optional(),
+  script: z.array(ScriptedBeatSchema).optional(),
 });
 
 /** A saved scenario is inputs only - never results. */

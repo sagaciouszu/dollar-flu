@@ -2,9 +2,10 @@ import { patchCentroids } from "@/data/geo";
 import { AGGREGATE_IDS, emptyEpi, sumLeaves } from "@/sim/aggregate";
 import { surgedCapacityPer100k, surgeOf } from "@/sim/capacity";
 import { stepPatch } from "@/sim/disease";
-import { DEFAULT_EVENTS, type EventContext, type EventMemory, evaluateEvents } from "@/sim/events";
+import { type EventContext, type EventDef, type EventMemory, evaluateEvents } from "@/sim/events";
 import { activeModifiers, combinedModifier } from "@/sim/interventions";
 import { type Attribution, attribution } from "@/sim/rt";
+import { eventDefsFor } from "@/sim/stories";
 import {
   applyTravel,
   buildTravelMatrix,
@@ -43,6 +44,7 @@ export class OutbreakEngine {
     counts: new Map(),
   };
   private readonly records: EventRecord[] = [];
+  private readonly eventDefs: EventDef[];
   private currentDay = 0;
   private interventions: Intervention[];
 
@@ -50,6 +52,7 @@ export class OutbreakEngine {
     this.tree = tree;
     this.config = config;
     this.interventions = [...config.interventions];
+    this.eventDefs = eventDefsFor(config);
     const centroids = patchCentroids(tree);
     this.matrices = {
       0: buildTravelMatrix(tree, 0, centroids, {
@@ -85,7 +88,7 @@ export class OutbreakEngine {
         (this.config.params.capacityPer100k * (this.tree.nodes.get(id)?.population ?? 0)) / 1e5,
       interventions: new Set(this.config.interventions.map((entry) => entry.kind)),
     };
-    this.records.push(...evaluateEvents(DEFAULT_EVENTS, ctx, this.eventMemory));
+    this.records.push(...evaluateEvents(this.eventDefs, ctx, this.eventMemory));
   }
 
   private seed(): void {
