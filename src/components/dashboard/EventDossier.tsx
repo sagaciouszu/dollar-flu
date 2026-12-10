@@ -26,6 +26,7 @@ export function EventDossier() {
   const setLevel = useSandbox((s) => s.setLevel);
   const play = useSandbox((s) => s.play);
   const issueDirective = useSandbox((s) => s.issueDirective);
+  const directives = useSandbox((s) => s.directives);
   const level = useSandbox((s) => s.level);
   const day = useSandbox((s) => s.day);
   const engine = useSandbox((s) => s.engine);
@@ -47,6 +48,7 @@ export function EventDossier() {
   // order would land at the wrong point in the run, so the store refuses it.
   const reviewing = day < engine.day;
   const actions = event.actions ?? [];
+  const issued = directives.find((entry) => entry.eventId === event.id);
 
   const ordered = events
     .filter((entry) => entry.level <= level && entry.day <= day)
@@ -143,7 +145,11 @@ export function EventDossier() {
           )}
 
           <p className="text-sm text-muted-foreground">{event.body}</p>
-          {event.lore && <p className="text-sm text-muted-foreground">{event.lore}</p>}
+          {event.lore && (
+            <p className="border-l border-border/60 pl-2 font-data text-xs italic text-muted-foreground">
+              {event.lore}
+            </p>
+          )}
           {event.stats !== undefined && event.stats.length > 0 && (
             <div className="flex flex-wrap gap-1">
               {event.stats.map((stat) => (
@@ -166,13 +172,20 @@ export function EventDossier() {
               <span className="text-xs uppercase tracking-widest text-muted-foreground">
                 Directives
               </span>
+              {!issued && (
+                <p className="text-xs text-muted-foreground">
+                  One directive per event. {actions.length > 1 ? "Choose once." : ""}
+                </p>
+              )}
               {actions.map((id) => {
                 const directive = directiveById(id);
+                const isIssued = issued?.directiveId === id;
+                const locked = reviewing || issued !== undefined;
                 return (
                   <button
                     key={id}
                     type="button"
-                    disabled={reviewing}
+                    disabled={locked}
                     title={reviewing ? "Return to live to issue" : undefined}
                     onClick={() =>
                       issueDirective(id, {
@@ -182,13 +195,14 @@ export function EventDossier() {
                       })
                     }
                     className={`flex flex-col gap-0.5 border p-2 text-left transition-colors ${
-                      reviewing
+                      locked
                         ? "cursor-not-allowed border-border/60 opacity-50"
                         : "border-border/60 hover:border-primary hover:text-primary"
-                    }`}
+                    } ${isIssued ? "border-primary/60 opacity-100" : ""}`}
                   >
-                    <span className="font-display text-xs font-semibold uppercase tracking-tight">
+                    <span className="flex items-baseline justify-between gap-2 font-display text-xs font-semibold uppercase tracking-tight">
                       {directive.label}
+                      {isIssued && <span className="font-data text-primary">Issued</span>}
                     </span>
                     <span className="text-xs text-muted-foreground">{directive.description}</span>
                   </button>

@@ -125,3 +125,12 @@ it("clears the directive log when the run restarts", () => {
   store.getState().start(PRESETS.canon);
   expect(store.getState().directives).toHaveLength(0);
 });
+
+it("allows one directive per event", () => {
+  const store = createSandboxStore();
+  store.getState().start(PRESETS.canon);
+  expect(store.getState().issueDirective("close-schools", { eventId: "e1", level: 2 })).toBe(true);
+  expect(store.getState().issueDirective("mask-up", { eventId: "e1", level: 2 })).toBe(false);
+  expect(store.getState().directives).toHaveLength(1);
+  expect(store.getState().issueDirective("mask-up", { eventId: "e2", level: 2 })).toBe(true);
+});

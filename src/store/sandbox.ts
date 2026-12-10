@@ -243,6 +243,8 @@ export const createSandboxStore = () =>
         // Reviewing a past day: the live run has moved on, so the order would
         // land in the wrong place. Refuse and let the caller explain why.
         if (get().day < engine.day) return false;
+        // One decision per event: the choice is the game, so it cannot be redone.
+        if (directives.some((entry) => entry.eventId === source.eventId)) return false;
         const day = engine.day;
         const directive = directiveById(directiveId);
         const { kind, strength, days } = directive.intervention;
