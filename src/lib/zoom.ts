@@ -9,7 +9,8 @@ export const ZOOM_LIMITS = { min: 1, max: 8 };
 
 /**
  * Zooms about a point in viewBox coordinates while keeping that point fixed on
- * screen: x' = x + (k - k') * (center - frame/2).
+ * screen. The view maps p to s = k(p - c) + c + x, so holding q fixed after
+ * scaling k by f gives x' = f·x + (1 - f)(q - c) - valid after any pan.
  */
 export function zoomAt(
   view: ZoomView,
@@ -19,10 +20,11 @@ export function zoomAt(
   limits = ZOOM_LIMITS,
 ): ZoomView {
   const k = Math.min(limits.max, Math.max(limits.min, view.k * factor));
+  const f = k / view.k;
   return {
     k,
-    x: view.x + (view.k - k) * (center[0] - frame[0] / 2),
-    y: view.y + (view.k - k) * (center[1] - frame[1] / 2),
+    x: f * view.x + (1 - f) * (center[0] - frame[0] / 2),
+    y: f * view.y + (1 - f) * (center[1] - frame[1] / 2),
   };
 }
 

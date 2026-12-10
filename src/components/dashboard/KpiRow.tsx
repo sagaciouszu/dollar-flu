@@ -8,7 +8,7 @@ import { InfoTip } from "@/components/ui-hints/InfoTip";
 import { appConfig } from "@/config/app";
 import { formatCompact, kpis, toSeries } from "@/lib/series";
 import { combinedModifier } from "@/sim/interventions";
-import { PATCH_TREE, useSandbox } from "@/store/sandbox";
+import { PATCH_TREE, useCapacityPer100k, useSandbox } from "@/store/sandbox";
 
 const RT_HINT =
   "Rt (effective reproduction number): how many people one infected person goes on to infect. Below 1 the outbreak shrinks; above 1 it grows.";
@@ -73,11 +73,17 @@ export function KpiRow() {
   const day = useSandbox((s) => s.day);
   const level = useSandbox((s) => s.level);
   const config = useSandbox((s) => s.config);
+  const capacityPer100k = useCapacityPer100k();
 
   const snapshot = history.at(day) ?? history.at(history.days[history.days.length - 1]);
   if (!snapshot) return null;
   const id = level === 0 ? "WORLD" : level === 1 ? "US" : "US-NY-NYC";
-  const k = kpis(snapshot, id, config.params, combinedModifier(config, day));
+  // Surge measures raise effective capacity in the engine; the readout must agree.
+  const effectiveParams =
+    capacityPer100k === config.params.capacityPer100k
+      ? config.params
+      : { ...config.params, capacityPer100k };
+  const k = kpis(snapshot, id, effectiveParams, combinedModifier(config, day));
 
   // One bounded bar for the four states - the whole population, in order of
   // permanence: never infected, infected now, cured, dead.

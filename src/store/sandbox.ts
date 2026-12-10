@@ -3,6 +3,7 @@ import { PATCH_META, POPULATION_ROWS } from "@/data/populations";
 import { autoResponseStep, isDetected } from "@/lib/auto-response";
 import { debugLog } from "@/lib/debug-log";
 import { applyIntervention, removeIntervention } from "@/lib/interventions";
+import { surgedCapacityPer100k, surgeOf } from "@/sim/capacity";
 import { OutbreakEngine } from "@/sim/engine";
 import { History } from "@/sim/history";
 import { HORIZON_DAYS } from "@/sim/interventions";
@@ -224,3 +225,13 @@ export const createSandboxStore = () =>
   });
 
 export const useSandbox = createSandboxStore();
+
+/**
+ * Bed capacity per 100k after hospital-surge measures, straight from the store
+ * so every readout uses the same number as the engine.
+ */
+export function useCapacityPer100k(): number {
+  const config = useSandbox((s) => s.config);
+  const day = useSandbox((s) => s.day);
+  return surgedCapacityPer100k(config.params, surgeOf(config, day));
+}
