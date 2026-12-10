@@ -1,4 +1,5 @@
 import type {
+  DirectiveId,
   EventNature,
   EventRecord,
   EventSeverity,
@@ -35,6 +36,12 @@ export interface EventDef {
   nature?: EventNature;
   /** When set, the event can fire more than once, subject to a cooldown and cap. */
   repeat?: { cooldownDays: number; max?: number };
+  /** Analyst-facing context and dossier grouping, carried onto the record. */
+  lore?: string;
+  topic?: string;
+  chapter?: string;
+  /** Spectator directives this event puts on the table. */
+  actions?: DirectiveId[];
 }
 
 /** What the engine remembers about events that already fired. */
@@ -79,6 +86,10 @@ export function evaluateEvents(
       stats: def.stats?.(ctx),
       nature: def.nature,
       repeatKey: def.repeat ? `${def.id}:${count}` : undefined,
+      lore: def.lore,
+      topic: def.topic,
+      chapter: def.chapter,
+      actions: def.actions,
     });
   }
   return out;
@@ -131,6 +142,8 @@ export const DEFAULT_EVENTS: EventDef[] = [
       { label: "Cases", value: "3" },
       { label: "Hospitals", value: "2" },
     ],
+    lore: "ISAC has the cluster before the hospitals do: three severe hemorrhagic presentations in forty-eight hours, no shared address, no shared flight. That is not how a known pathogen moves. Manhattan is the index until the data says otherwise - and the data is already late.",
+    actions: ["isolate-cases"],
   },
   {
     id: "cash-traceback",
@@ -156,6 +169,8 @@ export const DEFAULT_EVENTS: EventDef[] = [
       { label: "Active NYC", value: compact(activeOf(ctx.aggregate("US-NY-NYC"))) },
       { label: "Beds", value: compact(ctx.capacity("US-NY-NYC")) },
     ],
+    lore: "Every emergency department in the boroughs is reporting the same picture: fever, rash, hemorrhage, no confirmed diagnosis. Beds are being counted faster than they are being freed. If this is a droplet pathogen, the waiting rooms are the amplifier.",
+    actions: ["surge-beds"],
   },
   {
     id: "orthopox-id",
@@ -178,6 +193,8 @@ export const DEFAULT_EVENTS: EventDef[] = [
     severity: "danger",
     requires: ["orthopox-id"],
     when: () => true,
+    lore: "City Hall has moved: quarantine zones across the five boroughs, schools next, then the subways. The legal authority is theirs; the operational picture is ours. What we recommend in the next twenty-four hours decides how the city remembers this.",
+    actions: ["close-schools", "ground-domestic-travel"],
   },
   {
     id: "schools-closed",
@@ -228,6 +245,8 @@ export const DEFAULT_EVENTS: EventDef[] = [
       { label: "Active US", value: compact(activeOf(ctx.aggregate("US"))) },
       { label: "States hit", value: `${countPatches(ctx, "US")}` },
     ],
+    lore: "California and Illinois confirm the same orthopox signature. It left New York before we knew what it was - which makes the border a formality now. Trace what moved, where it landed, and who was standing next to it.",
+    actions: ["suspend-intl-travel"],
   },
   {
     id: "us-emergency",
@@ -325,6 +344,8 @@ export const DEFAULT_EVENTS: EventDef[] = [
     severity: "danger",
     requires: ["pandemic-first-export"],
     when: (ctx) => activeOf(ctx.aggregate("WORLD")) > 1_000,
+    lore: "The emergency committee has declared a PHEIC. That is a legal instrument, not a solution - it unlocks reporting, funding and the right to be ignored. Our job is to make sure the next declaration arrives with better numbers attached.",
+    actions: ["suspend-intl-travel"],
   },
   {
     id: "pandemic-declared",
@@ -334,6 +355,8 @@ export const DEFAULT_EVENTS: EventDef[] = [
     severity: "danger",
     requires: ["pandemic-pheic"],
     when: (ctx) => activeOf(ctx.aggregate("WORLD")) > 10_000,
+    lore: "Sustained transmission on four continents - the pandemic is declared. The window where this was a New York problem is closed. From here every decision is an allocation decision: beds, doses, cash, attention.",
+    actions: ["close-workplaces"],
   },
   {
     id: "pandemic-global-vaccine",
@@ -379,6 +402,8 @@ export const DEFAULT_EVENTS: EventDef[] = [
       { label: "Prevalence", value: `${(prevalence(ctx, "US-NY-NYC") * 100).toFixed(2)}%` },
       { label: "ATM limit", value: "$1,000/day" },
     ],
+    lore: "The run is a clinical symptom now: withdrawals spiking, banks rationing, card networks buckling under the load. Money is a belief system, and belief is contagious in both directions. Stabilize the banks or watch the quarantine collapse into a cash panic.",
+    actions: ["guarantee-deposits", "bank-holiday"],
   },
   {
     id: "cash-hoarding",
@@ -426,6 +451,8 @@ export const DEFAULT_EVENTS: EventDef[] = [
       { label: "Insured share", value: "57%" },
       { label: "DIF", value: "$164B" },
     ],
+    lore: "A regional bank is gone: deposits fled, the FDIC is receiver, and only insured balances are protected unless Treasury invokes the systemic risk exception. Every uninsured depositor in the country is watching this one. The next forty-eight hours are a confidence question, not a solvency one.",
+    actions: ["guarantee-deposits"],
   },
   {
     id: "deposit-guarantee",
