@@ -6,6 +6,7 @@ import { EventFeed } from "@/components/dashboard/EventFeed";
 import { Header } from "@/components/dashboard/Header";
 import { KpiRow } from "@/components/dashboard/KpiRow";
 import { RegionReadout } from "@/components/dashboard/RegionReadout";
+import { RunControls } from "@/components/dashboard/RunControls";
 import { SectionHeading } from "@/components/dashboard/SectionHeading";
 import { Timeline } from "@/components/dashboard/Timeline";
 import { type MapMilestone, MapPanel } from "@/components/map/MapPanel";
@@ -278,6 +279,7 @@ export default function App() {
                 }
               }}
             />
+            <RunControls />
             {!mapFocused && (
               <Frame stacked dense className="shrink-0">
                 <FrameHeader>
