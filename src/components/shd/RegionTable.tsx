@@ -76,9 +76,7 @@ export function RegionTable({ rows, selected, onSelect, activeDelta, limit }: Re
                 aria-sort={
                   sort.key === column.key ? (sort.desc ? "descending" : "ascending") : "none"
                 }
-                className={`px-2 py-1 font-data text-xs uppercase tracking-widest text-muted-foreground ${
-                  column.numeric ? "text-right" : ""
-                }`}
+                className={`hud-meta px-2 py-1 ${column.numeric ? "text-right" : ""}`}
               >
                 <button
                   type="button"
