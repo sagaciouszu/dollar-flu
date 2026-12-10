@@ -80,3 +80,29 @@ it("treats scrubbing back as review: it pauses and Play returns to live", () => 
   expect(store.getState().day).toBe(10);
   expect(store.getState().playing).toBe(true);
 });
+
+it("issues a directive at the live day and logs it", () => {
+  const store = createSandboxStore();
+  store.getState().start(PRESETS.canon);
+  expect(store.getState().issueDirective("close-schools", { eventId: "e1", level: 2 })).toBe(true);
+  expect(store.getState().config.interventions.some((i) => i.kind === "schoolClosure")).toBe(true);
+  expect(store.getState().directives).toHaveLength(1);
+  expect(store.getState().directives[0]?.eventId).toBe("e1");
+});
+
+it("refuses a directive while reviewing a past day", () => {
+  const store = createSandboxStore();
+  store.getState().start(PRESETS.canon);
+  store.getState().advanceDays(5);
+  store.getState().seek(2);
+  expect(store.getState().issueDirective("mask-up", { eventId: "e2", level: 2 })).toBe(false);
+  expect(store.getState().directives).toHaveLength(0);
+});
+
+it("clears the directive log when the run restarts", () => {
+  const store = createSandboxStore();
+  store.getState().start(PRESETS.canon);
+  store.getState().issueDirective("mask-up", { eventId: "e2", level: 2 });
+  store.getState().start(PRESETS.canon);
+  expect(store.getState().directives).toHaveLength(0);
+});
