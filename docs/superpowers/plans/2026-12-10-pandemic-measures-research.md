@@ -74,10 +74,12 @@ Already gathered in the repo (fold in, do not re-research):
 ### Task 1b: Green Poison canon dossier
 
 **Files:**
+
 - Create: `docs/research/pandemic-measures/00-green-poison.md`
 - Read: `.research/virology-medical.md` (section 1 already covers the canon baseline)
 
 **Interfaces:**
+
 - Produces: `| Claim | Canon source | Confidence |` grouped by origin, strain and virology, transmission, symptoms and course, lethality, response and cure, and key people.
 
 - [ ] **Step 1: Research** the fictional disease intricately: its origin and release (dollar bills, Black Friday), the engineered strain, incubation, transmission, symptoms, mortality, the antiviral and vaccine story, and the named characters, from in-game intel, the New York Collapse book, developer statements and the wiki.
