@@ -35,8 +35,8 @@ it("maps each directive to its intervention kind", () => {
 
 it("prices every order at a quarter of its positive effect", () => {
   const schools = directiveById("close-schools");
-  // 0.7 strength times the 0.2 school modifier is 0.14; a quarter is 0.035.
-  expect(directiveCost(schools).trust).toBeCloseTo(0.035, 6);
+  // 0.7 strength times the 0.38 school modifier is 0.266; a quarter is 0.0665.
+  expect(directiveCost(schools).trust).toBeCloseTo(0.0665, 6);
   for (const directive of Object.values(DIRECTIVES)) {
     const cost = directiveCost(directive);
     if (directive.trustDelta !== undefined) {
