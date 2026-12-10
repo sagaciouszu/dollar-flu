@@ -15,28 +15,32 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
   "suspend-intl-travel": {
     id: "suspend-intl-travel",
     label: "Suspend international travel",
-    description: "Agency-wide: seal the borders - international travel cut to 20% of normal",
+    description:
+      "Agency-wide: border closure - international travel cut to 20% of normal; local contacts unchanged",
     scope: "agency",
     intervention: { kind: "travelIntl", strength: 1 },
   },
   "ground-domestic-travel": {
     id: "ground-domestic-travel",
     label: "Ground domestic travel",
-    description: "Agency-wide: halt non-essential domestic movement - travel cut to 5%",
+    description:
+      "Agency-wide: movement lockdown - domestic travel cut to 5% of normal, no direct contact effect",
     scope: "agency",
     intervention: { kind: "travelDomestic", strength: 1 },
   },
   "close-schools": {
     id: "close-schools",
     label: "Close schools and universities",
-    description: "Agency-wide: close schools and universities - contact rate down 70%",
+    description:
+      "Agency-wide: close schools and universities - contacts down 14% at first, fading toward 6% as adherence slips",
     scope: "agency",
     intervention: { kind: "schoolClosure", strength: 0.7 },
   },
   "close-workplaces": {
     id: "close-workplaces",
     label: "Close non-essential workplaces",
-    description: "Agency-wide: close non-essential workplaces - contact rate down 70%",
+    description:
+      "Agency-wide: close non-essential workplaces - contacts down about 10%, fading toward 4%",
     scope: "agency",
     intervention: { kind: "workplace", strength: 0.7 },
   },
@@ -44,28 +48,29 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     id: "mask-up",
     label: "Mandate masks",
     description:
-      "Agency-wide: mandate masks in public - contact rate down 70%, no adherence fatigue",
+      "Agency-wide: mandate masks in public - contacts down about 10%, and masks do not fatigue",
     scope: "agency",
     intervention: { kind: "masking", strength: 0.7 },
   },
   "isolate-cases": {
     id: "isolate-cases",
     label: "Isolate confirmed cases",
-    description: "Agency-wide: isolate the sick - contact rate down 70%",
+    description: "Agency-wide: isolate the sick - contacts down about 17%, fading toward 7%",
     scope: "agency",
     intervention: { kind: "isolation", strength: 0.7 },
   },
   "surge-beds": {
     id: "surge-beds",
     label: "Surge hospital beds",
-    description: "Agency-wide: stand up emergency beds and staff - hospital capacity up 80%",
+    description: "Agency-wide: stand up emergency beds and staff - hospital capacity up 120%",
     scope: "agency",
     intervention: { kind: "surge", strength: 0.8 },
   },
   "bank-holiday": {
     id: "bank-holiday",
     label: "Declare a bank holiday",
-    description: "Agency-wide: close the banks for 14 days - contacts down 70%, cash runs short",
+    description:
+      "Agency-wide: close the banks for 14 days - contacts down about 6%, cash runs short",
     scope: "agency",
     intervention: { kind: "bankHoliday", strength: 0.7, days: 14 },
   },
@@ -73,7 +78,7 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     id: "guarantee-deposits",
     label: "Guarantee bank deposits",
     description:
-      "Agency-wide: back every deposit - stops the bank run and brings hoarded cash back",
+      "Agency-wide: back every deposit - ends the bank run and draws hoarded cash back into circulation",
     scope: "agency",
     intervention: { kind: "depositGuarantee", strength: 1 },
   },

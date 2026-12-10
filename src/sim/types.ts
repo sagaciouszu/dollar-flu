@@ -146,4 +146,9 @@ export interface EventRecord {
   nature?: EventNature;
   /** Unique per firing of a repeating event, e.g. `bank-run:3`. */
   repeatKey?: string;
+  /** Analyst-facing context carried from the event def for the dossier. */
+  lore?: string;
+  topic?: string;
+  chapter?: string;
+  actions?: DirectiveId[];
 }

@@ -1,5 +1,7 @@
 import { TEST_CONFIG } from "@/sim/__tests__/helpers";
-import { DEFAULT_EVENTS } from "@/sim/events";
+import { emptyEpi } from "@/sim/aggregate";
+import { DIRECTIVES } from "@/sim/directives";
+import { DEFAULT_EVENTS, type EventContext, type EventMemory, evaluateEvents } from "@/sim/events";
 import { eventDefsFor, mergeEventDefs, STORIES } from "@/sim/stories";
 
 it("gives every built-in track unique beat ids", () => {
@@ -25,4 +27,47 @@ it("lets an authored script replace the track", () => {
   const ids = eventDefsFor({ ...TEST_CONFIG, story: "canon", script }).map((def) => def.id);
   expect(ids).toContain("x");
   expect(ids).not.toContain(STORIES.canon.beats[0]?.id);
+});
+
+it("gives every canon beat prose and a unique day", () => {
+  const days = STORIES.canon.beats.map((beat) => beat.atDay);
+  expect(new Set(days).size).toBe(days.length);
+  expect(STORIES.canon.beats.every((beat) => (beat.lore ?? "").length > 80)).toBe(true);
+});
+
+it("only links directives that exist", () => {
+  for (const story of Object.values(STORIES)) {
+    for (const beat of story.beats) {
+      for (const id of beat.actions ?? []) expect(DIRECTIVES[id]).toBeDefined();
+    }
+  }
+});
+
+it("fills both tracks with a full arc of documented beats", () => {
+  expect(STORIES.canon.beats.length).toBeGreaterThanOrEqual(8);
+  expect(STORIES.containment.beats.length).toBeGreaterThanOrEqual(8);
+  for (const story of Object.values(STORIES)) {
+    for (const beat of story.beats) {
+      expect(beat.topic).toBeTruthy();
+      expect(beat.chapter).toBeTruthy();
+      expect((beat.lore ?? "").length).toBeGreaterThan(80);
+      expect(beat.actions?.length ?? 0).toBeGreaterThanOrEqual(1);
+      expect(beat.actions?.length ?? 0).toBeLessThanOrEqual(3);
+    }
+  }
+});
+
+it("carries a beat's lore and actions onto the event record", () => {
+  const beat = STORIES.canon.beats[0]!;
+  const ctx: EventContext = {
+    day: beat.atDay ?? 0,
+    tree: { nodes: new Map(), leaves: [], worldId: "WORLD" },
+    aggregate: () => emptyEpi(),
+    capacity: () => 0,
+    interventions: new Set(),
+  };
+  const memory: EventMemory = { fired: new Set(), lastDay: new Map(), counts: new Map() };
+  const [record] = evaluateEvents([beat], ctx, memory);
+  expect(record?.lore).toBe(beat.lore);
+  expect(record?.actions).toEqual(beat.actions);
 });
