@@ -46,7 +46,7 @@ export function RoadsLayer({ projection, states, tree, flow }: RoadsLayerProps) 
   return (
     <g className="map-roads pointer-events-none">
       {roads.map((road) => (
-        <path key={road.key} d={road.d} opacity={0.12 + 0.22 * road.share} />
+        <path key={road.key} d={road.d} opacity={0.24 + 0.3 * road.share} />
       ))}
     </g>
   );

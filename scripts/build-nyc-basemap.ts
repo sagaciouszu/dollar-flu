@@ -20,11 +20,14 @@ import {
   polygonsOfFeature,
   type Ring,
   ringAreaDeg2,
+  simplifyRing,
   simplifySharedRings,
   VERTEX_BUDGET,
 } from "./basemap/geometry";
 
 const ENVELOPE: Box = { minLon: -74.49, maxLon: -73.47, minLat: 40.48, maxLat: 40.94 };
+/** Manhattan only for the road grid: the app draws the streets under the Division overlay. */
+const MANHATTAN: Box = { minLon: -74.02, maxLon: -73.93, minLat: 40.7, maxLat: 40.82 };
 
 /** The city itself comes from NYC OpenData borough shapes, drawn on top. */
 /** Borough polygon parts under ~2 px^2 at zoom 1 are speckle, not map. */
@@ -45,6 +48,8 @@ const NHD = "https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer";
 const COUNTIES_URL = `${TIGERWEB}/tigerWMS_Current/MapServer/82`;
 /** TIGER areal hydrography: rivers, bays, ocean. */
 const HYDRO_URL = `${TIGERWEB}/Hydro/MapServer/1`;
+/** TIGER local roads: the Manhattan street grid, drawn as faint hairlines. */
+const ROADS_URL = `${TIGERWEB}/Transportation/MapServer/7`;
 /** USGS NHD area and waterbody, filling gaps in the TIGER water union. */
 const NHD_AREA_URL = `${NHD}/9`;
 const NHD_BODY_URL = `${NHD}/12`;
@@ -75,14 +80,14 @@ async function fetchGeoJson(url: string): Promise<Feature[]> {
   return features;
 }
 
-async function query(url: string, offset = 0): Promise<Feature[]> {
+async function query(url: string, offset = 0, envelope: Box = ENVELOPE): Promise<Feature[]> {
   const cacheFile = new URL(`${url.replace(/[^a-z0-9]+/gi, "-")}-${offset}.json`, CACHE_DIR);
   if (existsSync(cacheFile)) {
     return JSON.parse(readFileSync(cacheFile, "utf8")) as Feature[];
   }
   const params = new URLSearchParams({
     where: "1=1",
-    geometry: `${ENVELOPE.minLon},${ENVELOPE.minLat},${ENVELOPE.maxLon},${ENVELOPE.maxLat}`,
+    geometry: `${envelope.minLon},${envelope.minLat},${envelope.maxLon},${envelope.maxLat}`,
     geometryType: "esriGeometryEnvelope",
     inSR: "4326",
     spatialRel: "esriSpatialRelIntersects",
@@ -132,11 +137,12 @@ function cleanRing(ring: Ring): Ring {
 }
 
 async function main(): Promise<void> {
-  const [counties, hydro, nhdArea, nhdBody] = await Promise.all([
+  const [counties, hydro, nhdArea, nhdBody, streets] = await Promise.all([
     query(COUNTIES_URL),
     query(HYDRO_URL),
     query(NHD_AREA_URL),
     query(NHD_BODY_URL),
+    query(ROADS_URL, 0, MANHATTAN),
   ]);
 
   // Land: every county except the boroughs, normalized and simplified with
@@ -206,6 +212,29 @@ async function main(): Promise<void> {
     },
   };
 
+  // Roads: one hairline network, Douglas-Peucker at ~20 m and deduplicated
+  // points, so the grid reads as texture instead of a megabyte hairball.
+  const roadLines: Ring[] = [];
+  for (const feature of streets) {
+    const geometry = feature.geometry;
+    if (!geometry) continue;
+    const lines =
+      geometry.type === "LineString"
+        ? [geometry.coordinates]
+        : geometry.type === "MultiLineString"
+          ? geometry.coordinates
+          : [];
+    for (const raw of lines) {
+      const simplified = cleanRing(simplifyRing(raw as Ring, 4e-4));
+      if (simplified.length >= 2) roadLines.push(simplified);
+    }
+  }
+  const roads: Feature<MultiLineString> = {
+    type: "Feature",
+    properties: {},
+    geometry: { type: "MultiLineString", coordinates: roadLines },
+  };
+
   const line = (rings: Ring[]): MultiLineString => ({
     type: "MultiLineString",
     coordinates: rings.map(cleanRing).filter((ring) => ring.length >= 2),
@@ -273,6 +302,7 @@ async function main(): Promise<void> {
     water: countVertices(water.geometry),
     countyBorders: countVertices(countyBorders.geometry),
     stateBorders: countVertices(stateBorders.geometry),
+    roads: countVertices(roads.geometry),
   };
   const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
   console.log("vertices:", counts, "total:", total, "budget:", VERTEX_BUDGET);
@@ -280,7 +310,7 @@ async function main(): Promise<void> {
 
   writeFileSync(
     new URL("../src/data/nyc-basemap.json", import.meta.url),
-    JSON.stringify({ land, water, countyBorders, stateBorders, labels }),
+    JSON.stringify({ land, water, countyBorders, stateBorders, roads, labels }),
   );
   console.log("wrote src/data/nyc-basemap.json");
 }

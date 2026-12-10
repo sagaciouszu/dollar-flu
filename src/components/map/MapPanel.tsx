@@ -113,6 +113,7 @@ interface BasemapData {
   water: Feature<MultiPolygon>;
   countyBorders: Feature<MultiLineString>;
   stateBorders: Feature<MultiLineString>;
+  roads: Feature<MultiLineString>;
   labels: BasemapLabel[];
 }
 
@@ -253,6 +254,7 @@ export function MapPanel({
       water: projection.path(BASEMAP.water),
       countyBorders: projection.path(BASEMAP.countyBorders),
       stateBorders: projection.path(BASEMAP.stateBorders),
+      roads: projection.path(BASEMAP.roads),
       labels: BASEMAP.labels.flatMap((label) => {
         const point = projection([label.lon, label.lat]);
         return point ? [{ ...label, point }] : [];
@@ -486,6 +488,7 @@ export function MapPanel({
                     {/* County lines go under the water so they never mesh across
                         the harbor; state lines stay above it, where they belong. */}
                     <path d={basemap.countyBorders} className="basemap-county-border" />
+                    <path d={basemap.roads} className="basemap-roads" />
                     <path d={basemap.water} className="basemap-water" />
                     <path d={basemap.stateBorders} className="basemap-state-border" />
                     {basemap.labels.map((label) => (
