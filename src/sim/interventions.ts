@@ -2,14 +2,24 @@ import type { InterventionKind, RunConfig } from "@/sim/types";
 
 export const HORIZON_DAYS = 720;
 
-/** Contact reduction at full strength for each intervention (0 = not a contact measure). */
+/**
+ * Contact reduction at full strength for each intervention (0 = not a contact
+ * measure). Calibrated from the NPI evidence in .research/human-behaviour.md:
+ * schools + universities closed cut Rt by 38% [16-54], non-essential business
+ * closure 27%, mask efficacy ~40% for wearers with mandates cutting incidence
+ * 29-43%, and the common bundle cut Rt by 77% [67-85]. At full strength the
+ * measures below multiply to about a 78% reduction, matching that bundle.
+ */
 export const MODIFIER_STRENGTHS: Record<InterventionKind, number> = {
   isolation: 0.25,
   ringVax: 0.15,
   massVax: 0.35,
-  schoolClosure: 0.2,
-  workplace: 0.15,
-  masking: 0.15,
+  // 38% Rt reduction (schools + universities closed).
+  schoolClosure: 0.38,
+  // 18% for high-risk businesses, 27% for most non-essential ones.
+  workplace: 0.22,
+  // ~40% wearer efficacy; mandates cut 8-week incidence 29-43%.
+  masking: 0.3,
   travelDomestic: 0,
   travelIntl: 0,
   surge: 0,
