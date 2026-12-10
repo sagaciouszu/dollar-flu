@@ -1,9 +1,12 @@
+import { DEFAULT_TRUST } from "@/sim/resources";
 import type {
   DirectiveId,
+  EventEffects,
   EventNature,
   EventRecord,
   EventSeverity,
   EventStat,
+  Intervention,
   InterventionKind,
   Level,
   PatchEpi,
@@ -17,6 +20,12 @@ export interface EventContext {
   aggregate: (id: PatchId) => PatchEpi;
   capacity: (id: PatchId) => number;
   interventions: ReadonlySet<InterventionKind>;
+  /** Accumulated social strain in the run config; 0 when not supplied. */
+  strain?: number;
+  /** Resolved government trust (0-1); defaults to DEFAULT_TRUST when not supplied. */
+  trustGovernment?: number;
+  /** Active intervention entries incl. severity profiles, when supplied. */
+  entries?: Intervention[];
 }
 
 export interface EventDef {
@@ -42,6 +51,16 @@ export interface EventDef {
   chapter?: string;
   /** Spectator directives this event puts on the table. */
   actions?: DirectiveId[];
+  /** Effects the engine applies to the run config when this event fires. */
+  effects?: EventEffects;
+  /**
+   * Expands one def into one record per instance key (e.g. one per
+   * invalidated intervention, keyed by kind and start day). Each instance
+   * fires once, tracked by its full id in the event memory.
+   */
+  instances?: (ctx: EventContext) => string[];
+  /** The engine removes the firing instance's intervention entry. */
+  invalidatesInstance?: boolean;
 }
 
 /** What the engine remembers about events that already fired. */
@@ -67,6 +86,41 @@ export function evaluateEvents(
       continue;
     }
     if (def.requires?.some((id) => !memory.fired.has(id))) continue;
+    if (def.instances) {
+      const keys = def.instances(ctx);
+      const instanceMet = def.when?.(ctx) ?? keys.length > 0;
+      const instanceDue = def.atDay !== undefined && ctx.day >= def.atDay;
+      if ((instanceMet || instanceDue) && keys.length > 0) {
+        for (const key of keys) {
+          const fullId = def.id + ":" + key;
+          if (memory.fired.has(fullId)) continue;
+          memory.fired.add(fullId);
+          memory.lastDay.set(fullId, ctx.day);
+          memory.counts.set(fullId, 1);
+          out.push({
+            id: def.id,
+            day: ctx.day,
+            level: def.level,
+            patch: def.patch,
+            poi: def.poi,
+            title: def.title,
+            body: def.body,
+            severity: def.severity,
+            stats: def.stats?.(ctx),
+            nature: def.nature,
+            repeatKey: fullId,
+            lore: def.lore,
+            topic: def.topic,
+            chapter: def.chapter,
+            actions: def.actions,
+            effects: def.effects,
+            instanceKey: key,
+            invalidatesInstance: def.invalidatesInstance,
+          });
+        }
+      }
+      continue;
+    }
     const conditionMet = def.when?.(ctx) ?? false;
     const due = def.atDay !== undefined && ctx.day >= def.atDay;
     if (!conditionMet && !due) continue;
@@ -90,6 +144,7 @@ export function evaluateEvents(
       topic: def.topic,
       chapter: def.chapter,
       actions: def.actions,
+      effects: def.effects,
     });
   }
   return out;
@@ -527,5 +582,39 @@ export const DEFAULT_EVENTS: EventDef[] = [
     severity: "success",
     requires: ["pandemic-pheic"],
     when: (ctx) => activeOf(ctx.aggregate("WORLD")) < 1 && ctx.aggregate("WORLD").d > 0,
+  },
+  {
+    id: "protest",
+    level: 1,
+    title: "Protests against the restrictions",
+    body: "Sustained restrictions and sinking confidence spill into the streets. Crowds demand the measures be lifted or softened.",
+    severity: "warning",
+    repeat: { cooldownDays: 30 },
+    when: (ctx) => (ctx.strain ?? 0) > 60 && (ctx.trustGovernment ?? DEFAULT_TRUST) < 0.3,
+    effects: { trustGovernment: -0.02 },
+    stats: (ctx) => [
+      { label: "Strain", value: String(Math.round(ctx.strain ?? 0)) },
+      {
+        label: "Gov trust",
+        value: Math.round((ctx.trustGovernment ?? DEFAULT_TRUST) * 100) + "%",
+      },
+    ],
+  },
+  {
+    id: "court-invalidation",
+    level: 1,
+    title: "Court strikes down a measure",
+    body: "A court invalidates a restriction on legal-authority grounds. The measure is lifted; the precedent narrows what can be ordered next.",
+    severity: "warning",
+    instances: (ctx) => [
+      ...new Set(
+        (ctx.entries ?? [])
+          .filter((entry) => entry.severity?.legality === 3)
+          .map((entry) => entry.kind + ":" + entry.startDay),
+      ),
+    ],
+    when: (ctx) => (ctx.entries ?? []).some((entry) => entry.severity?.legality === 3),
+    effects: { trustGovernment: -0.05 },
+    invalidatesInstance: true,
   },
 ];
