@@ -1,13 +1,26 @@
 /// <reference types="vitest/config" />
+import { execSync } from "node:child_process";
 import path from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
+/** The commit this bundle was built from, shown in the footer. */
+const gitCommit = (() => {
+  try {
+    const sha = execSync("git rev-parse --short HEAD", { encoding: "utf8" }).trim();
+    const dirty = execSync("git status --porcelain", { encoding: "utf8" }).trim().length > 0;
+    return dirty ? `${sha}+` : sha;
+  } catch {
+    return "unknown";
+  }
+})();
+
 export default defineConfig({
   // Relative asset URLs so the build works from any GitHub Pages subpath
   // (https://<user>.github.io/<repo>/) without knowing the repo name.
   base: "./",
+  define: { __GIT_COMMIT__: JSON.stringify(gitCommit) },
   plugins: [react(), tailwindcss()],
   resolve: { alias: { "@": path.resolve(import.meta.dirname, "./src") } },
   server: { port: 5173, strictPort: true },
