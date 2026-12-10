@@ -9,6 +9,11 @@ export interface Directive {
   scope: "agency" | PatchId;
   intervention: { kind: InterventionKind; strength: number; days?: number };
   params?: Partial<DiseaseParams>;
+  /**
+   * Signed trust change, overriding the derived cost. Positive reassures the
+   * public (guaranteeing deposits), negative is handled like any other cost.
+   */
+  trustDelta?: number;
 }
 
 /** What an order costs. `strain` is reserved for a later social-cost stat. */
@@ -23,6 +28,7 @@ export interface DirectiveCost {
  * price (travel, surge, banking) use a nominal effect so they still cost.
  */
 export function directiveCost(directive: Directive): DirectiveCost {
+  if (directive.trustDelta !== undefined) return { trust: -directive.trustDelta };
   const modifier = MODIFIER_STRENGTHS[directive.intervention.kind];
   const positive = modifier > 0 ? modifier * directive.intervention.strength : 0.2;
   return { trust: positive / 4 };
@@ -83,6 +89,7 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     description: "Agency-wide: stand up emergency beds and staff - hospital capacity up 120%",
     scope: "agency",
     intervention: { kind: "surge", strength: 0.8 },
+    trustDelta: 0.03,
   },
   "bank-holiday": {
     id: "bank-holiday",
@@ -99,6 +106,7 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
       "Agency-wide: back every deposit - ends the bank run and draws hoarded cash back into circulation",
     scope: "agency",
     intervention: { kind: "depositGuarantee", strength: 1 },
+    trustDelta: 0.05,
   },
 };
 

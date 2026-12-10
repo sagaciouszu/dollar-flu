@@ -272,7 +272,9 @@ export const createSandboxStore = () =>
         // The order's cost is paid in public trust, never shown as a number.
         const cost = directiveCost(directive);
         const trust =
-          cost.trust === undefined ? next.trust : Math.max(0, (next.trust ?? 0.5) - cost.trust);
+          cost.trust === undefined
+            ? next.trust
+            : Math.min(1, Math.max(0, (next.trust ?? 0.5) - cost.trust));
         const withCost = trust === next.trust ? next : { ...next, trust };
         engine.setInterventions(withCost.interventions);
         if (trust !== next.trust) engine.setTrust(trust ?? 0.5);

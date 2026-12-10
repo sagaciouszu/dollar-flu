@@ -5,7 +5,7 @@ import { Frame, FrameHeader, FramePanel } from "@/components/shd/frame";
 import { Button } from "@/components/ui/button";
 import { eventKey } from "@/lib/event-key";
 import { levelForRegion } from "@/lib/regions";
-import { directiveById } from "@/sim/directives";
+import { directiveById, directiveCost } from "@/sim/directives";
 import type { EventSeverity } from "@/sim/types";
 import { useSandbox } from "@/store/sandbox";
 
@@ -206,7 +206,9 @@ export function EventDossier() {
                     </span>
                     <span className="text-xs text-muted-foreground">{directive.description}</span>
                     <span className="font-data text-xs uppercase tracking-widest text-muted-foreground/80">
-                      Cost: public trust
+                      {(directiveCost(directive).trust ?? 0) < 0
+                        ? "Restores public trust"
+                        : "Cost: public trust"}
                     </span>
                   </button>
                 );
