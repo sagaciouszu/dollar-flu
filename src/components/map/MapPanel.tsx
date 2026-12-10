@@ -31,9 +31,15 @@ import { DIVISION_ZONES } from "@/data/division";
 import { nycBoroughFeatures, patchCentroids, usStateFeatures, worldFeatures } from "@/data/geo";
 import nycBasemap from "@/data/nyc-basemap.json";
 import { NYC_POIS } from "@/data/pois";
-import { declutterLabels, type LabelBox, prioritizeLabelIds } from "@/lib/regions";
+import {
+  labelPx,
+  layoutMapLabels,
+  type MapLabel,
+  markerPx,
+  prioritizeLabelIds,
+} from "@/lib/regions";
 import { formatCompact } from "@/lib/series";
-import { zoomTransform } from "@/lib/zoom";
+import { viewToFrame, zoomTransform } from "@/lib/zoom";
 import { activeOf } from "@/sim/aggregate";
 import { patchRt } from "@/sim/rt";
 import { viewNodes } from "@/sim/tree";
@@ -261,57 +267,123 @@ export function MapPanel({
     [level, nodeStats, view.k],
   );
 
-  // Labels are culled, markers are not: Manhattan cannot carry five POI names
-  // at street zoom, so the higher-priority ones claim the space first and the
-  // rest appear as the geometry spreads apart. Borough names are obstacles too.
-  const visiblePoiLabels = useMemo(() => {
-    if (level !== 2) return null;
-    const occupied: LabelBox[] = nodes.flatMap((id) => {
+  // One label pass for every class on the map, in final viewBox units: region
+  // names claim space first, then milestones, hotspot values, POIs and the
+  // Division names. Font sizes grow with zoom, so zooming in reveals detail
+  // instead of keeping everything at 8px.
+  const fontPx = labelPx(view.k);
+  const mapLabels = useMemo(() => {
+    const inputs: MapLabel[] = [];
+    const at = (point: [number, number]) => viewToFrame(view, [WIDTH, HEIGHT], point);
+
+    const regionIds = level < 2 ? labelIds : nodes;
+    for (const id of regionIds) {
       const point = centroids.get(id);
       const projected = point ? projection(point) : null;
-      if (!projected) return [];
-      const name = tree.nodes.get(id)?.name ?? id;
-      const width = name.length * 5.4;
-      return [
-        {
-          id: `region-${id}`,
-          x: projected[0] * view.k - width / 2,
-          y: projected[1] * view.k - 21,
-          width,
-          height: 10,
-        },
-      ];
-    });
-    for (const zone of DIVISION_ZONES) {
-      const projected = projection(zone.label);
       if (!projected) continue;
-      const width = zone.short.length * 4.8;
-      occupied.push({
-        id: `division-${zone.id}`,
-        x: projected[0] * view.k - width / 2,
-        y: projected[1] * view.k - 7,
-        width,
-        height: 8,
+      const name = tree.nodes.get(id)?.name ?? id;
+      const text =
+        level === 1
+          ? id.replace("US-", "")
+          : level === 0 && name.length > 16
+            ? `${name.slice(0, 16)}\u2026`
+            : name;
+      const [x, y] = at(projected);
+      inputs.push({ id, kind: "region", x, y: y - 12 * inverse, text, fontPx, anchor: "middle" });
+    }
+
+    const severityRank: Record<EventSeverity, number> = {
+      danger: 0,
+      warning: 1,
+      success: 2,
+      info: 3,
+    };
+    const orderedMilestones = [...visibleMilestones].sort(
+      (a, b) =>
+        (a.id === focusedMilestone ? -1 : b.id === focusedMilestone ? 1 : 0) ||
+        severityRank[a.severity] - severityRank[b.severity] ||
+        Number(b.fresh) - Number(a.fresh),
+    );
+    for (const milestone of orderedMilestones) {
+      const point = milestone.point ?? centroids.get(milestone.patch);
+      const projected = point ? projection(point) : null;
+      if (!projected) continue;
+      const [x, y] = at(projected);
+      inputs.push({
+        id: milestone.id,
+        kind: "milestone",
+        x: x + 7 * inverse,
+        y: y + 3 * inverse,
+        text:
+          milestone.label.length > 26 ? `${milestone.label.slice(0, 26)}\u2026` : milestone.label,
+        fontPx,
+        anchor: "start",
       });
     }
-    const boxes: LabelBox[] = [...NYC_POIS]
-      .sort((a, b) => (POI_PRIORITY[a.kind] ?? 9) - (POI_PRIORITY[b.kind] ?? 9))
-      .flatMap((poi) => {
+
+    if (view.k >= 2) {
+      for (const spot of hotspots.slice(0, 6)) {
+        const [x, y] = at(spot.point);
+        inputs.push({
+          id: spot.id,
+          kind: "hotspot",
+          x: x + 18 * inverse,
+          y,
+          text: formatCompact(spot.active),
+          fontPx,
+          anchor: "start",
+        });
+      }
+    }
+
+    if (level === 2) {
+      for (const poi of [...NYC_POIS].sort(
+        (a, b) => (POI_PRIORITY[a.kind] ?? 9) - (POI_PRIORITY[b.kind] ?? 9),
+      )) {
         const projected = projection([poi.lon, poi.lat]);
-        return projected
-          ? [
-              {
-                id: poi.id,
-                x: projected[0] * view.k + 6,
-                y: projected[1] * view.k - 5.5,
-                width: poi.name.length * 4.8,
-                height: 8,
-              },
-            ]
-          : [];
-      });
-    return new Set(declutterLabels(boxes, { occupied }));
-  }, [level, view, tree, centroids, projection, nodes]);
+        if (!projected) continue;
+        const [x, y] = at(projected);
+        inputs.push({
+          id: poi.id,
+          kind: "poi",
+          x: x + 6 * inverse,
+          y: y + 3 * inverse,
+          text: poi.name,
+          fontPx,
+          anchor: "start",
+        });
+      }
+      for (const zone of DIVISION_ZONES) {
+        const projected = projection(zone.label);
+        if (!projected) continue;
+        const [x, y] = at(projected);
+        inputs.push({
+          id: zone.id,
+          kind: "division",
+          x,
+          y,
+          text: zone.short,
+          fontPx,
+          anchor: "middle",
+        });
+      }
+    }
+
+    return layoutMapLabels(inputs);
+  }, [
+    level,
+    view,
+    fontPx,
+    tree,
+    centroids,
+    projection,
+    nodes,
+    labelIds,
+    inverse,
+    visibleMilestones,
+    focusedMilestone,
+    hotspots,
+  ]);
 
   const arcLinks: ArcLink[] = useMemo(
     () =>
@@ -393,7 +465,7 @@ export function MapPanel({
                         x={label.point[0]}
                         y={label.point[1]}
                         textAnchor="middle"
-                        fontSize={9 * inverse}
+                        fontSize={fontPx * inverse}
                         className={`basemap-label basemap-label-${label.kind} font-display uppercase tracking-widest`}
                       >
                         {label.text}
@@ -413,7 +485,12 @@ export function MapPanel({
                 />
                 {level === 2 && (
                   <g className={dim("division")}>
-                    <DivisionOverlay projection={projection} inverse={inverse} />
+                    <DivisionOverlay
+                      projection={projection}
+                      inverse={inverse}
+                      fontPx={fontPx}
+                      placed={mapLabels.get("division")}
+                    />
                   </g>
                 )}
                 <g className={`pointer-events-none ${dim("travel")}`}>
@@ -426,7 +503,8 @@ export function MapPanel({
                     onSelect={select}
                     onHover={handleHover}
                     inverse={inverse}
-                    showLabels={view.k >= 2}
+                    grow={markerPx(view.k) / 5}
+                    labelIds={mapLabels.get("hotspot")}
                   />
                 </g>
                 {selected &&
@@ -467,31 +545,37 @@ export function MapPanel({
                         <MarkerGlyph
                           shape={SEVERITY_SHAPE[milestone.severity]}
                           color={SEVERITY_COLOR[milestone.severity]}
-                          size={5 * inverse}
+                          size={markerPx(view.k) * inverse}
                         />
                         {milestone.fresh && (
                           <text
                             x={-6 * inverse}
                             y={-7 * inverse}
-                            fontSize={6 * inverse}
+                            fontSize={Math.max(6, fontPx * 0.65) * inverse}
                             fill="#ff7f00"
                             className="font-data uppercase"
                           >
                             New
                           </text>
                         )}
-                        <text
-                          x={7 * inverse}
-                          y={3 * inverse}
-                          fontSize={8 * inverse}
-                          fill={focused ? "#ff7f00" : "#f4ffff"}
-                          opacity={focused ? 1 : 0.85}
-                          className="font-data uppercase"
-                        >
-                          {milestone.label.length > 26
-                            ? `${milestone.label.slice(0, 26)}…`
-                            : milestone.label}
-                        </text>
+                        {mapLabels.get("milestone")?.has(milestone.id) && (
+                          <text
+                            x={7 * inverse}
+                            y={3 * inverse}
+                            fontSize={fontPx * inverse}
+                            fill={focused ? "#ff7f00" : "#f4ffff"}
+                            opacity={focused ? 1 : 0.9}
+                            stroke="#0d0f10"
+                            strokeWidth={2.5 * inverse}
+                            paintOrder="stroke"
+                            strokeLinejoin="round"
+                            className="font-data uppercase"
+                          >
+                            {milestone.label.length > 26
+                              ? `${milestone.label.slice(0, 26)}…`
+                              : milestone.label}
+                          </text>
+                        )}
                       </g>
                     );
                   })}
@@ -503,14 +587,9 @@ export function MapPanel({
                       tree={tree}
                       centroids={centroids}
                       projection={projection}
-                      inverse={inverse}
-                      shorten={(id, name) =>
-                        level === 1
-                          ? id.replace("US-", "")
-                          : name.length > 16
-                            ? `${name.slice(0, 16)}…`
-                            : name
-                      }
+                      fontSize={fontPx * inverse}
+                      offsetY={12 * inverse}
+                      placed={mapLabels.get("region")}
                     />
                   </g>
                 )}
@@ -525,15 +604,19 @@ export function MapPanel({
                             <MarkerGlyph
                               shape={POI_SHAPE[poi.kind]}
                               color={POI_COLOR[poi.kind]}
-                              size={4.5 * inverse}
+                              size={markerPx(view.k) * 0.85 * inverse}
                             />
-                            {visiblePoiLabels?.has(poi.id) && (
+                            {mapLabels.get("poi")?.has(poi.id) && (
                               <text
                                 x={6 * inverse}
                                 y={2.5 * inverse}
-                                fontSize={8 * inverse}
+                                fontSize={fontPx * inverse}
                                 fill="#f4ffff"
-                                opacity={0.75}
+                                opacity={0.85}
+                                stroke="#0d0f10"
+                                strokeWidth={2.5 * inverse}
+                                paintOrder="stroke"
+                                strokeLinejoin="round"
                                 className="font-data uppercase"
                               >
                                 {poi.name}
@@ -549,7 +632,9 @@ export function MapPanel({
                         tree={tree}
                         centroids={centroids}
                         projection={projection}
-                        inverse={inverse}
+                        fontSize={fontPx * inverse}
+                        offsetY={12 * inverse}
+                        placed={mapLabels.get("region")}
                       />
                     </g>
                   </>

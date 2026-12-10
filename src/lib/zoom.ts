@@ -44,6 +44,16 @@ export function zoomTransform(view: ZoomView, frame: [number, number]): string {
   return `translate(${view.x} ${view.y}) translate(${cx} ${cy}) scale(${view.k}) translate(${-cx} ${-cy})`;
 }
 
+/** The viewBox point a map point lands on after the zoom view is applied. */
+export function viewToFrame(
+  view: ZoomView,
+  frame: [number, number],
+  point: [number, number],
+): [number, number] {
+  const [cx, cy] = [frame[0] / 2, frame[1] / 2];
+  return [view.k * (point[0] - cx) + cx + view.x, view.k * (point[1] - cy) + cy + view.y];
+}
+
 /** The box an SVG occupies on screen, in CSS pixels. */
 export interface ViewBoxRect {
   left: number;

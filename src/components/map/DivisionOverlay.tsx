@@ -30,9 +30,15 @@ const DARK_ZONE_SECTOR_SHAPES = DARK_ZONE_SECTORS.map((sector) => ({
 export function DivisionOverlay({
   projection,
   inverse,
+  fontPx = 8,
+  placed,
 }: {
   projection: ProjectedMap;
   inverse: number;
+  /** Rendered font size in screen pixels; converted to map units here. */
+  fontPx?: number;
+  /** Zone ids kept by the map's shared label layout; unset means keep all. */
+  placed?: ReadonlySet<string>;
 }) {
   const playspacePath = useMemo(() => projection.path(PLAYSPACE_SHAPE), [projection]);
   const westSidePierPath = useMemo(() => projection.path(WEST_SIDE_PIER_SHAPE), [projection]);
@@ -63,6 +69,7 @@ export function DivisionOverlay({
       ))}
       <path d={darkZoneOutlinePath} className="division-zone division-darkzone" />
       {DIVISION_ZONES.map((zone) => {
+        if (placed && !placed.has(zone.id)) return null;
         const projected = projection(zone.label);
         if (!projected) return null;
         return (
@@ -71,7 +78,11 @@ export function DivisionOverlay({
             x={projected[0]}
             y={projected[1]}
             textAnchor="middle"
-            fontSize={8 * inverse}
+            fontSize={fontPx * inverse}
+            stroke="#0d0f10"
+            strokeWidth={fontPx * inverse * 0.28}
+            paintOrder="stroke"
+            strokeLinejoin="round"
             className={`division-label division-label-${zone.id} font-display uppercase tracking-widest`}
           >
             {zone.short}
