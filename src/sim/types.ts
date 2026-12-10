@@ -92,6 +92,9 @@ export interface RunConfig {
 
 export type EventSeverity = "info" | "warning" | "danger" | "success";
 
+/** Where an event comes from: the script, the unfolding model, or the spectator's responses. */
+export type EventNature = "scripted" | "emergent" | "responsive";
+
 export interface EventStat {
   label: string;
   value: string;
@@ -107,4 +110,7 @@ export interface EventRecord {
   body: string;
   severity: EventSeverity;
   stats?: EventStat[];
+  nature?: EventNature;
+  /** Unique per firing of a repeating event, e.g. `bank-run:3`. */
+  repeatKey?: string;
 }

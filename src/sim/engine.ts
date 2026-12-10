@@ -2,7 +2,7 @@ import { patchCentroids } from "@/data/geo";
 import { AGGREGATE_IDS, emptyEpi, sumLeaves } from "@/sim/aggregate";
 import { surgedCapacityPer100k, surgeOf } from "@/sim/capacity";
 import { stepPatch } from "@/sim/disease";
-import { DEFAULT_EVENTS, type EventContext, evaluateEvents } from "@/sim/events";
+import { DEFAULT_EVENTS, type EventContext, type EventMemory, evaluateEvents } from "@/sim/events";
 import { activeModifiers, combinedModifier } from "@/sim/interventions";
 import { type Attribution, attribution } from "@/sim/rt";
 import {
@@ -37,7 +37,11 @@ export class OutbreakEngine {
   private config: RunConfig;
   private readonly matrices: Record<Level, TravelMatrix>;
   private readonly patches = new Map<PatchId, PatchEpi>();
-  private readonly fired = new Set<string>();
+  private readonly eventMemory: EventMemory = {
+    fired: new Set(),
+    lastDay: new Map(),
+    counts: new Map(),
+  };
   private readonly records: EventRecord[] = [];
   private currentDay = 0;
   private interventions: Intervention[];
@@ -81,7 +85,7 @@ export class OutbreakEngine {
         (this.config.params.capacityPer100k * (this.tree.nodes.get(id)?.population ?? 0)) / 1e5,
       interventions: new Set(this.config.interventions.map((entry) => entry.kind)),
     };
-    this.records.push(...evaluateEvents(DEFAULT_EVENTS, ctx, this.fired));
+    this.records.push(...evaluateEvents(DEFAULT_EVENTS, ctx, this.eventMemory));
   }
 
   private seed(): void {

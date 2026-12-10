@@ -246,7 +246,14 @@ it("lets an authored script replace the track", () => {
 In `src/lib/__tests__/scenario.test.ts`, add a round-trip:
 
 ```ts
-const beat = { id: "x", day: 2, level: 0 as const, title: "X", body: "Y", severity: "info" as const };
+const beat = {
+  id: "x",
+  day: 2,
+  level: 0 as const,
+  title: "X",
+  body: "Y",
+  severity: "info" as const,
+};
 
 it("round-trips an authored script through a share code", () => {
   const config = { ...TEST_CONFIG, script: [beat] };
@@ -594,7 +601,7 @@ Then: `git add -A && git commit -m "feat(ui): event-first feed with directives, 
 
 - [ ] **Step 1: Write the failing test**
 
-```tsx
+````tsx
 const event = {
   id: "e1", day: 1, level: 2 as const, patch: "US-NY-NYC-MN", title: "ER overwhelmed",
   body: "Beds are full.", lore: "Analysts note the first ward closures.", severity: "danger" as const,
@@ -673,7 +680,7 @@ it("finds the next and previous event days", () => {
   expect(previousEventDay(events, 8)).toBe(7);
   expect(previousEventDay(events, 1)).toBeNull();
 });
-```
+````
 
 RunControls test with a stubbed seek:
 

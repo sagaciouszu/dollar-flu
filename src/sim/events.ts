@@ -1,4 +1,5 @@
 import type {
+  EventNature,
   EventRecord,
   EventSeverity,
   EventStat,
@@ -29,19 +30,39 @@ export interface EventDef {
   when: (ctx: EventContext) => boolean;
   /** Extra numbers to flesh out the feed entry at fire time. */
   stats?: (ctx: EventContext) => EventStat[];
+  nature?: EventNature;
+  /** When set, the event can fire more than once, subject to a cooldown and cap. */
+  repeat?: { cooldownDays: number; max?: number };
+}
+
+/** What the engine remembers about events that already fired. */
+export interface EventMemory {
+  fired: Set<string>;
+  lastDay: Map<string, number>;
+  counts: Map<string, number>;
 }
 
 export function evaluateEvents(
   defs: readonly EventDef[],
   ctx: EventContext,
-  fired: Set<string>,
+  memory: EventMemory,
 ): EventRecord[] {
   const out: EventRecord[] = [];
   for (const def of defs) {
-    if (fired.has(def.id)) continue;
-    if (def.requires?.some((id) => !fired.has(id))) continue;
+    if (def.repeat) {
+      const count = memory.counts.get(def.id) ?? 0;
+      if (def.repeat.max !== undefined && count >= def.repeat.max) continue;
+      const last = memory.lastDay.get(def.id);
+      if (last !== undefined && ctx.day - last < def.repeat.cooldownDays) continue;
+    } else if (memory.fired.has(def.id)) {
+      continue;
+    }
+    if (def.requires?.some((id) => !memory.fired.has(id))) continue;
     if (!def.when(ctx)) continue;
-    fired.add(def.id);
+    memory.fired.add(def.id);
+    memory.lastDay.set(def.id, ctx.day);
+    const count = (memory.counts.get(def.id) ?? 0) + 1;
+    memory.counts.set(def.id, count);
     out.push({
       id: def.id,
       day: ctx.day,
@@ -52,6 +73,8 @@ export function evaluateEvents(
       body: def.body,
       severity: def.severity,
       stats: def.stats?.(ctx),
+      nature: def.nature,
+      repeatKey: def.repeat ? `${def.id}:${count}` : undefined,
     });
   }
   return out;
