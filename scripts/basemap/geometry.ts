@@ -330,7 +330,7 @@ export function countVertices(geometry: Geometry | null): number {
 export const MIN_WATER_AREA_DEG2 = 6e-7;
 
 /** Total committed vertices allowed across land, water and borders. */
-export const VERTEX_BUDGET = 40_000;
+export const VERTEX_BUDGET = 45_000;
 
 /** Planar exterior-ring area in square degrees; fine at city scale. */
 export function ringAreaDeg2(ring: Ring): number {

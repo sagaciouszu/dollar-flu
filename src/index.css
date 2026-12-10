@@ -271,8 +271,17 @@
 
 .map-roads path {
   fill: none;
-  stroke: var(--info);
-  stroke-width: 0.5;
+  stroke: var(--foreground);
+  stroke-width: 0.55;
+  vector-effect: non-scaling-stroke;
+}
+
+/* The Manhattan street grid on the NYC basemap: texture, never a signal. */
+.basemap-roads {
+  fill: none;
+  stroke: var(--foreground);
+  stroke-opacity: 0.14;
+  stroke-width: 0.4;
   vector-effect: non-scaling-stroke;
 }
 
