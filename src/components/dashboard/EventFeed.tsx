@@ -1,9 +1,17 @@
-import { CircleCheck, Info, Layers, OctagonX, TriangleAlert } from "lucide-react";
+import { CircleCheck, ClipboardList, Info, Layers, OctagonX, TriangleAlert } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Badge } from "@/components/reui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { filterFeed, mergeFeed } from "@/lib/feed";
 import { levelForRegion } from "@/lib/regions";
-import type { EventSeverity } from "@/sim/types";
+import type { EventSeverity, Level } from "@/sim/types";
 import { useSandbox } from "@/store/sandbox";
 
 const SEVERITY_META: Record<
@@ -22,10 +30,18 @@ const SEVERITY_META: Record<
 
 const LEVEL_LABEL = { 0: "WORLD", 1: "US", 2: "NYC" } as const;
 
-type FeedFilter = "all" | "alerts" | "info";
+const LEVEL_FILTERS: Array<{ id: Level | "all"; label: string }> = [
+  { id: "all", label: "All" },
+  { id: 0, label: "World" },
+  { id: 1, label: "US" },
+  { id: 2, label: "NYC" },
+];
+
+type SeverityFilter = "all" | "alerts" | "info";
 
 export function EventFeed() {
   const events = useSandbox((s) => s.events);
+  const directives = useSandbox((s) => s.directives);
   const level = useSandbox((s) => s.level);
   const day = useSandbox((s) => s.day);
   const playing = useSandbox((s) => s.playing);
@@ -35,36 +51,44 @@ export function EventFeed() {
   const openDossier = useSandbox((s) => s.openDossier);
   const selectPatch = useSandbox((s) => s.selectPatch);
   const setLevel = useSandbox((s) => s.setLevel);
-  const [filter, setFilter] = useState<FeedFilter>("all");
+  const [severity, setSeverity] = useState<SeverityFilter>("all");
+  const [levelFilter, setLevelFilter] = useState<Level | "all">("all");
+  const [topic, setTopic] = useState<string>("all");
 
   // The feed shows what has happened by the displayed day, not the future.
-  const visible = events.filter((event) => event.level <= level && event.day <= day);
+  const visible = mergeFeed(events, directives).filter((entry) => {
+    const entryLevel = entry.event?.level ?? entry.directive?.level ?? 0;
+    return entryLevel <= level && entry.day <= day;
+  });
   const alerts = visible.filter(
-    (event) => event.severity === "danger" || event.severity === "warning",
+    (entry) => entry.event?.severity === "danger" || entry.event?.severity === "warning",
   ).length;
-  const isInfo = (event: { severity: EventSeverity }) =>
-    event.severity === "info" || event.severity === "success";
-  const shown = visible
-    .filter((event) =>
-      filter === "all" ? true : filter === "info" ? isInfo(event) : !isInfo(event),
-    )
-    .slice()
-    .reverse();
-  const topId = shown[0]?.id ?? null;
-  const [newId, setNewId] = useState<string | null>(null);
+  const topics = [
+    ...new Set(visible.flatMap((entry) => (entry.event?.topic ? [entry.event.topic] : []))),
+  ];
+  // A topic can scroll out of the window as the day moves; fall back to All.
+  const activeTopic = topic !== "all" && topics.includes(topic) ? topic : "all";
+  const shown = filterFeed(visible, { severity, level: levelFilter, topic: activeTopic });
+  const topKey = shown[0]?.key ?? null;
+  const [newKey, setNewKey] = useState<string | null>(null);
   const previousTop = useRef<string | null>(null);
 
   useEffect(() => {
-    if (topId && previousTop.current && topId !== previousTop.current) {
-      setNewId(topId);
-      const timer = setTimeout(() => setNewId(null), 2500);
-      previousTop.current = topId;
+    if (topKey && previousTop.current && topKey !== previousTop.current) {
+      setNewKey(topKey);
+      const timer = setTimeout(() => setNewKey(null), 2500);
+      previousTop.current = topKey;
       return () => clearTimeout(timer);
     }
-    previousTop.current = topId;
-  }, [topId]);
+    previousTop.current = topKey;
+  }, [topKey]);
 
-  const filters: Array<{ id: FeedFilter; label: string; count: number; Icon: typeof Info }> = [
+  const severityFilters: Array<{
+    id: SeverityFilter;
+    label: string;
+    count: number;
+    Icon: typeof Info;
+  }> = [
     { id: "all", label: "All", count: visible.length, Icon: Layers },
     { id: "alerts", label: "Alerts", count: alerts, Icon: TriangleAlert },
     { id: "info", label: "Info", count: visible.length - alerts, Icon: Info },
@@ -73,21 +97,61 @@ export function EventFeed() {
   return (
     <div className="flex min-h-0 flex-col gap-2">
       <div className="flex flex-wrap items-center font-data text-xs uppercase tracking-widest">
-        {filters.map((entry, index) => (
+        {severityFilters.map((entry, index) => (
           <span key={entry.id} className="flex items-center">
             {index > 0 && <span className="px-1 text-muted-foreground/60">/</span>}
             <Button
               size="xs"
               variant="ghost"
-              aria-pressed={filter === entry.id}
-              className={filter === entry.id ? "text-primary" : "text-muted-foreground"}
-              onClick={() => setFilter(entry.id)}
+              aria-pressed={severity === entry.id}
+              className={severity === entry.id ? "text-primary" : "text-muted-foreground"}
+              onClick={() => setSeverity(entry.id)}
             >
               {entry.label} <span className="tabular-nums">{entry.count}</span>
             </Button>
           </span>
         ))}
       </div>
+
+      <div className="flex flex-wrap items-center font-data text-xs uppercase tracking-widest">
+        {LEVEL_FILTERS.map((entry, index) => (
+          <span key={entry.id} className="flex items-center">
+            {index > 0 && <span className="px-1 text-muted-foreground/60">/</span>}
+            <Button
+              size="xs"
+              variant="ghost"
+              aria-pressed={levelFilter === entry.id}
+              className={levelFilter === entry.id ? "text-primary" : "text-muted-foreground"}
+              onClick={() => setLevelFilter(entry.id)}
+            >
+              {entry.label}
+            </Button>
+          </span>
+        ))}
+      </div>
+
+      {topics.length > 0 && (
+        <Select
+          items={[
+            { value: "all", label: "All topics" },
+            ...topics.map((name) => ({ value: name, label: name })),
+          ]}
+          value={activeTopic}
+          onValueChange={(value) => setTopic((value as string) ?? "all")}
+        >
+          <SelectTrigger size="sm" aria-label="Filter by topic">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All topics</SelectItem>
+            {topics.map((name) => (
+              <SelectItem key={name} value={name}>
+                {name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      )}
 
       {shown.length === 0 ? (
         <div className="flex min-h-32 flex-1 flex-col items-center justify-center gap-2 text-center">
@@ -109,12 +173,43 @@ export function EventFeed() {
         </div>
       ) : (
         <ol className="flex flex-col gap-2">
-          {shown.map((event) => {
+          {shown.map((entry) => {
+            const directive = entry.directive;
+            if (directive) {
+              return (
+                <li
+                  key={entry.key}
+                  className="flex flex-col gap-1 border-l-2 border-l-primary pl-2"
+                >
+                  <div className="flex flex-wrap items-baseline gap-2">
+                    <Badge variant="primary-light" className="shrink-0 self-center">
+                      <ClipboardList aria-hidden="true" />
+                      ORDER ISSUED
+                    </Badge>
+                    <span className="font-data text-xs text-muted-foreground">D{entry.day}</span>
+                    <span className="font-display text-sm font-semibold uppercase tracking-tight">
+                      {directive.label}
+                    </span>
+                    {entry.key === newKey ? (
+                      <Badge variant="primary-light" className="ml-auto">
+                        New
+                      </Badge>
+                    ) : (
+                      <Badge variant="outline" className="ml-auto">
+                        {LEVEL_LABEL[directive.level] ?? "WORLD"}
+                      </Badge>
+                    )}
+                  </div>
+                </li>
+              );
+            }
+            const event = entry.event;
+            if (!event) return null;
             const meta = SEVERITY_META[event.severity];
             const Icon = meta.Icon;
             return (
               <li
-                key={event.id}
+                key={entry.key}
                 className={`flex flex-col gap-1 border-l-2 pl-2 ${meta.border} ${
                   event.id === focusedEvent ? "bg-muted/40 ring-1 ring-primary/40" : ""
                 }`}
@@ -127,23 +222,20 @@ export function EventFeed() {
                   <span className="font-data text-xs text-muted-foreground">D{event.day}</span>
                   <button
                     type="button"
-                    className="font-display text-left text-sm font-semibold uppercase tracking-tight hover:text-primary"
+                    className="text-left font-display text-sm font-semibold uppercase tracking-tight hover:text-primary"
                     onClick={() => {
-                      if (event.id === focusedEvent) {
-                        openDossier(event.id);
-                        return;
-                      }
                       focusEvent(event.id);
                       if (event.patch) {
                         selectPatch(event.patch);
                         // Show the patch on the level that actually draws it.
                         setLevel(levelForRegion(event.patch));
                       }
+                      openDossier(event.id);
                     }}
                   >
                     {event.title}
                   </button>
-                  {event.id === newId ? (
+                  {entry.key === newKey ? (
                     <Badge variant="primary-light" className="ml-auto">
                       New
                     </Badge>

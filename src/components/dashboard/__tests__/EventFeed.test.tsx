@@ -1,0 +1,100 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { beforeEach } from "vitest";
+import { EventFeed } from "@/components/dashboard/EventFeed";
+import { useSandbox } from "@/store/sandbox";
+
+beforeEach(() => {
+  useSandbox.setState({
+    level: 2,
+    day: 0,
+    playing: false,
+    events: [],
+    directives: [],
+    focusedEvent: null,
+    dossierEvent: null,
+  });
+});
+
+it("switches level when the event's patch lives elsewhere", () => {
+  useSandbox.setState({
+    level: 2,
+    events: [
+      {
+        id: "e2",
+        day: 0,
+        level: 0,
+        patch: "GB",
+        title: "London cluster",
+        body: "",
+        severity: "warning",
+      },
+    ],
+    focusedEvent: null,
+    dossierEvent: null,
+  });
+  render(<EventFeed />);
+  fireEvent.click(screen.getByText("London cluster"));
+  expect(useSandbox.getState().level).toBe(0);
+});
+
+it("opens the dossier in one click", () => {
+  useSandbox.setState({
+    events: [
+      {
+        id: "e1",
+        day: 0,
+        level: 2,
+        title: "Emergency rooms overwhelmed",
+        body: "",
+        severity: "danger",
+      },
+    ],
+    focusedEvent: null,
+    dossierEvent: null,
+  });
+  render(<EventFeed />);
+  fireEvent.click(screen.getByText("Emergency rooms overwhelmed"));
+  expect(useSandbox.getState().dossierEvent).toBe("e1");
+});
+
+it("renders an issued directive as its own row", () => {
+  useSandbox.setState({
+    events: [],
+    directives: [
+      {
+        key: "d1",
+        directiveId: "mask-up",
+        day: 0,
+        level: 2,
+        label: "Masks mandatory",
+        eventId: "e1",
+      },
+    ],
+    focusedEvent: null,
+    dossierEvent: null,
+  });
+  render(<EventFeed />);
+  expect(screen.getByText("ORDER ISSUED")).toBeInTheDocument();
+  expect(screen.getByText("Masks mandatory")).toBeInTheDocument();
+});
+
+it("offers a topic filter when events carry topics", () => {
+  useSandbox.setState({
+    events: [
+      {
+        id: "e1",
+        day: 0,
+        level: 2,
+        title: "Banks close",
+        body: "",
+        severity: "warning",
+        topic: "The Dollar",
+      },
+    ],
+    directives: [],
+    focusedEvent: null,
+    dossierEvent: null,
+  });
+  render(<EventFeed />);
+  expect(screen.getByLabelText("Filter by topic")).toBeInTheDocument();
+});
