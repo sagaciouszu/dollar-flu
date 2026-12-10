@@ -1,52 +1,9 @@
+import { FATIGUE_HALF_LIFE_DAYS, MODIFIER_STRENGTHS } from "@/sim/model/measures";
 import type { InterventionKind, RunConfig } from "@/sim/types";
 
 export const HORIZON_DAYS = 720;
 
-/**
- * Contact reduction at full strength for each intervention (0 = not a contact
- * measure). Calibrated from the NPI evidence in .research/human-behaviour.md:
- * schools + universities closed cut Rt by 38% [16-54], non-essential business
- * closure 27%, mask efficacy ~40% for wearers with mandates cutting incidence
- * 29-43%, and the common bundle cut Rt by 77% [67-85]. At full strength the
- * measures below multiply to about a 78% reduction, matching that bundle.
- */
-export const MODIFIER_STRENGTHS: Record<InterventionKind, number> = {
-  isolation: 0.25,
-  ringVax: 0.15,
-  massVax: 0.35,
-  // 38% Rt reduction (schools + universities closed).
-  schoolClosure: 0.38,
-  // 18% for high-risk businesses, 27% for most non-essential ones.
-  workplace: 0.22,
-  // ~40% wearer efficacy; mandates cut 8-week incidence 29-43%.
-  masking: 0.3,
-  travelDomestic: 0,
-  travelIntl: 0,
-  surge: 0,
-  // Mostly narrative: branches, queues and armoured carriers. Kept weak on purpose.
-  bankHoliday: 0.08,
-  // Confidence only; it has no direct contact effect.
-  depositGuarantee: 0,
-};
-
-/**
- * Adherence half-life per measure. High-cost distancing measures decay;
- * masks and one-off vaccination hold. Derived from lockdown mobility losing
- * ~30% of its effect per 4 weeks, i.e. a half-life of ~54 days.
- */
-export const FATIGUE_HALF_LIFE_DAYS: Partial<Record<InterventionKind, number>> = {
-  isolation: 54,
-  schoolClosure: 54,
-  workplace: 45,
-  masking: Number.POSITIVE_INFINITY,
-  massVax: Number.POSITIVE_INFINITY,
-  ringVax: Number.POSITIVE_INFINITY,
-  travelDomestic: 54,
-  travelIntl: 54,
-  surge: Number.POSITIVE_INFINITY,
-  bankHoliday: Number.POSITIVE_INFINITY,
-  depositGuarantee: Number.POSITIVE_INFINITY,
-};
+export { FATIGUE_HALF_LIFE_DAYS, MODIFIER_STRENGTHS };
 
 /** Even a tired population keeps some of a measure's effect. */
 export const ADHERENCE_FLOOR = 0.4;
