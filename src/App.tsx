@@ -67,6 +67,11 @@ export default function App() {
       } catch {
         // invalid permalink - keep the default run
       }
+      // The seed is a one-time import: leaving it in the URL would resurrect
+      // the shared scenario on reload after the user has edited the run.
+      const url = new URL(window.location.href);
+      url.searchParams.delete("seed");
+      window.history.replaceState(null, "", url);
     }
 
     const region = query.get("region");
@@ -76,7 +81,7 @@ export default function App() {
     }
 
     const levelParam = query.get("level");
-    const level = levelParam === null ? Number.NaN : Number(levelParam);
+    const level = levelParam === null || levelParam.trim() === "" ? Number.NaN : Number(levelParam);
     if (Number.isInteger(level) && isLevel(level)) useSandbox.getState().setLevel(level);
   }, []);
 
@@ -92,14 +97,31 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    // Keyboard shortcuts for playback; ignored while typing or in a dialog.
+    // Keyboard shortcuts for playback; ignored while typing, while a control
+    // has focus, or in a dialog (Escape aside, which dialogs do not own).
     const speeds = [1, 4, 16, 64] as const;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.defaultPrevented || event.repeat) return;
       const target = event.target instanceof Element ? event.target : null;
-      if (target?.closest("input, textarea, select, [contenteditable=true]")) return;
-      if (document.querySelector("[role=dialog]")) return;
+      const typing = target?.closest("input, textarea, select, [contenteditable=true]");
       const state = useSandbox.getState();
+      if (event.key === "Escape") {
+        if (state.dossierEvent) state.closeDossier();
+        else if (document.querySelector("[role=dialog]")) return;
+        else if (mapFocusedRef.current) setMapFocused(false);
+        else state.selectPatch(null);
+        return;
+      }
+      if (typing || document.querySelector("[role=dialog]")) return;
+      // Space/arrows belong to the focused control (button, slider, link...).
+      const control = target?.closest("button, a, [role=slider], [role=button], summary");
+      if (
+        control &&
+        [" ", "Enter", "ArrowRight", "ArrowLeft", "ArrowUp", "ArrowDown"].includes(event.key)
+      ) {
+        return;
+      }
       if (event.key === " ") {
         event.preventDefault();
         if (state.playing) state.pause();
@@ -107,10 +129,6 @@ export default function App() {
       } else if (event.key === "ArrowRight") {
         event.preventDefault();
         state.stepOnce();
-      } else if (event.key === "Escape") {
-        if (state.dossierEvent) state.closeDossier();
-        else if (mapFocusedRef.current) setMapFocused(false);
-        else state.selectPatch(null);
       } else if (event.key >= "1" && event.key <= "4") {
         state.setSpeed(speeds[Number(event.key) - 1]);
       }
@@ -254,7 +272,10 @@ export default function App() {
               onMilestoneSelect={(id) => {
                 focusEvent(focusedEvent === id ? null : id);
                 const event = events.find((entry) => entry.id === id);
-                if (event?.patch) selectPatch(event.patch);
+                if (event?.patch) {
+                  selectPatch(event.patch);
+                  setLevel(levelForRegion(event.patch));
+                }
               }}
             />
             {!mapFocused && (

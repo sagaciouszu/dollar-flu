@@ -411,7 +411,11 @@ export function MapPanel({
                   onSelect={select}
                   onHover={handleHover}
                 />
-                {level === 2 && <DivisionOverlay projection={projection} inverse={inverse} />}
+                {level === 2 && (
+                  <g className={dim("division")}>
+                    <DivisionOverlay projection={projection} inverse={inverse} />
+                  </g>
+                )}
                 <g className={`pointer-events-none ${dim("travel")}`}>
                   <TravelArcs links={arcLinks} />
                 </g>
@@ -511,40 +515,44 @@ export function MapPanel({
                   </g>
                 )}
                 {level === 2 && (
-                  <g className={`pois pointer-events-none ${dim("pois")}`}>
-                    {NYC_POIS.map((poi) => {
-                      const point = projection([poi.lon, poi.lat]);
-                      if (!point) return null;
-                      return (
-                        <g key={poi.id} transform={`translate(${point[0]},${point[1]})`}>
-                          <MarkerGlyph
-                            shape={POI_SHAPE[poi.kind]}
-                            color={POI_COLOR[poi.kind]}
-                            size={4.5 * inverse}
-                          />
-                          {visiblePoiLabels?.has(poi.id) && (
-                            <text
-                              x={6 * inverse}
-                              y={2.5 * inverse}
-                              fontSize={8 * inverse}
-                              fill="#f4ffff"
-                              opacity={0.75}
-                              className="font-data uppercase"
-                            >
-                              {poi.name}
-                            </text>
-                          )}
-                        </g>
-                      );
-                    })}
-                    <RegionLabels
-                      ids={nodes}
-                      tree={tree}
-                      centroids={centroids}
-                      projection={projection}
-                      inverse={inverse}
-                    />
-                  </g>
+                  <>
+                    <g className={`pois pointer-events-none ${dim("pois")}`}>
+                      {NYC_POIS.map((poi) => {
+                        const point = projection([poi.lon, poi.lat]);
+                        if (!point) return null;
+                        return (
+                          <g key={poi.id} transform={`translate(${point[0]},${point[1]})`}>
+                            <MarkerGlyph
+                              shape={POI_SHAPE[poi.kind]}
+                              color={POI_COLOR[poi.kind]}
+                              size={4.5 * inverse}
+                            />
+                            {visiblePoiLabels?.has(poi.id) && (
+                              <text
+                                x={6 * inverse}
+                                y={2.5 * inverse}
+                                fontSize={8 * inverse}
+                                fill="#f4ffff"
+                                opacity={0.75}
+                                className="font-data uppercase"
+                              >
+                                {poi.name}
+                              </text>
+                            )}
+                          </g>
+                        );
+                      })}
+                    </g>
+                    <g className="pointer-events-none">
+                      <RegionLabels
+                        ids={nodes}
+                        tree={tree}
+                        centroids={centroids}
+                        projection={projection}
+                        inverse={inverse}
+                      />
+                    </g>
+                  </>
                 )}
               </g>
               {selected && nodes.includes(selected) && (

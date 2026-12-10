@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import { SectionHeading } from "@/components/dashboard/SectionHeading";
 import { Frame, FrameHeader, FramePanel } from "@/components/shd/frame";
 import { Button } from "@/components/ui/button";
+import { levelForRegion } from "@/lib/regions";
 import type { EventSeverity } from "@/sim/types";
 import { useSandbox } from "@/store/sandbox";
 
@@ -20,6 +21,7 @@ export function EventDossier() {
   const closeDossier = useSandbox((s) => s.closeDossier);
   const openDossier = useSandbox((s) => s.openDossier);
   const selectPatch = useSandbox((s) => s.selectPatch);
+  const setLevel = useSandbox((s) => s.setLevel);
   const play = useSandbox((s) => s.play);
 
   // The dossier floats over the rail: move focus into it when it opens and
@@ -108,7 +110,10 @@ export function EventDossier() {
                   className="flex items-baseline gap-2 text-left text-xs hover:text-primary"
                   onClick={() => {
                     openDossier(entry.id);
-                    if (entry.patch) selectPatch(entry.patch);
+                    if (entry.patch) {
+                      selectPatch(entry.patch);
+                      setLevel(levelForRegion(entry.patch));
+                    }
                   }}
                 >
                   <span className="font-data text-muted-foreground">D{entry.day}</span>
