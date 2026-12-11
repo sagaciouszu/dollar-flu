@@ -1,0 +1,398 @@
+/**
+ * Chaptered lore archive: six chapters, provenance-tagged entries in the three
+ * Dollar Flu registers (ISAC machine voice, SHD analyst voice, human document).
+ * Canon claims are drawn from docs/research/pandemic-measures/00-green-poison.md,
+ * which itself tags lore-book / in-game claims against wiki compilations; the
+ * .research/ canon files were not present in this worktree, so no entry cites
+ * them directly. Wiki-only claims are tagged "wiki", extrapolations "inference".
+ * No entry resolves the conspiracy.
+ */
+
+export type ChapterId =
+  | "01-bank-notes"
+  | "02-seal"
+  | "03-dark-zone"
+  | "04-collapse"
+  | "05-response"
+  | "06-aftermath";
+
+export interface Chapter {
+  id: ChapterId;
+  order: number;
+  title: string;
+  summary: string;
+}
+
+export type ArchiveProvenance = "canon" | "wiki" | "inference" | "research";
+
+/** The three lore-bible registers an in-universe text can belong to. */
+export type ArchiveRegister = "isac" | "analyst" | "human";
+
+export interface ArchiveEntry {
+  /** GP-<chapter number>-<entry number>, e.g. GP-01-02. */
+  id: string;
+  chapter: ChapterId;
+  title: string;
+  /** 60-160 words, written in exactly one register. */
+  body: string;
+  register: ArchiveRegister;
+  provenance: ArchiveProvenance;
+  sources: string[];
+  subject: string;
+  /** What this entry unlocks (an event, a measure) or "Flavour". */
+  unlocks: string;
+  related?: string[];
+}
+
+export const CHAPTERS: Chapter[] = [
+  {
+    id: "01-bank-notes",
+    order: 1,
+    title: "Bank Notes",
+    summary:
+      "Black Friday, contaminated currency, and the engineered virus carried through Manhattan retail before anyone had a name for it.",
+  },
+  {
+    id: "02-seal",
+    order: 2,
+    title: "The Seal",
+    summary:
+      "A seven-day incubation exports cases worldwide while New York is barricaded, its hospitals overwhelmed and its perimeter closed.",
+  },
+  {
+    id: "03-dark-zone",
+    order: 3,
+    title: "The Dark Zone",
+    summary:
+      "Directive 51, a rolling blackout and the JTF withdrawal that leaves Midtown a sealed sick zone policed at its edges.",
+  },
+  {
+    id: "04-collapse",
+    order: 4,
+    title: "Collapse",
+    summary:
+      "Death counts outrun every ledger, declarations arrive late, and command continuity becomes an open question.",
+  },
+  {
+    id: "05-response",
+    order: 5,
+    title: "Response",
+    summary:
+      "The stockpile vaccine fails against the chimera; researchers chase a broad-spectrum antiviral while production races production lines.",
+  },
+  {
+    id: "06-aftermath",
+    order: 6,
+    title: "Aftermath",
+    summary:
+      "Transmission falters without explanation, legitimacy frays, and the long war continues with the central questions still open.",
+  },
+];
+
+const DOSSIER = "docs/research/pandemic-measures/00-green-poison.md";
+
+export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
+  // Chapter I - Bank Notes
+  {
+    id: "GP-01-01",
+    chapter: "01-bank-notes",
+    title: "Cluster pattern confirmed",
+    register: "isac",
+    provenance: "canon",
+    subject: "currency-vector-detection",
+    unlocks: "Event: index-cluster",
+    related: ["GP-01-02", "GP-01-03"],
+    sources: [
+      DOSSIER + " section 1 (lore book p.11: banknote vector, seven-day incubation)",
+      DOSSIER + " section 3 (contaminated currency as definitive method)",
+    ],
+    body: "Attention. Cluster pattern confirmed. Three severe cases. Two hospitals. Forty-eight hours. Common contact: none detected. Shared address: none detected. Shared flight: none detected. Environmental exposure: unresolved. Movement traces retained. Cash handling recorded at all three sites. Significance: undetermined. Pattern matches no listed pathogen. Action: expand trace. Hold public announcement. Vector identification pending. Monitoring continues. Alerts remain active until pattern resolves or evidence contradicts. No further instruction issued.",
+  },
+  {
+    id: "GP-01-02",
+    chapter: "01-bank-notes",
+    title: "Cash processing facility, fragment",
+    register: "human",
+    provenance: "canon",
+    subject: "currency-vector",
+    unlocks: "Event: cash-traceback; Event: bank-run",
+    related: ["GP-01-01", "GP-01-03"],
+    sources: [
+      DOSSIER + " section 1 (lore book p.11: banknotes coated with the virus, Manhattan retail)",
+      DOSSIER + " section 3 (packed Black Friday crowds amplified initial spread)",
+    ],
+    body: "ECHO fragment, cash-processing floor, Manhattan. Shutter noise, trays, a metro card still warm from someone’s pocket. \u201cI keep thinking about the twenties. Not the bills themselves, the hands. Every bill that passed a till on Friday passed through this building by Monday, and nobody bagged them, nobody wore gloves, because who bags money? The testing crew came in suits like astronauts and still the queue outside the cafeteria was shoulder to shoulder. If the epidemiologists are right about the notes, then this room was the outbreak’s waiting room, and we were all just staff.\u201d",
+  },
+  {
+    id: "GP-01-03",
+    chapter: "01-bank-notes",
+    title: "Analyst assessment: the chimera",
+    register: "analyst",
+    provenance: "canon",
+    subject: "variola-chimera-design",
+    unlocks: "Event: orthopox-id",
+    related: ["GP-01-01", "GP-02-01"],
+    sources: [
+      DOSSIER +
+        " section 2 (lore book p.11; Virus Reports #1-2: smallpox-based chimera, infectious while developing)",
+      DOSSIER + " section 5 (Amherst stated goal: 90% mortality)",
+    ],
+    body: "Analyst assessment: the sequenced agent is a smallpox-based chimera carrying material from roughly a half-dozen other pathogens, evidence high. Amherst’s stated design target was a 90% mortality rate, with the genome digitised and iterated in virtual space before synthesis. Two findings matter operationally. First, incubation was accelerated to seven days and the virus is assessed as infectious while still developing, unlike natural smallpox. Second, rapid genetic drift makes antibody recognition and drug targeting unreliable. Unknown: the exact passage list and the release quantity. Confidence: moderate on design intent, low on exposure scale.",
+  },
+  // Chapter II - The Seal
+  {
+    id: "GP-02-01",
+    chapter: "02-seal",
+    title: "Analyst assessment: exported cases",
+    register: "analyst",
+    provenance: "canon",
+    subject: "incubation-export",
+    unlocks: "Event: us-first-cases; Event: pandemic-first-export",
+    related: ["GP-01-03", "GP-02-03"],
+    sources: [
+      DOSSIER +
+        " section 1 (seven-day incubation; shoppers and travellers carried it from ground zero)",
+      DOSSIER +
+        " section 3 (wiki characterisation: pre-quarantine travel seeding is inference-grade)",
+    ],
+    body: "Analyst assessment: confirmation outside New York is consistent with a seven-day incubation, not with a second origin. Travellers shed or carry the virus before symptoms force them home, so each export looks sudden and local only in hindsight. Evidence moderate: the incubation figure is canon, the export mechanism is reconstructed from travel patterns. Unknown whether border measures at this stage reduce seeding or merely delay its paperwork. Recommendation: treat every confirmed export as the visible tip of an incubation cohort roughly one week deep, and resource tracing accordingly.",
+  },
+  {
+    id: "GP-02-02",
+    chapter: "02-seal",
+    title: "Ward diary, first week of December",
+    register: "human",
+    provenance: "inference",
+    subject: "hospital-surge",
+    unlocks: "Event: er-surge; Event: schools-closed",
+    related: ["GP-02-01", "GP-02-03"],
+    sources: [
+      DOSSIER +
+        " section 4 (canon: symptoms emerged across NYC 1-5 December; hospitals overwhelmed within days)",
+      DOSSIER + " section 4 (wiki clinical staging; diary voice is extrapolated texture)",
+    ],
+    body: "Diary page, undated, attributed to a borough hospital nurse, first week of December. \u201cDay one it was fever and a rash that would not blanch. By day three they could not lift their heads. The doctors stopped saying the word they came in with. Influenza. It is not influenza when the ward smells like a pennies drawer. We ran out of clean linen on Tuesday and nobody apologised, we just stopped folding sheets. I tell the families the same sentence now. We are doing everything. It still sounds like a lie in my own mouth.\u201d",
+  },
+  {
+    id: "GP-02-03",
+    chapter: "02-seal",
+    title: "Perimeter status",
+    register: "isac",
+    provenance: "canon",
+    subject: "city-seal",
+    unlocks: "Event: nyc-emergency; Event: airports-closed",
+    related: ["GP-02-01", "GP-03-01"],
+    sources: [
+      DOSSIER + " section 3 (bridges and tunnels barricaded, airspace closed, waterways blockaded)",
+      DOSSIER + " section 6 (National Guard locked down NYC)",
+    ],
+    body: "Warning. Perimeter status: sealed. Bridges barricaded. Tunnels closed. Airspace closed. Waterways blockaded. Transit suspended. Shelter instruction in effect. Contact tracing capacity exceeded. Hospital capacity exceeded. Quarantine zones designated. Five boroughs affected. Enforcement positions occupied. Supply corridors: restricted. Medical corridors: restricted. Message traffic to sealed zone: intermittent. Identity confirmation unavailable for unregistered personnel. Perimeter integrity: maintained. Internal conditions: deteriorating. No transit authority contact. Awaiting updated instruction. Monitoring continues without interruption.",
+  },
+  // Chapter III - The Dark Zone
+  {
+    id: "GP-03-01",
+    chapter: "03-dark-zone",
+    title: "Analyst assessment: Directive 51",
+    register: "analyst",
+    provenance: "canon",
+    subject: "directive-51-shd-activation",
+    unlocks: "Event: us-emergency",
+    related: ["GP-02-03", "GP-03-02"],
+    sources: [
+      DOSSIER +
+        " section 6 (President Waller ordered the city sealed; later martial law and Directive 51 activated the SHD)",
+      DOSSIER + " section 7 (Waller entry, lore book p.11)",
+    ],
+    body: "Analyst assessment: activation of the Strategic Homeland Division under Directive 51 followed martial law and the sealing of New York; evidence high. The JTF merged surviving police, fire, Guard, military and CERA elements under one command, which reads as unity but was mostly consolidation of whoever remained. Unknown: the exact decision sequence inside the executive, and whether the sleeper-agent activation was contingency executed as written or improvised under fire. Relevance: SHD authority descends from that order, and every later legitimacy dispute traces back to how thin the paperwork was.",
+  },
+  {
+    id: "GP-03-02",
+    chapter: "03-dark-zone",
+    title: "Midtown power status",
+    register: "isac",
+    provenance: "canon",
+    subject: "dark-zone-formation",
+    unlocks: "Event: unrest",
+    related: ["GP-03-01", "GP-03-03"],
+    sources: [
+      DOSSIER +
+        " section 6 (rolling blackout; JTF forced withdrawal to James Farley Post Office; sick zone became Dark Zone)",
+    ],
+    body: "Alert. Midtown power disrupted. Grid segment isolated. Rolling blackout in progress. Main terminal offline. JTF positions withdrawn. Perimeter now held at James Farley Post Office. Sick zone designation superseded. Dark Zone status: effective. Respirator requirement: level four filter. Contaminated area entry unrestricted. Law enforcement presence: absent. Medical presence: absent. Communications relay: degraded. Proximity coverage only. Human remains detected: multiple. Identification unavailable. Extraction routes unconfirmed. Risk assessment: extreme. No friendly units inside perimeter. Monitoring continues from exterior positions only.",
+  },
+  {
+    id: "GP-03-03",
+    chapter: "03-dark-zone",
+    title: "CERA situation fragment: the burnings",
+    register: "human",
+    provenance: "wiki",
+    subject: "cleaners",
+    unlocks: "Event: guard-deployed",
+    related: ["GP-03-02", "GP-02-02"],
+    sources: [
+      DOSSIER +
+        " section 6 (wiki: Cleaners led by Joe Ferro burned infected people and contaminated areas)",
+      DOSSIER + " section 6 (canon: CERA field clinics and mass treatment facility)",
+    ],
+    body: "CERA field memo, bureaucratic passive voice preserved, Farley consolidation period. \u201cPersonnel are reminded that unauthorised burning of structures and persons by unaffiliated groups identifying as Cleaners is not a sanitation measure and will be treated as arson where jurisdiction remains. Reports indicate infected individuals and contaminated sites have been burned on the stated belief that the sick are already dead. CERA clinics will continue regardless. Fuel requisitions are to be denied. Witness statements, however fragmented, should be forwarded. The agency does not adjudicate theology. It adjudicates exposure.\u201d The memo’s confidence is its most fictional element.",
+  },
+  // Chapter IV - Collapse
+  {
+    id: "GP-04-01",
+    chapter: "04-collapse",
+    title: "Analyst assessment: death counts",
+    register: "analyst",
+    provenance: "canon",
+    subject: "mortality-ledger",
+    unlocks: "Event: us-100k-deaths; Event: us-1m-deaths",
+    related: ["GP-04-02", "GP-04-03"],
+    sources: [
+      DOSSIER +
+        " section 4 (lore book: more than 200,000 Manhattan deaths by New Year; 100,000 figure medium confidence)",
+      DOSSIER + " section 5 (80-90% intended mortality band)",
+    ],
+    body: "Analyst assessment: the mortality ledger is the least reliable document in this archive, and still the most damning. The lore record places Manhattan deaths above 200,000 by New Year, with the 100,000 crossing reported around mid-December. Against an intended mortality band of 80-90%, these figures are consistent with near-total infection in the densest boroughs, not with a contained surge. Unknown: rural counts, unregistered deaths, and any figure produced by an agency with a reason to round. State the model plainly: the counts lag the dying by weeks, so every threshold in this archive was crossed before it was announced.",
+  },
+  {
+    id: "GP-04-02",
+    chapter: "04-collapse",
+    title: "Pirate radio fragment",
+    register: "human",
+    provenance: "wiki",
+    subject: "broadcast-toll",
+    unlocks: "Event: pandemic-declared",
+    related: ["GP-04-01", "GP-04-03"],
+    sources: [
+      DOSSIER +
+        " section 4 (wiki, from New York Collapse: Valassi broadcast, 20 December, over 5,000,000 US deaths claimed)",
+    ],
+    body: "Radio transcript fragment, pirate broadcast, late December, speaker identified in the source narrative as Rick Valassi. \u201cCount it with me, because nobody in an office will. Five million dead in America. Ten times that worldwide, and I am being polite. You want a differential? The differential is whichever friend of yours still answers the phone. They will tell you the numbers are unverified. Unverified means nobody got there to count the body. The fog of war is just fog when the war is a virus and the only honest instrument left is a man shouting into a transmitter at midnight.\u201d Character claim, not measurement; retained as texture.",
+  },
+  {
+    id: "GP-04-03",
+    chapter: "04-collapse",
+    title: "Pandemic classification",
+    register: "isac",
+    provenance: "canon",
+    subject: "who-declaration",
+    unlocks: "Event: pandemic-pheic",
+    related: ["GP-04-01", "GP-04-02"],
+    sources: [
+      DOSSIER + " section 1 (lore book p.11: WHO declared it a pandemic on about 11-14 December)",
+    ],
+    body: "Alert. Classification updated. Pandemic confirmed. Sustained transmission: multiple continents. International spread recorded. Emergency committee action completed. Declaration window: mid-December per official record. Regional outbreaks no longer independent. Allocation authority contested. Reporting channels saturated. Revised modelling required. Border measures assessed as historical. No containment perimeter recognised. Global coordination body notified. Member-state compliance: variable. Data quality: degraded. Mortality estimates superseded repeatedly. Public instruction unchanged. Medical instruction unchanged. Classification does not alter exposure. Monitoring continues. Further updates issued on confirmation only.",
+  },
+  // Chapter V - Response
+  {
+    id: "GP-05-01",
+    chapter: "05-response",
+    title: "Analyst assessment: the antiviral path",
+    register: "analyst",
+    provenance: "wiki",
+    subject: "bsav-kandel",
+    unlocks: "Event: mass-vax; Event: pandemic-global-vaccine",
+    related: ["GP-05-02", "GP-05-03"],
+    sources: [
+      DOSSIER +
+        " section 6 (wiki: Kandel research; Broad-Spectrum Antiviral developed at Ann Arbor; first inoculations to Washington)",
+      DOSSIER + " section 6 (wiki: BSAVs vaulted under the White House; recovered at Tidal Basin)",
+    ],
+    body: "Analyst assessment: the credible countermeasure line runs through Dr. Jessica Kandel, whose vaccine research on NYC samples fed a broad-spectrum antiviral developed at Ann Arbor. Evidence is wiki-grade, repeated across compilations but never primary, so treat the chain as probable rather than confirmed. The widely repeated sequence - first doses to Washington as a continuity-of-government measure, stocks vaulted under the White House, recovery after the Tidal Basin action - is coherent and unverifiable from this desk. Unknown: production yield, and who authorised the vaulting. Do not brief this as settled fact to anyone who can act on it.",
+  },
+  {
+    id: "GP-05-02",
+    chapter: "05-response",
+    title: "Stockpile efficacy log",
+    register: "isac",
+    provenance: "canon",
+    subject: "stockpile-vaccine-failure",
+    unlocks: "Event: vaccine-release; Event: ring-vax",
+    related: ["GP-05-01", "GP-01-03"],
+    sources: [
+      DOSSIER +
+        " section 6 (lore book p.11: CERA mass vaccination with existing smallpox stockpiles did not work)",
+      DOSSIER + " section 2 (existing smallpox vaccines ineffective against Variola chimera)",
+    ],
+    body: "Update. Stockpile release authorised. Distribution commenced. Administration recorded nationwide. Efficacy assessment: none detected. Antibody recognition: failed. Variant drift: continuous. Breakthrough cases confirmed in vaccinated cohorts. Ring protocol suspended pending review. Mass campaign outcome: no measurable effect. Existing smallpox vaccine: ineffective against chimera strain. New vaccine candidate: early testing only. Public messaging discrepancy noted. Adverse event reporting: active. Doses administered total continues to rise. Protection total does not. Instruction: do not repeat campaign unchanged. Revised countermeasure required. Monitoring continues.",
+  },
+  {
+    id: "GP-05-03",
+    chapter: "05-response",
+    title: "Perfusion bioreactor fragment",
+    register: "human",
+    provenance: "wiki",
+    subject: "antiviral-production",
+    unlocks: "Event: global-vaccine-race",
+    related: ["GP-05-01", "GP-05-02"],
+    sources: [
+      DOSSIER +
+        " section 6 (wiki: mass production needed a perfusion bioreactor, recovered from the Pentagon)",
+    ],
+    body: "Fragment, unattributed, logistics chatter transcribed from a facilities log. \u201cEveryone keeps saying ‘the cure exists’ like that sentence waters itself. A cure in a vial is a rumour. A cure in a bioreactor is a schedule, and the schedule needs a perfusion unit we pulled out of the Pentagon while somebody else was shooting at the loading dock. Miss the seals on reassembly and you grow expensive soup. Miss the cold chain and you grow nothing at all. So yes, the antiviral exists. It exists exactly as far as the next truck that does not break down, and not one mile further.\u201d Compiled from wiki-grade material; retained as texture.",
+  },
+  // Chapter VI - Aftermath
+  {
+    id: "GP-06-01",
+    chapter: "06-aftermath",
+    title: "Transmission decline notice",
+    register: "isac",
+    provenance: "wiki",
+    subject: "burnout-question",
+    unlocks: "Event: pandemic-burnout",
+    related: ["GP-06-02", "GP-05-01"],
+    sources: [
+      DOSSIER +
+        " section 8 (wiki: Amherst believed to have programmed the virus to burn out after a time)",
+      DOSSIER + " section 8 (canon: by Division 2 the virus has mostly burned out)",
+    ],
+    body: "Update. Active transmission declining. New detections below replacement threshold in most regions. Vector persistence on surfaces: unresolved. Susceptible population remaining: undetermined. Reintroduction risk: assessed, not excluded. One hypothesis in circulation holds that the agent was programmed to burn out after a fixed interval, clearing contaminated areas on schedule. Evidence for programmed fade: anecdotal. Evidence for susceptible depletion: strong. These explanations are not distinguished by current data. Do not certify eradication. Do not certify intent. Monitoring continues indefinitely. Archive remains open.",
+  },
+  {
+    id: "GP-06-02",
+    chapter: "06-aftermath",
+    title: "Diary fragment: the long middle",
+    register: "human",
+    provenance: "inference",
+    subject: "long-war",
+    unlocks: "Event: protest; Event: second-wave",
+    related: ["GP-06-01", "GP-06-03"],
+    sources: [
+      DOSSIER + " section 8 (later canon: seasons, manhunts, a long war after the acute phase)",
+      DOSSIER + " section 4 (wiki survivor texture; diary voice extrapolated)",
+    ],
+    body: "Diary fragment, later period, author unidentified, handwriting steadier than the early pages. \u201cThe emergency ended the way a song ends when the singer forgets the words: nobody announced it, we just stopped. The checkpoints became furniture. The masks went into pockets and came out like handkerchiefs, for dust, for grief, for the smell of the river in summer. Then the boards went up again with new names and new photographs, and everyone pretended surprise at the exact shape of their own memory. We are not survivors. We are people who have not finished being tested, practising in between examinations.\u201d Extrapolated voice; the long-war frame is canon, the page is not.",
+  },
+  {
+    id: "GP-06-03",
+    chapter: "06-aftermath",
+    title: "Analyst assessment: legitimacy",
+    register: "analyst",
+    provenance: "inference",
+    subject: "command-continuity",
+    unlocks: "Event: court-invalidation",
+    related: ["GP-03-01", "GP-06-02"],
+    sources: [
+      DOSSIER +
+        " section 7 (canon: Waller invoked Directive 51 and died in January, cardiac arrest, rumoured virus)",
+      DOSSIER +
+        " section 6 (canon: Directive 51 activation of the SHD; legal sequence beyond canon is inference)",
+    ],
+    body: "Analyst assessment: every authority operating after the acute phase inherits a Directive 51-shaped hole in its paperwork. The canon record is thin and must stay thin: President Waller ordered the seal, invoked the directive, and died in January, officially cardiac arrest, rumoured viral. What followed - succession, judicial tolerance, the boundary between emergency order and statute - is reconstruction, not record. This assessment therefore hedges where the archive usually cannot: legality here is a decay function, not a verdict. Unknown: which orders a court would still recognise. Confidence: low, and falling with every year the emergency powers remain unretired.",
+  },
+];
+
+/** One guaranteed unlock entry per chapter (the first entry of each chapter). */
+export const CHAPTER_UNLOCK_ENTRY: Record<ChapterId, string> = {
+  "01-bank-notes": "GP-01-01",
+  "02-seal": "GP-02-01",
+  "03-dark-zone": "GP-03-01",
+  "04-collapse": "GP-04-01",
+  "05-response": "GP-05-01",
+  "06-aftermath": "GP-06-01",
+};
+
+const BY_ID = new Map(ARCHIVE_ENTRIES.map((entry) => [entry.id, entry]));
+
+export function archiveById(id: string): ArchiveEntry | undefined {
+  return BY_ID.get(id);
+}

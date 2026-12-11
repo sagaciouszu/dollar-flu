@@ -197,6 +197,10 @@ export interface EventRecord {
   lore?: string;
   topic?: string;
   chapter?: string;
+  /** Archive entry (GP-<chapter>-<nn>) this record links to, when authored. */
+  archiveId?: string;
+  /** Additional related archive entry ids. */
+  related?: string[];
   actions?: DirectiveId[];
   /** Effects the engine applied when this record fired. */
   effects?: EventEffects;
