@@ -22,8 +22,18 @@ import { PRESET_LABELS } from "@/lib/labels";
 import { formatCompact } from "@/lib/series";
 import type { PresetId } from "@/sim/presets";
 
-const OPTIONS: Array<{ id: PresetId; label: string }> = (
-  ["no-response", "extrapolated", "aggressive", "canon", "smallpox-realistic", "mild"] as PresetId[]
+export const OPTIONS: Array<{ id: PresetId; label: string }> = (
+  [
+    "no-response",
+    "extrapolated",
+    "aggressive",
+    "canon",
+    "smallpox-realistic",
+    "mild",
+    "voluntary",
+    "cordon",
+    "border-only",
+  ] as PresetId[]
 ).map((id) => ({ id, label: PRESET_LABELS[id] }));
 
 const chartConfig = {
