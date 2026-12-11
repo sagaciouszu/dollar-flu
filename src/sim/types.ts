@@ -39,6 +39,12 @@ export interface DiseaseParams {
   hospFraction: number;
   hospDays: number;
   capacityPer100k: number;
+  /** Share of the population starting in recovered. Defaults to 0. */
+  initialImmuneFraction?: number;
+  /** Relative infectiousness of E stages. Defaults to 0. */
+  presymptomaticInfectiousness?: number;
+  /** Scaling on massVax/ringVax effective strength. Defaults to 1. */
+  vaccineEfficacy?: number;
 }
 
 /** Compartment counts for one patch. `e` and `i` hold three progression stages each. */

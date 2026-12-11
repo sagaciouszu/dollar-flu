@@ -13,6 +13,9 @@ const ParamsSchema = z.object({
   hospFraction: z.number(),
   hospDays: z.number(),
   capacityPer100k: z.number(),
+  initialImmuneFraction: z.number().optional(),
+  presymptomaticInfectiousness: z.number().optional(),
+  vaccineEfficacy: z.number().optional(),
 });
 
 const SeverityProfileSchema = z.object({
