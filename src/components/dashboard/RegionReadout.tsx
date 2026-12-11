@@ -11,32 +11,17 @@ import {
   Dossier,
   StatLine,
   StatusTag,
-  type Tone,
 } from "@/components/shd/kit";
 import { appConfig } from "@/config/app";
 import { downloadCsv, seriesCsv } from "@/lib/export";
 import { patchBreadcrumb, patchTier, type RegionRow, regionRows } from "@/lib/regions";
 import { formatCompact, toSeries } from "@/lib/series";
-import { statusOfLoad } from "@/lib/status";
+import { LOAD_STATUS, statusOfLoad } from "@/lib/status";
 import { AGGREGATE_IDS, activeOf, sumLeaves } from "@/sim/aggregate";
 import type { History } from "@/sim/history";
 import type { DiseaseParams, Level, PatchEpi, PatchId, PatchTree } from "@/sim/types";
 
 const ROW_LIMIT = 24;
-
-const LOAD_TONE: Record<string, Tone> = {
-  nominal: "default",
-  alert: "warning",
-  critical: "danger",
-  standby: "default",
-};
-
-const LOAD_LABEL: Record<string, string> = {
-  nominal: "Within capacity",
-  alert: "Near capacity",
-  critical: "Over capacity",
-  standby: "Within capacity",
-};
 
 function compareRows(a: RegionRow, b: RegionRow, sort: DataListSort): number {
   const direction = sort.dir === "asc" ? 1 : -1;
@@ -159,19 +144,18 @@ export function RegionReadout({
       id: "hospitalLoad",
       label: "Load",
       align: "right",
-      render: (row) => (
-        <span
-          className={
-            LOAD_TONE[statusOfLoad(row.hospitalLoad)] === "danger"
-              ? "text-destructive"
-              : LOAD_TONE[statusOfLoad(row.hospitalLoad)] === "warning"
-                ? "text-warning"
-                : ""
-          }
-        >
-          {Math.round(row.hospitalLoad * 100)}%
-        </span>
-      ),
+      render: (row) => {
+        const tone = LOAD_STATUS[statusOfLoad(row.hospitalLoad)].tone;
+        return (
+          <span
+            className={
+              tone === "danger" ? "text-destructive" : tone === "warning" ? "text-warning" : ""
+            }
+          >
+            {Math.round(row.hospitalLoad * 100)}%
+          </span>
+        );
+      },
     },
   ];
 
@@ -199,7 +183,7 @@ export function RegionReadout({
             level={`${appConfig.levels[level]} level`}
             actions={
               <>
-                <StatusTag status={loadStatus}>{LOAD_LABEL[loadStatus]}</StatusTag>
+                <StatusTag status={loadStatus}>{LOAD_STATUS[loadStatus].label}</StatusTag>
                 <BracketButton size="sm" variant="ghost" onClick={() => onSelect(null)}>
                   Clear
                 </BracketButton>
@@ -229,7 +213,7 @@ export function RegionReadout({
                 label="Beds"
                 value={`${formatCompact(selectedRow.hospitalized)} / ${formatCompact(selectedRow.capacity)}`}
                 meter={selectedRow.hospitalLoad}
-                tone={LOAD_TONE[loadStatus]}
+                tone={LOAD_STATUS[loadStatus].tone}
               />
               <StatLine label="Deaths" value={formatCompact(selectedRow.deaths)} tone="danger" />
               <StatLine

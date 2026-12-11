@@ -3,27 +3,13 @@ import { EpidemicCurve } from "@/components/dashboard/EpidemicCurve";
 import { SectionHeading } from "@/components/dashboard/SectionHeading";
 import { Sparkline } from "@/components/dashboard/Sparkline";
 import { Frame, FrameHeader, FramePanel } from "@/components/shd/frame";
-import { StatLine, StatusTag, type Tone } from "@/components/shd/kit";
+import { StatLine, StatusTag } from "@/components/shd/kit";
 import { appConfig } from "@/config/app";
 import { formatCompact, kpis, toSeries } from "@/lib/series";
-import { statusOfLoad } from "@/lib/status";
+import { LOAD_STATUS, statusOfLoad } from "@/lib/status";
 import { cfrAtLoad } from "@/sim/disease";
 import { combinedModifier } from "@/sim/interventions";
 import { PATCH_TREE, useCapacityPer100k, useSandbox } from "@/store/sandbox";
-
-const LOAD_TONE: Record<string, Tone> = {
-  nominal: "default",
-  alert: "warning",
-  critical: "danger",
-  standby: "default",
-};
-
-const LOAD_LABEL: Record<string, string> = {
-  nominal: "Within capacity",
-  alert: "Near capacity",
-  critical: "Over capacity",
-  standby: "Within capacity",
-};
 
 export function KpiRow() {
   const history = useSandbox((s) => s.history);
@@ -168,7 +154,7 @@ export function KpiRow() {
               label="Beds"
               value={`${formatCompact(k.hospitalized)} / ${formatCompact(k.capacity)}`}
               meter={hospitalLoad}
-              tone={LOAD_TONE[loadStatus]}
+              tone={LOAD_STATUS[loadStatus].tone}
             />
           </div>
 
@@ -181,7 +167,7 @@ export function KpiRow() {
             <StatusTag status={k.rt > 1 ? "critical" : "nominal"}>
               {k.rt > 1 ? "Growing" : "Contained"}
             </StatusTag>
-            <StatusTag status={loadStatus}>{LOAD_LABEL[loadStatus]}</StatusTag>
+            <StatusTag status={loadStatus}>{LOAD_STATUS[loadStatus].label}</StatusTag>
             <span className="ml-auto font-data text-xs tabular-nums text-muted-foreground">
               herd ~{Math.round(herdTarget)}%
             </span>
