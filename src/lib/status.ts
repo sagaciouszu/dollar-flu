@@ -1,3 +1,4 @@
+import type { Tone } from "@/components/shd/kit/StatLine";
 import type { EventSeverity } from "@/sim/types";
 
 /**
@@ -38,8 +39,26 @@ export function statusOfSeverity(severity: EventSeverity): StatusKind {
   }
 }
 
+/** Statuses `statusOfLoad` can return — `standby` is unreachable for load. */
+export type LoadStatusKind = Extract<StatusKind, "nominal" | "alert" | "critical">;
+
+export interface LoadStatusEntry {
+  tone: Tone;
+  label: string;
+}
+
+/**
+ * Tone and label per hospital-load status, shared by every readout that
+ * grades bed load so the classification cannot drift between surfaces.
+ */
+export const LOAD_STATUS: Record<LoadStatusKind, LoadStatusEntry> = {
+  nominal: { tone: "default", label: "Within capacity" },
+  alert: { tone: "warning", label: "Near capacity" },
+  critical: { tone: "danger", label: "Over capacity" },
+};
+
 /** Hospital load: 1 is full, above it care is overwhelmed. */
-export function statusOfLoad(load: number): StatusKind {
+export function statusOfLoad(load: number): LoadStatusKind {
   if (load > 1) return "critical";
   if (load >= 0.8) return "alert";
   return "nominal";
