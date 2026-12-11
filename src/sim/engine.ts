@@ -4,6 +4,7 @@ import { surgedCapacityPer100k, surgeOf } from "@/sim/capacity";
 import { stepPatch } from "@/sim/disease";
 import { type EventContext, type EventDef, type EventMemory, evaluateEvents } from "@/sim/events";
 import { activeInterventions, activeModifiers, combinedModifier } from "@/sim/interventions";
+import { cashPressureFactor, cashRelieved } from "@/sim/money";
 import { resolveTrust, type TrustTarget } from "@/sim/resources";
 import { type Attribution, attribution } from "@/sim/rt";
 import { strainPerDay } from "@/sim/severity";
@@ -206,6 +207,22 @@ export class OutbreakEngine {
     return 1 - Math.min(0.3, (deaths / population) * 300);
   }
 
+  /**
+   * Continuous cash-pressure factor for today's fomite term, from US deaths,
+   * government trust and accrued strain. Zero while the cash route is off,
+   * in which case stepPatch skips the fomite draw entirely.
+   */
+  private cashPressureFactorFor(day: number): number {
+    if ((this.config.cashRouteMultiplier ?? 0) <= 0) return 0;
+    const runConfig = { ...this.config, interventions: this.interventions };
+    return cashPressureFactor({
+      usDeaths: this.aggregate("US").d,
+      trust: resolveTrust(this.config, "contact"),
+      strain: this.config.strain ?? 0,
+      relieved: cashRelieved(activeInterventions(runConfig, day).map((entry) => entry.kind)),
+    });
+  }
+
   /** Disease parameters after hospital-surge measures raise effective capacity. */
   private effectiveParams(day: number): DiseaseParams {
     const surge = surgeOf({ ...this.config, interventions: this.interventions }, day);
@@ -229,6 +246,7 @@ export class OutbreakEngine {
   step(): void {
     const day = this.currentDay;
     const contactModifier = this.interventionModifier() * this.panicModifier();
+    const cashFactor = this.cashPressureFactorFor(day);
     for (const leaf of this.tree.leaves) {
       const population = this.tree.nodes.get(leaf)?.population ?? 0;
       if (population <= 0) continue;
@@ -240,6 +258,8 @@ export class OutbreakEngine {
           patch: leaf,
           day,
           contactModifier,
+          cashRouteMultiplier: this.config.cashRouteMultiplier ?? 0,
+          cashPressureFactor: cashFactor,
         }),
       );
     }

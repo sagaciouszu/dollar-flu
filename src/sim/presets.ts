@@ -35,6 +35,8 @@ export const PRESETS: Record<PresetId, RunConfig> = {
   extrapolated: { ...BASE },
   canon: {
     ...BASE,
+    // Money is the canon vector: the fomite route runs at fiction scale.
+    cashRouteMultiplier: 100,
     params: {
       ...EXTRAPOLATED_PARAMS,
       r0: 6,
