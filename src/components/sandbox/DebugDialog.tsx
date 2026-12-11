@@ -5,6 +5,7 @@ import { Badge } from "@/components/reui/badge";
 import { TerminalDialog } from "@/components/shd/TerminalDialog";
 import { Button } from "@/components/ui/button";
 import { type DebugLevel, debugLog } from "@/lib/debug-log";
+import { balanceRows } from "@/sim/model/balance";
 
 const VARIANT: Record<
   DebugLevel,
@@ -50,6 +51,18 @@ export function DebugDialog({ open, onOpenChange }: DebugDialogProps) {
           }}
         >
           <Copy aria-hidden="true" /> Copy JSONL
+        </Button>
+        <Button
+          size="xs"
+          variant="outline"
+          onClick={() => {
+            navigator.clipboard
+              .writeText(JSON.stringify(balanceRows(), null, 2))
+              .then(() => toast.success("Balance table copied as JSON"))
+              .catch(() => toast.error("Clipboard unavailable"));
+          }}
+        >
+          <Copy aria-hidden="true" /> Copy balance
         </Button>
         <Button
           size="xs"
