@@ -1,3 +1,4 @@
+import { MEASURES } from "@/sim/model/measures";
 import { leavesUnder, viewNodes } from "@/sim/tree";
 import type { Level, PatchEpi, PatchId, PatchTree } from "@/sim/types";
 
@@ -91,6 +92,25 @@ export const TRAVEL_CALIBRATION: Record<
  * 2020 mobility trough without pretending a border measure is a lockdown.
  */
 export const TRAVEL_REDUCTION_CAPS = { border: 0.8, lockdown: 0.95 } as const;
+
+/**
+ * Voluntary travel scale from hospital load (hospitalized / capacity):
+ * people travel less as hospitals fill, falling to half at full load.
+ * Risk-responsive but not a mandate, so it carries no fatigue.
+ */
+export function voluntaryTravelScale(load: number): number {
+  const clamped = Math.max(0, Math.min(1, load));
+  return 1 - 0.5 * clamped;
+}
+
+/**
+ * Fraction of inbound travel still running under arrival quarantine at a
+ * given strength: full strength holds arrivals to 1 - travelAtFull of normal.
+ */
+export function arrivalQuarantineScale(strength: number): number {
+  const clamped = Math.max(0, Math.min(1, strength));
+  return 1 - (MEASURES.travelQuarantine.travelAtFull ?? 0) * clamped;
+}
 
 /** Fraction of travel still running for a level at a given intervention strength. */
 export function travelScaleFor(level: Level, strength: number): number {
