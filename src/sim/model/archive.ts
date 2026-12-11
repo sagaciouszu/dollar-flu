@@ -3,8 +3,10 @@
  * Dollar Flu registers (ISAC machine voice, SHD analyst voice, human document).
  * Canon claims are drawn from docs/research/pandemic-measures/00-green-poison.md,
  * which itself tags lore-book / in-game claims against wiki compilations; the
- * .research/ canon files were not present in this worktree, so no entry cites
- * them directly. Wiki-only claims are tagged "wiki", extrapolations "inference".
+ * .research/ canon files (division-lore-timeline.md, isac-voice.md) are present
+ * in this worktree and corroborate the timeline and voice used here. Entry
+ * sources cite the dossier by section. Wiki-only claims are tagged "wiki",
+ * extrapolations "inference".
  * No entry resolves the conspiracy.
  */
 
@@ -28,6 +30,19 @@ export type ArchiveProvenance = "canon" | "wiki" | "inference" | "research";
 /** The three lore-bible registers an in-universe text can belong to. */
 export type ArchiveRegister = "isac" | "analyst" | "human";
 
+export type ArchiveSubjectKind = "agency" | "faction" | "person" | "strain" | "place";
+
+export interface ArchiveSubject {
+  kind: ArchiveSubjectKind;
+  id: string;
+}
+
+export interface ArchiveUnlocks {
+  eventIds?: string[];
+  measureKinds?: string[];
+  presetIds?: string[];
+}
+
 export interface ArchiveEntry {
   /** GP-<chapter number>-<entry number>, e.g. GP-01-02. */
   id: string;
@@ -38,9 +53,9 @@ export interface ArchiveEntry {
   register: ArchiveRegister;
   provenance: ArchiveProvenance;
   sources: string[];
-  subject: string;
-  /** What this entry unlocks (an event, a measure) or "Flavour". */
-  unlocks: string;
+  subject: ArchiveSubject;
+  /** Back-index for the archive UI: what this entry unlocks. */
+  unlocks: ArchiveUnlocks;
   related?: string[];
 }
 
@@ -99,8 +114,8 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     title: "Cluster pattern confirmed",
     register: "isac",
     provenance: "canon",
-    subject: "currency-vector-detection",
-    unlocks: "Event: index-cluster",
+    subject: { kind: "strain", id: "green-poison" },
+    unlocks: { eventIds: ["index-cluster"] },
     related: ["GP-01-02", "GP-01-03"],
     sources: [
       DOSSIER + " section 1 (lore book p.11: banknote vector, seven-day incubation)",
@@ -114,8 +129,8 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     title: "Cash processing facility, fragment",
     register: "human",
     provenance: "canon",
-    subject: "currency-vector",
-    unlocks: "Event: cash-traceback; Event: bank-run",
+    subject: { kind: "strain", id: "green-poison" },
+    unlocks: { eventIds: ["cash-traceback", "bank-run"] },
     related: ["GP-01-01", "GP-01-03"],
     sources: [
       DOSSIER + " section 1 (lore book p.11: banknotes coated with the virus, Manhattan retail)",
@@ -129,8 +144,8 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     title: "Analyst assessment: the chimera",
     register: "analyst",
     provenance: "canon",
-    subject: "variola-chimera-design",
-    unlocks: "Event: orthopox-id",
+    subject: { kind: "strain", id: "green-poison" },
+    unlocks: { eventIds: ["orthopox-id"] },
     related: ["GP-01-01", "GP-02-01"],
     sources: [
       DOSSIER +
@@ -146,8 +161,8 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     title: "Analyst assessment: exported cases",
     register: "analyst",
     provenance: "canon",
-    subject: "incubation-export",
-    unlocks: "Event: us-first-cases; Event: pandemic-first-export",
+    subject: { kind: "strain", id: "green-poison" },
+    unlocks: { eventIds: ["us-first-cases", "pandemic-first-export"] },
     related: ["GP-01-03", "GP-02-03"],
     sources: [
       DOSSIER +
@@ -163,8 +178,8 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     title: "Ward diary, first week of December",
     register: "human",
     provenance: "inference",
-    subject: "hospital-surge",
-    unlocks: "Event: er-surge; Event: schools-closed",
+    subject: { kind: "place", id: "new-york" },
+    unlocks: { eventIds: ["er-surge", "schools-closed"] },
     related: ["GP-02-01", "GP-02-03"],
     sources: [
       DOSSIER +
@@ -179,8 +194,8 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     title: "Perimeter status",
     register: "isac",
     provenance: "canon",
-    subject: "city-seal",
-    unlocks: "Event: nyc-emergency; Event: airports-closed",
+    subject: { kind: "place", id: "new-york" },
+    unlocks: { eventIds: ["nyc-emergency", "airports-closed"] },
     related: ["GP-02-01", "GP-03-01"],
     sources: [
       DOSSIER + " section 3 (bridges and tunnels barricaded, airspace closed, waterways blockaded)",
@@ -195,8 +210,8 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     title: "Analyst assessment: Directive 51",
     register: "analyst",
     provenance: "canon",
-    subject: "directive-51-shd-activation",
-    unlocks: "Event: us-emergency",
+    subject: { kind: "agency", id: "shd" },
+    unlocks: { eventIds: ["us-emergency"] },
     related: ["GP-02-03", "GP-03-02"],
     sources: [
       DOSSIER +
@@ -211,8 +226,8 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     title: "Midtown power status",
     register: "isac",
     provenance: "canon",
-    subject: "dark-zone-formation",
-    unlocks: "Event: unrest",
+    subject: { kind: "place", id: "dark-zone" },
+    unlocks: { eventIds: ["unrest"] },
     related: ["GP-03-01", "GP-03-03"],
     sources: [
       DOSSIER +
@@ -226,15 +241,15 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     title: "CERA situation fragment: the burnings",
     register: "human",
     provenance: "wiki",
-    subject: "cleaners",
-    unlocks: "Event: guard-deployed",
+    subject: { kind: "faction", id: "cleaners" },
+    unlocks: { eventIds: ["guard-deployed"] },
     related: ["GP-03-02", "GP-02-02"],
     sources: [
       DOSSIER +
         " section 6 (wiki: Cleaners led by Joe Ferro burned infected people and contaminated areas)",
       DOSSIER + " section 6 (canon: CERA field clinics and mass treatment facility)",
     ],
-    body: "CERA field memo, bureaucratic passive voice preserved, Farley consolidation period. \u201cPersonnel are reminded that unauthorised burning of structures and persons by unaffiliated groups identifying as Cleaners is not a sanitation measure and will be treated as arson where jurisdiction remains. Reports indicate infected individuals and contaminated sites have been burned on the stated belief that the sick are already dead. CERA clinics will continue regardless. Fuel requisitions are to be denied. Witness statements, however fragmented, should be forwarded. The agency does not adjudicate theology. It adjudicates exposure.\u201d The memo’s confidence is its most fictional element.",
+    body: "CERA field memo, Farley consolidation period. \u201cPersonnel are reminded that unauthorised burning of structures and persons by unaffiliated groups identifying as Cleaners is not a sanitation measure and will be treated as arson where jurisdiction remains. Reports indicate infected individuals and contaminated sites have been burned on the stated belief that the sick are already dead. CERA clinics will continue regardless. Fuel requisitions are to be denied. Witness statements, however fragmented, should be forwarded. The agency does not adjudicate theology. It adjudicates exposure.\u201d",
   },
   // Chapter IV - Collapse
   {
@@ -243,8 +258,8 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     title: "Analyst assessment: death counts",
     register: "analyst",
     provenance: "canon",
-    subject: "mortality-ledger",
-    unlocks: "Event: us-100k-deaths; Event: us-1m-deaths",
+    subject: { kind: "place", id: "new-york" },
+    unlocks: { eventIds: ["us-100k-deaths", "us-1m-deaths"] },
     related: ["GP-04-02", "GP-04-03"],
     sources: [
       DOSSIER +
@@ -259,14 +274,14 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     title: "Pirate radio fragment",
     register: "human",
     provenance: "wiki",
-    subject: "broadcast-toll",
-    unlocks: "Event: pandemic-declared",
+    subject: { kind: "person", id: "rick-valassi" },
+    unlocks: { eventIds: ["pandemic-declared"] },
     related: ["GP-04-01", "GP-04-03"],
     sources: [
       DOSSIER +
         " section 4 (wiki, from New York Collapse: Valassi broadcast, 20 December, over 5,000,000 US deaths claimed)",
     ],
-    body: "Radio transcript fragment, pirate broadcast, late December, speaker identified in the source narrative as Rick Valassi. \u201cCount it with me, because nobody in an office will. Five million dead in America. Ten times that worldwide, and I am being polite. You want a differential? The differential is whichever friend of yours still answers the phone. They will tell you the numbers are unverified. Unverified means nobody got there to count the body. The fog of war is just fog when the war is a virus and the only honest instrument left is a man shouting into a transmitter at midnight.\u201d Character claim, not measurement; retained as texture.",
+    body: "Radio transcript fragment, pirate broadcast, late December, speaker identified in the source narrative as Rick Valassi. \u201cCount it with me, because nobody in an office will. Five million dead in America. Ten times that worldwide, and I am being polite. You want a differential? The differential is whichever friend of yours still answers the phone. They will tell you the numbers are unverified. Unverified means nobody got there to count the body. The fog of war is just fog when the war is a virus and the only honest instrument left is a man shouting into a transmitter at midnight.\u201d",
   },
   {
     id: "GP-04-03",
@@ -274,8 +289,8 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     title: "Pandemic classification",
     register: "isac",
     provenance: "canon",
-    subject: "who-declaration",
-    unlocks: "Event: pandemic-pheic",
+    subject: { kind: "agency", id: "who" },
+    unlocks: { eventIds: ["pandemic-pheic"] },
     related: ["GP-04-01", "GP-04-02"],
     sources: [
       DOSSIER + " section 1 (lore book p.11: WHO declared it a pandemic on about 11-14 December)",
@@ -289,8 +304,8 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     title: "Analyst assessment: the antiviral path",
     register: "analyst",
     provenance: "wiki",
-    subject: "bsav-kandel",
-    unlocks: "Event: mass-vax; Event: pandemic-global-vaccine",
+    subject: { kind: "person", id: "jessica-kandel" },
+    unlocks: { eventIds: ["mass-vax", "pandemic-global-vaccine"] },
     related: ["GP-05-02", "GP-05-03"],
     sources: [
       DOSSIER +
@@ -305,8 +320,8 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     title: "Stockpile efficacy log",
     register: "isac",
     provenance: "canon",
-    subject: "stockpile-vaccine-failure",
-    unlocks: "Event: vaccine-release; Event: ring-vax",
+    subject: { kind: "strain", id: "green-poison" },
+    unlocks: { eventIds: ["vaccine-release", "ring-vax"] },
     related: ["GP-05-01", "GP-01-03"],
     sources: [
       DOSSIER +
@@ -321,14 +336,14 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     title: "Perfusion bioreactor fragment",
     register: "human",
     provenance: "wiki",
-    subject: "antiviral-production",
-    unlocks: "Event: global-vaccine-race",
+    subject: { kind: "place", id: "pentagon" },
+    unlocks: { eventIds: ["global-vaccine-race"] },
     related: ["GP-05-01", "GP-05-02"],
     sources: [
       DOSSIER +
         " section 6 (wiki: mass production needed a perfusion bioreactor, recovered from the Pentagon)",
     ],
-    body: "Fragment, unattributed, logistics chatter transcribed from a facilities log. \u201cEveryone keeps saying ‘the cure exists’ like that sentence waters itself. A cure in a vial is a rumour. A cure in a bioreactor is a schedule, and the schedule needs a perfusion unit we pulled out of the Pentagon while somebody else was shooting at the loading dock. Miss the seals on reassembly and you grow expensive soup. Miss the cold chain and you grow nothing at all. So yes, the antiviral exists. It exists exactly as far as the next truck that does not break down, and not one mile further.\u201d Compiled from wiki-grade material; retained as texture.",
+    body: "Fragment, unattributed, logistics chatter transcribed from a facilities log. \u201cEveryone keeps saying ‘the cure exists’ like that sentence waters itself. A cure in a vial is a rumour. A cure in a bioreactor is a schedule, and the schedule needs a perfusion unit we pulled out of the Pentagon while somebody else was shooting at the loading dock. Miss the seals on reassembly and you grow expensive soup. Miss the cold chain and you grow nothing at all. So yes, the antiviral exists. It exists exactly as far as the next truck that does not break down, and not one mile further.\u201d",
   },
   // Chapter VI - Aftermath
   {
@@ -337,8 +352,8 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     title: "Transmission decline notice",
     register: "isac",
     provenance: "wiki",
-    subject: "burnout-question",
-    unlocks: "Event: pandemic-burnout",
+    subject: { kind: "strain", id: "green-poison" },
+    unlocks: { eventIds: ["pandemic-burnout"] },
     related: ["GP-06-02", "GP-05-01"],
     sources: [
       DOSSIER +
@@ -353,14 +368,14 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     title: "Diary fragment: the long middle",
     register: "human",
     provenance: "inference",
-    subject: "long-war",
-    unlocks: "Event: protest; Event: second-wave",
+    subject: { kind: "place", id: "new-york" },
+    unlocks: { eventIds: ["protest", "second-wave"] },
     related: ["GP-06-01", "GP-06-03"],
     sources: [
       DOSSIER + " section 8 (later canon: seasons, manhunts, a long war after the acute phase)",
       DOSSIER + " section 4 (wiki survivor texture; diary voice extrapolated)",
     ],
-    body: "Diary fragment, later period, author unidentified, handwriting steadier than the early pages. \u201cThe emergency ended the way a song ends when the singer forgets the words: nobody announced it, we just stopped. The checkpoints became furniture. The masks went into pockets and came out like handkerchiefs, for dust, for grief, for the smell of the river in summer. Then the boards went up again with new names and new photographs, and everyone pretended surprise at the exact shape of their own memory. We are not survivors. We are people who have not finished being tested, practising in between examinations.\u201d Extrapolated voice; the long-war frame is canon, the page is not.",
+    body: "Diary fragment, later period, author unidentified, handwriting steadier than the early pages. \u201cThe emergency ended the way a song ends when the singer forgets the words: nobody announced it, we just stopped. The checkpoints became furniture. The masks went into pockets and came out like handkerchiefs, for dust, for grief, for the smell of the river in summer. Then the boards went up again with new names and new photographs, and everyone pretended surprise at the exact shape of their own memory. We are not survivors. We are people who have not finished being tested, practising in between examinations.\u201d",
   },
   {
     id: "GP-06-03",
@@ -368,8 +383,8 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     title: "Analyst assessment: legitimacy",
     register: "analyst",
     provenance: "inference",
-    subject: "command-continuity",
-    unlocks: "Event: court-invalidation",
+    subject: { kind: "agency", id: "shd" },
+    unlocks: { eventIds: ["court-invalidation"] },
     related: ["GP-03-01", "GP-06-02"],
     sources: [
       DOSSIER +
