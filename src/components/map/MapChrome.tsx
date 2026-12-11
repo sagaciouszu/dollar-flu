@@ -4,9 +4,10 @@ import { SectionHeading } from "@/components/dashboard/SectionHeading";
 import { MapLegend } from "@/components/map/MapLegend";
 import { LEVEL_LABELS, type MapData } from "@/components/map/useMapData";
 import { FrameHeader, FramePanel } from "@/components/shd/frame";
+import { Keycap, StatusTag, TabStrip } from "@/components/shd/kit";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatCompact } from "@/lib/series";
+import { STATUS, statusOfLoad } from "@/lib/status";
 import { activeOf } from "@/sim/aggregate";
 import { patchRt } from "@/sim/rt";
 import type { DiseaseParams, Level, PatchEpi, PatchId, PatchTree } from "@/sim/types";
@@ -64,6 +65,9 @@ export function MapChrome({
   const hoveredRt =
     hovered && params ? patchRt(hovered.state, hoveredPopulation, params, contactModifier) : null;
   const hoveredCapacity = params ? (params.capacityPer100k * hoveredPopulation) / 1e5 : 0;
+  // Hospital load state for the readout tag: glyph plus word, never colour alone.
+  const hoveredStatus =
+    hovered && hoveredCapacity > 0 ? statusOfLoad(hovered.state.h / hoveredCapacity) : null;
   return (
     <>
       <FrameHeader>
@@ -74,16 +78,15 @@ export function MapChrome({
         />
       </FrameHeader>
       <FramePanel className="flex min-h-0 flex-1 flex-col gap-3">
-        <Tabs
+        <TabStrip
+          tabs={[
+            { id: "0", label: "World" },
+            { id: "1", label: "United States" },
+            { id: "2", label: "New York City" },
+          ]}
           value={String(level)}
           onValueChange={(value) => onLevelChange(Number(value) as Level)}
-        >
-          <TabsList>
-            <TabsTrigger value="0">World</TabsTrigger>
-            <TabsTrigger value="1">United States</TabsTrigger>
-            <TabsTrigger value="2">New York City</TabsTrigger>
-          </TabsList>
-        </Tabs>
+        />
         {features.features.length === 0 ? (
           <div className="flex h-80 items-center justify-center text-sm text-muted-foreground">
             No map data for this level.
@@ -115,6 +118,8 @@ export function MapChrome({
                 <span className="flex items-center gap-1.5 border border-border bg-popover px-3 py-0.5 font-data text-xs uppercase tracking-widest text-muted-foreground">
                   <MapIcon className="size-3 text-primary" aria-hidden="true" />
                   {LEVEL_LABELS[level]} {"//"} {nodes.length} regions
+                  <Keycap>ESC</Keycap>
+                  <span>Exit focus</span>
                 </span>
               </div>
             )}
@@ -152,7 +157,7 @@ export function MapChrome({
 
             {hovered && hover && (
               <div
-                className="pointer-events-none absolute z-10 w-52 border border-border bg-popover p-2 text-xs"
+                className="pointer-events-none absolute z-10 w-52 border-l-2 border-primary bg-background/80 p-2 text-xs backdrop-blur-sm"
                 style={{
                   left: Math.max(
                     0,
@@ -164,8 +169,13 @@ export function MapChrome({
                   ),
                 }}
               >
-                <div className="font-display text-sm font-semibold uppercase tracking-tight">
-                  {hovered.node?.name ?? hover.id}
+                <div className="flex items-start justify-between gap-2">
+                  <div className="font-display text-sm font-semibold uppercase tracking-tight">
+                    {hovered.node?.name ?? hover.id}
+                  </div>
+                  {hoveredStatus && (
+                    <StatusTag status={hoveredStatus}>{STATUS[hoveredStatus].label}</StatusTag>
+                  )}
                 </div>
                 <dl className="grid grid-cols-2 gap-x-2 text-muted-foreground">
                   <dt>Active</dt>
