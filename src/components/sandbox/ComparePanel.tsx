@@ -42,10 +42,14 @@ export function ComparePanel() {
   const [aId, setAId] = useState<PresetId>("no-response");
   const [bId, setBId] = useState<PresetId>("aggressive");
   const [result, setResult] = useState<CompareResult | null>(null);
+  // Ids posted for the request that produced `result`; headings render from
+  // this snapshot so a later selector change cannot relabel shown numbers.
+  const [resultIds, setResultIds] = useState<{ aId: PresetId; bId: PresetId } | null>(null);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const workerRef = useRef<Worker | null>(null);
   const requestRef = useRef(0);
+  const postedRef = useRef<{ requestId: number; aId: PresetId; bId: PresetId } | null>(null);
 
   useEffect(
     () => () => {
@@ -66,6 +70,9 @@ export function ComparePanel() {
         (event: MessageEvent<{ requestId: number; result: CompareResult }>) => {
           if (event.data.requestId !== requestRef.current) return;
           setResult(event.data.result);
+          if (postedRef.current?.requestId === event.data.requestId) {
+            setResultIds({ aId: postedRef.current.aId, bId: postedRef.current.bId });
+          }
           setRunning(false);
         },
       );
@@ -75,8 +82,10 @@ export function ComparePanel() {
       });
     }
     requestRef.current += 1;
+    const requestId = requestRef.current;
+    postedRef.current = { requestId, aId, bId };
     setRunning(true);
-    workerRef.current.postMessage({ requestId: requestRef.current, aId, bId });
+    workerRef.current.postMessage({ requestId, aId, bId });
   };
 
   const data = result
@@ -147,7 +156,7 @@ export function ComparePanel() {
           </p>
           <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-2">
             <div className="flex min-w-0 flex-col gap-2">
-              <span className="hud-meta truncate">A · {labelFor(aId)}</span>
+              <span className="hud-meta truncate">A · {labelFor(resultIds?.aId ?? aId)}</span>
               <StatLine
                 label="Peak hospitalized"
                 value={formatCompact(result.a.peakHospitalized)}
@@ -179,7 +188,9 @@ export function ComparePanel() {
               </span>
             </div>
             <div className="flex min-w-0 flex-col gap-2">
-              <span className="hud-meta truncate text-right">B · {labelFor(bId)}</span>
+              <span className="hud-meta truncate text-right">
+                B · {labelFor(resultIds?.bId ?? bId)}
+              </span>
               <StatLine
                 label="Peak hospitalized"
                 value={formatCompact(result.b.peakHospitalized)}
