@@ -125,7 +125,10 @@ export function stepPatch(
 
   // New infections from the current infectious pool.
   const beta = (params.r0 / params.infectiousDays) * ctx.contactModifier;
-  const force = (beta * epiInfectious(next)) / n;
+  const presymptomatic = params.presymptomaticInfectiousness ?? 0;
+  const infectiousPressure =
+    epiInfectious(next) + presymptomatic * next.e.reduce((acc, value) => acc + value, 0);
+  const force = (beta * infectiousPressure) / n;
   const newInfections = binomial(next.s, 1 - Math.exp(-force), u());
   next.s -= newInfections;
 

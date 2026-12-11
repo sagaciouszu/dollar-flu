@@ -50,7 +50,38 @@ const CONTROLS: ParamControl[] = [
     format: percent,
   },
   { key: "capacityPer100k", label: "Hospital beds / 100k", min: 10, max: 1000, step: 10 },
+  {
+    key: "initialImmuneFraction",
+    label: "Initial immunity",
+    min: 0,
+    max: 1,
+    step: 0.01,
+    format: percent,
+  },
+  {
+    key: "presymptomaticInfectiousness",
+    label: "Pre-symptomatic spread",
+    min: 0,
+    max: 1,
+    step: 0.05,
+    format: percent,
+  },
+  {
+    key: "vaccineEfficacy",
+    label: "Vaccine efficacy",
+    min: 0,
+    max: 1,
+    step: 0.01,
+    format: percent,
+  },
 ];
+
+/** Runtime defaults for the optional params, shown until the user moves a slider. */
+const PARAM_DEFAULTS: Partial<Record<keyof DiseaseParams, number>> = {
+  initialImmuneFraction: 0,
+  presymptomaticInfectiousness: 0,
+  vaccineEfficacy: 1,
+};
 
 const BOROUGHS = [
   { id: "US-NY-NYC-MN", label: "Manhattan" },
@@ -102,23 +133,27 @@ export function OutbreakPanel() {
       </div>
 
       <div className="flex flex-col">
-        {CONTROLS.map((control) => (
-          <SettingRow
-            key={control.key}
-            label={<InfoTip hint={PARAM_HINTS[control.key]}>{control.label}</InfoTip>}
-            value={(control.format ?? ((v: number) => v.toString()))(params[control.key] as number)}
-          >
-            <CommitSlider
-              className="w-36"
-              aria-label={control.label}
-              value={[params[control.key] as number]}
-              min={control.min}
-              max={control.max}
-              step={control.step}
-              onCommit={(value) => setParam(control.key, value)}
-            />
-          </SettingRow>
-        ))}
+        {CONTROLS.map((control) => {
+          const value =
+            (params[control.key] as number | undefined) ?? PARAM_DEFAULTS[control.key] ?? 0;
+          return (
+            <SettingRow
+              key={control.key}
+              label={<InfoTip hint={PARAM_HINTS[control.key]}>{control.label}</InfoTip>}
+              value={(control.format ?? ((v: number) => v.toString()))(value)}
+            >
+              <CommitSlider
+                className="w-36"
+                aria-label={control.label}
+                value={[value]}
+                min={control.min}
+                max={control.max}
+                step={control.step}
+                onCommit={(next) => setParam(control.key, next)}
+              />
+            </SettingRow>
+          );
+        })}
       </div>
 
       <SettingRow

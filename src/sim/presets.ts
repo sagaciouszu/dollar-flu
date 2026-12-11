@@ -45,7 +45,9 @@ export const PRESETS: Record<PresetId, RunConfig> = {
       cfr: 0.85,
       cfrOverwhelmed: 0.95,
       hospFraction: 0.4,
-      hospDays: 7,
+      hospDays: 10,
+      initialImmuneFraction: 0.05,
+      vaccineEfficacy: 0,
     },
   },
   "smallpox-realistic": {
