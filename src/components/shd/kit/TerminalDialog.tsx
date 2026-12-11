@@ -1,7 +1,7 @@
 import { Dialog } from "@base-ui/react/dialog";
 import type { ReactNode } from "react";
-import { TickRule } from "@/components/shd/TickRule";
 import { cn } from "@/lib/utils";
+import { TickRule } from "./TickRule";
 
 export interface TerminalDialogProps {
   open: boolean;

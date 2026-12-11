@@ -2,13 +2,15 @@ import { Crosshair } from "lucide-react";
 import { useMemo, useState } from "react";
 import { SectionHeading } from "@/components/dashboard/SectionHeading";
 import { Sparkline } from "@/components/dashboard/Sparkline";
-import { Frame, FrameHeader, FramePanel } from "@/components/shd/frame";
 import {
   BracketButton,
   DataList,
   type DataListColumn,
   type DataListSort,
   Dossier,
+  Frame,
+  FrameHeader,
+  FramePanel,
   StatLine,
   StatusTag,
 } from "@/components/shd/kit";

@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { TerminalDialog } from "@/components/shd/TerminalDialog";
+import { TerminalDialog } from "@/components/shd/kit";
 import { Button } from "@/components/ui/button";
-import { DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -142,14 +141,12 @@ export function ScenarioPanel() {
       <div className="flex flex-col gap-1">
         <span className="flex items-center justify-between text-xs uppercase tracking-widest text-muted-foreground">
           Saved scenarios
+          <Button size="xs" variant="outline" onClick={() => setDialogOpen(true)}>
+            Save current
+          </Button>
           <TerminalDialog
             open={dialogOpen}
             onOpenChange={setDialogOpen}
-            trigger={
-              <DialogTrigger render={<Button size="xs" variant="outline" />}>
-                Save current
-              </DialogTrigger>
-            }
             title="Save scenario"
             subtitle="Stores the inputs only - parameters, seed, interventions. Results are recomputed on load."
           >

@@ -6,9 +6,13 @@ import { KpiRow } from "@/components/dashboard/KpiRow";
 import { RegionReadout } from "@/components/dashboard/RegionReadout";
 import { ResolutionCenter } from "@/components/dashboard/ResolutionCenter";
 import { type MapMilestone, MapPanel } from "@/components/map/MapPanel";
-import { HudOverlay } from "@/components/shd/HudOverlay";
-import { isKitRoute, KeycapBar, KitGallery } from "@/components/shd/kit";
-import { useResizableSize } from "@/components/shd/useResizableSize";
+import {
+  HudOverlay,
+  isKitRoute,
+  KeycapBar,
+  KitGallery,
+  useResizableSize,
+} from "@/components/shd/kit";
 import { Toaster } from "@/components/ui/sonner";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { appConfig } from "@/config/app";

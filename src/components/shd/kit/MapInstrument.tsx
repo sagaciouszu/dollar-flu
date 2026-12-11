@@ -1,8 +1,8 @@
 import { Collapsible } from "@base-ui/react/collapsible";
 import { ChevronDownIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { TickRule } from "@/components/shd/TickRule";
 import { cn } from "@/lib/utils";
+import { TickRule } from "./TickRule";
 
 export interface MapInstrumentProps {
   title: string;

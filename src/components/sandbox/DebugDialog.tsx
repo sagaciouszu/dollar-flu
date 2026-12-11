@@ -1,20 +1,17 @@
 import { Copy, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Badge } from "@/components/reui/badge";
-import { TerminalDialog } from "@/components/shd/TerminalDialog";
+import { StatusTag, TerminalDialog } from "@/components/shd/kit";
 import { Button } from "@/components/ui/button";
 import { type DebugLevel, debugLog } from "@/lib/debug-log";
+import type { StatusKind } from "@/lib/status";
 import { balanceRows } from "@/sim/model/balance";
 
-const VARIANT: Record<
-  DebugLevel,
-  "outline" | "info-light" | "success-light" | "warning-light" | "destructive-light"
-> = {
-  debug: "outline",
-  info: "info-light",
-  warn: "warning-light",
-  error: "destructive-light",
+const VARIANT: Record<DebugLevel, StatusKind> = {
+  debug: "standby",
+  info: "nominal",
+  warn: "alert",
+  error: "critical",
 };
 
 interface DebugDialogProps {
@@ -88,7 +85,7 @@ export function DebugDialog({ open, onOpenChange }: DebugDialogProps) {
                 key={entry.seq}
                 className="flex items-start gap-2 border-b border-border/60 px-1 py-1.5 last:border-0"
               >
-                <Badge variant={VARIANT[entry.level]}>{entry.level}</Badge>
+                <StatusTag status={VARIANT[entry.level]}>{entry.level}</StatusTag>
                 <span className="w-20 shrink-0 font-data text-xs text-muted-foreground">
                   {entry.at.slice(11, 19)}
                 </span>
