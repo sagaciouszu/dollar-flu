@@ -1,0 +1,87 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach } from "vitest";
+import { ArchiveOverlay } from "@/components/dashboard/ArchiveOverlay";
+import { EventDossier } from "@/components/dashboard/EventDossier";
+import { decodeShareCode, encodeShareCode } from "@/lib/scenario";
+import { ARCHIVE_ENTRIES } from "@/sim/model/archive";
+import { PRESETS } from "@/sim/presets";
+import type { EventRecord } from "@/sim/types";
+import { useSandbox } from "@/store/sandbox";
+
+beforeEach(() => {
+  useSandbox.getState().start(PRESETS.canon);
+  useSandbox.setState({ archiveOpen: false, archiveEntry: null, dossierEvent: null });
+});
+
+it("opens an archive entry from the overlay", () => {
+  useSandbox.getState().openArchive("GP-01-01");
+  render(<ArchiveOverlay />);
+  expect(screen.getAllByText(/archive/i).length).toBeGreaterThan(0);
+  expect(screen.getByRole("dialog")).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "Cluster pattern confirmed" })).toBeInTheDocument();
+  expect(screen.getByText(/cluster pattern confirmed\. three severe cases/i)).toBeInTheDocument();
+});
+
+it("does not render the archive while closed", () => {
+  render(<ArchiveOverlay />);
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+});
+
+it("selects another entry from the index", async () => {
+  useSandbox.getState().openArchive("GP-01-01");
+  render(<ArchiveOverlay />);
+  await userEvent.click(screen.getByRole("button", { name: /GP-01-02/ }));
+  expect(useSandbox.getState().archiveEntry).toBe("GP-01-02");
+  expect(
+    screen.getByRole("heading", { name: "Cash processing facility, fragment" }),
+  ).toBeInTheDocument();
+});
+
+it("closes on escape", async () => {
+  useSandbox.getState().openArchive("GP-01-01");
+  render(<ArchiveOverlay />);
+  screen.getByRole("dialog").focus();
+  await userEvent.keyboard("{Escape}");
+  expect(useSandbox.getState().archiveOpen).toBe(false);
+});
+
+it("shows an empty state with a closing action when no entries are filed", async () => {
+  useSandbox.getState().openArchive();
+  render(<ArchiveOverlay entries={[]} chapters={[]} />);
+  expect(screen.getByText(/no archive entries/i)).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: /close archive/i }));
+  expect(useSandbox.getState().archiveOpen).toBe(false);
+});
+
+it("opens the linked archive entry from an event", async () => {
+  const event: EventRecord = {
+    id: "e1",
+    day: 1,
+    level: 2,
+    patch: "US-NY-NYC-MN",
+    title: "ER overwhelmed",
+    body: "Beds are full.",
+    severity: "danger",
+    archiveId: "GP-01-02",
+  };
+  useSandbox.setState({ events: [event], dossierEvent: "e1", focusedEvent: "e1", day: 1 });
+  render(<EventDossier />);
+  await userEvent.click(screen.getByRole("button", { name: /archive.*GP-01-02/i }));
+  expect(useSandbox.getState().archiveOpen).toBe(true);
+  expect(useSandbox.getState().archiveEntry).toBe("GP-01-02");
+});
+
+it("does not leak archive state into share codes", () => {
+  useSandbox.getState().openArchive("GP-01-01");
+  const code = encodeShareCode({
+    v: 1,
+    name: "x",
+    createdAt: "2026-12-10",
+    config: PRESETS.extrapolated,
+  });
+  expect(decodeShareCode(code).config).not.toHaveProperty("archiveOpen");
+  expect(decodeShareCode(code).config).not.toHaveProperty("archiveEntry");
+  expect(useSandbox.getState().archiveOpen).toBe(true);
+  expect(ARCHIVE_ENTRIES.length).toBeGreaterThan(0);
+});

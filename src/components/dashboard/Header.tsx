@@ -1,4 +1,4 @@
-import { MoreHorizontal, Pause, Play, SkipForward } from "lucide-react";
+import { Archive, MoreHorizontal, Pause, Play, SkipForward } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { AboutDialog } from "@/components/sandbox/AboutDialog";
 import { ControlsDialog } from "@/components/sandbox/ControlsDialog";
@@ -148,6 +148,7 @@ export function Header() {
   const pause = useSandbox((s) => s.pause);
   const setSpeed = useSandbox((s) => s.setSpeed);
   const stepOnce = useSandbox((s) => s.stepOnce);
+  const openArchive = useSandbox((s) => s.openArchive);
 
   return (
     <CommandBar
@@ -215,6 +216,9 @@ export function Header() {
               </BracketButton>
             ))}
           </div>
+          <BracketButton variant="ghost" size="sm" onClick={() => openArchive()}>
+            <Archive aria-hidden="true" /> Archive
+          </BracketButton>
           <span className="hidden font-data text-xs text-muted-foreground lg:inline">
             SEED {config.seed}
           </span>
