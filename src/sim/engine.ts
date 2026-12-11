@@ -108,7 +108,9 @@ export class OutbreakEngine {
       aggregate: (id) => this.aggregate(id),
       capacity: (id) =>
         (this.config.params.capacityPer100k * (this.tree.nodes.get(id)?.population ?? 0)) / 1e5,
-      interventions: new Set(this.config.interventions.map((entry) => entry.kind)),
+      // Active entries only: an expired campaign must not count as present
+      // for detectors (misinformation, vaccine shock, protest-unrest).
+      interventions: new Set(entries.map((entry) => entry.kind)),
       strain: this.config.strain ?? 0,
       trustGovernment: resolveTrust(this.config, "contact"),
       trustPublicHealth: resolveTrust(this.config, "medical"),
@@ -144,6 +146,10 @@ export class OutbreakEngine {
         // Enact the measure for its duration, replacing any active entry of
         // the same kind (e.g. a vaccine-safety-shock pause replaces the
         // running massVax campaign with a strength-0 entry for 14 days).
+        // Severity is inherited from the replaced entry, as applyIntervention does.
+        const inherited = this.interventions.find(
+          (entry) => entry.kind === measure.kind && entry.severity,
+        )?.severity;
         this.interventions = [
           ...this.interventions.filter((entry) => entry.kind !== measure.kind),
           {
@@ -151,6 +157,7 @@ export class OutbreakEngine {
             startDay: record.day,
             endDay: record.day + measure.days,
             strength: measure.strength,
+            ...(inherited ? { severity: inherited } : {}),
           },
         ];
         this.config = { ...this.config, interventions: [...this.interventions] };
@@ -159,9 +166,14 @@ export class OutbreakEngine {
         const sep = record.instanceKey.lastIndexOf(":");
         const kind = record.instanceKey.slice(0, sep);
         const startDay = Number(record.instanceKey.slice(sep + 1));
-        this.interventions = this.interventions.filter(
-          (entry) => !(entry.kind === kind && entry.startDay === startDay),
-        );
+        // A lifted travel-kind measure ends today (stamped endDay) rather
+        // than vanishing, so travel-rebound can observe it recently ended.
+        this.interventions = this.interventions.flatMap((entry) => {
+          if (!(entry.kind === kind && entry.startDay === startDay)) return [entry];
+          return kind === "travelDomestic" || kind === "travelIntl" || kind === "travelQuarantine"
+            ? [{ ...entry, endDay: record.day }]
+            : [];
+        });
         this.config = { ...this.config, interventions: [...this.interventions] };
       }
     }

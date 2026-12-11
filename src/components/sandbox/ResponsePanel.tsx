@@ -99,7 +99,10 @@ export function ResponsePanel() {
         <div className="flex flex-wrap gap-1">
           {KINDS.map((kind) => {
             const active = config.interventions.some(
-              (item) => item.kind === kind && item.startDay <= day,
+              (item) =>
+                item.kind === kind &&
+                item.startDay <= day &&
+                (item.endDay === undefined || day < item.endDay),
             );
             const delta = attribution.find((item) => item.kind === kind);
             return (
@@ -128,26 +131,33 @@ export function ResponsePanel() {
         </div>
       </div>
 
-      {config.interventions.length > 0 && (
+      {config.interventions.some(
+        (entry) => entry.startDay <= day && (entry.endDay === undefined || day < entry.endDay),
+      ) && (
         <div className="flex flex-col gap-2">
           <span className="text-xs uppercase tracking-widest text-muted-foreground">Strength</span>
-          {config.interventions.map((entry) => (
-            <SettingRow
-              key={entry.kind}
-              label={INTERVENTION_LABELS[entry.kind]}
-              value={`${Math.round(entry.strength * 100)}%`}
-            >
-              <CommitSlider
-                className="w-32"
-                aria-label={`${INTERVENTION_LABELS[entry.kind]} strength`}
-                value={[entry.strength]}
-                min={0}
-                max={1}
-                step={0.05}
-                onCommit={(value) => setStrength(entry.kind, value)}
-              />
-            </SettingRow>
-          ))}
+          {config.interventions
+            .filter(
+              (entry) =>
+                entry.startDay <= day && (entry.endDay === undefined || day < entry.endDay),
+            )
+            .map((entry) => (
+              <SettingRow
+                key={entry.kind}
+                label={INTERVENTION_LABELS[entry.kind]}
+                value={`${Math.round(entry.strength * 100)}%`}
+              >
+                <CommitSlider
+                  className="w-32"
+                  aria-label={`${INTERVENTION_LABELS[entry.kind]} strength`}
+                  value={[entry.strength]}
+                  min={0}
+                  max={1}
+                  step={0.05}
+                  onCommit={(value) => setStrength(entry.kind, value)}
+                />
+              </SettingRow>
+            ))}
         </div>
       )}
 
