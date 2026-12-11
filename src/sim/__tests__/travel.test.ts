@@ -1,7 +1,17 @@
 import { patchCentroids } from "@/data/geo";
 import { PATCH_META, POPULATION_ROWS } from "@/data/populations";
-import { emptyEpi, totalOfStates } from "@/sim/__tests__/helpers";
-import { applyTravel, buildTravelMatrix, gravityWeight, travelScaleFor } from "@/sim/travel";
+import { emptyEpi, TEST_CONFIG, totalOfStates } from "@/sim/__tests__/helpers";
+import { OutbreakEngine } from "@/sim/engine";
+import {
+  applyTravel,
+  arrivalQuarantineScale,
+  buildTravelMatrix,
+  gravityWeight,
+  TRAVEL_CALIBRATION,
+  TRAVEL_REDUCTION_CAPS,
+  travelScaleFor,
+  voluntaryTravelScale,
+} from "@/sim/travel";
 import { buildPatchTree } from "@/sim/tree";
 
 const tree = () => buildPatchTree(POPULATION_ROWS, PATCH_META);
@@ -66,11 +76,11 @@ it("uses a gentler distance decay for air than for commuting", () => {
   const centroids = patchCentroids(t);
   const air = buildTravelMatrix(t, 0, centroids, {
     totalDailyTravelers: 1_000_000,
-    distanceExponent: 1,
+    distanceExponent: TRAVEL_CALIBRATION[0].distanceExponent,
   });
   const ground = buildTravelMatrix(t, 0, centroids, {
     totalDailyTravelers: 1_000_000,
-    distanceExponent: 2,
+    distanceExponent: TRAVEL_CALIBRATION[2].distanceExponent,
   });
   const ratio = (m: typeof air) => m.get("US")!.get("CA")! / m.get("US")!.get("GB")!;
   // Nearby Canada gains relative to distant Britain as the exponent rises.
@@ -78,14 +88,18 @@ it("uses a gentler distance decay for air than for commuting", () => {
 });
 
 it("does not clamp a nearby pair at the 25 km floor when a smaller floor is set", () => {
-  expect(gravityWeight(1, 1, 11, { minDistanceKm: 2, distanceExponent: 2 })).toBeCloseTo(
-    1 / 121,
-    12,
-  );
-  expect(gravityWeight(1, 1, 11, { minDistanceKm: 25, distanceExponent: 2 })).toBeCloseTo(
-    1 / 625,
-    12,
-  );
+  expect(
+    gravityWeight(1, 1, 11, {
+      minDistanceKm: TRAVEL_CALIBRATION[2].minDistanceKm,
+      distanceExponent: TRAVEL_CALIBRATION[2].distanceExponent,
+    }),
+  ).toBeCloseTo(1 / 121, 12);
+  expect(
+    gravityWeight(1, 1, 11, {
+      minDistanceKm: TRAVEL_CALIBRATION[0].minDistanceKm,
+      distanceExponent: TRAVEL_CALIBRATION[2].distanceExponent,
+    }),
+  ).toBeCloseTo(1 / 625, 12);
 });
 
 it("boosts a hub node's share of travel", () => {
@@ -120,4 +134,107 @@ it("never grows a dying patch through travel", () => {
     x.s + x.e.reduce((a, b) => a + b, 0) + x.i.reduce((a, b) => a + b, 0) + x.h + x.r;
   for (let day = 0; day < 30; day++) applyTravel(states, matrix, t);
   expect(livingSum(states.get("US-NY-NYC-MN")!)).toBeCloseTo(living, 6);
+});
+
+describe("travel split", () => {
+  it("drops voluntary travel as hospital load rises", () => {
+    expect(voluntaryTravelScale(0)).toBe(1);
+    expect(voluntaryTravelScale(1)).toBeLessThan(1);
+    expect(voluntaryTravelScale(2)).toBeLessThanOrEqual(voluntaryTravelScale(1));
+    expect(voluntaryTravelScale(0.5)).toBeCloseTo(0.75, 12);
+    expect(voluntaryTravelScale(1)).toBeCloseTo(0.5, 12);
+    expect(voluntaryTravelScale(-1)).toBe(1);
+    expect(voluntaryTravelScale(2)).toBeCloseTo(0.5, 12);
+  });
+
+  it("scales arrivals down under arrival quarantine", () => {
+    expect(arrivalQuarantineScale(0)).toBe(1);
+    expect(arrivalQuarantineScale(0.5)).toBeCloseTo(0.6, 12);
+    expect(arrivalQuarantineScale(1)).toBeCloseTo(0.2, 12);
+    expect(arrivalQuarantineScale(-1)).toBe(1);
+    expect(arrivalQuarantineScale(2)).toBeCloseTo(0.2, 12);
+  });
+});
+
+it("pins the per-level distance calibration", () => {
+  expect(TRAVEL_CALIBRATION[0].distanceExponent).toBe(1.0);
+  expect(TRAVEL_CALIBRATION[0].minDistanceKm).toBe(25);
+  expect(TRAVEL_CALIBRATION[1].distanceExponent).toBe(1.5);
+  expect(TRAVEL_CALIBRATION[1].minDistanceKm).toBe(25);
+  expect(TRAVEL_CALIBRATION[2].distanceExponent).toBe(2.0);
+  expect(TRAVEL_CALIBRATION[2].minDistanceKm).toBe(2);
+});
+
+it("stacks voluntary and quarantine factors on the mandated caps", () => {
+  expect(TRAVEL_REDUCTION_CAPS.border).toBe(0.8);
+  expect(TRAVEL_REDUCTION_CAPS.lockdown).toBe(0.95);
+  // Mandated-only scales stay pinned by the cap test above; on top of them a
+  // full voluntary drop (load >= 1) halves travel, and full arrival
+  // quarantine holds it to a further fifth.
+  expect(travelScaleFor(0, 1) * voluntaryTravelScale(1)).toBeCloseTo(0.1, 12);
+  expect(travelScaleFor(1, 1) * voluntaryTravelScale(1)).toBeCloseTo(0.025, 12);
+  expect(travelScaleFor(0, 1) * voluntaryTravelScale(1) * arrivalQuarantineScale(1)).toBeCloseTo(
+    0.02,
+    12,
+  );
+  expect(travelScaleFor(1, 1) * voluntaryTravelScale(1) * arrivalQuarantineScale(1)).toBeCloseTo(
+    0.005,
+    12,
+  );
+});
+
+// Engine-level wiring, isolated from local transmission: r0 = 0 and no
+// deaths, so the only difference between runs is the travel flow scale
+// (voluntary drop gated on panicBehavior, or arrival quarantine).
+const TRAVEL_ONLY_PARAMS = {
+  ...TEST_CONFIG.params,
+  r0: 0,
+  cfr: 0,
+  cfrOverwhelmed: 0,
+  hospFraction: 1,
+  hospDays: 10_000,
+  capacityPer100k: 0.001,
+};
+const gbInfected = (engine: OutbreakEngine) => {
+  const gb = engine.patchState("GB");
+  return gb.e.reduce((a, b) => a + b, 0) + gb.i.reduce((a, b) => a + b, 0);
+};
+
+it("cuts imported infections under arrival quarantine in the engine", () => {
+  const tree = buildPatchTree(POPULATION_ROWS, PATCH_META);
+  const base = new OutbreakEngine(tree, {
+    ...TEST_CONFIG,
+    params: TRAVEL_ONLY_PARAMS,
+    initialInfections: 100_000,
+  });
+  const quarantined = new OutbreakEngine(tree, {
+    ...TEST_CONFIG,
+    params: TRAVEL_ONLY_PARAMS,
+    initialInfections: 100_000,
+    interventions: [{ kind: "travelQuarantine", startDay: 0, strength: 1 }],
+  });
+  base.runTo(5);
+  quarantined.runTo(5);
+  expect(gbInfected(base)).toBeGreaterThan(0);
+  expect(gbInfected(quarantined)).toBeLessThan(gbInfected(base));
+});
+
+it("drops voluntary travel in the engine only when panic behavior is on", () => {
+  const tree = buildPatchTree(POPULATION_ROWS, PATCH_META);
+  const calm = new OutbreakEngine(tree, {
+    ...TEST_CONFIG,
+    params: TRAVEL_ONLY_PARAMS,
+    initialInfections: 100_000,
+    panicBehavior: false,
+  });
+  const panicked = new OutbreakEngine(tree, {
+    ...TEST_CONFIG,
+    params: TRAVEL_ONLY_PARAMS,
+    initialInfections: 100_000,
+    panicBehavior: true,
+  });
+  calm.runTo(5);
+  panicked.runTo(5);
+  expect(gbInfected(calm)).toBeGreaterThan(0);
+  expect(gbInfected(panicked)).toBeLessThan(gbInfected(calm));
 });
