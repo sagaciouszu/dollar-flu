@@ -12,6 +12,7 @@ import { archiveById } from "@/sim/model/archive";
 import { PRESETS } from "@/sim/presets";
 import { buildPatchTree } from "@/sim/tree";
 import type { EventRecord, Intervention, InterventionKind, PatchEpi, RunConfig } from "@/sim/types";
+import { createSandboxStore } from "@/store/sandbox";
 
 const tree = buildPatchTree(POPULATION_ROWS, PATCH_META);
 const memory = (): EventMemory => ({ fired: new Set(), lastDay: new Map(), counts: new Map() });
@@ -30,7 +31,6 @@ interface ContextOptions {
   activeKinds?: InterventionKind[];
   entries?: Intervention[];
   vaccineReleased?: boolean;
-  travelScale?: number;
   worldActive?: number;
   worldActiveDelta?: number;
   worldActiveCasesFalling?: boolean;
@@ -60,7 +60,6 @@ function contextWith(opts: ContextOptions = {}): EventContext {
     trustGovernment: opts.trustGovernment,
     trustPublicHealth: opts.trustPublicHealth,
     vaccineReleased: opts.vaccineReleased ?? entries.some((e) => e.kind === "massVax"),
-    travelScale: opts.travelScale,
     worldActiveDelta: opts.worldActiveDelta,
     worldActiveCasesFalling: opts.worldActiveCasesFalling,
     recentlyEndedEntries: opts.recentlyEndedEntries ?? [],
@@ -86,7 +85,6 @@ describe("new event detectors", () => {
       strain: 70,
       activeKinds: ["lockdown"],
       vaccineReleased: true,
-      travelScale: 0.9,
     });
     const fired = evaluateEvents(defsOf(DEFAULT_EVENTS), ctx, memory()).map((e) => e.id);
     expect(fired).toContain("protest-unrest");
@@ -126,7 +124,7 @@ describe("new event detectors", () => {
     expect(court[0]?.invalidatesInstance).toBe(true);
   });
 
-  it("misinformation-wave cuts public-health trust and scales mass-vax adherence", () => {
+  it("misinformation-wave cuts public-health trust and pauses mass-vax at strength 0 for 21 days", () => {
     const ctx = contextWith({
       trustGovernment: 0.9,
       trustPublicHealth: 0.3,
@@ -135,10 +133,8 @@ describe("new event detectors", () => {
     });
     const record = firedRecords(ctx).find((e) => e.id === "misinformation-wave");
     expect(record).toBeDefined();
-    expect(record?.effects?.trustPublicHealth).toBeLessThan(0);
-    expect(record?.effects?.measure?.kind).toBe("massVax");
-    expect(record?.effects?.measure?.strength).toBeLessThan(1);
-    expect(record?.effects?.measure?.days).toBeGreaterThan(0);
+    expect(record?.effects?.trustPublicHealth).toBeCloseTo(-0.04);
+    expect(record?.effects?.measure).toEqual({ kind: "massVax", strength: 0, days: 21 });
     expect(record?.archiveId).toBeDefined();
     expect(archiveById(record!.archiveId!)).toBeDefined();
   });
@@ -164,6 +160,28 @@ describe("new event detectors", () => {
     expect(archiveById(record!.archiveId!)).toBeDefined();
   });
 
+  it("does not fire misinformation-wave or vaccine-safety-shock for an expired mass-vax entry", () => {
+    const ctx = contextWith({
+      day: 40,
+      trustGovernment: 0.9,
+      trustPublicHealth: 0.2,
+      entries: [{ kind: "massVax", startDay: 0, endDay: 10, strength: 1 }],
+    });
+    const fired = firedIds(ctx);
+    expect(fired).not.toContain("misinformation-wave");
+    expect(fired).not.toContain("vaccine-safety-shock");
+  });
+
+  it("does not fire protest-unrest for an expired restrictive entry", () => {
+    const ctx = contextWith({
+      day: 40,
+      trustGovernment: 0.2,
+      strain: 80,
+      entries: [{ kind: "lockdown", startDay: 0, endDay: 10, strength: 1 }],
+    });
+    expect(firedIds(ctx)).not.toContain("protest-unrest");
+  });
+
   it("does not fire vaccine-safety-shock without an active mass-vax campaign", () => {
     const ctx = contextWith({ trustPublicHealth: 0.2 });
     expect(firedIds(ctx)).not.toContain("vaccine-safety-shock");
@@ -186,6 +204,54 @@ describe("new event detectors", () => {
     expect(active[0]?.startDay).toBe(shock!.day);
     expect(active[0]?.endDay).toBe(shock!.day + 14);
     expect(engine.configRef.trustPublicHealth).toBeLessThan(0.35);
+  });
+
+  it("engine-enacted measure inherits the replaced entry severity", () => {
+    const engine = new OutbreakEngine(tree, {
+      ...PRESETS.extrapolated,
+      autoResponse: "off",
+      trustGovernment: 0.9,
+      trustPublicHealth: 0.35,
+      interventions: [
+        {
+          kind: "massVax",
+          startDay: 0,
+          strength: 1,
+          severity: { restriction: 3, enforcement: 1, legality: 0, coverage: 0.9 } as const,
+        },
+      ],
+    });
+    engine.runTo(10);
+    expect(engine.events().some((e) => e.id === "vaccine-safety-shock")).toBe(true);
+    const active = engine.configRef.interventions.filter((e) => e.kind === "massVax");
+    expect(active).toHaveLength(1);
+    expect(active[0]?.severity).toEqual({
+      restriction: 3,
+      enforcement: 1,
+      legality: 0,
+      coverage: 0.9,
+    });
+  });
+
+  it("toggling a travel measure off in the store stamps endDay and the engine fires travel-rebound", () => {
+    const store = createSandboxStore();
+    store.getState().start({
+      ...PRESETS.canon,
+      interventions: [
+        ...PRESETS.canon.interventions,
+        { kind: "travelIntl", startDay: 0, strength: 0.7 },
+      ],
+    });
+    store.getState().advanceDays(61);
+    store.getState().toggleIntervention("travelIntl");
+    const stamped = store.getState().config.interventions.find((e) => e.kind === "travelIntl");
+    expect(stamped).toBeDefined();
+    expect(stamped?.endDay).toBe(61);
+    store.getState().advanceDays(3);
+    expect(store.getState().events.some((e) => e.id === "travel-rebound")).toBe(true);
+    store.getState().toggleIntervention("travelIntl");
+    const reenabled = store.getState().config.interventions.find((e) => e.kind === "travelIntl");
+    expect(reenabled?.endDay).toBeUndefined();
   });
 
   it("travel-rebound fires when a travel measure ended recently and world cases fall", () => {

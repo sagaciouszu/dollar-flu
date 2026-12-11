@@ -31,8 +31,6 @@ export interface EventContext {
   entries?: Intervention[];
   /** Whether a vaccine has been released / a campaign is under way. */
   vaccineReleased?: boolean;
-  /** Travel scale (1 = normal movement); supplied by some contexts, unused by the engine. */
-  travelScale?: number;
   /** Change in world active cases since the previous day; negative means falling. */
   worldActiveDelta?: number;
   /** Whether world active cases are falling, when the caller tracks the trend directly. */
@@ -251,10 +249,23 @@ const governmentTrustOf = (ctx: EventContext): number => ctx.trustGovernment ?? 
 
 const publicHealthTrustOf = (ctx: EventContext): number => ctx.trustPublicHealth ?? DEFAULT_TRUST;
 
-const massVaxPresent = (ctx: EventContext): boolean =>
-  ctx.vaccineReleased === true ||
-  ctx.interventions.has("massVax") ||
-  (ctx.entries ?? []).some((entry) => entry.kind === "massVax");
+const isActiveEntry = (ctx: EventContext, entry: Intervention): boolean =>
+  entry.startDay <= ctx.day && (entry.endDay === undefined || ctx.day < entry.endDay);
+
+/**
+ * Measure presence. When entries are supplied they are authoritative: only
+ * entries active on ctx.day count, so an expired campaign is not present
+ * just because its entry is still listed. Without entries, fall back to
+ * the interventions set (and, for massVax, the vaccineReleased flag).
+ */
+const measurePresent = (ctx: EventContext, kind: InterventionKind): boolean => {
+  if (ctx.entries !== undefined) {
+    return ctx.entries.some((entry) => entry.kind === kind && isActiveEntry(ctx, entry));
+  }
+  return ctx.interventions.has(kind) || (kind === "massVax" && ctx.vaccineReleased === true);
+};
+
+const massVaxPresent = (ctx: EventContext): boolean => measurePresent(ctx, "massVax");
 
 const worldCasesFalling = (ctx: EventContext): boolean =>
   ctx.worldActiveCasesFalling ??
@@ -827,11 +838,14 @@ export const DEFAULT_EVENTS: EventDef[] = [
     instances: (ctx) => [
       ...new Set(
         (ctx.entries ?? [])
-          .filter((entry) => entry.severity?.legality === 3)
+          .filter((entry) => entry.severity?.legality === 3 && isActiveEntry(ctx, entry))
           .map((entry) => entry.kind + ":" + entry.startDay),
       ),
     ],
-    when: (ctx) => (ctx.entries ?? []).some((entry) => entry.severity?.legality === 3),
+    when: (ctx) =>
+      (ctx.entries ?? []).some(
+        (entry) => entry.severity?.legality === 3 && isActiveEntry(ctx, entry),
+      ),
     effects: { trustGovernment: -0.05 },
     invalidatesInstance: true,
   },
@@ -857,8 +871,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
       return (
         (ctx.strain ?? 0) >= 70 &&
         governmentTrustOf(ctx) < 0.3 &&
-        (restrictive.some((kind) => ctx.interventions.has(kind)) ||
-          (ctx.entries ?? []).some((entry) => restrictive.includes(entry.kind)))
+        restrictive.some((kind) => measurePresent(ctx, kind))
       );
     },
     effects: { trustGovernment: -0.03 },
@@ -881,7 +894,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
       massVaxPresent(ctx) && (publicHealthTrustOf(ctx) < 0.5 || governmentTrustOf(ctx) < 0.35),
     effects: {
       trustPublicHealth: -0.04,
-      measure: { kind: "massVax", strength: 0.5, days: 21 },
+      measure: { kind: "massVax", strength: 0, days: 21 },
     },
     stats: (ctx) => [
       { label: "PH trust", value: Math.round(publicHealthTrustOf(ctx) * 100) + "%" },
@@ -898,11 +911,12 @@ export const DEFAULT_EVENTS: EventDef[] = [
     severity: "danger",
     nature: "emergent",
     when: (ctx) => {
-      if (!massVaxPresent(ctx) || publicHealthTrustOf(ctx) >= 0.45) return false;
-      const entry = (ctx.entries ?? []).find((e) => e.kind === "massVax");
-      // A shock needs a campaign that has actually been running; contexts
-      // without entry ages (vaccineReleased only) count as established.
-      return entry === undefined || ctx.day - entry.startDay >= 7;
+      if (publicHealthTrustOf(ctx) >= 0.45) return false;
+      // A shock needs an active campaign that has actually been running for
+      // at least 7 days. No entry (or an expired one) means no campaign to
+      // pause, so the one shot is not spent.
+      const entry = (ctx.entries ?? []).find((e) => e.kind === "massVax" && isActiveEntry(ctx, e));
+      return entry !== undefined && ctx.day - entry.startDay >= 7;
     },
     effects: {
       trustPublicHealth: -0.05,
