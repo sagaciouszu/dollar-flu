@@ -20,7 +20,8 @@ export interface TabStripProps {
  * The kit tab strip on the Base UI Tabs anatomy (Root, List, Tab,
  * Indicator, Panel). The active tab is the one solid orange block with
  * dark content, styled off Base UI's own data-active attribute - never a
- * JS-applied class - and the Indicator paints the same block under it.
+ * JS-applied class. The Indicator is the single source of the active fill;
+ * the Tab paints no background of its own and animates colour only.
  * Arrow keys move and activate (activateOnFocus); panels are the empty
  * anatomy the caller-facing strip carries, content lives elsewhere.
  */
@@ -39,7 +40,7 @@ export function TabStrip({ tabs, value, onValueChange, trailing, className }: Ta
             <Tabs.Tab
               key={tab.id}
               value={tab.id}
-              className="hud-title relative z-10 inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 px-3 text-sm whitespace-nowrap text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 data-active:bg-primary data-active:text-primary-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
+              className="hud-title relative z-10 inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 px-3 text-sm whitespace-nowrap text-muted-foreground transition-[color] outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 data-active:text-primary-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
             >
               {tab.icon && (
                 <span aria-hidden="true" className="inline-flex shrink-0 items-center">
