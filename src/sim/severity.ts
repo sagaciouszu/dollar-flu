@@ -15,7 +15,7 @@ export const SEVERITY_EVIDENCE: EvidenceRef = {
   provenance: "placeholder",
   confidence: "low",
   source: "Task 3 severity/strain tuning (design values, brief-specified)",
-  note: "fatigueHalfLife: base for R0-R2, 45 days for R3, 35 days for R4-R5.",
+  note: "fatigueHalfLife: base for R0-R2, 45 days for R3, 35 days for R4-R5. Reviewed in the 2026-12-10 balance pass and retained as placeholders (docs/research/balance-2026-12-10.md).",
 };
 
 /** Daily social strain an entry accrues: coverage * (1 + enforcement) * (1 + restriction / 5). */
@@ -31,8 +31,14 @@ export function strainPerDay(entry: Pick<Intervention, "severity">): number {
  * (and with no profile), 45 days for R3, 35 days for R4-R5. Never lengthens
  * a half-life that is already shorter than the cap.
  */
+export const SEVERITY_FATIGUE_HALF_LIFE_R3 = 45;
+export const SEVERITY_FATIGUE_HALF_LIFE_R45 = 35;
+
 export function fatigueHalfLife(entry: Pick<Intervention, "severity">, base: number): number {
   const restriction = entry.severity?.restriction ?? 0;
   if (restriction <= 2) return base;
-  return Math.min(base, restriction === 3 ? 45 : 35);
+  return Math.min(
+    base,
+    restriction === 3 ? SEVERITY_FATIGUE_HALF_LIFE_R3 : SEVERITY_FATIGUE_HALF_LIFE_R45,
+  );
 }

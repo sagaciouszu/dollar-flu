@@ -1,10 +1,10 @@
 # Dollar Flu // Outbreak Sandbox
 
 An interactive, three-level outbreak sandbox: The Division's Dollar Flu extrapolated with real
-epidemiology, starting in New York City today. Examined at NYC borough, US state, and world
-level; full sandbox controls, shareable seeds, and seeded A/B comparison.
+epidemiology, starting in New York City today. Examine it at borough, US-state and world level,
+steer the response, and compare counterfactual runs from shareable seeds.
 
-![stack](https://img.shields.io/badge/stack-React%20%2B%20Vite%20%2B%20ReUI-FF7F00)
+![stack](https://img.shields.io/badge/stack-React%20%2B%20Vite%20%2B%20SHD%20kit-FF7F00)
 
 ## Run
 
@@ -17,17 +17,39 @@ bun run dev        # http://localhost:5173
 
 - `bun run dev` - dev server (5173)
 - `bun run build` / `preview` - production build / preview
-- `bun run test` - Vitest (engine, lib and map suites)
+- `bun run test` - Vitest (engine, lib, map and UI suites)
 - `bun run typecheck` - `tsc -b`
 - `bun run check` - Biome
 
-## What's inside
+## Mechanics
 
-- **Engine** (`src/sim/`) - patch tree with exact aggregation, counter-based RNG, staged SEIR +
-  hospital compartments, gravity travel, deterministic event detectors, Rt attribution,
-  interventions, bounded history.
-- **App** - ReUI dashboard: three-level map, KPIs, epidemic curve, event feed, timeline,
-  outbreak/response/scenario controls, share codes (`DF1.…`), and A/B compare.
+- **Engine** (`src/sim/`) - patch tree with exact aggregation, counter-based RNG, staged
+  SEIR + hospital compartments with a load-dependent fatality ramp, gravity travel with hub
+  boosts (plus arrival quarantine and a voluntary-response channel), and bounded history.
+- **Measures** - 15 intervention kinds (isolation through deposit guarantee) in one registry
+  with runged strength ladders, per-kind adherence fatigue, severity profiles (restriction,
+  enforcement, coverage, legality), capped bundles, and trust reservoirs (government contact
+  trust vs public-health trust) that scale compliance.
+- **Money** - cash-pressure regimes (normal / hoarding / run) driven by deaths, distrust and
+  strain; the canon fomite route amplifies banknote transmission under pressure.
+- **Events & archive** - deterministic detectors (bank runs, protests, court rulings, vaccine
+  shocks) open dossiers; the lore archive organises canon, wiki and research entries into six
+  chapters from bank notes to aftermath, each tagged with its provenance.
+- **Sandbox** - nine presets (canon, extrapolated, smallpox-realistic, mild, and the
+  no-response / aggressive / voluntary / cordon / border-only archetypes), share codes
+  (`DF1.…`), deep links (`?seed=…&region=US-NY-NYC-MN&level=2`), and seeded A/B comparison.
+  Every tunable constant is listed with its evidence in the Debug dialog's balance table;
+  `docs/research/balance-2026-12-10.md` records the final calibration pass.
+
+## Interface & controls
+
+A custom SHD interface kit (`src/components/shd/kit/`, on Base UI primitives) renders the
+command bar, map instruments, feed, dossier and archive as field-terminal instruments.
+
+- `Space` - play / pause
+- `Right arrow` - step one day
+- `1`–`4` - speed (1 / 4 / 16 / 64 days per tick)
+- `Escape` - close archive, then dossier, then map focus, then clear selection
 
 Entertainment-grade model, not policy advice. Inspired by _Tom Clancy's The Division_; not
 affiliated with it.

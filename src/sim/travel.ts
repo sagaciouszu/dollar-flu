@@ -93,6 +93,9 @@ export const TRAVEL_CALIBRATION: Record<
  */
 export const TRAVEL_REDUCTION_CAPS = { border: 0.8, lockdown: 0.95 } as const;
 
+/** Fall in travel at full hospital load under purely voluntary response. */
+export const VOLUNTARY_TRAVEL_DROP = 0.5;
+
 /**
  * Voluntary travel scale from hospital load (hospitalized / capacity):
  * people travel less as hospitals fill, falling to half at full load.
@@ -100,7 +103,7 @@ export const TRAVEL_REDUCTION_CAPS = { border: 0.8, lockdown: 0.95 } as const;
  */
 export function voluntaryTravelScale(load: number): number {
   const clamped = Math.max(0, Math.min(1, load));
-  return 1 - 0.5 * clamped;
+  return 1 - VOLUNTARY_TRAVEL_DROP * clamped;
 }
 
 /**

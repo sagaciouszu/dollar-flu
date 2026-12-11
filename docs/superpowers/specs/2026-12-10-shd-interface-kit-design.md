@@ -1,6 +1,6 @@
 # Dollar Flu SHD Interface Kit: Design
 
-Status: draft
+Status: implemented
 Date: 2026-12-10
 
 ## Intent
