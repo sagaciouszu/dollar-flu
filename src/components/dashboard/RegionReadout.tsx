@@ -1,28 +1,48 @@
-import { Crosshair, X } from "lucide-react";
-import { type ReactNode, useMemo } from "react";
+import { Crosshair } from "lucide-react";
+import { useMemo, useState } from "react";
 import { SectionHeading } from "@/components/dashboard/SectionHeading";
 import { Sparkline } from "@/components/dashboard/Sparkline";
-import { Badge } from "@/components/reui/badge";
 import { Frame, FrameHeader, FramePanel } from "@/components/shd/frame";
-import { RegionTable } from "@/components/shd/RegionTable";
-import { Button } from "@/components/ui/button";
+import {
+  BracketButton,
+  DataList,
+  type DataListColumn,
+  type DataListSort,
+  Dossier,
+  StatLine,
+  StatusTag,
+  type Tone,
+} from "@/components/shd/kit";
 import { appConfig } from "@/config/app";
 import { downloadCsv, seriesCsv } from "@/lib/export";
-import { patchBreadcrumb, patchTier, regionRows } from "@/lib/regions";
+import { patchBreadcrumb, patchTier, type RegionRow, regionRows } from "@/lib/regions";
 import { formatCompact, toSeries } from "@/lib/series";
+import { statusOfLoad } from "@/lib/status";
 import { AGGREGATE_IDS, activeOf, sumLeaves } from "@/sim/aggregate";
 import type { History } from "@/sim/history";
 import type { DiseaseParams, Level, PatchEpi, PatchId, PatchTree } from "@/sim/types";
 
 const ROW_LIMIT = 24;
 
-function StatLine({ label, value }: { label: string; value: ReactNode }) {
-  return (
-    <div className="flex items-baseline justify-between gap-2">
-      <span className="text-xs uppercase tracking-widest text-muted-foreground">{label}</span>
-      <span className="font-data text-xs tabular-nums">{value}</span>
-    </div>
-  );
+const LOAD_TONE: Record<string, Tone> = {
+  nominal: "default",
+  alert: "warning",
+  critical: "danger",
+  standby: "default",
+};
+
+const LOAD_LABEL: Record<string, string> = {
+  nominal: "Within capacity",
+  alert: "Near capacity",
+  critical: "Over capacity",
+  standby: "Within capacity",
+};
+
+function compareRows(a: RegionRow, b: RegionRow, sort: DataListSort): number {
+  const direction = sort.dir === "asc" ? 1 : -1;
+  if (sort.id === "name") return a.name.localeCompare(b.name) * direction;
+  const key = sort.id as "active" | "rt" | "hospitalLoad";
+  return (a[key] - b[key]) * direction;
 }
 
 export interface RegionReadoutProps {
@@ -50,9 +70,14 @@ export function RegionReadout({
   history,
   day,
 }: RegionReadoutProps) {
+  const [sort, setSort] = useState<DataListSort>({ id: "active", dir: "desc" });
   const rows = useMemo(
     () => regionRows(tree, nodes, epiFor, params, contactModifier),
     [tree, nodes, epiFor, params, contactModifier],
+  );
+  const visibleRows = useMemo(
+    () => [...rows].sort((a, b) => compareRows(a, b, sort)).slice(0, ROW_LIMIT),
+    [rows, sort],
   );
   const selectedRow = useMemo(
     () => (selected ? regionRows(tree, [selected], epiFor, params, contactModifier)[0] : null),
@@ -87,6 +112,68 @@ export function RegionReadout({
 
   const tier = selected ? patchTier(selected) : null;
   const breadcrumb = selected ? patchBreadcrumb(tree, selected) : [];
+  const loadStatus = selectedRow ? statusOfLoad(selectedRow.hospitalLoad) : null;
+
+  const columns: Array<DataListColumn<RegionRow>> = [
+    {
+      id: "name",
+      label: "Region",
+      render: (row) => <span className="block max-w-44 truncate uppercase">{row.name}</span>,
+    },
+    {
+      id: "active",
+      label: "Active",
+      align: "right",
+      render: (row) => {
+        const delta = activeDelta.get(row.id) ?? 0;
+        return (
+          <span className="inline-flex items-center justify-end gap-1">
+            {formatCompact(row.active)}
+            <span
+              className={`inline-flex min-w-9 justify-end ${
+                delta > 0
+                  ? "text-destructive"
+                  : delta < 0
+                    ? "text-success"
+                    : "text-muted-foreground/50"
+              }`}
+            >
+              {delta > 0 ? "▲" : delta < 0 ? "▼" : "·"}
+              {delta === 0 ? "0" : formatCompact(Math.abs(delta))}
+            </span>
+          </span>
+        );
+      },
+    },
+    {
+      id: "rt",
+      label: "Rt",
+      align: "right",
+      render: (row) => (
+        <span className={row.rt > 1 ? "text-destructive" : "text-success"}>
+          {row.rt.toFixed(2)}
+        </span>
+      ),
+    },
+    {
+      id: "hospitalLoad",
+      label: "Load",
+      align: "right",
+      render: (row) => (
+        <span
+          className={
+            LOAD_TONE[statusOfLoad(row.hospitalLoad)] === "danger"
+              ? "text-destructive"
+              : LOAD_TONE[statusOfLoad(row.hospitalLoad)] === "warning"
+                ? "text-warning"
+                : ""
+          }
+        >
+          {Math.round(row.hospitalLoad * 100)}%
+        </span>
+      ),
+    },
+  ];
 
   return (
     <Frame stacked dense className="shrink-0">
@@ -104,104 +191,96 @@ export function RegionReadout({
       </FrameHeader>
 
       <FramePanel className="flex flex-col gap-2">
-        <div className="flex items-start justify-between gap-2">
-          <div className="flex min-w-0 flex-col gap-0.5">
-            <span className="flex items-center gap-2">
-              <span className="text-xs uppercase tracking-widest text-muted-foreground">
-                Selected region
-              </span>
-              {tier && <Badge variant="outline">{tier}</Badge>}
-            </span>
-            <span className="truncate font-display text-base font-semibold uppercase tracking-tight">
-              {selectedRow?.name ?? "None"}
-            </span>
-            <span className="truncate text-xs text-muted-foreground">
-              {breadcrumb.length > 0 ? breadcrumb.join(" / ") : "Pick a region to inspect"}
-            </span>
-            <span className="flex h-4 items-center gap-2 font-data text-xs uppercase tracking-widest">
-              {selected && (
-                <>
-                  <button
-                    type="button"
-                    className="text-primary hover:underline"
-                    onClick={() => onSelect(null)}
-                  >
-                    Clear
-                  </button>
-                  <span className="text-muted-foreground/60">/</span>
-                  <button
-                    type="button"
-                    className="text-primary hover:underline"
-                    onClick={() =>
-                      downloadCsv(
-                        `dollar-flu-${selected}-day${day}.csv`,
-                        seriesCsv(toSeries(history, selected, tree)),
-                      )
-                    }
-                  >
-                    + Export CSV
-                  </button>
-                </>
-              )}
-            </span>
-          </div>
-          {selected && (
-            <Button
-              size="icon-sm"
-              variant="ghost"
-              aria-label="Clear selection"
-              onClick={() => onSelect(null)}
-            >
-              <X aria-hidden="true" />
-            </Button>
-          )}
-        </div>
-
-        <div className="min-h-24">
-          {selectedRow ? (
+        {selectedRow && tier && loadStatus ? (
+          <Dossier
+            title={selectedRow.name}
+            meta={`${tier} · ${breadcrumb.length > 0 ? breadcrumb.join(" / ") : "Selected region"}`}
+            attribution={selectedRow.id}
+            level={`${appConfig.levels[level]} level`}
+            actions={
+              <>
+                <StatusTag status={loadStatus}>{LOAD_LABEL[loadStatus]}</StatusTag>
+                <BracketButton size="sm" variant="ghost" onClick={() => onSelect(null)}>
+                  Clear
+                </BracketButton>
+                <BracketButton
+                  size="sm"
+                  variant="ghost"
+                  onClick={() =>
+                    downloadCsv(
+                      `dollar-flu-${selectedRow.id}-day${day}.csv`,
+                      seriesCsv(toSeries(history, selectedRow.id, tree)),
+                    )
+                  }
+                >
+                  Export CSV
+                </BracketButton>
+              </>
+            }
+          >
             <div className="grid grid-cols-2 gap-x-4 gap-y-1">
               <StatLine label="Active" value={formatCompact(selectedRow.active)} />
               <StatLine
                 label="Rt"
-                value={
-                  <Badge variant={selectedRow.rt > 1 ? "destructive-light" : "success-light"}>
-                    {selectedRow.rt.toFixed(2)}
-                  </Badge>
-                }
+                value={selectedRow.rt.toFixed(2)}
+                tone={selectedRow.rt > 1 ? "danger" : "success"}
               />
               <StatLine
                 label="Beds"
                 value={`${formatCompact(selectedRow.hospitalized)} / ${formatCompact(selectedRow.capacity)}`}
+                meter={selectedRow.hospitalLoad}
+                tone={LOAD_TONE[loadStatus]}
               />
-              <StatLine label="Deaths" value={formatCompact(selectedRow.deaths)} />
-              <StatLine label="Immune" value={`${selectedRow.immunePct.toFixed(1)}%`} />
+              <StatLine label="Deaths" value={formatCompact(selectedRow.deaths)} tone="danger" />
+              <StatLine
+                label="Immune"
+                value={selectedRow.immunePct.toFixed(1)}
+                unit="%"
+                meter={selectedRow.immunePct / 100}
+                tone="success"
+              />
               <StatLine label="Population" value={formatCompact(selectedRow.population)} />
             </div>
-          ) : (
+            <div className="h-5">
+              {series.length > 1 && (
+                <Sparkline values={series} className="h-5 w-full text-primary/70" />
+              )}
+            </div>
+          </Dossier>
+        ) : (
+          <Dossier
+            title="No region selected"
+            meta={`${appConfig.levels[level]} level`}
+            attribution={breadcrumb.length > 0 ? breadcrumb.join(" / ") : undefined}
+          >
             <p className="text-sm text-muted-foreground">
               Click a region on the map or a row below to inspect it.
             </p>
-          )}
-        </div>
-
-        <div className="h-5">
-          {series.length > 1 && (
-            <Sparkline values={series} className="h-5 w-full text-primary/70" />
-          )}
-        </div>
+          </Dossier>
+        )}
       </FramePanel>
 
       <FramePanel className="p-0">
         {rows.length > 0 ? (
-          <RegionTable
-            rows={rows}
-            selected={selected}
-            onSelect={onSelect}
-            activeDelta={activeDelta}
-            limit={ROW_LIMIT}
+          <DataList
+            rows={visibleRows}
+            columns={columns}
+            rowKey={(row) => row.id}
+            selectedKey={selected}
+            onSelect={(row) => onSelect(row.id)}
+            sort={sort}
+            onSortChange={setSort}
+            className="max-h-40"
           />
         ) : (
-          <p className="p-3 text-xs text-muted-foreground">No regions at this level.</p>
+          <div className="flex flex-col items-start gap-2 p-3">
+            <p className="text-xs text-muted-foreground">No regions at this level.</p>
+            {selected && (
+              <BracketButton size="sm" variant="bracket" onClick={() => onSelect(null)}>
+                Clear selection
+              </BracketButton>
+            )}
+          </div>
         )}
       </FramePanel>
     </Frame>

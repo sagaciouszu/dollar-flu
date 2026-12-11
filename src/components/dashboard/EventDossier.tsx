@@ -6,6 +6,7 @@ import { eventKey } from "@/lib/event-key";
 import { levelForRegion } from "@/lib/regions";
 import { statusOfSeverity } from "@/lib/status";
 import { directiveById, directiveCost } from "@/sim/directives";
+import { archiveById } from "@/sim/model/archive";
 import type { EventSeverity } from "@/sim/types";
 import { useSandbox } from "@/store/sandbox";
 
@@ -24,6 +25,7 @@ export function EventDossier() {
   const dossierEvent = useSandbox((s) => s.dossierEvent);
   const closeDossier = useSandbox((s) => s.closeDossier);
   const openDossier = useSandbox((s) => s.openDossier);
+  const openArchive = useSandbox((s) => s.openArchive);
   const selectPatch = useSandbox((s) => s.selectPatch);
   const setLevel = useSandbox((s) => s.setLevel);
   const play = useSandbox((s) => s.play);
@@ -165,6 +167,20 @@ export function EventDossier() {
               <p className="border-l border-border/60 pl-2 font-data text-xs italic text-muted-foreground">
                 {event.lore}
               </p>
+            )}
+
+            {event.archiveId && (
+              <BracketButton
+                size="sm"
+                variant="bracket"
+                onClick={() => {
+                  closeDossier();
+                  openArchive(event.archiveId);
+                }}
+              >
+                Archive · {event.archiveId}
+                {archiveById(event.archiveId) ? ` — ${archiveById(event.archiveId)?.title}` : ""}
+              </BracketButton>
             )}
 
             {event.stats !== undefined && event.stats.length > 0 && (

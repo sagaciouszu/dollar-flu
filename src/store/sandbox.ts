@@ -69,6 +69,11 @@ export interface SandboxState extends RunState {
   dossierEvent: string | null;
   openDossier: (id: string) => void;
   closeDossier: () => void;
+  /** Archive overlay visibility/entry. UI-only: never part of a run config or share code. */
+  archiveOpen: boolean;
+  archiveEntry: string | null;
+  openArchive: (id?: string) => void;
+  closeArchive: () => void;
   applyPreset: (id: PresetId) => void;
   start: (config: RunConfig) => void;
   play: () => void;
@@ -183,6 +188,8 @@ export const createSandboxStore = () =>
       presetId: "canon",
       focusedEvent: null,
       dossierEvent: null,
+      archiveOpen: false,
+      archiveEntry: null,
 
       focusEvent: (focusedEvent) => set({ focusedEvent }),
       openDossier: (dossierEvent) => {
@@ -197,6 +204,11 @@ export const createSandboxStore = () =>
         set({ dossierEvent, focusedEvent: dossierEvent });
       },
       closeDossier: () => set({ dossierEvent: null }),
+      openArchive: (id) => {
+        get().pause();
+        set({ archiveOpen: true, ...(id === undefined ? {} : { archiveEntry: id }) });
+      },
+      closeArchive: () => set({ archiveOpen: false }),
       applyPreset: (id) => {
         debugLog.info("run", "preset applied", { preset: id });
         set({ ...freshRun(PRESETS[id]), playing: false, detectedDay: null, presetId: id });

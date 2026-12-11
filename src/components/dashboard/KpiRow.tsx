@@ -1,73 +1,29 @@
 import { Activity } from "lucide-react";
-import type { ReactNode } from "react";
 import { EpidemicCurve } from "@/components/dashboard/EpidemicCurve";
 import { SectionHeading } from "@/components/dashboard/SectionHeading";
 import { Sparkline } from "@/components/dashboard/Sparkline";
-import { Badge } from "@/components/reui/badge";
 import { Frame, FrameHeader, FramePanel } from "@/components/shd/frame";
-import { InfoTip } from "@/components/ui-hints/InfoTip";
+import { StatLine, StatusTag, type Tone } from "@/components/shd/kit";
 import { appConfig } from "@/config/app";
 import { formatCompact, kpis, toSeries } from "@/lib/series";
+import { statusOfLoad } from "@/lib/status";
+import { cfrAtLoad } from "@/sim/disease";
 import { combinedModifier } from "@/sim/interventions";
 import { PATCH_TREE, useCapacityPer100k, useSandbox } from "@/store/sandbox";
 
-const RT_HINT =
-  "Rt (effective reproduction number): how many people one infected person goes on to infect. Below 1 the outbreak shrinks; above 1 it grows.";
+const LOAD_TONE: Record<string, Tone> = {
+  nominal: "default",
+  alert: "warning",
+  critical: "danger",
+  standby: "default",
+};
 
-const IMMUNE_HINT =
-  "Share of the population that has recovered and is immune. The bar is the herd-immunity target implied by this R0.";
-
-const BEDS_HINT =
-  "Hospitalized people against available beds. The bar fills at capacity; above it, care is overwhelmed and fatality climbs.";
-
-function Meter({
-  value,
-  tone = "default",
-}: {
-  value: number;
-  tone?: "danger" | "success" | "default";
-}) {
-  const fill =
-    tone === "danger" ? "bg-destructive" : tone === "success" ? "bg-success" : "bg-primary";
-  return (
-    <div className="h-1 w-full overflow-hidden bg-muted" aria-hidden="true">
-      <div
-        className={`hud-segments h-full ${fill}`}
-        style={{ width: `${Math.min(100, Math.max(0, value * 100))}%` }}
-      />
-    </div>
-  );
-}
-
-function Stat({
-  label,
-  hint,
-  value,
-  valueClassName,
-  meter,
-  meterTone,
-}: {
-  label: string;
-  hint?: string;
-  value: ReactNode;
-  valueClassName?: string;
-  meter?: number;
-  meterTone?: "danger" | "success" | "default";
-}) {
-  return (
-    <div className="flex min-w-0 flex-col gap-1">
-      <span className="hud-meta truncate">
-        {hint ? <InfoTip hint={hint}>{label}</InfoTip> : label}
-      </span>
-      <span
-        className={`block h-4 truncate font-data text-sm leading-none tabular-nums ${valueClassName ?? ""}`}
-      >
-        {value}
-      </span>
-      {meter !== undefined && <Meter value={meter} tone={meterTone} />}
-    </div>
-  );
-}
+const LOAD_LABEL: Record<string, string> = {
+  nominal: "Within capacity",
+  alert: "Near capacity",
+  critical: "Over capacity",
+  standby: "Within capacity",
+};
 
 export function KpiRow() {
   const history = useSandbox((s) => s.history);
@@ -106,7 +62,10 @@ export function KpiRow() {
   const population = Math.max(1, PATCH_TREE.nodes.get(id)?.population ?? 1);
   const activePer100k = (k.active / population) * 1e5;
   const hospitalLoad = k.capacity > 0 ? k.hospitalized / k.capacity : 0;
-  const overCapacity = k.hospitalized > k.capacity;
+  const loadStatus = statusOfLoad(hospitalLoad);
+  // Fatality is a ramp, not a cliff: cfrAtLoad eases from the baseline CFR at
+  // 50% load to the overwhelmed CFR at 150% load (see src/sim/disease.ts).
+  const cfrNow = cfrAtLoad(config.params.cfr, config.params.cfrOverwhelmed, hospitalLoad);
   const herdTarget = config.params.r0 > 1 ? (1 - 1 / config.params.r0) * 100 : 0;
 
   const series = toSeries(history, id).filter((point) => point.day <= day);
@@ -190,53 +149,39 @@ export function KpiRow() {
             </div>
           </div>
 
-          <div className="grid grid-cols-4 gap-2 border-t border-border/60 pt-2">
-            <Stat
+          <div className="grid grid-cols-2 gap-x-4 gap-y-2 border-t border-border/60 pt-2">
+            <StatLine
               label="Rt"
-              hint={RT_HINT}
               value={k.rt.toFixed(2)}
-              valueClassName={k.rt > 1 ? "text-destructive" : "text-success"}
               meter={k.rt / 4}
-              meterTone={k.rt > 1 ? "danger" : "success"}
+              tone={k.rt > 1 ? "danger" : "success"}
             />
-            <Stat
+            <StatLine
               label="Immune"
-              hint={IMMUNE_HINT}
-              value={`${k.immunePct.toFixed(1)}%`}
-              valueClassName="text-success"
+              value={k.immunePct.toFixed(1)}
+              unit="%"
               meter={k.immunePct / 100}
-              meterTone="success"
+              tone="success"
             />
-            <Stat
-              label="Deaths"
-              value={formatCompact(k.deaths)}
-              valueClassName="text-destructive"
-            />
-            <Stat
+            <StatLine label="Deaths" value={formatCompact(k.deaths)} tone="danger" />
+            <StatLine
               label="Beds"
-              hint={BEDS_HINT}
-              value={
-                <>
-                  {formatCompact(k.hospitalized)}
-                  <span className="text-xs text-muted-foreground">
-                    {" "}
-                    / {formatCompact(k.capacity)}
-                  </span>
-                </>
-              }
-              valueClassName={overCapacity ? "text-destructive" : undefined}
+              value={`${formatCompact(k.hospitalized)} / ${formatCompact(k.capacity)}`}
               meter={hospitalLoad}
-              meterTone={overCapacity ? "danger" : "default"}
+              tone={LOAD_TONE[loadStatus]}
             />
           </div>
 
-          <div className="flex min-h-5 flex-nowrap items-center gap-1 overflow-hidden border-t border-border/60 pt-2 whitespace-nowrap">
-            <Badge variant={k.rt > 1 ? "destructive-light" : "success-light"}>
+          <p className="font-data text-xs leading-relaxed text-muted-foreground">
+            CFR ramps between 50% and 150% of bed load: {(cfrNow * 100).toFixed(2)}% at{" "}
+            {Math.round(hospitalLoad * 100)}% load.
+          </p>
+
+          <div className="flex min-h-5 flex-wrap items-center gap-1 border-t border-border/60 pt-2">
+            <StatusTag status={k.rt > 1 ? "critical" : "nominal"}>
               {k.rt > 1 ? "Growing" : "Contained"}
-            </Badge>
-            <Badge variant={overCapacity ? "destructive-light" : "success-light"}>
-              {overCapacity ? "Over capacity" : "Within capacity"}
-            </Badge>
+            </StatusTag>
+            <StatusTag status={loadStatus}>{LOAD_LABEL[loadStatus]}</StatusTag>
             <span className="ml-auto font-data text-xs tabular-nums text-muted-foreground">
               herd ~{Math.round(herdTarget)}%
             </span>
