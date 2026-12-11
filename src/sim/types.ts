@@ -174,10 +174,22 @@ export interface EventStat {
   value: string;
 }
 
+/** A measure the engine enacts (replacing any active entry of its kind) when an event fires. */
+export interface EventMeasureEffect {
+  kind: InterventionKind;
+  strength: number;
+  /** Duration in days from the firing day; the enacted entry ends after it. */
+  days: number;
+}
+
 /** Side effects applied by the engine when an event fires. */
 export interface EventEffects {
   /** Delta applied to government trust (clamped 0-1 by the engine). */
   trustGovernment?: number;
+  /** Delta applied to public-health trust (clamped 0-1 by the engine). */
+  trustPublicHealth?: number;
+  /** Measure enacted for `days`, replacing any active entry of the same kind. */
+  measure?: EventMeasureEffect;
 }
 
 export interface EventRecord {
