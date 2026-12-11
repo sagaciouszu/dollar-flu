@@ -1,0 +1,166 @@
+import { type KeyboardEvent, useRef } from "react";
+import { cn } from "@/lib/utils";
+import type { ArchiveEntry, Chapter } from "@/sim/model/archive";
+import { ArchiveCard } from "./ArchiveCard";
+
+export interface ArchiveIndexProps {
+  entries: ArchiveEntry[];
+  chapters: Chapter[];
+  selectedId?: string;
+  onSelect: (id: string) => void;
+  className?: string;
+}
+
+/**
+ * The chaptered archive: a two-column index and detail. Chapters sort by
+ * their order field - never by insertion order - and entries keep their
+ * given order inside a chapter. The left column lists entry buttons under
+ * each chapter heading; the selected entry carries data-selected and the
+ * same orange left bracket as DataList, moves with ArrowUp/ArrowDown, and
+ * activates with Enter/Space (native button keys). The right column is
+ * the selected entry's ArchiveCard, falling back to the first entry in
+ * chapter order when selectedId matches nothing.
+ */
+export function ArchiveIndex({
+  entries,
+  chapters,
+  selectedId,
+  onSelect,
+  className,
+}: ArchiveIndexProps) {
+  const listRef = useRef<HTMLDivElement>(null);
+  const orderedChapters = [...chapters].sort((a, b) => a.order - b.order);
+  const byChapter = new Map<string, ArchiveEntry[]>();
+  for (const chapter of orderedChapters) byChapter.set(chapter.id, []);
+  for (const entry of entries) {
+    const bucket = byChapter.get(entry.chapter);
+    if (bucket) bucket.push(entry);
+    else byChapter.set(entry.chapter, [entry]);
+  }
+  // Chapters present only in entries still render, after the known ones.
+  const orphanChapters = [...byChapter.keys()].filter(
+    (id) => !orderedChapters.some((c) => c.id === id),
+  );
+
+  const orderedEntries = orderedChapters.flatMap((chapter) => byChapter.get(chapter.id) ?? []);
+  const selected =
+    entries.find((entry) => entry.id === selectedId) ?? orderedEntries[0] ?? entries[0] ?? null;
+
+  function handleEntryKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    const buttons = Array.from(
+      listRef.current?.querySelectorAll<HTMLButtonElement>("[data-entry-id]") ?? [],
+    );
+    const index = buttons.indexOf(event.currentTarget);
+    if (index === -1) return;
+    event.preventDefault();
+    const next =
+      buttons[
+        event.key === "ArrowDown" ? Math.min(index + 1, buttons.length - 1) : Math.max(index - 1, 0)
+      ];
+    next?.focus();
+    const id = next?.getAttribute("data-entry-id");
+    if (id) onSelect(id);
+  }
+
+  if (entries.length === 0) {
+    return (
+      <div className={cn("flex flex-col items-start gap-2 py-4", className)}>
+        <p className="hud-title text-sm font-semibold">No archive entries</p>
+        <p className="text-sm text-muted-foreground">Nothing has been filed in this archive yet.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className={cn("grid min-w-0 gap-6 md:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]", className)}
+    >
+      <div ref={listRef} className="flex min-w-0 flex-col gap-4">
+        {orderedChapters.map((chapter) => {
+          const chapterEntries = byChapter.get(chapter.id) ?? [];
+          return (
+            <section
+              key={chapter.id}
+              aria-labelledby={`archive-chapter-${chapter.id}`}
+              className="flex flex-col gap-1"
+            >
+              <h4 id={`archive-chapter-${chapter.id}`} className="hud-title text-sm font-semibold">
+                {chapter.title}
+              </h4>
+              {chapter.summary && (
+                <p className="text-xs text-muted-foreground">{chapter.summary}</p>
+              )}
+              {chapterEntries.length === 0 ? (
+                <p className="text-xs text-muted-foreground">No entries</p>
+              ) : (
+                <ul className="flex flex-col">
+                  {chapterEntries.map((entry) => {
+                    const marked = entry.id === selected?.id;
+                    return (
+                      <li key={entry.id}>
+                        <button
+                          type="button"
+                          data-entry-id={entry.id}
+                          data-selected={marked ? "" : undefined}
+                          aria-current={marked ? "true" : undefined}
+                          onClick={() => onSelect(entry.id)}
+                          onKeyDown={handleEntryKeyDown}
+                          className={cn(
+                            "relative flex w-full cursor-pointer flex-col gap-0.5 border-b border-border py-1.5 pr-2 pl-4 text-left transition-colors outline-none last:border-b-0 hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-inset",
+                            marked && "font-medium text-foreground",
+                          )}
+                        >
+                          {marked && (
+                            <span
+                              aria-hidden="true"
+                              className="pointer-events-none absolute inset-y-1 left-0 w-2 border-y border-l-2 border-primary"
+                            />
+                          )}
+                          <span className="hud-meta hud-value">{entry.id}</span>
+                          <span className="text-sm break-words">{entry.title}</span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </section>
+          );
+        })}
+        {orphanChapters.map((chapterId) => (
+          <section key={chapterId} className="flex flex-col gap-1">
+            <ul className="flex flex-col">
+              {(byChapter.get(chapterId) ?? []).map((entry) => {
+                const marked = entry.id === selected?.id;
+                return (
+                  <li key={entry.id}>
+                    <button
+                      type="button"
+                      data-entry-id={entry.id}
+                      data-selected={marked ? "" : undefined}
+                      aria-current={marked ? "true" : undefined}
+                      onClick={() => onSelect(entry.id)}
+                      onKeyDown={handleEntryKeyDown}
+                      className="relative flex w-full cursor-pointer flex-col gap-0.5 border-b border-border py-1.5 pr-2 pl-4 text-left transition-colors outline-none last:border-b-0 hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-inset"
+                    >
+                      {marked && (
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-y-1 left-0 w-2 border-y border-l-2 border-primary"
+                        />
+                      )}
+                      <span className="hud-meta hud-value">{entry.id}</span>
+                      <span className="text-sm break-words">{entry.title}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
+      </div>
+      <div className="min-w-0">{selected && <ArchiveCard entry={selected} />}</div>
+    </div>
+  );
+}
