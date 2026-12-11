@@ -35,6 +35,7 @@ export { SettingRow, type SettingRowProps } from "./SettingRow";
 export { StatLine, type StatLineProps, type Tone } from "./StatLine";
 export { StatusTag } from "./StatusTag";
 export { TabStrip, type TabStripProps, type TabStripTab } from "./TabStrip";
+export { TerminalDialog, type TerminalDialogProps } from "./TerminalDialog";
 export { TickSlider, type TickSliderProps } from "./TickSlider";
 export {
   TransmissionFeed,
