@@ -1,20 +1,11 @@
+import { MEASURES } from "@/sim/model/measures";
 import type { PresetId } from "@/sim/presets";
 import type { DiseaseParams, InterventionKind } from "@/sim/types";
 
-/** Human names for intervention kinds - used everywhere in the UI. */
-export const INTERVENTION_LABELS: Record<InterventionKind, string> = {
-  isolation: "Isolation",
-  ringVax: "Ring vaccination",
-  massVax: "Mass vaccination",
-  schoolClosure: "School closures",
-  workplace: "Workplace distancing",
-  masking: "Masking & caution",
-  travelDomestic: "Domestic travel limits",
-  travelIntl: "International travel limits",
-  surge: "Hospital surge",
-  bankHoliday: "Bank holiday",
-  depositGuarantee: "Deposit guarantee",
-};
+/** Human names for intervention kinds, derived from the measure registry. */
+export const INTERVENTION_LABELS: Record<InterventionKind, string> = Object.fromEntries(
+  Object.entries(MEASURES).map(([kind, def]) => [kind, def.label]),
+) as Record<InterventionKind, string>;
 
 /** Plain-language explanation of each measure, shown on hover. */
 export const INTERVENTION_HINTS: Record<InterventionKind, string> = {
@@ -25,6 +16,13 @@ export const INTERVENTION_HINTS: Record<InterventionKind, string> = {
   schoolClosure: "Close schools to reduce mixing among children and their families.",
   workplace: "Remote work and lower office density to reduce adult contacts.",
   masking: "Masks, hygiene and voluntary caution reduce transmission per contact.",
+  gatheringLimit:
+    "Cap attendance at gatherings. Tighter caps cut contacts more: 23% at ≤1,000 people, 34% at ≤100, 42% at ≤10.",
+  lockdown:
+    "Stay-at-home orders through area cordons to a hard lockdown. The strongest contact cut available, and the hardest to sustain.",
+  curfew: "Restrict movement to night hours. A modest contact cut.",
+  travelQuarantine:
+    "Hold arrivals in quarantine so incoming travellers seed few new outbreaks. No direct contact effect - it acts on travel between patches.",
   travelDomestic: "Limit movement inside the country, slowing spread to new cities.",
   travelIntl: "Limit arrivals from abroad, slowing the seeding of new countries.",
   surge: "Add beds, staff and equipment so hospitals cope for longer.",

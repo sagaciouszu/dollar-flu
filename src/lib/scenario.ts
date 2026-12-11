@@ -37,8 +37,12 @@ const InterventionSchema = z.object({
     "schoolClosure",
     "workplace",
     "masking",
+    "gatheringLimit",
+    "lockdown",
+    "curfew",
     "travelDomestic",
     "travelIntl",
+    "travelQuarantine",
     "surge",
     "bankHoliday",
     "depositGuarantee",
@@ -59,6 +63,10 @@ const DirectiveIdSchema = z.enum([
   "surge-beds",
   "bank-holiday",
   "guarantee-deposits",
+  "limit-gatherings",
+  "order-lockdown",
+  "impose-curfew",
+  "quarantine-arrivals",
 ]);
 
 const ScriptedBeatSchema = z.object({
