@@ -1,5 +1,7 @@
 import { Radar } from "lucide-react";
+import { BracketButton } from "./BracketButton";
 import { Frame } from "./Frame";
+import { KeycapBar } from "./Keycap";
 import { SectionHeader } from "./SectionHeader";
 import { StatusTag } from "./StatusTag";
 
@@ -138,6 +140,47 @@ export function KitGallery() {
         <p className="text-sm text-muted-foreground">
           <code>StatusTag</code> - always a glyph plus the word, coloured by the status manifest and
           exposed as <code>data-status</code>.
+        </p>
+      </section>
+
+      <hr className="shd-rule" />
+
+      <section aria-labelledby="kit-gallery-keys" className="flex flex-col gap-3">
+        <h2 id="kit-gallery-keys" className="hud-title text-sm">
+          Keycaps
+        </h2>
+        <KeycapBar
+          items={[
+            { key: "SPACE", label: "Play / pause" },
+            { key: "ESC", label: "Clear" },
+          ]}
+          trailing={<span>v0.3.0</span>}
+        />
+        <p className="text-sm text-muted-foreground">
+          <code>Keycap</code> is a bordered mono <code>&lt;kbd&gt;</code> with an optional action
+          label. <code>KeycapBar</code> is the persistent bottom strip: every key with its label,
+          plus a trailing slot on the right edge.
+        </p>
+      </section>
+
+      <hr className="shd-rule" />
+
+      <section aria-labelledby="kit-gallery-buttons" className="flex flex-col gap-3">
+        <h2 id="kit-gallery-buttons" className="hud-title text-sm">
+          Bracket buttons
+        </h2>
+        <div className="flex flex-wrap items-center gap-2">
+          <BracketButton variant="solid">Play</BracketButton>
+          <BracketButton variant="ghost">Ghost</BracketButton>
+          <BracketButton variant="bracket">Bracket</BracketButton>
+          <BracketButton variant="bracket" size="sm">
+            Small
+          </BracketButton>
+        </div>
+        <p className="text-sm text-muted-foreground">
+          <code>BracketButton</code> on the Base UI Button primitive. <code>solid</code> is the only
+          filled variant - the one orange action; <code>ghost</code> and <code>bracket</code> are
+          text/outline only.
         </p>
       </section>
     </main>
