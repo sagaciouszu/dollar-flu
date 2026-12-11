@@ -52,6 +52,7 @@ export class OutbreakEngine {
   private readonly eventDefs: EventDef[];
   private currentDay = 0;
   private interventions: Intervention[];
+  private prevWorldActive: number | undefined;
 
   constructor(tree: PatchTree, config: RunConfig) {
     this.tree = tree;
@@ -92,6 +93,15 @@ export class OutbreakEngine {
 
   private collectEvents(day: number): void {
     const runConfig = { ...this.config, interventions: this.interventions };
+    const entries = activeInterventions(runConfig, day);
+    const world = this.aggregate("WORLD");
+    const worldActive =
+      world.e.reduce((acc, value) => acc + value, 0) +
+      world.i.reduce((acc, value) => acc + value, 0) +
+      world.h;
+    const worldActiveDelta =
+      this.prevWorldActive === undefined ? 0 : worldActive - this.prevWorldActive;
+    this.prevWorldActive = worldActive;
     const ctx: EventContext = {
       day,
       tree: this.tree,
@@ -101,13 +111,49 @@ export class OutbreakEngine {
       interventions: new Set(this.config.interventions.map((entry) => entry.kind)),
       strain: this.config.strain ?? 0,
       trustGovernment: resolveTrust(this.config, "contact"),
-      entries: activeInterventions(runConfig, day),
+      trustPublicHealth: resolveTrust(this.config, "medical"),
+      entries,
+      vaccineReleased: entries.some((entry) => entry.kind === "massVax"),
+      worldActiveDelta,
+      worldActiveCasesFalling: worldActiveDelta < 0,
+      recentlyEndedEntries: this.interventions.filter(
+        (entry) =>
+          (entry.kind === "travelDomestic" ||
+            entry.kind === "travelIntl" ||
+            entry.kind === "travelQuarantine") &&
+          entry.endDay !== undefined &&
+          day - entry.endDay >= 0 &&
+          day - entry.endDay <= 7,
+      ),
     };
     const records = evaluateEvents(this.eventDefs, ctx, this.eventMemory);
     for (const record of records) {
       const delta = record.effects?.trustGovernment;
       if (delta) {
         this.setTrustReservoir("government", resolveTrust(this.config, "contact") + delta);
+      }
+      const publicHealthDelta = record.effects?.trustPublicHealth;
+      if (publicHealthDelta) {
+        this.setTrustReservoir(
+          "publicHealth",
+          resolveTrust(this.config, "medical") + publicHealthDelta,
+        );
+      }
+      const measure = record.effects?.measure;
+      if (measure) {
+        // Enact the measure for its duration, replacing any active entry of
+        // the same kind (e.g. a vaccine-safety-shock pause replaces the
+        // running massVax campaign with a strength-0 entry for 14 days).
+        this.interventions = [
+          ...this.interventions.filter((entry) => entry.kind !== measure.kind),
+          {
+            kind: measure.kind,
+            startDay: record.day,
+            endDay: record.day + measure.days,
+            strength: measure.strength,
+          },
+        ];
+        this.config = { ...this.config, interventions: [...this.interventions] };
       }
       if (record.invalidatesInstance && record.instanceKey) {
         const sep = record.instanceKey.lastIndexOf(":");
