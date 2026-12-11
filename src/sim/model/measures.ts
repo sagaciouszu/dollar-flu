@@ -209,7 +209,7 @@ export const MEASURES: Record<InterventionKind, MeasureDef> = {
       provenance: "placeholder",
       confidence: "low",
       source: "docs/research/pandemic-measures/06-severe-reactions.md §5.7",
-      note: "Measure-level evidence is placeholder/low because the ceiling rung (R3 hard lockdown) is a placeholder calibration; the stay-at-home rung carries the research evidence.",
+      note: "Placeholder/low retained after the 2026-12-10 balance pass: corpus estimates disagree by definition (US lockdown 54.4% [44.7-62.7], Flaxman 81% [75-87] critiqued as not identifiable, Brauner additional stay-at-home 13% [-5 to 31%], the last carried by rung 1). 0.55 sits at the US central estimate; no single central estimate exists for the R3 rung definition.",
     },
   },
   curfew: {
@@ -312,7 +312,7 @@ export const MEASURES: Record<InterventionKind, MeasureDef> = {
       provenance: "placeholder",
       confidence: "low",
       source: ".research/human-behaviour.md (1933 bank holiday; Greece 2015)",
-      note: "Mostly narrative: branches, queues and armoured carriers. Kept weak on purpose.",
+      note: "Mostly narrative: branches, queues and armoured carriers. Kept weak on purpose. Retained as placeholder after the 2026-12-10 balance pass: the corpus gives confidence-event evidence (1933 hoarding +33%) but no contact-reduction estimate for a bank holiday; 08-game-mapping §2 keeps the current value.",
     },
   },
   depositGuarantee: {

@@ -34,7 +34,7 @@ export const MONEY_EVIDENCE: EvidenceRef = {
   provenance: "placeholder",
   confidence: "low",
   source: "Task 7 money-pressure tuning (design values, brief-specified)",
-  note: "Weights deaths 0.5 / distrust 0.3 / strain 0.2; thresholds hoarding 0.45, run 0.8; relief credit 0.35; fomite k 1e-5. All queued for the balance pass.",
+  note: "Weights deaths 0.5 / distrust 0.3 / strain 0.2; thresholds hoarding 0.45, run 0.8; relief credit 0.35; fomite k 1e-5. Reviewed in the 2026-12-10 balance pass and retained as placeholders (docs/research/balance-2026-12-10.md).",
 };
 
 /** Daily fomite infection probability per susceptible at multiplier/factor 1. */
@@ -46,10 +46,10 @@ export const CASH_PRESSURE_THRESHOLDS = { hoarding: 0.45, run: 0.8 } as const;
 /** Score credit a deposit guarantee or bank holiday buys back; see MONEY_EVIDENCE. */
 export const CASH_RELIEF_CREDIT = 0.35;
 
-const DEATHS_WEIGHT = 0.5;
-const DISTRUST_WEIGHT = 0.3;
-const STRAIN_WEIGHT = 0.2;
-const STRAIN_SATURATION = 100;
+export const DEATHS_WEIGHT = 0.5;
+export const DISTRUST_WEIGHT = 0.3;
+export const STRAIN_WEIGHT = 0.2;
+export const STRAIN_SATURATION = 100;
 
 const clamp01 = (value: number): number => Math.min(1, Math.max(0, value));
 

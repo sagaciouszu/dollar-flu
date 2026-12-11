@@ -6,9 +6,23 @@ import {
 } from "@/sim/interventions";
 import type { EvidenceRef } from "@/sim/model/evidence";
 import { MEASURES } from "@/sim/model/measures";
-import { CASH_FOMITE_K, CASH_PRESSURE_THRESHOLDS, MONEY_EVIDENCE } from "@/sim/money";
+import {
+  CASH_FOMITE_K,
+  CASH_PRESSURE_THRESHOLDS,
+  CASH_RELIEF_CREDIT,
+  DEATHS_WEIGHT,
+  DISTRUST_WEIGHT,
+  MONEY_EVIDENCE,
+  STRAIN_SATURATION,
+  STRAIN_WEIGHT,
+} from "@/sim/money";
 import { PRESETS } from "@/sim/presets";
-import { TRAVEL_CALIBRATION } from "@/sim/travel";
+import {
+  SEVERITY_EVIDENCE,
+  SEVERITY_FATIGUE_HALF_LIFE_R3,
+  SEVERITY_FATIGUE_HALF_LIFE_R45,
+} from "@/sim/severity";
+import { TRAVEL_CALIBRATION, TRAVEL_REDUCTION_CAPS, VOLUNTARY_TRAVEL_DROP } from "@/sim/travel";
 
 /** One tunable number and where it comes from. */
 export interface BalanceRow {
@@ -25,6 +39,13 @@ const PLACEHOLDER: EvidenceRef = {
 };
 
 /** Known anchors for preset parameters; everything else is a placeholder. */
+const CAPACITY_EVIDENCE: EvidenceRef = {
+  provenance: "research",
+  confidence: "low",
+  source:
+    "US staffed hospital beds 269/100k (01-existing-evidence, High); 250 retained as the rounded cross-level scenario capacity (08-game-mapping keep)",
+};
+
 const PRESET_EVIDENCE: Record<string, EvidenceRef> = {
   "canon.incubationDays": {
     provenance: "canon",
@@ -51,7 +72,50 @@ const PRESET_EVIDENCE: Record<string, EvidenceRef> = {
     confidence: "medium",
     source: "Smallpox clinical course",
   },
+  // Calibrated in the 2026-12-10 balance pass (docs/research/balance-2026-12-10.md).
+  // Values unchanged; provenance upgraded only where the corpus names the number.
+  "extrapolated.r0": {
+    provenance: "research",
+    confidence: "medium",
+    source: "Variola major R0 4.5 (3.5-6.0); extrapolated is the smallpox-family preset",
+  },
+  "extrapolated.cfr": {
+    provenance: "research",
+    confidence: "medium",
+    source:
+      "30% fatality defines the extrapolated preset and matches Variola major CFR ~30% (20-50%)",
+  },
+  "canon.hospDays": {
+    provenance: "research",
+    confidence: "low",
+    source:
+      "00-green-poison §9: the research doc proposes 10 days for canon (canon course runs to weeks)",
+  },
+  "canon.initialImmuneFraction": {
+    provenance: "canon",
+    confidence: "medium",
+    source: "Wiki: 5% of the population is genetically immune (00-green-poison §2)",
+  },
+  "canon.vaccineEfficacy": {
+    provenance: "canon",
+    confidence: "high",
+    source:
+      "Canon: mass vaccination from existing smallpox stockpiles did not work (00-green-poison §2)",
+  },
+  "extrapolated.capacityPer100k": CAPACITY_EVIDENCE,
+  "canon.capacityPer100k": CAPACITY_EVIDENCE,
+  "smallpox-realistic.capacityPer100k": CAPACITY_EVIDENCE,
+  "mild.capacityPer100k": CAPACITY_EVIDENCE,
 };
+
+/** Presets that spread BASE inherit EXTRAPOLATED_PARAMS, so they share its evidence. */
+for (const presetId of ["no-response", "aggressive", "voluntary", "cordon", "border-only"]) {
+  for (const [key, evidence] of Object.entries(PRESET_EVIDENCE)) {
+    if (key.startsWith("extrapolated.")) {
+      PRESET_EVIDENCE[`${presetId}.${key.slice("extrapolated.".length)}`] = evidence;
+    }
+  }
+}
 
 /**
  * Every model constant that changes outcomes, flattened with its provenance.
@@ -124,7 +188,8 @@ export function balanceRows(): BalanceRow[] {
       evidence: {
         provenance: "placeholder",
         confidence: "low",
-        source: "TRAVEL_CALIBRATION in src/sim/travel.ts (world 1.0, US 1.5, NYC 2.0)",
+        source:
+          "TRAVEL_CALIBRATION in src/sim/travel.ts (world 1.0, US 1.5, NYC 2.0); air-gentler-than-commuting ordering per 04-mobility-travel, exact exponents are design choices",
       },
     });
     rows.push({
@@ -134,10 +199,46 @@ export function balanceRows(): BalanceRow[] {
       evidence: {
         provenance: "placeholder",
         confidence: "low",
-        source: "TRAVEL_CALIBRATION in src/sim/travel.ts (2 km floor at level 2)",
+        source:
+          "TRAVEL_CALIBRATION in src/sim/travel.ts (2 km floor at level 2 keeps borough pairs distinct); modelling floor, no corpus number",
       },
     });
   }
+  rows.push(
+    {
+      id: "travel.cap.border",
+      value: TRAVEL_REDUCTION_CAPS.border,
+      unit: "max travel reduction from a border closure at full strength",
+      evidence: {
+        provenance: "placeholder",
+        confidence: "low",
+        source:
+          "TRAVEL_REDUCTION_CAPS in src/sim/travel.ts; corpus gives border-closure Rt -0.62, not a travel cap (04-mobility-travel)",
+      },
+    },
+    {
+      id: "travel.cap.lockdown",
+      value: TRAVEL_REDUCTION_CAPS.lockdown,
+      unit: "max travel reduction from domestic movement limits at full strength",
+      evidence: {
+        provenance: "placeholder",
+        confidence: "low",
+        source:
+          "TRAVEL_REDUCTION_CAPS in src/sim/travel.ts; set near the 2020 mobility trough without treating a border measure as a lockdown",
+      },
+    },
+    {
+      id: "travel.voluntaryDrop",
+      value: VOLUNTARY_TRAVEL_DROP,
+      unit: "travel fall at full hospital load from voluntary response alone",
+      evidence: {
+        provenance: "placeholder",
+        confidence: "low",
+        source:
+          "voluntaryTravelScale in src/sim/travel.ts; corpus shows voluntary falls of 30-68% but no hospital-load elasticity (04-mobility-travel §4)",
+      },
+    },
+  );
   rows.push({
     id: "bundle.reductionCap",
     value: BUNDLE_REDUCTION_CAP,
@@ -166,6 +267,50 @@ export function balanceRows(): BalanceRow[] {
       value: CASH_FOMITE_K,
       unit: "daily fomite probability per susceptible at multiplier/factor 1",
       evidence: MONEY_EVIDENCE,
+    },
+  );
+  rows.push(
+    {
+      id: "cash.weight.deaths",
+      value: DEATHS_WEIGHT,
+      unit: "share of the cash-pressure score from log-scaled US deaths",
+      evidence: MONEY_EVIDENCE,
+    },
+    {
+      id: "cash.weight.distrust",
+      value: DISTRUST_WEIGHT,
+      unit: "share of the cash-pressure score from distrust (1 - trust)",
+      evidence: MONEY_EVIDENCE,
+    },
+    {
+      id: "cash.weight.strain",
+      value: STRAIN_WEIGHT,
+      unit: "share of the cash-pressure score from accumulated strain",
+      evidence: MONEY_EVIDENCE,
+    },
+    {
+      id: "cash.strainSaturation",
+      value: STRAIN_SATURATION,
+      unit: "strain level at which the strain component saturates",
+      evidence: MONEY_EVIDENCE,
+    },
+    {
+      id: "cash.reliefCredit",
+      value: CASH_RELIEF_CREDIT,
+      unit: "score credit from an active deposit guarantee or bank holiday",
+      evidence: MONEY_EVIDENCE,
+    },
+    {
+      id: "severity.fatigueHalfLife.r3",
+      value: SEVERITY_FATIGUE_HALF_LIFE_R3,
+      unit: "days (adherence half-life cap at restriction R3)",
+      evidence: SEVERITY_EVIDENCE,
+    },
+    {
+      id: "severity.fatigueHalfLife.r4r5",
+      value: SEVERITY_FATIGUE_HALF_LIFE_R45,
+      unit: "days (adherence half-life cap at restriction R4-R5)",
+      evidence: SEVERITY_EVIDENCE,
     },
   );
   rows.push({
