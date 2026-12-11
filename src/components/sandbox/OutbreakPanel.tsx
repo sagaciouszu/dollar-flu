@@ -1,5 +1,4 @@
-import { SettingRow } from "@/components/sandbox/SettingRow";
-import { ChoiceControl, SegmentedBool, TickSlider } from "@/components/shd/kit";
+import { ChoiceControl, SegmentedBool, SettingRow, TickSlider } from "@/components/shd/kit";
 import { CONFIG_HINTS, PARAM_HINTS, PRESET_HINTS, PRESET_LABELS } from "@/lib/labels";
 import type { PresetId } from "@/sim/presets";
 import type { DiseaseParams } from "@/sim/types";
