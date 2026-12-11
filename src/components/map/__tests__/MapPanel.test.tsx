@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { fireEvent, render } from "@testing-library/react";
 import { MapPanel } from "@/components/map/MapPanel";
 import { PATCH_META, POPULATION_ROWS } from "@/data/populations";
@@ -12,6 +13,11 @@ const props = {
   onSelect: () => {},
   onLevelChange: () => {},
 };
+
+it("keeps MapPanel under 150 lines", async () => {
+  const source = readFileSync("src/components/map/MapPanel.tsx", "utf8");
+  expect(source.split("\n").length).toBeLessThan(150);
+});
 
 it("renders one path per view node and changes with the level", () => {
   const { container, rerender } = render(<MapPanel {...props} level={0} />);
