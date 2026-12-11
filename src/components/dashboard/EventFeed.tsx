@@ -69,12 +69,11 @@ export function EventFeed() {
 
   const activate = (key: string) => {
     const entry = shown.find((candidate) => candidate.key === key);
-    // A directive row opens the event it answered; an event row opens itself.
-    const event =
-      entry?.event ??
-      (entry?.directive
-        ? events.find((candidate) => candidate.id === entry.directive?.eventId)
-        : undefined);
+    // Directive rows are informational only: firings of one event share the
+    // base id (distinguished by repeatKey), so resolving a directive back to
+    // an event could open the wrong firing. Event rows open themselves.
+    if (entry?.directive) return;
+    const event = entry?.event;
     if (!event) return;
     focusEvent(eventKey(event));
     if (event.patch) {
