@@ -137,11 +137,7 @@ it("labels provenance in fiction", () => {
   expect(screen.getByText("SHD ARCHIVE")).toBeInTheDocument();
   rerender(<ArchiveCard entry={entry({ provenance: "research" })} />);
   expect(screen.getByText("ANALYST MODEL")).toBeInTheDocument();
-  rerender(
-    <ArchiveCard
-      entry={entry({ provenance: "placeholder" } as unknown as Partial<ArchiveEntry>)}
-    />,
-  );
+  rerender(<ArchiveCard entry={entry({ provenance: "placeholder" })} />);
   expect(screen.getByText("AGENT NOTE")).toBeInTheDocument();
   rerender(<ArchiveCard entry={entry({ provenance: "wiki" })} />);
   expect(screen.getByText(/wiki/i)).toBeInTheDocument();
@@ -199,4 +195,37 @@ it("falls back to the first entry in chapter order for the detail", () => {
   const bank = entry({ id: "GP-01-01", title: "Cluster pattern confirmed" });
   render(<ArchiveIndex entries={[seal, bank]} chapters={CHAPTERS} onSelect={() => {}} />);
   expect(screen.getByRole("heading", { name: "Cluster pattern confirmed" })).toBeInTheDocument();
+});
+
+it("marks a selected orphan-chapter entry with the same cue as a known-chapter entry", () => {
+  const orphan = entry({
+    id: "GP-99-01",
+    chapter: "99-orphan" as ArchiveEntry["chapter"],
+    title: "Orphan selected entry",
+  });
+  render(
+    <ArchiveIndex
+      entries={[orphan]}
+      chapters={CHAPTERS}
+      selectedId="GP-99-01"
+      onSelect={() => {}}
+    />,
+  );
+  const button = screen.getByRole("button", { name: /orphan selected entry/i });
+  expect(button).toHaveAttribute("data-selected");
+  expect(button.className).toContain("font-medium");
+  expect(button.className).toContain("text-foreground");
+});
+
+it("never stamps unknown or missing provenance as canon", () => {
+  const { rerender } = render(
+    <ArchiveCard entry={entry({ provenance: "mystery" } as unknown as Partial<ArchiveEntry>)} />,
+  );
+  expect(screen.queryByText("SHD ARCHIVE")).not.toBeInTheDocument();
+  expect(screen.getByText(/mystery/i)).toBeInTheDocument();
+  rerender(
+    <ArchiveCard entry={entry({ provenance: undefined } as unknown as Partial<ArchiveEntry>)} />,
+  );
+  expect(screen.queryByText("SHD ARCHIVE")).not.toBeInTheDocument();
+  expect(screen.getByText(/unfiled/i)).toBeInTheDocument();
 });

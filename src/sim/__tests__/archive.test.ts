@@ -35,7 +35,7 @@ describe("archive registry", () => {
   it("gives every entry provenance, sources, a register and 60-160 words", () => {
     const registers = new Set<string>();
     for (const entry of ARCHIVE_ENTRIES) {
-      expect(["canon", "wiki", "inference", "research"]).toContain(entry.provenance);
+      expect(["canon", "wiki", "inference", "research", "placeholder"]).toContain(entry.provenance);
       expect(entry.sources.length).toBeGreaterThanOrEqual(1);
       expect(entry.sources.every((s) => s.trim().length > 0)).toBe(true);
       expect(["agency", "faction", "person", "strain", "place"]).toContain(entry.subject.kind);
