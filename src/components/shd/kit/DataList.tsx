@@ -33,7 +33,7 @@ export interface DataListProps<T> {
 /**
  * Dense selectable data table: a semantic table with a sticky header row,
  * hairline row separators and no pill badges. The selected row carries
- * data-selected (plus aria-selected) and an orange left bracket in its
+ * data-selected and an orange left bracket in its
  * first cell - the bracket, not a fill, so the one orange block stays
  * available to the shell tab. Keyboard: rows form a roving-tabindex stop,
  * ArrowUp/ArrowDown/Home/End move focus and selection, Enter/Space select.
@@ -53,7 +53,13 @@ export function DataList<T>({
 }: DataListProps<T>) {
   const rowRefs = useRef(new Map<string, HTMLTableRowElement>());
   const [focusKey, setFocusKey] = useState<string | null>(null);
-  const activeKey = focusKey ?? selectedKey ?? (rows.length > 0 ? rowKey(rows[0]) : null);
+  // Revalidate against the current rows: after a filter removes the focused
+  // (or selected) row, fall back so exactly one row stays tabbable.
+  const focusValid =
+    focusKey != null && rows.some((row) => rowKey(row) === focusKey) ? focusKey : null;
+  const selectedValid =
+    selectedKey != null && rows.some((row) => rowKey(row) === selectedKey) ? selectedKey : null;
+  const activeKey = focusValid ?? selectedValid ?? (rows.length > 0 ? rowKey(rows[0]) : null);
 
   function moveTo(index: number) {
     const clamped = Math.max(0, Math.min(index, rows.length - 1));
@@ -66,6 +72,9 @@ export function DataList<T>({
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLTableRowElement>, index: number, row: T) {
+    // Only the row itself owns navigation/selection keys; keys pressed on a
+    // nested interactive control (button, link, input) belong to that control.
+    if (event.target !== event.currentTarget) return;
     switch (event.key) {
       case "ArrowDown":
         event.preventDefault();
@@ -166,8 +175,17 @@ export function DataList<T>({
                   }}
                   tabIndex={key === activeKey ? 0 : -1}
                   data-selected={selected ? "" : undefined}
-                  aria-selected={selected}
-                  onClick={() => {
+                  onClick={(event) => {
+                    // A click activated on a nested control (e.g. Space on a
+                    // button) bubbles here; activating the control must not
+                    // also select the row.
+                    const target = event.target as HTMLElement;
+                    if (
+                      target !== event.currentTarget &&
+                      target.closest("button, a, input, select, textarea")
+                    ) {
+                      return;
+                    }
                     setFocusKey(key);
                     onSelect?.(row);
                   }}

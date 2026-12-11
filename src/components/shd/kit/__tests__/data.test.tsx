@@ -53,14 +53,60 @@ it("renders a dense selectable row list", () => {
   expect(screen.getByRole("row", { name: /kings/i })).toHaveAttribute("data-selected");
 });
 
-it("exposes selection as data-selected plus aria-selected and only on the selected row", () => {
+it("exposes selection as data-selected only on the selected row, with no aria-selected on the plain tr", () => {
   render(<DataList rows={ROWS} rowKey={(r) => r.id} selectedKey="b" columns={COLUMNS} />);
   const selected = screen.getByRole("row", { name: /queens/i });
   expect(selected).toHaveAttribute("data-selected");
-  expect(selected).toHaveAttribute("aria-selected", "true");
+  expect(selected).not.toHaveAttribute("aria-selected");
   const other = screen.getByRole("row", { name: /kings/i });
   expect(other).not.toHaveAttribute("data-selected");
-  expect(other).toHaveAttribute("aria-selected", "false");
+  expect(other).not.toHaveAttribute("aria-selected");
+});
+
+it("leaves a tabbable row after a filter removes the focused row", async () => {
+  const { rerender } = render(<DataList rows={ROWS} rowKey={(r) => r.id} columns={COLUMNS} />);
+  screen.getByRole("row", { name: /queens/i }).focus();
+  rerender(<DataList rows={[ROWS[0], ROWS[2]]} rowKey={(r) => r.id} columns={COLUMNS} />);
+  const tabbable = screen.getAllByRole("row").filter((el) => el.getAttribute("tabindex") === "0");
+  expect(tabbable).toHaveLength(1);
+  expect(tabbable[0]).toHaveAccessibleName(/kings/i);
+});
+
+it("falls back to the selected row when a filter removes the focused row", () => {
+  const { rerender } = render(<DataList rows={ROWS} rowKey={(r) => r.id} columns={COLUMNS} />);
+  screen.getByRole("row", { name: /queens/i }).focus();
+  rerender(
+    <DataList rows={[ROWS[0], ROWS[2]]} rowKey={(r) => r.id} selectedKey="c" columns={COLUMNS} />,
+  );
+  expect(screen.getByRole("row", { name: /bronx/i })).toHaveAttribute("tabindex", "0");
+  expect(screen.getByRole("row", { name: /kings/i })).toHaveAttribute("tabindex", "-1");
+});
+
+it("activates a nested button on Space instead of selecting the row", async () => {
+  const onRowSelect = vi.fn();
+  const onButtonClick = vi.fn();
+  const columns = [
+    {
+      id: "name",
+      label: "Region",
+      render: (r: Row) => r.name,
+    },
+    {
+      id: "act",
+      label: "Act",
+      render: () => (
+        <button type="button" onClick={onButtonClick}>
+          Engage
+        </button>
+      ),
+    },
+  ];
+  render(<DataList rows={ROWS} rowKey={(r) => r.id} columns={columns} onSelect={onRowSelect} />);
+  const button = screen.getAllByRole("button", { name: /engage/i })[0] as HTMLElement;
+  button.focus();
+  await userEvent.keyboard(" ");
+  expect(onButtonClick).toHaveBeenCalledTimes(1);
+  expect(onRowSelect).not.toHaveBeenCalled();
 });
 
 it("renders a semantic table with a header row and right-aligned numerals", () => {

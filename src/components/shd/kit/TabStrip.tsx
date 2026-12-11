@@ -58,7 +58,7 @@ export function TabStrip({ tabs, value, onValueChange, trailing, className }: Ta
         {trailing && <div className="ml-auto flex shrink-0 items-center gap-2">{trailing}</div>}
       </div>
       {tabs.map((tab) => (
-        <Tabs.Panel key={tab.id} value={tab.id} />
+        <Tabs.Panel key={tab.id} value={tab.id} tabIndex={-1} />
       ))}
     </Tabs.Root>
   );
