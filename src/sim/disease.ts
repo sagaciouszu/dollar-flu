@@ -45,6 +45,19 @@ function normalQuantile(u: number): number {
 }
 
 /**
+ * Fatality rate at a given hospital load (h / capacity): baseline CFR up to
+ * load 0.5, smoothstep ramp to the overwhelmed CFR by load 1.5, flat beyond.
+ * The overwhelmed CFR is clamped to at least the baseline so a bad preset
+ * cannot invert the ramp.
+ */
+export function cfrAtLoad(cfr: number, cfrOverwhelmed: number, load: number): number {
+  const hi = Math.max(cfr, cfrOverwhelmed);
+  const t = Math.min(1, Math.max(0, (load - 0.5) / 1.0));
+  const s = t * t * (3 - 2 * t);
+  return cfr + (hi - cfr) * s;
+}
+
+/**
  * One binomial sample from one uniform. Exact inverse-CDF for small means,
  * normal approximation when both tails are large enough for it to be honest.
  */
@@ -121,9 +134,8 @@ export function stepPatch(
   }
 
   const capacity = (params.capacityPer100k * n) / 1e5;
-  const overwhelmed = next.h > capacity;
-  // Being overwhelmed can never make the disease less lethal than its baseline.
-  const pDeath = overwhelmed ? Math.max(params.cfr, params.cfrOverwhelmed) : params.cfr;
+  const load = capacity > 0 ? next.h / capacity : next.h > 0 ? Number.POSITIVE_INFINITY : 0;
+  const pDeath = cfrAtLoad(params.cfr, params.cfrOverwhelmed, load);
 
   const toHospital = binomial(leaving, params.hospFraction, u());
   const rest = leaving - toHospital;
