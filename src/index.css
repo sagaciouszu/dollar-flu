@@ -696,6 +696,26 @@
   }
 }
 
+/* Feed entry arrival: one 400ms opacity flicker, newest row only. */
+.kit-anim-flicker {
+  animation: kit-flicker 400ms var(--kit-easing) both;
+}
+
+@keyframes kit-flicker {
+  0% {
+    opacity: 0.35;
+  }
+  35% {
+    opacity: 1;
+  }
+  55% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   [class*="kit-anim-"] {
     animation: none !important;
