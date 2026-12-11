@@ -39,7 +39,9 @@ interface KeycapBarProps {
  */
 export function KeycapBar({ items, trailing, className }: KeycapBarProps) {
   return (
-    <footer className={cn("hud-meta flex flex-wrap items-center gap-x-4 gap-y-2", className)}>
+    <footer
+      className={cn("hud-meta hud-meta-sub flex flex-wrap items-center gap-x-4 gap-y-2", className)}
+    >
       {items.map((item) => (
         <Keycap key={item.key} label={item.label}>
           {item.key}
