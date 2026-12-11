@@ -11,6 +11,46 @@ export interface ArchiveIndexProps {
   className?: string;
 }
 
+interface EntryButtonProps {
+  entry: ArchiveEntry;
+  marked: boolean;
+  onSelect: (id: string) => void;
+  onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => void;
+}
+
+/**
+ * One archive entry row, shared by known chapters and orphan chapters so
+ * the selected cue (orange left bracket plus font-medium/text-foreground)
+ * cannot diverge between the two loops.
+ */
+function EntryButton({ entry, marked, onSelect, onKeyDown }: EntryButtonProps) {
+  return (
+    <li>
+      <button
+        type="button"
+        data-entry-id={entry.id}
+        data-selected={marked ? "" : undefined}
+        aria-current={marked ? "true" : undefined}
+        onClick={() => onSelect(entry.id)}
+        onKeyDown={onKeyDown}
+        className={cn(
+          "relative flex w-full cursor-pointer flex-col gap-0.5 border-b border-border py-1.5 pr-2 pl-4 text-left transition-colors outline-none last:border-b-0 hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-inset",
+          marked && "font-medium text-foreground",
+        )}
+      >
+        {marked && (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-1 left-0 w-2 border-y border-l-2 border-primary"
+          />
+        )}
+        <span className="hud-meta hud-value">{entry.id}</span>
+        <span className="text-sm break-words">{entry.title}</span>
+      </button>
+    </li>
+  );
+}
+
 /**
  * The chaptered archive: a two-column index and detail. Chapters sort by
  * their order field - never by insertion order - and entries keep their
@@ -95,34 +135,15 @@ export function ArchiveIndex({
                 <p className="text-xs text-muted-foreground">No entries</p>
               ) : (
                 <ul className="flex flex-col">
-                  {chapterEntries.map((entry) => {
-                    const marked = entry.id === selected?.id;
-                    return (
-                      <li key={entry.id}>
-                        <button
-                          type="button"
-                          data-entry-id={entry.id}
-                          data-selected={marked ? "" : undefined}
-                          aria-current={marked ? "true" : undefined}
-                          onClick={() => onSelect(entry.id)}
-                          onKeyDown={handleEntryKeyDown}
-                          className={cn(
-                            "relative flex w-full cursor-pointer flex-col gap-0.5 border-b border-border py-1.5 pr-2 pl-4 text-left transition-colors outline-none last:border-b-0 hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-inset",
-                            marked && "font-medium text-foreground",
-                          )}
-                        >
-                          {marked && (
-                            <span
-                              aria-hidden="true"
-                              className="pointer-events-none absolute inset-y-1 left-0 w-2 border-y border-l-2 border-primary"
-                            />
-                          )}
-                          <span className="hud-meta hud-value">{entry.id}</span>
-                          <span className="text-sm break-words">{entry.title}</span>
-                        </button>
-                      </li>
-                    );
-                  })}
+                  {chapterEntries.map((entry) => (
+                    <EntryButton
+                      key={entry.id}
+                      entry={entry}
+                      marked={entry.id === selected?.id}
+                      onSelect={onSelect}
+                      onKeyDown={handleEntryKeyDown}
+                    />
+                  ))}
                 </ul>
               )}
             </section>
@@ -131,31 +152,15 @@ export function ArchiveIndex({
         {orphanChapters.map((chapterId) => (
           <section key={chapterId} className="flex flex-col gap-1">
             <ul className="flex flex-col">
-              {(byChapter.get(chapterId) ?? []).map((entry) => {
-                const marked = entry.id === selected?.id;
-                return (
-                  <li key={entry.id}>
-                    <button
-                      type="button"
-                      data-entry-id={entry.id}
-                      data-selected={marked ? "" : undefined}
-                      aria-current={marked ? "true" : undefined}
-                      onClick={() => onSelect(entry.id)}
-                      onKeyDown={handleEntryKeyDown}
-                      className="relative flex w-full cursor-pointer flex-col gap-0.5 border-b border-border py-1.5 pr-2 pl-4 text-left transition-colors outline-none last:border-b-0 hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-inset"
-                    >
-                      {marked && (
-                        <span
-                          aria-hidden="true"
-                          className="pointer-events-none absolute inset-y-1 left-0 w-2 border-y border-l-2 border-primary"
-                        />
-                      )}
-                      <span className="hud-meta hud-value">{entry.id}</span>
-                      <span className="text-sm break-words">{entry.title}</span>
-                    </button>
-                  </li>
-                );
-              })}
+              {(byChapter.get(chapterId) ?? []).map((entry) => (
+                <EntryButton
+                  key={entry.id}
+                  entry={entry}
+                  marked={entry.id === selected?.id}
+                  onSelect={onSelect}
+                  onKeyDown={handleEntryKeyDown}
+                />
+              ))}
             </ul>
           </section>
         ))}
