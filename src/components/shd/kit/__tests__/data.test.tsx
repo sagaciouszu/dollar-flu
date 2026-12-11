@@ -1,0 +1,202 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { expect, it, vi } from "vitest";
+import type { ArchiveEntry, Chapter } from "@/sim/model/archive";
+import { ArchiveCard } from "../ArchiveCard";
+import { ArchiveIndex } from "../ArchiveIndex";
+import { DataList } from "../DataList";
+
+type Row = { id: string; name: string; active: number };
+
+const ROWS: Row[] = [
+  { id: "a", name: "Kings", active: 10 },
+  { id: "b", name: "Queens", active: 4 },
+  { id: "c", name: "Bronx", active: 7 },
+];
+
+const COLUMNS = [
+  { id: "name", label: "Region", render: (r: Row) => r.name },
+  { id: "active", label: "Active", align: "right" as const, render: (r: Row) => r.active },
+];
+
+function entry(overrides: Partial<ArchiveEntry> = {}): ArchiveEntry {
+  return {
+    id: "GP-01-01",
+    chapter: "01-bank-notes",
+    title: "The bills",
+    body: "Contaminated currency carried the virus through Manhattan retail.",
+    register: "isac",
+    provenance: "canon",
+    sources: ["docs/research/pandemic-measures/00-green-poison.md section 1"],
+    subject: { kind: "strain", id: "green-poison" },
+    unlocks: { eventIds: ["index-cluster"] },
+    related: ["GP-01-02"],
+    ...overrides,
+  };
+}
+
+const CHAPTERS: Chapter[] = [
+  { id: "01-bank-notes", order: 1, title: "Bank Notes", summary: "Black Friday." },
+  { id: "02-seal", order: 2, title: "The Seal", summary: "The perimeter closes." },
+];
+
+it("renders a dense selectable row list", () => {
+  render(
+    <DataList
+      rows={[{ id: "a", name: "Kings", active: 10 }]}
+      rowKey={(r) => r.id}
+      selectedKey="a"
+      columns={COLUMNS}
+    />,
+  );
+  expect(screen.getByText("Kings")).toBeInTheDocument();
+  expect(screen.getByRole("row", { name: /kings/i })).toHaveAttribute("data-selected");
+});
+
+it("exposes selection as data-selected plus aria-selected and only on the selected row", () => {
+  render(<DataList rows={ROWS} rowKey={(r) => r.id} selectedKey="b" columns={COLUMNS} />);
+  const selected = screen.getByRole("row", { name: /queens/i });
+  expect(selected).toHaveAttribute("data-selected");
+  expect(selected).toHaveAttribute("aria-selected", "true");
+  const other = screen.getByRole("row", { name: /kings/i });
+  expect(other).not.toHaveAttribute("data-selected");
+  expect(other).toHaveAttribute("aria-selected", "false");
+});
+
+it("renders a semantic table with a header row and right-aligned numerals", () => {
+  const { container } = render(<DataList rows={ROWS} rowKey={(r) => r.id} columns={COLUMNS} />);
+  expect(container.querySelector("table")).toBeInTheDocument();
+  expect(container.querySelector("thead")).toBeInTheDocument();
+  expect(screen.getByRole("columnheader", { name: /region/i })).toBeInTheDocument();
+  expect(screen.getByRole("columnheader", { name: /active/i })).toBeInTheDocument();
+  // Sticky header: the thead cell carries a sticky class.
+  expect(container.querySelector("thead th")?.className).toContain("sticky");
+});
+
+it("reports click selection", async () => {
+  const onSelect = vi.fn();
+  render(<DataList rows={ROWS} rowKey={(r) => r.id} columns={COLUMNS} onSelect={onSelect} />);
+  await userEvent.click(screen.getByRole("row", { name: /bronx/i }));
+  expect(onSelect).toHaveBeenCalledWith(ROWS[2]);
+});
+
+it("moves selection and focus with arrow keys", async () => {
+  const onSelect = vi.fn();
+  render(
+    <DataList
+      rows={ROWS}
+      rowKey={(r) => r.id}
+      selectedKey="a"
+      columns={COLUMNS}
+      onSelect={onSelect}
+    />,
+  );
+  const first = screen.getByRole("row", { name: /kings/i });
+  first.focus();
+  await userEvent.keyboard("{ArrowDown}");
+  expect(onSelect).toHaveBeenCalledWith(ROWS[1]);
+  expect(screen.getByRole("row", { name: /queens/i })).toHaveFocus();
+  await userEvent.keyboard("{ArrowDown}{ArrowUp}");
+  expect(onSelect).toHaveBeenLastCalledWith(ROWS[1]);
+});
+
+it("shows sort state and toggles it from the header", async () => {
+  const onSortChange = vi.fn();
+  render(
+    <DataList
+      rows={ROWS}
+      rowKey={(r) => r.id}
+      columns={COLUMNS}
+      sort={{ id: "active", dir: "asc" }}
+      onSortChange={onSortChange}
+    />,
+  );
+  const activeHeader = screen.getByRole("columnheader", { name: /active/i });
+  expect(activeHeader).toHaveAttribute("aria-sort", "ascending");
+  await userEvent.click(screen.getByRole("button", { name: /active/i }));
+  expect(onSortChange).toHaveBeenCalledWith({ id: "active", dir: "desc" });
+  await userEvent.click(screen.getByRole("button", { name: /region/i }));
+  expect(onSortChange).toHaveBeenLastCalledWith({ id: "name", dir: "asc" });
+});
+
+it("renders an empty state for no rows", () => {
+  render(<DataList rows={[]} rowKey={(r: Row) => r.id} columns={COLUMNS} />);
+  expect(screen.getByText(/no rows/i)).toBeInTheDocument();
+});
+
+it("renders an archive card with title, body and subject", () => {
+  render(<ArchiveCard entry={entry()} />);
+  expect(screen.getByRole("heading", { name: "The bills" })).toBeInTheDocument();
+  expect(screen.getByText(/contaminated currency/i)).toBeInTheDocument();
+  expect(screen.getAllByText(/green-poison/).length).toBeGreaterThan(0);
+  expect(screen.getByText(/GP-01-01/)).toBeInTheDocument();
+});
+
+it("labels provenance in fiction", () => {
+  const { rerender } = render(<ArchiveCard entry={entry({ provenance: "canon" })} />);
+  expect(screen.getByText("SHD ARCHIVE")).toBeInTheDocument();
+  rerender(<ArchiveCard entry={entry({ provenance: "research" })} />);
+  expect(screen.getByText("ANALYST MODEL")).toBeInTheDocument();
+  rerender(
+    <ArchiveCard
+      entry={entry({ provenance: "placeholder" } as unknown as Partial<ArchiveEntry>)}
+    />,
+  );
+  expect(screen.getByText("AGENT NOTE")).toBeInTheDocument();
+  rerender(<ArchiveCard entry={entry({ provenance: "wiki" })} />);
+  expect(screen.getByText(/wiki/i)).toBeInTheDocument();
+  expect(screen.queryByText("SHD ARCHIVE")).not.toBeInTheDocument();
+  rerender(<ArchiveCard entry={entry({ provenance: "inference" })} />);
+  expect(screen.getByText(/inference/i)).toBeInTheDocument();
+});
+
+it("groups archive entries by chapter", () => {
+  render(
+    <ArchiveIndex
+      entries={[entry()]}
+      chapters={[{ id: "01-bank-notes", order: 1, title: "The dollar", summary: "" }]}
+      onSelect={() => {}}
+    />,
+  );
+  expect(screen.getByText("The dollar")).toBeInTheDocument();
+});
+
+it("orders chapters by order, not insertion, and selects on click", async () => {
+  const onSelect = vi.fn();
+  const seal = entry({ id: "GP-02-01", chapter: "02-seal", title: "Perimeter status" });
+  const bank = entry({ id: "GP-01-01", title: "Cluster pattern confirmed" });
+  const { container } = render(
+    <ArchiveIndex
+      entries={[seal, bank]}
+      chapters={[...CHAPTERS].reverse()}
+      selectedId="GP-01-01"
+      onSelect={onSelect}
+    />,
+  );
+  const text = container.textContent ?? "";
+  expect(text.indexOf("Bank Notes")).toBeLessThan(text.indexOf("The Seal"));
+  // Detail shows the selected entry.
+  expect(screen.getByRole("heading", { name: "Cluster pattern confirmed" })).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: /perimeter status/i }));
+  expect(onSelect).toHaveBeenCalledWith("GP-02-01");
+});
+
+it("marks the selected archive entry", () => {
+  render(
+    <ArchiveIndex
+      entries={[entry()]}
+      chapters={CHAPTERS}
+      selectedId="GP-01-01"
+      onSelect={() => {}}
+    />,
+  );
+  const button = screen.getByRole("button", { name: /the bills/i });
+  expect(button).toHaveAttribute("data-selected");
+});
+
+it("falls back to the first entry in chapter order for the detail", () => {
+  const seal = entry({ id: "GP-02-01", chapter: "02-seal", title: "Perimeter status" });
+  const bank = entry({ id: "GP-01-01", title: "Cluster pattern confirmed" });
+  render(<ArchiveIndex entries={[seal, bank]} chapters={CHAPTERS} onSelect={() => {}} />);
+  expect(screen.getByRole("heading", { name: "Cluster pattern confirmed" })).toBeInTheDocument();
+});
