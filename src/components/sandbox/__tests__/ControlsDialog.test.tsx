@@ -127,3 +127,47 @@ it("shows both compare columns and one verdict after a worker result, ignoring s
   expect(screen.getByText(/2K/)).toBeInTheDocument();
   expect(screen.getByText(/−600/)).toBeInTheDocument();
 });
+
+it("keeps compare column headings naming the run that produced the shown result after a selector change", async () => {
+  const user = userEvent.setup();
+  render(<ComparePanel />);
+  await user.click(screen.getByRole("button", { name: /run comparison/i }));
+  const worker = FakeWorker.last;
+  const posted = worker?.posted[0] as { requestId: number; aId: string; bId: string };
+  expect(posted.aId).toBe("no-response");
+  expect(posted.bId).toBe("aggressive");
+
+  const result = {
+    a: {
+      peakHospitalized: 1000,
+      deaths: 2000,
+      attackRate: 0.4,
+      daysToPeak: 100,
+      contained: false,
+      hospitalizedSeries: [0, 500, 1000],
+    },
+    b: {
+      peakHospitalized: 400,
+      deaths: 1000,
+      attackRate: 0.3,
+      daysToPeak: 120,
+      contained: false,
+      hospitalizedSeries: [0, 200, 400],
+    },
+    deltas: { deathsAverted: 1000, peakReduction: 600, attackRateDelta: -0.1 },
+  };
+  act(() => {
+    worker?.emit("message", { data: { requestId: posted.requestId, result } });
+  });
+  expect(screen.getByText(/A · No response/)).toBeInTheDocument();
+  expect(screen.getByText(/B · Aggressive response/)).toBeInTheDocument();
+
+  // Changing Run A after the run must not relabel the displayed result:
+  // the heading still names the preset that produced the shown numbers.
+  await user.click(screen.getByRole("combobox", { name: "Run A" }));
+  await user.click(await screen.findByRole("option", { name: "Mild rehearsal" }));
+
+  expect(screen.getByRole("combobox", { name: "Run A" })).toHaveTextContent("Mild rehearsal");
+  expect(screen.getByText(/A · No response/)).toBeInTheDocument();
+  expect(screen.queryByText(/A · Mild rehearsal/)).toBeNull();
+});
