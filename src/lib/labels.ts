@@ -69,6 +69,9 @@ export const PRESET_LABELS: Record<PresetId, string> = {
   mild: "Mild rehearsal",
   "no-response": "No response",
   aggressive: "Aggressive response",
+  voluntary: "Voluntary",
+  cordon: "Cordon",
+  "border-only": "Border only",
 };
 
 export const PRESET_HINTS: Record<PresetId, string> = {
@@ -79,4 +82,7 @@ export const PRESET_HINTS: Record<PresetId, string> = {
   mild: "A much milder pathogen, for experimenting with the controls.",
   "no-response": "Extrapolated, with agencies doing nothing - compare against a response.",
   aggressive: "Extrapolated, with the strongest agency ladder and minimal lag.",
+  voluntary: "No measures: high trust and voluntary panic carry the response on their own.",
+  cordon: "Hard lockdown from day 0, low trust, and the most aggressive automatic response.",
+  "border-only": "International travel cut from day 0; no other measures.",
 };
