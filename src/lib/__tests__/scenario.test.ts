@@ -69,3 +69,13 @@ it("rejects a script beat outside the horizon", () => {
   const config = { ...TEST_CONFIG, script: [{ ...beat, day: 9999 }] };
   expect(() => decodeShareCode(encodeShareCode({ ...SCENARIO, config }))).toThrow();
 });
+
+it("round-trips every preset through a share code", () => {
+  for (const preset of Object.values(PRESETS)) {
+    const decoded = decodeShareCode(
+      encodeShareCode({ v: 1, name: "p", createdAt: "2026-12-10", config: preset }),
+    );
+    expect(decoded.config.params).toEqual(preset.params);
+    expect(decoded.config.story).toBe(preset.story);
+  }
+});
