@@ -38,8 +38,16 @@ describe("archive registry", () => {
       expect(["canon", "wiki", "inference", "research"]).toContain(entry.provenance);
       expect(entry.sources.length).toBeGreaterThanOrEqual(1);
       expect(entry.sources.every((s) => s.trim().length > 0)).toBe(true);
-      expect(entry.subject.trim().length).toBeGreaterThan(0);
-      expect(entry.unlocks.trim().length).toBeGreaterThan(0);
+      expect(["agency", "faction", "person", "strain", "place"]).toContain(entry.subject.kind);
+      expect(entry.subject.id.trim().length).toBeGreaterThan(0);
+      expect(entry.unlocks).toBeTypeOf("object");
+      for (const key of ["eventIds", "measureKinds", "presetIds"] as const) {
+        const values = entry.unlocks[key];
+        if (values !== undefined) {
+          expect(Array.isArray(values)).toBe(true);
+          expect(values.every((v) => typeof v === "string" && v.trim().length > 0)).toBe(true);
+        }
+      }
       expect(["isac", "analyst", "human"]).toContain(entry.register);
       registers.add(entry.register);
       const words = entry.body.trim().split(/\s+/).length;
@@ -71,6 +79,23 @@ describe("archive registry", () => {
       ...Object.values(CHAPTER_UNLOCK_ENTRY),
     ]);
     for (const entry of ARCHIVE_ENTRIES) expect(linked.has(entry.id), entry.id).toBe(true);
+  });
+
+  it("resolves every unlocks eventId to a default event", () => {
+    const eventIds = new Set(DEFAULT_EVENTS.map((e) => e.id));
+    for (const entry of ARCHIVE_ENTRIES)
+      for (const id of entry.unlocks.eventIds ?? []) expect(eventIds.has(id), entry.id).toBe(true);
+  });
+
+  it("keeps out-of-universe editor notes out of entry bodies", () => {
+    const editorNotes = [
+      "retained as texture",
+      "most fictional element",
+      "bureaucratic passive voice preserved",
+      "the long-war frame is canon, the page is not",
+    ];
+    for (const entry of ARCHIVE_ENTRIES)
+      for (const note of editorNotes) expect(entry.body.includes(note), entry.id).toBe(false);
   });
 
   it("guarantees one unlock entry per chapter, in that chapter", () => {
