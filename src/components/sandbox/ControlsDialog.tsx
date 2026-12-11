@@ -1,22 +1,29 @@
 import { SlidersHorizontal } from "lucide-react";
+import { useState } from "react";
 import { ControlTabs } from "@/components/sandbox/ControlTabs";
-import { TerminalDialog } from "@/components/shd/TerminalDialog";
-import { Button } from "@/components/ui/button";
-import { DialogTrigger } from "@/components/ui/dialog";
+import { BracketButton, TerminalDialog } from "@/components/shd/kit";
 
 export function ControlsDialog() {
+  const [open, setOpen] = useState(false);
   return (
-    <TerminalDialog
-      trigger={
-        <DialogTrigger render={<Button size="sm" variant="ghost" aria-label="Sandbox controls" />}>
-          <SlidersHorizontal aria-hidden="true" />
-          <span className="hidden sm:inline">Controls</span>
-        </DialogTrigger>
-      }
-      title="Sandbox Controls"
-      subtitle="Outbreak parameters, agency response and share seeds. Changing a parameter restarts the run from day 0."
-    >
-      <ControlTabs />
-    </TerminalDialog>
+    <>
+      <BracketButton
+        variant="ghost"
+        size="sm"
+        aria-label="Sandbox controls"
+        onClick={() => setOpen(true)}
+      >
+        <SlidersHorizontal aria-hidden="true" />
+        <span className="hidden sm:inline">Controls</span>
+      </BracketButton>
+      <TerminalDialog
+        open={open}
+        onOpenChange={setOpen}
+        title="Sandbox Controls"
+        subtitle="Outbreak parameters, agency response and share seeds. Changing a parameter restarts the run from day 0."
+      >
+        <ControlTabs />
+      </TerminalDialog>
+    </>
   );
 }
