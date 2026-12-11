@@ -16,7 +16,9 @@ export interface MapInstrumentProps {
  * The over-map legend readout: a Base UI collapsible collapsed to one
  * summary line by default - title, tick rule, summary and a chevron on a
  * hairline frame, with no filled card. Open state rides on data-open from
- * the Base UI parts; the marker rows are the caller's children.
+ * the Base UI parts (Root/Panel; the Trigger only gets data-panel-open),
+ * so the Tailwind `group` sits on the Root for group-data-open to match.
+ * The marker rows are the caller's children.
  */
 export function MapInstrument({
   title,
@@ -28,9 +30,9 @@ export function MapInstrument({
   return (
     <Collapsible.Root
       defaultOpen={defaultOpen}
-      className={cn("flex min-w-0 flex-col border border-border", className)}
+      className={cn("group flex min-w-0 flex-col border border-border", className)}
     >
-      <Collapsible.Trigger className="group flex cursor-pointer items-center gap-2 px-3 py-2 text-left outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-inset">
+      <Collapsible.Trigger className="flex cursor-pointer items-center gap-2 px-3 py-2 text-left outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-inset">
         <span className="hud-title shrink-0 text-sm font-semibold">{title}</span>
         <TickRule className="min-w-2 flex-1" />
         {summary && <span className="hud-meta hud-value shrink-0">{summary}</span>}
