@@ -72,10 +72,13 @@ it("kills everyone at CFR 1 and nobody at CFR 0", () => {
   expect(none.d).toBe(0);
 });
 
-it("kills more when hospitals are overwhelmed", () => {
+it("kills more as hospital occupancy ramps past capacity", () => {
   const starved = runDays(seedState, { ...P, capacityPer100k: 1 }, 200);
+  const squeezed = runDays(seedState, { ...P, capacityPer100k: 1_000 }, 200);
   const stocked = runDays(seedState, { ...P, capacityPer100k: 100_000 }, 200);
-  expect(starved.d).toBeGreaterThan(stocked.d);
+  // Ramp, not a cliff: intermediate capacity lands between the extremes.
+  expect(starved.d).toBeGreaterThan(squeezed.d);
+  expect(squeezed.d).toBeGreaterThan(stocked.d);
 });
 
 it("routes new infections through the exposed stages", () => {
