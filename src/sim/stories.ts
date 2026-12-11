@@ -16,6 +16,7 @@ export const STORIES: Record<StoryId, Story> = {
     beats: [
       {
         id: "canon-index-cluster",
+        archiveId: "GP-01-01",
         level: 2,
         patch: "US-NY-NYC-MN",
         poi: "Mount Sinai ER",
@@ -25,11 +26,12 @@ export const STORIES: Record<StoryId, Story> = {
         atDay: 0,
         lore: "Our first real signal is a cluster with no shape: three severe cases, two hospitals, zero shared contacts. ISAC has mapped their movements and found only the city itself in common. Either the vector is environmental, or it is already everywhere we are not looking.",
         topic: "Outbreak",
-        chapter: "Chapter I - The Index",
+        chapter: "Chapter I - Bank Notes",
         actions: ["isolate-cases", "mask-up"],
       },
       {
         id: "canon-er-surge",
+        archiveId: "GP-02-02",
         level: 2,
         patch: "US-NY-NYC-QN",
         poi: "Elmhurst Hospital",
@@ -39,11 +41,12 @@ export const STORIES: Record<StoryId, Story> = {
         atDay: 2,
         lore: "The boroughs are calling it a surge; the wards are calling it a wall. Fever, rash, bleeding, and no lab with an answer. If the waiting rooms are the amplifier, then every hour we spend naming the pathogen is an hour it spends doubling.",
         topic: "Outbreak",
-        chapter: "Chapter I - The Index",
+        chapter: "Chapter II - The Seal",
         actions: ["surge-beds", "isolate-cases"],
       },
       {
         id: "canon-first-cases",
+        archiveId: "GP-02-01",
         level: 1,
         patch: "US-CA",
         title: "First cases outside New York",
@@ -52,11 +55,12 @@ export const STORIES: Record<StoryId, Story> = {
         atDay: 5,
         lore: "It moved while we were still arguing about what it was. California and Illinois now hold the same signature, which means the index was never the origin - only the first place loud enough to hear. Trace the travellers, then trace everyone they breathed on.",
         topic: "Spread",
-        chapter: "Chapter II - The Long Border",
+        chapter: "Chapter II - The Seal",
         actions: ["suspend-intl-travel", "ground-domestic-travel"],
       },
       {
         id: "canon-pheic",
+        archiveId: "GP-04-03",
         level: 0,
         patch: "WORLD",
         title: "WHO declares a PHEIC",
@@ -65,11 +69,12 @@ export const STORIES: Record<StoryId, Story> = {
         atDay: 9,
         lore: "The committee has spoken: PHEIC. It is a lever for money and mandates, not a plan. The agency will be asked what it needs before the ink is dry, and the honest answer is everything - beds, doses, cash, and a fortnight we do not have.",
         topic: "Global",
-        chapter: "Chapter III - The Ledger",
+        chapter: "Chapter IV - Collapse",
         actions: ["suspend-intl-travel"],
       },
       {
         id: "canon-bank-run",
+        archiveId: "GP-01-02",
         level: 2,
         patch: "US-NY-NYC-MN",
         poi: "Cash Processing Facility",
@@ -79,11 +84,12 @@ export const STORIES: Record<StoryId, Story> = {
         atDay: 14,
         lore: "The outbreak has reached the money. Depositors are queueing for cash they can hold, and every queue is a crowd. We have two levers: close the banks and buy time, or guarantee deposits and buy belief. Either way, decide before the ATMs do.",
         topic: "The Dollar",
-        chapter: "Chapter III - The Ledger",
+        chapter: "Chapter I - Bank Notes",
         actions: ["guarantee-deposits", "bank-holiday"],
       },
       {
         id: "canon-pandemic",
+        archiveId: "GP-04-02",
         level: 0,
         patch: "WORLD",
         title: "WHO declares a pandemic",
@@ -92,11 +98,12 @@ export const STORIES: Record<StoryId, Story> = {
         atDay: 21,
         lore: "Four continents, sustained transmission, and the word we were avoiding: pandemic. The scenario is no longer an outbreak with a border problem; it is a world with an allocation problem. Every directive from here trades one scarcity against another.",
         topic: "Global",
-        chapter: "Chapter IV - The Long Winter",
+        chapter: "Chapter IV - Collapse",
         actions: ["close-schools", "close-workplaces"],
       },
       {
         id: "canon-lockdown",
+        archiveId: "GP-03-02",
         level: 2,
         patch: "US-NY-NYC-BX",
         poi: "Bronx quarantine checkpoint",
@@ -106,11 +113,12 @@ export const STORIES: Record<StoryId, Story> = {
         atDay: 30,
         lore: "The outer boroughs are past patience: checkpoints that cannot feed people, shortages that outrun the trucks, and rumours with better distribution than our bulletins. Order is a resource like any other, and we are spending it faster than we are earning it.",
         topic: "Home Front",
-        chapter: "Chapter IV - The Long Winter",
+        chapter: "Chapter III - The Dark Zone",
         actions: ["close-schools", "close-workplaces"],
       },
       {
         id: "canon-vaccine",
+        archiveId: "GP-05-01",
         level: 0,
         patch: "WORLD",
         poi: "Global distribution hub",
@@ -120,7 +128,7 @@ export const STORIES: Record<StoryId, Story> = {
         atDay: 45,
         lore: "The countermeasure is real: production lines running round the clock and a stockpile finally moving in one direction. Distribution will be the hard part - doses do not reach arms by themselves. What the agency does with the first million will define the next hundred days.",
         topic: "Countermeasure",
-        chapter: "Chapter V - The Countermeasure",
+        chapter: "Chapter V - Response",
         actions: ["surge-beds", "mask-up"],
       },
     ],
@@ -131,6 +139,7 @@ export const STORIES: Record<StoryId, Story> = {
     beats: [
       {
         id: "containment-early-isolation",
+        archiveId: "GP-02-02",
         level: 2,
         patch: "US-NY-NYC-MN",
         poi: "Bellevue isolation ward",
@@ -145,6 +154,7 @@ export const STORIES: Record<StoryId, Story> = {
       },
       {
         id: "containment-ring-vax",
+        archiveId: "GP-05-02",
         level: 1,
         patch: "US-NY",
         title: "Ring vaccination begins",
@@ -158,6 +168,7 @@ export const STORIES: Record<StoryId, Story> = {
       },
       {
         id: "containment-travel-ban",
+        archiveId: "GP-02-03",
         level: 0,
         patch: "WORLD",
         title: "Travel restrictions land early",
@@ -171,6 +182,7 @@ export const STORIES: Record<StoryId, Story> = {
       },
       {
         id: "containment-contained",
+        archiveId: "GP-02-01",
         level: 2,
         patch: "US-NY-NYC-QN",
         title: "Containment holds",
@@ -184,6 +196,7 @@ export const STORIES: Record<StoryId, Story> = {
       },
       {
         id: "containment-complacency",
+        archiveId: "GP-06-03",
         level: 1,
         patch: "US-DC",
         title: "Pressure to reopen",
@@ -197,6 +210,7 @@ export const STORIES: Record<StoryId, Story> = {
       },
       {
         id: "containment-second-wave",
+        archiveId: "GP-06-02",
         level: 1,
         patch: "US-CA",
         title: "Second wave breaks the ring",
@@ -210,6 +224,7 @@ export const STORIES: Record<StoryId, Story> = {
       },
       {
         id: "containment-exhaustion",
+        archiveId: "GP-02-02",
         level: 2,
         patch: "US-NY-NYC-BX",
         title: "Staff exhaustion",
@@ -223,6 +238,7 @@ export const STORIES: Record<StoryId, Story> = {
       },
       {
         id: "containment-resolution",
+        archiveId: "GP-06-01",
         level: 0,
         patch: "WORLD",
         title: "The line holds",

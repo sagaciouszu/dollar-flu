@@ -50,6 +50,10 @@ export interface EventDef {
   lore?: string;
   topic?: string;
   chapter?: string;
+  /** Archive entry (GP-<chapter>-<nn>) this event links to; resolved via archiveById. */
+  archiveId?: string;
+  /** Additional related archive entry ids. */
+  related?: string[];
   /** Spectator directives this event puts on the table. */
   actions?: DirectiveId[];
   /** Effects the engine applies to the run config when this event fires. */
@@ -122,6 +126,8 @@ export function evaluateEvents(
         lore: def.lore,
         topic: def.topic,
         chapter: def.chapter,
+        archiveId: def.archiveId,
+        related: def.related,
         actions: def.actions,
         effects: def.effects,
       });
@@ -162,6 +168,8 @@ export function evaluateEvents(
             lore: def.lore,
             topic: def.topic,
             chapter: def.chapter,
+            archiveId: def.archiveId,
+            related: def.related,
             actions: def.actions,
             effects: def.effects,
             instanceKey: key,
@@ -193,6 +201,8 @@ export function evaluateEvents(
       lore: def.lore,
       topic: def.topic,
       chapter: def.chapter,
+      archiveId: def.archiveId,
+      related: def.related,
       actions: def.actions,
       effects: def.effects,
     });
@@ -237,6 +247,8 @@ export const DEFAULT_EVENTS: EventDef[] = [
   // New York City
   {
     id: "index-cluster",
+    archiveId: "GP-01-01",
+    related: ["GP-01-02"],
     level: 2,
     patch: "US-NY-NYC-MN",
     poi: "Mount Sinai ER",
@@ -253,6 +265,8 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "cash-traceback",
+    archiveId: "GP-01-02",
+    related: ["GP-01-01"],
     level: 2,
     patch: "US-NY-NYC-MN",
     poi: "Cash Processing Facility",
@@ -264,6 +278,8 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "er-surge",
+    archiveId: "GP-02-02",
+    related: ["GP-02-01"],
     level: 2,
     patch: "US-NY-NYC-QN",
     title: "Emergency rooms overwhelmed",
@@ -280,6 +296,8 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "orthopox-id",
+    archiveId: "GP-01-03",
+    related: ["GP-02-01"],
     level: 2,
     patch: "US-NY-NYC-MN",
     poi: "CDC Lab",
@@ -291,6 +309,8 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "nyc-emergency",
+    archiveId: "GP-02-03",
+    related: ["GP-03-01"],
     level: 2,
     patch: "US-NY-NYC-MN",
     poi: "City Hall",
@@ -304,6 +324,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "schools-closed",
+    archiveId: "GP-02-02",
     level: 2,
     patch: "US-NY-NYC-BK",
     title: "Schools closed citywide",
@@ -314,6 +335,8 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "nyc-hospitals-full",
+    archiveId: "GP-02-02",
+    related: ["GP-04-01"],
     level: 2,
     patch: "US-NY-NYC-BX",
     poi: "Bellevue Hospital",
@@ -328,6 +351,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "airports-closed",
+    archiveId: "GP-02-03",
     level: 2,
     patch: "US-NY-NYC-QN",
     poi: "JFK",
@@ -341,6 +365,8 @@ export const DEFAULT_EVENTS: EventDef[] = [
   // United States
   {
     id: "us-first-cases",
+    archiveId: "GP-02-01",
+    related: ["GP-02-03"],
     level: 1,
     patch: "US-CA",
     title: "Cases confirmed outside New York",
@@ -356,6 +382,8 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "us-emergency",
+    archiveId: "GP-03-01",
+    related: ["GP-06-03"],
     level: 1,
     patch: "US-DC",
     title: "Federal emergency declared",
@@ -366,6 +394,8 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "vaccine-release",
+    archiveId: "GP-05-02",
+    related: ["GP-05-01"],
     level: 1,
     patch: "US-MD",
     title: "Smallpox vaccine released",
@@ -376,6 +406,8 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "ring-vax",
+    archiveId: "GP-05-02",
+    related: ["GP-05-01"],
     level: 1,
     patch: "US-NY",
     title: "Ring vaccination begins",
@@ -386,6 +418,8 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "mass-vax",
+    archiveId: "GP-05-01",
+    related: ["GP-05-02"],
     level: 1,
     patch: "US-MD",
     title: "Mass vaccination campaign",
@@ -395,6 +429,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "us-hospitals-full",
+    archiveId: "GP-04-01",
     level: 1,
     patch: "US-TX",
     title: "US hospitals overwhelmed",
@@ -404,6 +439,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "us-100k-deaths",
+    archiveId: "GP-04-01",
     level: 1,
     title: "100,000 dead in the United States",
     body: "Reported deaths cross one hundred thousand. Morgues and funeral homes are overwhelmed.",
@@ -416,6 +452,8 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "us-1m-deaths",
+    archiveId: "GP-04-01",
+    related: ["GP-04-02"],
     level: 1,
     title: "One million dead in the United States",
     body: "The death toll passes a million - larger than the American Civil War and the 1918 flu combined in absolute terms.",
@@ -424,6 +462,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "second-wave",
+    archiveId: "GP-06-02",
     level: 1,
     title: "A second wave builds",
     body: "After a brief lull, cases are rising again outside the vaccinated cohorts.",
@@ -435,6 +474,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   // World
   {
     id: "pandemic-first-export",
+    archiveId: "GP-02-01",
     level: 0,
     patch: "GB",
     title: "First case outside the United States",
@@ -444,6 +484,8 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "pandemic-pheic",
+    archiveId: "GP-04-03",
+    related: ["GP-04-02"],
     level: 0,
     title: "WHO declares a public health emergency",
     body: "The WHO declares a Public Health Emergency of International Concern (PHEIC).",
@@ -455,6 +497,8 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "pandemic-declared",
+    archiveId: "GP-04-02",
+    related: ["GP-04-03"],
     level: 0,
     title: "WHO declares a pandemic",
     body: "Sustained global transmission is confirmed; the WHO declares a pandemic.",
@@ -466,6 +510,8 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "pandemic-global-vaccine",
+    archiveId: "GP-05-01",
+    related: ["GP-05-03"],
     level: 0,
     title: "Vaccine distributed internationally",
     body: "COVAX-style distribution starts, but doses are scarce and the queue is long.",
@@ -475,6 +521,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "pandemic-1m-deaths",
+    archiveId: "GP-04-01",
     level: 0,
     title: "One million dead worldwide",
     body: "Global reported deaths pass one million.",
@@ -487,6 +534,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "pandemic-10m-deaths",
+    archiveId: "GP-04-01",
     level: 0,
     title: "Ten million dead worldwide",
     body: "Global reported deaths pass ten million - beyond any pandemic in recorded history.",
@@ -495,6 +543,8 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "bank-run",
+    archiveId: "GP-01-02",
+    related: ["GP-04-02"],
     level: 2,
     patch: "US-NY-NYC-MN",
     poi: "Cash Processing Facility",
@@ -513,6 +563,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "cash-hoarding",
+    archiveId: "GP-01-02",
     level: 1,
     title: "Cash hoarding",
     body: "Currency demand jumps as households withdraw cash. $100 notes lead the increase while cash payments fall.",
@@ -530,6 +581,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "cash-pressure-hoarding",
+    archiveId: "GP-01-02",
     level: 1,
     title: "Cash hoarding takes hold",
     body: "Households strip cash from branches and ATMs as confidence in deposits thins. Currency in circulation spikes while card payments fall away.",
@@ -546,6 +598,8 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "cash-pressure-run",
+    archiveId: "GP-01-02",
+    related: ["GP-05-02"],
     level: 1,
     patch: "US-DC",
     poi: "Treasury",
@@ -564,6 +618,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "cash-pressure-eased",
+    archiveId: "GP-01-02",
     level: 1,
     patch: "US-DC",
     title: "Cash pressure eases",
@@ -580,6 +635,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "atm-shortage",
+    archiveId: "GP-01-02",
     level: 2,
     patch: "US-NY-NYC-MN",
     title: "ATMs run dry",
@@ -595,6 +651,8 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "bank-failure",
+    archiveId: "GP-01-02",
+    related: ["GP-04-01"],
     level: 1,
     patch: "US-DC",
     title: "A major bank fails",
@@ -612,6 +670,8 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "deposit-guarantee",
+    archiveId: "GP-01-02",
+    related: ["GP-05-01"],
     level: 1,
     patch: "US-DC",
     title: "Deposits guaranteed",
@@ -627,6 +687,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "subway-cut",
+    archiveId: "GP-02-03",
     level: 2,
     patch: "US-NY-NYC-QN",
     poi: "Penn",
@@ -638,6 +699,8 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "unrest",
+    archiveId: "GP-03-02",
+    related: ["GP-03-03"],
     level: 2,
     patch: "US-NY-NYC-BX",
     title: "Unrest in the outer boroughs",
@@ -649,6 +712,8 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "guard-deployed",
+    archiveId: "GP-03-03",
+    related: ["GP-03-01"],
     level: 1,
     patch: "US-NY",
     title: "National Guard deployed",
@@ -659,6 +724,8 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "vaccine-sites",
+    archiveId: "GP-05-03",
+    related: ["GP-05-02"],
     level: 1,
     patch: "US-CA",
     title: "Vaccination sites open",
@@ -668,6 +735,8 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "global-vaccine-race",
+    archiveId: "GP-05-03",
+    related: ["GP-05-01"],
     level: 0,
     title: "Global vaccine race",
     body: "Every manufacturer with an orthopox platform is being pressed into production. Doses decide outcomes now.",
@@ -677,6 +746,8 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "pandemic-burnout",
+    archiveId: "GP-06-01",
+    related: ["GP-06-02"],
     level: 0,
     title: "The outbreak burns out",
     body: "Active cases fall to zero. Survivors inherit whatever remains of the world that made the banknotes.",
@@ -686,6 +757,8 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "protest",
+    archiveId: "GP-06-02",
+    related: ["GP-06-03"],
     level: 1,
     title: "Protests against the restrictions",
     body: "Sustained restrictions and sinking confidence spill into the streets. Crowds demand the measures be lifted or softened.",
@@ -703,6 +776,8 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "court-invalidation",
+    archiveId: "GP-06-03",
+    related: ["GP-03-01"],
     level: 1,
     title: "Court strikes down a measure",
     body: "A court invalidates a restriction on legal-authority grounds. The measure is lifted; the precedent narrows what can be ordered next.",
