@@ -11,7 +11,7 @@ import { strainPerDay } from "@/sim/severity";
 import { eventDefsFor } from "@/sim/stories";
 import {
   applyTravel,
-  arrivalQuarantineScale,
+  arrivalQuarantineScaleFor,
   buildTravelMatrix,
   HUB_BOOST,
   TRAVEL_CALIBRATION,
@@ -248,13 +248,20 @@ export class OutbreakEngine {
    * Fraction of travel still running at a level: the mandated scale (border
    * restrictions or a lockdown, which fatigues) with the voluntary scale and
    * any active arrival quarantine stacked multiplicatively on top.
+   *
+   * Arrival quarantine applies at levels 0 and 1 only (international and
+   * interstate arrivals), never at level 2 (local commuting): local
+   * movement is covered by contact measures, so cutting it here would
+   * double-count. The travel exchange is two-way, so holding arrivals
+   * also slows the return leg at levels 0/1.
    */
-  private travelScale(level: Level, voluntaryScale: number, quarantineScale: number): number {
-    const modifiers = activeModifiers(
-      { ...this.config, interventions: this.interventions },
-      this.currentDay,
-    );
+  private travelScale(level: Level, voluntaryScale: number): number {
+    const runConfig = { ...this.config, interventions: this.interventions };
+    const modifiers = activeModifiers(runConfig, this.currentDay);
     const strength = level === 0 ? (modifiers.travelIntl ?? 0) : (modifiers.travelDomestic ?? 0);
+    const quarantineScale = activeInterventions(runConfig, this.currentDay)
+      .filter((entry) => entry.kind === "travelQuarantine")
+      .reduce((scale, entry) => scale * arrivalQuarantineScaleFor(level, entry.strength), 1);
     return travelScaleFor(level, strength) * voluntaryScale * quarantineScale;
   }
 
@@ -281,18 +288,12 @@ export class OutbreakEngine {
     const voluntaryScale = this.config.panicBehavior
       ? voluntaryTravelScale(this.hospitalLoad(day))
       : 1;
-    const quarantineScale = activeInterventions(
-      { ...this.config, interventions: this.interventions },
-      day,
-    )
-      .filter((entry) => entry.kind === "travelQuarantine")
-      .reduce((scale, entry) => scale * arrivalQuarantineScale(entry.strength), 1);
     for (let level = 2 as Level; level >= 0; level--) {
       applyTravel(
         this.patches,
         this.matrices[level],
         this.tree,
-        this.travelScale(level, voluntaryScale, quarantineScale),
+        this.travelScale(level, voluntaryScale),
       );
     }
     this.accrueStrain(day);
