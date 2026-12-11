@@ -6,6 +6,7 @@ import { RegionReadout } from "@/components/dashboard/RegionReadout";
 import { ResolutionCenter } from "@/components/dashboard/ResolutionCenter";
 import { type MapMilestone, MapPanel } from "@/components/map/MapPanel";
 import { HudOverlay } from "@/components/shd/HudOverlay";
+import { isKitRoute, KitGallery } from "@/components/shd/kit";
 import { useResizableSize } from "@/components/shd/useResizableSize";
 import { Toaster } from "@/components/ui/sonner";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -28,7 +29,7 @@ import { PATCH_TREE, useSandbox } from "@/store/sandbox";
 
 const isLevel = (value: number): value is Level => value === 0 || value === 1 || value === 2;
 
-export default function App() {
+function AppShell() {
   const playing = useSandbox((s) => s.playing);
   const loopRef = useRef<PlaybackLoop | null>(null);
   const urlInitRef = useRef(false);
@@ -375,4 +376,11 @@ export default function App() {
       <Toaster />
     </TooltipProvider>
   );
+}
+
+export default function App() {
+  if (typeof window !== "undefined" && isKitRoute(window.location.search)) {
+    return <KitGallery />;
+  }
+  return <AppShell />;
 }
