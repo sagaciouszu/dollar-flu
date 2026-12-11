@@ -1,5 +1,10 @@
 export { ActionRow, type ActionRowAction, type ActionRowProps } from "./ActionRow";
 export { BracketButton, type BracketButtonProps, bracketButtonVariants } from "./BracketButton";
+export {
+  ChoiceControl,
+  type ChoiceControlOption,
+  type ChoiceControlProps,
+} from "./ChoiceControl";
 export { CommandBar, type CommandBarProps } from "./CommandBar";
 export { Dossier, type DossierProps } from "./Dossier";
 export {
@@ -12,10 +17,13 @@ export { Frame } from "./Frame";
 export { Keycap, KeycapBar } from "./Keycap";
 export { isKitRoute, KitGallery } from "./KitGallery";
 export { SectionHeader } from "./SectionHeader";
+export { SegmentedBool, type SegmentedBoolProps } from "./SegmentedBool";
 export { SegmentedMeter, type SegmentedMeterProps } from "./SegmentedMeter";
+export { SettingRow, type SettingRowProps } from "./SettingRow";
 export { StatLine, type StatLineProps, type Tone } from "./StatLine";
 export { StatusTag } from "./StatusTag";
 export { TabStrip, type TabStripProps, type TabStripTab } from "./TabStrip";
+export { TickSlider, type TickSliderProps } from "./TickSlider";
 export {
   TransmissionFeed,
   type TransmissionFeedEntry,
