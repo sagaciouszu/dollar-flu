@@ -112,6 +112,20 @@ export function arrivalQuarantineScale(strength: number): number {
   return 1 - (MEASURES.travelQuarantine.travelAtFull ?? 0) * clamped;
 }
 
+/**
+ * Arrival quarantine at a given level and strength. Applies only at levels
+ * 0 (international) and 1 (interstate) arrivals; level 2 is local commuting,
+ * which contact measures already cover, so cutting it here would
+ * double-count and no arrival measure specifies it.
+ *
+ * The travel exchange is strictly two-way (see applyTravel), so holding
+ * arrivals at levels 0/1 also slows the return leg at those levels; there
+ * is no directional flow to scale separately.
+ */
+export function arrivalQuarantineScaleFor(level: Level, strength: number): number {
+  return level === 2 ? 1 : arrivalQuarantineScale(strength);
+}
+
 /** Fraction of travel still running for a level at a given intervention strength. */
 export function travelScaleFor(level: Level, strength: number): number {
   if (level === 2) return 1;

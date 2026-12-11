@@ -5,6 +5,7 @@ import { OutbreakEngine } from "@/sim/engine";
 import {
   applyTravel,
   arrivalQuarantineScale,
+  arrivalQuarantineScaleFor,
   buildTravelMatrix,
   gravityWeight,
   TRAVEL_CALIBRATION,
@@ -154,6 +155,16 @@ describe("travel split", () => {
     expect(arrivalQuarantineScale(-1)).toBe(1);
     expect(arrivalQuarantineScale(2)).toBeCloseTo(0.2, 12);
   });
+
+  it("applies arrival quarantine at levels 0 and 1 only, never to local level-2 commuting", () => {
+    expect(arrivalQuarantineScaleFor(0, 1)).toBeCloseTo(0.2, 12);
+    expect(arrivalQuarantineScaleFor(1, 1)).toBeCloseTo(0.2, 12);
+    expect(arrivalQuarantineScaleFor(2, 1)).toBe(1);
+    expect(arrivalQuarantineScaleFor(0, 0.5)).toBeCloseTo(0.6, 12);
+    expect(arrivalQuarantineScaleFor(1, 0.5)).toBeCloseTo(0.6, 12);
+    expect(arrivalQuarantineScaleFor(2, 0.5)).toBe(1);
+    expect(arrivalQuarantineScaleFor(2, 0)).toBe(1);
+  });
 });
 
 it("pins the per-level distance calibration", () => {
@@ -237,4 +248,56 @@ it("drops voluntary travel in the engine only when panic behavior is on", () => 
   panicked.runTo(5);
   expect(gbInfected(calm)).toBeGreaterThan(0);
   expect(gbInfected(panicked)).toBeLessThan(gbInfected(calm));
+});
+
+const infectedIn = (engine: OutbreakEngine, id: string) => {
+  const state = engine.patchState(id as never);
+  return state.e.reduce((a, b) => a + b, 0) + state.i.reduce((a, b) => a + b, 0);
+};
+
+// Regression: arrival quarantine must not cut level-2 (NYC borough)
+// commuting. Seeded only in Manhattan with no local transmission, the
+// infection reaching Brooklyn on day 1 arrives via the level-2 matrix;
+// level 0/1 legs only swap a small fraction onward afterwards, so the
+// quarantined run must match the base run closely (before the fix it
+// carried roughly a fifth of the base flow).
+it("leaves level-2 internal borough flow unchanged under arrival quarantine", () => {
+  const tree = buildPatchTree(POPULATION_ROWS, PATCH_META);
+  const mk = (interventions: typeof TEST_CONFIG.interventions) =>
+    new OutbreakEngine(tree, {
+      ...TEST_CONFIG,
+      params: TRAVEL_ONLY_PARAMS,
+      initialInfections: 100_000,
+      seedLocation: "US-NY-NYC-MN",
+      interventions,
+    });
+  const base = mk([]);
+  const quarantined = mk([{ kind: "travelQuarantine", startDay: 0, strength: 1 }]);
+  base.runTo(1);
+  quarantined.runTo(1);
+  const baseBk = infectedIn(base, "US-NY-NYC-BK");
+  const quarantinedBk = infectedIn(quarantined, "US-NY-NYC-BK");
+  expect(baseBk).toBeGreaterThan(0);
+  expect(Math.abs(quarantinedBk - baseBk) / baseBk).toBeLessThan(0.05);
+});
+
+it("reduces levels 0 and 1 imports under arrival quarantine in the engine", () => {
+  const tree = buildPatchTree(POPULATION_ROWS, PATCH_META);
+  const mk = (interventions: typeof TEST_CONFIG.interventions) =>
+    new OutbreakEngine(tree, {
+      ...TEST_CONFIG,
+      params: TRAVEL_ONLY_PARAMS,
+      initialInfections: 100_000,
+      interventions,
+    });
+  const base = mk([]);
+  const quarantined = mk([{ kind: "travelQuarantine", startDay: 0, strength: 1 }]);
+  base.runTo(5);
+  quarantined.runTo(5);
+  // Level 0: US -> GB (world/air matrix).
+  expect(infectedIn(base, "GB")).toBeGreaterThan(0);
+  expect(infectedIn(quarantined, "GB")).toBeLessThan(infectedIn(base, "GB"));
+  // Level 1: US-NY -> US-CA (interstate matrix).
+  expect(infectedIn(base, "US-CA")).toBeGreaterThan(0);
+  expect(infectedIn(quarantined, "US-CA")).toBeLessThan(infectedIn(base, "US-CA"));
 });
