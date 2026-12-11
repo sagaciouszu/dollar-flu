@@ -164,8 +164,10 @@ export function Header() {
                 ▸
               </span>
               <span>{"SHD // ISAC"}</span>
-              <span aria-hidden="true">·</span>
-              <span>{appConfig.tagline}</span>
+              <span className="hidden md:inline" aria-hidden="true">
+                ·
+              </span>
+              <span className="hidden md:inline">{appConfig.tagline}</span>
             </span>
           </div>
         </>
@@ -201,7 +203,7 @@ export function Header() {
           <BracketButton variant="ghost" size="sm" onClick={stepOnce} aria-label="Step one day">
             <SkipForward aria-hidden="true" />
           </BracketButton>
-          <div className="flex items-center">
+          <div className="hidden items-center md:flex">
             {SPEEDS.map((option) => (
               <BracketButton
                 key={option}
@@ -216,8 +218,14 @@ export function Header() {
               </BracketButton>
             ))}
           </div>
-          <BracketButton variant="ghost" size="sm" onClick={() => openArchive()}>
-            <Archive aria-hidden="true" /> Archive
+          <BracketButton
+            variant="ghost"
+            size="sm"
+            aria-label="Archive"
+            onClick={() => openArchive()}
+          >
+            <Archive aria-hidden="true" />
+            <span className="hidden md:inline">Archive</span>
           </BracketButton>
           <span className="hidden font-data text-xs text-muted-foreground lg:inline">
             SEED {config.seed}

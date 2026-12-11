@@ -72,6 +72,24 @@ it("shows the run seed and the controls action", () => {
   expect(screen.getByRole("button", { name: /sandbox controls/i })).toBeInTheDocument();
 });
 
+it("fits narrow viewports: tagline and speeds are md-only, Archive is icon-only below md", () => {
+  render(<Header />);
+  const tagline = screen.getByText("Outbreak Simulation");
+  expect(tagline.className).toContain("hidden");
+  expect(tagline.className).toContain("md:inline");
+  const speedGroup = screen.getByRole("button", { name: /^playback speed 1×$/i }).parentElement;
+  expect(speedGroup?.className).toContain("hidden");
+  expect(speedGroup?.className).toContain("md:flex");
+  const archive = screen.getByRole("button", { name: /^archive$/i });
+  expect(archive).toHaveAttribute("aria-label", "Archive");
+  const archiveLabel = screen.getByText("Archive");
+  expect(archiveLabel.className).toContain("hidden");
+  expect(archiveLabel.className).toContain("md:inline");
+  expect(archiveLabel.closest("button")).toBe(archive);
+  expect(screen.getByRole("button", { name: /sandbox controls/i })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /more options/i })).toBeInTheDocument();
+});
+
 it("keeps About and Debug in the overflow menu", async () => {
   const user = userEvent.setup();
   render(<Header />);
