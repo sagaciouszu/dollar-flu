@@ -1,4 +1,5 @@
 import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ArchiveOverlay } from "@/components/dashboard/ArchiveOverlay";
 import { EventDossier } from "@/components/dashboard/EventDossier";
 import { Header } from "@/components/dashboard/Header";
 import { KpiRow } from "@/components/dashboard/KpiRow";
@@ -113,7 +114,8 @@ function AppShell() {
       const typing = target?.closest("input, textarea, select, [contenteditable=true]");
       const state = useSandbox.getState();
       if (event.key === "Escape") {
-        if (state.dossierEvent) state.closeDossier();
+        if (state.archiveOpen) state.closeArchive();
+        else if (state.dossierEvent) state.closeDossier();
         else if (document.querySelector("[role=dialog]")) return;
         else if (mapFocusedRef.current) setMapFocused(false);
         else state.selectPatch(null);
@@ -371,6 +373,7 @@ function AppShell() {
           }
         />
       </div>
+      <ArchiveOverlay />
       <Toaster />
     </TooltipProvider>
   );
