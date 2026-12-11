@@ -1,8 +1,13 @@
 import { GitCompareArrows } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Line, LineChart, XAxis } from "recharts";
-import { SettingRow } from "@/components/sandbox/SettingRow";
-import { BracketButton, ChoiceControl, GraphFrame, StatLine } from "@/components/shd/kit";
+import {
+  BracketButton,
+  ChoiceControl,
+  GraphFrame,
+  SettingRow,
+  StatLine,
+} from "@/components/shd/kit";
 import {
   type ChartConfig,
   ChartContainer,

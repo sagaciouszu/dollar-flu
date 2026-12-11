@@ -1,5 +1,5 @@
 import { act, renderHook } from "@testing-library/react";
-import { useResizableSize } from "@/components/shd/useResizableSize";
+import { useResizableSize } from "../useResizableSize";
 
 const options = { storageKey: "test:size", initial: 400, min: 320, max: 640 };
 

@@ -1,7 +1,14 @@
 import { ChevronLeft, ChevronRight, Play, X } from "lucide-react";
 import { useEffect, useRef } from "react";
-import { Frame, FramePanel } from "@/components/shd/frame";
-import { ActionRow, BracketButton, Dossier, StatLine, StatusTag } from "@/components/shd/kit";
+import {
+  ActionRow,
+  BracketButton,
+  Dossier,
+  Frame,
+  FramePanel,
+  StatLine,
+  StatusTag,
+} from "@/components/shd/kit";
 import { eventKey } from "@/lib/event-key";
 import { levelForRegion } from "@/lib/regions";
 import { statusOfSeverity } from "@/lib/status";

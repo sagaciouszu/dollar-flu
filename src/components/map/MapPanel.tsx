@@ -4,7 +4,7 @@ import { MapLayers } from "@/components/map/MapLayers";
 import type { MapPanelProps } from "@/components/map/useMapData";
 import { EMPTY_FLOW, HEIGHT, useMapData, WIDTH } from "@/components/map/useMapData";
 import { useMapZoom } from "@/components/map/useMapZoom";
-import { Frame } from "@/components/shd/frame";
+import { Frame } from "@/components/shd/kit";
 import type { PatchId } from "@/sim/types";
 
 export type { LonLatLink, MapMilestone, MapPanelProps } from "@/components/map/useMapData";
