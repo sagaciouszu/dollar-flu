@@ -54,3 +54,38 @@ it("endDay retires a temporary measure", () => {
   expect(activeModifiers(c, 15).bankHoliday).toBe(1);
   expect(activeModifiers(c, 20).bankHoliday).toBeUndefined();
 });
+
+it("preserves severity when replacing an entry, unless explicitly overridden or cleared", () => {
+  const profile = {
+    restriction: 4 as const,
+    enforcement: 2 as const,
+    legality: 1 as const,
+    coverage: 0.8,
+  };
+  const withSev = applyIntervention(PRESETS.extrapolated, "workplace", 0, 1, 90, profile);
+  expect(withSev.interventions[0]?.severity).toEqual(profile);
+
+  // Edit (strength/endDay supplied by caller): no explicit profile -> inherited.
+  const edited = applyIntervention(withSev, "workplace", 0, 0.4, 90);
+  expect(edited.interventions[0]?.severity).toEqual(profile);
+  expect(edited.interventions[0]?.strength).toBe(0.4);
+  expect(edited.interventions[0]?.endDay).toBe(90);
+
+  // Explicit new profile replaces the inherited one.
+  const replacement = {
+    restriction: 1 as const,
+    enforcement: 0 as const,
+    legality: 0 as const,
+    coverage: 0.5,
+  };
+  const overridden = applyIntervention(withSev, "workplace", 5, 0.9, undefined, replacement);
+  expect(overridden.interventions[0]?.severity).toEqual(replacement);
+
+  // Explicit null clears the profile.
+  const cleared = applyIntervention(withSev, "workplace", 5, 0.9, undefined, null);
+  expect(cleared.interventions[0]?.severity).toBeUndefined();
+
+  // A kind with no prior severity-bearing entry stays neutral.
+  const neutral = applyIntervention(PRESETS.extrapolated, "masking", 0, 0.5);
+  expect(neutral.interventions[0]?.severity).toBeUndefined();
+});
