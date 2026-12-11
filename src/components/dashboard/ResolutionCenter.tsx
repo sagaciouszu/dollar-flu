@@ -10,6 +10,7 @@ import { eventKey } from "@/lib/event-key";
 import { INTERVENTION_LABELS } from "@/lib/labels";
 import { trustBand } from "@/lib/trust";
 import { directiveById } from "@/sim/directives";
+import { resolveTrust } from "@/sim/resources";
 import { useSandbox } from "@/store/sandbox";
 
 /**
@@ -44,7 +45,7 @@ export function ResolutionCenter() {
   );
   const recentOrders = [...directives].slice(-4).reverse();
   const chapter = [...events].reverse().find((event) => event.chapter)?.chapter ?? "Prologue";
-  const trust = config.trust ?? 0.5;
+  const trust = resolveTrust(config, "contact");
   const band = trustBand(trust);
 
   return (

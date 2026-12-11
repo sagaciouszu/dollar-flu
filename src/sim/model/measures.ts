@@ -17,6 +17,11 @@ export interface MeasureDef {
   /** Travel-stage reduction at full strength; absent for contact measures. */
   travelAtFull?: number;
   fatigueHalfLifeDays: number;
+  /**
+   * Reserved for Plan 3: declared intent only (masking declares "ramp"), not
+   * yet read by adherence() in interventions.ts, which applies the same decay
+   * curve to every kind today.
+   */
   adherenceCurve?: "decay" | "ramp" | "flat";
   rungs?: MeasureRung[];
   evidence: EvidenceRef;
@@ -201,10 +206,10 @@ export const MEASURES: Record<InterventionKind, MeasureDef> = {
       },
     ],
     evidence: {
-      provenance: "research",
-      confidence: "medium",
-      source: "docs/research/pandemic-measures/02-npi-effectiveness.md §5.6",
-      note: "Ceiling is the R3 hard-lockdown placeholder effect; stay-at-home evidence is 13%.",
+      provenance: "placeholder",
+      confidence: "low",
+      source: "docs/research/pandemic-measures/06-severe-reactions.md §5.7",
+      note: "Measure-level evidence is placeholder/low because the ceiling rung (R3 hard lockdown) is a placeholder calibration; the stay-at-home rung carries the research evidence.",
     },
   },
   curfew: {
