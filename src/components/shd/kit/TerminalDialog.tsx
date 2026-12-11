@@ -10,6 +10,11 @@ export interface TerminalDialogProps {
   subtitle?: string;
   children: ReactNode;
   footer?: ReactNode;
+  /**
+   * Extra classes for the popup element only (not the backdrop). Merged after
+   * the popup defaults via cn/tailwind-merge, so they can override layout
+   * (position, size, transform) as well as chrome - callers own the result.
+   */
   className?: string;
 }
 
@@ -30,10 +35,10 @@ export function TerminalDialog({
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/40 duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0" />
+        <Dialog.Backdrop className="kit-anim-fade-in fixed inset-0 z-50 bg-black/40 supports-backdrop-filter:backdrop-blur-xs" />
         <Dialog.Popup
           className={cn(
-            "shd-dialog fixed top-1/2 left-1/2 z-50 flex max-h-[85vh] w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 flex-col border border-border/70 bg-card/95 text-sm outline-none",
+            "kit-anim-fade-in shd-dialog fixed top-1/2 left-1/2 z-50 flex max-h-[85vh] w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 flex-col border border-border/70 bg-card/95 text-sm outline-none",
             className,
           )}
         >

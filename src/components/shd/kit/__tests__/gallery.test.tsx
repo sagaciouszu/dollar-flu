@@ -14,6 +14,32 @@ it("renders the gallery", () => {
   expect(screen.getByRole("heading", { name: /kit gallery/i })).toBeInTheDocument();
 });
 
+it("has a captioned section for every primitive from tasks 2-10", () => {
+  render(<KitGallery />);
+  const names = [
+    "TabStrip",
+    "CommandBar",
+    "TransmissionFeed",
+    "FeedFilter",
+    "Dossier",
+    "StatLine",
+    "SegmentedMeter",
+    "ActionRow",
+    "SettingRow",
+    "ChoiceControl",
+    "TickSlider",
+    "SegmentedBool",
+    "DataList",
+    "ArchiveCard",
+    "ArchiveIndex",
+    "GraphFrame",
+    "MapInstrument",
+  ];
+  for (const name of names) {
+    expect(screen.getByRole("heading", { name }), name).toBeInTheDocument();
+  }
+});
+
 it("guards every kit animation with one reduced-motion rule", async () => {
   const css = await readFile("src/index.css", "utf8");
   expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)[\s\S]*kit-anim/);
