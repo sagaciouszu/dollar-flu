@@ -72,6 +72,41 @@ it("shows the map instrument children when defaultOpen is set", () => {
   expect(screen.getByRole("button", { name: /LEGEND/ })).toHaveAttribute("aria-expanded", "true");
 });
 
+it("renders the map instrument on one line with summary omitted", () => {
+  render(
+    <MapInstrument title="LEGEND">
+      <span>rows</span>
+    </MapInstrument>,
+  );
+  expect(screen.getByText("LEGEND")).toBeInTheDocument();
+  expect(screen.queryByText("rows")).toBeNull();
+});
+
+it("rotates the chevron via group-data-open on the collapsible root", async () => {
+  const user = userEvent.setup();
+  render(
+    <MapInstrument title="LEGEND" summary="4 encodings">
+      <span>rows</span>
+    </MapInstrument>,
+  );
+  const trigger = screen.getByRole("button", { name: /LEGEND/ });
+  const chevron = trigger.querySelector("svg");
+  expect(chevron).not.toBeNull();
+  // Base UI puts data-open on Collapsible.Root (not the Trigger, which only
+  // gets data-panel-open), so the .group ancestor must be the Root for
+  // Tailwind's group-data-open:rotate-180 selector to ever match.
+  const root = trigger.parentElement;
+  expect(root).toHaveClass("group");
+  expect(trigger).not.toHaveClass("group");
+  expect(chevron).toHaveClass("group-data-open:rotate-180");
+  expect(root).not.toHaveAttribute("data-open");
+  expect(chevron?.closest(".group[data-open]")).toBeNull();
+
+  await user.click(trigger);
+  expect(root).toHaveAttribute("data-open");
+  expect(chevron?.closest(".group[data-open]")).toBe(root);
+});
+
 it("exports both instruments and their prop types from the kit barrel", () => {
   expect(kit.GraphFrame).toBe(GraphFrame);
   expect(kit.MapInstrument).toBe(MapInstrument);
