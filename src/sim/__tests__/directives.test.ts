@@ -29,6 +29,10 @@ it("maps each directive to its intervention kind", () => {
     "surge-beds": "surge",
     "bank-holiday": "bankHoliday",
     "guarantee-deposits": "depositGuarantee",
+    "limit-gatherings": "gatheringLimit",
+    "order-lockdown": "lockdown",
+    "impose-curfew": "curfew",
+    "quarantine-arrivals": "travelQuarantine",
   });
   expect(DIRECTIVES["bank-holiday"].intervention.days).toBe(14);
 });

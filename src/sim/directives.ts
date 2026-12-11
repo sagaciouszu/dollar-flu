@@ -114,6 +114,38 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     intervention: { kind: "depositGuarantee", strength: 1 },
     trustDelta: 0.05,
   },
+  "limit-gatherings": {
+    id: "limit-gatherings",
+    label: "Limit gatherings",
+    description:
+      "Agency-wide: cap gatherings at 10 people - contacts down 42% at first, fading toward 17% as adherence slips",
+    scope: "agency",
+    intervention: { kind: "gatheringLimit", strength: 1 },
+  },
+  "order-lockdown": {
+    id: "order-lockdown",
+    label: "Order a lockdown",
+    description:
+      "Agency-wide: R3 hard lockdown - contacts down 55% at first, fading toward 22% as adherence slips",
+    scope: "agency",
+    intervention: { kind: "lockdown", strength: 1 },
+  },
+  "impose-curfew": {
+    id: "impose-curfew",
+    label: "Impose a curfew",
+    description:
+      "Agency-wide: night curfew - contacts down 8% at first, fading toward 3% as adherence slips",
+    scope: "agency",
+    intervention: { kind: "curfew", strength: 1 },
+  },
+  "quarantine-arrivals": {
+    id: "quarantine-arrivals",
+    label: "Quarantine arrivals",
+    description:
+      "Agency-wide: hold arrivals in quarantine - travel held to 20% of normal; local contacts unchanged",
+    scope: "agency",
+    intervention: { kind: "travelQuarantine", strength: 1 },
+  },
 };
 
 export function directiveById(id: DirectiveId): Directive {

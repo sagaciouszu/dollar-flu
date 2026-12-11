@@ -58,8 +58,12 @@ export type InterventionKind =
   | "schoolClosure"
   | "workplace"
   | "masking"
+  | "gatheringLimit"
+  | "lockdown"
+  | "curfew"
   | "travelDomestic"
   | "travelIntl"
+  | "travelQuarantine"
   | "surge"
   | "bankHoliday"
   | "depositGuarantee";
@@ -74,7 +78,11 @@ export type DirectiveId =
   | "isolate-cases"
   | "surge-beds"
   | "bank-holiday"
-  | "guarantee-deposits";
+  | "guarantee-deposits"
+  | "limit-gatherings"
+  | "order-lockdown"
+  | "impose-curfew"
+  | "quarantine-arrivals";
 
 /**
  * How hard a measure presses on daily life, separate from its strength.

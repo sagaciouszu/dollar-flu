@@ -14,6 +14,8 @@ export interface MeasureDef {
   label: string;
   family: MeasureFamily;
   contactAtFull: number;
+  /** Travel-stage reduction at full strength; absent for contact measures. */
+  travelAtFull?: number;
   fatigueHalfLifeDays: number;
   adherenceCurve?: "decay" | "ramp" | "flat";
   rungs?: MeasureRung[];
@@ -112,6 +114,124 @@ export const MEASURES: Record<InterventionKind, MeasureDef> = {
       note: "~40% wearer efficacy; mandates cut 8-week incidence 29-43%. Mask wearing rose while distancing fell (05 3.1).",
     },
   },
+  // Rung semantics: contactAtFull is the kind's ceiling (its strongest rung
+  // effect) and a rung's strength is its effect as a share of that ceiling, so
+  // strength x contactAtFull reproduces the rung effect from the design doc.
+  gatheringLimit: {
+    kind: "gatheringLimit",
+    label: "Gathering limits",
+    family: "containment",
+    contactAtFull: 0.42,
+    fatigueHalfLifeDays: 54,
+    rungs: [
+      {
+        label: "Gatherings ≤ 1,000",
+        strength: 0.23 / 0.42,
+        evidence: {
+          provenance: "research",
+          confidence: "medium",
+          source: "docs/research/pandemic-measures/02-npi-effectiveness.md §5.3",
+          note: "Brauner dose-response: 23% Rt reduction at gatherings <= 1000.",
+        },
+      },
+      {
+        label: "Gatherings ≤ 100",
+        strength: 0.34 / 0.42,
+        evidence: {
+          provenance: "research",
+          confidence: "medium",
+          source: "docs/research/pandemic-measures/02-npi-effectiveness.md §5.3",
+          note: "Brauner dose-response: 34% Rt reduction at gatherings <= 100.",
+        },
+      },
+      {
+        label: "Gatherings ≤ 10",
+        strength: 1,
+        evidence: {
+          provenance: "research",
+          confidence: "medium",
+          source: "docs/research/pandemic-measures/02-npi-effectiveness.md §5.3",
+          note: "Brauner dose-response: 42% Rt reduction at gatherings <= 10.",
+        },
+      },
+    ],
+    evidence: {
+      provenance: "research",
+      confidence: "medium",
+      source: "docs/research/pandemic-measures/02-npi-effectiveness.md §5.3",
+      note: "Dose-response peaks at 42% for gatherings <= 10; that peak is the ceiling.",
+    },
+  },
+  lockdown: {
+    kind: "lockdown",
+    label: "Lockdown",
+    family: "containment",
+    contactAtFull: 0.55,
+    fatigueHalfLifeDays: 45,
+    rungs: [
+      {
+        label: "Stay-at-home",
+        strength: 0.13 / 0.55,
+        evidence: {
+          provenance: "research",
+          confidence: "medium",
+          source: "docs/research/pandemic-measures/02-npi-effectiveness.md §5.6",
+          note: "Brauner stay-at-home orders: 13% additional Rt reduction [-5 to 31%].",
+        },
+      },
+      {
+        label: "R2 area cordon",
+        strength: 0.45 / 0.55,
+        evidence: {
+          provenance: "placeholder",
+          confidence: "low",
+          source: "docs/research/pandemic-measures/06-severe-reactions.md §5.7",
+          note: "Placeholder severity calibration (not an estimate): R2 effect 0.45.",
+        },
+      },
+      {
+        label: "R3 hard lockdown",
+        strength: 1,
+        evidence: {
+          provenance: "placeholder",
+          confidence: "low",
+          source: "docs/research/pandemic-measures/06-severe-reactions.md §5.7",
+          note: "Placeholder severity calibration (not an estimate): R3 effect 0.55.",
+        },
+      },
+    ],
+    evidence: {
+      provenance: "research",
+      confidence: "medium",
+      source: "docs/research/pandemic-measures/02-npi-effectiveness.md §5.6",
+      note: "Ceiling is the R3 hard-lockdown placeholder effect; stay-at-home evidence is 13%.",
+    },
+  },
+  curfew: {
+    kind: "curfew",
+    label: "Curfew",
+    family: "containment",
+    contactAtFull: 0.08,
+    fatigueHalfLifeDays: 30,
+    rungs: [
+      {
+        label: "Night curfew",
+        strength: 1,
+        evidence: {
+          provenance: "research",
+          confidence: "low",
+          source: "docs/research/pandemic-measures/04-mobility-travel.md §3.2",
+          note: "Night-curfew evaluations are mixed (Hamburg positive, Hesse null); 0.08 is the modest central value.",
+        },
+      },
+    ],
+    evidence: {
+      provenance: "research",
+      confidence: "low",
+      source: "docs/research/pandemic-measures/04-mobility-travel.md §3.2",
+      note: "Modest contact effect; the 30-day half-life follows the game-mapping proposal.",
+    },
+  },
   travelDomestic: {
     kind: "travelDomestic",
     label: "Domestic travel limits",
@@ -136,6 +256,32 @@ export const MEASURES: Record<InterventionKind, MeasureDef> = {
       confidence: "medium",
       source: ".research/human-behaviour.md (travel)",
       note: "No direct contact effect; slows seeding of new countries on the travel stage.",
+    },
+  },
+  travelQuarantine: {
+    kind: "travelQuarantine",
+    label: "Arrival quarantine",
+    family: "containment",
+    contactAtFull: 0,
+    travelAtFull: 0.8,
+    fatigueHalfLifeDays: 54,
+    rungs: [
+      {
+        label: "Arrivals held",
+        strength: 1,
+        evidence: {
+          provenance: "research",
+          confidence: "medium",
+          source: "docs/research/pandemic-measures/04-mobility-travel.md §3.3",
+          note: "Arrivals held in quarantine act on the travel stage (0.8 at full strength), not on local contacts.",
+        },
+      },
+    ],
+    evidence: {
+      provenance: "research",
+      confidence: "medium",
+      source: "docs/research/pandemic-measures/04-mobility-travel.md §3.3",
+      note: "Travel-stage measure with travelAtFull 0.8 and no direct contact effect.",
     },
   },
   surge: {
