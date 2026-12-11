@@ -98,6 +98,7 @@ export const RunConfigSchema = z.object({
   trustPublicHealth: z.number().optional(),
   strain: z.number().optional(),
   vaccineDoses: z.number().optional(),
+  cashRouteMultiplier: z.number().optional(),
   adherenceDecay: z.boolean().optional(),
   story: z.enum(["canon", "containment"]).optional(),
   script: z.array(ScriptedBeatSchema).optional(),

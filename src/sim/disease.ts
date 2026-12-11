@@ -1,3 +1,4 @@
+import { CASH_FOMITE_K } from "@/sim/money";
 import { draw } from "@/sim/rng";
 import type { DiseaseParams, PatchEpi, PatchId } from "@/sim/types";
 
@@ -88,7 +89,19 @@ export function stepPatch(
   state: PatchEpi,
   population: number,
   params: DiseaseParams,
-  ctx: { seed: number; patch: PatchId; day: number; contactModifier: number },
+  ctx: {
+    seed: number;
+    patch: PatchId;
+    day: number;
+    contactModifier: number;
+    /**
+     * Cash/fomite route amplification; absent or 0 skips the fomite term
+     * entirely (no draw consumed). See CASH_FOMITE_K in money.ts.
+     */
+    cashRouteMultiplier?: number;
+    /** Continuous 0-1 cash-pressure factor scaling the fomite term. */
+    cashPressureFactor?: number;
+  },
 ): PatchEpi {
   const next: PatchEpi = {
     s: state.s,
@@ -108,6 +121,23 @@ export function stepPatch(
   const newInfections = binomial(next.s, 1 - Math.exp(-force), u());
   next.s -= newInfections;
 
+  // Optional cash/fomite route: contaminated currency infects susceptibles
+  // independent of the local infectious pool. Drawn under its own RNG key so
+  // the slot sequence above and below is untouched, and skipped entirely
+  // when the multiplier is 0 so existing runs stay byte-identical.
+  let fomiteInfections = 0;
+  const cashMultiplier = ctx.cashRouteMultiplier ?? 0;
+  const pressureFactor = ctx.cashPressureFactor ?? 0;
+  if (cashMultiplier > 0 && pressureFactor > 0) {
+    const pFomite = Math.min(1, CASH_FOMITE_K * cashMultiplier * pressureFactor);
+    fomiteInfections = binomial(
+      next.s,
+      pFomite,
+      draw(ctx.seed, ctx.patch + ":cash-fomite", ctx.day, 0),
+    );
+    next.s -= fomiteInfections;
+  }
+
   // Exposed stages -> infectious.
   let enteringInfectious = 0;
   const pExposed = Math.min(1, STAGES / params.incubationDays);
@@ -121,7 +151,7 @@ export function stepPatch(
   // Today's new infections enter the first exposed stage - adding them after
   // the loop keeps them from advancing in the same step - so incubation
   // actually delays them.
-  next.e[0] += newInfections;
+  next.e[0] += newInfections + fomiteInfections;
 
   // Infectious stages -> outcomes.
   let leaving = 0;

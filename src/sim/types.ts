@@ -128,6 +128,11 @@ export interface RunConfig {
   strain?: number;
   /** Vaccine doses available for ring/mass vaccination. Defaults to 0. */
   vaccineDoses?: number;
+  /**
+   * Cash/fomite route amplification for the disease step. Defaults to 0
+   * (off, so existing runs are unchanged); the canon preset sets 100.
+   */
+  cashRouteMultiplier?: number;
   /** Turn off the measure-specific adherence decay. Defaults to on. */
   adherenceDecay?: boolean;
   /** Story track for the deterministic arc. Defaults to "canon". */

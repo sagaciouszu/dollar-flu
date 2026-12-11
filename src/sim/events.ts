@@ -1,3 +1,4 @@
+import { type CashPressure, cashPressure, cashRelieved } from "@/sim/money";
 import { DEFAULT_TRUST } from "@/sim/resources";
 import type {
   DirectiveId,
@@ -61,6 +62,12 @@ export interface EventDef {
   instances?: (ctx: EventContext) => string[];
   /** The engine removes the firing instance's intervention entry. */
   invalidatesInstance?: boolean;
+  /**
+   * Cash-pressure regime this def detects: fires only on a transition into
+   * it (previous regime tracked in the event memory), and again if the
+   * regime leaves and later re-enters. Repeat/cooldown do not apply.
+   */
+  cashTransition?: CashPressure;
 }
 
 /** What the engine remembers about events that already fired. */
@@ -68,7 +75,20 @@ export interface EventMemory {
   fired: Set<string>;
   lastDay: Map<string, number>;
   counts: Map<string, number>;
+  /** Cash regime as of the previous evaluation; baseline "normal" until set. */
+  cashPressure?: CashPressure;
 }
+
+/** Current cash regime for a context: US deaths, government trust, strain, relief. */
+const cashRegimeOf = (ctx: EventContext): CashPressure => {
+  const kinds = ctx.entries ? ctx.entries.map((entry) => entry.kind) : ctx.interventions;
+  return cashPressure({
+    usDeaths: ctx.aggregate("US").d,
+    trust: ctx.trustGovernment ?? DEFAULT_TRUST,
+    strain: ctx.strain ?? 0,
+    relieved: cashRelieved(kinds),
+  });
+};
 
 export function evaluateEvents(
   defs: readonly EventDef[],
@@ -76,7 +96,37 @@ export function evaluateEvents(
   memory: EventMemory,
 ): EventRecord[] {
   const out: EventRecord[] = [];
+  const regimeTracked = defs.some((def) => def.cashTransition !== undefined);
+  const currentRegime = regimeTracked ? cashRegimeOf(ctx) : undefined;
+  const previousRegime = memory.cashPressure ?? "normal";
   for (const def of defs) {
+    if (def.cashTransition !== undefined) {
+      if (def.requires?.some((id) => !memory.fired.has(id))) continue;
+      if (currentRegime !== def.cashTransition || previousRegime === currentRegime) continue;
+      memory.fired.add(def.id);
+      memory.lastDay.set(def.id, ctx.day);
+      const count = (memory.counts.get(def.id) ?? 0) + 1;
+      memory.counts.set(def.id, count);
+      out.push({
+        id: def.id,
+        day: ctx.day,
+        level: def.level,
+        patch: def.patch,
+        poi: def.poi,
+        title: def.title,
+        body: def.body,
+        severity: def.severity,
+        stats: def.stats?.(ctx),
+        nature: def.nature,
+        repeatKey: def.id + ":" + count,
+        lore: def.lore,
+        topic: def.topic,
+        chapter: def.chapter,
+        actions: def.actions,
+        effects: def.effects,
+      });
+      continue;
+    }
     if (def.repeat) {
       const count = memory.counts.get(def.id) ?? 0;
       if (def.repeat.max !== undefined && count >= def.repeat.max) continue;
@@ -147,6 +197,7 @@ export function evaluateEvents(
       effects: def.effects,
     });
   }
+  if (currentRegime !== undefined) memory.cashPressure = currentRegime;
   return out;
 }
 
@@ -476,6 +527,56 @@ export const DEFAULT_EVENTS: EventDef[] = [
       { label: "Cash outstanding", value: "$2.4T" },
       { label: "$100 share of value", value: "83%" },
     ],
+  },
+  {
+    id: "cash-pressure-hoarding",
+    level: 1,
+    title: "Cash hoarding takes hold",
+    body: "Households strip cash from branches and ATMs as confidence in deposits thins. Currency in circulation spikes while card payments fall away.",
+    severity: "warning",
+    nature: "emergent",
+    cashTransition: "hoarding",
+    stats: (ctx) => [
+      { label: "US deaths", value: compact(ctx.aggregate("US").d) },
+      { label: "Trust", value: Math.round((ctx.trustGovernment ?? DEFAULT_TRUST) * 100) + "%" },
+      { label: "Strain", value: String(Math.round(ctx.strain ?? 0)) },
+    ],
+    lore: "The withdrawal queues are the outbreak's second contagion curve: fear converting deposits into paper under mattresses. Every note pulled out of circulation is a note that changed hands twice today. A guarantee buys belief; a holiday buys time. Either costs less than the alternative.",
+    actions: ["guarantee-deposits", "bank-holiday"],
+  },
+  {
+    id: "cash-pressure-run",
+    level: 1,
+    patch: "US-DC",
+    poi: "Treasury",
+    title: "Bank run",
+    body: "Queues form outside branches nationwide as depositors demand cash in full. Banks ration withdrawals and armoured carriers cannot keep pace.",
+    severity: "danger",
+    nature: "emergent",
+    cashTransition: "run",
+    stats: (ctx) => [
+      { label: "US deaths", value: compact(ctx.aggregate("US").d) },
+      { label: "Trust", value: Math.round((ctx.trustGovernment ?? DEFAULT_TRUST) * 100) + "%" },
+      { label: "Strain", value: String(Math.round(ctx.strain ?? 0)) },
+    ],
+    lore: "This is no longer a liquidity problem; it is a belief problem with a queue attached. The run feeds the very crowding that spreads the virus, and the virus feeds the run. Treasury has two levers left - close the banks or guarantee the deposits - and both have to be pulled before the ATMs decide for us.",
+    actions: ["guarantee-deposits", "bank-holiday"],
+  },
+  {
+    id: "cash-pressure-eased",
+    level: 1,
+    patch: "US-DC",
+    title: "Cash pressure eases",
+    body: "With deposits guaranteed or banks closed, withdrawals slow and hoarded currency begins to drift back into circulation.",
+    severity: "success",
+    nature: "emergent",
+    cashTransition: "normal",
+    stats: (ctx) => [
+      { label: "US deaths", value: compact(ctx.aggregate("US").d) },
+      { label: "Trust", value: Math.round((ctx.trustGovernment ?? DEFAULT_TRUST) * 100) + "%" },
+      { label: "Strain", value: String(Math.round(ctx.strain ?? 0)) },
+    ],
+    lore: "The queues are thinning. Confidence, once guaranteed, does the work that armoured cars could not: notes come back, branches reopen, and the money is just money again. Pressure this high does not stay eased on its own - the deaths that caused it are still arriving.",
   },
   {
     id: "atm-shortage",
