@@ -14,13 +14,16 @@ import type { PresetId } from "@/sim/presets";
 import type { DiseaseParams } from "@/sim/types";
 import { useSandbox } from "@/store/sandbox";
 
-const PRESET_ORDER: PresetId[] = [
+export const PRESET_ORDER: PresetId[] = [
   "extrapolated",
   "canon",
   "smallpox-realistic",
   "mild",
   "no-response",
   "aggressive",
+  "voluntary",
+  "cordon",
+  "border-only",
 ];
 
 interface ParamControl {

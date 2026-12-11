@@ -83,6 +83,7 @@ export const PRESETS: Record<PresetId, RunConfig> = {
   voluntary: {
     ...BASE,
     interventions: [],
+    autoResponse: "off",
     panicBehavior: true,
     trust: 0.7,
     story: "containment",
@@ -97,6 +98,7 @@ export const PRESETS: Record<PresetId, RunConfig> = {
   "border-only": {
     ...BASE,
     interventions: [{ kind: "travelIntl", startDay: 0, strength: 1 }],
+    autoResponse: "off",
     story: "canon",
   },
 };

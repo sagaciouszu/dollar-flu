@@ -1,5 +1,7 @@
+import { OPTIONS } from "@/components/sandbox/ComparePanel";
+import { PRESET_ORDER } from "@/components/sandbox/OutbreakPanel";
 import { PRESET_HINTS, PRESET_LABELS } from "@/lib/labels";
-import { PRESETS } from "@/sim/presets";
+import { PRESETS, type PresetId } from "@/sim/presets";
 
 describe("archetype presets", () => {
   it("voluntary: no interventions, panic on, high trust, containment story", () => {
@@ -22,6 +24,19 @@ describe("archetype presets", () => {
     const preset = PRESETS["border-only"];
     expect(preset.interventions).toEqual([{ kind: "travelIntl", startDay: 0, strength: 1 }]);
     expect(preset.story).toBe("canon");
+  });
+
+  it("does not run an auto-response ladder on the measure-free archetypes", () => {
+    expect(PRESETS.voluntary.autoResponse).toBe("off");
+    expect(PRESETS["border-only"].autoResponse).toBe("off");
+  });
+
+  it("exposes every preset in both pickers", () => {
+    const ids = Object.keys(PRESETS) as PresetId[];
+    for (const id of ids) {
+      expect(PRESET_ORDER).toContain(id);
+      expect(OPTIONS.map((option) => option.id)).toContain(id);
+    }
   });
 
   it("gives each archetype a label and a one-line briefing", () => {
