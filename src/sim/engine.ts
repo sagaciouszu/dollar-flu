@@ -11,11 +11,13 @@ import { strainPerDay } from "@/sim/severity";
 import { eventDefsFor } from "@/sim/stories";
 import {
   applyTravel,
+  arrivalQuarantineScale,
   buildTravelMatrix,
   HUB_BOOST,
   TRAVEL_CALIBRATION,
   type TravelMatrix,
   travelScaleFor,
+  voluntaryTravelScale,
 } from "@/sim/travel";
 import type {
   DiseaseParams,
@@ -233,14 +235,27 @@ export class OutbreakEngine {
     };
   }
 
-  /** Fraction of travel still running under border restrictions or a lockdown. */
-  private travelScale(level: Level): number {
+  /** US hospital load (hospitalized / effective capacity) driving voluntary travel. */
+  private hospitalLoad(day: number): number {
+    const population = this.tree.nodes.get("US")?.population ?? 0;
+    if (population <= 0) return 0;
+    const capacity = (this.effectiveParams(day).capacityPer100k * population) / 1e5;
+    const hospitalized = this.aggregate("US").h;
+    return capacity > 0 ? hospitalized / capacity : hospitalized > 0 ? Number.POSITIVE_INFINITY : 0;
+  }
+
+  /**
+   * Fraction of travel still running at a level: the mandated scale (border
+   * restrictions or a lockdown, which fatigues) with the voluntary scale and
+   * any active arrival quarantine stacked multiplicatively on top.
+   */
+  private travelScale(level: Level, voluntaryScale: number, quarantineScale: number): number {
     const modifiers = activeModifiers(
       { ...this.config, interventions: this.interventions },
       this.currentDay,
     );
     const strength = level === 0 ? (modifiers.travelIntl ?? 0) : (modifiers.travelDomestic ?? 0);
-    return travelScaleFor(level, strength);
+    return travelScaleFor(level, strength) * voluntaryScale * quarantineScale;
   }
 
   step(): void {
@@ -263,8 +278,22 @@ export class OutbreakEngine {
         }),
       );
     }
+    const voluntaryScale = this.config.panicBehavior
+      ? voluntaryTravelScale(this.hospitalLoad(day))
+      : 1;
+    const quarantineScale = activeInterventions(
+      { ...this.config, interventions: this.interventions },
+      day,
+    )
+      .filter((entry) => entry.kind === "travelQuarantine")
+      .reduce((scale, entry) => scale * arrivalQuarantineScale(entry.strength), 1);
     for (let level = 2 as Level; level >= 0; level--) {
-      applyTravel(this.patches, this.matrices[level], this.tree, this.travelScale(level));
+      applyTravel(
+        this.patches,
+        this.matrices[level],
+        this.tree,
+        this.travelScale(level, voluntaryScale, quarantineScale),
+      );
     }
     this.accrueStrain(day);
     this.collectEvents(day);
