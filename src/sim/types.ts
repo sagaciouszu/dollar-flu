@@ -132,7 +132,11 @@ export interface RunConfig {
   trustPublicHealth?: number;
   /** Accumulated social strain from sustained restrictions. Defaults to 0. */
   strain?: number;
-  /** Vaccine doses available for ring/mass vaccination. Defaults to 0. */
+  /**
+   * Vaccine doses available for ring/mass vaccination. Defaults to Infinity.
+   * Reserved for Plan 3: not yet consumed by the engine; it will cap mass and
+   * ring vaccination strength when wired up.
+   */
   vaccineDoses?: number;
   /**
    * Cash/fomite route amplification for the disease step. Defaults to 0

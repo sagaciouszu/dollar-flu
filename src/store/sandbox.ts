@@ -241,7 +241,16 @@ export const createSandboxStore = () =>
       },
       advanceDays: (days) => advance(days),
       updateConfig: (partial) => {
-        const config = { ...get().config, ...partial };
+        // Interim single-slider semantics (Plan 3 builds split-trust UI): a
+        // legacy-only trust write drives both reservoirs so the slider can
+        // never write a field resolveTrust ignores.
+        const withTrust =
+          partial.trust !== undefined &&
+          partial.trustGovernment === undefined &&
+          partial.trustPublicHealth === undefined
+            ? { ...partial, trustGovernment: partial.trust, trustPublicHealth: partial.trust }
+            : partial;
+        const config = { ...get().config, ...withTrust };
         set({ ...freshRun(config), playing: false, detectedDay: null, presetId: null });
       },
       setInterventionStrength: (kind, strength) => {
