@@ -42,8 +42,8 @@ it("moves with the keyboard", async () => {
   expect(screen.getByRole("tab", { name: "US" })).toHaveAttribute("aria-selected", "true");
 });
 
-it("styles the active tab as a solid block off the data-active attribute", () => {
-  render(
+it("styles the active tab off data-active with the indicator as the fill source", () => {
+  const { container } = render(
     <TabStrip
       tabs={[
         { id: "world", label: "World" },
@@ -54,10 +54,18 @@ it("styles the active tab as a solid block off the data-active attribute", () =>
     />,
   );
   const tabs = screen.getAllByRole("tab");
-  // State styling rides on Base UI's data-active, never a JS-applied class.
-  expect(tabs[0].className).toContain("data-active:bg-primary");
-  expect(tabs[0].className).toContain("data-active:text-primary-foreground");
+  // Exactly one tab is active; the other carries no data-active.
   expect(tabs[0]).toHaveAttribute("data-active");
+  expect(tabs[1]).not.toHaveAttribute("data-active");
+  // The Tabs.Indicator (role="presentation" from Base UI) is the single
+  // source of the active fill.
+  expect(container.querySelector('[role="presentation"]')).toBeInTheDocument();
+  // Regression guard for the duplicate fill: the Tab must not paint its own
+  // active background, and no background may animate on deselect.
+  expect(tabs[0].className).not.toContain("data-active:bg-primary");
+  expect(tabs[0].className).not.toContain("transition-colors");
+  expect(tabs[0].className).toContain("data-active:text-primary-foreground");
+  expect(tabs[0].className).toContain("transition-[color]");
 });
 
 it("renders tab icons and the trailing slot", () => {
