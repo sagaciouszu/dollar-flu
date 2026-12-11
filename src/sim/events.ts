@@ -25,8 +25,20 @@ export interface EventContext {
   strain?: number;
   /** Resolved government trust (0-1); defaults to DEFAULT_TRUST when not supplied. */
   trustGovernment?: number;
+  /** Resolved public-health trust (0-1); defaults to DEFAULT_TRUST when not supplied. */
+  trustPublicHealth?: number;
   /** Active intervention entries incl. severity profiles, when supplied. */
   entries?: Intervention[];
+  /** Whether a vaccine has been released / a campaign is under way. */
+  vaccineReleased?: boolean;
+  /** Travel scale (1 = normal movement); supplied by some contexts, unused by the engine. */
+  travelScale?: number;
+  /** Change in world active cases since the previous day; negative means falling. */
+  worldActiveDelta?: number;
+  /** Whether world active cases are falling, when the caller tracks the trend directly. */
+  worldActiveCasesFalling?: boolean;
+  /** Travel-kind entries that ended recently (the engine supplies those ended within 7 days). */
+  recentlyEndedEntries?: Intervention[];
 }
 
 export interface EventDef {
@@ -234,6 +246,36 @@ const prevalence = (ctx: EventContext, id: PatchId): number =>
 const countPatches = (ctx: EventContext, prefix: string): number =>
   ctx.tree.leaves.filter((leaf) => leaf.startsWith(prefix) && activeOf(ctx.aggregate(leaf)) > 0)
     .length;
+
+const governmentTrustOf = (ctx: EventContext): number => ctx.trustGovernment ?? DEFAULT_TRUST;
+
+const publicHealthTrustOf = (ctx: EventContext): number => ctx.trustPublicHealth ?? DEFAULT_TRUST;
+
+const massVaxPresent = (ctx: EventContext): boolean =>
+  ctx.vaccineReleased === true ||
+  ctx.interventions.has("massVax") ||
+  (ctx.entries ?? []).some((entry) => entry.kind === "massVax");
+
+const worldCasesFalling = (ctx: EventContext): boolean =>
+  ctx.worldActiveCasesFalling ??
+  (ctx.worldActiveDelta !== undefined ? ctx.worldActiveDelta < 0 : false);
+
+const TRAVEL_KINDS: ReadonlySet<InterventionKind> = new Set([
+  "travelDomestic",
+  "travelIntl",
+  "travelQuarantine",
+]);
+
+const endedTravelRecently = (ctx: EventContext): boolean => {
+  const candidates = [...(ctx.recentlyEndedEntries ?? []), ...(ctx.entries ?? [])];
+  return candidates.some(
+    (entry) =>
+      TRAVEL_KINDS.has(entry.kind) &&
+      entry.endDay !== undefined &&
+      ctx.day - entry.endDay >= 0 &&
+      ctx.day - entry.endDay <= 7,
+  );
+};
 
 const outsideUsInfected = (ctx: EventContext): boolean => {
   for (const leaf of ctx.tree.leaves) {
@@ -792,5 +834,109 @@ export const DEFAULT_EVENTS: EventDef[] = [
     when: (ctx) => (ctx.entries ?? []).some((entry) => entry.severity?.legality === 3),
     effects: { trustGovernment: -0.05 },
     invalidatesInstance: true,
+  },
+  {
+    id: "protest-unrest",
+    archiveId: "GP-06-04",
+    related: ["GP-06-02", "GP-06-03"],
+    level: 1,
+    title: "Protest unrest escalates",
+    body: "The demonstrations against the restrictions turn into sustained unrest: roadblocks, station occupations and clashes at checkpoints as strain mounts and confidence in the government stays low.",
+    severity: "danger",
+    nature: "emergent",
+    requires: ["protest"],
+    repeat: { cooldownDays: 45 },
+    when: (ctx) => {
+      const restrictive: InterventionKind[] = [
+        "lockdown",
+        "workplace",
+        "curfew",
+        "schoolClosure",
+        "gatheringLimit",
+      ];
+      return (
+        (ctx.strain ?? 0) >= 70 &&
+        governmentTrustOf(ctx) < 0.3 &&
+        (restrictive.some((kind) => ctx.interventions.has(kind)) ||
+          (ctx.entries ?? []).some((entry) => restrictive.includes(entry.kind)))
+      );
+    },
+    effects: { trustGovernment: -0.03 },
+    stats: (ctx) => [
+      { label: "Strain", value: String(Math.round(ctx.strain ?? 0)) },
+      { label: "Gov trust", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
+    ],
+  },
+  {
+    id: "misinformation-wave",
+    archiveId: "GP-05-04",
+    related: ["GP-05-02", "GP-05-01"],
+    level: 1,
+    title: "Misinformation wave",
+    body: "A coordinated rumour wave about the vaccine campaign sweeps the networks. Confidence in public-health authorities falls and adherence at vaccination sites drops while the wave runs its course.",
+    severity: "warning",
+    nature: "emergent",
+    repeat: { cooldownDays: 60 },
+    when: (ctx) =>
+      massVaxPresent(ctx) && (publicHealthTrustOf(ctx) < 0.5 || governmentTrustOf(ctx) < 0.35),
+    effects: {
+      trustPublicHealth: -0.04,
+      measure: { kind: "massVax", strength: 0.5, days: 21 },
+    },
+    stats: (ctx) => [
+      { label: "PH trust", value: Math.round(publicHealthTrustOf(ctx) * 100) + "%" },
+      { label: "Gov trust", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
+    ],
+  },
+  {
+    id: "vaccine-safety-shock",
+    archiveId: "GP-05-05",
+    related: ["GP-05-02", "GP-05-04"],
+    level: 1,
+    title: "Vaccine safety shock",
+    body: "Reports of severe adverse events following vaccination trigger a safety shock. Confidence in public-health authorities falls and the mass vaccination campaign is paused for 14 days. The player must re-issue vaccination once the pause ends to resume the campaign.",
+    severity: "danger",
+    nature: "emergent",
+    when: (ctx) => {
+      if (!massVaxPresent(ctx) || publicHealthTrustOf(ctx) >= 0.45) return false;
+      const entry = (ctx.entries ?? []).find((e) => e.kind === "massVax");
+      // A shock needs a campaign that has actually been running; contexts
+      // without entry ages (vaccineReleased only) count as established.
+      return entry === undefined || ctx.day - entry.startDay >= 7;
+    },
+    effects: {
+      trustPublicHealth: -0.05,
+      measure: { kind: "massVax", strength: 0, days: 14 },
+    },
+    stats: (ctx) => [
+      { label: "PH trust", value: Math.round(publicHealthTrustOf(ctx) * 100) + "%" },
+      { label: "Pause", value: "14 days" },
+    ],
+  },
+  {
+    id: "travel-rebound",
+    archiveId: "GP-02-04",
+    related: ["GP-02-03", "GP-02-01"],
+    level: 0,
+    title: "Travel rebounds",
+    body: "With a travel measure recently lifted and active cases falling worldwide, bookings surge and routes reopen faster than surveillance can be rebuilt. Importation risk rises again behind the improving curve.",
+    severity: "warning",
+    nature: "emergent",
+    repeat: { cooldownDays: 30 },
+    when: (ctx) => endedTravelRecently(ctx) && worldCasesFalling(ctx),
+    stats: (ctx) => [
+      { label: "World active", value: compact(activeOf(ctx.aggregate("WORLD"))) },
+      {
+        label: "Trend",
+        value:
+          ctx.worldActiveDelta !== undefined
+            ? ctx.worldActiveDelta < 0
+              ? "falling"
+              : "rising"
+            : worldCasesFalling(ctx)
+              ? "falling"
+              : "unknown",
+      },
+    ],
   },
 ];

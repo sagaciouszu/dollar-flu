@@ -203,7 +203,21 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     ],
     body: "Warning. Perimeter status: sealed. Bridges barricaded. Tunnels closed. Airspace closed. Waterways blockaded. Transit suspended. Shelter instruction in effect. Contact tracing capacity exceeded. Hospital capacity exceeded. Quarantine zones designated. Five boroughs affected. Enforcement positions occupied. Supply corridors: restricted. Medical corridors: restricted. Message traffic to sealed zone: intermittent. Identity confirmation unavailable for unregistered personnel. Perimeter integrity: maintained. Internal conditions: deteriorating. No transit authority contact. Awaiting updated instruction. Monitoring continues without interruption.",
   },
-  // Chapter III - The Dark Zone
+  {
+    id: "GP-02-04",
+    chapter: "02-seal",
+    title: "Perimeter reopening notice",
+    register: "isac",
+    provenance: "inference",
+    subject: { kind: "place", id: "airports" },
+    unlocks: { eventIds: ["travel-rebound"] },
+    related: ["GP-02-03", "GP-02-01"],
+    sources: [
+      DOSSIER + " section 4 (seven-day incubation; travellers exported cases before symptoms)",
+      DOSSIER + " section 1 (pre-quarantine travel established the exported pattern)",
+    ],
+    body: "Update. Travel measure expired. Route capacity restoring. Bookings rising. Border screening capacity not restored. Arrival testing discontinued. Quarantine staffing reassigned. Active cases declining globally. Decline assessed as genuine. Importation risk reassessed as elevated. Reopening sequence outpacing surveillance sequence. Exporting regions remain infectious. Receiving regions remain susceptible in part. Every restored route is a corridor. Corridor volume precedes case detection by incubation interval. Instruction: retain arrival monitoring. Retain genomic sampling. Do not certify border status from booking data. Mobility is not immunity. Monitoring continues.",
+  }, // Chapter III - The Dark Zone
   {
     id: "GP-03-01",
     chapter: "03-dark-zone",
@@ -345,7 +359,38 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     ],
     body: "Fragment, unattributed, logistics chatter transcribed from a facilities log. \u201cEveryone keeps saying ‘the cure exists’ like that sentence waters itself. A cure in a vial is a rumour. A cure in a bioreactor is a schedule, and the schedule needs a perfusion unit we pulled out of the Pentagon while somebody else was shooting at the loading dock. Miss the seals on reassembly and you grow expensive soup. Miss the cold chain and you grow nothing at all. So yes, the antiviral exists. It exists exactly as far as the next truck that does not break down, and not one mile further.\u201d",
   },
-  // Chapter VI - Aftermath
+  {
+    id: "GP-05-04",
+    chapter: "05-response",
+    title: "Analyst assessment: the rumour wave",
+    register: "analyst",
+    provenance: "inference",
+    subject: { kind: "agency", id: "public-health-authority" },
+    unlocks: { eventIds: ["misinformation-wave"] },
+    related: ["GP-05-02", "GP-05-01"],
+    sources: [
+      DOSSIER + " section 6 (mass vaccination conducted under contested public messaging)",
+      DOSSIER +
+        " section 2 (efficacy claims for the stockpile vaccine did not survive contact with data)",
+    ],
+    body: "Analyst assessment: a rumour wave is moving through the same networks that carry vaccination instructions, and it is travelling faster than the corrections. The claims are recycled adverse-event anecdotes and forged efficacy figures; evidence for the wave's volume is high, evidence for any single claim is low. Effect observed: attendance at mass sites falls, queues shorten for the wrong reason, and public-health trust drops faster than compliance can be rebuilt. Unknown: whether the wave is organised or emergent. Recommendation: answer with site-level data, not national reassurance, and expect adherence to stay depressed for weeks after the rumour peaks.",
+  },
+  {
+    id: "GP-05-05",
+    chapter: "05-response",
+    title: "Campaign pause notice",
+    register: "isac",
+    provenance: "inference",
+    subject: { kind: "strain", id: "green-poison" },
+    unlocks: { eventIds: ["vaccine-safety-shock"] },
+    related: ["GP-05-02", "GP-05-04"],
+    sources: [
+      DOSSIER +
+        " section 6 (CERA mass vaccination with existing stockpiles; adverse-event reporting active)",
+      DOSSIER + " section 2 (existing smallpox vaccines ineffective against the chimera strain)",
+    ],
+    body: "Alert. Severe adverse events reported following vaccination. Causality under review. Confidence in public-health authorities declining. Mass campaign paused for fourteen days. Sites stood down. Doses retained in cold chain. Existing appointments cancelled pending review. Instruction: do not resume campaign unchanged. Revised eligibility and monitoring required before reissue. Public messaging discrepancy noted. Adverse event reporting continues. Campaign outcome suspended, not concluded. Protection total frozen at current level. Any resumption requires explicit reauthorisation. Monitoring continues until review completes or evidence contradicts the pause.",
+  }, // Chapter VI - Aftermath
   {
     id: "GP-06-01",
     chapter: "06-aftermath",
@@ -393,6 +438,22 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
         " section 6 (canon: Directive 51 activation of the SHD; legal sequence beyond canon is inference)",
     ],
     body: "Analyst assessment: every authority operating after the acute phase inherits a Directive 51-shaped hole in its paperwork. The canon record is thin and must stay thin: President Waller ordered the seal, invoked the directive, and died in January, officially cardiac arrest, rumoured viral. What followed - succession, judicial tolerance, the boundary between emergency order and statute - is reconstruction, not record. This assessment therefore hedges where the archive usually cannot: legality here is a decay function, not a verdict. Unknown: which orders a court would still recognise. Confidence: low, and falling with every year the emergency powers remain unretired.",
+  },
+  {
+    id: "GP-06-04",
+    chapter: "06-aftermath",
+    title: "Checkpoint notice: the outer boroughs",
+    register: "human",
+    provenance: "inference",
+    subject: { kind: "place", id: "new-york" },
+    unlocks: { eventIds: ["protest-unrest"] },
+    related: ["GP-06-02", "GP-06-03"],
+    sources: [
+      DOSSIER +
+        " section 8 (later canon: checkpoints became furniture; a long war after the acute phase)",
+      DOSSIER + " section 3 (quarantine friction at borough checkpoints)",
+    ],
+    body: "Handwritten notice, photographed at a checkpoint in the outer boroughs. \u2018They raised the barriers again on Tuesday, so we raised the tents on Wednesday. Nobody here hates the sick. We bury our own and we count them. We hate being counted as the problem by people who left before the counting started. The curfew took the night shift, the closures took the rent, and now the forms want a signature in triplicate. Burn the forms or read them. We will be standing here either way, and we are done apologising for the noise.\u2019",
   },
 ];
 
