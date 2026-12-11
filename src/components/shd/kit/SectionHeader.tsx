@@ -28,9 +28,9 @@ export function SectionHeader({ icon, title, meta, actions }: SectionHeaderProps
           {decorativeIcon(icon)}
         </span>
       )}
-      <h2 className="hud-title shrink-0 text-sm font-semibold">{title}</h2>
+      <h2 className="hud-title min-w-0 truncate text-sm font-semibold">{title}</h2>
       <TickRule className="min-w-2 flex-1" />
-      {meta && <span className="hud-meta hud-value shrink-0">{meta}</span>}
+      {meta && <span className="hud-meta hud-value min-w-0 truncate">{meta}</span>}
       {actions && <div className="flex shrink-0 items-center gap-1">{actions}</div>}
     </div>
   );

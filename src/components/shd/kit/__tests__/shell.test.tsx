@@ -68,6 +68,24 @@ it("styles the active tab off data-active with the indicator as the fill source"
   expect(tabs[0].className).toContain("transition-[color]");
 });
 
+it("keeps the empty panels out of the tab order", () => {
+  render(
+    <TabStrip
+      tabs={[
+        { id: "world", label: "World" },
+        { id: "us", label: "US" },
+      ]}
+      value="world"
+      onValueChange={() => {}}
+    />,
+  );
+  const panels = screen.getAllByRole("tabpanel");
+  expect(panels.length).toBeGreaterThan(0);
+  for (const panel of panels) {
+    expect(panel).toHaveAttribute("tabindex", "-1");
+  }
+});
+
 it("renders tab icons and the trailing slot", () => {
   render(
     <TabStrip
