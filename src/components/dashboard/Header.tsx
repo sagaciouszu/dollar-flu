@@ -3,8 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { AboutDialog } from "@/components/sandbox/AboutDialog";
 import { ControlsDialog } from "@/components/sandbox/ControlsDialog";
 import { DebugDialog } from "@/components/sandbox/DebugDialog";
-import { StatusBadge } from "@/components/shd/StatusBadge";
-import { TickRule } from "@/components/shd/TickRule";
+import { BracketButton, CommandBar, StatusTag } from "@/components/shd/kit";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -151,72 +150,81 @@ export function Header() {
   const stepOnce = useSandbox((s) => s.stepOnce);
 
   return (
-    <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-border/50 pb-2">
-      <div className="flex items-center gap-3">
-        <ShdMark />
-        <div className="flex flex-col">
-          <h1 className="font-display text-2xl leading-none font-semibold uppercase tracking-tight">
-            {appConfig.name}
-          </h1>
-          <span className="flex items-center gap-1 font-data text-xs uppercase tracking-[0.2em] text-muted-foreground">
-            <span className="text-primary" aria-hidden="true">
-              ▸
+    <CommandBar
+      left={
+        <>
+          <ShdMark />
+          <div className="flex flex-col">
+            <h1 className="font-display text-xl leading-none font-semibold uppercase tracking-tight">
+              {appConfig.name}
+            </h1>
+            <span className="flex items-center gap-1 font-data text-xs uppercase tracking-[0.2em] text-muted-foreground">
+              <span className="text-primary" aria-hidden="true">
+                ▸
+              </span>
+              <span>{"SHD // ISAC"}</span>
+              <span aria-hidden="true">·</span>
+              <span>{appConfig.tagline}</span>
             </span>
-            SHD {"//"} {appConfig.tagline}
+          </div>
+        </>
+      }
+      center={
+        <div className="hidden items-center gap-3 md:flex">
+          <div className="flex flex-col items-end leading-none">
+            <span className="hud-glow font-data text-xl tabular-nums text-primary">
+              T+{String(day).padStart(3, "0")}
+            </span>
+            <span className="font-data text-xs text-muted-foreground">
+              {dateFor(config.startDate, day)}
+            </span>
+          </div>
+          {playing ? (
+            <StatusTag status="nominal">LIVE</StatusTag>
+          ) : (
+            <StatusTag status="standby">HELD</StatusTag>
+          )}
+        </div>
+      }
+      right={
+        <>
+          {playing ? (
+            <BracketButton variant="solid" size="sm" onClick={pause}>
+              <Pause aria-hidden="true" /> Pause
+            </BracketButton>
+          ) : (
+            <BracketButton variant="solid" size="sm" onClick={play}>
+              <Play aria-hidden="true" /> Play
+            </BracketButton>
+          )}
+          <BracketButton variant="ghost" size="sm" onClick={stepOnce} aria-label="Step one day">
+            <SkipForward aria-hidden="true" />
+          </BracketButton>
+          <div className="flex items-center">
+            {SPEEDS.map((option) => (
+              <BracketButton
+                key={option}
+                variant="ghost"
+                size="sm"
+                aria-pressed={speed === option}
+                aria-label={`Playback speed ${option}×`}
+                className={speed === option ? "text-primary" : "text-muted-foreground"}
+                onClick={() => setSpeed(option)}
+              >
+                {option}×
+              </BracketButton>
+            ))}
+          </div>
+          <span className="hidden font-data text-xs text-muted-foreground lg:inline">
+            SEED {config.seed}
           </span>
-        </div>
-        {playing ? (
-          <StatusBadge status="nominal" pulse>
-            Live
-          </StatusBadge>
-        ) : (
-          <StatusBadge status="standby">Held</StatusBadge>
-        )}
-        <TickRule className="hidden min-w-8 flex-1 sm:block" />
-      </div>
-
-      <div className="flex flex-wrap items-center justify-end gap-2">
-        <div className="flex flex-col items-end leading-none">
-          <span className="hud-glow font-data text-xl tabular-nums text-primary">T+{day}</span>
-          <span className="font-data text-xs text-muted-foreground">
-            {dateFor(config.startDate, day)}
+          <span className="relative">
+            <ControlsDialog />
+            <ControlsHint />
           </span>
-        </div>
-        <div className="mx-1 h-8 w-px bg-border" />
-        <Button size="icon" variant="ghost" onClick={stepOnce} aria-label="Step one day">
-          <SkipForward aria-hidden="true" />
-        </Button>
-        {playing ? (
-          <Button size="sm" onClick={pause}>
-            <Pause aria-hidden="true" /> Pause
-          </Button>
-        ) : (
-          <Button size="sm" onClick={play}>
-            <Play aria-hidden="true" /> Play
-          </Button>
-        )}
-        <div className="flex items-center">
-          {SPEEDS.map((option) => (
-            <Button
-              key={option}
-              size="xs"
-              variant="ghost"
-              aria-pressed={speed === option}
-              aria-label={`Playback speed ${option}×`}
-              className={speed === option ? "text-primary" : "text-muted-foreground"}
-              onClick={() => setSpeed(option)}
-            >
-              {option}×
-            </Button>
-          ))}
-        </div>
-        <span className="font-data text-xs text-muted-foreground">SEED {config.seed}</span>
-        <span className="relative">
-          <ControlsDialog />
-          <ControlsHint />
-        </span>
-        <MoreMenu />
-      </div>
-    </header>
+          <MoreMenu />
+        </>
+      }
+    />
   );
 }
