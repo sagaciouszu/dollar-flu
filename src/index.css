@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "@fontsource/chakra-petch/400.css";
+@import "@fontsource/chakra-petch/500.css";
 
 /* Borda - the SHD typeface, supplied as local webfonts. */
 @font-face {
@@ -57,9 +59,10 @@
 
 @theme inline {
     --font-heading: var(--font-display);
-    --font-sans: 'Borda', system-ui, sans-serif;
+    --font-sans: 'Chakra Petch', system-ui, sans-serif;
     --font-display: 'Borda', sans-serif;
-    --font-data: 'JetBrains Mono', monospace;
+    --font-data: 'Share Tech Mono', monospace;
+    --font-code: 'Share Tech Mono', monospace;
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -135,7 +138,7 @@
     --secondary: #ff8a3d;
     --secondary-foreground: #14171a;
     --muted: rgb(232 230 225 / 0.06);
-    --muted-foreground: rgb(232 230 225 / 0.66);
+    --muted-foreground: rgb(232 230 225 / 0.75);
     --accent: rgb(255 106 19 / 0.12);
     --accent-foreground: #ff6a13;
     --destructive: #ff4d4d;
@@ -184,6 +187,7 @@
     }
   body {
     @apply bg-background text-foreground;
+    font-weight: 500;
     /* SHD shell: a faint tactical grid with a warm glow falling from the command bar. */
     background-image:
       radial-gradient(ellipse 90% 50% at 50% 0%, rgb(255 127 0 / 0.09), transparent 70%),
@@ -194,6 +198,18 @@
     }
   html {
     @apply font-sans;
+    }
+  /* Code, keys and preformatted text use the SHD data face, not the UA mono. */
+  code, kbd, samp, pre {
+    font-family: var(--font-code);
+    }
+  code {
+    font-size: 1em;
+    font-weight: 400;
+    color: inherit;
+    background: color-mix(in oklab, var(--foreground) 6%, transparent);
+    padding: 0.05em 0.25em;
+    vertical-align: 0.05em;
     }
 }
 
@@ -580,12 +596,20 @@
 /* AR overlay grammar: one meta style for every micro-label, and the map's
    calibration frame (corner brackets + edge ticks) from the Division reference. */
 .hud-meta {
-  font-family: var(--font-data);
+  font-family: var(--font-display);
   font-size: 0.75rem;
   line-height: 1rem;
   text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.14em;
+  color: var(--foreground);
+  opacity: 0.92;
+}
+
+/* Secondary meta: subheadings, column headers and key strips sit under a group heading. */
+.hud-meta-sub {
   color: var(--muted-foreground);
+  opacity: 1;
+  letter-spacing: 0.1em;
 }
 
 .hud-value {
@@ -597,7 +621,7 @@
 .hud-title {
   font-family: var(--font-display);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.2em;
 }
 
 .hud-map-corner {
