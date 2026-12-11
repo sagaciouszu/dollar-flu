@@ -153,6 +153,82 @@ describe("strain accrual and detectors in the engine", () => {
   });
 });
 
+describe("severity survives intervention edits through the store", () => {
+  const profile = {
+    restriction: 3 as const,
+    enforcement: 1 as const,
+    legality: 0 as const,
+    coverage: 0.9,
+  };
+  const severityEntry: Intervention = {
+    kind: "workplace",
+    startDay: 0,
+    endDay: 90,
+    strength: 1,
+    severity: profile,
+  };
+
+  it("survives a strength edit after loading from a share code, and strain still accrues", async () => {
+    const { createSandboxStore } = await import("@/store/sandbox");
+    const code = encodeShareCode({
+      v: 1,
+      name: "sev-load",
+      createdAt: "2026-12-08",
+      config: { ...TEST_CONFIG, interventions: [severityEntry] },
+    });
+    const store = createSandboxStore();
+    store.getState().loadScenario(decodeShareCode(code));
+    expect(store.getState().config.interventions[0]?.severity).toEqual(profile);
+
+    store.getState().setInterventionStrength("workplace", 0.4);
+    const edited = store.getState().config.interventions.find((i) => i.kind === "workplace");
+    expect(edited?.strength).toBe(0.4);
+    expect(edited?.endDay).toBe(90);
+    expect(edited?.severity).toEqual(profile);
+
+    store.getState().advanceDays(5);
+    expect(store.getState().config.strain).toBeGreaterThan(0);
+    expect(store.getState().config.strain).toBeCloseTo(strainPerDay(severityEntry) * 5);
+    expect(
+      store.getState().config.interventions.find((i) => i.kind === "workplace")?.severity,
+    ).toEqual(profile);
+  });
+
+  it("survives toggling a measure off and back on", async () => {
+    const { createSandboxStore } = await import("@/store/sandbox");
+    const store = createSandboxStore();
+    store.getState().start({ ...TEST_CONFIG, interventions: [severityEntry] });
+    store.getState().toggleIntervention("workplace");
+    expect(store.getState().config.interventions.some((i) => i.kind === "workplace")).toBe(false);
+    store.getState().toggleIntervention("workplace");
+    const reenabled = store.getState().config.interventions.find((i) => i.kind === "workplace");
+    expect(reenabled?.severity).toEqual(profile);
+    store.getState().advanceDays(3);
+    expect(store.getState().config.strain).toBeGreaterThan(0);
+  });
+
+  it("survives directive re-application over an existing severity-bearing entry", async () => {
+    const { createSandboxStore } = await import("@/store/sandbox");
+    const school: Intervention = {
+      kind: "schoolClosure",
+      startDay: 0,
+      strength: 1,
+      severity: profile,
+    };
+    const store = createSandboxStore();
+    store.getState().start({ ...TEST_CONFIG, interventions: [school] });
+    expect(store.getState().issueDirective("close-schools", { eventId: "e-sev", level: 2 })).toBe(
+      true,
+    );
+    const entryAfter = store
+      .getState()
+      .config.interventions.find((i) => i.kind === "schoolClosure");
+    expect(entryAfter?.severity).toEqual(profile);
+    store.getState().advanceDays(4);
+    expect(store.getState().config.strain).toBeGreaterThan(0);
+  });
+});
+
 describe("store strain sync", () => {
   it("mirrors engine strain into the store config without reverting store settings", async () => {
     const { createSandboxStore } = await import("@/store/sandbox");

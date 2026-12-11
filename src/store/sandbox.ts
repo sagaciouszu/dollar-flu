@@ -22,6 +22,7 @@ import type {
   Level,
   PatchId,
   RunConfig,
+  SeverityProfile,
 } from "@/sim/types";
 
 export const PATCH_TREE = buildPatchTree(POPULATION_ROWS, PATCH_META);
@@ -103,6 +104,10 @@ const clampDay = (day: number): number => Math.max(0, Math.min(HORIZON_DAYS, Mat
 
 export const createSandboxStore = () =>
   create<SandboxState>()((set, get) => {
+    // Last profile toggled off per kind, so toggling the measure back on
+    // re-enacts it with the same severity. Only toggle removal is
+    // remembered: court-invalidated or directive-fresh entries start neutral.
+    const rememberedSeverity = new Map<InterventionKind, SeverityProfile>();
     const advanceOneDay = (): void => {
       const { engine, history } = get();
       const seenEvents = get().events.length;
@@ -243,7 +248,14 @@ export const createSandboxStore = () =>
         const config = get().config;
         const entry = config.interventions.find((item) => item.kind === kind);
         if (!entry) return;
-        const next = applyIntervention(config, kind, entry.startDay, strength, entry.endDay);
+        const next = applyIntervention(
+          config,
+          kind,
+          entry.startDay,
+          strength,
+          entry.endDay,
+          entry.severity,
+        );
         get().engine.setInterventions(next.interventions);
         set({ config: next });
       },
@@ -269,9 +281,13 @@ export const createSandboxStore = () =>
         const from = startDay ?? get().day;
         // A bank holiday is temporary by nature (1933: 9 days; Greece 2015: ~21).
         const endDay = kind === "bankHoliday" ? from + 14 : undefined;
+        if (existing) {
+          if (existing.severity) rememberedSeverity.set(kind, existing.severity);
+          else rememberedSeverity.delete(kind);
+        }
         const next = existing
           ? removeIntervention(config, kind)
-          : applyIntervention(config, kind, from, 0.7, endDay);
+          : applyIntervention(config, kind, from, 0.7, endDay, rememberedSeverity.get(kind));
         get().engine.setInterventions(next.interventions);
         set({ config: next });
       },
