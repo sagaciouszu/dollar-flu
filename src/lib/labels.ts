@@ -42,6 +42,12 @@ export const PARAM_HINTS: Record<keyof DiseaseParams, string> = {
   hospFraction: "Share of infections severe enough to need a hospital bed.",
   hospDays: "Average length of a hospital stay.",
   capacityPer100k: "Hospital beds available per 100,000 people.",
+  initialImmuneFraction:
+    "Share of the population already immune (recovered) at day 0, before the seeded infections are placed.",
+  presymptomaticInfectiousness:
+    "How infectious people in the exposed (pre-symptomatic) stages are, relative to infectious cases. 0 = not infectious until symptoms.",
+  vaccineEfficacy:
+    "Effectiveness of vaccination: scales how much mass and ring vaccination cut transmission. 0 = vaccines do not work.",
 };
 
 export const CONFIG_HINTS = {

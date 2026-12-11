@@ -75,7 +75,12 @@ export function combinedModifier(
   let modifier = 1;
   for (const entry of activeInterventions(config, day)) {
     if (entry.kind === exclude) continue;
-    const strength = Math.max(0, Math.min(1, entry.strength));
+    const rawStrength = Math.max(0, Math.min(1, entry.strength));
+    const vaccineScale =
+      entry.kind === "massVax" || entry.kind === "ringVax"
+        ? Math.max(0, Math.min(1, config.params.vaccineEfficacy ?? 1))
+        : 1;
+    const strength = rawStrength * vaccineScale;
     const decay =
       config.adherenceDecay === false
         ? 1

@@ -76,9 +76,15 @@ export class OutbreakEngine {
         ...TRAVEL_CALIBRATION[2],
       }),
     };
+    const immuneFraction = Math.max(0, Math.min(1, this.config.params.initialImmuneFraction ?? 0));
     for (const leaf of tree.leaves) {
       const population = tree.nodes.get(leaf)?.population ?? 0;
-      this.patches.set(leaf, { ...emptyEpi(), s: population });
+      const recovered = population * immuneFraction;
+      this.patches.set(leaf, {
+        ...emptyEpi(),
+        s: Math.max(0, population - recovered),
+        r: recovered,
+      });
     }
     this.seed();
     this.collectEvents(0);
@@ -150,9 +156,10 @@ export class OutbreakEngine {
       const count = Math.round(this.config.initialInfections * share);
       const state = this.patches.get(id);
       if (!state) continue;
-      state.i[0] += count;
-      state.s -= count;
-      remaining -= count;
+      const placed = Math.min(count, Math.max(0, state.s));
+      state.i[0] += placed;
+      state.s -= placed;
+      remaining -= placed;
     }
     // rounding leftovers go to the largest NYC patch
     if (remaining > 0 && nycLeaves.length > 0) {
@@ -163,8 +170,9 @@ export class OutbreakEngine {
       );
       const state = this.patches.get(largest);
       if (state) {
-        state.i[0] += remaining;
-        state.s -= remaining;
+        const placed = Math.min(remaining, Math.max(0, state.s));
+        state.i[0] += placed;
+        state.s -= placed;
       }
     }
   }
