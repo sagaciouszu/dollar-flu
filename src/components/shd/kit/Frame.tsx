@@ -25,9 +25,11 @@ export function Frame({ title, meta, actions, children, className }: FrameProps)
       <span className="shd-corner shd-corner-br" aria-hidden="true" />
       {showHeader && (
         <header className="shd-header flex items-center gap-2 px-3 py-2">
-          {title && <span className="hud-title shrink-0 text-sm font-semibold">{title}</span>}
+          {title && (
+            <span className="hud-title min-w-0 truncate text-sm font-semibold">{title}</span>
+          )}
           <TickRule className="min-w-2 flex-1" />
-          {meta && <span className="hud-meta hud-value shrink-0">{meta}</span>}
+          {meta && <span className="hud-meta hud-value min-w-0 truncate">{meta}</span>}
           {actions && <div className="flex shrink-0 items-center gap-1">{actions}</div>}
         </header>
       )}
