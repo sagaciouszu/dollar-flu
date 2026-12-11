@@ -35,7 +35,9 @@ const REGISTER_LABELS: Record<string, string> = {
  */
 export function ArchiveCard({ entry, className }: ArchiveCardProps) {
   const provenance = entry?.provenance as string | undefined;
-  const provenanceLabel = (provenance && PROVENANCE_LABELS[provenance]) || "SHD ARCHIVE";
+  // Unknown provenance must never borrow the canon stamp: show the raw
+  // value, and a neutral UNFILED stamp when provenance is missing.
+  const provenanceLabel = provenance ? (PROVENANCE_LABELS[provenance] ?? provenance) : "UNFILED";
   const register = entry?.register as string | undefined;
   const registerLabel = register ? (REGISTER_LABELS[register] ?? register) : undefined;
   const subject = entry?.subject;

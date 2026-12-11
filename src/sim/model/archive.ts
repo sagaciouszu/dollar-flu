@@ -25,7 +25,7 @@ export interface Chapter {
   summary: string;
 }
 
-export type ArchiveProvenance = "canon" | "wiki" | "inference" | "research";
+export type ArchiveProvenance = "canon" | "wiki" | "inference" | "research" | "placeholder";
 
 /** The three lore-bible registers an in-universe text can belong to. */
 export type ArchiveRegister = "isac" | "analyst" | "human";
