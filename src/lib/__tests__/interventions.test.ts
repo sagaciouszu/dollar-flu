@@ -1,6 +1,13 @@
 import { applyIntervention, removeIntervention } from "@/lib/interventions";
-import { activeModifiers, adherence, combinedModifier } from "@/sim/interventions";
+import {
+  activeModifiers,
+  adherence,
+  BUNDLE_REDUCTION_CAP,
+  combinedModifier,
+} from "@/sim/interventions";
+import { MEASURES } from "@/sim/model/measures";
 import { PRESETS } from "@/sim/presets";
+import type { InterventionKind } from "@/sim/types";
 
 it("clamps start days and is idempotent", () => {
   const a = applyIntervention(PRESETS.extrapolated, "masking", -10, 0.5);
@@ -88,4 +95,15 @@ it("preserves severity when replacing an entry, unless explicitly overridden or 
   // A kind with no prior severity-bearing entry stays neutral.
   const neutral = applyIntervention(PRESETS.extrapolated, "masking", 0, 0.5);
   expect(neutral.interventions[0]?.severity).toBeUndefined();
+});
+
+it("caps the bundle at the observed 77-85% reduction", () => {
+  const all = Object.keys(MEASURES).map((kind) => ({
+    kind: kind as InterventionKind,
+    startDay: 0,
+    strength: 1,
+  }));
+  const config = { ...PRESETS.extrapolated, interventions: all };
+  expect(BUNDLE_REDUCTION_CAP).toBe(0.78);
+  expect(combinedModifier(config, 1)).toBeCloseTo(0.22, 5);
 });
