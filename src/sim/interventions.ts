@@ -10,6 +10,13 @@ export { FATIGUE_HALF_LIFE_DAYS, MODIFIER_STRENGTHS };
 /** Even a tired population keeps some of a measure's effect. */
 export const ADHERENCE_FLOOR = 0.4;
 
+/**
+ * Maximum contact reduction a full measure bundle can achieve: the common
+ * NPI bundle cut Rt by 77% [67-85] in the evidence, so remaining contacts
+ * never fall below 0.22 however many measures are stacked at full strength.
+ */
+export const BUNDLE_REDUCTION_CAP = 0.78;
+
 export { DEFAULT_TRUST };
 
 /**
@@ -55,7 +62,11 @@ export function activeModifiers(
   return out;
 }
 
-/** Product of all active contact reductions, optionally excluding one intervention. */
+/**
+ * Product of all active contact reductions, optionally excluding one
+ * intervention, clamped at the observed bundle ceiling (see
+ * BUNDLE_REDUCTION_CAP): remaining contacts stay at or above 0.22.
+ */
 export function combinedModifier(
   config: RunConfig,
   day: number,
@@ -76,5 +87,5 @@ export function combinedModifier(
           );
     modifier *= 1 - strength * decay * MODIFIER_STRENGTHS[entry.kind];
   }
-  return Math.max(0.05, modifier);
+  return Math.max(1 - BUNDLE_REDUCTION_CAP, modifier);
 }
