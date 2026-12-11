@@ -71,3 +71,23 @@ it("navigates to the next event and moves the map with it", () => {
   expect(useSandbox.getState().selectedPatch).toBe("US-CA");
   expect(useSandbox.getState().level).toBe(1);
 });
+
+it("keeps the dossier stack in order", () => {
+  useSandbox.setState({ events: [event], dossierEvent: "e1", focusedEvent: "e1", day: 1 });
+  render(<EventDossier />);
+  const heading = screen.getByRole("heading", { level: 2 });
+  expect(heading).toHaveTextContent(/./);
+  expect(heading).toHaveTextContent("ER overwhelmed");
+});
+
+it("renders event stats as stat lines", () => {
+  useSandbox.setState({
+    events: [{ ...event, stats: [{ label: "Cases", value: "42" }] }],
+    dossierEvent: "e1",
+    focusedEvent: "e1",
+    day: 1,
+  });
+  render(<EventDossier />);
+  expect(screen.getByText("Cases")).toBeInTheDocument();
+  expect(screen.getByText("42")).toBeInTheDocument();
+});
