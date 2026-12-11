@@ -1,5 +1,4 @@
-import { ChevronDown, ChevronUp } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import type { ReactNode } from "react";
 import { prevalenceColor } from "@/components/map/colors";
 import {
   HotspotGlyph,
@@ -9,7 +8,7 @@ import {
   SEVERITY_COLOR,
   SEVERITY_SHAPE,
 } from "@/components/map/markers";
-import { Button } from "@/components/ui/button";
+import { MapInstrument } from "@/components/shd/kit";
 import type { Level } from "@/sim/types";
 
 // Rendered from the same ramp the map paints with, so the legend cannot drift.
@@ -55,10 +54,11 @@ function HotspotSample({
 }
 
 /**
- * The map's signal panel: the prevalence ramp and a live count of what is on
- * the map always, then an aligned key with real samples - size means active
- * cases, the ring arc means hospital load, the triangle means growing - and a
- * switch per layer.
+ * The map's legend instrument: collapsed to one summary line (title, tick
+ * rule, encodings count) by default. Open, it groups the prevalence ramp,
+ * the live hotspot count, then an aligned key with real samples - size
+ * means active cases, the ring arc means hospital load, the triangle means
+ * growing - and a switch per layer.
  */
 export function MapLegend({
   level,
@@ -68,7 +68,14 @@ export function MapLegend({
   onToggle,
   hotspots,
 }: MapLegendProps) {
-  const [open, setOpen] = useState(false);
+  // One encoding per grouped entry below: the ramp and the hotspot key are
+  // always drawn; the rest appear only when their layer is on this view.
+  const encodings =
+    2 +
+    (level === 1 ? 1 : 0) +
+    (hasLinks ? 1 : 0) +
+    (hasMilestones ? 1 : 0) +
+    (level === 2 ? 2 : 0);
 
   const row = (kind: string, swatch: ReactNode, label: ReactNode) => {
     const off = hidden.has(kind);
@@ -89,40 +96,31 @@ export function MapLegend({
   };
 
   return (
-    <div className="flex max-h-[calc(100%-1rem)] flex-col gap-1 overflow-y-auto border border-border/50 bg-card/80 p-2 text-xs text-muted-foreground backdrop-blur-sm">
-      <div className="flex items-center justify-between gap-3">
-        <span className="uppercase tracking-widest">Active per 100k</span>
-        <Button
-          size="xs"
-          variant="ghost"
-          aria-expanded={open}
-          aria-controls="map-legend-detail"
-          className="uppercase tracking-widest text-muted-foreground"
-          onClick={() => setOpen((value) => !value)}
-        >
-          Key {open ? <ChevronUp aria-hidden="true" /> : <ChevronDown aria-hidden="true" />}
-        </Button>
-      </div>
-      <div className="flex">
-        {RAMP.map((stop) => (
-          <span key={stop.label} className="flex w-10 flex-col items-center">
-            <span className="h-1.5 w-full" style={{ backgroundColor: stop.color }} />
-            <span className="font-data text-xs">{stop.label}</span>
+    <MapInstrument
+      title="Active per 100k"
+      summary={`${encodings} encodings`}
+      className="max-w-[22rem] bg-background/70 backdrop-blur-sm"
+    >
+      <div className="flex max-h-72 flex-col gap-2 overflow-y-auto text-xs text-muted-foreground">
+        <div className="flex flex-col gap-1">
+          <span className="hud-meta hud-meta-sub">Prevalence</span>
+          <div className="flex">
+            {RAMP.map((stop) => (
+              <span key={stop.label} className="flex w-10 flex-col items-center">
+                <span className="h-1.5 w-full" style={{ backgroundColor: stop.color }} />
+                <span className="font-data text-xs">{stop.label}</span>
+              </span>
+            ))}
+          </div>
+        </div>
+        {hotspots && (
+          <span className="font-data text-xs uppercase tracking-widest">
+            {hotspots.count === 0
+              ? "No active signals"
+              : `${hotspots.count} signals · ${hotspots.growing} growing · ${hotspots.over} over capacity`}
           </span>
-        ))}
-      </div>
-      {hotspots && (
-        <span className="font-data text-xs uppercase tracking-widest">
-          {hotspots.count === 0
-            ? "No active signals"
-            : `${hotspots.count} signals · ${hotspots.growing} growing · ${hotspots.over} over capacity`}
-        </span>
-      )}
-      {open && (
-        <div
-          id="map-legend-detail"
-          className="grid grid-cols-2 items-center gap-x-2 gap-y-1.5 pt-1"
-        >
+        )}
+        <div className="grid grid-cols-2 items-center gap-x-2 gap-y-1.5">
           {row(
             "hotspots",
             <svg viewBox="-22 -24 44 46" width="14" height="14" aria-hidden="true">
@@ -199,7 +197,7 @@ export function MapLegend({
               <>Division overlay - playspace, Dark Zone</>,
             )}
         </div>
-      )}
-    </div>
+      </div>
+    </MapInstrument>
   );
 }

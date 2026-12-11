@@ -15,10 +15,10 @@ it("expands the panel and toggles a layer", () => {
     />,
   );
 
-  // Collapsed by default: only the ramp line is visible.
+  // Collapsed by default: only the one summary line is visible.
   expect(screen.queryByText(/travel routes/i)).not.toBeInTheDocument();
 
-  fireEvent.click(screen.getByRole("button", { name: /key/i }));
+  fireEvent.click(screen.getByRole("button", { name: /encodings/i }));
   expect(screen.getByText(/travel routes/i)).toBeInTheDocument();
 
   fireEvent.click(screen.getByRole("button", { name: /hotspots/i }));
@@ -35,7 +35,7 @@ it("marks a hidden layer as pressed-off", () => {
       onToggle={() => {}}
     />,
   );
-  fireEvent.click(screen.getByRole("button", { name: /key/i }));
+  fireEvent.click(screen.getByRole("button", { name: /encodings/i }));
   expect(screen.getByRole("button", { name: /hotspots/i }).getAttribute("aria-pressed")).toBe(
     "false",
   );
@@ -45,7 +45,7 @@ it("drops the POI key when the view has no POIs", () => {
   render(
     <MapLegend level={0} hasLinks hasMilestones={false} hidden={new Set()} onToggle={() => {}} />,
   );
-  fireEvent.click(screen.getByRole("button", { name: /key/i }));
+  fireEvent.click(screen.getByRole("button", { name: /encodings/i }));
   expect(screen.queryByText("POIs")).not.toBeInTheDocument();
 });
 
@@ -60,6 +60,22 @@ it("summarises the live map signals", () => {
       hotspots={{ count: 12, growing: 3, over: 2 }}
     />,
   );
+  fireEvent.click(screen.getByRole("button", { name: /encodings/i }));
   expect(screen.getByText(/12 signals/i)).toBeInTheDocument();
   expect(screen.getByText(/3 growing/i)).toBeInTheDocument();
+});
+
+it("collapses the legend to one summary line by default", () => {
+  render(
+    <MapLegend
+      level={2}
+      hasLinks
+      hasMilestones
+      hidden={new Set()}
+      onToggle={() => {}}
+      hotspots={{ count: 12, growing: 3, over: 2 }}
+    />,
+  );
+  expect(screen.getByText(/encodings/i)).toBeInTheDocument();
+  expect(screen.queryByText(/prevalence/i)).not.toBeInTheDocument();
 });
