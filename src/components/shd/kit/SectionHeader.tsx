@@ -1,5 +1,5 @@
 import { cloneElement, Fragment, isValidElement, type ReactElement, type ReactNode } from "react";
-import { TickRule } from "@/components/shd/TickRule";
+import { TickRule } from "./TickRule";
 
 interface SectionHeaderProps {
   icon?: ReactNode;

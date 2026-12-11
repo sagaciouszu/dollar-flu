@@ -23,8 +23,9 @@ export {
   type FeedFilterProps,
   type FeedFilterValue,
 } from "./FeedFilter";
-export { Frame } from "./Frame";
+export { Frame, FrameHeader, FramePanel } from "./Frame";
 export { GraphFrame, type GraphFrameProps } from "./GraphFrame";
+export { HudOverlay } from "./HudOverlay";
 export { Keycap, KeycapBar } from "./Keycap";
 export { isKitRoute, KitGallery } from "./KitGallery";
 export { MapInstrument, type MapInstrumentProps } from "./MapInstrument";
@@ -36,9 +37,11 @@ export { StatLine, type StatLineProps, type Tone } from "./StatLine";
 export { StatusTag } from "./StatusTag";
 export { TabStrip, type TabStripProps, type TabStripTab } from "./TabStrip";
 export { TerminalDialog, type TerminalDialogProps } from "./TerminalDialog";
+export { TickRule } from "./TickRule";
 export { TickSlider, type TickSliderProps } from "./TickSlider";
 export {
   TransmissionFeed,
   type TransmissionFeedEntry,
   type TransmissionFeedProps,
 } from "./TransmissionFeed";
+export { useResizableSize } from "./useResizableSize";

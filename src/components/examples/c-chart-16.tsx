@@ -3,7 +3,7 @@
 import { TrendingUpIcon } from "lucide-react";
 import type { CSSProperties } from "react";
 import { Area, AreaChart, CartesianGrid, XAxis } from "recharts";
-import { Badge } from "@/components/reui/badge";
+import { StatusTag } from "@/components/shd/kit";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   type ChartConfig,
@@ -36,10 +36,12 @@ export function Pattern() {
       <CardHeader>
         <CardTitle>
           New Signups
-          <Badge variant="success-light" className="ml-2">
-            <TrendingUpIcon aria-hidden="true" />
-            +144%
-          </Badge>
+          <span className="ml-2 inline-flex">
+            <StatusTag status="nominal">
+              <TrendingUpIcon aria-hidden="true" />
+              +144%
+            </StatusTag>
+          </span>
         </CardTitle>
         <CardDescription>Weekly user registration trends</CardDescription>
       </CardHeader>

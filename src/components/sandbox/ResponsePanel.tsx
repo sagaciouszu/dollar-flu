@@ -1,5 +1,10 @@
-import { SettingRow } from "@/components/sandbox/SettingRow";
-import { ChoiceControl, SegmentedBool, StatLine, TickSlider } from "@/components/shd/kit";
+import {
+  ChoiceControl,
+  SegmentedBool,
+  SettingRow,
+  StatLine,
+  TickSlider,
+} from "@/components/shd/kit";
 import { CONFIG_HINTS, INTERVENTION_HINTS, INTERVENTION_LABELS } from "@/lib/labels";
 import { resolveTrust } from "@/sim/resources";
 import type { AutoResponse, InterventionKind } from "@/sim/types";

@@ -13,7 +13,7 @@ export interface StatusEntry {
   glyph: string;
   /** CSS color used by SVG fills and text. */
   color: string;
-  /** Terminal tag shown by StatusBadge. */
+  /** Terminal tag shown by StatusTag. */
   tag: string;
 }
 

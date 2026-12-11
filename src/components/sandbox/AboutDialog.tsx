@@ -1,6 +1,5 @@
 import { Ban, BookOpen, Database, Share2, Sigma } from "lucide-react";
-import { Badge } from "@/components/reui/badge";
-import { TerminalDialog } from "@/components/shd/TerminalDialog";
+import { StatusTag, TerminalDialog } from "@/components/shd/kit";
 
 interface AboutDialogProps {
   open: boolean;
@@ -82,9 +81,9 @@ export function AboutDialog({ open, onOpenChange }: AboutDialogProps) {
         </section>
 
         <div className="flex flex-wrap gap-1">
-          <Badge variant="warning-light">Model, not prophecy</Badge>
-          <Badge variant="info-light">Inspired by, not affiliated with, The Division</Badge>
-          <Badge variant="primary-outline">ReUI · Base UI</Badge>
+          <StatusTag status="alert">Model, not prophecy</StatusTag>
+          <StatusTag status="nominal">Inspired by, not affiliated with, The Division</StatusTag>
+          <StatusTag status="standby">Base UI</StatusTag>
         </div>
       </div>
     </TerminalDialog>
