@@ -55,5 +55,38 @@ describe("balance table", () => {
     expect(ids).not.toContain("preset.canon.cfr");
     expect(ids).not.toContain("measure.masking.contact");
     expect(ids).not.toContain("preset.smallpox-realistic.r0");
+    // Calibrated in the 2026-12-10 balance pass where the corpus names the number.
+    expect(ids).not.toContain("preset.canon.vaccineEfficacy");
+    expect(ids).not.toContain("preset.canon.initialImmuneFraction");
+    expect(ids).not.toContain("preset.canon.hospDays");
+    expect(ids).not.toContain("preset.extrapolated.r0");
+    expect(ids).not.toContain("preset.extrapolated.cfr");
+    expect(ids).not.toContain("preset.extrapolated.capacityPer100k");
+    expect(ids).not.toContain("preset.no-response.r0");
+  });
+
+  it("keeps true placeholders flagged after the 2026-12-10 balance pass", () => {
+    const ids = placeholderRows().map((row) => row.id);
+    expect(ids).toContain("trust.scale.min");
+    expect(ids).toContain("trust.scale.max");
+    expect(ids).toContain("cash.threshold.hoarding");
+    expect(ids).toContain("cash.threshold.run");
+    expect(ids).toContain("cash.fomiteK");
+    expect(ids).toContain("travel.voluntaryDrop");
+    expect(ids).toContain("severity.fatigueHalfLife.r3");
+    expect(ids).toContain("measure.bankHoliday.contact");
+  });
+
+  it("lists travel caps and cash/severity constants from their exports", () => {
+    const rows = balanceRows();
+    const ids = rows.map((row) => row.id);
+    expect(ids).toContain("travel.cap.border");
+    expect(ids).toContain("travel.cap.lockdown");
+    expect(ids).toContain("travel.voluntaryDrop");
+    expect(ids).toContain("cash.weight.deaths");
+    expect(ids).toContain("cash.reliefCredit");
+    expect(ids).toContain("severity.fatigueHalfLife.r3");
+    expect(ids).toContain("severity.fatigueHalfLife.r4r5");
+    expect(rows.find((row) => row.id === "travel.voluntaryDrop")?.value).toBe(0.5);
   });
 });
