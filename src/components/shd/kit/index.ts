@@ -24,8 +24,10 @@ export {
   type FeedFilterValue,
 } from "./FeedFilter";
 export { Frame } from "./Frame";
+export { GraphFrame, type GraphFrameProps } from "./GraphFrame";
 export { Keycap, KeycapBar } from "./Keycap";
 export { isKitRoute, KitGallery } from "./KitGallery";
+export { MapInstrument, type MapInstrumentProps } from "./MapInstrument";
 export { SectionHeader } from "./SectionHeader";
 export { SegmentedBool, type SegmentedBoolProps } from "./SegmentedBool";
 export { SegmentedMeter, type SegmentedMeterProps } from "./SegmentedMeter";
