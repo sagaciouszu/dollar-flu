@@ -70,6 +70,39 @@ it("rejects a script beat outside the horizon", () => {
   expect(() => decodeShareCode(encodeShareCode({ ...SCENARIO, config }))).toThrow();
 });
 
+it("clamps severity coverage to 0..1 in the schema", () => {
+  const withCoverage = (coverage: number) => ({
+    ...SCENARIO,
+    config: {
+      ...TEST_CONFIG,
+      interventions: [
+        {
+          kind: "lockdown" as const,
+          startDay: 0,
+          strength: 1,
+          severity: {
+            restriction: 3 as const,
+            enforcement: 1 as const,
+            legality: 0 as const,
+            coverage,
+          },
+        },
+      ],
+    },
+  });
+  expect(
+    decodeShareCode(encodeShareCode(withCoverage(0.5))).config.interventions[0].severity?.coverage,
+  ).toBe(0.5);
+  expect(
+    decodeShareCode(encodeShareCode(withCoverage(0))).config.interventions[0].severity?.coverage,
+  ).toBe(0);
+  expect(
+    decodeShareCode(encodeShareCode(withCoverage(1))).config.interventions[0].severity?.coverage,
+  ).toBe(1);
+  expect(() => decodeShareCode(encodeShareCode(withCoverage(1.5)))).toThrow();
+  expect(() => decodeShareCode(encodeShareCode(withCoverage(-0.1)))).toThrow();
+});
+
 it("round-trips every preset through a share code", () => {
   for (const preset of Object.values(PRESETS)) {
     const decoded = decodeShareCode(

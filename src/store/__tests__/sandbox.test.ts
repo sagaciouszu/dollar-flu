@@ -1,3 +1,4 @@
+import { combinedModifier } from "@/sim/interventions";
 import { PRESETS } from "@/sim/presets";
 import { resolveTrust } from "@/sim/resources";
 import { createSandboxStore } from "@/store/sandbox";
@@ -171,4 +172,32 @@ it("sets a trust reservoir on the engine, clamped", () => {
   expect(store.getState().engine.configRef.trustPublicHealth).toBe(1);
   store.getState().engine.setTrustReservoir("government", -1);
   expect(store.getState().engine.configRef.trustGovernment).toBe(0);
+});
+
+it("slider trust commit drives adherence even when reservoirs were set", () => {
+  const store = createSandboxStore();
+  store.getState().start({
+    ...PRESETS.extrapolated,
+    trust: 0.5,
+    trustGovernment: 0,
+    trustPublicHealth: 0,
+    interventions: [
+      { kind: "schoolClosure", startDay: 0, strength: 1 },
+      { kind: "isolation", startDay: 0, strength: 1 },
+    ],
+  });
+  const before = combinedModifier(store.getState().config, 0);
+  // The single public-trust slider commit (Plan 3 interim: one slider writes
+  // the legacy scalar and both reservoirs).
+  store.getState().updateConfig({ trust: 0.9, trustGovernment: 0.9, trustPublicHealth: 0.9 });
+  expect(resolveTrust(store.getState().config, "contact")).toBe(0.9);
+  expect(resolveTrust(store.getState().config, "medical")).toBe(0.9);
+  expect(combinedModifier(store.getState().config, 0)).toBeLessThan(before);
+  // A legacy-only trust write (no reservoirs in the partial) keeps driving
+  // both reservoirs in the store, so no caller can strand the slider.
+  const raised = combinedModifier(store.getState().config, 0);
+  store.getState().updateConfig({ trust: 0.2 });
+  expect(resolveTrust(store.getState().config, "contact")).toBe(0.2);
+  expect(resolveTrust(store.getState().config, "medical")).toBe(0.2);
+  expect(combinedModifier(store.getState().config, 0)).toBeGreaterThan(raised);
 });

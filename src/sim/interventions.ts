@@ -19,6 +19,10 @@ export const BUNDLE_REDUCTION_CAP = 0.78;
 
 export { DEFAULT_TRUST };
 
+/** Adherence multiplier bounds across the trust range: at trust 0 and at trust 1. */
+export const TRUST_SCALE_MIN = 0.6;
+export const TRUST_SCALE_MAX = 1.4;
+
 /**
  * Fraction of a measure's nominal strength still observed after `daysActive`.
  * Trust scales the whole curve: at 0.5 trust the multiplier is 1, at 0.8 it is
@@ -36,7 +40,11 @@ export function adherence(
   const fatigue = Number.isFinite(halfLife)
     ? ADHERENCE_FLOOR + (1 - ADHERENCE_FLOOR) * 0.5 ** (days / halfLife)
     : 1;
-  const trustScale = 0.6 + 0.8 * Math.max(0, Math.min(1, trust));
+  // NOTE: MeasureDef.adherenceCurve ("ramp" on masking) is reserved for Plan 3
+  // and is intentionally not read here yet; adherence applies the same decay
+  // curve to every kind today.
+  const trustScale =
+    TRUST_SCALE_MIN + (TRUST_SCALE_MAX - TRUST_SCALE_MIN) * Math.max(0, Math.min(1, trust));
   return Math.min(1, fatigue * trustScale);
 }
 
@@ -76,6 +84,8 @@ export function combinedModifier(
   for (const entry of activeInterventions(config, day)) {
     if (entry.kind === exclude) continue;
     const rawStrength = Math.max(0, Math.min(1, entry.strength));
+    // NOTE: RunConfig.vaccineDoses is reserved for Plan 3 and is not consumed
+    // here yet; it will cap mass/ring vaccination strength when wired up.
     const vaccineScale =
       entry.kind === "massVax" || entry.kind === "ringVax"
         ? Math.max(0, Math.min(1, config.params.vaccineEfficacy ?? 1))

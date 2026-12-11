@@ -29,7 +29,7 @@ const SeverityProfileSchema = z.object({
   ]),
   enforcement: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]),
   legality: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]),
-  coverage: z.number(),
+  coverage: z.number().min(0).max(1),
 });
 
 const InterventionSchema = z.object({
