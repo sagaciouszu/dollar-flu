@@ -54,7 +54,7 @@ export function ArchiveCard({ entry, className }: ArchiveCardProps) {
         >
           {provenanceLabel}
         </span>
-        {registerLabel && <span className="hud-meta">{registerLabel}</span>}
+        {registerLabel && <span className="hud-meta hud-meta-sub">{registerLabel}</span>}
       </div>
       {entry?.title && (
         <h3 className="hud-title text-base leading-tight font-semibold break-words">

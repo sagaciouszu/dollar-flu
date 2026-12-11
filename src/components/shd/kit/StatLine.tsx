@@ -37,7 +37,7 @@ export function StatLine({
   return (
     <div data-tone={tone} className={cn("flex min-w-0 flex-col gap-1", className)}>
       <div className="flex items-baseline justify-between gap-2">
-        <span className="hud-meta truncate">{label}</span>
+        <span className="hud-meta hud-meta-sub truncate">{label}</span>
         <span className={cn("hud-value text-sm tabular-nums", TEXT_BY_TONE[tone])}>
           {`${value}${unit ?? ""}`}
         </span>

@@ -60,7 +60,7 @@ export function KitGallery() {
         <h2 id="kit-gallery-bracket" className="hud-title text-sm">
           Bracket
         </h2>
-        <div className="shd-bracket p-3">
+        <div className="shd-bracket flex flex-col gap-1.5 p-3">
           <p className="hud-meta">Bracketed region</p>
           <p className="text-sm text-muted-foreground">
             <code>.shd-bracket</code> draws corner ticks on a relatively positioned element.

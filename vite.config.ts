@@ -28,6 +28,8 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: ["./src/test-setup.ts"],
     globals: true,
-    testTimeout: 20_000,
+    // Full-horizon engine runs (a 720-day seek, two 365-day compare runs) take
+    // 20-30s on a loaded machine; 20s made the suite flaky, not faster.
+    testTimeout: 60_000,
   },
 });
