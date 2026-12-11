@@ -158,6 +158,15 @@ it("commits only on the committed event, with the stepped value", async () => {
   expect(thumb).toHaveAttribute("aria-valuenow", "16");
 });
 
+it("names the slider input from aria-label", () => {
+  render(
+    <TickSlider value={14} min={6} max={30} step={1} aria-label="Trust" onCommit={() => {}} />,
+  );
+  // The focusable range input itself must carry the accessible name, not
+  // merely the surrounding group on Slider.Root.
+  expect(screen.getByRole("slider", { name: "Trust" })).toBeInTheDocument();
+});
+
 it("exports the settings controls and prop types from the barrel", () => {
   expect(kit.SettingRow).toBeDefined();
   expect(kit.ChoiceControl).toBeDefined();

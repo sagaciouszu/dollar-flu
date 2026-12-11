@@ -46,7 +46,6 @@ export function TickSlider({
     <div className={cn("flex items-center gap-2", className)}>
       <div className="flex min-w-24 flex-1 flex-col gap-1">
         <SliderPrimitive.Root
-          aria-label={ariaLabel}
           value={[shown]}
           min={min}
           max={max}
@@ -63,7 +62,10 @@ export function TickSlider({
             <SliderPrimitive.Track className="relative h-1 grow bg-muted select-none">
               <SliderPrimitive.Indicator className="h-full bg-primary select-none" />
             </SliderPrimitive.Track>
-            <SliderPrimitive.Thumb className="relative block size-3 shrink-0 border border-foreground bg-background transition-colors outline-none select-none after:absolute after:-inset-2 hover:bg-foreground focus-visible:ring-2 focus-visible:ring-ring/60 disabled:pointer-events-none" />
+            <SliderPrimitive.Thumb
+              aria-label={ariaLabel}
+              className="relative block size-3 shrink-0 border border-foreground bg-background transition-colors outline-none select-none after:absolute after:-inset-2 hover:bg-foreground focus-visible:ring-2 focus-visible:ring-ring/60 disabled:pointer-events-none"
+            />
           </SliderPrimitive.Control>
         </SliderPrimitive.Root>
         {showTicks && (
