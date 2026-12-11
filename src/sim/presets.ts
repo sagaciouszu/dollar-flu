@@ -6,7 +6,10 @@ export type PresetId =
   | "smallpox-realistic"
   | "mild"
   | "no-response"
-  | "aggressive";
+  | "aggressive"
+  | "voluntary"
+  | "cordon"
+  | "border-only";
 
 const EXTRAPOLATED_PARAMS: DiseaseParams = {
   r0: 4.5,
@@ -77,4 +80,23 @@ export const PRESETS: Record<PresetId, RunConfig> = {
   },
   "no-response": { ...BASE, autoResponse: "off", interventions: [] },
   aggressive: { ...BASE, autoResponse: "aggressive" },
+  voluntary: {
+    ...BASE,
+    interventions: [],
+    panicBehavior: true,
+    trust: 0.7,
+    story: "containment",
+  },
+  cordon: {
+    ...BASE,
+    interventions: [{ kind: "lockdown", startDay: 0, strength: 1 }],
+    trust: 0.4,
+    autoResponse: "aggressive",
+    story: "canon",
+  },
+  "border-only": {
+    ...BASE,
+    interventions: [{ kind: "travelIntl", startDay: 0, strength: 1 }],
+    story: "canon",
+  },
 };
