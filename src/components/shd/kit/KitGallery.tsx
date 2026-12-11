@@ -1,3 +1,8 @@
+import { Radar } from "lucide-react";
+import { Frame } from "./Frame";
+import { SectionHeader } from "./SectionHeader";
+import { StatusTag } from "./StatusTag";
+
 /** True when the query string carries the bare kit flag (?kit, ?kit=1). */
 export function isKitRoute(search: string): boolean {
   const query = search.startsWith("?") ? search.slice(1) : search;
@@ -83,6 +88,56 @@ export function KitGallery() {
           This page enters once with <code>.kit-anim-enter</code> (200ms, transform/opacity only).
           Every kit animation class starts with <code>kit-anim-</code> and is disabled under{" "}
           <code>prefers-reduced-motion</code> by the single global rule in index.css.
+        </p>
+      </section>
+
+      <hr className="shd-rule" />
+
+      <section aria-labelledby="kit-gallery-frame" className="flex flex-col gap-3">
+        <h2 id="kit-gallery-frame" className="hud-title text-sm">
+          Frame
+        </h2>
+        <Frame title="Situation" meta="World">
+          <p className="px-3 py-2 text-sm text-muted-foreground">
+            A single hairline border with four corner brackets, a title row and a body. The caller
+            owns body padding.
+          </p>
+        </Frame>
+        <p className="text-sm text-muted-foreground">
+          <code>Frame</code> takes an optional <code>title</code>, <code>meta</code> and{" "}
+          <code>actions</code> for the title row.
+        </p>
+      </section>
+
+      <hr className="shd-rule" />
+
+      <section aria-labelledby="kit-gallery-section-header" className="flex flex-col gap-3">
+        <h2 id="kit-gallery-section-header" className="hud-title text-sm">
+          Section header
+        </h2>
+        <SectionHeader icon={<Radar />} title="Intel" meta="18" />
+        <p className="text-sm text-muted-foreground">
+          <code>SectionHeader</code> - the kit&apos;s one heading primitive: decorative icon (hidden
+          from assistive tech), uppercase title, tick rule, then meta and actions on the trailing
+          edge.
+        </p>
+      </section>
+
+      <hr className="shd-rule" />
+
+      <section aria-labelledby="kit-gallery-status-tag" className="flex flex-col gap-3">
+        <h2 id="kit-gallery-status-tag" className="hud-title text-sm">
+          Status tag
+        </h2>
+        <div className="flex flex-wrap gap-2">
+          <StatusTag status="nominal">Nominal</StatusTag>
+          <StatusTag status="alert">Over capacity</StatusTag>
+          <StatusTag status="critical">Critical</StatusTag>
+          <StatusTag status="standby">Standby</StatusTag>
+        </div>
+        <p className="text-sm text-muted-foreground">
+          <code>StatusTag</code> - always a glyph plus the word, coloured by the status manifest and
+          exposed as <code>data-status</code>.
         </p>
       </section>
     </main>
