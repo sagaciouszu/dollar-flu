@@ -86,6 +86,42 @@ it("renders an issued directive as its own row", () => {
   expect(screen.getByText("Masks mandatory")).toBeInTheDocument();
 });
 
+it("does not open a dossier from a directive row", () => {
+  const realOpenDossier = useSandbox.getState().openDossier;
+  const openDossier = vi.fn((id: string) => realOpenDossier(id));
+  useSandbox.setState({
+    openDossier,
+    events: [
+      {
+        id: "e1",
+        day: 0,
+        level: 2,
+        title: "Emergency rooms overwhelmed",
+        body: "",
+        severity: "danger",
+      },
+    ],
+    directives: [
+      {
+        key: "d1",
+        directiveId: "mask-up",
+        day: 0,
+        level: 2,
+        label: "Masks mandatory",
+        eventId: "e1",
+      },
+    ],
+    focusedEvent: null,
+    dossierEvent: null,
+  });
+  render(<EventFeed />);
+  fireEvent.click(screen.getByText("Masks mandatory"));
+  expect(openDossier).not.toHaveBeenCalled();
+  expect(useSandbox.getState().dossierEvent).toBeNull();
+  expect(screen.queryByRole("button", { name: /masks mandatory/i })).not.toBeInTheDocument();
+  useSandbox.setState({ openDossier: realOpenDossier });
+});
+
 it("scrolls the focused event into view", () => {
   useSandbox.setState({
     events: [
