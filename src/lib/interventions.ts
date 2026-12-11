@@ -35,9 +35,36 @@ export function applyIntervention(
   };
 }
 
-export function removeIntervention(config: RunConfig, kind: InterventionKind): RunConfig {
+const TRAVEL_KINDS: ReadonlySet<InterventionKind> = new Set([
+  "travelDomestic",
+  "travelIntl",
+  "travelQuarantine",
+]);
+
+/**
+ * Remove a measure. When a day is supplied, a travel-kind measure that has
+ * been running is ended that day (endDay stamped, entry kept) instead of
+ * vanishing, so the engine recently-ended logic can observe the lift
+ * (travel-rebound). Future-scheduled entries are dropped outright, as are
+ * all entries when no day is given.
+ */
+export function removeIntervention(
+  config: RunConfig,
+  kind: InterventionKind,
+  day?: number,
+): RunConfig {
+  if (day === undefined || !TRAVEL_KINDS.has(kind)) {
+    return {
+      ...config,
+      interventions: config.interventions.filter((entry) => entry.kind !== kind),
+    };
+  }
+  const endDay = clampDay(day);
   return {
     ...config,
-    interventions: config.interventions.filter((entry) => entry.kind !== kind),
+    interventions: config.interventions.flatMap((entry) => {
+      if (entry.kind !== kind) return [entry];
+      return entry.startDay <= endDay ? [{ ...entry, endDay }] : [];
+    }),
   };
 }

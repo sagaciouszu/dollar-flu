@@ -281,12 +281,16 @@ export const createSandboxStore = () =>
         const from = startDay ?? get().day;
         // A bank holiday is temporary by nature (1933: 9 days; Greece 2015: ~21).
         const endDay = kind === "bankHoliday" ? from + 14 : undefined;
-        if (existing) {
+        // An entry already ended (e.g. a travel measure toggled off, whose
+        // endDay is stamped so travel-rebound can see the lift) toggles back on.
+        const live =
+          existing !== undefined && (existing.endDay === undefined || from < existing.endDay);
+        if (live && existing) {
           if (existing.severity) rememberedSeverity.set(kind, existing.severity);
           else rememberedSeverity.delete(kind);
         }
-        const next = existing
-          ? removeIntervention(config, kind)
+        const next = live
+          ? removeIntervention(config, kind, from)
           : applyIntervention(config, kind, from, 0.7, endDay, rememberedSeverity.get(kind));
         get().engine.setInterventions(next.interventions);
         set({ config: next });
