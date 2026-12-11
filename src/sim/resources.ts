@@ -22,7 +22,10 @@ export interface Resources {
   trustPublicHealth?: number;
   /** Accumulated social strain from sustained restrictions. */
   strain?: number;
-  /** Vaccine doses available for ring/mass vaccination. */
+  /**
+   * Vaccine doses available for ring/mass vaccination. Defaults to Infinity.
+   * Reserved for Plan 3: not yet consumed; will cap mass/ring vaccination.
+   */
   vaccineDoses?: number;
 }
 

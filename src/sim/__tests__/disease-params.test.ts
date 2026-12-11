@@ -91,6 +91,36 @@ describe("presymptomaticInfectiousness", () => {
     expect(on.e[0]).toBeGreaterThan(off.e[0]);
   });
 
+  it("clamps presymptomaticInfectiousness to 0..1", () => {
+    const ctx = { seed: 1, patch: "X" as const, day: 0, contactModifier: 1 };
+    const atOne = stepPatch(
+      exposedOnly(),
+      1_000_000,
+      { ...TEST_PARAMS, presymptomaticInfectiousness: 1 },
+      ctx,
+    );
+    const aboveOne = stepPatch(
+      exposedOnly(),
+      1_000_000,
+      { ...TEST_PARAMS, presymptomaticInfectiousness: 2 },
+      ctx,
+    );
+    expect(aboveOne.s).toBe(atOne.s);
+    const atZero = stepPatch(
+      exposedOnly(),
+      1_000_000,
+      { ...TEST_PARAMS, presymptomaticInfectiousness: 0 },
+      ctx,
+    );
+    const belowZero = stepPatch(
+      exposedOnly(),
+      1_000_000,
+      { ...TEST_PARAMS, presymptomaticInfectiousness: -1 },
+      ctx,
+    );
+    expect(belowZero.s).toBe(atZero.s);
+  });
+
   it("defaults to no presymptomatic spread", () => {
     const next = stepPatch(exposedOnly(), 1_000_000, TEST_PARAMS, {
       seed: 1,

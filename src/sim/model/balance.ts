@@ -1,7 +1,14 @@
-import { ADHERENCE_FLOOR } from "@/sim/interventions";
+import {
+  ADHERENCE_FLOOR,
+  BUNDLE_REDUCTION_CAP,
+  TRUST_SCALE_MAX,
+  TRUST_SCALE_MIN,
+} from "@/sim/interventions";
 import type { EvidenceRef } from "@/sim/model/evidence";
 import { MEASURES } from "@/sim/model/measures";
+import { CASH_FOMITE_K, CASH_PRESSURE_THRESHOLDS, MONEY_EVIDENCE } from "@/sim/money";
 import { PRESETS } from "@/sim/presets";
+import { TRAVEL_CALIBRATION } from "@/sim/travel";
 
 /** One tunable number and where it comes from. */
 export interface BalanceRow {
@@ -62,10 +69,20 @@ export function balanceRows(): BalanceRow[] {
     });
     rows.push({
       id: `measure.${def.kind}.fatigue`,
-      value: def.fatigueHalfLifeDays,
+      // Non-finite half-lives serialize as "none": JSON would turn Infinity
+      // into null in the copied table.
+      value: Number.isFinite(def.fatigueHalfLifeDays) ? def.fatigueHalfLifeDays : "none",
       unit: "days (adherence half-life)",
       evidence: def.evidence,
     });
+    if (def.travelAtFull !== undefined) {
+      rows.push({
+        id: `measure.${def.kind}.travel`,
+        value: def.travelAtFull,
+        unit: "travel-stage reduction at full strength",
+        evidence: def.evidence,
+      });
+    }
     for (const rung of def.rungs ?? []) {
       rows.push({
         id: `measure.${def.kind}.rung.${rung.label}`,
@@ -98,6 +115,59 @@ export function balanceRows(): BalanceRow[] {
       });
     }
   }
+  for (const level of [0, 1, 2] as const) {
+    const calibration = TRAVEL_CALIBRATION[level];
+    rows.push({
+      id: `travel.calibration.level${level}.distanceExponent`,
+      value: calibration.distanceExponent,
+      unit: "gravity distance-decay exponent",
+      evidence: {
+        provenance: "placeholder",
+        confidence: "low",
+        source: "TRAVEL_CALIBRATION in src/sim/travel.ts (world 1.0, US 1.5, NYC 2.0)",
+      },
+    });
+    rows.push({
+      id: `travel.calibration.level${level}.minDistanceKm`,
+      value: calibration.minDistanceKm,
+      unit: "km distance floor",
+      evidence: {
+        provenance: "placeholder",
+        confidence: "low",
+        source: "TRAVEL_CALIBRATION in src/sim/travel.ts (2 km floor at level 2)",
+      },
+    });
+  }
+  rows.push({
+    id: "bundle.reductionCap",
+    value: BUNDLE_REDUCTION_CAP,
+    unit: "max contact reduction of a full measure bundle",
+    evidence: {
+      provenance: "research",
+      confidence: "medium",
+      source: "NPI bundle evidence: common bundle cut Rt by 77% [67-85]",
+    },
+  });
+  rows.push(
+    {
+      id: "cash.threshold.hoarding",
+      value: CASH_PRESSURE_THRESHOLDS.hoarding,
+      unit: "cash-pressure score threshold for hoarding",
+      evidence: MONEY_EVIDENCE,
+    },
+    {
+      id: "cash.threshold.run",
+      value: CASH_PRESSURE_THRESHOLDS.run,
+      unit: "cash-pressure score threshold for a run",
+      evidence: MONEY_EVIDENCE,
+    },
+    {
+      id: "cash.fomiteK",
+      value: CASH_FOMITE_K,
+      unit: "daily fomite probability per susceptible at multiplier/factor 1",
+      evidence: MONEY_EVIDENCE,
+    },
+  );
   rows.push({
     id: "adherence.floor",
     value: ADHERENCE_FLOOR,
@@ -109,8 +179,8 @@ export function balanceRows(): BalanceRow[] {
     },
   });
   const trustScale: Array<[string, number, string]> = [
-    ["trust.scale.min", 0.6, "multiplier at trust 0"],
-    ["trust.scale.max", 1.4, "multiplier at trust 1"],
+    ["trust.scale.min", TRUST_SCALE_MIN, "multiplier at trust 0"],
+    ["trust.scale.max", TRUST_SCALE_MAX, "multiplier at trust 1"],
   ];
   for (const [id, value, unit] of trustScale) {
     rows.push({

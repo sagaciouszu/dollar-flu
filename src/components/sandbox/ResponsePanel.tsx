@@ -12,6 +12,7 @@ import { CommitSlider } from "@/components/ui/slider";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { InfoTip } from "@/components/ui-hints/InfoTip";
 import { CONFIG_HINTS, INTERVENTION_HINTS, INTERVENTION_LABELS } from "@/lib/labels";
+import { resolveTrust } from "@/sim/resources";
 import type { AutoResponse, InterventionKind } from "@/sim/types";
 import { useSandbox } from "@/store/sandbox";
 
@@ -43,7 +44,7 @@ export function ResponsePanel() {
   const engine = useSandbox((s) => s.engine);
   const attribution = engine.attribution();
   const adherenceDecay = config.adherenceDecay !== false;
-  const trust = config.trust ?? 0.5;
+  const trust = resolveTrust(config, "contact");
 
   return (
     <div className="flex flex-col gap-3">
@@ -90,7 +91,9 @@ export function ResponsePanel() {
           min={0}
           max={1}
           step={0.05}
-          onCommit={(value) => updateConfig({ trust: value })}
+          onCommit={(value) =>
+            updateConfig({ trust: value, trustGovernment: value, trustPublicHealth: value })
+          }
         />
       </SettingRow>
 

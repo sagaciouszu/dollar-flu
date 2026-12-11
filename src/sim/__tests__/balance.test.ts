@@ -18,6 +18,38 @@ describe("balance table", () => {
     for (const row of placeholders) expect(row.evidence.provenance).toBe("placeholder");
   });
 
+  it("serializes non-finite fatigue as 'none' so JSON copy has no null values", () => {
+    const rows = balanceRows();
+    expect(JSON.stringify(rows)).not.toContain('"value":null');
+    const masking = rows.find((row) => row.id === "measure.masking.fatigue");
+    expect(masking?.value).toBe("none");
+  });
+
+  it("lists travel calibration, bundle cap and cash constants from their exports", () => {
+    const rows = balanceRows();
+    const ids = rows.map((row) => row.id);
+    expect(ids).toContain("measure.travelQuarantine.travel");
+    expect(rows.find((row) => row.id === "measure.travelQuarantine.travel")?.value).toBe(0.8);
+    expect(ids.some((id) => id.includes("travel") && id.includes("distanceExponent"))).toBe(true);
+    expect(ids.some((id) => id.includes("travel") && id.includes("minDistanceKm"))).toBe(true);
+    expect(ids).toContain("bundle.reductionCap");
+    expect(ids).toContain("cash.threshold.hoarding");
+    expect(ids).toContain("cash.threshold.run");
+    expect(ids).toContain("cash.fomiteK");
+  });
+
+  it("reads the trust-scale bounds from the interventions export, not literals", async () => {
+    const { TRUST_SCALE_MAX, TRUST_SCALE_MIN } = await import("@/sim/interventions");
+    const rows = balanceRows();
+    expect(rows.find((row) => row.id === "trust.scale.min")?.value).toBe(TRUST_SCALE_MIN);
+    expect(rows.find((row) => row.id === "trust.scale.max")?.value).toBe(TRUST_SCALE_MAX);
+  });
+
+  it("does not claim research provenance for lockdown's placeholder ceiling", () => {
+    const ids = placeholderRows().map((row) => row.id);
+    expect(ids).toContain("measure.lockdown.contact");
+  });
+
   it("keeps canon and research anchors out of the placeholder list", () => {
     const ids = placeholderRows().map((row) => row.id);
     expect(ids).not.toContain("preset.canon.cfr");
