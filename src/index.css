@@ -653,7 +653,6 @@
   position: absolute;
   width: 10px;
   height: 10px;
-  border-color: var(--kit-bracket);
   content: "";
   pointer-events: none;
 }
@@ -661,15 +660,15 @@
 .shd-bracket::before {
   top: -1px;
   left: -1px;
-  border-top: 1px solid;
-  border-left: 1px solid;
+  border-top: 1px solid var(--kit-bracket);
+  border-left: 1px solid var(--kit-bracket);
 }
 
 .shd-bracket::after {
   right: -1px;
   bottom: -1px;
-  border-right: 1px solid;
-  border-bottom: 1px solid;
+  border-right: 1px solid var(--kit-bracket);
+  border-bottom: 1px solid var(--kit-bracket);
 }
 
 /* The one active thing: solid orange fill with dark content (active tab,

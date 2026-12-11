@@ -18,3 +18,24 @@ it("guards every kit animation with one reduced-motion rule", async () => {
   const css = await readFile("src/index.css", "utf8");
   expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)[\s\S]*kit-anim/);
 });
+
+it("paints every bracket tick with --kit-bracket", async () => {
+  const css = await readFile("src/index.css", "utf8");
+  // The shared ::before/::after rule also matches "::after {", so pick the
+  // per-pseudo blocks that actually declare borders.
+  const blocks = [...css.matchAll(/\.shd-bracket::(before|after)\s*\{([\s\S]*?)\}/g)];
+  const before = blocks
+    .filter(([, pseudo, body]) => pseudo === "before" && body.includes("border-"))
+    .map(([, , body]) => body)
+    .join("\n");
+  const after = blocks
+    .filter(([, pseudo, body]) => pseudo === "after" && body.includes("border-"))
+    .map(([, , body]) => body)
+    .join("\n");
+  expect(before).not.toBe("");
+  expect(after).not.toBe("");
+  expect(before).toMatch(/border-top:\s*1px solid var\(--kit-bracket\)/);
+  expect(before).toMatch(/border-left:\s*1px solid var\(--kit-bracket\)/);
+  expect(after).toMatch(/border-right:\s*1px solid var\(--kit-bracket\)/);
+  expect(after).toMatch(/border-bottom:\s*1px solid var\(--kit-bracket\)/);
+});
