@@ -1,21 +1,14 @@
 import { GitCompareArrows } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { CartesianGrid, Line, LineChart, XAxis } from "recharts";
-import { Badge } from "@/components/reui/badge";
-import { Button } from "@/components/ui/button";
+import { Line, LineChart, XAxis } from "recharts";
+import { SettingRow } from "@/components/sandbox/SettingRow";
+import { BracketButton, ChoiceControl, GraphFrame, StatLine } from "@/components/shd/kit";
 import {
   type ChartConfig,
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { CompareResult } from "@/lib/compare";
 import { PRESET_LABELS } from "@/lib/labels";
@@ -40,6 +33,10 @@ const chartConfig = {
   a: { label: "Run A", color: "var(--chart-1)" },
   b: { label: "Run B", color: "var(--chart-2)" },
 } satisfies ChartConfig;
+
+function signed(value: number): string {
+  return `${value >= 0 ? "−" : "+"}${formatCompact(Math.abs(value))}`;
+}
 
 export function ComparePanel() {
   const [aId, setAId] = useState<PresetId>("no-response");
@@ -90,55 +87,35 @@ export function ComparePanel() {
       }))
     : [];
 
+  const labelFor = (id: PresetId) => OPTIONS.find((option) => option.id === id)?.label ?? id;
+
   return (
     <div className="flex flex-col gap-3">
       <span className="flex items-center gap-1.5 text-xs uppercase tracking-widest text-muted-foreground">
         <GitCompareArrows className="size-3.5 text-primary" aria-hidden="true" />
-        Compare runs
+        Compare scenario runs
       </span>
-      <div className="grid grid-cols-2 gap-2">
-        <div className="flex flex-col gap-1">
-          <span className="text-xs text-muted-foreground">Run A</span>
-          <Select
-            items={OPTIONS.map((option) => ({ value: option.id, label: option.label }))}
-            value={aId}
-            onValueChange={(value) => setAId(value as PresetId)}
-          >
-            <SelectTrigger size="sm" aria-label="Run A">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {OPTIONS.map((option) => (
-                <SelectItem key={option.id} value={option.id}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="flex flex-col gap-1">
-          <span className="text-xs text-muted-foreground">Run B</span>
-          <Select
-            items={OPTIONS.map((option) => ({ value: option.id, label: option.label }))}
-            value={bId}
-            onValueChange={(value) => setBId(value as PresetId)}
-          >
-            <SelectTrigger size="sm" aria-label="Run B">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {OPTIONS.map((option) => (
-                <SelectItem key={option.id} value={option.id}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
-      <Button size="sm" onClick={run} disabled={running}>
+      <SettingRow label="Run A">
+        <ChoiceControl
+          aria-label="Run A"
+          className="w-52"
+          value={aId}
+          options={OPTIONS.map((option) => ({ value: option.id, label: option.label }))}
+          onChange={(value) => setAId(value as PresetId)}
+        />
+      </SettingRow>
+      <SettingRow label="Run B">
+        <ChoiceControl
+          aria-label="Run B"
+          className="w-52"
+          value={bId}
+          options={OPTIONS.map((option) => ({ value: option.id, label: option.label }))}
+          onChange={(value) => setBId(value as PresetId)}
+        />
+      </SettingRow>
+      <BracketButton variant="solid" size="sm" onClick={run} disabled={running}>
         {running ? "Running…" : "Run comparison"}
-      </Button>
+      </BracketButton>
       {running && <Skeleton className="h-32 w-full" />}
       {error && !running && (
         <div
@@ -146,9 +123,9 @@ export function ComparePanel() {
           className="flex items-center justify-between gap-2 border border-destructive/30 bg-destructive/10 px-2 py-1.5 text-xs text-destructive"
         >
           <span>{error}</span>
-          <Button size="xs" variant="outline" onClick={run}>
+          <BracketButton variant="bracket" size="sm" onClick={run}>
             Retry
-          </Button>
+          </BracketButton>
         </div>
       )}
       {!result && !running && !error && (
@@ -168,65 +145,88 @@ export function ComparePanel() {
               return `${pct}% ${result.deltas.deathsAverted >= 0 ? "fewer" : "more"} deaths`;
             })()}
           </p>
-          <div className="flex flex-wrap gap-1">
-            <Badge
-              variant={result.deltas.deathsAverted >= 0 ? "success-light" : "destructive-light"}
-            >
-              {result.deltas.deathsAverted >= 0 ? "Deaths averted" : "Extra deaths"}{" "}
-              {formatCompact(Math.abs(result.deltas.deathsAverted))}
-            </Badge>
-            <Badge variant="info-light">
-              Peak {result.deltas.peakReduction >= 0 ? "−" : "+"}
-              {formatCompact(Math.abs(result.deltas.peakReduction))}
-            </Badge>
-            <Badge variant="warning-light">
-              Attack {(result.deltas.attackRateDelta * 100).toFixed(1)} pts
-            </Badge>
+          <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-2">
+            <div className="flex min-w-0 flex-col gap-2">
+              <span className="hud-meta truncate">A · {labelFor(aId)}</span>
+              <StatLine
+                label="Peak hospitalized"
+                value={formatCompact(result.a.peakHospitalized)}
+              />
+              <StatLine label="Deaths" value={formatCompact(result.a.deaths)} />
+              <StatLine
+                label="Attack rate"
+                value={(result.a.attackRate * 100).toFixed(1)}
+                unit="%"
+              />
+            </div>
+            <div className="flex flex-col items-center gap-2 self-stretch border-x border-border/60 px-1.5">
+              <span aria-hidden="true" className="hud-meta text-primary">
+                →
+              </span>
+              <span className="flex h-5 items-center font-data text-xs tabular-nums">
+                <span className="sr-only">Peak reduction </span>
+                {signed(result.deltas.peakReduction)}
+              </span>
+              <span className="flex h-5 items-center font-data text-xs tabular-nums">
+                <span className="sr-only">
+                  {result.deltas.deathsAverted >= 0 ? "Deaths averted " : "Extra deaths "}
+                </span>
+                {signed(result.deltas.deathsAverted)}
+              </span>
+              <span className="flex h-5 items-center font-data text-xs tabular-nums">
+                <span className="sr-only">Attack rate delta </span>
+                {`${result.deltas.attackRateDelta >= 0 ? "+" : "−"}${Math.abs(result.deltas.attackRateDelta * 100).toFixed(1)} pts`}
+              </span>
+            </div>
+            <div className="flex min-w-0 flex-col gap-2">
+              <span className="hud-meta truncate text-right">B · {labelFor(bId)}</span>
+              <StatLine
+                label="Peak hospitalized"
+                value={formatCompact(result.b.peakHospitalized)}
+              />
+              <StatLine label="Deaths" value={formatCompact(result.b.deaths)} />
+              <StatLine
+                label="Attack rate"
+                value={(result.b.attackRate * 100).toFixed(1)}
+                unit="%"
+              />
+            </div>
           </div>
-          <ChartContainer config={chartConfig} className="h-32 w-full">
-            <LineChart
-              accessibilityLayer
-              data={data}
-              margin={{ top: 4, right: 4, bottom: 0, left: 4 }}
-            >
-              <CartesianGrid vertical={false} strokeDasharray="3 3" />
-              <XAxis
-                dataKey="day"
-                tickLine={false}
-                axisLine={false}
-                tickMargin={6}
-                minTickGap={40}
-                tickFormatter={(day: number) => `D${day}`}
-              />
-              <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="line" />} />
-              <Line
-                type="monotone"
-                dataKey="a"
-                stroke="var(--color-a)"
-                dot={false}
-                strokeWidth={1.5}
-                isAnimationActive={false}
-              />
-              <Line
-                type="monotone"
-                dataKey="b"
-                stroke="var(--color-b)"
-                dot={false}
-                strokeWidth={1.5}
-                isAnimationActive={false}
-              />
-            </LineChart>
-          </ChartContainer>
-          <div className="grid grid-cols-2 gap-2 font-data text-xs text-muted-foreground">
-            <span>
-              A · peak {formatCompact(result.a.peakHospitalized)} · deaths{" "}
-              {formatCompact(result.a.deaths)}
-            </span>
-            <span>
-              B · peak {formatCompact(result.b.peakHospitalized)} · deaths{" "}
-              {formatCompact(result.b.deaths)}
-            </span>
-          </div>
+          <GraphFrame title="Hospitalized" meta="Run A vs Run B">
+            <ChartContainer config={chartConfig} className="h-32 w-full">
+              <LineChart
+                accessibilityLayer
+                data={data}
+                margin={{ top: 4, right: 4, bottom: 0, left: 4 }}
+              >
+                <XAxis
+                  dataKey="day"
+                  tickLine={false}
+                  axisLine={false}
+                  tickMargin={6}
+                  minTickGap={40}
+                  tickFormatter={(day: number) => `D${day}`}
+                />
+                <ChartTooltip cursor={false} content={<ChartTooltipContent indicator="line" />} />
+                <Line
+                  type="monotone"
+                  dataKey="a"
+                  stroke="var(--color-a)"
+                  dot={false}
+                  strokeWidth={1.5}
+                  isAnimationActive={false}
+                />
+                <Line
+                  type="monotone"
+                  dataKey="b"
+                  stroke="var(--color-b)"
+                  dot={false}
+                  strokeWidth={1.5}
+                  isAnimationActive={false}
+                />
+              </LineChart>
+            </ChartContainer>
+          </GraphFrame>
         </>
       )}
       <p className="text-xs text-muted-foreground">

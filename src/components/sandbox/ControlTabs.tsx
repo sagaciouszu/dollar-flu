@@ -1,37 +1,36 @@
 import { Biohazard, FlaskConical, Siren } from "lucide-react";
+import { useState } from "react";
 import { ComparePanel } from "@/components/sandbox/ComparePanel";
 import { OutbreakPanel } from "@/components/sandbox/OutbreakPanel";
 import { ResponsePanel } from "@/components/sandbox/ResponsePanel";
 import { ScenarioPanel } from "@/components/sandbox/ScenarioPanel";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { TabStrip } from "@/components/shd/kit";
+
+const TABS = [
+  { id: "outbreak", label: "Outbreak", icon: <Biohazard aria-hidden="true" /> },
+  { id: "response", label: "Response", icon: <Siren aria-hidden="true" /> },
+  { id: "scenario", label: "Scenario", icon: <FlaskConical aria-hidden="true" /> },
+] as const;
 
 export function ControlTabs() {
+  const [value, setValue] = useState<string>("outbreak");
   return (
-    <Tabs defaultValue="outbreak">
-      <TabsList>
-        <TabsTrigger value="outbreak">
-          <Biohazard aria-hidden="true" /> Outbreak
-        </TabsTrigger>
-        <TabsTrigger value="response">
-          <Siren aria-hidden="true" /> Response
-        </TabsTrigger>
-        <TabsTrigger value="scenario">
-          <FlaskConical aria-hidden="true" /> Scenario
-        </TabsTrigger>
-      </TabsList>
-      <TabsContent value="outbreak">
+    <div className="flex flex-col gap-3">
+      <TabStrip tabs={[...TABS]} value={value} onValueChange={setValue} />
+      {/* Panels stay mounted and hide when inactive, as the old tabs did. */}
+      <div hidden={value !== "outbreak"}>
         <OutbreakPanel />
-      </TabsContent>
-      <TabsContent value="response">
+      </div>
+      <div hidden={value !== "response"}>
         <ResponsePanel />
-      </TabsContent>
-      <TabsContent value="scenario">
+      </div>
+      <div hidden={value !== "scenario"}>
         <div className="flex flex-col gap-4">
           <ScenarioPanel />
-          <div className="h-px bg-border" />
+          <div className="h-px bg-border" aria-hidden="true" />
           <ComparePanel />
         </div>
-      </TabsContent>
-    </Tabs>
+      </div>
+    </div>
   );
 }

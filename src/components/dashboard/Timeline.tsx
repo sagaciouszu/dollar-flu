@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button";
+import { BracketButton } from "@/components/shd/kit";
 import { Slider } from "@/components/ui/slider";
 import { eventKey } from "@/lib/event-key";
 import { HORIZON_DAYS } from "@/sim/interventions";
@@ -14,13 +14,13 @@ export function Timeline() {
   return (
     <div className="flex flex-col gap-1.5">
       {reviewing && (
-        <div className="flex items-center justify-between gap-2 border border-primary/40 bg-primary/5 px-2 py-1">
-          <span className="font-data text-xs uppercase tracking-widest text-primary">
+        <div className="flex items-center justify-between gap-2 border border-warning/50 px-2 py-1">
+          <span className="font-data text-xs tracking-widest text-warning uppercase">
             Viewing D{day} · Live D{liveDay}
           </span>
-          <Button size="xs" variant="outline" onClick={() => seek(liveDay)}>
+          <BracketButton variant="solid" size="sm" onClick={() => seek(liveDay)}>
             Return to live
-          </Button>
+          </BracketButton>
         </div>
       )}
       <div className="flex items-center gap-3">
@@ -39,7 +39,8 @@ export function Timeline() {
               .map((event) => (
                 <span
                   key={eventKey(event)}
-                  className="absolute h-3 w-px bg-primary/70"
+                  data-event-tick={event.day}
+                  className="absolute h-3 w-0.5 bg-foreground/70"
                   style={{ left: `${(event.day / HORIZON_DAYS) * 100}%` }}
                 />
               ))}
