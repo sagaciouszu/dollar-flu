@@ -1,0 +1,70 @@
+import { Dialog } from "@base-ui/react/dialog";
+import type { ReactNode } from "react";
+import { TickRule } from "@/components/shd/TickRule";
+import { cn } from "@/lib/utils";
+
+export interface TerminalDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  title: string;
+  subtitle?: string;
+  children: ReactNode;
+  footer?: ReactNode;
+  className?: string;
+}
+
+/**
+ * The kit's terminal modal: a square SHD pane with a prompt header and tick
+ * rule, built on the Base UI Dialog primitive so focus, Escape and stacking
+ * stay the library's.
+ */
+export function TerminalDialog({
+  open,
+  onOpenChange,
+  title,
+  subtitle,
+  children,
+  footer,
+  className,
+}: TerminalDialogProps) {
+  return (
+    <Dialog.Root open={open} onOpenChange={onOpenChange}>
+      <Dialog.Portal>
+        <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/40 duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0" />
+        <Dialog.Popup
+          className={cn(
+            "shd-dialog fixed top-1/2 left-1/2 z-50 flex max-h-[85vh] w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 flex-col border border-border/70 bg-card/95 text-sm outline-none",
+            className,
+          )}
+        >
+          <div className="shd-header flex items-center gap-2 border-b border-border/60 px-3 py-2 pr-10">
+            <span className="font-data text-xs text-primary" aria-hidden="true">
+              ▸
+            </span>
+            <Dialog.Title className="hud-title text-sm font-semibold">{title}</Dialog.Title>
+            <TickRule className="min-w-2 flex-1" />
+          </div>
+          {subtitle && (
+            <Dialog.Description className="hud-meta hud-meta-sub px-3 pt-2">
+              {subtitle}
+            </Dialog.Description>
+          )}
+          <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-3 py-3">
+            {children}
+          </div>
+          {footer && (
+            <div className="flex items-center gap-2 border-t border-border/60 px-3 py-2">
+              {footer}
+            </div>
+          )}
+          <Dialog.Close
+            aria-label="Close"
+            className="absolute top-2 right-2 text-muted-foreground transition-colors hover:text-foreground"
+          >
+            ✕
+          </Dialog.Close>
+        </Dialog.Popup>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}

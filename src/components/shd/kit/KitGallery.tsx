@@ -1,14 +1,36 @@
 import { Radar } from "lucide-react";
+import { useState } from "react";
 import { BracketButton } from "./BracketButton";
 import { Frame } from "./Frame";
 import { KeycapBar } from "./Keycap";
 import { SectionHeader } from "./SectionHeader";
 import { StatusTag } from "./StatusTag";
+import { TerminalDialog } from "./TerminalDialog";
 
 /** True when the query string carries the bare kit flag (?kit, ?kit=1). */
 export function isKitRoute(search: string): boolean {
   const query = search.startsWith("?") ? search.slice(1) : search;
   return new URLSearchParams(query).has("kit");
+}
+
+function DialogDemo() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <BracketButton variant="bracket" onClick={() => setOpen(true)}>
+        Open terminal dialog
+      </BracketButton>
+      <TerminalDialog
+        open={open}
+        onOpenChange={setOpen}
+        title="SHD TERMINAL"
+        subtitle="Dialog demo"
+        footer={<span className="hud-meta hud-meta-sub">ESC closes</span>}
+      >
+        <p className="text-sm">A square terminal pane on the Base UI dialog primitive.</p>
+      </TerminalDialog>
+    </>
+  );
 }
 
 /**
@@ -181,6 +203,19 @@ export function KitGallery() {
           <code>BracketButton</code> on the Base UI Button primitive. <code>solid</code> is the only
           filled variant - the one orange action; <code>ghost</code> and <code>bracket</code> are
           text/outline only.
+        </p>
+      </section>
+
+      <hr className="shd-rule" />
+
+      <section aria-labelledby="kit-gallery-dialog" className="flex flex-col gap-3">
+        <h2 id="kit-gallery-dialog" className="hud-title text-sm">
+          Terminal dialog
+        </h2>
+        <DialogDemo />
+        <p className="text-sm text-muted-foreground">
+          <code>TerminalDialog</code> is the modal pane: prompt header, tick rule, optional subtitle
+          and footer, on the Base UI Dialog primitive.
         </p>
       </section>
     </main>
