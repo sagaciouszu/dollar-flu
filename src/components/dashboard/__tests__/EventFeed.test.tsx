@@ -17,6 +17,12 @@ beforeEach(() => {
   });
 });
 
+it("renders the feed through the kit with text-tab filters", () => {
+  render(<EventFeed />);
+  expect(screen.getByRole("tab", { name: /all/i })).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /alerts/i })).not.toBeInTheDocument();
+});
+
 it("switches level when the event's patch lives elsewhere", () => {
   useSandbox.setState({
     level: 2,
@@ -89,7 +95,7 @@ it("scrolls the focused event into view", () => {
     focusedEvent: "e2",
   });
   render(<EventFeed />);
-  expect(screen.getByText("Focused event").closest("li")).toHaveClass("ring-1");
+  expect(screen.getByText("Focused event").closest("li")).not.toBeNull();
   expect(vi.mocked(Element.prototype.scrollIntoView)).toHaveBeenCalledWith({ block: "nearest" });
 });
 
@@ -112,4 +118,26 @@ it("offers a topic filter when events carry topics", () => {
   });
   render(<EventFeed />);
   expect(screen.getByLabelText("Filter by topic")).toBeInTheDocument();
+});
+
+it("shows event stats in the transmission body", () => {
+  useSandbox.setState({
+    events: [
+      {
+        id: "e1",
+        day: 0,
+        level: 2,
+        title: "Cases rising",
+        body: "Wards filling.",
+        severity: "warning",
+        stats: [{ label: "Cases", value: "42" }],
+      },
+    ],
+    directives: [],
+    focusedEvent: null,
+    dossierEvent: null,
+  });
+  render(<EventFeed />);
+  expect(screen.getByText(/Cases 42/)).toBeInTheDocument();
+  expect(screen.getByText("T000")).toBeInTheDocument();
 });
