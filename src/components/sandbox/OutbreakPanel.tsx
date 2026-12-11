@@ -1,14 +1,5 @@
 import { SettingRow } from "@/components/sandbox/SettingRow";
-import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { CommitSlider } from "@/components/ui/slider";
-import { InfoTip } from "@/components/ui-hints/InfoTip";
+import { ChoiceControl, SegmentedBool, TickSlider } from "@/components/shd/kit";
 import { CONFIG_HINTS, PARAM_HINTS, PRESET_HINTS, PRESET_LABELS } from "@/lib/labels";
 import type { PresetId } from "@/sim/presets";
 import type { DiseaseParams } from "@/sim/types";
@@ -35,7 +26,7 @@ interface ParamControl {
   format?: (value: number) => string;
 }
 
-const percent = (value: number) => `${(value * 100).toFixed(0)}%`;
+const percent = (value: number) => `${Math.round(value * 100)}%`;
 
 const CONTROLS: ParamControl[] = [
   { key: "r0", label: "R0", min: 0.5, max: 12, step: 0.1, format: (v) => v.toFixed(1) },
@@ -104,54 +95,38 @@ export function OutbreakPanel() {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-col gap-1">
-        <span className="text-xs text-muted-foreground">Outbreak preset</span>
-        <Select
-          items={[
+      <SettingRow
+        label="Outbreak preset"
+        hint={presetId ? PRESET_HINTS[presetId] : "Custom parameter mix - not one of the presets."}
+      >
+        <ChoiceControl
+          aria-label="Outbreak preset"
+          className="w-52"
+          value={presetId ?? "custom"}
+          options={[
             ...PRESET_ORDER.map((id) => ({ value: id, label: PRESET_LABELS[id] })),
             { value: "custom", label: "Custom parameters" },
           ]}
-          value={presetId ?? "custom"}
-          onValueChange={(value) => {
+          onChange={(value) => {
             if (value !== "custom") applyPreset(value as PresetId);
           }}
-        >
-          <SelectTrigger size="sm" aria-label="Outbreak preset">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {PRESET_ORDER.map((id) => (
-              <SelectItem key={id} value={id}>
-                {PRESET_LABELS[id]}
-              </SelectItem>
-            ))}
-            <SelectItem value="custom" disabled>
-              Custom parameters
-            </SelectItem>
-          </SelectContent>
-        </Select>
-        <p className="text-xs text-muted-foreground">
-          {presetId ? PRESET_HINTS[presetId] : "Custom parameter mix - not one of the presets."}
-        </p>
-      </div>
+        />
+      </SettingRow>
 
       <div className="flex flex-col">
         {CONTROLS.map((control) => {
           const value =
             (params[control.key] as number | undefined) ?? PARAM_DEFAULTS[control.key] ?? 0;
           return (
-            <SettingRow
-              key={control.key}
-              label={<InfoTip hint={PARAM_HINTS[control.key]}>{control.label}</InfoTip>}
-              value={(control.format ?? ((v: number) => v.toString()))(value)}
-            >
-              <CommitSlider
-                className="w-36"
+            <SettingRow key={control.key} label={control.label} hint={PARAM_HINTS[control.key]}>
+              <TickSlider
+                className="w-44"
                 aria-label={control.label}
-                value={[value]}
+                value={value}
                 min={control.min}
                 max={control.max}
                 step={control.step}
+                format={control.format}
                 onCommit={(next) => setParam(control.key, next)}
               />
             </SettingRow>
@@ -159,14 +134,11 @@ export function OutbreakPanel() {
         })}
       </div>
 
-      <SettingRow
-        label={<InfoTip hint={CONFIG_HINTS.initialInfections}>Initial infections</InfoTip>}
-        value={config.initialInfections}
-      >
-        <CommitSlider
-          className="w-36"
+      <SettingRow label="Initial infections" hint={CONFIG_HINTS.initialInfections}>
+        <TickSlider
+          className="w-44"
           aria-label="Initial infections"
-          value={[config.initialInfections]}
+          value={config.initialInfections}
           min={10}
           max={5000}
           step={10}
@@ -174,14 +146,11 @@ export function OutbreakPanel() {
         />
       </SettingRow>
 
-      <SettingRow
-        label={<InfoTip hint={CONFIG_HINTS.responseLagDays}>Response lag (days)</InfoTip>}
-        value={config.responseLagDays}
-      >
-        <CommitSlider
-          className="w-36"
+      <SettingRow label="Response lag (days)" hint={CONFIG_HINTS.responseLagDays}>
+        <TickSlider
+          className="w-44"
           aria-label="Response lag"
-          value={[config.responseLagDays]}
+          value={config.responseLagDays}
           min={0}
           max={30}
           step={1}
@@ -189,38 +158,25 @@ export function OutbreakPanel() {
         />
       </SettingRow>
 
-      <SettingRow label={<InfoTip hint={CONFIG_HINTS.seedLocation}>Seed location</InfoTip>}>
-        <Select
-          items={[
+      <SettingRow label="Seed location" hint={CONFIG_HINTS.seedLocation}>
+        <ChoiceControl
+          aria-label="Seed location"
+          className="w-44"
+          value={config.seedLocation ?? "ALL"}
+          options={[
             { value: "ALL", label: "Across NYC" },
             ...BOROUGHS.map((borough) => ({ value: borough.id, label: borough.label })),
           ]}
-          value={config.seedLocation ?? "ALL"}
-          onValueChange={(value) => updateConfig({ seedLocation: value === "ALL" ? null : value })}
-        >
-          <SelectTrigger size="sm" className="w-40" aria-label="Seed location">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="ALL">Across NYC</SelectItem>
-            {BOROUGHS.map((borough) => (
-              <SelectItem key={borough.id} value={borough.id}>
-                {borough.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+          onChange={(value) => updateConfig({ seedLocation: value === "ALL" ? null : value })}
+        />
       </SettingRow>
 
-      <SettingRow label={<InfoTip hint={CONFIG_HINTS.panicBehavior}>Panic behavior</InfoTip>}>
-        <Button
-          size="xs"
-          variant={config.panicBehavior ? "default" : "outline"}
-          aria-pressed={config.panicBehavior}
-          onClick={() => updateConfig({ panicBehavior: !config.panicBehavior })}
-        >
-          {config.panicBehavior ? "On" : "Off"}
-        </Button>
+      <SettingRow label="Panic behavior" hint={CONFIG_HINTS.panicBehavior}>
+        <SegmentedBool
+          aria-label="Panic behavior"
+          value={config.panicBehavior}
+          onChange={(value) => updateConfig({ panicBehavior: value })}
+        />
       </SettingRow>
 
       <p className="text-xs text-muted-foreground">
