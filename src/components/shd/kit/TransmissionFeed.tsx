@@ -34,8 +34,9 @@ const SEVERITY_META: Record<EventSeverity, { glyph: string; rail: string; text: 
  * row (entries[0], the feed's top) alone carries data-fresh and one 400ms
  * kit-anim-flicker; no row staggers, so a 200-entry feed stays cheap.
  * Severity rides in data attributes and as an sr-only word - state is
- * never colour alone. When onOpen is given the title is a Base UI Button,
- * the keyboard path into the entry; without it the title is plain text.
+ * never colour alone. When onOpen is given an event title is a Base UI
+ * Button, the keyboard path into the entry; directive titles stay plain
+ * text (orders are informational, they open nothing).
  */
 export function TransmissionFeed({
   entries,
@@ -83,7 +84,7 @@ export function TransmissionFeed({
             </span>
             <span className="flex min-w-0 flex-col gap-0.5">
               <span className="sr-only">{entry.severity}</span>
-              {onOpen ? (
+              {onOpen && entry.kind !== "directive" ? (
                 <ButtonPrimitive
                   type="button"
                   onClick={() => onOpen(entry.key)}
