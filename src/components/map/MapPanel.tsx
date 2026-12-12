@@ -1,11 +1,14 @@
 import { type MouseEvent, useEffect, useRef, useState } from "react";
+import { lensColor, lensValue, type MapLens } from "@/components/map/lenses";
 import { MapChrome } from "@/components/map/MapChrome";
 import { MapLayers } from "@/components/map/MapLayers";
 import type { MapPanelProps } from "@/components/map/useMapData";
 import { EMPTY_FLOW, HEIGHT, useMapData, WIDTH } from "@/components/map/useMapData";
 import { useMapZoom } from "@/components/map/useMapZoom";
 import { Frame } from "@/components/shd/kit";
-import type { PatchId } from "@/sim/types";
+import { activeOf } from "@/sim/aggregate";
+import { epiTotal } from "@/sim/disease";
+import type { PatchEpi, PatchId } from "@/sim/types";
 
 export type { LonLatLink, MapMilestone, MapPanelProps } from "@/components/map/useMapData";
 
@@ -15,6 +18,7 @@ export function MapPanel({
   epiFor,
   params,
   contactModifier = 1,
+  trust = 0.5,
   selected,
   onSelect,
   onLevelChange,
@@ -30,6 +34,7 @@ export function MapPanel({
   const svgRef = useRef<SVGSVGElement>(null);
   const [hover, setHover] = useState<{ id: PatchId; x: number; y: number } | null>(null);
   const [hiddenLayers, setHiddenLayers] = useState<Set<string>>(() => new Set());
+  const [lens, setLens] = useState<MapLens>("infection");
   const zoom = useMapZoom({ level, svgRef, width: WIDTH, height: HEIGHT });
   const { view, inverse } = zoom;
 
@@ -42,7 +47,7 @@ export function MapPanel({
 
   // Legend-driven layer switches: a hidden layer is dimmed to the background.
   const dim = (kind: string) =>
-    `transition-opacity duration-200 ${hiddenLayers.has(kind) ? "opacity-20" : ""}`;
+    `transition-opacity duration-200 motion-reduce:transition-none ${hiddenLayers.has(kind) ? "opacity-20" : ""}`;
   const toggleLayer = (kind: string) =>
     setHiddenLayers((current) => {
       const next = new Set(current);
@@ -66,6 +71,22 @@ export function MapPanel({
   const select = (id: PatchId) => {
     if (!zoom.clickSuppressed()) onSelect(id);
   };
+  // The vaccine lens reads the WORLD recovered share, not a per-region guess.
+  const world = epiFor(tree.worldId);
+  const recoveredShare = world.r / Math.max(1, epiTotal(world));
+  const capacityPer100k = params?.capacityPer100k ?? 0;
+  const fillFor = (_id: PatchId, state: PatchEpi, population: number): string =>
+    lensColor(
+      lens,
+      lensValue(lens, {
+        active: activeOf(state),
+        hospitalized: state.h,
+        capacity: (capacityPer100k * population) / 1e5,
+        population,
+        trust,
+        recoveredShare,
+      }),
+    );
   const data = useMapData({
     tree,
     level,
@@ -85,6 +106,8 @@ export function MapPanel({
       <MapChrome
         level={level}
         onLevelChange={onLevelChange}
+        lens={lens}
+        onLensChange={setLens}
         data={data}
         view={zoom.view}
         focused={focused}
@@ -109,6 +132,7 @@ export function MapPanel({
           onMilestoneSelect={onMilestoneSelect}
           onSelect={select}
           onHover={handleHover}
+          fillFor={fillFor}
           dim={dim}
           clickSuppressed={zoom.clickSuppressed}
           view={zoom.view}

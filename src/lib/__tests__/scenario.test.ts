@@ -5,9 +5,11 @@ import {
   loadScenario,
   type Scenario,
   saveScenario,
+  scenarioFromConfig,
 } from "@/lib/scenario";
 import { TEST_CONFIG } from "@/sim/__tests__/helpers";
 import { PRESETS } from "@/sim/presets";
+import { createSandboxStore } from "@/store/sandbox";
 
 function memoryStorage(): Storage {
   const map = new Map<string, string>();
@@ -101,6 +103,20 @@ it("clamps severity coverage to 0..1 in the schema", () => {
   ).toBe(1);
   expect(() => decodeShareCode(encodeShareCode(withCoverage(1.5)))).toThrow();
   expect(() => decodeShareCode(encodeShareCode(withCoverage(-0.1)))).toThrow();
+});
+
+it("shares a run's start state, not the live config", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  store.getState().applyPreset("canon");
+  const initial = store.getState().initialConfig;
+  store.getState().issueDirective("mask-up", { eventId: "evt-1", level: 2 });
+  store.getState().stepOnce();
+  expect(store.getState().config).not.toEqual(initial);
+  const shared = decodeShareCode(
+    encodeShareCode(scenarioFromConfig("current run", store.getState().initialConfig)),
+  );
+  expect(shared.config).toEqual(initial);
+  expect(shared.config.seed).toBe(7);
 });
 
 it("round-trips every preset through a share code", () => {

@@ -1,0 +1,134 @@
+import { surgedCapacityPer100k } from "@/sim/capacity";
+import { type Directive, directiveById, directiveCost } from "@/sim/directives";
+import { MEASURES, MODIFIER_STRENGTHS } from "@/sim/model/measures";
+import { travelScaleFor } from "@/sim/travel";
+import type { DirectiveId, DiseaseParams, InterventionKind, RunConfig } from "@/sim/types";
+
+/**
+ * What one order does before it is committed: its effect, its cost, when it
+ * lands, and whether it is a permanent standing order or a temporary measure.
+ * The dossier renders this anatomy for every action so a choice is never a
+ * surprise.
+ */
+export interface ChoicePreview {
+  directiveId: DirectiveId;
+  label: string;
+  effect: string;
+  cost: string;
+  forecast: string;
+  permanent: boolean;
+  disabledReason: string | null;
+}
+
+/**
+ * Standing orders are the rare declarations that change the rules of the run
+ * and cannot be taken back. Today the only one is the legal-regime change of a
+ * lockdown; every other directive is a measure that can be renewed or lifted.
+ */
+export const STANDING_ORDERS: ReadonlySet<DirectiveId> = new Set(["order-lockdown"]);
+
+const TRAVEL_KINDS: ReadonlySet<InterventionKind> = new Set([
+  "travelIntl",
+  "travelDomestic",
+  "travelQuarantine",
+]);
+
+const percent = (share: number): number => Math.max(0, Math.round(share * 100));
+
+/** The registry's contact, travel or capacity number for a measure, as a percent. */
+function effectOf(kind: InterventionKind, strength: number, params: DiseaseParams): string {
+  const measure = MEASURES[kind];
+  if (measure.travelAtFull !== undefined) {
+    return `TRAVEL -${percent(measure.travelAtFull * strength)}%`;
+  }
+  if (kind === "travelIntl") return `TRAVEL -${percent(1 - travelScaleFor(0, strength))}%`;
+  if (kind === "travelDomestic") return `TRAVEL -${percent(1 - travelScaleFor(1, strength))}%`;
+  if (kind === "surge") {
+    const base = params.capacityPer100k;
+    const gain = base > 0 ? surgedCapacityPer100k(params, strength) / base - 1 : 0;
+    return `CAPACITY +${percent(gain)}%`;
+  }
+  const contact = MODIFIER_STRENGTHS[kind] * strength;
+  if (contact > 0) return `CONTACT -${percent(contact)}%`;
+  return "NO DIRECT CONTACT EFFECT";
+}
+
+/** Whether a kind carries a contact, travel or capacity effect at all. */
+function hasEffect(kind: InterventionKind): boolean {
+  return (
+    MODIFIER_STRENGTHS[kind] > 0 ||
+    MEASURES[kind].travelAtFull !== undefined ||
+    TRAVEL_KINDS.has(kind) ||
+    kind === "surge"
+  );
+}
+
+/** The cost line: trust from its reservoir, then strain when one is charged. */
+function costOf(directive: Directive): string {
+  const cost = directiveCost(directive);
+  const parts: string[] = [];
+  if (cost.trust !== undefined) {
+    const target = (cost.trustTarget ?? "government").toUpperCase();
+    const sign = cost.trust > 0 ? "-" : "+";
+    parts.push(`TRUST ${sign}${Math.abs(cost.trust).toFixed(2)} // ${target}`);
+  }
+  if (cost.strain !== undefined) parts.push(`STRAIN +${cost.strain}`);
+  return parts.length > 0 ? parts.join(" // ") : "NO COST";
+}
+
+/**
+ * When the order lands. Measures act at once and then fatigue: the registry's
+ * half-life is the horizon worth naming. Travel and cash controls are one-off
+ * acts with no fatigue curve, so they read as immediate.
+ */
+function forecastOf(kind: InterventionKind): string {
+  const measure = MEASURES[kind];
+  if (TRAVEL_KINDS.has(kind) || measure.family === "finance") return "IMMEDIATE";
+  if (!Number.isFinite(measure.fatigueHalfLifeDays)) return "IMMEDIATE";
+  return `~${Math.round(measure.fatigueHalfLifeDays)} DAYS TO EFFECT`;
+}
+
+export function previewDirective(directiveId: DirectiveId, config: RunConfig): ChoicePreview {
+  const directive = directiveById(directiveId);
+  const permanent = STANDING_ORDERS.has(directiveId);
+  // A standing order already in force cannot be decided again: it is permanent.
+  // Measures stay available because renewing one is a legitimate new cost.
+  const inForce = config.interventions.some(
+    (entry) => entry.kind === directive.intervention.kind && entry.endDay === undefined,
+  );
+  return {
+    directiveId,
+    label: directive.label,
+    effect: effectOf(directive.intervention.kind, directive.intervention.strength, config.params),
+    cost: costOf(directive),
+    forecast: forecastOf(directive.intervention.kind),
+    permanent,
+    disabledReason: permanent && inForce ? "STANDING ORDER IN FORCE" : null,
+  };
+}
+
+/**
+ * Guards the choice menu: an event must offer at least one action, never the
+ * same action twice, and every action must change something - a contact,
+ * travel or capacity effect, or a trust/strain cost. A choice that only
+ * consumes time is a bug, not a decision.
+ */
+export function choiceLint(actions: DirectiveId[]): string[] {
+  const errors: string[] = [];
+  if (actions.length === 0) errors.push("no actions to choose from");
+  const seen = new Set<DirectiveId>();
+  for (const id of actions) {
+    if (seen.has(id)) {
+      errors.push(`duplicate action: ${id}`);
+      continue;
+    }
+    seen.add(id);
+    const directive = directiveById(id);
+    const cost = directiveCost(directive);
+    const hasCost = (cost.trust ?? 0) !== 0 || (cost.strain ?? 0) > 0;
+    if (!hasEffect(directive.intervention.kind) && !hasCost) {
+      errors.push(`${id}: no effect and no cost`);
+    }
+  }
+  return errors;
+}

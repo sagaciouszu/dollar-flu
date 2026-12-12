@@ -1,0 +1,150 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { CommandBar } from "@/components/command/CommandBar";
+import { CommandShell } from "@/components/command/CommandShell";
+import { ConditionChip, ConditionInstrument } from "@/components/command/ConditionInstrument";
+import { MapStage } from "@/components/command/MapStage";
+import type { ConditionState } from "@/lib/condition";
+import { useSandbox } from "@/store/sandbox";
+
+function shell() {
+  return (
+    <CommandShell
+      bar={<div />}
+      forecast={<div />}
+      dossier={<aside aria-label="Dossier" />}
+      map={<main />}
+      status={<aside aria-label="Status" />}
+      operations={<div />}
+      keys={<div />}
+    />
+  );
+}
+
+const CALM: ConditionState = {
+  id: "stable",
+  label: "STABLE",
+  glyph: "●",
+  tone: "default",
+  cause: null,
+  daysToFailure: null,
+};
+
+const STRAINED: ConditionState = {
+  id: "strained",
+  label: "STRAINED",
+  glyph: "▲",
+  tone: "warning",
+  cause: "HOSPITAL CAPACITY",
+  daysToFailure: null,
+};
+
+// jsdom has no matchMedia; the reduced-motion contract is read from the CSS.
+beforeAll(() => {
+  if (typeof window.matchMedia !== "function") {
+    Object.defineProperty(window, "matchMedia", {
+      configurable: true,
+      writable: true,
+      value: (query: string) => ({
+        matches: query.includes("prefers-reduced-motion"),
+        media: query,
+        onchange: null,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+        addListener: () => {},
+        removeListener: () => {},
+        dispatchEvent: () => false,
+      }),
+    });
+  }
+});
+
+it("keeps the dossier present in the narrow layout", () => {
+  render(shell());
+  expect(screen.getByRole("complementary", { name: /dossier/i })).toBeInTheDocument();
+});
+
+it("selects a map pin with the keyboard", async () => {
+  useSandbox.setState({ selectedPatch: null });
+  render(<MapStage />);
+  const pin = screen.getAllByRole("button", { name: /pin|marker|region/i })[0];
+  expect(pin).toHaveAttribute("aria-label");
+  // Region name + status + trend travel in the name, never colour alone.
+  expect(pin.getAttribute("aria-label")).toMatch(/nominal|alert|critical/i);
+  expect(pin.getAttribute("aria-label")).toMatch(/rising|steady|falling/i);
+  pin.focus();
+  await userEvent.keyboard("{Enter}");
+  expect(useSandbox.getState().selectedPatch).not.toBeNull();
+});
+
+it("shows the same map detail on focus as on hover", () => {
+  render(<MapStage />);
+  const pin = screen.getAllByRole("button", { name: /pin/i })[0];
+  fireEvent.focus(pin);
+  expect(screen.getByText("Active")).toBeInTheDocument();
+  fireEvent.blur(pin);
+  expect(screen.queryByText("Active")).not.toBeInTheDocument();
+});
+
+it("honours reduced motion", () => {
+  expect(window.matchMedia("(prefers-reduced-motion: reduce)")).toBeDefined();
+  const css = readFileSync("src/index.css", "utf8");
+  const guarded = [...css.matchAll(/@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n\}/g)]
+    .map((match) => match[1])
+    .join("\n");
+  for (const animation of [
+    "hotspot-pulse",
+    "travel-arc",
+    "map-scanline",
+    "reticle-ring",
+    "kit-anim",
+  ]) {
+    expect(guarded).toContain(animation);
+  }
+});
+
+it("uses no transition-all in the command layer", () => {
+  const dir = "src/components/command";
+  const offenders = readdirSync(dir)
+    .filter((file) => file.endsWith(".tsx"))
+    .filter((file) => readFileSync(join(dir, file), "utf8").includes("transition-all"));
+  expect(offenders).toEqual([]);
+});
+
+it("announces the condition once per change", () => {
+  const { rerender } = render(<ConditionInstrument condition={CALM} />);
+  const live = screen.getByText("STABLE").closest("[aria-live]");
+  expect(live).toHaveAttribute("aria-live", "polite");
+  expect(live).toHaveAttribute("aria-atomic", "true");
+  // A re-render with the same condition keeps one live region and one word.
+  rerender(<ConditionInstrument condition={CALM} />);
+  expect(screen.getAllByText("STABLE")).toHaveLength(1);
+  // A change updates that same region in place instead of remounting it.
+  rerender(<ConditionInstrument condition={STRAINED} />);
+  expect(screen.getByText("STRAINED")).toBe(live);
+});
+
+it("keeps the bar condition readout visible while the map is focused", () => {
+  render(<CommandBar mapFocused />);
+  const chip = screen.getByTestId("condition-chip");
+  expect(chip.className).not.toContain("hidden");
+  expect(chip.querySelector("[aria-live='polite']")).not.toBeNull();
+});
+
+it("hides the bar condition chip at the board breakpoint while the status rail is mounted", () => {
+  render(<ConditionChip condition={CALM} />);
+  expect(screen.getByTestId("condition-chip").className).toContain("board:hidden");
+});
+
+it("puts the three-column board at the 1008px board breakpoint", () => {
+  const css = readFileSync("src/index.css", "utf8");
+  expect(css).toMatch(/--breakpoint-board:\s*1008px/);
+  const shell = readFileSync("src/components/command/CommandShell.tsx", "utf8");
+  expect(shell).toContain("board:grid-cols-");
+  expect(shell).toContain("board:flex");
+  // The board is the only shape that moves: the rest of the app keeps lg.
+  expect(shell).not.toMatch(/\blg:/);
+  expect(readFileSync("src/components/command/CommandBar.tsx", "utf8")).toContain("lg:flex");
+});

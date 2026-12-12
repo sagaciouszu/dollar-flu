@@ -65,6 +65,23 @@ it("summarises the live map signals", () => {
   expect(screen.getByText(/3 growing/i)).toBeInTheDocument();
 });
 
+it("swaps title and scale with the active lens", () => {
+  render(
+    <MapLegend
+      level={2}
+      lens="capacity"
+      hasLinks={false}
+      hasMilestones={false}
+      hidden={new Set()}
+      onToggle={() => {}}
+    />,
+  );
+  expect(screen.getByText("Hospital load")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: /encodings/i }));
+  expect(screen.getByText("Scale")).toBeInTheDocument();
+  expect(screen.getByText("150%+")).toBeInTheDocument();
+});
+
 it("collapses the legend to one summary line by default", () => {
   render(
     <MapLegend

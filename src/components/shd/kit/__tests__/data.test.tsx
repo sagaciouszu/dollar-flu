@@ -275,3 +275,41 @@ it("never stamps unknown or missing provenance as canon", () => {
   expect(screen.queryByText("SHD ARCHIVE")).not.toBeInTheDocument();
   expect(screen.getByText(/unfiled/i)).toBeInTheDocument();
 });
+
+it("sorts archive entries by category or chronology from the tab strip", async () => {
+  const early = entry({ id: "GP-01-01", title: "Cluster pattern", timelineOrder: 50 });
+  const late = entry({
+    id: "GP-02-04",
+    chapter: "02-seal",
+    title: "Perimeter reopening",
+    timelineOrder: 10,
+  });
+  const { container } = render(
+    <ArchiveIndex entries={[late, early]} chapters={CHAPTERS} onSelect={() => {}} />,
+  );
+  const text = () => container.textContent ?? "";
+  expect(text().indexOf("Cluster pattern")).toBeLessThan(text().indexOf("Perimeter reopening"));
+  await userEvent.click(screen.getByRole("tab", { name: /chronology/i }));
+  expect(text().indexOf("Perimeter reopening")).toBeLessThan(text().indexOf("Cluster pattern"));
+});
+
+it("keeps the selected entry across a sort change", async () => {
+  const early = entry({ id: "GP-01-01", title: "Cluster pattern", timelineOrder: 50 });
+  const late = entry({
+    id: "GP-02-04",
+    chapter: "02-seal",
+    title: "Perimeter reopening",
+    timelineOrder: 10,
+  });
+  render(
+    <ArchiveIndex
+      entries={[late, early]}
+      chapters={CHAPTERS}
+      selectedId="GP-02-04"
+      onSelect={() => {}}
+    />,
+  );
+  expect(screen.getByRole("heading", { name: "Perimeter reopening" })).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("tab", { name: /chronology/i }));
+  expect(screen.getByRole("heading", { name: "Perimeter reopening" })).toBeInTheDocument();
+});

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { TransmissionFeedEntry } from "@/components/shd/kit";
 import { BracketButton, FeedFilter, TransmissionFeed } from "@/components/shd/kit";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,7 @@ import {
 import { eventKey } from "@/lib/event-key";
 import { filterFeed, mergeFeed } from "@/lib/feed";
 import { levelForRegion } from "@/lib/regions";
+import { cn } from "@/lib/utils";
 import type { Level } from "@/sim/types";
 import { useSandbox } from "@/store/sandbox";
 
@@ -24,7 +25,20 @@ const LEVEL_FILTERS: Array<{ id: Level | "all"; label: string }> = [
 
 type SeverityFilter = "all" | "alerts" | "info";
 
-export function EventFeed() {
+export interface LogBodyProps {
+  /** Virtualise the list once it is long; the caller must bound the height. */
+  virtualize?: boolean;
+  /** Action for the no-transmissions empty state; defaults to running the outbreak. */
+  emptyAction?: ReactNode;
+  className?: string;
+}
+
+/**
+ * The transmission log body: merged feed, severity/level/topic filters and the
+ * feed itself. Shared by the standalone dashboard feed and the command rail's
+ * LOG tab so both read the same stream and the same filter semantics.
+ */
+export function LogBody({ virtualize = false, emptyAction, className }: LogBodyProps = {}) {
   const events = useSandbox((s) => s.events);
   const directives = useSandbox((s) => s.directives);
   const level = useSandbox((s) => s.level);
@@ -116,7 +130,7 @@ export function EventFeed() {
   });
 
   return (
-    <div className="flex min-h-0 flex-col gap-2">
+    <div className={cn("flex min-h-0 flex-col gap-2", className)}>
       <FeedFilter
         counts={{ all: visible.length, alerts, info: visible.length - alerts }}
         value={severity}
@@ -175,17 +189,28 @@ export function EventFeed() {
                 : "Nothing has happened yet."
               : "Switch back to All to see every entry."}
           </p>
-          {visible.length === 0 && !playing && (
-            <BracketButton size="sm" variant="bracket" onClick={play}>
-              Run outbreak
-            </BracketButton>
-          )}
+          {visible.length === 0 &&
+            (emptyAction ??
+              (!playing && (
+                <BracketButton size="sm" variant="bracket" onClick={play}>
+                  Run outbreak
+                </BracketButton>
+              )))}
         </div>
       ) : (
-        <div ref={feedRef}>
-          <TransmissionFeed entries={entries} onOpen={activate} />
+        <div ref={feedRef} className="min-h-0 flex-1 overflow-y-auto">
+          <TransmissionFeed
+            entries={entries}
+            onOpen={activate}
+            virtualize={virtualize}
+            className="h-full"
+          />
         </div>
       )}
     </div>
   );
+}
+
+export function EventFeed() {
+  return <LogBody />;
 }

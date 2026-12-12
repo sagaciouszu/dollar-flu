@@ -1,0 +1,89 @@
+import { act, render, screen } from "@testing-library/react";
+import { beforeEach } from "vitest";
+import { CollapseBanner } from "@/components/command/CollapseBanner";
+import { ConditionInstrument } from "@/components/command/ConditionInstrument";
+import { StatusRail } from "@/components/command/StatusRail";
+import { conditionOf } from "@/lib/condition";
+import { useSandbox } from "@/store/sandbox";
+
+const base = {
+  hospitalLoad: 0.3,
+  trustGovernment: 0.6,
+  trustPublicHealth: 0.6,
+  strain: 0,
+  cash: "normal" as const,
+  deaths: 0,
+  deathsYesterday: 0,
+  loadYesterday: 0.3,
+};
+const stable = conditionOf(base);
+const imminent = conditionOf({
+  ...base,
+  hospitalLoad: 1.2,
+  loadYesterday: 1.1,
+  deaths: 10,
+  deathsYesterday: 8,
+});
+const collapsed = conditionOf({ ...base, hospitalLoad: 1.6 });
+
+it("names the cause when collapse is imminent", () => {
+  render(<CollapseBanner condition={imminent} />);
+  expect(screen.getByRole("status")).toHaveTextContent(/HOSPITAL CAPACITY/);
+});
+it("stays silent while stable", () => {
+  render(<CollapseBanner condition={stable} />);
+  expect(screen.queryByRole("status")).not.toBeInTheDocument();
+});
+it("declares a collapse once it has happened", () => {
+  render(<CollapseBanner condition={collapsed} />);
+  expect(screen.getByRole("status")).toHaveTextContent(/COLLAPSED/);
+});
+
+describe("ConditionInstrument", () => {
+  it("names the cause and the projected days to failure", () => {
+    render(<ConditionInstrument condition={imminent} />);
+    expect(screen.getByText(/CAUSE \/\/ HOSPITAL CAPACITY/)).toBeInTheDocument();
+    expect(screen.getByText(/DAYS TO FAILURE 03/)).toBeInTheDocument();
+  });
+});
+
+describe("StatusRail", () => {
+  beforeEach(() => {
+    const { config } = useSandbox.getState();
+    useSandbox.setState({
+      day: 0,
+      config: { ...config, trustGovernment: 0.3, trustPublicHealth: 0.7, strain: 0 },
+    });
+  });
+
+  it("marks the lower trust reservoir binding", () => {
+    render(<StatusRail />);
+    expect(screen.getByText(/government.*binding/i)).toBeInTheDocument();
+    expect(screen.queryByText(/public.health.*binding/i)).not.toBeInTheDocument();
+  });
+
+  it("shows the condition, load, strain and cash rows", () => {
+    render(<StatusRail />);
+    expect(screen.getByText("COLLAPSE IMMINENT")).toBeInTheDocument();
+    expect(screen.getByText(/hospital load/i)).toBeInTheDocument();
+    expect(screen.getByText(/social strain/i)).toBeInTheDocument();
+    expect(screen.getByText(/cash regime/i)).toBeInTheDocument();
+    expect(screen.getByText(/NOMINAL/)).toBeInTheDocument();
+  });
+});
+
+describe("CollapseBanner live region", () => {
+  it("remounts once per day so it announces at most once a day", () => {
+    const { config } = useSandbox.getState();
+    useSandbox.setState({
+      day: 0,
+      config: { ...config, trustGovernment: 0.3, trustPublicHealth: 0.7 },
+    });
+    const { rerender } = render(<CollapseBanner />);
+    const first = screen.getByRole("status");
+    rerender(<CollapseBanner />);
+    expect(screen.getByRole("status")).toBe(first);
+    act(() => useSandbox.setState({ day: 1 }));
+    expect(screen.getByRole("status")).not.toBe(first);
+  });
+});

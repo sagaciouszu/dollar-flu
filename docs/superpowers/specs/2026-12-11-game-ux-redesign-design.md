@@ -115,12 +115,12 @@ update the model -> read again
 Meta loop:
 
 ```text
-finish or abandon a run -> read the verdict -> unlock archive entries ->
+finish or abandon a run -> read the verdict ->
 choose a preset or parameter change -> begin again
 ```
 
-Bridges: the verdict feeds preset choice; archive entries feed lore interest;
-share codes and compare feed experimentation. A directive must change the next
+Bridges: the verdict feeds preset choice; the archive deepens the current run's
+story; share codes and compare feed experimentation. A directive must change the next
 day's state or it is decoration; the verdict must name decisions, not just
 scores.
 
@@ -286,6 +286,34 @@ Event families and their evidence sources:
 - **People** (The Division canon): named officials, teams and patients whose
   fate the player can affect; archive entries unlock their dossiers.
 
+### Vaccine arc
+
+The vaccine can fail. `vaccineEfficacy` already exists as a run parameter, and
+the canon preset sets it to 0: the stockpile vaccine does not protect against
+the chimera, which is the lore-accurate outcome.
+
+- Stages: release -> trial read -> failure, partial or success -> fallout ->
+  retrial decision -> outcome. At most two retrials.
+- Fallout: public-health trust falls, rumour events amplify, adherence drops,
+  protest may fire, and the archive gains the failed-trial entries.
+- Retrial is a decision with real options: re-issue mass vaccination, fall back
+  to ring vaccination, or accept the failure. Success is represented by an
+  event enacting a stronger, longer mass-vaccination measure - never by
+  editing disease parameters.
+- The existing safety-shock and rumour events are the base this extends.
+- The verdict records trials, failures and doses wasted.
+- Failure is rare by construction: it can only fire when the vaccine is
+  actually ineffective (efficacy at or near 0, the canon stockpile) after a
+  sustained campaign. A matched vaccine does not fail this way.
+- Timescales are real-world shaped but fit the run: stockpile release early;
+  a trial read 30 days after a campaign; matched-vaccine authorisation 90-120
+  days into the pandemic; production and distribution ramping in stages over
+  60-90 days; a retrial about 60 days and a success lasting 120 days.
+- Dose logistics (`vaccineDoses`) is not yet consumed by the engine; staged
+  measure strength is the content-level proxy until an engine task wires it.
+- A future engine project can make efficacy dynamic; this push stays
+  content-only.
+
 Every event choice must change state or foreclose a later option. A "hold"
 choice is allowed only when it has a named cost ("hold: hospitals exceed
 capacity in 4 days"). No choice exists just to consume time.
@@ -300,8 +328,15 @@ per-patch state or change the share-code version.
   distance), attribution, orange action row, level, body, stats, related.
 - Three voices: ISAC for machine status (clipped, noun + state), human
   handlers for stakes and context, documents and archive entries for lore.
-- Archive entries are the meta reward: their own overlay, grouped by chapter
-  and subject, readable after the run.
+- ISAC never broadcasts a paragraph: one idea, 2-8 words, two short sentences
+  at most. Longer copy is attributed to a human handler, an analyst or a
+  document.
+- Attribution is in-world and varied: a TV broadcast, a street rumour, a
+  direct conversation quote, an analyst note, or a real-world parallel where
+  it fits better. Long copy always has a named source; ISAC is never padded.
+- Archive entries are the in-run codex: an entry is visible only once it has
+  been activated in the current scenario, and the overlay is sortable by
+  category (chapter: Bank Notes, The Seal, ...) or in chronological order.
 - Confidence is shown in fiction: canon reads SHD ARCHIVE, research reads
   ANALYST MODEL, placeholder reads AGENT NOTE.
 
@@ -407,7 +442,8 @@ When a run ends:
 - What you did: every directive, its day, its cost, its outcome.
 - Who paid: named people and places affected.
 - A verdict line and a rank, in ISAC/human voice.
-- Archive unlocks, the share code, and a next-run suggestion.
+- The archive entries activated this run, the share code, and a next-run
+  suggestion.
 
 This is where the story lands; it is not a stats page.
 
@@ -451,13 +487,16 @@ Follow the SHD contract exactly:
 - **P3 Events and dossier:** event programme, dossier anatomy, choices,
   archive.
 - **P4 Triage:** inbox, log, interruption settings, alerts.
-- **P5 Verdict:** run summary, archive unlocks, share code.
+- **P5 Verdict:** run summary, archive review, share code.
 - **P6 Polish:** accessibility, motion, performance, all widths, tests.
 
 ## Decisions made in review
 
-- Archive unlocks persist in localStorage; locked entries are shown redacted
-  (SHD redaction bars), not hidden.
+- Archive entries are scoped to the run: only entries activated in the current
+  scenario are visible, and a new run starts empty. This supersedes the earlier
+  persistence call. The door stays open: the archive view takes the activated set
+  as an argument, so a persistent collection can be merged in later without
+  reworking the view. No persistence ships in this pass.
 - Region selection contextualises agency-wide orders; it does not create
   per-region orders.
 - Trust readout shows both reservoirs; the condition ladder uses the lower.
