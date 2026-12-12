@@ -67,10 +67,13 @@ export function RunMenu({ label }: { label?: string } = {}) {
   const [aboutOpen, setAboutOpen] = useState(false);
   const [debugOpen, setDebugOpen] = useState(false);
   const launchingRef = useRef(false);
-  const launch = (open: (value: boolean) => void) => {
+  const runEnd = useSandbox((s) => s.runEnd);
+  const openVerdict = useSandbox((s) => s.openVerdict);
+  const abandonRun = useSandbox((s) => s.abandonRun);
+  const launch = (action: () => void) => {
     launchingRef.current = true;
     setMenuOpen(false);
-    setTimeout(() => open(true), 0);
+    setTimeout(action, 0);
   };
   return (
     <DropdownMenu
@@ -98,8 +101,17 @@ export function RunMenu({ label }: { label?: string } = {}) {
         // restoring it to the (now hidden) menu item.
         finalFocus={() => (launchingRef.current ? null : true)}
       >
-        <DropdownMenuItem onClick={() => launch(setAboutOpen)}>About the model</DropdownMenuItem>
-        <DropdownMenuItem onClick={() => launch(setDebugOpen)}>Debug log</DropdownMenuItem>
+        {runEnd === null ? (
+          <DropdownMenuItem onClick={() => launch(abandonRun)}>Abandon run</DropdownMenuItem>
+        ) : (
+          <DropdownMenuItem onClick={() => launch(openVerdict)}>Run verdict</DropdownMenuItem>
+        )}
+        <DropdownMenuItem onClick={() => launch(() => setAboutOpen(true))}>
+          About the model
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => launch(() => setDebugOpen(true))}>
+          Debug log
+        </DropdownMenuItem>
       </DropdownMenuContent>
       <AboutDialog open={aboutOpen} onOpenChange={setAboutOpen} />
       <DebugDialog open={debugOpen} onOpenChange={setDebugOpen} />

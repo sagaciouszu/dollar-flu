@@ -12,9 +12,11 @@ import { kpis } from "@/lib/series";
 import { loadInterruptBudget } from "@/lib/settings";
 import { type BranchDef, EMPTY_THREADS, recordChoice, type ThreadState } from "@/lib/threads";
 import { shouldAutoPause } from "@/lib/triage";
+import { endReasonFor, PROTECTED_THRESHOLD, type RunEndReason } from "@/lib/verdict";
 import { activeOf, emptyEpi } from "@/sim/aggregate";
 import { surgedCapacityPer100k, surgeOf } from "@/sim/capacity";
 import { directiveById, directiveCost } from "@/sim/directives";
+import { epiTotal } from "@/sim/disease";
 import { OutbreakEngine } from "@/sim/engine";
 import { History } from "@/sim/history";
 import { activeKinds, HORIZON_DAYS } from "@/sim/interventions";
@@ -83,6 +85,18 @@ interface RunState {
   threads: ThreadState;
   /** The last resolved day's deltas for the post-step report; cleared by dismiss. */
   lastStep: StepDelta | null;
+  /** How the run ended, or null while it is still running. */
+  runEnd: RunEndReason | null;
+  /** The verdict dialog is showing. */
+  verdictOpen: boolean;
+  /** The run continues after a collapse; the verdict stays re-openable. */
+  aftermath: boolean;
+  /** An early end (contained/protected) offered but not yet accepted. */
+  pendingEnd: RunEndReason | null;
+  /** First day WORLD active hit zero, or null while cases remain. */
+  zeroActiveSince: number | null;
+  /** The player declined the pending offer; re-armed when the reason clears. */
+  pendingDismissed: boolean;
 }
 
 export interface SandboxState extends RunState {
@@ -120,6 +134,17 @@ export interface SandboxState extends RunState {
   stepPrimary: () => void;
   /** Clear the post-step report. */
   dismissStep: () => void;
+  /** Close the run with a reason, pause the clock and open the verdict. */
+  endRun: (reason: RunEndReason) => void;
+  /** Close the run as abandoned and open the verdict. */
+  abandonRun: () => void;
+  /** Re-open the verdict after the run ended. */
+  openVerdict: () => void;
+  closeVerdict: () => void;
+  /** Leave the collapse verdict and keep playing in aftermath. */
+  continueAftermath: () => void;
+  /** Decline the contained/protected offer until the condition clears. */
+  dismissPendingEnd: () => void;
   seek: (day: number) => void;
   advanceDays: (days: number) => void;
   updateConfig: (partial: Partial<RunConfig>) => void;
@@ -154,6 +179,12 @@ function freshRun(config: RunConfig): RunState {
     directives: [],
     threads: EMPTY_THREADS,
     lastStep: null,
+    runEnd: null,
+    verdictOpen: false,
+    aftermath: false,
+    pendingEnd: null,
+    zeroActiveSince: null,
+    pendingDismissed: false,
   };
 }
 
@@ -265,11 +296,48 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         },
       });
 
+      // End states: zero-active runs are tracked from the day the world first
+      // cleared, and the condition ladder decides collapse. The horizon opens
+      // the verdict on its own; an early end is only offered as a banner.
+      const condition = conditionOf(conditionInput());
+      const population = Math.max(1, epiTotal(worldAfter));
+      const zeroActiveSince = active === 0 ? (get().zeroActiveSince ?? engine.day) : null;
+      const reason = endReasonFor({
+        day: engine.day,
+        horizon: HORIZON_DAYS,
+        active,
+        zeroActiveSince,
+        immuneFraction: worldAfter.r / population,
+        protectedThreshold: PROTECTED_THRESHOLD,
+        collapsed: condition.id === "collapsed",
+      });
+      const end: Partial<SandboxState> = { zeroActiveSince };
+      if (get().runEnd === null) {
+        if (reason === "collapsed") {
+          end.runEnd = "collapsed";
+          end.verdictOpen = true;
+          end.pendingEnd = null;
+          // Task 10 ruling: auto-pause gates every automatic pause; a player
+          // who turned it off keeps the clock through the verdict.
+          if (get().autoPause) end.playing = false;
+        } else if (reason === "horizon") {
+          end.runEnd = "horizon";
+          end.verdictOpen = true;
+          end.pendingEnd = null;
+          end.playing = false;
+        } else if (reason !== null) {
+          if (!get().pendingDismissed) end.pendingEnd = reason;
+        } else {
+          end.pendingEnd = null;
+          end.pendingDismissed = false;
+        }
+      }
+      set(end);
+
       // Auto-pause: an interrupt-tier arrival is the player's cue, and a
       // collapsing condition means the clock must not run ahead of the
       // answer. The map follows the newest actionable event.
       if (get().playing && get().autoPause) {
-        const condition = conditionOf(conditionInput());
         const collapsing = condition.id === "imminent" || condition.id === "collapsed";
         if (collapsing || shouldAutoPause(arrived, condition, loadInterruptBudget())) {
           set({ playing: false });
@@ -371,6 +439,24 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         advance(1);
       },
       dismissStep: () => set({ lastStep: null }),
+      endRun: (reason) => {
+        debugLog.info("run", "ended", { reason });
+        set({ runEnd: reason, verdictOpen: true, pendingEnd: null, playing: false });
+      },
+      abandonRun: () => get().endRun("abandoned"),
+      openVerdict: () => {
+        // Only an ended run has a verdict to show; the menu hides the item
+        // before then, and this guard keeps a stray call harmless.
+        if (get().runEnd === null) return;
+        get().pause();
+        set({ verdictOpen: true });
+      },
+      closeVerdict: () => set({ verdictOpen: false }),
+      continueAftermath: () => {
+        debugLog.info("run", "aftermath", { day: get().day });
+        set({ verdictOpen: false, aftermath: true });
+      },
+      dismissPendingEnd: () => set({ pendingEnd: null, pendingDismissed: true }),
       seek: (raw) => {
         const target = clampDay(raw);
         const changed = target !== get().day;
