@@ -11,6 +11,7 @@ import { cloneConfig, newSeed, withFreshSeed } from "@/lib/run-identity";
 import { kpis } from "@/lib/series";
 import { type BranchDef, EMPTY_THREADS, recordChoice, type ThreadState } from "@/lib/threads";
 import { DEFAULT_INTERRUPT_BUDGET, shouldAutoPause } from "@/lib/triage";
+import { activeOf, emptyEpi } from "@/sim/aggregate";
 import { surgedCapacityPer100k, surgeOf } from "@/sim/capacity";
 import { directiveById, directiveCost } from "@/sim/directives";
 import { OutbreakEngine } from "@/sim/engine";
@@ -43,6 +44,18 @@ export interface ScenarioLike {
   config: RunConfig;
 }
 
+/** What one resolved day changed, read from the WORLD aggregate either side of the step. */
+export interface StepDelta {
+  day: number;
+  active: number;
+  activeDelta: number;
+  hospitalized: number;
+  hospitalizedDelta: number;
+  deaths: number;
+  deathsDelta: number;
+  newEvents: number;
+}
+
 /** One issued directive, kept as a run log entry. */
 export interface DirectiveRecord {
   key: string;
@@ -67,6 +80,8 @@ interface RunState {
   directives: DirectiveRecord[];
   /** Choice flags and their scheduled follow-ups; resets with the run. */
   threads: ThreadState;
+  /** The last resolved day's deltas for the post-step report; cleared by dismiss. */
+  lastStep: StepDelta | null;
 }
 
 export interface SandboxState extends RunState {
@@ -102,6 +117,8 @@ export interface SandboxState extends RunState {
   stepOnce: () => void;
   /** The primary clock action: hold autoplay and advance exactly one day. */
   stepPrimary: () => void;
+  /** Clear the post-step report. */
+  dismissStep: () => void;
   seek: (day: number) => void;
   advanceDays: (days: number) => void;
   updateConfig: (partial: Partial<RunConfig>) => void;
@@ -135,6 +152,7 @@ function freshRun(config: RunConfig): RunState {
     events: [...engine.events()],
     directives: [],
     threads: EMPTY_THREADS,
+    lastStep: null,
   };
 }
 
@@ -183,6 +201,10 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
     const advanceOneDay = (): void => {
       const { engine, history } = get();
       const seenEvents = get().events.length;
+      // The report reads the world either side of the step; history already
+      // holds the live day's snapshot, so no second snapshot is taken.
+      const worldBefore =
+        (history.at(engine.day) ?? engine.snapshot()).aggregates.get("WORLD") ?? emptyEpi();
       engine.step();
       // Strain (and any event-driven trust/invalidation) accrues in the
       // engine's run config; mirror just those live fields back so the store
@@ -200,6 +222,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
       });
       const snapshot = engine.snapshot();
       history.record(engine.day, snapshot);
+      const worldAfter = snapshot.aggregates.get("WORLD") ?? emptyEpi();
 
       const arrived = engine.events().slice(seenEvents);
       for (const event of arrived) {
@@ -224,7 +247,22 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         });
         set({ config });
       }
-      set({ day: engine.day, events: [...engine.events()], detectedDay });
+      const active = activeOf(worldAfter);
+      set({
+        day: engine.day,
+        events: [...engine.events()],
+        detectedDay,
+        lastStep: {
+          day: engine.day,
+          active,
+          activeDelta: active - activeOf(worldBefore),
+          hospitalized: worldAfter.h,
+          hospitalizedDelta: worldAfter.h - worldBefore.h,
+          deaths: worldAfter.d,
+          deathsDelta: worldAfter.d - worldBefore.d,
+          newEvents: arrived.length,
+        },
+      });
 
       // Auto-pause: an interrupt-tier arrival is the player's cue, and a
       // collapsing condition means the clock must not run ahead of the
@@ -331,6 +369,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         get().pause();
         advance(1);
       },
+      dismissStep: () => set({ lastStep: null }),
       seek: (raw) => {
         const target = clampDay(raw);
         // Scrubbing is a review action: hold the clock so the view stays put.
