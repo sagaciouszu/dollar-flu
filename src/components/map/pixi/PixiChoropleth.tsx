@@ -1,4 +1,4 @@
-import { geoGraticule10, geoOrthographic, geoPath } from "d3-geo";
+import { geoCentroid, geoGraticule10, geoOrthographic, geoPath } from "d3-geo";
 import type { Feature, FeatureCollection } from "geojson";
 import { Application, Container, type FederatedPointerEvent, Graphics } from "pixi.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -47,6 +47,8 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
   const gridRef = useRef<Graphics | null>(null);
   const rotationRef = useRef({ lon: 74, lat: -30 });
   const dragRef = useRef<{ x: number; y: number } | null>(null);
+  /** Where the globe is easing to after a selection, or null for the idle turn. */
+  const targetRef = useRef<{ lon: number; lat: number } | null>(null);
   const propsRef = useRef(props);
   propsRef.current = props;
   const [ready, setReady] = useState(false);
@@ -116,7 +118,12 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
         graphics = new Graphics();
         graphics.eventMode = "static";
         graphics.cursor = "pointer";
-        graphics.on("pointertap", () => propsRef.current.onSelect(region.patchId));
+        graphics.on("pointertap", () => {
+          // Turn the selected place to the front: the geoscape answers a click.
+          const [lon, lat] = geoCentroid(region.feature);
+          targetRef.current = { lon: -lon, lat: -lat };
+          propsRef.current.onSelect(region.patchId);
+        });
         graphics.on("pointerover", (event: FederatedPointerEvent) => {
           const rect = host?.getBoundingClientRect();
           propsRef.current.onHover?.(region.patchId, {
@@ -181,6 +188,8 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
         app.stage.hitArea = app.screen;
         app.stage.on("pointerdown", (event: FederatedPointerEvent) => {
           dragRef.current = { x: event.global.x, y: event.global.y };
+          // A hand on the globe beats an easing target.
+          targetRef.current = null;
         });
         app.stage.on("globalpointermove", (event: FederatedPointerEvent) => {
           const drag = dragRef.current;
@@ -199,12 +208,27 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
         app.stage.on("pointerupoutside", () => {
           dragRef.current = null;
         });
-        // Idle survey turn: slow, mechanical, paused while the player drags.
+        // Idle survey turn, or an eased turn to a selected place: mechanical,
+        // paused while the player drags. Easing runs faster than the idle turn.
         let frame = 0;
         app.ticker.add(() => {
           frame += 1;
-          if (!propsRef.current.globe || dragRef.current || frame % 6 !== 0) return;
-          rotationRef.current.lon += 0.15;
+          if (!propsRef.current.globe || dragRef.current) return;
+          const target = targetRef.current;
+          if (frame % (target ? 2 : 6) !== 0) return;
+          if (target) {
+            const { lon, lat } = rotationRef.current;
+            const dLon = ((target.lon - lon + 540) % 360) - 180;
+            const dLat = target.lat - lat;
+            if (Math.abs(dLon) < 0.2 && Math.abs(dLat) < 0.2) {
+              rotationRef.current = target;
+              targetRef.current = null;
+            } else {
+              rotationRef.current = { lon: lon + dLon * 0.18, lat: lat + dLat * 0.18 };
+            }
+          } else {
+            rotationRef.current.lon += 0.15;
+          }
           draw();
         });
         setReady(true);
