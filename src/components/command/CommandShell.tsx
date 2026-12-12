@@ -8,6 +8,8 @@ export interface CommandShellProps {
   status: ReactNode;
   operations: ReactNode;
   keys: ReactNode;
+  /** Map focus: clears the board so the map owns the whole middle area. */
+  focused?: boolean;
 }
 
 /**
@@ -15,7 +17,9 @@ export interface CommandShellProps {
  * dossier / map / status middle, then the operations deck and keycap footer.
  * It only places slots - every zone component owns its own data and chrome.
  * Below lg the map leads and the dossier follows; the status rail is hidden
- * because its condition line lives in the command bar as a chip.
+ * because its condition line lives in the command bar as a chip. While the
+ * map is focused the dossier, status and operations slots are dropped and the
+ * map takes the full middle area; the bar, forecast and keys stay.
  */
 export function CommandShell({
   bar,
@@ -25,6 +29,7 @@ export function CommandShell({
   status,
   operations,
   keys,
+  focused = false,
 }: CommandShellProps) {
   return (
     <div className="flex min-h-dvh flex-col gap-2 p-2 lg:h-dvh">
@@ -32,17 +37,31 @@ export function CommandShell({
       {forecast}
       <main
         id="main"
-        className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(180px,45%)_minmax(0,1fr)] lg:grid-cols-[minmax(280px,360px)_minmax(0,1fr)_minmax(220px,280px)] lg:grid-rows-1"
+        className={
+          focused
+            ? "grid min-h-0 flex-1 grid-cols-1 grid-rows-1"
+            : "grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(180px,45%)_minmax(0,1fr)] lg:grid-cols-[minmax(280px,360px)_minmax(0,1fr)_minmax(220px,280px)] lg:grid-rows-1"
+        }
       >
-        <aside aria-label="Dossier" className="relative order-2 flex min-h-0 flex-col lg:order-1">
-          {dossier}
-        </aside>
-        <div className="order-1 flex min-h-0 flex-col lg:order-2">{map}</div>
-        <aside aria-label="Status" className="order-3 hidden min-h-0 flex-col lg:flex">
-          {status}
-        </aside>
+        {!focused && (
+          <aside aria-label="Dossier" className="relative order-2 flex min-h-0 flex-col lg:order-1">
+            {dossier}
+          </aside>
+        )}
+        <div
+          className={
+            focused ? "order-1 flex min-h-0 flex-col" : "order-1 flex min-h-0 flex-col lg:order-2"
+          }
+        >
+          {map}
+        </div>
+        {!focused && (
+          <aside aria-label="Status" className="order-3 hidden min-h-0 flex-col lg:flex">
+            {status}
+          </aside>
+        )}
       </main>
-      {operations}
+      {!focused && operations}
       {keys}
     </div>
   );
