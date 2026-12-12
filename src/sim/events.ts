@@ -73,12 +73,6 @@ export interface EventDef {
   /** Effects the engine applies to the run config when this event fires. */
   effects?: EventEffects;
   /**
-   * Context-dependent effects resolved at fire time; takes precedence over
-   * the static `effects`. One def can then read out either way (the retrial
-   * result protects or fails on public-health trust).
-   */
-  effectsFor?: (ctx: EventContext) => EventEffects | undefined;
-  /**
    * Expands one def into one record per instance key (e.g. one per
    * invalidated intervention, keyed by kind and start day). Each instance
    * fires once, tracked by its full id in the event memory.
@@ -165,7 +159,7 @@ export function evaluateEvents(
         archiveId: def.archiveId,
         related: def.related,
         actions: def.actions,
-        effects: def.effectsFor?.(ctx) ?? def.effects,
+        effects: def.effects,
         act: def.act,
         voice: def.voice,
         attribution: def.attribution,
@@ -210,7 +204,7 @@ export function evaluateEvents(
             archiveId: def.archiveId,
             related: def.related,
             actions: def.actions,
-            effects: def.effectsFor?.(ctx) ?? def.effects,
+            effects: def.effects,
             act: def.act,
             voice: def.voice,
             attribution: def.attribution,
@@ -246,7 +240,7 @@ export function evaluateEvents(
       archiveId: def.archiveId,
       related: def.related,
       actions: def.actions,
-      effects: def.effectsFor?.(ctx) ?? def.effects,
+      effects: def.effects,
       act: def.act,
       voice: def.voice,
       attribution: def.attribution,
@@ -1155,7 +1149,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
     level: 1,
     patch: "US-MD",
     title: "Retrial authorised",
-    body: "The board authorises a second campaign on the candidate developed from the New York samples. Enrolment is voluntary, the first result is printed on the consent page, and no site opens until its cold chain is certified. Doses are the constraint: the candidate is being produced in converted facilities at a fraction of the demand, and the campaign that follows will be a cohort, not a country. If the candidate protects, the record will show it. If it does not, the board will say so in the same forum it used for the first result.",
+    body: "The board authorises a second campaign on the candidate developed from the New York samples. Re-issue mass vaccination from the response controls; the board reads the trial from the campaign's start day. Enrolment is voluntary, the first result is printed on the consent page, and no site opens until its cold chain is certified. Doses are the constraint: the candidate is being produced in converted facilities at a fraction of the demand, and the campaign that follows will be a cohort, not a country. If the candidate protects, the record will show it. If it does not, the board will say so in the same forum it used for the first result.",
     severity: "info",
     requires: ["vaccine-trial-failure"],
     when: () => true,
@@ -1169,12 +1163,13 @@ export const DEFAULT_EVENTS: EventDef[] = [
     related: ["GP-05-07", "GP-05-01"],
     level: 1,
     title: "Retrial readout",
-    body: "Sixty days into the second campaign the readout arrives. Among recipients the hospital admissions curve separates from the comparison group; the death curve separates later and less cleanly. The effect belongs to a small treated cohort - doses, not intent, remain the constraint - and the confidence interval is still wide. The campaign continues while supply allows, and the null result stays in the record beside this one. The archive does not get to keep only the flattering page.",
+    body: "Sixty days into the second campaign the readout arrives and the confidence is not there to receive it. The admissions curve separates from the comparison group, but the interval is wide and the public has heard a promise before. Attendance at the sites falls; the board suspends the campaign for three weeks pending a messaging review. The trial did not fail. The argument around it did, and the pause is paid for in doses that will not be administered.",
     severity: "warning",
     nature: "emergent",
     requires: ["vaccine-retrial-offer"],
     repeat: { cooldownDays: 60, max: 2 },
     when: (ctx) =>
+      publicHealthTrustOf(ctx) < 0.4 &&
       (ctx.entries ?? []).some(
         (entry) =>
           entry.kind === "massVax" &&
@@ -1182,16 +1177,38 @@ export const DEFAULT_EVENTS: EventDef[] = [
           isActiveEntry(ctx, entry) &&
           ctx.day - entry.startDay >= 60,
       ),
-    effectsFor: (ctx) =>
-      publicHealthTrustOf(ctx) >= 0.4
-        ? {
-            trustPublicHealth: 0.05,
-            measure: { kind: "massVax", strength: 0.45, days: 120 },
-          }
-        : {
-            trustPublicHealth: -0.05,
-            measure: { kind: "massVax", strength: 0, days: 21 },
-          },
+    effects: {
+      trustPublicHealth: -0.05,
+      measure: { kind: "massVax", strength: 0, days: 21 },
+    },
+  },
+  {
+    id: "vaccine-retrial-success",
+    act: 5,
+    voice: "analyst",
+    attribution: "SHD analyst desk, vaccine efficacy readout",
+    archiveId: "GP-05-08",
+    related: ["GP-05-07", "GP-05-01"],
+    level: 1,
+    title: "Retrial readout: protection",
+    body: "Sixty days into the second campaign the readout arrives. Among recipients the hospital admissions curve separates from the comparison group; the death curve separates later and less cleanly. The effect belongs to a small treated cohort - doses, not intent, remain the constraint - and the confidence interval is still wide. The campaign continues while supply allows, and the null result stays in the record beside this one. The archive does not get to keep only the flattering page.",
+    severity: "success",
+    nature: "emergent",
+    requires: ["vaccine-retrial-offer"],
+    repeat: { cooldownDays: 60, max: 2 },
+    when: (ctx) =>
+      publicHealthTrustOf(ctx) >= 0.4 &&
+      (ctx.entries ?? []).some(
+        (entry) =>
+          entry.kind === "massVax" &&
+          entry.strength > 0 &&
+          isActiveEntry(ctx, entry) &&
+          ctx.day - entry.startDay >= 60,
+      ),
+    effects: {
+      trustPublicHealth: 0.05,
+      measure: { kind: "massVax", strength: 0.45, days: 120 },
+    },
   },
   {
     id: "travel-rebound",

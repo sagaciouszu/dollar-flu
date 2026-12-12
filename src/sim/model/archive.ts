@@ -459,7 +459,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     register: "analyst",
     provenance: "inference",
     subject: { kind: "strain", id: "green-poison" },
-    unlocks: { eventIds: ["vaccine-retrial-result"] },
+    unlocks: { eventIds: ["vaccine-retrial-result", "vaccine-retrial-success"] },
     related: ["GP-05-07", "GP-05-01"],
     sources: [
       DOSSIER +
