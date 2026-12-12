@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { fireEvent, render } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MapPanel } from "@/components/map/MapPanel";
 import { PATCH_META, POPULATION_ROWS } from "@/data/populations";
 import { emptyEpi } from "@/sim/aggregate";
@@ -36,6 +36,13 @@ it("shows a legend and marks the selected patch", () => {
   expect(container.querySelectorAll("path.map-region.selected").length).toBe(1);
   rerender(<MapPanel {...props} level={2} selected={null} />);
   expect(container.querySelectorAll("path.map-region.selected").length).toBe(0);
+});
+
+it("switches the choropleth lens and its legend from the map chrome", () => {
+  render(<MapPanel {...props} level={2} />);
+  expect(screen.getByText("Active per 100k")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("tab", { name: "CAPACITY" }));
+  expect(screen.getByText("Hospital load")).toBeInTheDocument();
 });
 
 it("does not capture the pointer on a plain click, so region selection fires", () => {

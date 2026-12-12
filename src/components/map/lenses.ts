@@ -1,0 +1,108 @@
+import { prevalenceColor, rampColor } from "./colors";
+
+/**
+ * The map lenses: one at a time, each repainting the same choropleth from
+ * state the run already holds. No lens derives its own data - infection is
+ * the active share, capacity is hospital load, compliance is trust, and
+ * vaccine coverage is the WORLD recovered share.
+ */
+export type MapLens = "infection" | "capacity" | "compliance" | "vaccine";
+
+export interface MapLensStop {
+  label: string;
+  value: number;
+}
+
+export interface MapLensDef {
+  id: MapLens;
+  /** Tab text. */
+  label: string;
+  /** Legend title: what the fill means. */
+  title: string;
+  /** Legend stops, low to high. */
+  stops: ReadonlyArray<MapLensStop>;
+}
+
+export const MAP_LENSES: ReadonlyArray<MapLensDef> = [
+  {
+    id: "infection",
+    label: "INFECTION",
+    title: "Active per 100k",
+    stops: [
+      { label: "0", value: 0 },
+      { label: "100", value: 100 },
+      { label: "1k", value: 1_000 },
+      { label: "10k+", value: 10_000 },
+    ],
+  },
+  {
+    id: "capacity",
+    label: "CAPACITY",
+    title: "Hospital load",
+    stops: [
+      { label: "0%", value: 0 },
+      { label: "50%", value: 0.5 },
+      { label: "100%", value: 1 },
+      { label: "150%+", value: 1.5 },
+    ],
+  },
+  {
+    id: "compliance",
+    label: "COMPLIANCE",
+    title: "Government trust",
+    stops: [
+      { label: "0%", value: 0 },
+      { label: "50%", value: 0.5 },
+      { label: "100%", value: 1 },
+    ],
+  },
+  {
+    id: "vaccine",
+    label: "VACCINE",
+    title: "World recovered",
+    stops: [
+      { label: "0%", value: 0 },
+      { label: "50%", value: 0.5 },
+      { label: "100%", value: 1 },
+    ],
+  },
+];
+
+export function lensDef(lens: MapLens): MapLensDef {
+  return MAP_LENSES.find((entry) => entry.id === lens) ?? MAP_LENSES[0];
+}
+
+export interface LensInput {
+  active: number;
+  hospitalized: number;
+  /** Beds available to the region (surge-adjusted capacity per 100k x population). */
+  capacity: number;
+  population: number;
+  /** Government trust 0-1, the adherence proxy. */
+  trust: number;
+  /** WORLD recovered share 0-1. */
+  recoveredShare: number;
+}
+
+const clamp01 = (value: number): number => Math.max(0, Math.min(1, value));
+
+/** The raw value one lens paints for a region. */
+export function lensValue(lens: MapLens, input: LensInput): number {
+  switch (lens) {
+    case "infection":
+      return input.population > 0 ? (input.active / input.population) * 1e5 : 0;
+    case "capacity":
+      return input.capacity > 0 ? input.hospitalized / input.capacity : 0;
+    case "compliance":
+      return clamp01(input.trust);
+    case "vaccine":
+      return clamp01(input.recoveredShare);
+  }
+}
+
+/** The fill for one lens value: prevalence keeps its log ramp, the rest are linear. */
+export function lensColor(lens: MapLens, value: number): string {
+  if (lens === "infection") return prevalenceColor(value);
+  if (lens === "capacity") return rampColor(value / 1.5);
+  return rampColor(value);
+}

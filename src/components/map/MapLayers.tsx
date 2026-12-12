@@ -19,7 +19,7 @@ import type { MapZoom } from "@/components/map/useMapZoom";
 import { NYC_POIS } from "@/data/pois";
 import { markerPx } from "@/lib/regions";
 import { zoomTransform } from "@/lib/zoom";
-import type { Level, PatchId, PatchTree } from "@/sim/types";
+import type { Level, PatchEpi, PatchId, PatchTree } from "@/sim/types";
 
 export interface MapLayersProps {
   data: MapData;
@@ -30,6 +30,8 @@ export interface MapLayersProps {
   onMilestoneSelect?: (id: string) => void;
   onSelect: (id: PatchId) => void;
   onHover: (id: PatchId | null, event?: MouseEvent) => void;
+  /** The active lens fill for one region. */
+  fillFor: (id: PatchId, state: PatchEpi, population: number) => string;
   dim: (kind: string) => string;
   clickSuppressed: () => boolean;
   view: MapZoom["view"];
@@ -48,6 +50,7 @@ export function MapLayers({
   onMilestoneSelect,
   onSelect: select,
   onHover: handleHover,
+  fillFor,
   dim,
   clickSuppressed,
   view,
@@ -115,6 +118,7 @@ export function MapLayers({
           viewNodes={nodes}
           epiFor={epiFor}
           pathFor={projection.path}
+          fillFor={fillFor}
           selected={selected}
           onSelect={select}
           onHover={handleHover}

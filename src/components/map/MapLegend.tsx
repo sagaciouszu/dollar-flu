@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { prevalenceColor } from "@/components/map/colors";
+import { lensColor, lensDef, type MapLens } from "@/components/map/lenses";
 import {
   HotspotGlyph,
   MarkerSwatch,
@@ -11,16 +11,10 @@ import {
 import { MapInstrument } from "@/components/shd/kit";
 import type { Level } from "@/sim/types";
 
-// Rendered from the same ramp the map paints with, so the legend cannot drift.
-const RAMP = [
-  { color: prevalenceColor(0), label: "0" },
-  { color: prevalenceColor(100), label: "100" },
-  { color: prevalenceColor(1_000), label: "1k" },
-  { color: prevalenceColor(10_000), label: "10k+" },
-];
-
 export interface MapLegendProps {
   level: Level;
+  /** Which lens is painting the choropleth; the legend follows it. */
+  lens?: MapLens;
   /** Travel arcs are drawn for this view. */
   hasLinks: boolean;
   /** Event pins are drawn for this view. */
@@ -62,12 +56,19 @@ function HotspotSample({
  */
 export function MapLegend({
   level,
+  lens = "infection",
   hasLinks,
   hasMilestones,
   hidden,
   onToggle,
   hotspots,
 }: MapLegendProps) {
+  const def = lensDef(lens);
+  // Rendered from the same ramp the map paints with, so the legend cannot drift.
+  const ramp = def.stops.map((stop) => ({
+    color: lensColor(lens, stop.value),
+    label: stop.label,
+  }));
   // One encoding per grouped entry below: the ramp and the hotspot key are
   // always drawn; the rest appear only when their layer is on this view.
   const encodings =
@@ -97,15 +98,15 @@ export function MapLegend({
 
   return (
     <MapInstrument
-      title="Active per 100k"
+      title={def.title}
       summary={`${encodings} encodings`}
       className="max-w-[22rem] bg-background/70 backdrop-blur-sm"
     >
       <div className="flex max-h-72 flex-col gap-2 overflow-y-auto text-xs text-muted-foreground">
         <div className="flex flex-col gap-1">
-          <span className="hud-meta hud-meta-sub">Prevalence</span>
+          <span className="hud-meta hud-meta-sub">Scale</span>
           <div className="flex">
-            {RAMP.map((stop) => (
+            {ramp.map((stop) => (
               <span key={stop.label} className="flex w-10 flex-col items-center">
                 <span className="h-1.5 w-full" style={{ backgroundColor: stop.color }} />
                 <span className="font-data text-xs">{stop.label}</span>
