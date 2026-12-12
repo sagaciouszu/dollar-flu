@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { PATCH_META, POPULATION_ROWS } from "@/data/populations";
-import { endReasonFor, runStats, statsToCsv } from "@/lib/verdict";
+import {
+  directiveLedger,
+  endReasonFor,
+  nextRunSuggestion,
+  rankForScore,
+  runRanking,
+  runStats,
+  statsToCsv,
+  whoPaid,
+} from "@/lib/verdict";
 import { emptyEpi } from "@/sim/aggregate";
 import { History } from "@/sim/history";
 import { PRESETS } from "@/sim/presets";
@@ -224,6 +233,134 @@ describe("runStats", () => {
   });
 });
 
+describe("runRanking", () => {
+  const clean = {
+    days: 100,
+    peakActive: 0,
+    peakHospital: 0,
+    totalDeaths: 0,
+    daysByCondition: { stable: 100, strained: 0, critical: 0, imminent: 0, collapsed: 0 },
+    directives: 0,
+    strainPeak: 0,
+    vaccineCoverage: 1,
+    levels: [],
+  };
+  const config = { ...PRESETS.canon, trust: 1, trustGovernment: 1, trustPublicHealth: 1 };
+
+  it("ranks a clean run S and a failed run D", () => {
+    const best = runRanking({ stats: clean, config, population: 1_000_000 });
+    expect(best.score).toBe(100);
+    expect(best.rank).toBe("S");
+
+    const failed = runRanking({
+      stats: {
+        ...clean,
+        peakActive: 50_000,
+        peakHospital: 1_000_000,
+        totalDeaths: 20_000,
+      },
+      config: { ...config, trustGovernment: 0 },
+      population: 1_000_000,
+    });
+    expect(failed.rank).toBe("D");
+    expect(failed.score).toBe(0);
+  });
+
+  it("bands the mean score", () => {
+    expect(rankForScore(85)).toBe("S");
+    expect(rankForScore(84)).toBe("A");
+    expect(rankForScore(70)).toBe("A");
+    expect(rankForScore(69)).toBe("B");
+    expect(rankForScore(55)).toBe("B");
+    expect(rankForScore(54)).toBe("C");
+    expect(rankForScore(40)).toBe("C");
+    expect(rankForScore(39)).toBe("D");
+  });
+
+  it("names the weakest dimension and coaches the next run from it", () => {
+    const ranking = runRanking({
+      stats: clean,
+      config: { ...config, trustGovernment: 0, trustPublicHealth: 0 },
+      population: 1_000_000,
+    });
+    expect(ranking.weakest.id).toBe("legitimacy");
+    expect(ranking.dimensions.find((entry) => entry.id === "legitimacy")?.score).toBe(0);
+    expect(nextRunSuggestion(ranking)).toMatch(/trust|confidence/i);
+  });
+});
+
+describe("directiveLedger", () => {
+  it("writes a row per order with day, target, cost and the week's outcome", () => {
+    const history = new History(TREE.leaves, 20);
+    history.record(0, snapshot(0, epi({ i: [100, 0, 0] })));
+    history.record(1, snapshot(1, epi({ i: [200, 0, 0] })));
+    history.record(8, snapshot(8, epi({ i: [50, 0, 0] })));
+    const rows = directiveLedger({
+      history,
+      tree: TREE,
+      directives: [
+        {
+          directiveId: "mask-up",
+          day: 1,
+          label: "Mandate masks",
+          patch: "US-NY-NYC-MN",
+          trustTarget: "government",
+        },
+      ],
+    });
+    expect(rows).toHaveLength(1);
+    expect(rows[0].day).toBe(1);
+    expect(rows[0].label).toBe("Mandate masks");
+    expect(rows[0].target).toBe(TREE.nodes.get("US-NY-NYC-MN")?.name);
+    expect(rows[0].cost).toMatch(/TRUST -0\.\d{2} \/\/ GOVERNMENT/);
+    expect(rows[0].outcome).toBe("ACTIVE -75% BY D8");
+  });
+
+  it("names an agency-wide order and falls back to the last frame", () => {
+    const history = new History(TREE.leaves, 20);
+    history.record(0, snapshot(0, epi({ i: [10, 0, 0] })));
+    history.record(2, snapshot(2, epi({ i: [20, 0, 0] })));
+    const rows = directiveLedger({
+      history,
+      tree: TREE,
+      directives: [{ directiveId: "surge-beds", day: 0, label: "Surge hospital beds" }],
+    });
+    expect(rows[0].target).toBe("AGENCY-WIDE");
+    expect(rows[0].outcome).toBe("ACTIVE +100% BY D2");
+  });
+});
+
+describe("whoPaid", () => {
+  it("names the places that paid and the transmissions that carried the cost", () => {
+    const history = new History(TREE.leaves, 10);
+    history.record(0, {
+      day: 0,
+      patches: new Map([
+        ["US-NY-NYC-MN", epi({ d: 40 })],
+        ["US-NY-NYC-BK", epi({ d: 10 })],
+      ]),
+      aggregates: new Map([["WORLD", epi({ d: 50 })]]),
+    });
+    const paid = whoPaid({
+      history,
+      tree: TREE,
+      events: [
+        {
+          id: "e",
+          day: 0,
+          level: 2,
+          patch: "US-NY-NYC-MN",
+          title: "Ward closed",
+          body: "",
+          severity: "danger",
+        },
+      ],
+    });
+    expect(paid.totalDeaths).toBe(50);
+    expect(paid.places[0]).toMatchObject({ id: "US-NY-NYC-MN", deaths: 40 });
+    expect(paid.events[0]).toMatchObject({ day: 0, title: "Ward closed" });
+  });
+});
 describe("statsToCsv", () => {
   it("writes every flat statistic and each condition bucket", () => {
     const csv = statsToCsv({

@@ -48,6 +48,31 @@ it("shows the reason word, the verdict line and the statistics", () => {
   expect(screen.getByText(/BY LEVEL/i)).toBeInTheDocument();
 });
 
+it("lands the story: rank, coaching line, ledger, who paid and measures", () => {
+  useSandbox.setState({
+    directives: [
+      {
+        key: "mask-up-1-0",
+        directiveId: "mask-up",
+        day: 1,
+        level: 2,
+        label: "Mandate masks",
+        eventId: "e1",
+        trustTarget: "government",
+      },
+    ],
+  });
+  useSandbox.getState().advanceDays(2);
+  openVerdict();
+  render(<RunVerdict />);
+  expect(screen.getByTestId("verdict-rank")).toHaveTextContent(/RANK/);
+  expect(screen.getByText(/Next run:/i)).toBeInTheDocument();
+  expect(screen.getByText("DIRECTIVES LEDGER")).toBeInTheDocument();
+  expect(screen.getByText("Mandate masks")).toBeInTheDocument();
+  expect(screen.getByText("WHO PAID")).toBeInTheDocument();
+  expect(screen.getByText("MEASURES USED")).toBeInTheDocument();
+});
+
 it("exports the statistics as a csv download", async () => {
   const createObjectURL = vi.fn((_blob: Blob) => "blob:verdict");
   const revokeObjectURL = vi.fn();
