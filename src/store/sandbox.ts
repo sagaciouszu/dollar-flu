@@ -1,11 +1,13 @@
 import { create } from "zustand";
 import { PATCH_META, POPULATION_ROWS } from "@/data/populations";
+import { branchFor } from "@/data/threads";
 import { autoResponseStep, isDetected } from "@/lib/auto-response";
 import { debugLog } from "@/lib/debug-log";
 import { eventKey } from "@/lib/event-key";
 import { applyIntervention, removeIntervention } from "@/lib/interventions";
 import { levelForRegion } from "@/lib/regions";
 import { cloneConfig, newSeed, withFreshSeed } from "@/lib/run-identity";
+import { type BranchDef, EMPTY_THREADS, recordChoice, type ThreadState } from "@/lib/threads";
 import { surgedCapacityPer100k, surgeOf } from "@/sim/capacity";
 import { directiveById, directiveCost } from "@/sim/directives";
 import { OutbreakEngine } from "@/sim/engine";
@@ -56,6 +58,8 @@ interface RunState {
   day: number;
   events: EventRecord[];
   directives: DirectiveRecord[];
+  /** Choice flags and their scheduled follow-ups; resets with the run. */
+  threads: ThreadState;
 }
 
 export interface SandboxState extends RunState {
@@ -95,6 +99,8 @@ export interface SandboxState extends RunState {
     directiveId: DirectiveId,
     source: { eventId: string; level: Level; patch?: PatchId },
   ) => boolean;
+  /** Record a branch's flag and schedule its follow-ups for this run. */
+  recordThread: (branch: BranchDef, day: number, sourceEventId: string) => void;
   setAutoResponse: (auto: AutoResponse) => void;
   loadScenario: (scenario: ScenarioLike) => void;
   setCompare: (a: RunConfig, b: RunConfig) => void;
@@ -113,6 +119,7 @@ function freshRun(config: RunConfig): RunState {
     day: 0,
     events: [...engine.events()],
     directives: [],
+    threads: EMPTY_THREADS,
   };
 }
 
@@ -371,7 +378,25 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
           trustTarget,
         };
         set({ config: withCost, directives: [...directives, record] });
+        const branch = branchFor(directiveId);
+        if (branch) get().recordThread(branch, day, source.eventId);
         return true;
+      },
+      recordThread: (branch, day, sourceEventId) => {
+        // Optional follow-up families key on the run seed, so the same order
+        // does not produce the same challenge sequence in every run.
+        const seeded = branchFor(branch.directiveId, get().config.seed) ?? branch;
+        debugLog.info("response", "thread recorded", { flagId: seeded.flagId, day });
+        set({
+          threads: recordChoice(get().threads, {
+            flagId: seeded.flagId,
+            label: seeded.label,
+            day,
+            duration: seeded.duration,
+            sourceEventId,
+            followUps: seeded.followUps,
+          }),
+        });
       },
       setAutoResponse: (autoResponse) => {
         debugLog.info("response", "auto-response mode", { autoResponse });
