@@ -88,7 +88,7 @@ export function ResolutionStrip() {
         <BracketButton
           variant="ghost"
           size="sm"
-          className="hud-meta self-start"
+          className="hud-meta h-auto max-w-full flex-wrap self-start whitespace-normal text-left"
           onClick={stepPrimary}
         >
           NO QUEUED RESOLUTIONS <span aria-hidden="true">{"//"}</span> ADVANCE DAY

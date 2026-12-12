@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { BriefingDialog } from "@/components/command/BriefingDialog";
 import { CollapseBanner } from "@/components/command/CollapseBanner";
 import { CommandBar } from "@/components/command/CommandBar";
+import { CommandErrorBoundary } from "@/components/command/CommandErrorBoundary";
 import { CommandShell } from "@/components/command/CommandShell";
 import { DayReport } from "@/components/command/DayReport";
 import { DossierRail } from "@/components/command/DossierRail";
@@ -245,7 +246,15 @@ function AppShell() {
 
 export default function App() {
   if (typeof window !== "undefined" && isKitRoute(window.location.search)) {
-    return <KitGallery />;
+    return (
+      <CommandErrorBoundary>
+        <KitGallery />
+      </CommandErrorBoundary>
+    );
   }
-  return <AppShell />;
+  return (
+    <CommandErrorBoundary>
+      <AppShell />
+    </CommandErrorBoundary>
+  );
 }

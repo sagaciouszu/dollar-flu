@@ -492,6 +492,15 @@
   }
 }
 
+/* A scrollable instrument row keeps every tab reachable without a bar. */
+.scrollbar-none {
+  scrollbar-width: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
 /* The middle-width status line: only between 600px and the 1008px board,
    where neither the bar chip nor the right rail is the right home. */
 .status-chip-row {

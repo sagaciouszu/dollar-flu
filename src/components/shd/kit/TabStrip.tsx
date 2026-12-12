@@ -34,8 +34,11 @@ export function TabStrip({ tabs, value, onValueChange, trailing, className }: Ta
       }}
       className={cn("flex flex-col", className)}
     >
-      <div className="flex items-center gap-3">
-        <Tabs.List activateOnFocus className="relative inline-flex items-stretch gap-1">
+      <div className="flex min-w-0 items-center gap-3">
+        <Tabs.List
+          activateOnFocus
+          className="scrollbar-none relative inline-flex max-w-full min-w-0 items-stretch gap-1 overflow-x-auto"
+        >
           {tabs.map((tab) => (
             <Tabs.Tab
               key={tab.id}

@@ -132,9 +132,10 @@ export function ArchiveIndex({
 
   return (
     <div className={cn("flex min-w-0 flex-col gap-4", className)}>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
         <span className="hud-meta hud-meta-sub">SORT:</span>
         <TabStrip
+          className="min-w-0"
           tabs={SORT_TABS}
           value={sort}
           onValueChange={(id) => setSort(id as ArchiveSort)}

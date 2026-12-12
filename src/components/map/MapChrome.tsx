@@ -86,8 +86,8 @@ export function MapChrome({
         <TabStrip
           tabs={[
             { id: "0", label: "World" },
-            { id: "1", label: "United States" },
-            { id: "2", label: "New York City" },
+            { id: "1", label: "US" },
+            { id: "2", label: "NYC" },
           ]}
           value={String(level)}
           onValueChange={(value) => onLevelChange(Number(value) as Level)}
