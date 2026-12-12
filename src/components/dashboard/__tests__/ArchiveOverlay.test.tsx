@@ -11,7 +11,12 @@ import { useSandbox } from "@/store/sandbox";
 
 beforeEach(() => {
   useSandbox.getState().start(PRESETS.canon);
-  useSandbox.setState({ archiveOpen: false, archiveEntry: null, dossierEvent: null });
+  useSandbox.setState({
+    archiveOpen: false,
+    archiveEntry: null,
+    dossierEvent: null,
+    archiveActivated: new Set(ARCHIVE_ENTRIES.map((entry) => entry.id)),
+  });
 });
 
 it("opens an archive entry from the overlay", () => {
@@ -46,11 +51,20 @@ it("closes on escape", async () => {
   expect(useSandbox.getState().archiveOpen).toBe(false);
 });
 
-it("shows an empty state with a closing action when no entries are filed", async () => {
+it("renders only the entries activated in this run", () => {
+  useSandbox.setState({ archiveActivated: new Set(["GP-01-01"]) });
+  useSandbox.getState().openArchive("GP-01-01");
+  render(<ArchiveOverlay />);
+  expect(screen.getByRole("heading", { name: "Cluster pattern confirmed" })).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /GP-01-02/ })).not.toBeInTheDocument();
+});
+
+it("shows an empty state with a continue action when nothing is activated", async () => {
+  useSandbox.setState({ archiveActivated: new Set() });
   useSandbox.getState().openArchive();
-  render(<ArchiveOverlay entries={[]} chapters={[]} />);
-  expect(screen.getByText(/no archive entries/i)).toBeInTheDocument();
-  await userEvent.click(screen.getByRole("button", { name: /close archive/i }));
+  render(<ArchiveOverlay />);
+  expect(screen.getByText("NO ENTRIES ACTIVATED IN THIS SCENARIO")).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: /continue run/i }));
   expect(useSandbox.getState().archiveOpen).toBe(false);
 });
 

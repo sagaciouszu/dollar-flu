@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { RunVerdict } from "@/components/command/RunVerdict";
@@ -73,19 +73,7 @@ it("continues in aftermath from a collapse verdict", async () => {
 });
 
 it("lists the archive entries activated by the run", () => {
-  useSandbox.setState({
-    events: [
-      {
-        id: "e1",
-        day: 1,
-        level: 2,
-        title: "Cash trace",
-        body: "B",
-        severity: "warning",
-        archiveId: "GP-01-02",
-      },
-    ],
-  });
+  useSandbox.setState({ archiveActivated: new Set(["GP-01-02"]) });
   openVerdict();
   render(<RunVerdict />);
   expect(screen.getByText("GP-01-02")).toBeInTheDocument();
@@ -119,7 +107,9 @@ it("renders NO DATA when the level breakdown is empty", () => {
   };
   openVerdict();
   render(<RunVerdict stats={stats} />);
-  expect(screen.getByText("NO DATA")).toBeInTheDocument();
+  expect(
+    within(screen.getByRole("region", { name: "By level" })).getByText("NO DATA"),
+  ).toBeInTheDocument();
 });
 
 describe("reason words", () => {

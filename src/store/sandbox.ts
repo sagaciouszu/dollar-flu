@@ -81,6 +81,8 @@ interface RunState {
   day: number;
   events: EventRecord[];
   directives: DirectiveRecord[];
+  /** Archive entries unlocked by events in this run; resets with the run. */
+  archiveActivated: ReadonlySet<string>;
   /** Choice flags and their scheduled follow-ups; resets with the run. */
   threads: ThreadState;
   /** The last resolved day's deltas for the post-step report; cleared by dismiss. */
@@ -177,6 +179,7 @@ function freshRun(config: RunConfig): RunState {
     day: 0,
     events: [...engine.events()],
     directives: [],
+    archiveActivated: new Set<string>(),
     threads: EMPTY_THREADS,
     lastStep: null,
     runEnd: null,
@@ -257,7 +260,9 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
       const worldAfter = snapshot.aggregates.get("WORLD") ?? emptyEpi();
 
       const arrived = engine.events().slice(seenEvents);
+      const archiveActivated = new Set(get().archiveActivated);
       for (const event of arrived) {
+        if (event.archiveId) archiveActivated.add(event.archiveId);
         debugLog.info("event", `${event.id}: ${event.title}`, {
           day: event.day,
           severity: event.severity,
@@ -284,6 +289,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         day: engine.day,
         events: [...engine.events()],
         detectedDay,
+        archiveActivated,
         lastStep: {
           day: engine.day,
           active,
