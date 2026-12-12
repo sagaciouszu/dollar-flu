@@ -235,8 +235,12 @@ describe("new event detectors", () => {
 
   it("toggling a travel measure off in the store stamps endDay and the engine fires travel-rebound", () => {
     const store = createSandboxStore();
+    // This test pins the endDay stamp and the rebound detector, not the canon
+    // balance: keep the original fast dynamics so the rebound condition arises.
     store.getState().start({
       ...PRESETS.canon,
+      initialInfections: 500,
+      params: { ...PRESETS.canon.params, r0: 6 },
       interventions: [
         ...PRESETS.canon.interventions,
         { kind: "travelIntl", startDay: 0, strength: 0.7 },

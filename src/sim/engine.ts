@@ -7,7 +7,7 @@ import { activeInterventions, activeModifiers, combinedModifier } from "@/sim/in
 import { cashPressureFactor, cashRelieved } from "@/sim/money";
 import { resolveTrust, type TrustTarget } from "@/sim/resources";
 import { type Attribution, attribution } from "@/sim/rt";
-import { STRAIN_DECAY_PER_DAY, strainPerDay } from "@/sim/severity";
+import { STRAIN_DECAY_PER_DAY, strainPerDay, TRUST_DRIFT_PER_DAY } from "@/sim/severity";
 import { eventDefsFor } from "@/sim/stories";
 import {
   applyTravel,
@@ -187,6 +187,23 @@ export class OutbreakEngine {
   }
 
   /** Accrues one day of strain from the interventions active that day. */
+  /**
+   * Legitimacy drifts down from the pressure the run is under: social strain
+   * for the government reservoir, sustained hospital overload for public
+   * health. Small per day, decisive over a bad month, and independent of any
+   * order the player did or did not give.
+   */
+  private driftTrust(day: number): void {
+    const strain = Math.min(1, (this.config.strain ?? 0) / 100);
+    const government = resolveTrust(this.config, "contact");
+    const nextGovernment = Math.max(0, government - TRUST_DRIFT_PER_DAY * strain);
+    if (nextGovernment !== government) this.setTrustReservoir("government", nextGovernment);
+    const overload = Math.max(0, Math.min(1, this.hospitalLoad(day) - 1));
+    const publicHealth = resolveTrust(this.config, "medical");
+    const nextPublicHealth = Math.max(0, publicHealth - TRUST_DRIFT_PER_DAY * 0.5 * overload);
+    if (nextPublicHealth !== publicHealth) this.setTrustReservoir("publicHealth", nextPublicHealth);
+  }
+
   private accrueStrain(day: number): void {
     const runConfig = { ...this.config, interventions: this.interventions };
     const added = activeInterventions(runConfig, day).reduce(
@@ -367,6 +384,7 @@ export class OutbreakEngine {
       );
     }
     this.accrueStrain(day);
+    this.driftTrust(day);
     this.collectEvents(day);
     this.currentDay++;
   }

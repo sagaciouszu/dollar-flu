@@ -41,16 +41,18 @@ export const PRESETS: Record<PresetId, RunConfig> = {
   extrapolated: { ...BASE },
   canon: {
     ...BASE,
+    // Patient zero is a cluster, not a city: the opening week must be playable.
+    initialInfections: 10,
     // Money is the canon vector: the fomite route runs at fiction scale.
     cashRouteMultiplier: 100,
     params: {
       ...EXTRAPOLATED_PARAMS,
-      r0: 6,
+      r0: 3.5,
       incubationDays: 7,
       infectiousDays: 12,
       cfr: 0.85,
       cfrOverwhelmed: 0.95,
-      hospFraction: 0.4,
+      hospFraction: 0.3,
       hospDays: 10,
       initialImmuneFraction: 0.05,
       vaccineEfficacy: 0,

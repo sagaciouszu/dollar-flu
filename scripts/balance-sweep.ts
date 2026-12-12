@@ -11,8 +11,8 @@
  * This is a report, not a gate: it changes nothing and asserts nothing.
  */
 import { kpis } from "@/lib/series";
-import { combinedModifier } from "@/sim/interventions";
 import { DIRECTIVES } from "@/sim/directives";
+import { combinedModifier } from "@/sim/interventions";
 import { PRESETS } from "@/sim/presets";
 import { createSandboxStore } from "@/store/sandbox";
 
@@ -91,7 +91,12 @@ interface RunResult {
   peakActive: number;
 }
 
-function run(seed: number, policyName: string, presetId: keyof typeof PRESETS, days = DAYS): RunResult {
+function run(
+  seed: number,
+  policyName: string,
+  presetId: keyof typeof PRESETS,
+  days = DAYS,
+): RunResult {
   const store = createSandboxStore({ seed: () => seed });
   store.getState().start({ ...PRESETS[presetId], seed });
   const policy = POLICIES[policyName];
@@ -140,7 +145,8 @@ function run(seed: number, policyName: string, presetId: keyof typeof PRESETS, d
 const results: RunResult[] = [];
 for (const presetId of ["canon", "smallpox-realistic", "mild"] as const) {
   for (const policy of ["passive", "balanced"]) {
-    for (const seed of SEEDS) results.push(run(seed, policy, presetId, presetId === "canon" ? 60 : 240));
+    for (const seed of SEEDS)
+      results.push(run(seed, policy, presetId, presetId === "canon" ? 60 : 240));
   }
 }
 

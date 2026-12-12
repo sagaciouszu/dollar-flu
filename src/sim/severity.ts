@@ -25,6 +25,13 @@ export const SEVERITY_EVIDENCE: EvidenceRef = {
  */
 export const STRAIN_DECAY_PER_DAY = 0.25;
 
+/**
+ * Daily legitimacy loss at full strain. Placeholder tuning for the balance
+ * pass, not a research finding: bad outcomes should erode trust even when the
+ * player issues no order, or the civic loop only runs through directives.
+ */
+export const TRUST_DRIFT_PER_DAY = 0.0015;
+
 /** Daily social strain an entry accrues: coverage * (1 + enforcement) * (1 + restriction / 5). */
 export function strainPerDay(entry: Pick<Intervention, "severity">): number {
   const severity = entry.severity;
