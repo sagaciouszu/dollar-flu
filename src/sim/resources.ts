@@ -1,7 +1,12 @@
 import type { InterventionKind, RunConfig } from "@/sim/types";
 
-/** Shared fallback when a run sets no trust value at all. */
-export const DEFAULT_TRUST = 0.5;
+/**
+ * Shared fallback when a run sets no trust value at all. Calibrated from
+ * multi-country polling: pooled median 44% (IQR 27-54), US 17% with a ~10-point
+ * emergency rally, so an agency in an outbreak starts below half. See
+ * docs/research/trust-calibration.md.
+ */
+export const DEFAULT_TRUST = 0.35;
 
 /** Which reservoir a measure's adherence reads. */
 export type TrustUse = "contact" | "medical";

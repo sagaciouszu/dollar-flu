@@ -46,7 +46,7 @@ describe("StatusChipRow", () => {
     const row = screen.getByTestId("status-chip-row");
     expect(row.className).toContain("status-chip-row");
     for (const label of [/BEDS/, /TRUST/, /STRAIN/, /CASH/]) {
-      expect(screen.getByText(label)).toBeInTheDocument();
+      expect(screen.getAllByText(label).length).toBeGreaterThan(0);
     }
   });
 });
@@ -76,7 +76,8 @@ describe("StatusRail", () => {
 
   it("shows the condition and the resource summary", () => {
     render(<StatusRail />);
-    expect(screen.getByText("COLLAPSE IMMINENT")).toBeInTheDocument();
+    // Trust is banded, not projected: the start is strained, not imminent.
+    expect(screen.getByText("STRAINED")).toBeInTheDocument();
     expect(screen.getByText(/hospital capacity/i)).toBeInTheDocument();
     expect(screen.getByText("Strain")).toBeInTheDocument();
     expect(screen.getByText("Cash")).toBeInTheDocument();
@@ -89,7 +90,7 @@ describe("CollapseBanner live region", () => {
     const { config } = useSandbox.getState();
     useSandbox.setState({
       day: 0,
-      config: { ...config, trustGovernment: 0.3, trustPublicHealth: 0.7 },
+      config: { ...config, trustGovernment: 0.3, trustPublicHealth: 0.7, strain: 95 },
     });
     const { rerender } = render(<CollapseBanner />);
     const first = screen.getByRole("status");

@@ -101,13 +101,6 @@ function daysRising(value: number, threshold: number, delta: number): number {
   return Math.max(1, Math.ceil(remaining / delta - EPSILON));
 }
 
-/** Days until a falling value crosses its threshold; Infinity once crossed or flat. */
-function daysFalling(value: number, threshold: number, decay: number): number {
-  const remaining = value - threshold;
-  if (remaining <= 0 || decay <= 0) return Number.POSITIVE_INFINITY;
-  return Math.max(1, Math.ceil(remaining / decay - EPSILON));
-}
-
 /** The next worse failure threshold: collapsed once critical, otherwise critical. */
 function nextThreshold(level: number, thresholds: BandThresholds): number {
   return level >= 2 ? thresholds.collapsed : thresholds.critical;
@@ -140,16 +133,15 @@ function dimensionsOf(input: ConditionInput): Dimension[] {
     {
       label: trustLabel,
       level: trustLevel,
-      days: daysFalling(trust, nextThreshold(trustLevel, thresholds.trust), TRUST_DECAY_PER_DAY),
+      // No trust history is recorded, so no crossing is projected from it:
+      // the band alone speaks, and ISAC never invents a trend.
+      days: Number.POSITIVE_INFINITY,
     },
     {
       label: CONDITION_CAUSES.strain,
       level: strainLevel,
-      days: daysRising(
-        input.strain,
-        nextThreshold(strainLevel, thresholds.strain),
-        STRAIN_DECAY_PER_DAY,
-      ),
+      // Strain now decays and no series is kept, so it bands without projection.
+      days: Number.POSITIVE_INFINITY,
     },
     {
       label: CONDITION_CAUSES.cash,

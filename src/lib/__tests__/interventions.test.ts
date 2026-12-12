@@ -30,15 +30,17 @@ it("an active intervention reduces the contact modifier", () => {
 });
 
 it("adherence decays for distancing measures but holds for masks", () => {
+  // Fresh adherence is the trust curve at the calibrated default (0.35):
+  // 0.6 + 0.8 * 0.35 = 0.88.
   const fresh = adherence(0, "schoolClosure");
   const month = adherence(30, "schoolClosure");
   const quarter = adherence(120, "schoolClosure");
-  expect(fresh).toBeCloseTo(1, 12);
+  expect(fresh).toBeCloseTo(0.88, 12);
   expect(month).toBeLessThan(fresh);
   expect(quarter).toBeLessThan(month);
   // ~54-day half-life: after 4 weeks ~70% of the effect remains above the floor.
   expect(month).toBeGreaterThan(0.6);
-  expect(adherence(120, "masking")).toBe(1);
+  expect(adherence(120, "masking")).toBeCloseTo(0.88, 12);
 });
 
 it("trust scales adherence", () => {

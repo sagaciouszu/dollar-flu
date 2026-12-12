@@ -32,6 +32,9 @@ const BASE: RunConfig = {
   seedLocation: null,
   responseLagDays: 14,
   panicBehavior: true,
+  // US baseline trust plus an outbreak rally; health authorities poll higher.
+  trustGovernment: 0.28,
+  trustPublicHealth: 0.45,
 };
 
 export const PRESETS: Record<PresetId, RunConfig> = {
@@ -85,13 +88,15 @@ export const PRESETS: Record<PresetId, RunConfig> = {
     interventions: [],
     autoResponse: "off",
     panicBehavior: true,
-    trust: 0.7,
+    trustGovernment: 0.6,
+    trustPublicHealth: 0.55,
     story: "containment",
   },
   cordon: {
     ...BASE,
     interventions: [{ kind: "lockdown", startDay: 0, strength: 1 }],
-    trust: 0.4,
+    trustGovernment: 0.22,
+    trustPublicHealth: 0.38,
     autoResponse: "aggressive",
     story: "canon",
   },

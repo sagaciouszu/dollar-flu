@@ -8,14 +8,16 @@ describe("archetype presets", () => {
     const preset = PRESETS.voluntary;
     expect(preset.interventions).toEqual([]);
     expect(preset.panicBehavior).toBe(true);
-    expect(preset.trust).toBe(0.7);
+    expect(preset.trustGovernment).toBe(0.6);
+    expect(preset.trustPublicHealth).toBe(0.55);
     expect(preset.story).toBe("containment");
   });
 
   it("cordon: hard lockdown at day 0, low trust, aggressive auto-response, canon story", () => {
     const preset = PRESETS.cordon;
     expect(preset.interventions).toEqual([{ kind: "lockdown", startDay: 0, strength: 1 }]);
-    expect(preset.trust).toBe(0.4);
+    expect(preset.trustGovernment).toBe(0.22);
+    expect(preset.trustPublicHealth).toBe(0.38);
     expect(preset.autoResponse).toBe("aggressive");
     expect(preset.story).toBe("canon");
   });

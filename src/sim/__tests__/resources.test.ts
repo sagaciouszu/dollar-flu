@@ -6,8 +6,14 @@ import { resolveTrust } from "@/sim/resources";
 
 describe("resources", () => {
   it("falls back to the legacy trust scalar", () => {
-    expect(resolveTrust({ ...PRESETS.extrapolated, trust: 0.5 }, "contact")).toBe(0.5);
-    expect(resolveTrust({ ...PRESETS.extrapolated, trust: 0.5 }, "medical")).toBe(0.5);
+    const legacy = {
+      ...PRESETS.extrapolated,
+      trust: 0.5,
+      trustGovernment: undefined,
+      trustPublicHealth: undefined,
+    };
+    expect(resolveTrust(legacy, "contact")).toBe(0.5);
+    expect(resolveTrust(legacy, "medical")).toBe(0.5);
   });
 
   it("separates government and public-health trust", () => {
@@ -21,7 +27,11 @@ describe("resources", () => {
       v: 1,
       name: "old",
       createdAt: "2026-12-08",
-      config: PRESETS.extrapolated,
+      config: {
+        ...PRESETS.extrapolated,
+        trustGovernment: undefined,
+        trustPublicHealth: undefined,
+      },
     });
     const decoded = decodeShareCode(oldCode);
     expect(decoded.config.trustGovernment).toBeUndefined();

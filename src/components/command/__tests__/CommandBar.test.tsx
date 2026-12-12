@@ -78,6 +78,10 @@ it("leaves the map level to the map chrome", () => {
 });
 
 it("shows the condition chip below lg", () => {
+  const { config } = useSandbox.getState();
+  useSandbox.setState({
+    config: { ...config, trustGovernment: 0.6, trustPublicHealth: 0.6 },
+  });
   render(<CommandBar />);
   const chip = screen.getByTestId("condition-chip");
   expect(chip).toHaveTextContent(/STABLE/);
