@@ -70,6 +70,9 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
   const propsRef = useRef(props);
   propsRef.current = props;
   const [ready, setReady] = useState(false);
+  /** The WebGL context was lost (usually another app took it): stop drawing. */
+  const lostRef = useRef(false);
+  const drawRef = useRef<() => void>(() => {});
 
   const regions = useMemo<Region[]>(() => {
     const byGeoKey = new Map<string, PatchId>();
@@ -89,7 +92,7 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
   const draw = useCallback(() => {
     const app = appRef.current;
     const layer = layerRef.current;
-    if (!app || !layer) return;
+    if (!app || !layer || !app.renderer || lostRef.current) return;
     const current = propsRef.current;
     const scale = Math.min(app.screen.width / width, app.screen.height / height);
     const globeProjection = current.globe
@@ -250,13 +253,19 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
     }
   }, [regions, width, height]);
 
+  // The app lifecycle reads the latest draw without re-running init.
+  useEffect(() => {
+    drawRef.current = draw;
+  }, [draw]);
+
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
     let disposed = false;
+    let observer: ResizeObserver | null = null;
     const app = new Application();
     appRef.current = app;
-    app
+    const initPromise = app
       .init({
         background: "#000000",
         backgroundAlpha: 0,
@@ -266,11 +275,22 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
         preference: "webgl",
       })
       .then(() => {
-        if (disposed) {
-          if (app.renderer) app.destroy(true, { children: true });
-          return;
-        }
+        // Cleanup already chained the destroy on this same promise.
+        if (disposed) return;
         host.appendChild(app.canvas);
+        // An element resize target needs its own observer; the resize event is
+        // where layout should happen, so the globe rescales with the field.
+        observer = new ResizeObserver(() => app.queueResize());
+        observer.observe(host);
+        app.renderer.on("resize", () => drawRef.current());
+        // A lost context cannot be drawn into: wait for the restore.
+        app.canvas.addEventListener("webglcontextlost", () => {
+          lostRef.current = true;
+        });
+        app.canvas.addEventListener("webglcontextrestored", () => {
+          lostRef.current = false;
+          drawRef.current();
+        });
         // The render loop is what drives the idle turn; start it explicitly.
         app.start();
         // Dev-only handle so the rendered field can be inspected from the console.
@@ -304,7 +324,7 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
             Math.min(60, rotationRef.current.lat - (event.global.y - drag.y) * 0.3),
           );
           dragRef.current = { x: event.global.x, y: event.global.y };
-          draw();
+          drawRef.current();
         });
         app.stage.on("pointerup", () => {
           dragRef.current = null;
@@ -333,7 +353,7 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
           } else {
             rotationRef.current.lon += 0.15;
           }
-          draw();
+          drawRef.current();
         });
         setReady(true);
       })
@@ -342,15 +362,23 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
       });
     return () => {
       disposed = true;
+      observer?.disconnect();
       appRef.current = null;
       layerRef.current = null;
       graphicsRef.current.clear();
       textRef.current.clear();
-      // Only destroy a fully initialised app; destroying mid-init throws in
-      // Pixi's resize plugin.
-      if (app.renderer) app.destroy(true, { children: true });
+      // Destroy after init resolves (destroy throws before it) and release the
+      // global GPU pools, or the next app in this tab inherits stale ones and
+      // the WebGL context leaks.
+      initPromise.then(() => {
+        try {
+          app.destroy({ removeView: true, releaseGlobalResources: true }, { children: true });
+        } catch (error) {
+          console.warn("Pixi field teardown failed", error);
+        }
+      });
     };
-  }, [draw]);
+  }, []);
 
   useEffect(() => {
     if (!ready) return;
