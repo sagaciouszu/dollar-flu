@@ -237,6 +237,7 @@ function AppShell() {
         Skip to main content
       </a>
       <CommandShell
+        focused={mapFocused}
         bar={<CommandBar />}
         forecast={<div />}
         dossier={<EventDossier />}
