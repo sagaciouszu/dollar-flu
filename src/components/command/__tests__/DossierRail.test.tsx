@@ -2,6 +2,7 @@ import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, vi } from "vitest";
 import { DossierRail } from "@/components/command/DossierRail";
+import { PRESETS } from "@/sim/presets";
 import { useSandbox } from "@/store/sandbox";
 
 beforeEach(() => {
@@ -35,6 +36,19 @@ it("follows the rail tab set from the store", () => {
   render(<DossierRail />);
   act(() => useSandbox.getState().setRailTab("inbox"));
   expect(screen.getByText(/no incidents queued/i)).toBeInTheDocument();
+});
+
+it("holds autoplay when the empty dossier action advances the day", async () => {
+  useSandbox.getState().start(PRESETS.canon);
+  // Auto-pause is covered in the store tests; off here, only the step control
+  // itself can stop the clock.
+  useSandbox.setState({ playing: true, autoPause: false, events: [], railTab: "dossier" });
+  render(<DossierRail />);
+  const before = useSandbox.getState().day;
+  await userEvent.click(screen.getByRole("button", { name: /advance day/i }));
+  expect(useSandbox.getState().playing).toBe(false);
+  expect(useSandbox.getState().day).toBe(before + 1);
+  useSandbox.setState({ autoPause: true });
 });
 
 it("shows an empty state with an action in the inbox", async () => {
