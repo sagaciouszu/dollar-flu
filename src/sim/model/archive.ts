@@ -657,6 +657,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
   {
     id: "GP-03-06",
     chapter: "03-dark-zone",
+    timelineOrder: 11.5,
     title: "Pacification ledger",
     register: "analyst",
     provenance: "inference",
@@ -673,6 +674,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
   {
     id: "GP-06-07",
     chapter: "06-aftermath",
+    timelineOrder: 27.5,
     title: "Note left at the watch desk",
     register: "human",
     provenance: "inference",
@@ -688,6 +690,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
   {
     id: "GP-06-08",
     chapter: "06-aftermath",
+    timelineOrder: 27.6,
     title: "Analyst assessment: the civil-order index",
     register: "analyst",
     provenance: "inference",
@@ -698,12 +701,13 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
       DOSSIER + " section 3 (quarantine friction and unrest in the sealed city)",
       DOSSIER + " section 8 (later canon: checkpoints became furniture; the long war continues)",
     ],
-    body: "Analyst assessment: civil order is reported as one index, not a mood. Four bands: calm, watch, protest, riot. The index weights accumulated strain and distrust of government most heavily, adds case density and recent unrest, and subtracts for troops on the street. That last term is the one to read carefully. A deployment lowers the index without lowering the cause; the strain and distrust it creates return through the other terms, usually after the troops are thanked. Band edges are administrative, not natural. A city does not become a riot at a number. The number is how we agree to see it.",
+    body: "Analyst assessment: civil order is reported as one index, not a mood. Four bands: calm, watch, protest, riot. The index weights accumulated strain and distrust of government most heavily, adds case density, and subtracts for troops on the street. That last term is the one to read carefully. A deployment lowers the index without lowering the cause; the strain and distrust it creates return through the other terms, usually after the troops are thanked. Band edges are administrative, not natural. A city does not become a riot at a number. The number is how we agree to see it.",
   },
   {
     id: "GP-05-10",
     chapter: "05-response",
-    title: "Retrial enrolment notice",
+    timelineOrder: 23.5,
+    title: "Diary page: the retrial that never opened",
     register: "human",
     provenance: "inference",
     subject: { kind: "agency", id: "public-health-authority" },
@@ -713,7 +717,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
       DOSSIER + " section 6 (wiki: Kandel's vaccine research fed the broad-spectrum antiviral)",
       DOSSIER + " section 2 (canon: a new vaccine was in early testing)",
     ],
-    body: 'CERA medical wing, voluntary enrolment notice. Candidate: New York isolate, second campaign. Eligibility: adult, no acute febrile illness, no enrolment in the first campaign. Risks: local reaction, fever, unknown long-term outcome. The first readout found no protection; this notice does not claim otherwise. Participants are observed for sixty days. Compensation is limited to transport and lost wages, paid in cash. Site capacity is limited to the doses on hand. A handwritten line at the bottom: "If you are reading this because the sites never opened, keep the notice. It is the only proof the board asked."',
+    body: 'Diary page, undated, found in a Queens shelter. "I volunteered for the second campaign on a Tuesday. They took my name, my address, and a phone number I no longer have a phone for. The notice said the sites would open when the doses came. I walked past the school every day for two weeks. The nurses were there, the cold boxes were there, the chairs were stacked. Nobody opened the doors. My neighbour says the board never asked for us. I keep the notice folded in my pocket. It is the only proof I was willing."',
   },
 ];
 

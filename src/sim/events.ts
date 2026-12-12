@@ -1,3 +1,4 @@
+import { unrestOf } from "@/lib/unrest";
 import { type CashPressure, cashPressure, cashRelieved } from "@/sim/money";
 import { DEFAULT_TRUST } from "@/sim/resources";
 import type {
@@ -307,19 +308,13 @@ const outsideUsInfected = (ctx: EventContext): boolean => {
   return false;
 };
 
-/**
- * Civil-order read, mirroring src/lib/unrest.ts (the lens keeps the UI copy).
- * Strain and distrust dominate; case density adds the rest; troops suppress
- * the street score but not the cause.
- */
-const civilOrderScore = (ctx: EventContext, patch: PatchId = "US-NY-NYC"): number => {
-  const clamp01 = (value: number): number => Math.min(1, Math.max(0, value));
-  const strain = clamp01((ctx.strain ?? 0) / 100);
-  const distrust = clamp01(1 - governmentTrustOf(ctx));
-  const density = clamp01(prevalence(ctx, patch) * 50);
-  const raw = 0.4 * strain + 0.4 * distrust + 0.15 * density;
-  return clamp01(raw - (measurePresent(ctx, "guardDeployment") ? 0.25 : 0));
-};
+const civilOrderOf = (ctx: EventContext, patch: PatchId) =>
+  unrestOf({
+    strain: ctx.strain ?? 0,
+    trustGovernment: governmentTrustOf(ctx),
+    activeShare: prevalence(ctx, patch),
+    militarized: measurePresent(ctx, "guardDeployment"),
+  });
 
 /**
  * The ambient event programme. `act` places each beat in the run's six-act
@@ -1084,10 +1079,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
     body: "Analyst assessment: the civil-order index has entered the watch band. Strain and distrust are both climbing, and no single event explains the reading. Watch is not a prediction; it is a request to look.",
     severity: "warning",
     requires: ["nyc-emergency"],
-    when: (ctx) => {
-      const score = civilOrderScore(ctx);
-      return score >= 0.35 && score < 0.55;
-    },
+    when: (ctx) => civilOrderOf(ctx, "US-NY-NYC").id === "watch",
   },
   {
     id: "civil-unrest",
@@ -1142,12 +1134,13 @@ export const DEFAULT_EVENTS: EventDef[] = [
     archiveId: "GP-06-07",
     related: ["GP-06-04", "GP-06-02"],
     level: 2,
-    patch: "US-NY-NYC-BX",
+    patch: "US-NY-NYC-BK",
     title: "The unrest gets no answer",
-    body: "The crowds that met the checkpoints last week are still there, and no order has been issued in reply. Two precincts are dark, a food depot is being emptied by hand, and the desk's three drafted orders sit unsigned.",
+    body: "The crowds that met the checkpoints are still there, and no order has been issued in reply. Two precincts are dark, a food depot is being emptied by hand, and the desk's three drafted orders sit unsigned.",
     severity: "danger",
     requires: ["civil-unrest"],
     when: (ctx) =>
+      civilOrderOf(ctx, "US-NY-NYC-BK").id !== "riot" &&
       governmentTrustOf(ctx) < 0.2 &&
       !measurePresent(ctx, "guardDeployment") &&
       !measurePresent(ctx, "curfew"),
@@ -1171,11 +1164,14 @@ export const DEFAULT_EVENTS: EventDef[] = [
     title: "The city reaches the riot band",
     body: "A hardware store on Flatbush is open front to back, its shelves handed out through the windows. Two fires run unchecked; the fire companies will not cross the avenue without an escort. On the corner a man with a megaphone reads the emergency orders aloud, and the crowd boos each number as it comes.",
     severity: "danger",
-    requires: ["unrest-unanswered"],
-    when: (ctx) => civilOrderScore(ctx) >= 0.75,
+    requires: ["civil-unrest"],
+    when: (ctx) => civilOrderOf(ctx, "US-NY-NYC-BK").id === "riot",
     effects: { trustGovernment: -0.04 },
     stats: (ctx) => [
-      { label: "Civil order", value: String(Math.round(civilOrderScore(ctx) * 100)) + "/100" },
+      {
+        label: "Civil order",
+        value: String(Math.round(civilOrderOf(ctx, "US-NY-NYC-BK").score * 100)) + "/100",
+      },
       { label: "Gov trust", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
     ],
     actions: ["impose-curfew", "deploy-guard", "address-city-major", "order-lockdown"],
@@ -1191,7 +1187,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
     level: 1,
     patch: "US-NY",
     title: "Pacification holds",
-    body: "Analyst assessment: the curfew is being kept and the checkpoints are quiet. Order is up; consent is not measured. The guard is not leaving while the quiet lasts, and the quiet is the only reason it stays.",
+    body: "Analyst assessment: the checkpoints are quiet and the patrols are keeping their posts. Order is up; consent is not measured. The guard is not leaving while the quiet lasts, and the quiet is the only reason it stays.",
     severity: "info",
     requires: ["occupied-city"],
     when: (ctx) => measurePresent(ctx, "guardDeployment") && governmentTrustOf(ctx) >= 0.3,
