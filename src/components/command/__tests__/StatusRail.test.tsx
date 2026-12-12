@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { beforeEach } from "vitest";
 import { CollapseBanner } from "@/components/command/CollapseBanner";
 import { ConditionInstrument } from "@/components/command/ConditionInstrument";
@@ -69,5 +69,21 @@ describe("StatusRail", () => {
     expect(screen.getByText(/social strain/i)).toBeInTheDocument();
     expect(screen.getByText(/cash regime/i)).toBeInTheDocument();
     expect(screen.getByText(/NOMINAL/)).toBeInTheDocument();
+  });
+});
+
+describe("CollapseBanner live region", () => {
+  it("remounts once per day so it announces at most once a day", () => {
+    const { config } = useSandbox.getState();
+    useSandbox.setState({
+      day: 0,
+      config: { ...config, trustGovernment: 0.3, trustPublicHealth: 0.7 },
+    });
+    const { rerender } = render(<CollapseBanner />);
+    const first = screen.getByRole("status");
+    rerender(<CollapseBanner />);
+    expect(screen.getByRole("status")).toBe(first);
+    act(() => useSandbox.setState({ day: 1 }));
+    expect(screen.getByRole("status")).not.toBe(first);
   });
 });

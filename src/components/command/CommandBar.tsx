@@ -1,12 +1,12 @@
 import { Archive, ArrowRight, MoreHorizontal, Pause, Play } from "lucide-react";
 import { useRef, useState } from "react";
+import { ConditionChip } from "@/components/command/ConditionInstrument";
 import { AboutDialog } from "@/components/sandbox/AboutDialog";
 import { ControlsDialog } from "@/components/sandbox/ControlsDialog";
 import { DebugDialog } from "@/components/sandbox/DebugDialog";
 import {
   BracketButton,
   CommandBar as KitCommandBar,
-  StatusTag,
   TabStrip,
   type TabStripTab,
 } from "@/components/shd/kit";
@@ -147,11 +147,7 @@ export function CommandBar() {
               {dateFor(config.startDate, day)}
             </span>
           </div>
-          {playing ? (
-            <StatusTag status="nominal">LIVE</StatusTag>
-          ) : (
-            <StatusTag status="standby">HELD</StatusTag>
-          )}
+          <ConditionChip />
         </div>
       }
       right={
