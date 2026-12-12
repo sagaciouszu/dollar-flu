@@ -15,6 +15,17 @@ it("starts, steps, and clamps seek", () => {
   expect(store.getState().history.at(0)).not.toBeNull();
 });
 
+it("keeps the initial config fixed while the live config changes", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  store.getState().applyPreset("canon");
+  const initial = store.getState().initialConfig;
+  store.getState().issueDirective("mask-up", { eventId: "evt-1", level: 2 });
+  store.getState().stepOnce();
+  expect(store.getState().config).not.toEqual(initial);
+  expect(store.getState().initialConfig).toEqual(initial);
+  expect(store.getState().initialConfig.seed).toBe(7);
+});
+
 it("loading a scenario resets the run", () => {
   const store = createSandboxStore();
   store.getState().start(PRESETS.extrapolated);

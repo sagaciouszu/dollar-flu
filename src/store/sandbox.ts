@@ -5,6 +5,7 @@ import { debugLog } from "@/lib/debug-log";
 import { eventKey } from "@/lib/event-key";
 import { applyIntervention, removeIntervention } from "@/lib/interventions";
 import { levelForRegion } from "@/lib/regions";
+import { cloneConfig, newSeed, withFreshSeed } from "@/lib/run-identity";
 import { surgedCapacityPer100k, surgeOf } from "@/sim/capacity";
 import { directiveById, directiveCost } from "@/sim/directives";
 import { OutbreakEngine } from "@/sim/engine";
@@ -48,6 +49,8 @@ export interface DirectiveRecord {
 
 interface RunState {
   config: RunConfig;
+  /** The config the run started from; never mutated by the run. */
+  initialConfig: RunConfig;
   engine: OutbreakEngine;
   history: History;
   day: number;
@@ -102,13 +105,22 @@ function freshRun(config: RunConfig): RunState {
   const engine = new OutbreakEngine(PATCH_TREE, config);
   const history = new History(PATCH_TREE.leaves, HORIZON_DAYS + 1);
   history.record(0, engine.snapshot());
-  return { config, engine, history, day: 0, events: [...engine.events()], directives: [] };
+  return {
+    config,
+    initialConfig: cloneConfig(config),
+    engine,
+    history,
+    day: 0,
+    events: [...engine.events()],
+    directives: [],
+  };
 }
 
 const clampDay = (day: number): number => Math.max(0, Math.min(HORIZON_DAYS, Math.round(day)));
 
-export const createSandboxStore = () =>
+export const createSandboxStore = (options: { seed?: () => number } = {}) =>
   create<SandboxState>()((set, get) => {
+    const drawSeed = options.seed ?? newSeed;
     // Last profile toggled off per kind, so toggling the measure back on
     // re-enacts it with the same severity. Only toggle removal is
     // remembered: court-invalidated or directive-fresh entries start neutral.
@@ -178,7 +190,7 @@ export const createSandboxStore = () =>
     };
 
     return {
-      ...freshRun(PRESETS.canon),
+      ...freshRun(withFreshSeed(PRESETS.canon, drawSeed())),
       playing: false,
       speed: 4,
       level: 2,
@@ -211,7 +223,12 @@ export const createSandboxStore = () =>
       closeArchive: () => set({ archiveOpen: false }),
       applyPreset: (id) => {
         debugLog.info("run", "preset applied", { preset: id });
-        set({ ...freshRun(PRESETS[id]), playing: false, detectedDay: null, presetId: id });
+        set({
+          ...freshRun(withFreshSeed(PRESETS[id], drawSeed())),
+          playing: false,
+          detectedDay: null,
+          presetId: id,
+        });
       },
       start: (config) => {
         debugLog.info("run", "started", {
