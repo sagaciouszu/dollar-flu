@@ -1,0 +1,47 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach } from "vitest";
+import { CommandBar } from "@/components/command/CommandBar";
+import { useSandbox } from "@/store/sandbox";
+
+beforeEach(() => {
+  useSandbox.setState({ playing: false, day: 0, speed: 4, level: 2, archiveOpen: false });
+});
+
+it("steps the day from the primary control", async () => {
+  render(<CommandBar />);
+  const before = screen.getByTestId("clock-day").textContent;
+  await userEvent.click(screen.getByRole("button", { name: /advance day/i }));
+  expect(screen.getByTestId("clock-day").textContent).not.toBe(before);
+});
+
+it("shows the date, day and speed controls", () => {
+  render(<CommandBar />);
+  expect(screen.getByTestId("clock-day")).toHaveTextContent(/DAY/i);
+  expect(screen.getByRole("group", { name: /speed/i })).toBeInTheDocument();
+});
+
+it("holds the speed controls until autoplay is on", async () => {
+  render(<CommandBar />);
+  expect(screen.getByRole("button", { name: /speed 4/i })).toBeDisabled();
+  await userEvent.click(screen.getByRole("button", { name: /play autoplay/i }));
+  expect(useSandbox.getState().playing).toBe(true);
+  expect(screen.getByRole("button", { name: /speed 4/i })).toBeEnabled();
+});
+
+it("opens the archive and keeps the run menu wired", async () => {
+  render(<CommandBar />);
+  await userEvent.click(screen.getByRole("button", { name: /^archive$/i }));
+  expect(useSandbox.getState().archiveOpen).toBe(true);
+  const trigger = screen.getByRole("button", { name: /run menu/i });
+  trigger.focus();
+  await userEvent.keyboard("{Enter}");
+  expect(screen.getByRole("menuitem", { name: /about the model/i })).toBeInTheDocument();
+  expect(screen.getByRole("menuitem", { name: /debug log/i })).toBeInTheDocument();
+});
+
+it("switches the map level from the level tabs", async () => {
+  render(<CommandBar />);
+  await userEvent.click(screen.getByRole("tab", { name: "US" }));
+  expect(useSandbox.getState().level).toBe(1);
+});
