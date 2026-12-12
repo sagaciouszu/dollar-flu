@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { CommandShell, type CommandShellProps } from "@/components/command/CommandShell";
+import { useSandbox } from "@/store/sandbox";
 
 const slots: CommandShellProps = {
   bar: <div>bar</div>,
@@ -17,6 +18,13 @@ it("keeps every zone mounted when not focused", () => {
   expect(screen.getByText("map")).toBeInTheDocument();
   expect(screen.getByText("status")).toBeInTheDocument();
   expect(screen.getByText("operations")).toBeInTheDocument();
+});
+
+it("never renders the day report itself, even when a step report exists", () => {
+  useSandbox.getState().stepPrimary();
+  render(<CommandShell {...slots} />);
+  expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  expect(screen.queryByText(/NEW CASES/i)).not.toBeInTheDocument();
 });
 
 it("gives the map the whole middle area when focused", () => {

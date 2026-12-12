@@ -372,10 +372,14 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
       dismissStep: () => set({ lastStep: null }),
       seek: (raw) => {
         const target = clampDay(raw);
+        const changed = target !== get().day;
         // Scrubbing is a review action: hold the clock so the view stays put.
         set({ playing: false });
         if (target > get().engine.day) advance(target - get().engine.day);
         else set({ day: target });
+        // A scrub is not a step: the report belongs to the live day, so a
+        // move to another day drops it rather than showing a stale delta.
+        if (changed) set({ lastStep: null });
         // The dossier must never show the future: stepping back past its
         // event closes it (the focused event may stay).
         const { dossierEvent, events } = get();
