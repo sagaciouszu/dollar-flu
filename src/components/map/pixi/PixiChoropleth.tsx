@@ -13,6 +13,7 @@ import { geoContext } from "@/components/map/pixi/geo-context";
 import { drawPixiBasemap } from "@/components/map/pixi/pixi-basemap";
 import { PixiLabels } from "@/components/map/pixi/pixi-labels";
 import { drawPixiMarkers } from "@/components/map/pixi/pixi-markers";
+import { drawPixiOverlays } from "@/components/map/pixi/pixi-overlays";
 import type { ProjectedMap } from "@/components/map/projection";
 import type { MapData } from "@/components/map/useMapData";
 import { pixiDebug } from "@/lib/pixi-debug";
@@ -62,6 +63,7 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
   const gridRef = useRef<Graphics | null>(null);
   const basemapRef = useRef<Container | null>(null);
   const markersRef = useRef<Container | null>(null);
+  const overlaysRef = useRef<Container | null>(null);
   const labelsRef = useRef<Container | null>(null);
   const textRef = useRef(new Map<PatchId, Text>());
   const rotationRef = useRef({ lon: 74, lat: -30 });
@@ -120,7 +122,7 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
       labels.scale.set(scale);
       labels.position.set(originX, originY);
     }
-    for (const extra of [basemapRef.current, markersRef.current]) {
+    for (const extra of [basemapRef.current, markersRef.current, overlaysRef.current]) {
       if (!extra) continue;
       extra.scale.set(scale);
       extra.position.set(originX, originY);
@@ -150,6 +152,21 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
       } else {
         markersRef.current.removeChildren().forEach((child) => {
           child.destroy();
+        });
+      }
+    }
+    if (overlaysRef.current) {
+      overlaysRef.current.removeChildren().forEach((child) => {
+        child.destroy();
+      });
+      if (mapData && !globeProjection) {
+        drawPixiOverlays({
+          container: overlaysRef.current,
+          data: mapData,
+          level: current.level ?? 2,
+          scale,
+          selected: current.selected,
+          tree: propsRef.current.tree,
         });
       }
     }
@@ -327,11 +344,13 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
         const basemap = new Container();
         const layer = new Container();
         const markers = new Container();
+        const overlays = new Container();
         const labels = new Container();
-        app.stage.addChild(basemap, layer, markers, labels);
+        app.stage.addChild(basemap, layer, markers, overlays, labels);
         basemapRef.current = basemap;
         layerRef.current = layer;
         markersRef.current = markers;
+        overlaysRef.current = overlays;
         labelsRef.current = labels;
         // Drag to turn the globe; the stage owns the gesture so regions keep
         // their own click handling.
