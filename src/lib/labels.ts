@@ -30,6 +30,8 @@ export const INTERVENTION_HINTS: Record<InterventionKind, string> = {
     "Close the banks temporarily (1933: 9 days; Greece 2015: ~21). Stops withdrawals, but queues and unrest cost contacts.",
   depositGuarantee:
     "Insure deposits beyond the $250K limit so a run stops. No direct contact effect - it changes the banking cascade.",
+  reassurance:
+    "Speak to the city directly: it restores trust and eases strain, but does nothing about transmission on its own.",
 };
 
 export const PARAM_HINTS: Record<keyof DiseaseParams, string> = {

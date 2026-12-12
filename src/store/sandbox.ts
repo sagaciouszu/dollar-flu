@@ -51,6 +51,21 @@ export interface ScenarioLike {
   config: RunConfig;
 }
 
+/** One ISAC line when the condition ladder changes rung. */
+export interface SystemCallout {
+  day: number;
+  text: string;
+  tone: "info" | "warning" | "danger";
+}
+
+const CALLOUT: Record<string, string> = {
+  stable: "Condition nominal.",
+  strained: "Condition strained.",
+  critical: "Condition critical.",
+  imminent: "Collapse imminent.",
+  collapsed: "System collapse.",
+};
+
 /** What one resolved day changed, read from the WORLD aggregate either side of the step. */
 export interface StepDelta {
   day: number;
@@ -95,6 +110,8 @@ interface RunState {
   lastStep: StepDelta | null;
   /** New arrivals not yet read in the dossier, oldest first; the log keeps all. */
   arrivalQueue: EventRecord[];
+  /** The last rung change, announced once in ISAC voice. */
+  lastCallout: SystemCallout | null;
   /** How the run ended, or null while it is still running. */
   runEnd: RunEndReason | null;
   /** The verdict dialog is showing. */
@@ -209,6 +226,7 @@ function freshRun(config: RunConfig): RunState {
     ),
     threads: EMPTY_THREADS,
     arrivalQueue: [],
+    lastCallout: null,
     lastStep: null,
     runEnd: null,
     verdictOpen: false,
@@ -263,6 +281,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
     };
     const advanceOneDay = (): void => {
       const { engine, history } = get();
+      const conditionBefore = conditionOf(conditionInput());
       const seenEvents = get().events.length;
       // The report reads the world either side of the step; history already
       // holds the live day's snapshot, so no second snapshot is taken.
@@ -312,6 +331,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         });
         set({ config });
       }
+      const condition = conditionOf(conditionInput());
       const active = activeOf(worldAfter);
       set({
         day: engine.day,
@@ -319,6 +339,22 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         detectedDay,
         archiveActivated,
         arrivalQueue: [...get().arrivalQueue, ...arrived],
+        // A rung change is the one thing that always speaks, once.
+        lastCallout:
+          condition.id === conditionBefore.id ||
+          condition.id === "imminent" ||
+          condition.id === "collapsed"
+            ? get().lastCallout
+            : {
+                day: engine.day,
+                text: CALLOUT[condition.id] + (condition.cause ? ` ${condition.cause}.` : ""),
+                tone:
+                  condition.tone === "danger"
+                    ? "danger"
+                    : condition.tone === "warning"
+                      ? "warning"
+                      : "info",
+              },
         lastStep: {
           day: engine.day,
           active,
@@ -334,7 +370,6 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
       // End states: zero-active runs are tracked from the day the world first
       // cleared, and the condition ladder decides collapse. The horizon opens
       // the verdict on its own; an early end is only offered as a banner.
-      const condition = conditionOf(conditionInput());
       const population = Math.max(1, epiTotal(worldAfter));
       const zeroActiveSince = active === 0 ? (get().zeroActiveSince ?? engine.day) : null;
       const reason = endReasonFor({
@@ -639,6 +674,12 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
               : { ...next, trustPublicHealth: trust };
         engine.setInterventions(withCost.interventions);
         if (trust !== current) engine.setTrustReservoir(trustTarget, trust);
+        // Some orders also move strain: reassurance eases it, enforcement adds it.
+        const strainBefore = withCost.strain ?? 0;
+        const strainAfter = Math.max(0, strainBefore + (cost.strain ?? 0));
+        if (strainAfter !== strainBefore) engine.setStrain(strainAfter);
+        const priced =
+          strainAfter === strainBefore ? withCost : { ...withCost, strain: strainAfter };
         debugLog.info("response", "directive issued", { directiveId, patch: source.patch });
         const record: DirectiveRecord = {
           key: `${directiveId}-${day}-${directives.length}`,
@@ -650,7 +691,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
           eventId: source.eventId,
           trustTarget,
         };
-        set({ config: withCost, directives: [...directives, record] });
+        set({ config: priced, directives: [...directives, record] });
         const branch = branchFor(directiveId);
         if (branch) get().recordThread(branch, day, source.eventId);
         return true;

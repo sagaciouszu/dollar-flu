@@ -328,6 +328,19 @@ export const MEASURES: Record<InterventionKind, MeasureDef> = {
       note: "Confidence only; it has no direct contact effect.",
     },
   },
+  reassurance: {
+    kind: "reassurance",
+    label: "Public address",
+    family: "surveillance",
+    contactAtFull: 0,
+    fatigueHalfLifeDays: Number.POSITIVE_INFINITY,
+    evidence: {
+      provenance: "placeholder",
+      confidence: "low",
+      source: "05-civic-response.md (trust as the compliance lever)",
+      note: "No contact effect by design: it buys legitimacy and eases strain, nothing else.",
+    },
+  },
 };
 
 export const MODIFIER_STRENGTHS: Record<InterventionKind, number> = Object.fromEntries(

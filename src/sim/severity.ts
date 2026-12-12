@@ -18,6 +18,13 @@ export const SEVERITY_EVIDENCE: EvidenceRef = {
   note: "fatigueHalfLife: base for R0-R2, 45 days for R3, 35 days for R4-R5. Reviewed in the 2026-12-10 balance pass and retained as placeholders (docs/research/balance-2026-12-10.md).",
 };
 
+/**
+ * Daily strain that eases when restrictions come off. Without it the
+ * social-licence meter is a one-way ratchet and a concession can never calm
+ * the city. Placeholder tuning for the balance pass, not a research finding.
+ */
+export const STRAIN_DECAY_PER_DAY = 0.25;
+
 /** Daily social strain an entry accrues: coverage * (1 + enforcement) * (1 + restriction / 5). */
 export function strainPerDay(entry: Pick<Intervention, "severity">): number {
   const severity = entry.severity;

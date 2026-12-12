@@ -49,7 +49,10 @@ export function SegmentedMeter({
             key={index}
             data-segment={index}
             data-filled={isFilled || undefined}
-            className={cn("h-full flex-1", isFilled ? FILL_BY_TONE[tone] : "bg-muted")}
+            className={cn(
+              "h-full flex-1 transition-colors duration-200",
+              isFilled ? FILL_BY_TONE[tone] : "bg-muted",
+            )}
           />
         );
       })}

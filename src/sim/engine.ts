@@ -7,7 +7,7 @@ import { activeInterventions, activeModifiers, combinedModifier } from "@/sim/in
 import { cashPressureFactor, cashRelieved } from "@/sim/money";
 import { resolveTrust, type TrustTarget } from "@/sim/resources";
 import { type Attribution, attribution } from "@/sim/rt";
-import { strainPerDay } from "@/sim/severity";
+import { STRAIN_DECAY_PER_DAY, strainPerDay } from "@/sim/severity";
 import { eventDefsFor } from "@/sim/stories";
 import {
   applyTravel,
@@ -193,7 +193,10 @@ export class OutbreakEngine {
       (sum, entry) => sum + strainPerDay(entry),
       0,
     );
-    if (added > 0) this.setStrain((this.config.strain ?? 0) + added);
+    // Restrictions add strain; a quiet day lets it ease, so lifting measures
+    // is a real concession and the social-licence loop has a brake.
+    const next = Math.max(0, (this.config.strain ?? 0) + added - STRAIN_DECAY_PER_DAY);
+    if (next !== (this.config.strain ?? 0)) this.setStrain(next);
   }
 
   private seed(): void {

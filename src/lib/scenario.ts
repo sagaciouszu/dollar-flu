@@ -49,6 +49,7 @@ const InterventionSchema = z.object({
     "surge",
     "bankHoliday",
     "depositGuarantee",
+    "reassurance",
   ]),
   startDay: z.number(),
   endDay: z.number().optional(),
@@ -70,6 +71,7 @@ const DirectiveIdSchema = z.enum([
   "order-lockdown",
   "impose-curfew",
   "quarantine-arrivals",
+  "public-address",
 ]);
 
 const ScriptedBeatSchema = z.object({

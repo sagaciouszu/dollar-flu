@@ -15,6 +15,8 @@ export interface Directive {
    * public (guaranteeing deposits), negative is handled like any other cost.
    */
   trustDelta?: number;
+  /** Signed strain change: negative relieves the city, positive adds pressure. */
+  strainDelta?: number;
   /** Reservoir the trust cost is paid from; defaults by intervention kind. */
   trustTarget?: TrustTarget;
 }
@@ -34,10 +36,12 @@ export interface DirectiveCost {
  */
 export function directiveCost(directive: Directive): DirectiveCost {
   const trustTarget = directive.trustTarget ?? trustTargetForKind(directive.intervention.kind);
-  if (directive.trustDelta !== undefined) return { trust: -directive.trustDelta, trustTarget };
+  const strain = directive.strainDelta === undefined ? {} : { strain: directive.strainDelta };
+  if (directive.trustDelta !== undefined)
+    return { trust: -directive.trustDelta, trustTarget, ...strain };
   const modifier = MODIFIER_STRENGTHS[directive.intervention.kind];
   const positive = modifier > 0 ? modifier * directive.intervention.strength : 0.2;
-  return { trust: positive / 4, trustTarget };
+  return { trust: positive / 4, trustTarget, ...strain };
 }
 
 /** One directive per id, each mapping to an existing intervention kind. */
@@ -113,6 +117,16 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     scope: "agency",
     intervention: { kind: "depositGuarantee", strength: 1 },
     trustDelta: 0.05,
+  },
+  "public-address": {
+    id: "public-address",
+    label: "Address the city",
+    description:
+      "Agency-wide: a direct address - restores trust and eases strain, but does nothing about transmission on its own",
+    scope: "agency",
+    intervention: { kind: "reassurance", strength: 1, days: 1 },
+    trustDelta: 0.06,
+    strainDelta: -8,
   },
   "limit-gatherings": {
     id: "limit-gatherings",

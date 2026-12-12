@@ -12,6 +12,7 @@ import { ResolutionStrip } from "@/components/command/ResolutionStrip";
 import { RunVerdict } from "@/components/command/RunVerdict";
 import { StatusChipRow } from "@/components/command/StatusChipRow";
 import { StatusRail } from "@/components/command/StatusRail";
+import { SystemCallout } from "@/components/command/SystemCallout";
 import { ArchiveOverlay } from "@/components/dashboard/ArchiveOverlay";
 import { HudOverlay, isKitRoute, KeycapBar, KitGallery } from "@/components/shd/kit";
 import { Toaster } from "@/components/ui/sonner";
@@ -207,6 +208,7 @@ function AppShell() {
         forecast={
           <>
             <CollapseBanner />
+            <SystemCallout />
             <ResolutionStrip />
             <DayReport />
           </>

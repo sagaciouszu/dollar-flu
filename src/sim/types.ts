@@ -82,7 +82,8 @@ export type InterventionKind =
   | "travelQuarantine"
   | "surge"
   | "bankHoliday"
-  | "depositGuarantee";
+  | "depositGuarantee"
+  | "reassurance";
 
 /** A spectator directive the agency can issue in response to the outbreak. */
 export type DirectiveId =
@@ -98,7 +99,8 @@ export type DirectiveId =
   | "limit-gatherings"
   | "order-lockdown"
   | "impose-curfew"
-  | "quarantine-arrivals";
+  | "quarantine-arrivals"
+  | "public-address";
 
 /**
  * How hard a measure presses on daily life, separate from its strength.

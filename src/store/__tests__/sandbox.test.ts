@@ -235,6 +235,19 @@ it("reveals queued arrivals one at a time", () => {
   store.getState().dismissArrivals();
   expect(store.getState().arrivalQueue).toHaveLength(0);
 });
+it("the reassurance order restores trust and eases strain", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  const event = store.getState().events[0];
+  const beforeTrust = store.getState().config.trustGovernment ?? 0.5;
+  const beforeStrain = store.getState().config.strain ?? 0;
+  store.setState({ config: { ...store.getState().config, strain: beforeStrain + 20 } });
+  const ok = store
+    .getState()
+    .issueDirective("public-address", { eventId: event?.id ?? "e1", level: 1 });
+  expect(ok).toBe(true);
+  expect(store.getState().config.trustGovernment ?? 0.5).toBeGreaterThan(beforeTrust);
+  expect(store.getState().config.strain ?? 0).toBeLessThan(beforeStrain + 20);
+});
 it("records a deliberate hold and charges it to trust and strain", () => {
   const store = createSandboxStore({ seed: () => 7 });
   const before = store.getState().config;

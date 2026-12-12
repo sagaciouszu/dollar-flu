@@ -510,7 +510,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     register: "human",
     provenance: "inference",
     subject: { kind: "place", id: "new-york" },
-    unlocks: { eventIds: ["protest", "second-wave"] },
+    unlocks: { eventIds: ["protest", "second-wave", "confidence-falters"] },
     related: ["GP-06-01", "GP-06-03"],
     sources: [
       DOSSIER + " section 8 (later canon: seasons, manhunts, a long war after the acute phase)",
