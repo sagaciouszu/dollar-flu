@@ -36,6 +36,7 @@ function copy(text: string, label: string): void {
 
 export function ScenarioPanel() {
   const config = useSandbox((s) => s.config);
+  const initialConfig = useSandbox((s) => s.initialConfig);
   const load = useSandbox((s) => s.loadScenario);
   const updateConfig = useSandbox((s) => s.updateConfig);
   const [importCode, setImportCode] = useState("");
@@ -44,7 +45,9 @@ export function ScenarioPanel() {
   const [name, setName] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
 
-  const current: Scenario = scenarioFromConfig("current run", config);
+  // Share the start, never the present: the live config carries directives,
+  // trust costs and toggles the receiving run must not inherit.
+  const current: Scenario = scenarioFromConfig("current run", initialConfig);
   const shareCode = encodeShareCode(current);
 
   useEffect(() => {
@@ -66,7 +69,9 @@ export function ScenarioPanel() {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
-        <span className="text-xs uppercase tracking-widest text-muted-foreground">Share seed</span>
+        <span className="text-xs uppercase tracking-widest text-muted-foreground">
+          Share start state
+        </span>
         <div className="flex gap-1">
           <Input
             readOnly
@@ -161,7 +166,7 @@ export function ScenarioPanel() {
                 size="sm"
                 disabled={!name.trim()}
                 onClick={() => {
-                  saveScenario(scenarioFromConfig(name.trim(), config));
+                  saveScenario(scenarioFromConfig(name.trim(), initialConfig));
                   setSaved(listScenarios());
                   setName("");
                   setDialogOpen(false);
