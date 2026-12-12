@@ -33,6 +33,8 @@ export interface EventContext {
   entries?: Intervention[];
   /** Whether a vaccine has been released / a campaign is under way. */
   vaccineReleased?: boolean;
+  /** Efficacy of the vaccine in use (0-1); defaults to 1 (a matched vaccine) when not supplied. */
+  vaccineEfficacy?: number;
   /** Change in world active cases since the previous day; negative means falling. */
   worldActiveDelta?: number;
   /** Whether world active cases are falling, when the caller tracks the trend directly. */
@@ -70,6 +72,12 @@ export interface EventDef {
   actions?: DirectiveId[];
   /** Effects the engine applies to the run config when this event fires. */
   effects?: EventEffects;
+  /**
+   * Context-dependent effects resolved at fire time; takes precedence over
+   * the static `effects`. One def can then read out either way (the retrial
+   * result protects or fails on public-health trust).
+   */
+  effectsFor?: (ctx: EventContext) => EventEffects | undefined;
   /**
    * Expands one def into one record per instance key (e.g. one per
    * invalidated intervention, keyed by kind and start day). Each instance
@@ -157,7 +165,7 @@ export function evaluateEvents(
         archiveId: def.archiveId,
         related: def.related,
         actions: def.actions,
-        effects: def.effects,
+        effects: def.effectsFor?.(ctx) ?? def.effects,
         act: def.act,
         voice: def.voice,
         attribution: def.attribution,
@@ -202,7 +210,7 @@ export function evaluateEvents(
             archiveId: def.archiveId,
             related: def.related,
             actions: def.actions,
-            effects: def.effects,
+            effects: def.effectsFor?.(ctx) ?? def.effects,
             act: def.act,
             voice: def.voice,
             attribution: def.attribution,
@@ -238,7 +246,7 @@ export function evaluateEvents(
       archiveId: def.archiveId,
       related: def.related,
       actions: def.actions,
-      effects: def.effects,
+      effects: def.effectsFor?.(ctx) ?? def.effects,
       act: def.act,
       voice: def.voice,
       attribution: def.attribution,
@@ -925,6 +933,24 @@ export const DEFAULT_EVENTS: EventDef[] = [
     when: (ctx) => ctx.day >= 120,
   },
   {
+    id: "vaccine-production-ramp",
+    act: 3,
+    voice: "analyst",
+    attribution: "SHD analyst desk, production note",
+    archiveId: "GP-05-03",
+    related: ["GP-05-01", "GP-05-02"],
+    level: 0,
+    title: "First distribution wave",
+    body: "The first production wave reaches distribution: a fraction of the doses the modelling asks for, released against a priority list that changes weekly. Doses, not intent, are the constraint - every site that opens is limited by what arrives in cold chain, and a directed mass campaign remains the stronger instrument while supply lasts.",
+    severity: "info",
+    requires: ["global-vaccine-race"],
+    when: (ctx) =>
+      !(ctx.entries ?? []).some(
+        (entry) => entry.kind === "massVax" && isActiveEntry(ctx, entry) && entry.strength >= 0.2,
+      ),
+    effects: { measure: { kind: "massVax", strength: 0.2, days: 90 } },
+  },
+  {
     id: "pandemic-burnout",
     act: 5,
     voice: "analyst",
@@ -1070,6 +1096,102 @@ export const DEFAULT_EVENTS: EventDef[] = [
       { label: "PH trust", value: Math.round(publicHealthTrustOf(ctx) * 100) + "%" },
       { label: "Pause", value: "14 days" },
     ],
+  },
+  {
+    id: "vaccine-trial-failure",
+    act: 4,
+    voice: "isac",
+    archiveId: "GP-05-06",
+    related: ["GP-05-02", "GP-05-07"],
+    level: 1,
+    patch: "US-MD",
+    poi: "CERA Trial Board",
+    title: "Vaccine trial fails",
+    body: "Trial readout: no protection. Stockpile vaccine ineffective against the chimera.",
+    severity: "danger",
+    nature: "emergent",
+    requires: ["vaccine-release"],
+    when: (ctx) =>
+      (ctx.vaccineEfficacy ?? 1) <= 0.1 &&
+      (ctx.entries ?? []).some(
+        (entry) =>
+          entry.kind === "massVax" &&
+          entry.strength > 0 &&
+          isActiveEntry(ctx, entry) &&
+          ctx.day - entry.startDay >= 30,
+      ),
+    effects: {
+      trustPublicHealth: -0.08,
+      measure: { kind: "massVax", strength: 0, days: 21 },
+    },
+  },
+  {
+    id: "vaccine-fallout",
+    act: 4,
+    voice: "analyst",
+    attribution: "SHD analyst desk, vaccine confidence note",
+    archiveId: "GP-06-05",
+    related: ["GP-05-06", "GP-05-04"],
+    level: 1,
+    title: "Vaccine fallout",
+    body: "The stockpile campaign is over and the argument about it is not. Doses are recalled from every site, lot numbers are read on the evening bulletins, and the queues outside the vaccination tents turn into crowds with signs. The rumour set is familiar - the vaccine caused the cases, the trial was built to fail, the doses were never vaccine - and each version is more useful to its believers than the null result. Public-health trust is falling across every medical intervention, not just vaccination. The protests are small and local for now. The next campaign will be judged before it is read out.",
+    severity: "warning",
+    nature: "emergent",
+    requires: ["vaccine-trial-failure"],
+    repeat: { cooldownDays: 30, max: 2 },
+    when: () => true,
+    effects: { trustPublicHealth: -0.04 },
+    stats: (ctx) => [
+      { label: "PH trust", value: Math.round(publicHealthTrustOf(ctx) * 100) + "%" },
+    ],
+  },
+  {
+    id: "vaccine-retrial-offer",
+    act: 4,
+    voice: "human",
+    attribution: "CERA medical wing protocol memorandum",
+    archiveId: "GP-05-07",
+    related: ["GP-05-06", "GP-05-08"],
+    level: 1,
+    patch: "US-MD",
+    title: "Retrial authorised",
+    body: "The board authorises a second campaign on the candidate developed from the New York samples. Enrolment is voluntary, the first result is printed on the consent page, and no site opens until its cold chain is certified. Doses are the constraint: the candidate is being produced in converted facilities at a fraction of the demand, and the campaign that follows will be a cohort, not a country. If the candidate protects, the record will show it. If it does not, the board will say so in the same forum it used for the first result.",
+    severity: "info",
+    requires: ["vaccine-trial-failure"],
+    when: () => true,
+  },
+  {
+    id: "vaccine-retrial-result",
+    act: 5,
+    voice: "analyst",
+    attribution: "SHD analyst desk, vaccine efficacy readout",
+    archiveId: "GP-05-08",
+    related: ["GP-05-07", "GP-05-01"],
+    level: 1,
+    title: "Retrial readout",
+    body: "Sixty days into the second campaign the readout arrives. Among recipients the hospital admissions curve separates from the comparison group; the death curve separates later and less cleanly. The effect belongs to a small treated cohort - doses, not intent, remain the constraint - and the confidence interval is still wide. The campaign continues while supply allows, and the null result stays in the record beside this one. The archive does not get to keep only the flattering page.",
+    severity: "warning",
+    nature: "emergent",
+    requires: ["vaccine-retrial-offer"],
+    repeat: { cooldownDays: 60, max: 2 },
+    when: (ctx) =>
+      (ctx.entries ?? []).some(
+        (entry) =>
+          entry.kind === "massVax" &&
+          entry.strength > 0 &&
+          isActiveEntry(ctx, entry) &&
+          ctx.day - entry.startDay >= 60,
+      ),
+    effectsFor: (ctx) =>
+      publicHealthTrustOf(ctx) >= 0.4
+        ? {
+            trustPublicHealth: 0.05,
+            measure: { kind: "massVax", strength: 0.45, days: 120 },
+          }
+        : {
+            trustPublicHealth: -0.05,
+            measure: { kind: "massVax", strength: 0, days: 21 },
+          },
   },
   {
     id: "travel-rebound",
