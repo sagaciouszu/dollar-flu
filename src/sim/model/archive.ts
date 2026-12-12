@@ -27,7 +27,6 @@ export interface Chapter {
 
 export type ArchiveProvenance = "canon" | "wiki" | "inference" | "research" | "placeholder";
 
-/** The three lore-bible registers an in-universe text can belong to. */
 export type ArchiveRegister = "isac" | "analyst" | "human";
 
 export type ArchiveSubjectKind = "agency" | "faction" | "person" | "strain" | "place";
@@ -54,7 +53,6 @@ export interface ArchiveEntry {
   provenance: ArchiveProvenance;
   sources: string[];
   subject: ArchiveSubject;
-  /** Back-index for the archive UI: what this entry unlocks. */
   unlocks: ArchiveUnlocks;
   related?: string[];
   /**
@@ -113,7 +111,6 @@ export const CHAPTERS: Chapter[] = [
 const DOSSIER = "docs/research/pandemic-measures/00-green-poison.md";
 
 export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
-  // Chapter I - Bank Notes
   {
     id: "GP-01-01",
     chapter: "01-bank-notes",
@@ -173,7 +170,6 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     ],
     body: "Analyst assessment: the sequenced agent is a smallpox-based chimera carrying material from roughly a half-dozen other pathogens, evidence high. Amherst's stated design target was a 90% mortality rate, with the genome digitised and iterated in virtual space before synthesis. Two findings matter operationally. First, incubation was accelerated to seven days and the virus is assessed as infectious while still developing, unlike natural smallpox. Second, rapid genetic drift makes antibody recognition and drug targeting unreliable. Unknown: the exact passage list and the release quantity. Confidence: moderate on design intent, low on exposure scale.",
   },
-  // Chapter II - The Seal
   {
     id: "GP-02-01",
     chapter: "02-seal",
@@ -227,8 +223,6 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
   {
     id: "GP-02-04",
     chapter: "02-seal",
-    // Filed under the seal, but written after the global decline: the
-    // reopening happens long after the chapters that precede it.
     timelineOrder: 22,
     title: "Perimeter reopening notice",
     register: "analyst",
@@ -241,7 +235,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
       DOSSIER + " section 1 (pre-quarantine travel established the exported pattern)",
     ],
     body: "Analyst assessment. Travel measure expired. Route capacity restoring. Bookings rising. Border screening capacity not restored. Arrival testing discontinued. Quarantine staffing reassigned. Active cases declining globally. Decline assessed as genuine. Importation risk reassessed as elevated. Reopening sequence outpacing surveillance sequence. Exporting regions remain infectious. Receiving regions remain susceptible in part. Every restored route is a corridor. Corridor volume precedes case detection by incubation interval. Instruction: retain arrival monitoring. Retain genomic sampling. Do not certify border status from booking data. Mobility is not immunity. Monitoring continues.",
-  }, // Chapter III - The Dark Zone
+  },
   {
     id: "GP-03-01",
     chapter: "03-dark-zone",
@@ -304,7 +298,6 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     ],
     body: 'CERA field memo, Farley consolidation period. "Personnel are reminded that unauthorised burning of structures and persons by unaffiliated groups identifying as Cleaners is not a sanitation measure and will be treated as arson where jurisdiction remains. Reports indicate infected individuals and contaminated sites have been burned on the stated belief that the sick are already dead. CERA clinics will continue regardless. Fuel requisitions are to be denied. Witness statements, however fragmented, should be forwarded. The agency does not adjudicate theology. It adjudicates exposure."',
   },
-  // Chapter IV - Collapse
   {
     id: "GP-04-01",
     chapter: "04-collapse",
@@ -358,7 +351,6 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     ],
     body: "Analyst assessment. Classification updated. Pandemic confirmed. Sustained transmission: multiple continents. International spread recorded. Emergency committee action completed. Declaration window: mid-December per official record. Regional outbreaks no longer independent. Allocation authority contested. Reporting channels saturated. Revised modelling required. Border measures assessed as historical. No containment perimeter recognised. Global coordination body notified. Member-state compliance: variable. Data quality: degraded. Mortality estimates superseded repeatedly. Public instruction unchanged. Medical instruction unchanged. Classification does not alter exposure. Monitoring continues. Further updates issued on confirmation only.",
   },
-  // Chapter V - Response
   {
     id: "GP-05-01",
     chapter: "05-response",
@@ -486,7 +478,6 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     ],
     body: "Analyst assessment: the second readout is better than the first and worse than a triumph. Among recipients of the candidate, hospital admissions fall measurably against the comparison group; deaths fall less, and the confidence interval around the death figure still includes zero. The campaign had dose supply for a fraction of the population, so whatever effect exists belongs to a small treated cohort, not to the country. Evidence: moderate for protection, low for durability. The observation window is shorter than the epidemic's tail. Unknown: whether the protection survives the next drift, and whether a population burned once will accept the number. Recommendation: extend the campaign while doses allow, and keep the null result on the record beside this one. The archive does not get to keep only the flattering page.",
   },
-  // Chapter VI - Aftermath
   {
     id: "GP-06-01",
     chapter: "06-aftermath",
@@ -568,7 +559,6 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     body: "Analyst assessment: the confidence shock after the stockpile readout is larger than the readout itself. The recall notice lands in a population that queued for blocks: doses withdrawn from every site, lot numbers read aloud on the evening bulletins. Rumours follow within days: that the vaccine caused the cases, that the trial was designed to fail, that the doses were never vaccine at all. Attendance at every medical intervention collapses, vaccination included. Protests outside the sites turn into protests against the sites. Unknown: how much of the drop is the rumour and how much is the rational response to a product that did not work. Confidence: moderate. Recommendation: publish the null result in full, and do not ask this population to trust a second campaign on the strength of the same assurances.",
   },
 
-  // Chapter II - additional ambient documents
   {
     id: "GP-02-05",
     chapter: "02-seal",
@@ -601,7 +591,6 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     ],
     body: 'Cargo manifest, Port of Newark, page two of four. Entries for surgical masks, nitrile gloves, IV fluid and cold-chain crates are each marked delayed in the same block capitals. A handwritten margin note, initials illegible: "Clerk says the ship is anchored offshore. Clerk says the crew is not permitted ashore. Clerk says this is normal now. We are counting what arrived, not what was ordered, and what arrived is short by half." At the bottom, a reefer container is held pending inspection. No signature.',
   },
-  // Chapter III - additional ambient document
   {
     id: "GP-03-04",
     chapter: "03-dark-zone",
@@ -618,7 +607,6 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     ],
     body: 'Diary page, undated, attributed to a Brooklyn schoolteacher, second week of the emergency. "The school is closed, so I teach from the kitchen table and grade what comes back through the door. Half my class has stopped answering. I keep the register open anyway, because attendance is the only roll call I know how to take and closing it feels like agreeing with the silence. One boy sends a photograph of his grandmother\'s mask hanging on a nail. He writes that she does not need it anymore. I do not know what to write back, so I write that I am glad he is safe, which is a sentence I cannot verify."',
   },
-  // Chapter IV - additional ambient document
   {
     id: "GP-04-04",
     chapter: "04-collapse",
@@ -635,7 +623,6 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     ],
     body: "Complaint, Southern District of New York, caption and date redacted in this copy. The plaintiffs argue that the quarantine orders lack statutory authority, that no end date is stated, and that enforcement has been delegated to a force with no public accounting. The filing runs thirty pages of citations and attaches a single photograph: a checkpoint barrier with a hand-lettered sign. Paragraph forty-one concedes the emergency is real and argues that is precisely why the powers must be bounded. The government's response is not included. A clerk's stamp on the last page records receipt only.",
   },
-  // Chapter V - additional ambient document
   {
     id: "GP-05-09",
     chapter: "05-response",
@@ -652,7 +639,6 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     ],
     body: 'Site log, CERA vaccination point, Queens, undated. The queue wraps two blocks and is mostly silent. Entries every fifteen minutes record the same counts: doses in cold chain, doses drawn, doses wasted when a vial is opened for too few arms. At the front a worker writes down questions verbatim. "If this is the one that works, why are there soldiers?" "Do I come back for the second one?" "Is it true about the money?" The log answers none of them; it records that they were asked, and by how many people.',
   },
-  // Chapter VI - additional ambient document
   {
     id: "GP-06-06",
     chapter: "06-aftermath",
@@ -670,7 +656,6 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
   },
 ];
 
-/** One guaranteed unlock entry per chapter (the first entry of each chapter). */
 export const CHAPTER_UNLOCK_ENTRY: Record<ChapterId, string> = {
   "01-bank-notes": "GP-01-01",
   "02-seal": "GP-02-01",

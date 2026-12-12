@@ -181,18 +181,10 @@ export class OutbreakEngine {
     this.records.push(...records);
   }
 
-  /** Sets accumulated social strain (never negative), like setTrust. */
   setStrain(value: number): void {
     this.config = { ...this.config, strain: Math.max(0, value) };
   }
 
-  /** Accrues one day of strain from the interventions active that day. */
-  /**
-   * Legitimacy drifts down from the pressure the run is under: social strain
-   * for the government reservoir, sustained hospital overload for public
-   * health. Small per day, decisive over a bad month, and independent of any
-   * order the player did or did not give.
-   */
   private driftTrust(day: number): void {
     const strain = Math.min(1, (this.config.strain ?? 0) / 100);
     const government = resolveTrust(this.config, "contact");
@@ -210,8 +202,6 @@ export class OutbreakEngine {
       (sum, entry) => sum + strainPerDay(entry),
       0,
     );
-    // Restrictions add strain; a quiet day lets it ease, so lifting measures
-    // is a real concession and the social-licence loop has a brake.
     const next = Math.max(0, (this.config.strain ?? 0) + added - STRAIN_DECAY_PER_DAY);
     if (next !== (this.config.strain ?? 0)) this.setStrain(next);
   }
@@ -240,7 +230,6 @@ export class OutbreakEngine {
       state.s -= placed;
       remaining -= placed;
     }
-    // rounding leftovers go to the largest NYC patch
     if (remaining > 0 && nycLeaves.length > 0) {
       const largest = nycLeaves.reduce((best, id) =>
         (this.tree.nodes.get(id)?.population ?? 0) > (this.tree.nodes.get(best)?.population ?? 0)
@@ -269,12 +258,10 @@ export class OutbreakEngine {
     this.config = { ...this.config, interventions: [...interventions] };
   }
 
-  /** Applies a trust change (an order's cost) to the running model. */
   setTrust(trust: number): void {
     this.config = { ...this.config, trust: Math.max(0, Math.min(1, trust)) };
   }
 
-  /** Sets one trust reservoir (government or public health), clamped to 0-1. */
   setTrustReservoir(target: TrustTarget, value: number): void {
     const clamped = Math.max(0, Math.min(1, value));
     this.config =
@@ -283,12 +270,10 @@ export class OutbreakEngine {
         : { ...this.config, trustPublicHealth: clamped };
   }
 
-  /** Multiplier on transmission from scheduled interventions. */
   private interventionModifier(): number {
     return combinedModifier({ ...this.config, interventions: this.interventions }, this.currentDay);
   }
 
-  /** Behaviour change as deaths become visible, when the run has panic enabled. */
   private panicModifier(): number {
     if (!this.config.panicBehavior) return 1;
     const deaths = this.aggregate("US").d;
@@ -312,7 +297,6 @@ export class OutbreakEngine {
     });
   }
 
-  /** Disease parameters after hospital-surge measures raise effective capacity. */
   private effectiveParams(day: number): DiseaseParams {
     const surge = surgeOf({ ...this.config, interventions: this.interventions }, day);
     if (surge <= 0) return this.config.params;
@@ -322,7 +306,6 @@ export class OutbreakEngine {
     };
   }
 
-  /** US hospital load (hospitalized / effective capacity) driving voluntary travel. */
   private hospitalLoad(day: number): number {
     const population = this.tree.nodes.get("US")?.population ?? 0;
     if (population <= 0) return 0;

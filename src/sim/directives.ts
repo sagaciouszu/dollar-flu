@@ -8,7 +8,6 @@ import type {
   SeverityProfile,
 } from "@/sim/types";
 
-/** A spectator-facing order: the intervention it applies and what it does. */
 export interface Directive {
   id: DirectiveId;
   label: string;
@@ -21,19 +20,14 @@ export interface Directive {
    * public (guaranteeing deposits), negative is handled like any other cost.
    */
   trustDelta?: number;
-  /** Signed strain change: negative relieves the city, positive adds pressure. */
   strainDelta?: number;
-  /** Severity carried by the enacted measure: drives daily strain and fatigue. */
   severity?: SeverityProfile;
-  /** Reservoir the trust cost is paid from; defaults by intervention kind. */
   trustTarget?: TrustTarget;
 }
 
-/** What an order costs. `strain` is reserved for a later social-cost stat. */
 export interface DirectiveCost {
   trust?: number;
   strain?: number;
-  /** Reservoir the trust cost is paid from; medical kinds use public health. */
   trustTarget?: TrustTarget;
 }
 
@@ -52,7 +46,6 @@ export function directiveCost(directive: Directive): DirectiveCost {
   return { trust: positive / 4, trustTarget, ...strain };
 }
 
-/** One directive per id, each mapping to an existing intervention kind. */
 export const DIRECTIVES: Record<DirectiveId, Directive> = {
   "suspend-intl-travel": {
     id: "suspend-intl-travel",

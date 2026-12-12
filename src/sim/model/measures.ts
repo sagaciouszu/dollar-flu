@@ -14,14 +14,8 @@ export interface MeasureDef {
   label: string;
   family: MeasureFamily;
   contactAtFull: number;
-  /** Travel-stage reduction at full strength; absent for contact measures. */
   travelAtFull?: number;
   fatigueHalfLifeDays: number;
-  /**
-   * Reserved for Plan 3: declared intent only (masking declares "ramp"), not
-   * yet read by adherence() in interventions.ts, which applies the same decay
-   * curve to every kind today.
-   */
   adherenceCurve?: "decay" | "ramp" | "flat";
   rungs?: MeasureRung[];
   evidence: EvidenceRef;

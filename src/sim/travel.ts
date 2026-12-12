@@ -5,16 +5,13 @@ import type { Level, PatchEpi, PatchId, PatchTree } from "@/sim/types";
 export type TravelMatrix = Map<PatchId, Map<PatchId, number>>;
 
 export interface GravityOptions {
-  /** Distance-decay exponent: ~1 for long-haul air, ~2 for commuting. */
   distanceExponent?: number;
-  /** Below this distance the kernel is flat; 2 km keeps NYC borough pairs distinct. */
   minDistanceKm?: number;
 }
 
 export interface TravelOptions extends GravityOptions {
   totalDailyTravelers: number;
   hubBoost?: ReadonlyMap<PatchId, number>;
-  /** Keep only each node's strongest routes; real air travel is hub-based anyway. */
   maxRoutesPerNode?: number;
 }
 
@@ -22,10 +19,6 @@ const EARTH_RADIUS_KM = 6371;
 export const DEFAULT_DISTANCE_EXPONENT = 2;
 export const DEFAULT_MIN_DISTANCE_KM = 25;
 
-/**
- * Gravity pair weight. Distance decay is a power law rather than a hard-coded
- * inverse square so air (gentle) and commuting (sharp) can share one kernel.
- */
 export function gravityWeight(
   massA: number,
   massB: number,
@@ -36,11 +29,6 @@ export function gravityWeight(
   return (massA * massB) / distance ** (opts.distanceExponent ?? DEFAULT_DISTANCE_EXPONENT);
 }
 
-/**
- * Hub mass multipliers: airport throughput per resident relative to the national
- * rate, clipped to [0.8, 5]. Population alone cannot represent a transfer hub
- * (DXB, ATL, LAS) or a job centre (Manhattan).
- */
 export const HUB_BOOST: Record<Level, ReadonlyMap<PatchId, number>> = {
   0: new Map([
     ["AE", 4.0],
@@ -74,7 +62,6 @@ export const HUB_BOOST: Record<Level, ReadonlyMap<PatchId, number>> = {
   ]),
 };
 
-/** Per-level kernel shape: air is gentle, commuting is sharp, boroughs are close. */
 export const TRAVEL_CALIBRATION: Record<
   Level,
   Required<Pick<GravityOptions, "distanceExponent" | "minDistanceKm">> & {
@@ -93,23 +80,13 @@ export const TRAVEL_CALIBRATION: Record<
  */
 export const TRAVEL_REDUCTION_CAPS = { border: 0.8, lockdown: 0.95 } as const;
 
-/** Fall in travel at full hospital load under purely voluntary response. */
 export const VOLUNTARY_TRAVEL_DROP = 0.5;
 
-/**
- * Voluntary travel scale from hospital load (hospitalized / capacity):
- * people travel less as hospitals fill, falling to half at full load.
- * Risk-responsive but not a mandate, so it carries no fatigue.
- */
 export function voluntaryTravelScale(load: number): number {
   const clamped = Math.max(0, Math.min(1, load));
   return 1 - VOLUNTARY_TRAVEL_DROP * clamped;
 }
 
-/**
- * Fraction of inbound travel still running under arrival quarantine at a
- * given strength: full strength holds arrivals to 1 - travelAtFull of normal.
- */
 export function arrivalQuarantineScale(strength: number): number {
   const clamped = Math.max(0, Math.min(1, strength));
   return 1 - (MEASURES.travelQuarantine.travelAtFull ?? 0) * clamped;
@@ -129,7 +106,6 @@ export function arrivalQuarantineScaleFor(level: Level, strength: number): numbe
   return level === 2 ? 1 : arrivalQuarantineScale(strength);
 }
 
-/** Fraction of travel still running for a level at a given intervention strength. */
 export function travelScaleFor(level: Level, strength: number): number {
   if (level === 2) return 1;
   const cap = level === 0 ? TRAVEL_REDUCTION_CAPS.border : TRAVEL_REDUCTION_CAPS.lockdown;
@@ -168,7 +144,6 @@ function keepHubRoutes(
   return out;
 }
 
-/** Gravity model: flow between nodes proportional to hub-weighted population masses and a distance power law. */
 export function buildTravelMatrix(
   tree: PatchTree,
   level: Level,
@@ -225,7 +200,6 @@ export interface TravelLink {
 
 const planCache = new WeakMap<TravelMatrix, Map<PatchTree, TravelLink[]>>();
 
-/** Static per-pair routing (leaf shares, population caps), computed once per matrix. */
 export function travelPlan(matrix: TravelMatrix, tree: PatchTree): TravelLink[] {
   let perTree = planCache.get(matrix);
   if (!perTree) {
@@ -274,7 +248,6 @@ export function livingOf(state: PatchEpi): number {
   return state.s + sumStages(state.e) + sumStages(state.i) + state.h + state.r;
 }
 
-/** Removes exactly `amount` people (proportional across living compartments) and returns them. */
 function takeOut(state: PatchEpi, amount: number): PatchEpi {
   const living = livingOf(state);
   const share = living > 0 ? Math.min(1, amount / living) : 0;
@@ -313,7 +286,6 @@ export function applyTravel(
   tree: PatchTree,
   flowScale = 1,
 ): void {
-  // Per-leaf daily budget: how many living people each leaf may still swap out.
   const budget = new Map<PatchId, number>();
   const remaining = (id: PatchId): number => {
     const cached = budget.get(id);

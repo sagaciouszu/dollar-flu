@@ -89,10 +89,6 @@ function binomial(n: number, p: number, u: number): number {
   return n;
 }
 
-/**
- * Advances one patch by one day: staged SEIR with hospitalization, capacity-aware
- * fatality, and counter-based stochastic draws.
- */
 export function stepPatch(
   state: PatchEpi,
   population: number,
@@ -107,7 +103,6 @@ export function stepPatch(
      * entirely (no draw consumed). See CASH_FOMITE_K in money.ts.
      */
     cashRouteMultiplier?: number;
-    /** Continuous 0-1 cash-pressure factor scaling the fomite term. */
     cashPressureFactor?: number;
   },
 ): PatchEpi {
@@ -123,7 +118,6 @@ export function stepPatch(
   const u = () => draw(ctx.seed, ctx.patch, ctx.day, slot++);
   const n = Math.max(population, 1);
 
-  // New infections from the current infectious pool.
   const beta = (params.r0 / params.infectiousDays) * ctx.contactModifier;
   const presymptomatic = Math.min(1, Math.max(0, params.presymptomaticInfectiousness ?? 0));
   const infectiousPressure =
@@ -149,7 +143,6 @@ export function stepPatch(
     next.s -= fomiteInfections;
   }
 
-  // Exposed stages -> infectious.
   let enteringInfectious = 0;
   const pExposed = Math.min(1, STAGES / params.incubationDays);
   for (let stage = 0; stage < STAGES; stage++) {
@@ -164,7 +157,6 @@ export function stepPatch(
   // actually delays them.
   next.e[0] += newInfections + fomiteInfections;
 
-  // Infectious stages -> outcomes.
   let leaving = 0;
   const pInfectious = Math.min(1, STAGES / params.infectiousDays);
   for (let stage = 0; stage < STAGES; stage++) {
@@ -188,7 +180,6 @@ export function stepPatch(
   next.r += rest - dieOutside;
   next.d += dieOutside;
 
-  // Hospital discharges.
   const leavingHospital = binomial(next.h, Math.min(1, 1 / params.hospDays), u());
   next.h -= leavingHospital;
   const dieInHospital = binomial(

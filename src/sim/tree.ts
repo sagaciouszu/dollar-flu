@@ -10,11 +10,6 @@ function parentOf(id: PatchId): PatchId | null {
   return cut === -1 ? WORLD_ID : id.slice(0, cut);
 }
 
-/**
- * Builds the patch tree from leaf rows only: every ancestor is derived from the
- * id prefix (parent = id minus its last segment) and its population is the sum
- * of its children.
- */
 export function buildPatchTree(rows: readonly PopulationRow[], meta: NodeMeta = {}): PatchTree {
   const nodes = new Map<PatchId, PatchNode>();
 
@@ -63,7 +58,6 @@ export function buildPatchTree(rows: readonly PopulationRow[], meta: NodeMeta = 
   return { nodes, leaves, worldId: WORLD_ID };
 }
 
-/** Sums leaf values up the tree. Missing leaves count as 0; absent ids are absent from the result. */
 export function aggregate(
   tree: PatchTree,
   leafValues: ReadonlyMap<PatchId, number>,
@@ -88,7 +82,6 @@ export function leavesUnder(tree: PatchTree, id: PatchId): PatchId[] {
   return node.children.flatMap((child) => leavesUnder(tree, child));
 }
 
-/** The nodes drawn on the map at a given examination level. */
 export function viewNodes(tree: PatchTree, level: Level): PatchId[] {
   if (level === 0) return tree.nodes.get(WORLD_ID)?.children ?? [];
   if (level === 1) return tree.nodes.get("US")?.children ?? [];

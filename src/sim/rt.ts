@@ -2,7 +2,6 @@ import type { OutbreakEngine } from "@/sim/engine";
 import { activeKinds, combinedModifier } from "@/sim/interventions";
 import type { DiseaseParams, InterventionKind, PatchEpi } from "@/sim/types";
 
-/** Effective reproduction number in one patch: baseline R0, remaining susceptibles, contact measures. */
 export function patchRt(
   state: PatchEpi,
   population: number,
@@ -18,7 +17,6 @@ export interface Attribution {
   deltaRt: number;
 }
 
-/** One-at-a-time removal: how much Rt each active intervention is currently removing. */
 export function attribution(engine: OutbreakEngine): Attribution[] {
   const config = engine.configRef;
   const state = engine.aggregate("US");

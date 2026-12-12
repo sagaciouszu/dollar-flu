@@ -4,17 +4,9 @@ import type { InterventionKind } from "@/sim/types";
 export type CashPressure = "normal" | "hoarding" | "run";
 
 export interface CashPressureInput {
-  /** Cumulative US deaths driving cash demand. */
   usDeaths: number;
-  /** Resolved government trust (0-1); lower trust reads as higher pressure. */
   trust: number;
-  /** Accumulated social strain from sustained restrictions. */
   strain: number;
-  /**
-   * A deposit guarantee or bank holiday is in force: confidence measures
-   * credit the score down (see CASH_RELIEF_CREDIT) rather than erasing the
-   * underlying deaths, so a run can ease to hoarding without vanishing.
-   */
   relieved?: boolean;
 }
 
@@ -40,10 +32,8 @@ export const MONEY_EVIDENCE: EvidenceRef = {
 /** Daily fomite infection probability per susceptible at multiplier/factor 1. */
 export const CASH_FOMITE_K = 1e-5;
 
-/** Score thresholds for the regime bands; see MONEY_EVIDENCE. */
 export const CASH_PRESSURE_THRESHOLDS = { hoarding: 0.45, run: 0.8 } as const;
 
-/** Score credit a deposit guarantee or bank holiday buys back; see MONEY_EVIDENCE. */
 export const CASH_RELIEF_CREDIT = 0.35;
 
 export const DEATHS_WEIGHT = 0.5;
@@ -53,7 +43,6 @@ export const STRAIN_SATURATION = 100;
 
 const clamp01 = (value: number): number => Math.min(1, Math.max(0, value));
 
-/** Whether any active measure is a confidence measure that eases cash pressure. */
 export function cashRelieved(kinds: Iterable<InterventionKind>): boolean {
   for (const kind of kinds) {
     if (kind === "depositGuarantee" || kind === "bankHoliday") return true;
@@ -61,11 +50,6 @@ export function cashRelieved(kinds: Iterable<InterventionKind>): boolean {
   return false;
 }
 
-/**
- * Continuous cash-pressure score in [0, 1]: half log-scaled US deaths, plus
- * distrust and strain. Monotone in every input (relief aside), so the regime
- * can only worsen as deaths mount, trust falls, or strain accrues.
- */
 export function cashPressureScore(input: CashPressureInput): number {
   const deaths = clamp01(Math.log10(Math.max(0, input.usDeaths) + 1) / 6);
   const distrust = 1 - clamp01(input.trust);
@@ -75,7 +59,6 @@ export function cashPressureScore(input: CashPressureInput): number {
   return clamp01(score);
 }
 
-/** Derived cash regime for a run state; never stored, recomputed from inputs. */
 export function cashPressure(input: CashPressureInput): CashPressure {
   const score = cashPressureScore(input);
   if (score >= CASH_PRESSURE_THRESHOLDS.run) return "run";
@@ -83,11 +66,6 @@ export function cashPressure(input: CashPressureInput): CashPressure {
   return "normal";
 }
 
-/**
- * Continuous 0-1 multiplier on the fomite route: the same score that bands
- * the regime, so cash contact grows smoothly with deaths and distrust
- * instead of switching on at a threshold.
- */
 export function cashPressureFactor(input: CashPressureInput): number {
   return cashPressureScore(input);
 }

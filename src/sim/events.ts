@@ -23,23 +23,14 @@ export interface EventContext {
   aggregate: (id: PatchId) => PatchEpi;
   capacity: (id: PatchId) => number;
   interventions: ReadonlySet<InterventionKind>;
-  /** Accumulated social strain in the run config; 0 when not supplied. */
   strain?: number;
-  /** Resolved government trust (0-1); defaults to DEFAULT_TRUST when not supplied. */
   trustGovernment?: number;
-  /** Resolved public-health trust (0-1); defaults to DEFAULT_TRUST when not supplied. */
   trustPublicHealth?: number;
-  /** Active intervention entries incl. severity profiles, when supplied. */
   entries?: Intervention[];
-  /** Whether a vaccine has been released / a campaign is under way. */
   vaccineReleased?: boolean;
-  /** Efficacy of the vaccine in use (0-1); defaults to 1 (a matched vaccine) when not supplied. */
   vaccineEfficacy?: number;
-  /** Change in world active cases since the previous day; negative means falling. */
   worldActiveDelta?: number;
-  /** Whether world active cases are falling, when the caller tracks the trend directly. */
   worldActiveCasesFalling?: boolean;
-  /** Travel-kind entries that ended recently (the engine supplies those ended within 7 days). */
   recentlyEndedEntries?: Intervention[];
 }
 
@@ -53,7 +44,6 @@ export interface EventDef {
   severity: EventSeverity;
   requires?: string[];
   when?: (ctx: EventContext) => boolean;
-  /** Scripted beat: fires once the day reaches this value even if `when` is never true. */
   atDay?: number;
   /**
    * Earliest day this event may fire, independent of state: a story floor for
@@ -62,22 +52,15 @@ export interface EventDef {
    * share code.
    */
   minDay?: number;
-  /** Extra numbers to flesh out the feed entry at fire time. */
   stats?: (ctx: EventContext) => EventStat[];
   nature?: EventNature;
-  /** When set, the event can fire more than once, subject to a cooldown and cap. */
   repeat?: { cooldownDays: number; max?: number };
-  /** Analyst-facing context and dossier grouping, carried onto the record. */
   lore?: string;
   topic?: string;
   chapter?: string;
-  /** Archive entry (GP-<chapter>-<nn>) this event links to; resolved via archiveById. */
   archiveId?: string;
-  /** Additional related archive entry ids. */
   related?: string[];
-  /** Spectator directives this event puts on the table. */
   actions?: DirectiveId[];
-  /** Effects the engine applies to the run config when this event fires. */
   effects?: EventEffects;
   /**
    * Expands one def into one record per instance key (e.g. one per
@@ -85,7 +68,6 @@ export interface EventDef {
    * fires once, tracked by its full id in the event memory.
    */
   instances?: (ctx: EventContext) => string[];
-  /** The engine removes the firing instance's intervention entry. */
   invalidatesInstance?: boolean;
   /**
    * Cash-pressure regime this def detects: fires only on a transition into
@@ -95,13 +77,10 @@ export interface EventDef {
   cashTransition?: CashPressure;
   /** Pacing act of the event programme (Emergence 0 ... Endgame 5); metadata only. */
   act?: ActId;
-  /** Register of the body text: ISAC machine status, SHD analyst, or a human document. */
   voice?: EventVoice;
-  /** Named in-world source for long or quoted copy. */
   attribution?: string;
 }
 
-/** Display names for the six acts, in run order. */
 export const ACT_LABELS: Record<ActId, string> = {
   0: "Emergence",
   1: "Detection",
@@ -111,16 +90,13 @@ export const ACT_LABELS: Record<ActId, string> = {
   5: "Endgame",
 };
 
-/** What the engine remembers about events that already fired. */
 export interface EventMemory {
   fired: Set<string>;
   lastDay: Map<string, number>;
   counts: Map<string, number>;
-  /** Cash regime as of the previous evaluation; baseline "normal" until set. */
   cashPressure?: CashPressure;
 }
 
-/** Current cash regime for a context: US deaths, government trust, strain, relief. */
 const cashRegimeOf = (ctx: EventContext): CashPressure => {
   const kinds = ctx.entries ? ctx.entries.map((entry) => entry.kind) : ctx.interventions;
   return cashPressure({
@@ -270,11 +246,9 @@ const activeOf = (state: PatchEpi): number =>
   state.i.reduce((acc, value) => acc + value, 0) +
   state.h;
 
-/** Population of a patch or aggregate, read straight from the built tree. */
 const populationOf = (ctx: EventContext, id: PatchId): number =>
   ctx.tree.nodes.get(id)?.population ?? 0;
 
-/** Active cases as a share of the patch population, preset-independent thresholds. */
 const prevalence = (ctx: EventContext, id: PatchId): number =>
   activeOf(ctx.aggregate(id)) / Math.max(1, populationOf(ctx, id));
 
@@ -342,7 +316,6 @@ const outsideUsInfected = (ctx: EventContext): boolean => {
  * handler, an analyst or a document.
  */
 export const DEFAULT_EVENTS: EventDef[] = [
-  // New York City
   {
     id: "intro-briefing",
     minDay: 0,
@@ -505,7 +478,6 @@ export const DEFAULT_EVENTS: EventDef[] = [
     when: (ctx) => ctx.interventions.has("travelIntl") || ctx.interventions.has("travelDomestic"),
   },
 
-  // United States
   {
     id: "us-first-cases",
     minDay: 11,
@@ -664,7 +636,6 @@ export const DEFAULT_EVENTS: EventDef[] = [
     when: (ctx) => ctx.day > 150 && activeOf(ctx.aggregate("US")) > 1_000_000,
   },
 
-  // World
   {
     id: "pandemic-first-export",
     minDay: 14,
@@ -1401,9 +1372,6 @@ export const DEFAULT_EVENTS: EventDef[] = [
     ],
   },
 
-  // Ambient lore: the outbreak as it is lived and argued about outside the
-  // dashboard. All are informational, carry no directives, and link to an
-  // archive entry so the dossier grows with the feed.
   {
     id: "tv-segment",
     act: 1,

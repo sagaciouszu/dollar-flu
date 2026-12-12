@@ -32,7 +32,6 @@ const BASE: RunConfig = {
   seedLocation: null,
   responseLagDays: 14,
   panicBehavior: true,
-  // US baseline trust plus an outbreak rally; health authorities poll higher.
   trustGovernment: 0.28,
   trustPublicHealth: 0.45,
 };
@@ -41,7 +40,6 @@ export const PRESETS: Record<PresetId, RunConfig> = {
   extrapolated: { ...BASE },
   canon: {
     ...BASE,
-    // Patient zero is a cluster, not a city: the opening week must be playable.
     initialInfections: 10,
     // Money is the canon vector: the fomite route runs at fiction scale.
     cashRouteMultiplier: 100,

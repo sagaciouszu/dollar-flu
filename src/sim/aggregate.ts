@@ -1,7 +1,6 @@
 import { leavesUnder } from "@/sim/tree";
 import type { PatchEpi, PatchId, PatchTree } from "@/sim/types";
 
-/** Ids included in every engine snapshot aggregate. */
 export const AGGREGATE_IDS = ["WORLD", "US", "US-NY", "US-NY-NYC"] as const;
 
 export function emptyEpi(): PatchEpi {
@@ -30,7 +29,6 @@ export function sumLeaves(
   );
 }
 
-/** Exposed + infectious + hospitalized: people who can currently spread or need care. */
 export function activeOf(state: PatchEpi): number {
   return (
     state.e.reduce((acc, value) => acc + value, 0) +

@@ -24,7 +24,6 @@ import {
 } from "@/sim/severity";
 import { TRAVEL_CALIBRATION, TRAVEL_REDUCTION_CAPS, VOLUNTARY_TRAVEL_DROP } from "@/sim/travel";
 
-/** One tunable number and where it comes from. */
 export interface BalanceRow {
   id: string;
   value: number | string;
@@ -72,8 +71,6 @@ const PRESET_EVIDENCE: Record<string, EvidenceRef> = {
     confidence: "medium",
     source: "Smallpox clinical course",
   },
-  // Calibrated in the 2026-12-10 balance pass (docs/research/balance-2026-12-10.md).
-  // Values unchanged; provenance upgraded only where the corpus names the number.
   "extrapolated.r0": {
     provenance: "research",
     confidence: "medium",
@@ -117,11 +114,6 @@ for (const presetId of ["no-response", "aggressive", "voluntary", "cordon", "bor
   }
 }
 
-/**
- * Every model constant that changes outcomes, flattened with its provenance.
- * New registry entries carry evidence at creation; existing constants may
- * start as placeholders. The Debug dialog copies this table.
- */
 export function balanceRows(): BalanceRow[] {
   const rows: BalanceRow[] = [];
   for (const def of Object.values(MEASURES)) {
