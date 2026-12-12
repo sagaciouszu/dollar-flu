@@ -202,7 +202,7 @@ function ConditionChipReadout({
       data-condition={condition.id}
       data-tone={condition.tone}
       className={cn(
-        "inline-flex min-w-0 items-center gap-1 font-data text-xs uppercase tracking-widest",
+        "inline-flex min-w-0 max-w-full items-center gap-1 overflow-hidden font-data text-xs uppercase tracking-widest",
         // The status rail owns the readout from board up; while the map is
         // focused that rail is unmounted, so the chip is the only readout left.
         // Below 600 the bar chip is the only readout; from 600 the chip row

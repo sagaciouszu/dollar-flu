@@ -144,7 +144,7 @@ export function CommandBar({ mapFocused = false }: { mapFocused?: boolean } = {}
         </>
       }
       center={
-        <div className="flex items-center gap-2 md:gap-3">
+        <div className="flex min-w-0 items-center gap-2 overflow-hidden md:gap-3">
           <div className="flex shrink-0 flex-col items-end leading-none">
             <span
               data-testid="clock-day"

@@ -215,11 +215,21 @@ export function RunVerdict({ stats: injectedStats }: RunVerdictProps = {}) {
           <>
             <Keycap label="Close">ESC</Keycap>
             {runEnd === "collapsed" && !aftermath ? (
-              <BracketButton variant="solid" size="sm" onClick={continueAftermath}>
+              <BracketButton
+                variant="solid"
+                size="sm"
+                className="h-auto max-w-full whitespace-normal text-left"
+                onClick={continueAftermath}
+              >
                 CONTINUE IN AFTERMATH
               </BracketButton>
             ) : null}
-            <BracketButton variant="bracket" size="sm" className="ml-auto" onClick={dismiss}>
+            <BracketButton
+              variant="bracket"
+              size="sm"
+              className="ml-auto h-auto max-w-full whitespace-normal text-left"
+              onClick={dismiss}
+            >
               RETURN TO BOARD
             </BracketButton>
           </>

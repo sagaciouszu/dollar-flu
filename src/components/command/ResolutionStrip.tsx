@@ -115,7 +115,7 @@ export function ResolutionStrip() {
                       onFocus={() => setExpanded(item.id)}
                       onKeyDown={(event) => onItemKeyDown(event, index)}
                       className={cn(
-                        "flex min-w-0 items-center gap-1.5 border px-1.5 py-0.5 text-left transition-colors",
+                        "flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 border px-1.5 py-0.5 text-left transition-colors",
                         open
                           ? "border-primary/60 text-foreground"
                           : "border-border/50 text-muted-foreground hover:border-border hover:text-foreground",
