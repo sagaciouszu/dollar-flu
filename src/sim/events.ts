@@ -1076,7 +1076,9 @@ export const DEFAULT_EVENTS: EventDef[] = [
     severity: "warning",
     requires: ["nyc-emergency"],
     repeat: { cooldownDays: 20, max: 4 },
-    when: (ctx) => governmentTrustOf(ctx) < 0.35,
+    // Low trust alone is not unrest: it needs strain behind it, or a critical floor.
+    when: (ctx) =>
+      governmentTrustOf(ctx) < 0.25 || ((ctx.strain ?? 0) >= 40 && governmentTrustOf(ctx) < 0.35),
     stats: (ctx) => [
       { label: "Gov trust", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
       { label: "Strain", value: String(Math.round(ctx.strain ?? 0)) },
