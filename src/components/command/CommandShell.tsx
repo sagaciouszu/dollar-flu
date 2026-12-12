@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { DayReport } from "./DayReport";
 
 export interface CommandShellProps {
   bar: ReactNode;
@@ -19,7 +20,8 @@ export interface CommandShellProps {
  * Below lg the map leads and the dossier follows; the status rail is hidden
  * because its condition line lives in the command bar as a chip. While the
  * map is focused the dossier, status and operations slots are dropped and the
- * map takes the full middle area; the bar, forecast and keys stay.
+ * map takes the full middle area; the bar, forecast, post-step report and
+ * keys stay.
  */
 export function CommandShell({
   bar,
@@ -35,6 +37,7 @@ export function CommandShell({
     <div className="flex min-h-dvh flex-col gap-2 p-2 lg:h-dvh">
       {bar}
       <div className="shrink-0">{forecast}</div>
+      <DayReport />
       <main
         id="main"
         className={
