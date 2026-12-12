@@ -227,17 +227,8 @@ function storageOrDefault(storage?: Storage): Storage {
 }
 
 export function listScenarios(storage?: Storage): Scenario[] {
-  const raw = storageOrDefault(storage).getItem(STORAGE_KEY);
-  if (!raw) return [];
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(raw);
-  } catch {
-    return [];
-  }
-  if (!Array.isArray(parsed)) return [];
   const scenarios: Scenario[] = [];
-  for (const entry of parsed) {
+  for (const entry of readEntries(storage)) {
     if (typeof entry !== "object" || entry === null || Array.isArray(entry)) continue;
     try {
       scenarios.push(parseScenario(migrateSharePayload(entry as SharePayload)));
@@ -248,14 +239,39 @@ export function listScenarios(storage?: Storage): Scenario[] {
   return scenarios;
 }
 
+/** Raw stored entries, readable or not: a newer version's entry must survive a save. */
+function readEntries(storage?: Storage): unknown[] {
+  const raw = storageOrDefault(storage).getItem(STORAGE_KEY);
+  if (!raw) return [];
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeEntries(entries: unknown[], storage?: Storage): void {
+  storageOrDefault(storage).setItem(STORAGE_KEY, JSON.stringify(entries));
+}
+
+/** The name of a stored entry, if it has one, without trusting its shape. */
+function storedName(entry: unknown): string | null {
+  if (typeof entry !== "object" || entry === null || Array.isArray(entry)) return null;
+  const name = (entry as { name?: unknown }).name;
+  return typeof name === "string" ? name : null;
+}
+
 export function saveScenario(scenario: Scenario, storage?: Storage): void {
-  const rest = listScenarios(storage).filter((entry) => entry.name !== scenario.name);
-  storageOrDefault(storage).setItem(STORAGE_KEY, JSON.stringify([scenario, ...rest]));
+  // Rewrite the raw list, not the readable projection: entries from a newer
+  // app version are unreadable here but must not be deleted by a save.
+  const rest = readEntries(storage).filter((entry) => storedName(entry) !== scenario.name);
+  writeEntries([scenario, ...rest], storage);
 }
 
 export function deleteScenario(name: string, storage?: Storage): void {
-  const rest = listScenarios(storage).filter((entry) => entry.name !== name);
-  storageOrDefault(storage).setItem(STORAGE_KEY, JSON.stringify(rest));
+  const rest = readEntries(storage).filter((entry) => storedName(entry) !== name);
+  writeEntries(rest, storage);
 }
 
 export function loadScenario(name: string, storage?: Storage): Scenario | null {

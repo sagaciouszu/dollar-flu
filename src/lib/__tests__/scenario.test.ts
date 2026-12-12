@@ -2,6 +2,7 @@ import { appConfig } from "@/config/app";
 import {
   CURRENT_VERSION,
   decodeShareCode,
+  deleteScenario,
   encodeShareCode,
   listScenarios,
   loadScenario,
@@ -242,4 +243,25 @@ it("round-trips every preset through a share code", () => {
     expect(decoded.config.params).toEqual(preset.params);
     expect(decoded.config.story).toBe(preset.story);
   }
+});
+
+it("keeps unreadable entries from a newer version when saving or deleting", () => {
+  const future = { v: 99, name: "future run", createdAt: "2027-01-01", config: {} };
+  localStorage.setItem(
+    "dollar-flu.scenarios",
+    JSON.stringify([
+      future,
+      { v: CURRENT_VERSION, name: "old", createdAt: "2026-12-12", config: PRESETS.canon },
+    ]),
+  );
+  saveScenario({ v: CURRENT_VERSION, name: "new", createdAt: "2026-12-12", config: PRESETS.canon });
+  let stored = JSON.parse(localStorage.getItem("dollar-flu.scenarios") ?? "[]") as {
+    name: string;
+  }[];
+  expect(stored.map((entry) => entry.name)).toContain("future run");
+  deleteScenario("new");
+  stored = JSON.parse(localStorage.getItem("dollar-flu.scenarios") ?? "[]") as { name: string }[];
+  expect(stored.map((entry) => entry.name)).toContain("future run");
+  expect(stored.map((entry) => entry.name)).not.toContain("new");
+  expect(listScenarios().map((entry) => entry.name)).toEqual(["old"]);
 });
