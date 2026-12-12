@@ -324,3 +324,70 @@ it("interrupts for a category the saved budget enables", () => {
     window.localStorage.removeItem(INTERRUPT_BUDGET_KEY);
   }
 });
+
+it("ends a run at the horizon and opens the verdict", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  store.getState().start({
+    ...PRESETS.mild,
+    autoResponse: "off",
+    trust: 1,
+    trustGovernment: 1,
+    trustPublicHealth: 1,
+    interventions: [],
+  });
+  store.getState().advanceDays(720);
+  expect(store.getState().day).toBe(720);
+  expect(store.getState().runEnd).toBe("horizon");
+  expect(store.getState().verdictOpen).toBe(true);
+});
+
+it("offers contained after fourteen zero-active days without forcing the end", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  store.getState().start({ ...PRESETS.extrapolated, initialInfections: 0, autoResponse: "off" });
+  store.getState().advanceDays(15);
+  expect(store.getState().pendingEnd).toBe("contained");
+  expect(store.getState().runEnd).toBeNull();
+  expect(store.getState().verdictOpen).toBe(false);
+  // Declining the offer keeps the run going and does not re-offer every day.
+  store.getState().dismissPendingEnd();
+  store.getState().advanceDays(1);
+  expect(store.getState().pendingEnd).toBeNull();
+});
+
+it("offers a protected end above the coverage threshold", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  store.getState().start({
+    ...PRESETS.extrapolated,
+    initialInfections: 0,
+    autoResponse: "off",
+    params: { ...PRESETS.extrapolated.params, initialImmuneFraction: 0.8 },
+  });
+  store.getState().advanceDays(1);
+  expect(store.getState().pendingEnd).toBe("protected");
+});
+
+it("ends on collapse and continues in aftermath", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  store.getState().start({ ...PRESETS.canon, trust: 0, trustGovernment: 0, trustPublicHealth: 0 });
+  store.getState().advanceDays(5);
+  expect(store.getState().runEnd).toBe("collapsed");
+  expect(store.getState().verdictOpen).toBe(true);
+  expect(store.getState().playing).toBe(false);
+  store.getState().continueAftermath();
+  expect(store.getState().verdictOpen).toBe(false);
+  expect(store.getState().aftermath).toBe(true);
+});
+
+it("marks an abandoned run and reopens the verdict from the run menu", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  store.getState().abandonRun();
+  expect(store.getState().runEnd).toBe("abandoned");
+  expect(store.getState().verdictOpen).toBe(true);
+  store.getState().closeVerdict();
+  expect(store.getState().verdictOpen).toBe(false);
+  store.getState().openVerdict();
+  expect(store.getState().verdictOpen).toBe(true);
+  store.getState().start(PRESETS.canon);
+  expect(store.getState().runEnd).toBeNull();
+  expect(store.getState().verdictOpen).toBe(false);
+});

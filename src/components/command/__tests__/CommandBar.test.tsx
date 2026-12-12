@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach } from "vitest";
 import { CommandBar } from "@/components/command/CommandBar";
@@ -6,7 +6,15 @@ import { PRESETS } from "@/sim/presets";
 import { useSandbox } from "@/store/sandbox";
 
 beforeEach(() => {
-  useSandbox.setState({ playing: false, day: 0, speed: 4, level: 2, archiveOpen: false });
+  useSandbox.setState({
+    playing: false,
+    day: 0,
+    speed: 4,
+    level: 2,
+    archiveOpen: false,
+    runEnd: null,
+    verdictOpen: false,
+  });
 });
 
 it("steps the day from the primary control", async () => {
@@ -52,6 +60,16 @@ it("opens the archive and keeps the run menu wired", async () => {
   await userEvent.keyboard("{Enter}");
   expect(screen.getByRole("menuitem", { name: /about the model/i })).toBeInTheDocument();
   expect(screen.getByRole("menuitem", { name: /debug log/i })).toBeInTheDocument();
+});
+
+it("reopens the verdict from the run menu after the run ends", async () => {
+  useSandbox.setState({ runEnd: "horizon", verdictOpen: false });
+  render(<CommandBar />);
+  const trigger = screen.getByRole("button", { name: /run menu/i });
+  trigger.focus();
+  await userEvent.keyboard("{Enter}");
+  await userEvent.click(screen.getByRole("menuitem", { name: /run verdict/i }));
+  await waitFor(() => expect(useSandbox.getState().verdictOpen).toBe(true));
 });
 
 it("switches the map level from the level tabs", async () => {
