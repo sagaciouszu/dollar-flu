@@ -133,6 +133,9 @@ export interface SandboxState extends RunState {
   /** Active dossier-rail panel; lets any surface send the rail to a panel. */
   railTab: RailTab;
   setRailTab: (tab: RailTab) => void;
+  /** Bumped when the interruption budget changes, so mounted rails re-read it. */
+  budgetRevision: number;
+  bumpBudget: () => void;
   /** Field briefing dialog visibility. UI-only, never in a share code. */
   briefingOpen: boolean;
   openBriefing: () => void;
@@ -428,6 +431,8 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
       archiveOpen: false,
       archiveEntry: null,
       railTab: "dossier",
+      budgetRevision: 0,
+      bumpBudget: () => set((state) => ({ budgetRevision: state.budgetRevision + 1 })),
       briefingOpen: false,
 
       focusEvent: (focusedEvent) => set({ focusedEvent }),

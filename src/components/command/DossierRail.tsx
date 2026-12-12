@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect } from "react";
+import { type ReactNode, useEffect, useMemo } from "react";
 import { useSituationReadout } from "@/components/command/ConditionInstrument";
 import { DossierBody } from "@/components/dashboard/EventDossier";
 import { LogBody } from "@/components/dashboard/EventFeed";
@@ -59,7 +59,12 @@ function useQueuedEvents(): EventRecord[] {
   const day = useSandbox((s) => s.day);
   const level = useSandbox((s) => s.level);
   const { condition } = useSituationReadout();
-  const budget = loadInterruptBudget();
+  const budgetRevision = useSandbox((s) => s.budgetRevision);
+  // Re-read when the revision moves; the value itself is storage-backed.
+  const budget = useMemo(() => {
+    void budgetRevision;
+    return loadInterruptBudget();
+  }, [budgetRevision]);
   const heldEvents = useSandbox((s) => s.heldEvents);
   const handled = new Set([...directives.map((entry) => entry.eventId), ...heldEvents]);
   return events
@@ -170,6 +175,7 @@ export function DossierRail() {
   const openDossier = useSandbox((s) => s.openDossier);
   const stepPrimary = useSandbox((s) => s.stepPrimary);
   const openBriefing = useSandbox((s) => s.openBriefing);
+  const level = useSandbox((s) => s.level);
   const tab = useSandbox((s) => s.railTab);
   const setTab = useSandbox((s) => s.setRailTab);
   const arrivalQueue = useSandbox((s) => s.arrivalQueue);
@@ -188,7 +194,14 @@ export function DossierRail() {
   const tabs: TabStripTab[] = [
     { id: "dossier", label: "DOSSIER" },
     { id: "inbox", label: `INBOX ${queued.length}` },
-    { id: "log", label: `LOG ${mergeFeed(events, directives).length}` },
+    {
+      id: "log",
+      label:
+        "LOG " +
+        mergeFeed(events, directives).filter((entry) =>
+          entry.event ? entry.event.level <= level && entry.event.day <= day : true,
+        ).length,
+    },
   ];
 
   return (

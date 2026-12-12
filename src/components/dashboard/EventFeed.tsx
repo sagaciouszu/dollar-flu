@@ -77,7 +77,11 @@ export function LogBody({ virtualize = false, emptyAction, className }: LogBodyP
   // focused row is located by its index in the shown entries.
   useEffect(() => {
     if (!focusedEvent || focusedIndex < 0) return;
-    const row = feedRef.current?.querySelectorAll("li")[focusedIndex];
+    // Virtualised rows outside the window are not in the DOM; the feed
+    // scrolls its virtualiser to the focused key instead.
+    const row = [...(feedRef.current?.querySelectorAll("[data-entry-key]") ?? [])].find(
+      (el) => el.getAttribute("data-entry-key") === focusedEvent,
+    );
     row?.scrollIntoView({ block: "nearest" });
   }, [focusedEvent, focusedIndex]);
 
@@ -203,6 +207,7 @@ export function LogBody({ virtualize = false, emptyAction, className }: LogBodyP
             entries={entries}
             onOpen={activate}
             virtualize={virtualize}
+            focusKey={focusedEvent ?? undefined}
             className="h-full"
           />
         </div>

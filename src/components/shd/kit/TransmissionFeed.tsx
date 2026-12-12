@@ -1,6 +1,6 @@
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { type ReactNode, useRef } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 import type { EventSeverity, Level } from "@/sim/types";
 
@@ -24,6 +24,8 @@ export interface TransmissionFeedProps {
    * this mode so the virtualizer can measure it.
    */
   virtualize?: boolean;
+  /** Entry that just received focus; the virtual window scrolls to it. */
+  focusKey?: string;
   className?: string;
 }
 
@@ -91,10 +93,12 @@ function TransmissionRow({
 function VirtualTransmissionFeed({
   entries,
   onOpen,
+  focusKey,
   className,
 }: {
   entries: Array<TransmissionFeedEntry>;
   onOpen?: (key: string) => void;
+  focusKey?: string;
   className?: string;
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -108,6 +112,14 @@ function VirtualTransmissionFeed({
     initialRect: { width: 0, height: 600 },
   });
 
+  // A focused row may sit outside the mounted window; scroll the virtualiser
+  // to its index instead of querying DOM that is not there.
+  useEffect(() => {
+    if (!focusKey) return;
+    const index = entries.findIndex((entry) => entry.key === focusKey);
+    if (index >= 0) virtualizer.scrollToIndex(index, { align: "auto" });
+  }, [focusKey, entries, virtualizer]);
+
   return (
     <div ref={scrollRef} data-virtualized="" className={cn("min-h-0 overflow-y-auto", className)}>
       <ul className="relative" style={{ height: `${virtualizer.getTotalSize()}px` }}>
@@ -119,6 +131,7 @@ function VirtualTransmissionFeed({
               key={entry.key}
               ref={virtualizer.measureElement}
               data-index={item.index}
+              data-entry-key={entry.key}
               data-fresh={fresh ? "" : undefined}
               data-severity={entry.severity}
               data-kind={entry.kind}
@@ -152,6 +165,7 @@ export function TransmissionFeed({
   onOpen,
   emptyAction,
   virtualize = false,
+  focusKey,
   className,
 }: TransmissionFeedProps) {
   if (entries.length === 0) {
@@ -165,13 +179,21 @@ export function TransmissionFeed({
   }
 
   if (virtualize && entries.length > VIRTUAL_THRESHOLD) {
-    return <VirtualTransmissionFeed entries={entries} onOpen={onOpen} className={className} />;
+    return (
+      <VirtualTransmissionFeed
+        entries={entries}
+        onOpen={onOpen}
+        focusKey={focusKey}
+        className={className}
+      />
+    );
   }
 
   return (
     <ul className={cn("flex flex-col", className)}>
       {entries.map((entry, index) => (
         <li
+          data-entry-key={entry.key}
           key={entry.key}
           data-fresh={index === 0 ? "" : undefined}
           data-severity={entry.severity}

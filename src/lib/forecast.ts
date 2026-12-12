@@ -169,13 +169,13 @@ function cashItem(input: ForecastInput, world: PatchEpi): ForecastItem | null {
 function measureItems(input: ForecastInput): ForecastItem[] {
   return input.config.interventions
     .filter((entry) => entry.endDay === input.day + 1)
-    .map((entry) => {
+    .map((entry, index) => {
       const name = INTERVENTION_LABELS[entry.kind];
       const consequence = TRAVEL_KINDS.has(entry.kind)
         ? "travel resumes and new patches can be seeded again"
         : "its protection lapses";
       return {
-        id: `measure:${entry.kind}:${entry.startDay}`,
+        id: `measure:${entry.kind}:${entry.startDay}:${index}`,
         kind: "measure",
         order: FORECAST_ORDER.measure,
         label: name.toUpperCase(),

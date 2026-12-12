@@ -83,6 +83,13 @@ function AppShell() {
   const level = useSandbox((s) => s.level);
   const selected = useSandbox((s) => s.selectedPatch);
   const day = useSandbox((s) => s.day);
+  const dossierEventId = useSandbox((s) => s.dossierEvent);
+  const runEvents = useSandbox((s) => s.events);
+  // With a decision open, 1-3 are orders and 4 is the only speed key left.
+  const openOrders =
+    (dossierEventId
+      ? (runEvents.find((entry) => eventKey(entry) === dossierEventId)?.actions?.length ?? 0)
+      : 0) > 0;
 
   // Declared after the URL init effect on purpose: effects run in order, so a
   // deep link is read before the app rewrites the query with the live view.
@@ -219,7 +226,13 @@ function AppShell() {
             items={[
               { key: "SPACE", label: "AUTOPLAY" },
               { key: "→", label: "STEP DAY" },
-              { key: "1-4", label: "Speed" },
+              ...(openOrders
+                ? [
+                    { key: "1-3", label: "ORDERS" },
+                    { key: "0", label: "HOLD" },
+                    { key: "4", label: "SPEED" },
+                  ]
+                : [{ key: "1-4", label: "SPEED" }]),
               mapFocused
                 ? { key: "ESC", label: "Exit focus" }
                 : selected

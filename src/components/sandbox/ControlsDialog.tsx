@@ -38,6 +38,8 @@ export function InterruptSettings() {
     const next = { ...budget, [category]: value };
     setBudget(next);
     saveInterruptBudget(next);
+    // Mounted rails read the saved budget; bump so their lists refresh now.
+    useSandbox.getState().bumpBudget();
   };
 
   return (

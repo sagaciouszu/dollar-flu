@@ -324,6 +324,14 @@ export function DossierBody({ event }: { event: EventRecord }) {
         >
           <Play aria-hidden="true" /> Resume
         </BracketButton>
+        <BracketButton
+          size="sm"
+          variant="ghost"
+          aria-label="Dismiss dossier"
+          onClick={closeDossier}
+        >
+          <X aria-hidden="true" />
+        </BracketButton>
       </div>
     </Dossier>
   );
