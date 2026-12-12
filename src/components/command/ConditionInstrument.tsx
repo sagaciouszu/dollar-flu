@@ -112,7 +112,13 @@ function ConditionReadout({ condition }: { condition: ConditionState }) {
         >
           {condition.glyph}
         </span>
-        <span aria-live="polite" className="hud-title min-w-0 text-lg leading-none font-semibold">
+        {/* One polite, atomic region per change: only the ladder word lives in
+            it, so a daily days-to-failure update never re-announces. */}
+        <span
+          aria-live="polite"
+          aria-atomic="true"
+          className="hud-title min-w-0 text-lg leading-none font-semibold"
+        >
           {condition.label}
         </span>
       </div>
@@ -145,17 +151,30 @@ function LiveConditionInstrument() {
  * the status rail is hidden: a chip from sm up and a plain condition line on
  * the narrowest widths. Word and glyph always travel with the tone.
  */
-export function ConditionChip({ condition }: { condition?: ConditionState }) {
-  if (condition) return <ConditionChipReadout condition={condition} />;
-  return <LiveConditionChip />;
+export function ConditionChip({
+  condition,
+  focused = false,
+}: {
+  condition?: ConditionState;
+  /** Map focus unmounts the status rail, so the chip must stay readable at lg. */
+  focused?: boolean;
+}) {
+  if (condition) return <ConditionChipReadout condition={condition} focused={focused} />;
+  return <LiveConditionChip focused={focused} />;
 }
 
-function LiveConditionChip() {
+function LiveConditionChip({ focused }: { focused: boolean }) {
   const { condition } = useSituationReadout();
-  return <ConditionChipReadout condition={condition} />;
+  return <ConditionChipReadout condition={condition} focused={focused} />;
 }
 
-function ConditionChipReadout({ condition }: { condition: ConditionState }) {
+function ConditionChipReadout({
+  condition,
+  focused,
+}: {
+  condition: ConditionState;
+  focused: boolean;
+}) {
   return (
     <span
       role="note"
@@ -164,7 +183,10 @@ function ConditionChipReadout({ condition }: { condition: ConditionState }) {
       data-condition={condition.id}
       data-tone={condition.tone}
       className={cn(
-        "inline-flex min-w-0 items-center gap-1 font-data text-xs uppercase tracking-widest lg:hidden",
+        "inline-flex min-w-0 items-center gap-1 font-data text-xs uppercase tracking-widest",
+        // The status rail owns the readout at lg; while the map is focused that
+        // rail is unmounted, so the chip is the only condition readout left.
+        !focused && "lg:hidden",
         "sm:border sm:border-current sm:px-1.5 sm:py-0.5",
         TONE_TEXT[condition.tone],
       )}
@@ -172,7 +194,9 @@ function ConditionChipReadout({ condition }: { condition: ConditionState }) {
       <span aria-hidden="true" className="shrink-0">
         {condition.glyph}
       </span>
-      <span className="truncate">{condition.label}</span>
+      <span aria-live="polite" aria-atomic="true" className="truncate">
+        {condition.label}
+      </span>
     </span>
   );
 }

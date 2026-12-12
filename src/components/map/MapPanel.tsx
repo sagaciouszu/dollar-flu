@@ -42,7 +42,7 @@ export function MapPanel({
 
   // Legend-driven layer switches: a hidden layer is dimmed to the background.
   const dim = (kind: string) =>
-    `transition-opacity duration-200 ${hiddenLayers.has(kind) ? "opacity-20" : ""}`;
+    `transition-opacity duration-200 motion-reduce:transition-none ${hiddenLayers.has(kind) ? "opacity-20" : ""}`;
   const toggleLayer = (kind: string) =>
     setHiddenLayers((current) => {
       const next = new Set(current);
