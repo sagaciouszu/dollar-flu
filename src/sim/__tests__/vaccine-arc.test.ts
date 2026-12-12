@@ -86,9 +86,11 @@ describe("vaccine arc behaviour", () => {
     const mem = () => memory(["vaccine-trial-failure", "vaccine-retrial-offer"]);
     const early = context({ day: 159, entries: [reissued], trustPublicHealth: 0.5 });
     expect(fired(early, mem())).not.toContain("vaccine-retrial-result");
+    expect(fired(early, mem())).not.toContain("vaccine-retrial-success");
 
     const trusted = context({ day: 160, entries: [reissued], trustPublicHealth: 0.5 });
-    const success = recordOf(trusted, mem(), "vaccine-retrial-result");
+    const success = recordOf(trusted, mem(), "vaccine-retrial-success");
+    expect(fired(trusted, mem())).not.toContain("vaccine-retrial-result");
     expect(success?.effects?.measure?.kind).toBe("massVax");
     expect(success?.effects?.measure?.strength).toBe(0.45);
     expect(success?.effects?.measure?.days).toBe(120);
@@ -96,21 +98,23 @@ describe("vaccine arc behaviour", () => {
 
     const doubted = context({ day: 160, entries: [reissued], trustPublicHealth: 0.2 });
     const setback = recordOf(doubted, mem(), "vaccine-retrial-result");
+    expect(fired(doubted, mem())).not.toContain("vaccine-retrial-success");
     expect(setback?.effects?.measure?.kind).toBe("massVax");
     expect(setback?.effects?.measure?.strength).toBe(0);
     expect(setback?.effects?.trustPublicHealth).toBeLessThan(0);
   });
 
   it("caps the arc at two retrials", () => {
-    const result = byId("vaccine-retrial-result");
-    expect(result?.repeat?.max).toBe(2);
-    const mem = memory(["vaccine-trial-failure", "vaccine-retrial-offer"]);
-    mem.counts.set("vaccine-retrial-result", 2);
-    const ctx = context({
-      day: 300,
-      entries: [{ kind: "massVax", startDay: 200, strength: 0.9 }],
-    });
-    expect(fired(ctx, mem)).not.toContain("vaccine-retrial-result");
+    for (const id of ["vaccine-retrial-result", "vaccine-retrial-success"]) {
+      expect(byId(id)?.repeat?.max, id).toBe(2);
+      const mem = memory(["vaccine-trial-failure", "vaccine-retrial-offer"]);
+      mem.counts.set(id, 2);
+      const ctx = context({
+        day: 300,
+        entries: [{ kind: "massVax", startDay: 200, strength: 0.9 }],
+      });
+      expect(fired(ctx, mem), id).not.toContain(id);
+    }
   });
 
   it("does not replace a stronger directed campaign with the distribution ramp", () => {
@@ -129,6 +133,7 @@ describe("vaccine arc behaviour", () => {
       "vaccine-fallout",
       "vaccine-retrial-offer",
       "vaccine-retrial-result",
+      "vaccine-retrial-success",
     ]) {
       const archiveId = byId(id)?.archiveId;
       expect(archiveId, id).toBeDefined();
