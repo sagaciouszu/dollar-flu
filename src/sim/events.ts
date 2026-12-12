@@ -308,6 +308,20 @@ const outsideUsInfected = (ctx: EventContext): boolean => {
 };
 
 /**
+ * Civil-order read, mirroring src/lib/unrest.ts (the lens keeps the UI copy).
+ * Strain and distrust dominate; case density adds the rest; troops suppress
+ * the street score but not the cause.
+ */
+const civilOrderScore = (ctx: EventContext, patch: PatchId = "US-NY-NYC"): number => {
+  const clamp01 = (value: number): number => Math.min(1, Math.max(0, value));
+  const strain = clamp01((ctx.strain ?? 0) / 100);
+  const distrust = clamp01(1 - governmentTrustOf(ctx));
+  const density = clamp01(prevalence(ctx, patch) * 50);
+  const raw = 0.4 * strain + 0.4 * distrust + 0.15 * density;
+  return clamp01(raw - (measurePresent(ctx, "guardDeployment") ? 0.25 : 0));
+};
+
+/**
  * The ambient event programme. `act` places each beat in the run's six-act
  * pacing (Emergence 0, Detection 1, First wave 2, Strain 3, Second wave 4,
  * Endgame 5); `voice` names the register of the body, and `attribution` the
@@ -329,7 +343,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
     body: "SHD network online. Analyst assigned: outbreak watch.",
     severity: "info",
     when: (ctx) => ctx.day === 0,
-    lore: "Your post is the watch desk. Each day brings transmissions; some put orders on the table. Read the dossier, weigh each order's effect and cost, and issue one, or hold. Orders are irreversible, and the clock only moves when you advance it. Hospitals, public trust, social strain and cash are the four pressures you balance. If the situation breaks, Directive 51 activates this division and the watch becomes the response. Contain the outbreak to end the run early; reach the horizon if you cannot.",
+    lore: "Watch desk active. Hospitals, trust, strain and cash are tracked; the clock moves on your mark.",
   },
   {
     id: "index-cluster",
@@ -530,7 +544,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
     severity: "danger",
     requires: ["us-emergency"],
     when: () => true,
-    lore: "The order is older than the outbreak: a 2007 directive for continuity of government, dormant until the country needs someone who can act without a chain of command. That is now. The desk you have been watching from is the response. Nothing about your authority changed; everything about its weight did.",
+    lore: "Continuity order in effect. Authority unchanged; operational weight increased.",
   },
   {
     id: "vaccine-release",
@@ -1058,6 +1072,24 @@ export const DEFAULT_EVENTS: EventDef[] = [
     actions: ["public-address", "impose-curfew", "order-lockdown"],
   },
   {
+    id: "civil-order-watch",
+    minDay: 10,
+    act: 1,
+    voice: "analyst",
+    attribution: "SHD analyst desk, civil-order index",
+    archiveId: "GP-06-08",
+    related: ["GP-06-04", "GP-03-02"],
+    level: 1,
+    title: "Civil order: watch",
+    body: "Analyst assessment: the civil-order index has entered the watch band. Strain and distrust are both climbing, and no single event explains the reading. Watch is not a prediction; it is a request to look.",
+    severity: "warning",
+    requires: ["nyc-emergency"],
+    when: (ctx) => {
+      const score = civilOrderScore(ctx);
+      return score >= 0.35 && score < 0.55;
+    },
+  },
+  {
     id: "civil-unrest",
     minDay: 10,
     act: 2,
@@ -1100,6 +1132,90 @@ export const DEFAULT_EVENTS: EventDef[] = [
     stats: (ctx) => [{ label: "Gov trust", value: Math.round(governmentTrustOf(ctx) * 100) + "%" }],
     lore: "This is the part the order did not mention: the guard does not leave when the streets go quiet, because the quiet is the reason it stays. Every checkpoint is a reminder of who ordered it. The trust it spends now is spent for good. There is no ceremony for standing down, and no way to un-occupy a memory.",
     actions: ["address-city-major"],
+  },
+  {
+    id: "unrest-unanswered",
+    minDay: 18,
+    act: 2,
+    voice: "human",
+    attribution: "Borough stringer report, compiled by the SHD desk",
+    archiveId: "GP-06-07",
+    related: ["GP-06-04", "GP-06-02"],
+    level: 2,
+    patch: "US-NY-NYC-BX",
+    title: "The unrest gets no answer",
+    body: "The crowds that met the checkpoints last week are still there, and no order has been issued in reply. Two precincts are dark, a food depot is being emptied by hand, and the desk's three drafted orders sit unsigned.",
+    severity: "danger",
+    requires: ["civil-unrest"],
+    when: (ctx) =>
+      governmentTrustOf(ctx) < 0.2 &&
+      !measurePresent(ctx, "guardDeployment") &&
+      !measurePresent(ctx, "curfew"),
+    effects: { trustGovernment: -0.03 },
+    stats: (ctx) => [
+      { label: "Gov trust", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
+      { label: "Strain", value: String(Math.round(ctx.strain ?? 0)) },
+    ],
+    actions: ["address-city-major", "deploy-guard", "impose-curfew"],
+  },
+  {
+    id: "riot-band",
+    minDay: 22,
+    act: 2,
+    voice: "human",
+    attribution: "Borough stringer report, compiled by the SHD desk",
+    archiveId: "GP-06-08",
+    related: ["GP-06-04", "GP-06-02"],
+    level: 2,
+    patch: "US-NY-NYC-BK",
+    title: "The city reaches the riot band",
+    body: "A hardware store on Flatbush is open front to back, its shelves handed out through the windows. Two fires run unchecked; the fire companies will not cross the avenue without an escort. On the corner a man with a megaphone reads the emergency orders aloud, and the crowd boos each number as it comes.",
+    severity: "danger",
+    requires: ["unrest-unanswered"],
+    when: (ctx) => civilOrderScore(ctx) >= 0.75,
+    effects: { trustGovernment: -0.04 },
+    stats: (ctx) => [
+      { label: "Civil order", value: String(Math.round(civilOrderScore(ctx) * 100)) + "/100" },
+      { label: "Gov trust", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
+    ],
+    actions: ["impose-curfew", "deploy-guard", "address-city-major", "order-lockdown"],
+  },
+  {
+    id: "pacification-holds",
+    minDay: 34,
+    act: 2,
+    voice: "analyst",
+    attribution: "SHD analyst desk, civil-order note",
+    archiveId: "GP-03-06",
+    related: ["GP-03-03", "GP-06-04"],
+    level: 1,
+    patch: "US-NY",
+    title: "Pacification holds",
+    body: "Analyst assessment: the curfew is being kept and the checkpoints are quiet. Order is up; consent is not measured. The guard is not leaving while the quiet lasts, and the quiet is the only reason it stays.",
+    severity: "info",
+    requires: ["occupied-city"],
+    when: (ctx) => measurePresent(ctx, "guardDeployment") && governmentTrustOf(ctx) >= 0.3,
+    stats: (ctx) => [{ label: "Gov trust", value: Math.round(governmentTrustOf(ctx) * 100) + "%" }],
+    lore: "The checkpoints will outlast the emergency that justified them. That is how occupations are built: one quiet week at a time.",
+    actions: ["address-city-major"],
+  },
+  {
+    id: "checkpoint-incident",
+    minDay: 36,
+    act: 2,
+    voice: "human",
+    attribution: "Guard company log, Queens checkpoint, quoted by the SHD desk",
+    archiveId: "GP-03-06",
+    related: ["GP-03-03", "GP-06-04"],
+    level: 2,
+    patch: "US-NY-NYC-QN",
+    title: "Incident at the Queens line",
+    body: "A family is turned back at the Queens checkpoint for lacking a work pass. The queue starts shouting, a guard fires a warning volley, and one man goes down with a leg wound. The barrier is down before the ambulance is called.",
+    severity: "danger",
+    requires: ["occupied-city"],
+    when: (ctx) => measurePresent(ctx, "guardDeployment") && governmentTrustOf(ctx) < 0.3,
+    effects: { trustGovernment: -0.03 },
+    actions: ["address-city-major", "public-address"],
   },
   {
     id: "court-invalidation",
@@ -1197,7 +1313,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
     related: ["GP-05-02", "GP-05-04"],
     level: 1,
     title: "Vaccine safety shock",
-    body: "Reports of severe adverse events following vaccination trigger a safety shock. Confidence in public-health authorities falls and the mass vaccination campaign is paused for 14 days. The player must re-issue vaccination once the pause ends to resume the campaign.",
+    body: "Reports of severe adverse events following vaccination trigger a safety shock. Confidence in public-health authorities falls and the mass vaccination campaign stands paused for 14 days; no site reopens without a new order from the desk.",
     severity: "danger",
     nature: "emergent",
     when: (ctx) => {
@@ -1278,10 +1394,26 @@ export const DEFAULT_EVENTS: EventDef[] = [
     level: 1,
     patch: "US-MD",
     title: "Retrial authorised",
-    body: "The board authorises a second campaign on the candidate developed from the New York samples. Re-issue mass vaccination from the response controls; the board reads the trial from the campaign's start day. Enrolment is voluntary, the first result is printed on the consent page, and no site opens until its cold chain is certified. Doses are the constraint: the candidate is being produced in converted facilities at a fraction of the demand, and the campaign that follows will be a cohort, not a country. If the candidate protects, the record will show it. If it does not, the board will say so in the same forum it used for the first result.",
+    body: "The board authorises a second campaign on the candidate developed from the New York samples, and the board reads the trial from the campaign's start day. Enrolment is voluntary, the first result is printed on the consent page, and no site opens until its cold chain is certified. Doses are the constraint: the candidate is being produced in converted facilities at a fraction of the demand, and the campaign that follows will be a cohort, not a country. If the candidate protects, the record will show it. If it does not, the board will say so in the same forum it used for the first result.",
     severity: "info",
     requires: ["vaccine-trial-failure"],
     when: () => true,
+  },
+  {
+    id: "retrial-unclaimed",
+    minDay: 55,
+    act: 4,
+    voice: "analyst",
+    attribution: "SHD analyst desk, vaccine programme note",
+    archiveId: "GP-05-10",
+    related: ["GP-05-07", "GP-05-08"],
+    level: 1,
+    title: "The retrial is never claimed",
+    body: "Analyst assessment: the board authorised a second campaign and no campaign is running. The enrolment sites are staffed, the cold chain is certified, and the doses are sitting. A held order is still a decision; this one is costing the only cohort that volunteered.",
+    severity: "warning",
+    requires: ["vaccine-retrial-offer"],
+    when: (ctx) => !massVaxPresent(ctx),
+    effects: { trustPublicHealth: -0.02 },
   },
   {
     id: "vaccine-retrial-result",

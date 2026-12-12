@@ -654,6 +654,67 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     ],
     body: 'CERA field memorandum, Farley consolidation period, distribution to team leads. "Effective immediately: answer questions with numbers where numbers exist and with the word unknown where they do not. Do not repeat a rumour in order to deny it. Do not promise a date you have not been given. Do not identify a body before the family has been notified, and do not use the word stable for a patient who is not. The population is keeping score. Every correction we make will be compared to what we said first, so say less and say it carefully."',
   },
+  {
+    id: "GP-03-06",
+    chapter: "03-dark-zone",
+    title: "Pacification ledger",
+    register: "analyst",
+    provenance: "inference",
+    subject: { kind: "place", id: "new-york" },
+    unlocks: { eventIds: ["pacification-holds", "checkpoint-incident"] },
+    related: ["GP-03-03", "GP-06-04"],
+    sources: [
+      DOSSIER +
+        " section 8 (later canon: checkpoints became furniture; a long war after the acute phase)",
+      DOSSIER + " section 3 (quarantine friction at borough checkpoints)",
+    ],
+    body: "Analyst assessment: the occupation is holding. Checkpoints at the bridges are manned, the curfew is enforced, and reported crime inside the sealed zone is down for the third week. The same ledger shows the cost. Arrests at the Queens line outnumber treatments at the field clinic, two supply convoys have been turned back by their own escorts, and the guard's requests for relief rotations go unanswered. Order is not consent. The streets are quieter because the street is outnumbered, not because it agrees. Sustainability: unknown. The force is not.",
+  },
+  {
+    id: "GP-06-07",
+    chapter: "06-aftermath",
+    title: "Note left at the watch desk",
+    register: "human",
+    provenance: "inference",
+    subject: { kind: "agency", id: "shd" },
+    unlocks: { eventIds: ["unrest-unanswered"] },
+    related: ["GP-06-04", "GP-03-06"],
+    sources: [
+      DOSSIER + " section 3 (quarantine friction at borough checkpoints)",
+      DOSSIER + " section 8 (later canon: checkpoints became furniture; the long war continues)",
+    ],
+    body: 'Photocopied note, found in the duty log. "You had three orders drafted by Tuesday and you issued none. We watched the checkpoints go unmanned and we watched the depot empty. I am not writing to blame the desk; I am writing because the men who stood down were told a decision was coming. It did not come. The crowd is not a weather event. It is a question, repeated, and the answer it keeps getting is silence. If this reaches the next shift: the cost of waiting is not zero. It is paid by someone, and it is usually not the person who waited."',
+  },
+  {
+    id: "GP-06-08",
+    chapter: "06-aftermath",
+    title: "Analyst assessment: the civil-order index",
+    register: "analyst",
+    provenance: "inference",
+    subject: { kind: "place", id: "new-york" },
+    unlocks: { eventIds: ["civil-order-watch", "riot-band"] },
+    related: ["GP-06-04", "GP-03-02"],
+    sources: [
+      DOSSIER + " section 3 (quarantine friction and unrest in the sealed city)",
+      DOSSIER + " section 8 (later canon: checkpoints became furniture; the long war continues)",
+    ],
+    body: "Analyst assessment: civil order is reported as one index, not a mood. Four bands: calm, watch, protest, riot. The index weights accumulated strain and distrust of government most heavily, adds case density and recent unrest, and subtracts for troops on the street. That last term is the one to read carefully. A deployment lowers the index without lowering the cause; the strain and distrust it creates return through the other terms, usually after the troops are thanked. Band edges are administrative, not natural. A city does not become a riot at a number. The number is how we agree to see it.",
+  },
+  {
+    id: "GP-05-10",
+    chapter: "05-response",
+    title: "Retrial enrolment notice",
+    register: "human",
+    provenance: "inference",
+    subject: { kind: "agency", id: "public-health-authority" },
+    unlocks: { eventIds: ["retrial-unclaimed"] },
+    related: ["GP-05-07", "GP-05-08"],
+    sources: [
+      DOSSIER + " section 6 (wiki: Kandel's vaccine research fed the broad-spectrum antiviral)",
+      DOSSIER + " section 2 (canon: a new vaccine was in early testing)",
+    ],
+    body: 'CERA medical wing, voluntary enrolment notice. Candidate: New York isolate, second campaign. Eligibility: adult, no acute febrile illness, no enrolment in the first campaign. Risks: local reaction, fever, unknown long-term outcome. The first readout found no protection; this notice does not claim otherwise. Participants are observed for sixty days. Compensation is limited to transport and lost wages, paid in cash. Site capacity is limited to the doses on hand. A handwritten line at the bottom: "If you are reading this because the sites never opened, keep the notice. It is the only proof the board asked."',
+  },
 ];
 
 export const CHAPTER_UNLOCK_ENTRY: Record<ChapterId, string> = {
