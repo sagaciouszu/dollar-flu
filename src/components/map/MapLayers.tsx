@@ -99,6 +99,7 @@ export function MapLayers({
           onHover={(id, point) => handleHover(id, point as unknown as MouseEvent)}
           width={WIDTH}
           height={HEIGHT}
+          globe={level === 0}
         />
       </Suspense>
     );

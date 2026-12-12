@@ -1,6 +1,13 @@
-import { geoCentroid, geoGraticule10, geoOrthographic, geoPath } from "d3-geo";
+import { geoCentroid, geoDistance, geoGraticule10, geoOrthographic, geoPath } from "d3-geo";
 import type { Feature, FeatureCollection } from "geojson";
-import { Application, Container, type FederatedPointerEvent, Graphics } from "pixi.js";
+import {
+  Application,
+  Container,
+  type FederatedPointerEvent,
+  Graphics,
+  Text,
+  TextStyle,
+} from "pixi.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { geoContext } from "@/components/map/pixi/geo-context";
 import type { ProjectedMap } from "@/components/map/projection";
@@ -45,6 +52,8 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
   const layerRef = useRef<Container | null>(null);
   const graphicsRef = useRef(new Map<PatchId, Graphics>());
   const gridRef = useRef<Graphics | null>(null);
+  const labelsRef = useRef<Container | null>(null);
+  const textRef = useRef(new Map<PatchId, Text>());
   const rotationRef = useRef({ lon: 74, lat: -30 });
   const dragRef = useRef<{ x: number; y: number } | null>(null);
   /** Where the globe is easing to after a selection, or null for the idle turn. */
@@ -74,11 +83,15 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
     if (!app || !layer) return;
     const current = propsRef.current;
     const scale = Math.min(app.screen.width / width, app.screen.height / height);
+    const originX = (app.screen.width - width * scale) / 2;
+    const originY = (app.screen.height - height * scale) / 2;
     layer.scale.set(scale);
-    layer.position.set(
-      (app.screen.width - width * scale) / 2,
-      (app.screen.height - height * scale) / 2,
-    );
+    layer.position.set(originX, originY);
+    const labels = labelsRef.current;
+    if (labels) {
+      labels.scale.set(scale);
+      labels.position.set(originX, originY);
+    }
     const globeProjection = current.globe
       ? geoOrthographic()
           .rotate([rotationRef.current.lon, rotationRef.current.lat])
@@ -152,6 +165,46 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
       graphics.setStrokeStyle({ width: active ? 2 : 0.8, color: active ? 0xffffff : 0x9aa2a8 });
       graphics.stroke();
     }
+
+    // Labels travel with the globe and disappear over its horizon. The SVG
+    // label layout can be empty at a level, so fall back to the most populous
+    // regions plus whatever is selected: readable, never label soup.
+    const ranked = [...regions]
+      .sort((a, b) => b.population - a.population)
+      .slice(0, 20)
+      .map((region) => region.patchId);
+    const labelSet = new Set(ranked);
+    if (current.selected) labelSet.add(current.selected);
+    for (const region of regions) {
+      let text = textRef.current.get(region.patchId);
+      if (!text) {
+        text = new Text({
+          text: region.name,
+          style: new TextStyle({
+            fontFamily: "Share Tech Mono, monospace",
+            fontSize: 12,
+            fill: 0xc8cfd4,
+            letterSpacing: 1,
+          }),
+        });
+        text.anchor.set(0.5);
+        textRef.current.set(region.patchId, text);
+        labelsRef.current?.addChild(text);
+      }
+      // Keep type at the 12px floor on screen whatever the viewBox scale.
+      text.scale.set(1 / scale);
+      if (!globeProjection || (labelSet && !labelSet.has(region.patchId))) {
+        text.visible = false;
+        continue;
+      }
+      const [lon, lat] = geoCentroid(region.feature);
+      const facing =
+        geoDistance([lon, lat], [-rotationRef.current.lon, -rotationRef.current.lat]) <
+        Math.PI / 2 - 0.08;
+      const point = facing ? globeProjection([lon, lat]) : null;
+      text.visible = Boolean(point);
+      if (point) text.position.set(point[0], point[1]);
+    }
   }, [regions, width, height]);
 
   useEffect(() => {
@@ -175,13 +228,17 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
           return;
         }
         host.appendChild(app.canvas);
+        // The render loop is what drives the idle turn; start it explicitly.
+        app.start();
         // Dev-only handle so the rendered field can be inspected from the console.
         if (import.meta.env.DEV) {
           (window as Window & { __pixiMap?: Application }).__pixiMap = app;
         }
         const layer = new Container();
-        app.stage.addChild(layer);
+        const labels = new Container();
+        app.stage.addChild(layer, labels);
         layerRef.current = layer;
+        labelsRef.current = labels;
         // Drag to turn the globe; the stage owns the gesture so regions keep
         // their own click handling.
         app.stage.eventMode = "static";
@@ -241,6 +298,7 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
       appRef.current = null;
       layerRef.current = null;
       graphicsRef.current.clear();
+      textRef.current.clear();
       // Only destroy a fully initialised app; destroying mid-init throws in
       // Pixi's resize plugin.
       if (app.renderer) app.destroy(true, { children: true });
