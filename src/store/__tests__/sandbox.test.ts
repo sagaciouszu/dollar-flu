@@ -1,4 +1,5 @@
 import { conditionOf } from "@/lib/condition";
+import { INTERRUPT_BUDGET_KEY } from "@/lib/settings";
 import { DEFAULT_INTERRUPT_BUDGET, shouldAutoPause } from "@/lib/triage";
 import { combinedModifier } from "@/sim/interventions";
 import { PRESETS } from "@/sim/presets";
@@ -286,4 +287,40 @@ it("keeps autoplay running through a collapse when auto-pause is off", () => {
   store.getState().play();
   store.getState().advanceDays(1);
   expect(store.getState().playing).toBe(true);
+});
+
+it("reads the saved interruption budget when auto-pausing", () => {
+  const silenced = Object.fromEntries(
+    Object.keys(DEFAULT_INTERRUPT_BUDGET).map((category) => [category, false]),
+  );
+  window.localStorage.setItem(INTERRUPT_BUDGET_KEY, JSON.stringify(silenced));
+  try {
+    const store = createSandboxStore({ seed: () => 7 });
+    store.getState().start(PRESETS.canon);
+    store.getState().play();
+    store.getState().advanceDays(3);
+    // Day 3 carries a decision and an archive-linked warning; with every
+    // category silenced nothing may interrupt, so the clock keeps running.
+    expect(store.getState().playing).toBe(true);
+  } finally {
+    window.localStorage.removeItem(INTERRUPT_BUDGET_KEY);
+  }
+});
+
+it("interrupts for a category the saved budget enables", () => {
+  window.localStorage.setItem(
+    INTERRUPT_BUDGET_KEY,
+    JSON.stringify({ ...DEFAULT_INTERRUPT_BUDGET, decision: false, lore: true }),
+  );
+  try {
+    const store = createSandboxStore({ seed: () => 7 });
+    store.getState().start(PRESETS.canon);
+    store.getState().play();
+    store.getState().advanceDays(1);
+    // The first export warning is archive-linked (lore): with decisions off,
+    // only the lore flag can stop the clock here.
+    expect(store.getState().playing).toBe(false);
+  } finally {
+    window.localStorage.removeItem(INTERRUPT_BUDGET_KEY);
+  }
 });

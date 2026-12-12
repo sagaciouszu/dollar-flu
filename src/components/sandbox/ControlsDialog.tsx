@@ -1,7 +1,83 @@
 import { SlidersHorizontal } from "lucide-react";
 import { useState } from "react";
 import { ControlTabs } from "@/components/sandbox/ControlTabs";
-import { BracketButton, TerminalDialog } from "@/components/shd/kit";
+import { BracketButton, SegmentedBool, SettingRow, TerminalDialog } from "@/components/shd/kit";
+import { loadInterruptBudget, saveInterruptBudget } from "@/lib/settings";
+import type { InterruptBudget, TriageCategory } from "@/lib/triage";
+import { useSandbox } from "@/store/sandbox";
+
+interface InterruptRow {
+  id: TriageCategory;
+  label: string;
+  hint: string;
+}
+
+/** Every interruption category in the budget's own order. */
+const INTERRUPT_ROWS: InterruptRow[] = [
+  { id: "decision", label: "Decisions", hint: "Arrivals that need an order" },
+  { id: "collapse", label: "Collapse", hint: "COLLAPSE ALWAYS INTERRUPTS" },
+  { id: "capacity", label: "Capacity", hint: "Hospitals, beds and load" },
+  { id: "trust", label: "Trust", hint: "Confidence and unrest" },
+  { id: "money", label: "Money", hint: "Funding and the banks" },
+  { id: "travel", label: "Travel", hint: "Borders and movement" },
+  { id: "lore", label: "Lore", hint: "Archive and colour" },
+];
+
+/**
+ * The interruption budget: which arrival categories may hold the clock and
+ * open the dossier, plus the auto-pause switch for the whole autoplay loop.
+ * Toggles persist immediately; collapse is the run's condition, so its row is
+ * locked on and says why.
+ */
+export function InterruptSettings() {
+  const autoPause = useSandbox((s) => s.autoPause);
+  const setAutoPause = useSandbox((s) => s.setAutoPause);
+  const [budget, setBudget] = useState<InterruptBudget>(() => loadInterruptBudget());
+
+  const update = (category: TriageCategory, value: boolean): void => {
+    const next = { ...budget, [category]: value };
+    setBudget(next);
+    saveInterruptBudget(next);
+  };
+
+  return (
+    <div className="flex flex-col gap-2">
+      <span className="hud-meta">Interruptions</span>
+      <p className="text-xs text-muted-foreground">
+        Interrupt-tier arrivals hold the clock and open the dossier; queued arrivals wait in the
+        inbox.
+      </p>
+      <div className="flex flex-col">
+        <SettingRow
+          label="Auto-pause"
+          hint="Hold autoplay on an interrupt or a collapsing condition"
+        >
+          <SegmentedBool aria-label="Auto-pause" value={autoPause} onChange={setAutoPause} />
+        </SettingRow>
+        {INTERRUPT_ROWS.map((row) =>
+          row.id === "collapse" ? (
+            <SettingRow key={row.id} label={row.label} hint={row.hint}>
+              <SegmentedBool
+                aria-label="Collapse interruptions"
+                value
+                onChange={() => {}}
+                disabled
+              />
+            </SettingRow>
+          ) : (
+            <SettingRow key={row.id} label={row.label} hint={row.hint}>
+              <SegmentedBool
+                aria-label={`${row.label} interruptions`}
+                value={budget[row.id]}
+                onChange={(value) => update(row.id, value)}
+              />
+            </SettingRow>
+          ),
+        )}
+      </div>
+    </div>
+  );
+}
 
 export function ControlsDialog() {
   const [open, setOpen] = useState(false);
@@ -23,6 +99,8 @@ export function ControlsDialog() {
         subtitle="Outbreak parameters, agency response and share seeds. Changing a parameter restarts the run from day 0."
       >
         <ControlTabs />
+        <div className="h-px bg-border" aria-hidden="true" />
+        <InterruptSettings />
       </TerminalDialog>
     </>
   );

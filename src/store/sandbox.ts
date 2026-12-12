@@ -9,8 +9,9 @@ import { applyIntervention, removeIntervention } from "@/lib/interventions";
 import { levelForRegion } from "@/lib/regions";
 import { cloneConfig, newSeed, withFreshSeed } from "@/lib/run-identity";
 import { kpis } from "@/lib/series";
+import { loadInterruptBudget } from "@/lib/settings";
 import { type BranchDef, EMPTY_THREADS, recordChoice, type ThreadState } from "@/lib/threads";
-import { DEFAULT_INTERRUPT_BUDGET, shouldAutoPause } from "@/lib/triage";
+import { shouldAutoPause } from "@/lib/triage";
 import { activeOf, emptyEpi } from "@/sim/aggregate";
 import { surgedCapacityPer100k, surgeOf } from "@/sim/capacity";
 import { directiveById, directiveCost } from "@/sim/directives";
@@ -270,7 +271,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
       if (get().playing && get().autoPause) {
         const condition = conditionOf(conditionInput());
         const collapsing = condition.id === "imminent" || condition.id === "collapsed";
-        if (collapsing || shouldAutoPause(arrived, condition, DEFAULT_INTERRUPT_BUDGET)) {
+        if (collapsing || shouldAutoPause(arrived, condition, loadInterruptBudget())) {
           set({ playing: false });
           const newest = arrived.filter((event) => (event.actions?.length ?? 0) > 0).at(-1);
           if (newest?.patch) {
