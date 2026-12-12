@@ -1,6 +1,7 @@
 import { INTERVENTION_LABELS } from "@/lib/labels";
 import { formatCompact } from "@/lib/series";
 import { activeOf, emptyEpi } from "@/sim/aggregate";
+import { epiTotal } from "@/sim/disease";
 import { cashPressure, cashRelieved } from "@/sim/money";
 import { resolveTrust } from "@/sim/resources";
 import type { EventSeverity, InterventionKind, PatchEpi, RunConfig, Snapshot } from "@/sim/types";
@@ -65,10 +66,20 @@ const TRAVEL_KINDS: ReadonlySet<InterventionKind> = new Set([
 
 const percent = (load: number): string => `${Math.round(load * 100)}%`;
 
+/** Direction of the bed load between the last two snapshots. */
+export type ForecastTrend = "RISING" | "FLAT" | "FALLING";
+
+/** Bed load for one aggregate: hospitalized over beds scaled by its population. */
+function loadOf(state: PatchEpi, capacityPer100k: number): number {
+  const capacity = (capacityPer100k * epiTotal(state)) / 1e5;
+  return capacity > 0 ? state.h / capacity : 0;
+}
+
 /**
- * Beds: project today's load one step along yesterday's slope. Only a rising
- * load is worth forecasting - a flat or falling bed count needs no warning.
- * The range is the slope's own uncertainty band, in percent of capacity.
+ * Beds: the same load formula as the KPI readout (hospitalized over beds for
+ * the actual population). Emit as soon as care is tight, even with no trend
+ * to project; when the load is rising, project one step along the slope and
+ * band the range in percent of capacity.
  */
 function capacityItem(
   world: PatchEpi,
@@ -76,23 +87,29 @@ function capacityItem(
   config: RunConfig,
 ): ForecastItem | null {
   const capacityPer100k = config.params.capacityPer100k;
-  if (!yesterday || capacityPer100k <= 0) return null;
-  const load = world.h / capacityPer100k;
-  const loadYesterday = yesterday.h / capacityPer100k;
-  if (load <= loadYesterday) return null;
-  const delta = load - loadYesterday;
+  if (capacityPer100k <= 0) return null;
+  const load = loadOf(world, capacityPer100k);
+  const loadYesterday = yesterday ? loadOf(yesterday, capacityPer100k) : null;
+  const rising = loadYesterday !== null && load > loadYesterday;
+  if (!rising && load < LOAD_WARNING) return null;
+  const delta = loadYesterday === null ? 0 : load - loadYesterday;
   const projected = load + delta;
+  const graded = rising ? projected : load;
   const severity: EventSeverity =
-    projected > LOAD_DANGER ? "danger" : projected >= LOAD_WARNING ? "warning" : "info";
+    graded > LOAD_DANGER ? "danger" : graded >= LOAD_WARNING ? "warning" : "info";
+  const trend: ForecastTrend =
+    loadYesterday === null ? "FLAT" : rising ? "RISING" : load < loadYesterday ? "FALLING" : "FLAT";
   return {
     id: "capacity:world",
     kind: "capacity",
     order: FORECAST_ORDER.capacity,
     label: "HOSPITAL CAPACITY",
-    detail: `Beds are projected ${percent(projected)} full tomorrow, up from ${percent(load)}; ${Math.round(activeOf(world))} people need care now and over-capacity care raises fatality.`,
+    detail: rising
+      ? `Beds are ${trend}: projected ${percent(projected)} full tomorrow, up from ${percent(load)}; ${Math.round(activeOf(world))} people need care now and over-capacity care raises fatality.`
+      : `Beds are ${trend} at ${percent(load)} full; ${Math.round(activeOf(world))} people need care now and over-capacity care raises fatality.`,
     severity,
-    value: percent(projected),
-    range: [(projected - delta) * 100, (projected + delta) * 100],
+    value: percent(graded),
+    ...(rising ? { range: [(projected - delta) * 100, (projected + delta) * 100] } : {}),
   };
 }
 
