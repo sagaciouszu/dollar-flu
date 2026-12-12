@@ -55,6 +55,13 @@ export interface EventDef {
   when?: (ctx: EventContext) => boolean;
   /** Scripted beat: fires once the day reaches this value even if `when` is never true. */
   atDay?: number;
+  /**
+   * Earliest day this event may fire, independent of state: a story floor for
+   * lab work, declarations and exports that take days even when the condition
+   * is already true. Metadata only; never serialised into a run config or
+   * share code.
+   */
+  minDay?: number;
   /** Extra numbers to flesh out the feed entry at fire time. */
   stats?: (ctx: EventContext) => EventStat[];
   nature?: EventNature;
@@ -134,6 +141,7 @@ export function evaluateEvents(
   const currentRegime = regimeTracked ? cashRegimeOf(ctx) : undefined;
   const previousRegime = memory.cashPressure ?? "normal";
   for (const def of defs) {
+    if (def.minDay !== undefined && ctx.day < def.minDay) continue;
     if (def.cashTransition !== undefined) {
       if (def.requires?.some((id) => !memory.fired.has(id))) continue;
       if (currentRegime !== def.cashTransition || previousRegime === currentRegime) continue;
@@ -337,6 +345,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   // New York City
   {
     id: "index-cluster",
+    minDay: 0,
     act: 0,
     voice: "human",
     attribution: "Mount Sinai emergency intake, quoted by the SHD desk",
@@ -358,6 +367,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "cash-traceback",
+    minDay: 2,
     act: 0,
     voice: "analyst",
     archiveId: "GP-01-02",
@@ -373,6 +383,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "er-surge",
+    minDay: 3,
     act: 1,
     voice: "human",
     attribution: "Elmhurst Hospital ward log",
@@ -394,6 +405,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "orthopox-id",
+    minDay: 10,
     act: 1,
     voice: "isac",
     archiveId: "GP-01-03",
@@ -409,6 +421,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "nyc-emergency",
+    minDay: 12,
     act: 1,
     voice: "human",
     attribution: "City Hall press briefing, WNBC-4",
@@ -427,6 +440,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "schools-closed",
+    minDay: 13,
     act: 1,
     voice: "human",
     attribution: "NYC Department of Education notice",
@@ -441,6 +455,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "nyc-hospitals-full",
+    minDay: 5,
     act: 2,
     voice: "human",
     attribution: "Bellevue Hospital bed report",
@@ -452,6 +467,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
     title: "NYC hospitals at capacity",
     body: "Beds and ventilators are exhausted. Triage tents are being set up outside the hospitals.",
     severity: "danger",
+    requires: ["er-surge"],
     when: (ctx) => ctx.aggregate("US-NY-NYC").h > ctx.capacity("US-NY-NYC"),
     stats: (ctx) => [
       { label: "Hospitalized", value: compact(ctx.aggregate("US-NY-NYC").h) },
@@ -460,6 +476,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "airports-closed",
+    minDay: 12,
     act: 1,
     voice: "isac",
     archiveId: "GP-02-03",
@@ -476,6 +493,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   // United States
   {
     id: "us-first-cases",
+    minDay: 11,
     act: 1,
     voice: "human",
     attribution: "CDC laboratory network bulletin",
@@ -496,6 +514,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "us-emergency",
+    minDay: 12,
     act: 1,
     voice: "human",
     attribution: "White House statement",
@@ -511,6 +530,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "vaccine-release",
+    minDay: 20,
     act: 2,
     voice: "isac",
     archiveId: "GP-05-02",
@@ -525,6 +545,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "ring-vax",
+    minDay: 22,
     act: 2,
     voice: "human",
     attribution: "CERA vaccination bulletin",
@@ -540,6 +561,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "mass-vax",
+    minDay: 25,
     act: 3,
     voice: "human",
     attribution: "CERA campaign bulletin",
@@ -550,10 +572,12 @@ export const DEFAULT_EVENTS: EventDef[] = [
     title: "Mass vaccination campaign",
     body: "Mass vaccination sites open nationwide; doses are being administered faster than the outbreak can be traced.",
     severity: "success",
+    requires: ["vaccine-release"],
     when: (ctx) => ctx.interventions.has("massVax"),
   },
   {
     id: "us-hospitals-full",
+    minDay: 10,
     act: 2,
     voice: "isac",
     archiveId: "GP-04-01",
@@ -566,6 +590,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "us-100k-deaths",
+    minDay: 14,
     act: 2,
     voice: "analyst",
     archiveId: "GP-04-01",
@@ -581,6 +606,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "us-1m-deaths",
+    minDay: 30,
     act: 3,
     voice: "analyst",
     attribution: "SHD analyst desk, mortality ledger",
@@ -594,6 +620,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "second-wave",
+    minDay: 151,
     act: 4,
     voice: "analyst",
     archiveId: "GP-06-02",
@@ -608,6 +635,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   // World
   {
     id: "pandemic-first-export",
+    minDay: 14,
     act: 1,
     voice: "isac",
     archiveId: "GP-02-01",
@@ -616,10 +644,12 @@ export const DEFAULT_EVENTS: EventDef[] = [
     title: "First case outside the United States",
     body: "First case confirmed outside the United States. Location: London.",
     severity: "warning",
+    requires: ["nyc-emergency"],
     when: outsideUsInfected,
   },
   {
     id: "pandemic-pheic",
+    minDay: 30,
     act: 2,
     voice: "human",
     attribution: "WHO emergency committee statement",
@@ -636,6 +666,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "pandemic-declared",
+    minDay: 45,
     act: 2,
     voice: "analyst",
     archiveId: "GP-04-02",
@@ -651,6 +682,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "pandemic-global-vaccine",
+    minDay: 90,
     act: 3,
     voice: "analyst",
     archiveId: "GP-05-01",
@@ -664,6 +696,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "pandemic-1m-deaths",
+    minDay: 21,
     act: 3,
     voice: "isac",
     archiveId: "GP-04-01",
@@ -679,6 +712,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "pandemic-10m-deaths",
+    minDay: 40,
     act: 4,
     voice: "analyst",
     archiveId: "GP-04-01",
@@ -690,6 +724,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "bank-run",
+    minDay: 10,
     act: 2,
     voice: "human",
     attribution: "Tribune banking desk",
@@ -713,6 +748,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "cash-hoarding",
+    minDay: 14,
     act: 2,
     voice: "analyst",
     archiveId: "GP-01-02",
@@ -733,6 +769,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "cash-pressure-hoarding",
+    minDay: 1,
     act: 3,
     voice: "analyst",
     attribution: "SHD analyst desk, cash-pressure model",
@@ -753,6 +790,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "cash-pressure-run",
+    minDay: 2,
     act: 4,
     voice: "human",
     attribution: "Treasury markets call, transcript",
@@ -776,6 +814,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "cash-pressure-eased",
+    minDay: 2,
     act: 4,
     voice: "analyst",
     archiveId: "GP-01-02",
@@ -795,6 +834,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "atm-shortage",
+    minDay: 13,
     act: 2,
     voice: "human",
     attribution: "Bank branch manager, Bronx",
@@ -814,6 +854,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "bank-failure",
+    minDay: 12,
     act: 2,
     voice: "analyst",
     attribution: "SHD analyst desk, banking supervision note",
@@ -836,6 +877,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "deposit-guarantee",
+    minDay: 11,
     act: 2,
     voice: "human",
     attribution: "Treasury statement",
@@ -856,6 +898,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "subway-cut",
+    minDay: 8,
     act: 1,
     voice: "human",
     attribution: "MTA service notice",
@@ -871,6 +914,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "unrest",
+    minDay: 14,
     act: 2,
     voice: "human",
     attribution: "Borough stringer report",
@@ -887,6 +931,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "guard-deployed",
+    minDay: 30,
     act: 2,
     voice: "isac",
     archiveId: "GP-03-03",
@@ -901,6 +946,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "vaccine-sites",
+    minDay: 26,
     act: 2,
     voice: "human",
     attribution: "KNBC-4 television report",
@@ -911,10 +957,12 @@ export const DEFAULT_EVENTS: EventDef[] = [
     title: "Vaccination sites open",
     body: "Stadiums and schools become vaccination sites; queues stretch for blocks.",
     severity: "success",
+    requires: ["vaccine-release"],
     when: (ctx) => ctx.interventions.has("massVax"),
   },
   {
     id: "global-vaccine-race",
+    minDay: 120,
     act: 3,
     voice: "analyst",
     archiveId: "GP-05-03",
@@ -928,6 +976,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "vaccine-production-ramp",
+    minDay: 121,
     act: 3,
     voice: "analyst",
     attribution: "SHD analyst desk, production note",
@@ -946,6 +995,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "pandemic-burnout",
+    minDay: 60,
     act: 5,
     voice: "analyst",
     archiveId: "GP-06-01",
@@ -959,6 +1009,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "protest",
+    minDay: 15,
     act: 2,
     voice: "human",
     attribution: "Street interview, Lower Manhattan",
@@ -981,6 +1032,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "court-invalidation",
+    minDay: 7,
     act: 2,
     voice: "human",
     attribution: "Southern District of New York ruling",
@@ -1006,6 +1058,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "protest-unrest",
+    minDay: 20,
     act: 4,
     voice: "human",
     attribution: "NYPD radio traffic, transcribed",
@@ -1040,6 +1093,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "misinformation-wave",
+    minDay: 14,
     act: 3,
     voice: "analyst",
     attribution: "SHD analyst desk, information environment note",
@@ -1064,6 +1118,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "vaccine-safety-shock",
+    minDay: 7,
     act: 4,
     voice: "analyst",
     attribution: "SHD analyst desk, pharmacovigilance note",
@@ -1093,6 +1148,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "vaccine-trial-failure",
+    minDay: 40,
     act: 4,
     voice: "isac",
     archiveId: "GP-05-06",
@@ -1121,6 +1177,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "vaccine-fallout",
+    minDay: 40,
     act: 4,
     voice: "analyst",
     attribution: "SHD analyst desk, vaccine confidence note",
@@ -1141,6 +1198,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "vaccine-retrial-offer",
+    minDay: 40,
     act: 4,
     voice: "human",
     attribution: "CERA medical wing protocol memorandum",
@@ -1156,6 +1214,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "vaccine-retrial-result",
+    minDay: 60,
     act: 5,
     voice: "analyst",
     attribution: "SHD analyst desk, vaccine efficacy readout",
@@ -1184,6 +1243,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "vaccine-retrial-success",
+    minDay: 60,
     act: 5,
     voice: "analyst",
     attribution: "SHD analyst desk, vaccine efficacy readout",
@@ -1212,6 +1272,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "travel-rebound",
+    minDay: 7,
     act: 3,
     voice: "analyst",
     attribution: "SHD analyst desk, border note",
@@ -1238,5 +1299,192 @@ export const DEFAULT_EVENTS: EventDef[] = [
               : "unknown",
       },
     ],
+  },
+
+  // Ambient lore: the outbreak as it is lived and argued about outside the
+  // dashboard. All are informational, carry no directives, and link to an
+  // archive entry so the dossier grows with the feed.
+  {
+    id: "tv-segment",
+    act: 1,
+    voice: "human",
+    attribution: "WNBC-4 evening broadcast, transcript",
+    archiveId: "GP-02-05",
+    related: ["GP-02-02"],
+    level: 2,
+    patch: "US-NY-NYC-MN",
+    poi: "30 Rock",
+    minDay: 3,
+    title: "Local news opens on the fever ward",
+    body: "A reporter in a paper mask stands outside the emergency room: \u201cThey will not say the name of it yet. They will say there is no reason to panic, and then they will say the waiting room is closed.\u201d",
+    severity: "info",
+    requires: ["index-cluster"],
+  },
+  {
+    id: "radio-call-in",
+    act: 2,
+    voice: "human",
+    attribution: "WABC radio, call-in segment",
+    archiveId: "GP-04-02",
+    related: ["GP-02-03"],
+    level: 1,
+    minDay: 15,
+    title: "Talk radio takes the outbreak",
+    body: "Callers trade rumours about the quarantine: a nurse who says the wards are full, a driver who says the checkpoints are not, a man who says the government is lying about the count. The host lets each one run.",
+    severity: "info",
+    requires: ["us-first-cases"],
+    repeat: { cooldownDays: 21, max: 3 },
+  },
+  {
+    id: "hospital-corridor",
+    act: 2,
+    voice: "human",
+    attribution: "Bellevue corridor, nurse's note",
+    archiveId: "GP-02-02",
+    level: 2,
+    patch: "US-NY-NYC-MN",
+    poi: "Bellevue Hospital",
+    minDay: 6,
+    title: "A note from the corridor",
+    body: "Gurneys line the hallway three deep. A nurse writes on the back of a glove wrapper: \u201cWe are out of gowns, not patients. If you are reading this, take the stairs.\u201d",
+    severity: "info",
+    requires: ["er-surge"],
+  },
+  {
+    id: "banker-memo",
+    act: 2,
+    voice: "human",
+    attribution: "Internal memo, Manhattan clearing bank",
+    archiveId: "GP-01-02",
+    related: ["GP-01-01"],
+    level: 2,
+    patch: "US-NY-NYC-MN",
+    poi: "Cash Processing Facility",
+    minDay: 11,
+    title: "A banker's memo on the queues",
+    body: "Branch managers are told to keep the doors open and the teller drawers short. \u201cDo not speculate on the cause of the withdrawals. Do not use the word run. Count the queue and report it hourly.\u201d",
+    severity: "info",
+    requires: ["bank-run"],
+  },
+  {
+    id: "teacher-diary",
+    act: 2,
+    voice: "human",
+    attribution: "Teacher's diary, Brooklyn",
+    archiveId: "GP-03-04",
+    related: ["GP-02-02", "GP-06-02"],
+    level: 2,
+    patch: "US-NY-NYC-BK",
+    minDay: 16,
+    title: "A teacher's diary, week two",
+    body: "The school is closed, so she teaches from a kitchen table and grades what comes back. \u201cHalf my class has stopped answering. I keep the register open anyway. Attendance is the only roll call I know how to take.\u201d",
+    severity: "info",
+    requires: ["nyc-emergency"],
+  },
+  {
+    id: "rumour-chain",
+    act: 3,
+    voice: "analyst",
+    attribution: "SHD analyst desk, information environment note",
+    archiveId: "GP-05-04",
+    related: ["GP-05-02"],
+    level: 1,
+    minDay: 20,
+    title: "The rumour chain",
+    body: "Analyst assessment: the same three claims circulate in different order - that the vaccine is the cause, that the count is capped, that the quarantine is a land grab. Evidence for each is low; reach is high. Recommendation: track the chain, not the claim.",
+    severity: "info",
+    requires: ["us-first-cases"],
+    when: (ctx) => publicHealthTrustOf(ctx) < 0.5,
+  },
+  {
+    id: "rumour-correction",
+    act: 3,
+    voice: "analyst",
+    attribution: "SHD analyst desk, information environment note",
+    archiveId: "GP-06-06",
+    related: ["GP-05-04", "GP-05-02"],
+    level: 1,
+    minDay: 20,
+    title: "The correction outruns the rumour",
+    body: "Analyst assessment: site-level numbers are landing ahead of the rumour for once - doses administered, adverse events, deaths by week. Confidence in public health is holding. Do not generalise from one good week; keep publishing the denominator.",
+    severity: "info",
+    requires: ["us-first-cases"],
+    when: (ctx) => publicHealthTrustOf(ctx) >= 0.5,
+  },
+  {
+    id: "court-filing",
+    act: 4,
+    voice: "human",
+    attribution: "Complaint filed, Southern District of New York",
+    archiveId: "GP-04-04",
+    related: ["GP-06-03", "GP-03-01"],
+    level: 1,
+    patch: "US-NY-NYC-MN",
+    minDay: 35,
+    title: "A court filing against the emergency",
+    body: "Plaintiffs argue the quarantine orders lack statutory authority and no end date. The filing is thirty pages of citations and one photograph of a checkpoint. The government has fourteen days to respond.",
+    severity: "info",
+    requires: ["us-emergency"],
+  },
+  {
+    id: "court-ruling",
+    act: 4,
+    voice: "human",
+    attribution: "Southern District of New York, order excerpt",
+    archiveId: "GP-06-03",
+    related: ["GP-04-04", "GP-03-01"],
+    level: 1,
+    minDay: 40,
+    title: "The court rules against the emergency",
+    body: "The order finds that the quarantine exceeds the authority cited and sets a date for compliance. The government asks for a stay. Checkpoints are told to hold pending appeal, which everyone at the barrier understands to mean: keep standing where you are.",
+    severity: "info",
+    requires: ["court-filing"],
+    when: (ctx) => governmentTrustOf(ctx) < 0.35,
+  },
+  {
+    id: "vaccination-queue",
+    act: 3,
+    voice: "human",
+    attribution: "CERA site log, Queens",
+    archiveId: "GP-05-09",
+    related: ["GP-05-02", "GP-05-03"],
+    level: 1,
+    patch: "US-NY-NYC-QN",
+    minDay: 22,
+    title: "The vaccination queue",
+    body: "The queue wraps two blocks and mostly stands in silence. A site worker logs the same question at the front of it: \u201cIf this is the one that works, why are there soldiers?\u201d",
+    severity: "info",
+    requires: ["vaccine-release"],
+  },
+  {
+    id: "shipping-manifest",
+    act: 2,
+    voice: "human",
+    attribution: "Port of Newark, cargo manifest",
+    archiveId: "GP-02-06",
+    related: ["GP-02-03"],
+    level: 1,
+    patch: "US-NJ",
+    minDay: 13,
+    title: "A manifest of what is not arriving",
+    body: "The manifest lists masks, gloves and IV fluid, then lists them again as delayed. A handwritten note in the margin: \u201cClerk says the ship is anchored. Clerk says the crew is not allowed ashore. Clerk says this is normal now.\u201d",
+    severity: "info",
+    requires: ["us-first-cases"],
+  },
+  {
+    id: "cera-field-memo",
+    act: 3,
+    voice: "human",
+    attribution: "CERA field memo, Farley",
+    archiveId: "GP-06-06",
+    related: ["GP-03-03", "GP-05-04"],
+    level: 1,
+    patch: "US-NY-NYC-MN",
+    poi: "James Farley Post Office",
+    minDay: 25,
+    title: "CERA memo: rumour control",
+    body: "Field teams are instructed to answer questions with numbers where numbers exist and with \u201cunknown\u201d where they do not. \u201cDo not repeat a rumour to deny it. Do not promise a date you have not been given. The population is keeping score.\u201d",
+    severity: "info",
+    requires: ["nyc-emergency"],
   },
 ];

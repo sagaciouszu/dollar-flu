@@ -110,7 +110,7 @@ describe("strain accrual and detectors in the engine", () => {
 
   it("fires a protest when strain is high and government trust is low, costing trust", () => {
     const engine = makeEngine({ strain: 61, trustGovernment: 0.2 });
-    engine.runTo(2);
+    engine.runTo(16);
     const protests = engine.events().filter((e) => e.id === "protest");
     expect(protests.length).toBeGreaterThanOrEqual(1);
     expect(engine.configRef.trustGovernment).toBeLessThan(0.2);
@@ -118,17 +118,17 @@ describe("strain accrual and detectors in the engine", () => {
 
   it("does not protest while strain or trust conditions are unmet", () => {
     const calm = makeEngine({ strain: 10, trustGovernment: 0.2 });
-    calm.runTo(2);
+    calm.runTo(16);
     expect(calm.events().some((e) => e.id === "protest")).toBe(false);
     const trusted = makeEngine({ strain: 61, trustGovernment: 0.9 });
-    trusted.runTo(2);
+    trusted.runTo(16);
     expect(trusted.events().some((e) => e.id === "protest")).toBe(false);
   });
 
   it("invalidates a legality-3 entry once per entry, costing trust", () => {
     const doomed = entry({ restriction: 3, enforcement: 1, legality: 3, coverage: 1 });
     const engine = makeEngine({ interventions: [doomed], trustGovernment: 0.5 });
-    engine.runTo(3);
+    engine.runTo(8);
     const court = engine.events().filter((e) => e.id === "court-invalidation");
     expect(court).toHaveLength(1);
     expect(court[0]?.repeatKey).toBe("court-invalidation:workplace:0");
@@ -145,7 +145,7 @@ describe("strain accrual and detectors in the engine", () => {
       severity: { restriction: 3, enforcement: 1, legality: 3, coverage: 1 },
     };
     const engine = makeEngine({ interventions: [a, b], trustGovernment: 0.5 });
-    engine.runTo(3);
+    engine.runTo(8);
     const court = engine.events().filter((e) => e.id === "court-invalidation");
     expect(court).toHaveLength(2);
     expect(engine.configRef.trustGovernment).toBeCloseTo(0.4);
