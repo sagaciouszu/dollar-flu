@@ -283,6 +283,9 @@
   .travel-arc {
     animation: none;
   }
+  .map-region {
+    transition: none;
+  }
 }
 
 .map-roads path {
@@ -358,6 +361,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .isac-reticle,
   .isac-reticle .reticle-ring {
     animation: none;
   }

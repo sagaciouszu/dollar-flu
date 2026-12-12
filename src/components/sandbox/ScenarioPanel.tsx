@@ -95,7 +95,9 @@ export function ScenarioPanel() {
       </div>
 
       <div className="flex flex-col gap-1">
-        <span className="text-xs uppercase tracking-widest text-muted-foreground">Load seed</span>
+        <span className="text-xs uppercase tracking-widest text-muted-foreground">
+          Load start state
+        </span>
         <div className="flex gap-1">
           <Input
             value={importCode}
@@ -105,7 +107,7 @@ export function ScenarioPanel() {
             }}
             placeholder="DF1.…"
             className="font-data text-xs"
-            aria-label="Seed code to load"
+            aria-label="Start state code to load"
             aria-invalid={importError !== null}
             aria-describedby={importError ? "seed-error" : undefined}
           />
@@ -147,13 +149,13 @@ export function ScenarioPanel() {
         <span className="flex items-center justify-between text-xs uppercase tracking-widest text-muted-foreground">
           Saved scenarios
           <Button size="xs" variant="outline" onClick={() => setDialogOpen(true)}>
-            Save current
+            Save start state
           </Button>
           <TerminalDialog
             open={dialogOpen}
             onOpenChange={setDialogOpen}
-            title="Save scenario"
-            subtitle="Stores the inputs only - parameters, seed, interventions. Results are recomputed on load."
+            title="Save start state"
+            subtitle="Stores the start state only - parameters, seed, interventions. Results are recomputed on load."
           >
             <Input
               value={name}
@@ -180,7 +182,7 @@ export function ScenarioPanel() {
         </span>
         {saved.length === 0 ? (
           <p className="text-xs text-muted-foreground">
-            Nothing saved yet. Save the current run to reuse it later.
+            Nothing saved yet. Save the current start state to reuse it later.
           </p>
         ) : (
           <ul className="flex flex-col gap-1">

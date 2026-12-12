@@ -166,7 +166,7 @@ function AppShell() {
       <RunVerdict />
       <CommandShell
         focused={mapFocused}
-        bar={<CommandBar />}
+        bar={<CommandBar mapFocused={mapFocused} />}
         forecast={
           <>
             <CollapseBanner />

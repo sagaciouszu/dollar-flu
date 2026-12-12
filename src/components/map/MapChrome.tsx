@@ -106,7 +106,7 @@ export function MapChrome({
             {children}
             <div
               key={level}
-              className="map-scanline pointer-events-none absolute inset-0"
+              className="map-scanline pointer-events-none absolute inset-0 motion-reduce:animate-none"
               aria-hidden="true"
             />
             {focused && (

@@ -119,7 +119,7 @@ export function RunMenu({ label }: { label?: string } = {}) {
   );
 }
 
-export function CommandBar() {
+export function CommandBar({ mapFocused = false }: { mapFocused?: boolean } = {}) {
   const playing = useSandbox((s) => s.playing);
   const speed = useSandbox((s) => s.speed);
   const day = useSandbox((s) => s.day);
@@ -167,7 +167,7 @@ export function CommandBar() {
               {dateFor(config.startDate, day)}
             </span>
           </div>
-          <ConditionChip />
+          <ConditionChip focused={mapFocused} />
         </div>
       }
       right={
