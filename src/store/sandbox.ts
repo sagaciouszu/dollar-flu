@@ -11,7 +11,7 @@ import { cloneConfig, newSeed, withFreshSeed } from "@/lib/run-identity";
 import { kpis } from "@/lib/series";
 import { loadInterruptBudget } from "@/lib/settings";
 import { type BranchDef, EMPTY_THREADS, recordChoice, type ThreadState } from "@/lib/threads";
-import { shouldAutoPause } from "@/lib/triage";
+import { tierOf } from "@/lib/triage";
 import { endReasonFor, PROTECTED_THRESHOLD, type RunEndReason } from "@/lib/verdict";
 import { activeOf, emptyEpi } from "@/sim/aggregate";
 import { surgedCapacityPer100k, surgeOf } from "@/sim/capacity";
@@ -350,11 +350,27 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
 
       // Auto-pause: an interrupt-tier arrival is the player's cue, and a
       // collapsing condition means the clock must not run ahead of the
-      // answer. The map follows the newest actionable event.
+      // answer. The map follows the newest actionable event, and an interrupt
+      // opens the newest interrupting one in the dossier - unless the player
+      // already has a dossier open, which is never yanked away.
       if (get().playing && get().autoPause) {
         const collapsing = condition.id === "imminent" || condition.id === "collapsed";
-        if (collapsing || shouldAutoPause(arrived, condition, loadInterruptBudget())) {
-          set({ playing: false });
+        const budget = loadInterruptBudget();
+        const interrupting = arrived.filter(
+          (event) => tierOf(event, condition, budget) === "interrupt",
+        );
+        if (collapsing || interrupting.length > 0) {
+          const newestInterrupt = interrupting.at(-1);
+          const alreadyOpen = get().dossierEvent !== null;
+          set({
+            playing: false,
+            ...(newestInterrupt && !alreadyOpen
+              ? {
+                  dossierEvent: eventKey(newestInterrupt),
+                  focusedEvent: eventKey(newestInterrupt),
+                }
+              : {}),
+          });
           const newest = arrived.filter((event) => (event.actions?.length ?? 0) > 0).at(-1);
           if (newest?.patch) {
             get().selectPatch(newest.patch);

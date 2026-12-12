@@ -1,4 +1,5 @@
 import { conditionOf } from "@/lib/condition";
+import { eventKey } from "@/lib/event-key";
 import { INTERRUPT_BUDGET_KEY } from "@/lib/settings";
 import { DEFAULT_INTERRUPT_BUDGET, shouldAutoPause } from "@/lib/triage";
 import { combinedModifier } from "@/sim/interventions";
@@ -460,4 +461,43 @@ it("resets activated entries when the config restarts the run", () => {
   store.setState({ archiveActivated: new Set(["GP-06-04"]) });
   store.getState().updateConfig({ initialInfections: 12 });
   expect(store.getState().archiveActivated.has("GP-06-04")).toBe(false);
+});
+
+it("opens the newest interrupt-tier arrival in the dossier when autoplay pauses", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  store.getState().start(PRESETS.canon);
+  store.getState().play();
+  store.getState().advanceDays(3);
+  expect(store.getState().playing).toBe(false);
+  const opened = store.getState().dossierEvent;
+  expect(opened).not.toBeNull();
+  expect(store.getState().focusedEvent).toBe(opened);
+  const event = store.getState().events.find((entry) => eventKey(entry) === opened);
+  expect(event).toBeDefined();
+  expect(event!.day).toBeLessThanOrEqual(store.getState().day);
+});
+
+it("leaves an already-open dossier alone when an interrupt pauses autoplay", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  store.getState().start(PRESETS.canon);
+  const first = store.getState().events[0];
+  expect(first).toBeDefined();
+  store.getState().openDossier(eventKey(first!));
+  store.getState().play();
+  store.getState().advanceDays(3);
+  expect(store.getState().playing).toBe(false);
+  expect(store.getState().dossierEvent).toBe(eventKey(first!));
+});
+
+it("records a branch thread and schedules its follow-ups when a directive is issued", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  store.getState().start(PRESETS.canon);
+  expect(store.getState().issueDirective("close-schools", { eventId: "e-branch", level: 2 })).toBe(
+    true,
+  );
+  const { threads } = store.getState();
+  expect(threads.flags.some((flag) => flag.id === "schools-closed")).toBe(true);
+  expect(threads.scheduled.length).toBeGreaterThan(0);
+  expect(threads.scheduled.every((entry) => entry.flagId === "schools-closed")).toBe(true);
+  expect(threads.scheduled.some((entry) => entry.dueDay > store.getState().day)).toBe(true);
 });
