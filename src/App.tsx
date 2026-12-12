@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { CollapseBanner } from "@/components/command/CollapseBanner";
 import { CommandBar } from "@/components/command/CommandBar";
 import { CommandShell } from "@/components/command/CommandShell";
+import { StatusRail } from "@/components/command/StatusRail";
 import { ArchiveOverlay } from "@/components/dashboard/ArchiveOverlay";
 import { EventDossier } from "@/components/dashboard/EventDossier";
 import { type MapMilestone, MapPanel } from "@/components/map/MapPanel";
@@ -239,7 +241,7 @@ function AppShell() {
       <CommandShell
         focused={mapFocused}
         bar={<CommandBar />}
-        forecast={<div />}
+        forecast={<CollapseBanner />}
         dossier={<EventDossier />}
         map={
           <MapPanel
@@ -267,7 +269,7 @@ function AppShell() {
             }}
           />
         }
-        status={<div />}
+        status={<StatusRail />}
         operations={<div />}
         keys={
           <KeycapBar
