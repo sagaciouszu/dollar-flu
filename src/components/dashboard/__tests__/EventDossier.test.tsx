@@ -80,6 +80,15 @@ it("keeps the dossier stack in order", () => {
   expect(heading).toHaveTextContent("ER overwhelmed");
 });
 
+it("shows effect, cost and forecast for each action", () => {
+  useSandbox.setState({ events: [event], dossierEvent: "e1", focusedEvent: "e1", day: 1 });
+  render(<EventDossier />);
+  expect(screen.getByText(/capacity \+120%/i)).toBeInTheDocument();
+  expect(screen.getByText(/trust \+0\.03/i)).toBeInTheDocument();
+  expect(screen.getByText(/immediate$/i)).toBeInTheDocument();
+  expect(screen.getByText(/^measure/i)).toBeInTheDocument();
+});
+
 it("renders event stats as stat lines", () => {
   useSandbox.setState({
     events: [{ ...event, stats: [{ label: "Cases", value: "42" }] }],

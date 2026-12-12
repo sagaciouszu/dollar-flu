@@ -9,10 +9,11 @@ import {
   StatLine,
   StatusTag,
 } from "@/components/shd/kit";
+import { previewDirective } from "@/lib/choice";
 import { eventKey } from "@/lib/event-key";
 import { levelForRegion } from "@/lib/regions";
 import { statusOfSeverity } from "@/lib/status";
-import { directiveById, directiveCost } from "@/sim/directives";
+import { directiveById } from "@/sim/directives";
 import { archiveById } from "@/sim/model/archive";
 import type { EventRecord, EventSeverity } from "@/sim/types";
 import { useSandbox } from "@/store/sandbox";
@@ -42,6 +43,7 @@ export function DossierBody({ event }: { event: EventRecord }) {
   const play = useSandbox((s) => s.play);
   const issueDirective = useSandbox((s) => s.issueDirective);
   const directives = useSandbox((s) => s.directives);
+  const config = useSandbox((s) => s.config);
   const level = useSandbox((s) => s.level);
   const day = useSandbox((s) => s.day);
   const engine = useSandbox((s) => s.engine);
@@ -50,6 +52,8 @@ export function DossierBody({ event }: { event: EventRecord }) {
   // order would land at the wrong point in the run, so the store refuses it.
   const reviewing = day < engine.day;
   const actions = event.actions ?? [];
+  // Every action's anatomy is computed once: effect, cost, forecast, commitment.
+  const previews = actions.map((id) => previewDirective(id, config));
   const issued = directives.find((entry) => entry.eventId === event.id);
 
   const ordered = events
@@ -91,10 +95,11 @@ export function DossierBody({ event }: { event: EventRecord }) {
       actions={
         actions.length > 0 ? (
           <ActionRow
-            actions={actions.map((id) => ({
+            actions={actions.map((id, index) => ({
               id,
               label: directiveById(id).label,
-              disabled: reviewing || issued !== undefined,
+              disabled:
+                reviewing || issued !== undefined || previews[index].disabledReason !== null,
               onSelect: () =>
                 issueDirective(id, {
                   eventId: event.id,
@@ -179,19 +184,29 @@ export function DossierBody({ event }: { event: EventRecord }) {
               One directive per event. {actions.length > 1 ? "Choose once." : ""}
             </p>
           )}
-          {actions.map((id) => {
-            const directive = directiveById(id);
-            return (
-              <div key={id} className="flex flex-col gap-0.5">
-                <span className="text-xs text-muted-foreground">{directive.description}</span>
-                <span className="font-data text-xs uppercase tracking-widest text-muted-foreground/80">
-                  {(directiveCost(directive).trust ?? 0) < 0
-                    ? "Restores public trust"
-                    : "Cost: public trust"}
+          {previews.map((preview) => (
+            <div
+              key={preview.directiveId}
+              className="flex flex-col gap-0.5 border-b border-border/30 pb-1 last:border-b-0 last:pb-0"
+            >
+              <span className="font-display text-xs uppercase tracking-tight text-foreground">
+                {preview.label}
+              </span>
+              <span className="font-data text-xs uppercase tracking-widest text-muted-foreground/80">
+                {[preview.effect, preview.cost, preview.forecast].join(" // ")}
+              </span>
+              <span className="text-xs text-muted-foreground">
+                {preview.permanent
+                  ? "Standing order - permanent for the run"
+                  : "Measure - temporary, can be renewed or lifted"}
+              </span>
+              {preview.disabledReason && (
+                <span className="font-data text-xs uppercase tracking-widest text-warning">
+                  {preview.disabledReason}
                 </span>
-              </div>
-            );
-          })}
+              )}
+            </div>
+          ))}
           {reviewing && <p className="text-xs text-muted-foreground">Return to live to issue.</p>}
         </div>
       )}
