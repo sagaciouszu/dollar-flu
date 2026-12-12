@@ -142,10 +142,10 @@ export function CommandBar({ mapFocused = false }: { mapFocused?: boolean } = {}
       }
       center={
         <div className="flex items-center gap-2 md:gap-3">
-          <div className="flex flex-col items-end leading-none">
+          <div className="flex shrink-0 flex-col items-end leading-none">
             <span
               data-testid="clock-day"
-              className="hud-glow font-data text-xl tabular-nums text-primary"
+              className="hud-glow font-data text-lg whitespace-nowrap tabular-nums text-primary sm:text-xl"
             >
               DAY {String(day).padStart(3, "0")}
             </span>

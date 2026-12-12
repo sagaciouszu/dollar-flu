@@ -29,7 +29,8 @@ export interface TransmissionFeedProps {
   className?: string;
 }
 
-const SEVERITY_META: Record<EventSeverity, { glyph: string; rail: string; text: string }> = {
+/** One severity language for the feed, the inbox and the dossier. */
+export const SEVERITY_META: Record<EventSeverity, { glyph: string; rail: string; text: string }> = {
   info: { glyph: "●", rail: "bg-info", text: "text-info" },
   warning: { glyph: "▲", rail: "bg-warning", text: "text-warning" },
   danger: { glyph: "■", rail: "bg-destructive", text: "text-destructive" },

@@ -3,19 +3,13 @@ import { useSituationReadout } from "@/components/command/ConditionInstrument";
 import { DossierBody } from "@/components/dashboard/EventDossier";
 import { LogBody } from "@/components/dashboard/EventFeed";
 import { BracketButton, Dossier, TabStrip, type TabStripTab } from "@/components/shd/kit";
+import { SEVERITY_META } from "@/components/shd/kit/TransmissionFeed";
 import { eventKey } from "@/lib/event-key";
 import { mergeFeed } from "@/lib/feed";
 import { loadInterruptBudget } from "@/lib/settings";
 import { categoryOf, type TriageCategory, tierOf } from "@/lib/triage";
-import type { EventRecord, EventSeverity } from "@/sim/types";
+import type { EventRecord } from "@/sim/types";
 import { type RailTab, useSandbox } from "@/store/sandbox";
-
-const SEVERITY_GLYPH: Record<EventSeverity, { glyph: string; text: string }> = {
-  info: { glyph: "●", text: "text-info" },
-  warning: { glyph: "▲", text: "text-warning" },
-  danger: { glyph: "■", text: "text-destructive" },
-  success: { glyph: "●", text: "text-success" },
-};
 
 /** Fixed inbox group order; collapse is a condition, never an event category. */
 const CATEGORY_ORDER: TriageCategory[] = [
@@ -126,7 +120,7 @@ export function InboxPanel() {
           </h3>
           <ul className="flex flex-col">
             {group.events.map((event) => {
-              const severity = SEVERITY_GLYPH[event.severity];
+              const severity = SEVERITY_META[event.severity];
               return (
                 <li
                   key={eventKey(event)}
