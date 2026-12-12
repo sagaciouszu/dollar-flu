@@ -25,6 +25,8 @@
 - Responsive widths 320, 600 and 1008px are first-class.
 - Gates after every task: `~/.bun/bin/bun run typecheck && ~/.bun/bin/bun run check && ~/.bun/bin/bun run test && ~/.bun/bin/bun run build`.
 - Use Bun at `~/.bun/bin`. Do not add dependencies unless a task says so.
+- Before writing code against a library API (Base UI, Recharts, d3-geo, Tailwind 4), consult Context7 for the current docs.
+- Lore and event prose follow the `lore-bible` registers (ISAC machine, SHD analyst, human document) and provenance tags (canon, wiki, research, inference, placeholder).
 
 ## Review Focus
 
@@ -389,6 +391,8 @@ export function recordChoice(state: ThreadState, choice: { flagId: string; label
 export function activeFlags(state: ThreadState, day: number): ChoiceFlag[];
 export function hasFlag(state: ThreadState, day: number, flagId: string): boolean;
 export function dueTransmissions(state: ThreadState, day: number): ScheduledTransmission[];
+/** Stable seed-keyed choice: the same seed and key always pick the same variant. */
+export function pickVariant<T>(seed: number, key: string, variants: T[]): T;
 export interface BranchDef { directiveId: DirectiveId; flagId: string; label: string; duration: FlagDuration; followUps: Array<Omit<ScheduledTransmission, "flagId" | "dueDay"> & { afterDays: number }>; }
 export const BRANCHES: BranchDef[];
 export function branchFor(directiveId: DirectiveId): BranchDef | undefined;
@@ -439,6 +443,13 @@ it("expires temporary flags and keeps permanent ones", () => {
   expect(hasFlag(perm, 700, "martial-law")).toBe(true);
   expect(activeFlags(perm, 700)).toHaveLength(1);
 });
+it("picks the same variant for one seed and different variants across seeds", () => {
+  const variants = ["a", "b", "c"];
+  expect(pickVariant(7, "schools", variants)).toBe(pickVariant(7, "schools", variants));
+  expect(
+    new Set([1, 2, 3, 4, 5].map((seed) => pickVariant(seed, "schools", variants))).size,
+  ).toBeGreaterThan(1);
+});
 it("honours requiresFlag and excludesFlag when a transmission comes due", () => {
   const state = recordChoice(EMPTY_THREADS, {
     flagId: "schools",
@@ -477,6 +488,7 @@ Rules:
 - `activeFlags` returns flags where `expiresDay === null || expiresDay > day`.
 - `dueTransmissions` returns scheduled entries with `dueDay === day` whose `requiresFlag` is active and `excludesFlag` is not, in `id` order.
 - `recordChoice` schedules each follow-up with `flagId` set and `dueDay` resolved as `day + afterDays` (the branch definitions store `afterDays`; the stored transmission stores the absolute `dueDay`).
+- `pickVariant` hashes `seed + ":" + key` with FNV-1a and indexes the variant list; it never calls `Math.random` or the engine RNG. Branch definitions use it to choose one variant per optional event family, so two runs with the same preset do not share the same challenge sequence.
 - `src/data/threads.ts` ships five branches: `close-schools`, `order-lockdown`, `mask-up`, `bank-holiday`, `quarantine-arrivals`. Each has a flag, a duration (permanent only for a lockdown escalation, otherwise days), and at least one follow-up with `afterDays`, a research-backed body sentence and a provenance comment naming the report it draws on (`docs/research/pandemic-measures/05-civic-response.md` etc.).
 - The store gains `threads` and `recordThread`; `issueDirective` calls `recordThread(branchFor(directiveId), day, source.eventId)` when a branch exists.
 
@@ -1601,6 +1613,12 @@ it("links the arc to real archive entries", () => {
     expect(archiveById(archiveId!)).toBeDefined();
   }
 });
+it("ramps distribution below the player-directed campaign", () => {
+  const ramp = byId("vaccine-production-ramp");
+  expect(ramp?.effects?.measure?.kind).toBe("massVax");
+  expect(ramp?.effects?.measure?.strength).toBeGreaterThan(0);
+  expect(ramp?.effects?.measure?.strength).toBeLessThan(0.35);
+});
 ```
 
 - [ ] **Step 2: Run to verify it fails**
@@ -1610,10 +1628,11 @@ Expected: FAIL - the event ids are missing.
 
 - [ ] **Step 3: Implement**
 
-- `vaccine-trial-failure`: requires `vaccine-release`; fires when mass vaccination is active at strength > 0 and `vaccineEfficacy === 0`; effects `{ trustPublicHealth: -0.08, measure: { kind: "massVax", strength: 0, days: 21 } }`.
+- `vaccine-trial-failure`: requires `vaccine-release`; fires 30 days after mass vaccination is active at strength > 0, and only when `vaccineEfficacy <= 0.1` (rare by construction: the canon stockpile, not a matched vaccine); effects `{ trustPublicHealth: -0.08, measure: { kind: "massVax", strength: 0, days: 21 } }`.
 - `vaccine-fallout`: requires the failure; `repeat: { cooldownDays: 30, max: 2 }`; effects `{ trustPublicHealth: -0.04 }`; body carries the rumour, recall and protest consequences; archive entry.
 - `vaccine-retrial-offer`: requires the failure; `actions: ["mass-vax" equivalents available today]` - use the existing mass/ring vaccination directives; archive entry.
-- `vaccine-retrial-result`: requires the retrial offer; fires 21 days later when a mass-vaccination entry exists at strength > 0; if `trustPublicHealth >= 0.4` it enacts `{ kind: "massVax", strength: 0.45, days: 60 }` and `trustPublicHealth: +0.05`, otherwise it enacts strength 0 for 21 days again and costs trust; `repeat.max: 2` caps the arc at two retrials.
+- `vaccine-retrial-result`: requires the retrial offer; fires 60 days later when a mass-vaccination entry exists at strength > 0; if `trustPublicHealth >= 0.4` it enacts `{ kind: "massVax", strength: 0.45, days: 120 }` and `trustPublicHealth: +0.05`, otherwise it enacts strength 0 for 21 days again and costs trust; `repeat.max: 2` caps the arc at two retrials.
+- `vaccine-production-ramp`: requires `global-vaccine-race`; enacts `{ kind: "massVax", strength: 0.2, days: 90 }` as the first distribution wave, with the archive noting that doses, not intent, are the constraint. The player's own mass-vaccination directive remains the stronger instrument.
 - Add archive entries for the failure, fallout, retrial and success in existing chapters with provenance tags; no engine or share-code change.
 
 - [ ] **Step 4: Run to verify it passes**

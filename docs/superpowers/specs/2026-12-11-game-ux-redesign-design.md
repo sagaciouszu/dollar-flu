@@ -302,6 +302,15 @@ the chimera, which is the lore-accurate outcome.
   editing disease parameters.
 - The existing safety-shock and rumour events are the base this extends.
 - The verdict records trials, failures and doses wasted.
+- Failure is rare by construction: it can only fire when the vaccine is
+  actually ineffective (efficacy at or near 0, the canon stockpile) after a
+  sustained campaign. A matched vaccine does not fail this way.
+- Timescales are real-world shaped but fit the run: stockpile release early;
+  a trial read 30 days after a campaign; matched-vaccine authorisation 90-120
+  days into the pandemic; production and distribution ramping in stages over
+  60-90 days; a retrial about 60 days and a success lasting 120 days.
+- Dose logistics (`vaccineDoses`) is not yet consumed by the engine; staged
+  measure strength is the content-level proxy until an engine task wires it.
 - A future engine project can make efficacy dynamic; this push stays
   content-only.
 
