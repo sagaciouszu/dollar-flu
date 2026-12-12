@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach } from "vitest";
 import { ArchiveOverlay } from "@/components/dashboard/ArchiveOverlay";
 import { EventDossier } from "@/components/dashboard/EventDossier";
-import { decodeShareCode, encodeShareCode } from "@/lib/scenario";
+import { CURRENT_VERSION, decodeShareCode, encodeShareCode } from "@/lib/scenario";
 import { ARCHIVE_ENTRIES } from "@/sim/model/archive";
 import { PRESETS } from "@/sim/presets";
 import type { EventRecord } from "@/sim/types";
@@ -95,7 +95,7 @@ it("opens the linked archive entry from an event", async () => {
 it("does not leak archive state into share codes", () => {
   useSandbox.getState().openArchive("GP-01-01");
   const code = encodeShareCode({
-    v: 1,
+    v: CURRENT_VERSION,
     name: "x",
     createdAt: "2026-12-10",
     config: PRESETS.extrapolated,

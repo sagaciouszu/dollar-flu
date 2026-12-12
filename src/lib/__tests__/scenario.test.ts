@@ -5,6 +5,7 @@ import {
   encodeShareCode,
   listScenarios,
   loadScenario,
+  migrateSharePayload,
   type Scenario,
   ShareCodeError,
   saveScenario,
@@ -29,7 +30,7 @@ function memoryStorage(): Storage {
 }
 
 const SCENARIO: Scenario = {
-  v: 1,
+  v: CURRENT_VERSION,
   name: "wow",
   createdAt: "2026-12-08",
   config: PRESETS.extrapolated,
@@ -46,7 +47,9 @@ it("round-trips a scenario through a share code", () => {
 
 it("rejects corrupt and stale codes readably", () => {
   expect(() => decodeShareCode("DF1.not-base64!!")).toThrow(/invalid|corrupt/i);
-  const stale = btoa(JSON.stringify({ v: 2, name: "x", createdAt: "2026-12-08", config: {} }));
+  const stale = btoa(
+    JSON.stringify({ v: CURRENT_VERSION + 1, name: "x", createdAt: "2026-12-08", config: {} }),
+  );
   expect(() => decodeShareCode(`DF1.${stale}`)).toThrow(/version/i);
 });
 
@@ -69,7 +72,7 @@ it("decodes an existing v1 code that predates the app tag", () => {
     config: PRESETS.extrapolated,
   });
   const decoded = decodeShareCode(legacy);
-  expect(decoded.v).toBe(1);
+  expect(decoded.v).toBe(CURRENT_VERSION);
   expect(decoded.name).toBe("legacy");
   expect(decoded.config).toEqual(PRESETS.extrapolated);
   expect(decoded.app).toBeUndefined();
@@ -97,9 +100,56 @@ it("rejects corrupt payloads without crashing", () => {
     shareCodeFor([]),
     shareCodeFor("nope"),
     shareCodeFor({ name: "missing version" }),
+    shareCodeFor({ v: CURRENT_VERSION, name: "x", createdAt: "2026-12-08", config: {} }),
   ]) {
     expect(() => decodeShareCode(code), code).toThrow(ShareCodeError);
   }
+});
+
+it("reports a schema-invalid payload as a readable share code error", () => {
+  const invalid = shareCodeFor({
+    v: CURRENT_VERSION,
+    name: "x",
+    createdAt: "2026-12-08",
+    config: {},
+  });
+  expect(() => decodeShareCode(invalid)).toThrow(ShareCodeError);
+  expect(() => decodeShareCode(invalid)).toThrow(/invalid share code payload/i);
+});
+
+it("migrates an older payload through the registry before parsing", () => {
+  const steps: number[] = [];
+  const migrations = {
+    1: (payload: Record<string, unknown>) => {
+      steps.push(1);
+      return { ...payload, name: String(payload.legacyName), v: 2 };
+    },
+    2: (payload: Record<string, unknown>) => {
+      steps.push(2);
+      return { ...payload, createdAt: "2026-12-08", v: 3 };
+    },
+  };
+  const migrated = migrateSharePayload({ v: 1, legacyName: "old" }, 3, migrations);
+  expect(steps).toEqual([1, 2]);
+  expect(migrated).toMatchObject({ v: 3, name: "old", createdAt: "2026-12-08" });
+});
+
+it("keeps readable saved scenarios when a stored entry is corrupt", () => {
+  const storage = memoryStorage();
+  storage.setItem(
+    "dollar-flu.scenarios",
+    JSON.stringify([
+      { v: CURRENT_VERSION, name: "good", createdAt: "2026-12-08", config: PRESETS.extrapolated },
+      {
+        v: CURRENT_VERSION + 1,
+        name: "future",
+        createdAt: "2026-12-08",
+        config: PRESETS.extrapolated,
+      },
+      { name: "broken" },
+    ]),
+  );
+  expect(listScenarios(storage).map((s) => s.name)).toEqual(["good"]);
 });
 
 it("never persists results", () => {
@@ -182,7 +232,12 @@ it("shares a run's start state, not the live config", () => {
 it("round-trips every preset through a share code", () => {
   for (const preset of Object.values(PRESETS)) {
     const decoded = decodeShareCode(
-      encodeShareCode({ v: 1, name: "p", createdAt: "2026-12-10", config: preset }),
+      encodeShareCode({
+        v: CURRENT_VERSION,
+        name: "p",
+        createdAt: "2026-12-10",
+        config: preset,
+      }),
     );
     expect(decoded.config.params).toEqual(preset.params);
     expect(decoded.config.story).toBe(preset.story);

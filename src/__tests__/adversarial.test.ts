@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { conditionOf } from "@/lib/condition";
-import { decodeShareCode, encodeShareCode } from "@/lib/scenario";
+import { CURRENT_VERSION, decodeShareCode, encodeShareCode, type Scenario } from "@/lib/scenario";
 import { loadInterruptBudget, loadMuted } from "@/lib/settings";
 import { unrestOf } from "@/lib/unrest";
 import { PRESETS } from "@/sim/presets";
 import { createSandboxStore } from "@/store/sandbox";
 
-const scenario = (config: Partial<typeof PRESETS.canon> = {}) => ({
-  v: 1 as const,
+const scenario = (config: Partial<typeof PRESETS.canon> = {}): Scenario => ({
+  v: CURRENT_VERSION,
   name: "adversarial",
   createdAt: "2026-12-12",
   config: { ...PRESETS.canon, ...config },

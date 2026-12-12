@@ -1,5 +1,5 @@
 import { PATCH_META, POPULATION_ROWS } from "@/data/populations";
-import { decodeShareCode, encodeShareCode } from "@/lib/scenario";
+import { CURRENT_VERSION, decodeShareCode, encodeShareCode } from "@/lib/scenario";
 import { TEST_CONFIG, TEST_PARAMS } from "@/sim/__tests__/helpers";
 import { emptyEpi } from "@/sim/aggregate";
 import { epiTotal, stepPatch } from "@/sim/disease";
@@ -63,7 +63,7 @@ describe("cash route multiplier", () => {
   it("round-trips through a share code at version 1", () => {
     const config = { ...TEST_CONFIG, cashRouteMultiplier: 100 };
     const decoded = decodeShareCode(
-      encodeShareCode({ v: 1, name: "money", createdAt: "2026-12-08", config }),
+      encodeShareCode({ v: CURRENT_VERSION, name: "money", createdAt: "2026-12-08", config }),
     );
     expect(decoded.config.cashRouteMultiplier).toBe(100);
   });

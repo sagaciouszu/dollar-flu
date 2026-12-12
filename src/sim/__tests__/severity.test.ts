@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PATCH_META, POPULATION_ROWS } from "@/data/populations";
-import { decodeShareCode, encodeShareCode } from "@/lib/scenario";
+import { CURRENT_VERSION, decodeShareCode, encodeShareCode } from "@/lib/scenario";
 import { TEST_CONFIG } from "@/sim/__tests__/helpers";
 import { OutbreakEngine } from "@/sim/engine";
 import { combinedModifier } from "@/sim/interventions";
@@ -73,7 +73,7 @@ describe("severity", () => {
       interventions: [entry({ restriction: 4, enforcement: 2, legality: 1, coverage: 0.8 })],
     };
     const decoded = decodeShareCode(
-      encodeShareCode({ v: 1, name: "sev", createdAt: "2026-12-08", config }),
+      encodeShareCode({ v: CURRENT_VERSION, name: "sev", createdAt: "2026-12-08", config }),
     );
     expect(decoded.config.interventions[0]?.severity).toEqual({
       restriction: 4,
@@ -173,7 +173,7 @@ describe("severity survives intervention edits through the store", () => {
   it("survives a strength edit after loading from a share code, and strain still accrues", async () => {
     const { createSandboxStore } = await import("@/store/sandbox");
     const code = encodeShareCode({
-      v: 1,
+      v: CURRENT_VERSION,
       name: "sev-load",
       createdAt: "2026-12-08",
       config: { ...TEST_CONFIG, interventions: [severityEntry] },

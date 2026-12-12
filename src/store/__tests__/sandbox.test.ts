@@ -1,5 +1,6 @@
 import { conditionOf } from "@/lib/condition";
 import { eventKey } from "@/lib/event-key";
+import { CURRENT_VERSION } from "@/lib/scenario";
 import { INTERRUPT_BUDGET_KEY } from "@/lib/settings";
 import { DEFAULT_INTERRUPT_BUDGET, shouldAutoPause } from "@/lib/triage";
 import { combinedModifier } from "@/sim/interventions";
@@ -35,7 +36,7 @@ it("loading a scenario resets the run", () => {
   store.getState().start(PRESETS.extrapolated);
   store.getState().stepOnce();
   const scenario = {
-    v: 1,
+    v: CURRENT_VERSION,
     name: "x",
     createdAt: "2026-12-08",
     config: PRESETS.canon,

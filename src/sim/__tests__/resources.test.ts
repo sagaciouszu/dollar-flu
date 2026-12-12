@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { decodeShareCode, encodeShareCode } from "@/lib/scenario";
+import { CURRENT_VERSION, decodeShareCode, encodeShareCode } from "@/lib/scenario";
 import { combinedModifier } from "@/sim/interventions";
 import { PRESETS } from "@/sim/presets";
 import { resolveTrust } from "@/sim/resources";
@@ -24,7 +24,7 @@ describe("resources", () => {
 
   it("keeps old share codes decoding", () => {
     const oldCode = encodeShareCode({
-      v: 1,
+      v: CURRENT_VERSION,
       name: "old",
       createdAt: "2026-12-08",
       config: {
@@ -46,7 +46,7 @@ describe("resources", () => {
       vaccineDoses: 5000,
     };
     const decoded = decodeShareCode(
-      encodeShareCode({ v: 1, name: "new", createdAt: "2026-12-08", config }),
+      encodeShareCode({ v: CURRENT_VERSION, name: "new", createdAt: "2026-12-08", config }),
     );
     expect(decoded.config.trustGovernment).toBe(0.2);
     expect(decoded.config.trustPublicHealth).toBe(0.9);
