@@ -317,9 +317,10 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
           end.runEnd = "collapsed";
           end.verdictOpen = true;
           end.pendingEnd = null;
-          // Task 10 ruling: auto-pause gates every automatic pause; a player
-          // who turned it off keeps the clock through the verdict.
-          if (get().autoPause) end.playing = false;
+          // A collapse always holds the clock: autoPause governs routine
+          // automatic pauses (decisions, the imminent warning), never the
+          // failure itself.
+          end.playing = false;
         } else if (reason === "horizon") {
           end.runEnd = "horizon";
           end.verdictOpen = true;
