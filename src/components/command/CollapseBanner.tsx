@@ -36,7 +36,7 @@ function CollapseBannerContent({ condition }: { condition: ConditionState }) {
       role="status"
       data-condition={condition.id}
       className={cn(
-        "kit-anim-enter flex min-w-0 items-center gap-2 border px-3 py-1.5 font-data text-xs uppercase tracking-[0.14em]",
+        "kit-anim-enter flex min-w-0 items-center gap-2 border-l-2 px-2 py-0.5 font-data text-xs uppercase tracking-[0.14em]",
         condition.tone === "danger"
           ? "border-destructive/70 text-destructive"
           : condition.tone === "warning"

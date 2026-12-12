@@ -34,6 +34,7 @@ it("maps each directive to its intervention kind", () => {
     "impose-curfew": "curfew",
     "quarantine-arrivals": "travelQuarantine",
     "public-address": "reassurance",
+    "deploy-guard": "guardDeployment",
   });
   expect(DIRECTIVES["bank-holiday"].intervention.days).toBe(14);
 });
@@ -45,8 +46,9 @@ it("prices every order at a quarter of its positive effect", () => {
   for (const directive of Object.values(DIRECTIVES)) {
     const cost = directiveCost(directive);
     if (directive.trustDelta !== undefined) {
-      // Reassurance, not a burden: it gives trust back.
-      expect(cost.trust).toBeLessThan(0);
+      // A positive delta gives trust back; a negative one (the guard) is a burden.
+      const trustCost = cost.trust ?? 0;
+      expect(directive.trustDelta > 0 ? trustCost < 0 : trustCost > 0).toBe(true);
     } else {
       expect(cost.trust).toBeGreaterThan(0);
     }

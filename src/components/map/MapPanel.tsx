@@ -11,7 +11,6 @@ import { epiTotal } from "@/sim/disease";
 import type { PatchEpi, PatchId } from "@/sim/types";
 
 export type { LonLatLink, MapMilestone, MapPanelProps } from "@/components/map/useMapData";
-
 export function MapPanel({
   tree,
   level,
@@ -19,6 +18,9 @@ export function MapPanel({
   params,
   contactModifier = 1,
   trust = 0.5,
+  alert,
+  strain = 0,
+  militarized = false,
   selected,
   onSelect,
   onLevelChange,
@@ -37,7 +39,6 @@ export function MapPanel({
   const [lens, setLens] = useState<MapLens>("infection");
   const zoom = useMapZoom({ level, svgRef, width: WIDTH, height: HEIGHT });
   const { view, inverse } = zoom;
-
   // A new level is a new map: a leftover zoom window would open it in a corner.
   useEffect(() => {
     // Referenced so the dependency is honest: the reset is triggered by `level`.
@@ -67,7 +68,6 @@ export function MapPanel({
       y: event ? event.clientY - (rect?.top ?? 0) : 24,
     });
   };
-
   const select = (id: PatchId) => {
     if (!zoom.clickSuppressed()) onSelect(id);
   };
@@ -85,6 +85,8 @@ export function MapPanel({
         population,
         trust,
         recoveredShare,
+        strain,
+        militarized,
       }),
     );
   const data = useMapData({
@@ -100,7 +102,6 @@ export function MapPanel({
     view,
     inverse,
   });
-
   return (
     <Frame stacked dense className="min-h-0 flex-1">
       <MapChrome
@@ -122,6 +123,7 @@ export function MapPanel({
         contactModifier={contactModifier}
         hiddenLayers={hiddenLayers}
         toggleLayer={toggleLayer}
+        alert={alert}
       >
         <MapLayers
           data={data}

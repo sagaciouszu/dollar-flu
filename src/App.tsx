@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { BriefingDialog } from "@/components/command/BriefingDialog";
-import { CollapseBanner } from "@/components/command/CollapseBanner";
 import { CommandBar } from "@/components/command/CommandBar";
 import { CommandErrorBoundary } from "@/components/command/CommandErrorBoundary";
 import { CommandShell } from "@/components/command/CommandShell";
@@ -13,6 +12,7 @@ import { RunVerdict } from "@/components/command/RunVerdict";
 import { StatusChipRow } from "@/components/command/StatusChipRow";
 import { StatusRail } from "@/components/command/StatusRail";
 import { SystemCallout } from "@/components/command/SystemCallout";
+import { useAudioEffects } from "@/components/command/useAudioEffects";
 import { ArchiveOverlay } from "@/components/dashboard/ArchiveOverlay";
 import { HudOverlay, isKitRoute, KeycapBar, KitGallery } from "@/components/shd/kit";
 import { Toaster } from "@/components/ui/sonner";
@@ -30,6 +30,7 @@ import { PATCH_TREE, useSandbox } from "@/store/sandbox";
 const isLevel = (value: number): value is Level => value === 0 || value === 1 || value === 2;
 
 function AppShell() {
+  useAudioEffects();
   const playing = useSandbox((s) => s.playing);
   const loopRef = useRef<PlaybackLoop | null>(null);
   const urlInitRef = useRef(false);
@@ -207,7 +208,6 @@ function AppShell() {
         }
         forecast={
           <>
-            <CollapseBanner />
             <SystemCallout />
             <ResolutionStrip />
             <DayReport />

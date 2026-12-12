@@ -32,6 +32,7 @@ export interface MapChromeProps {
   contactModifier?: number;
   hiddenLayers: ReadonlySet<string>;
   toggleLayer: (kind: string) => void;
+  alert?: ReactNode;
   children: ReactNode;
 }
 
@@ -55,6 +56,7 @@ export function MapChrome({
   contactModifier = 1,
   hiddenLayers,
   toggleLayer,
+  alert,
   children,
 }: MapChromeProps) {
   const {
@@ -76,7 +78,10 @@ export function MapChrome({
   return (
     <>
       <FrameHeader>
-        <SectionHeading icon={MapIcon} title="Outbreak Map" />
+        <div className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">
+          <SectionHeading icon={MapIcon} title="Outbreak Map" />
+          <div className="min-w-0 justify-self-center">{alert}</div>
+        </div>
       </FrameHeader>
       <FramePanel className="flex min-h-0 flex-1 flex-col gap-3">
         <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1">

@@ -1,10 +1,20 @@
-// Calm amber ramp: hostile red is reserved for danger markers, never prevalence.
-const RAMP = ["#26282c", "#3a3428", "#5c4a2a", "#8a5a18", "#a8650f", "#c96a00"];
+// One ramp per lens meaning. Orange is reserved for the outbreak itself
+// (infection); capacity is hostile red, compliance is teal, vaccine is green.
+export type RampId = "amber" | "red" | "teal" | "green" | "yellow";
 
-/** One stop on the sequential ramp, clamped to its ends. */
-export function rampColor(t: number): string {
+const RAMPS: Record<RampId, string[]> = {
+  amber: ["#26282c", "#3a3428", "#5c4a2a", "#8a5a18", "#a8650f", "#c96a00"],
+  red: ["#26282c", "#3a2a2a", "#5c2a2a", "#8a2020", "#b01c1c", "#d92626"],
+  teal: ["#26282c", "#243a3a", "#1f5252", "#187070", "#108c8c", "#0aa8a8"],
+  green: ["#26282c", "#243a2a", "#1f5235", "#187045", "#108c55", "#0aa866"],
+  yellow: ["#26282c", "#3a3628", "#5c522a", "#8a7a18", "#a8960f", "#c9b400"],
+};
+
+/** One stop on a sequential ramp, clamped to its ends. Defaults to amber. */
+export function rampColor(t: number, ramp: RampId = "amber"): string {
+  const stops = RAMPS[ramp];
   const clamped = Math.max(0, Math.min(1, t));
-  return RAMP[Math.round(clamped * (RAMP.length - 1))];
+  return stops[Math.round(clamped * (stops.length - 1))];
 }
 
 /** Sequential ramp for active cases per 100k (log scale, saturating around 10k). */

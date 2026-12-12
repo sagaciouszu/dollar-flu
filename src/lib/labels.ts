@@ -32,6 +32,8 @@ export const INTERVENTION_HINTS: Record<InterventionKind, string> = {
     "Insure deposits beyond the $250K limit so a run stops. No direct contact effect - it changes the banking cascade.",
   reassurance:
     "Speak to the city directly: it restores trust and eases strain, but does nothing about transmission on its own.",
+  guardDeployment:
+    "Troops on the streets. Unrest falls now, and strain, distrust and backlash keep rising. It cannot be lifted.",
 };
 
 export const PARAM_HINTS: Record<keyof DiseaseParams, string> = {

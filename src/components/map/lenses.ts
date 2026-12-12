@@ -1,4 +1,5 @@
-import { prevalenceColor, rampColor } from "./colors";
+import { unrestOf } from "@/lib/unrest";
+import { prevalenceColor, type RampId, rampColor } from "./colors";
 
 /**
  * The map lenses: one at a time, each repainting the same choropleth from
@@ -6,7 +7,7 @@ import { prevalenceColor, rampColor } from "./colors";
  * the active share, capacity is hospital load, compliance is trust, and
  * vaccine coverage is the WORLD recovered share.
  */
-export type MapLens = "infection" | "capacity" | "compliance" | "vaccine";
+export type MapLens = "infection" | "capacity" | "compliance" | "vaccine" | "unrest";
 
 export interface MapLensStop {
   label: string;
@@ -57,6 +58,17 @@ export const MAP_LENSES: ReadonlyArray<MapLensDef> = [
     ],
   },
   {
+    id: "unrest",
+    label: "CIVIL ORDER",
+    title: "Unrest",
+    stops: [
+      { label: "calm", value: 0 },
+      { label: "watch", value: 0.35 },
+      { label: "protest", value: 0.55 },
+      { label: "riot", value: 0.75 },
+    ],
+  },
+  {
     id: "vaccine",
     label: "VACCINE",
     title: "World recovered",
@@ -82,6 +94,12 @@ export interface LensInput {
   trust: number;
   /** WORLD recovered share 0-1. */
   recoveredShare: number;
+  /** Social strain 0-100+, for the civil-order lens. */
+  strain?: number;
+  /** Guard deployment stands, for the civil-order lens. */
+  militarized?: boolean;
+  /** Recent unrest-linked transmissions in the region. */
+  recentEvents?: number;
 }
 
 const clamp01 = (value: number): number => Math.max(0, Math.min(1, value));
@@ -97,12 +115,30 @@ export function lensValue(lens: MapLens, input: LensInput): number {
       return clamp01(input.trust);
     case "vaccine":
       return clamp01(input.recoveredShare);
+    case "unrest":
+      return unrestOf({
+        strain: input.strain ?? 0,
+        trustGovernment: input.trust,
+        activeShare: input.population > 0 ? input.active / input.population : 0,
+        recentEvents: input.recentEvents ?? 0,
+        militarized: input.militarized ?? false,
+      }).score;
   }
 }
 
+/** One hue per lens meaning; orange belongs to infection alone. */
+const LENS_RAMP: Record<MapLens, RampId> = {
+  infection: "amber",
+  capacity: "red",
+  compliance: "teal",
+  vaccine: "green",
+  unrest: "yellow",
+};
+
 /** The fill for one lens value: prevalence keeps its log ramp, the rest are linear. */
 export function lensColor(lens: MapLens, value: number): string {
+  const ramp = LENS_RAMP[lens];
   if (lens === "infection") return prevalenceColor(value);
-  if (lens === "capacity") return rampColor(value / 1.5);
-  return rampColor(value);
+  if (lens === "capacity") return rampColor(value / 1.5, ramp);
+  return rampColor(value, ramp);
 }

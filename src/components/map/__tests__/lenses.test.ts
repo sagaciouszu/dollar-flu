@@ -45,15 +45,15 @@ describe("lensColor", () => {
   });
 
   it("paints capacity linearly to 150% load", () => {
-    expect(lensColor("capacity", 0.75)).toBe(rampColor(0.5));
-    expect(lensColor("capacity", 1.5)).toBe(rampColor(1));
+    expect(lensColor("capacity", 0.75)).toBe(rampColor(0.5, "red"));
+    expect(lensColor("capacity", 1.5)).toBe(rampColor(1, "red"));
     // Over 150% saturates rather than wrapping the ramp.
-    expect(lensColor("capacity", 3)).toBe(rampColor(1));
+    expect(lensColor("capacity", 3)).toBe(rampColor(1, "red"));
   });
 
   it("paints compliance and vaccine on the share ramp", () => {
-    expect(lensColor("compliance", 0.4)).toBe(rampColor(0.4));
-    expect(lensColor("vaccine", 0.25)).toBe(rampColor(0.25));
+    expect(lensColor("compliance", 0.4)).toBe(rampColor(0.4, "teal"));
+    expect(lensColor("vaccine", 0.25)).toBe(rampColor(0.25, "green"));
   });
 });
 
@@ -63,6 +63,7 @@ describe("MAP_LENSES", () => {
       "infection",
       "capacity",
       "compliance",
+      "unrest",
       "vaccine",
     ]);
     for (const entry of MAP_LENSES) {

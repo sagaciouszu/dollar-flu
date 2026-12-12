@@ -1,5 +1,5 @@
 import type { Feature, FeatureCollection, MultiLineString, MultiPolygon } from "geojson";
-import { useMemo } from "react";
+import { type ReactNode, useMemo } from "react";
 import type { HotspotMarker } from "@/components/map/HotspotLayer";
 import {
   nycProjection,
@@ -63,6 +63,12 @@ export interface MapPanelProps {
   contactModifier?: number;
   /** Government trust 0-1: the compliance lens's only input. */
   trust?: number;
+  /** Social strain 0-100+: one input of the civil-order lens. */
+  strain?: number;
+  /** Guard deployment stands: suppresses the civil-order read while active. */
+  militarized?: boolean;
+  /** Centred in the map heading: the collapse warning and its kin. */
+  alert?: ReactNode;
   selected: PatchId | null;
   onSelect: (id: PatchId) => void;
   onLevelChange: (level: Level) => void;

@@ -226,7 +226,7 @@ export function DossierRail() {
         {tab === "dossier" && (
           <div
             key={`dossier-${dossierEvent ?? (latest ? eventKey(latest) : "empty")}`}
-            className="kit-anim-wipe min-h-0 flex-1 overflow-y-auto pb-1"
+            className="kit-anim-wipe min-h-0 flex-1 overflow-y-auto px-1 pt-2 pb-1"
           >
             {selectedEvent ? (
               <DossierBody event={selectedEvent} />
@@ -268,13 +268,13 @@ export function DossierRail() {
         )}
 
         {tab === "inbox" && (
-          <div key="inbox" className="kit-anim-wipe min-h-0 flex-1 overflow-y-auto pb-1">
+          <div key="inbox" className="kit-anim-wipe min-h-0 flex-1 overflow-y-auto pt-2 pb-1">
             <InboxPanel />
           </div>
         )}
 
         {tab === "log" && (
-          <div key="log" className="kit-anim-wipe min-h-0 flex-1">
+          <div key="log" className="kit-anim-wipe min-h-0 flex-1 pt-2">
             <LogBody
               virtualize
               className="min-h-0 flex-1"

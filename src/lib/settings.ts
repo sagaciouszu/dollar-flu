@@ -40,3 +40,26 @@ export function saveInterruptBudget(budget: InterruptBudget): void {
     // Storage can be unavailable (private mode, quota); the budget just does not persist.
   }
 }
+
+/** localStorage key for the sound-cue preference. */
+export const MUTED_KEY = "dollar-flu:muted";
+
+/** Sound cues are on unless the player turned them off. */
+export function loadMuted(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.localStorage.getItem(MUTED_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+/** Persist the mute; storage failures leave the session's choice alone. */
+export function saveMuted(muted: boolean): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(MUTED_KEY, muted ? "1" : "0");
+  } catch {
+    // Storage can be unavailable (private mode, quota); the choice just does not persist.
+  }
+}

@@ -1,6 +1,12 @@
 import { MODIFIER_STRENGTHS } from "@/sim/interventions";
 import { type TrustTarget, trustTargetForKind } from "@/sim/resources";
-import type { DirectiveId, DiseaseParams, InterventionKind, PatchId } from "@/sim/types";
+import type {
+  DirectiveId,
+  DiseaseParams,
+  InterventionKind,
+  PatchId,
+  SeverityProfile,
+} from "@/sim/types";
 
 /** A spectator-facing order: the intervention it applies and what it does. */
 export interface Directive {
@@ -17,6 +23,8 @@ export interface Directive {
   trustDelta?: number;
   /** Signed strain change: negative relieves the city, positive adds pressure. */
   strainDelta?: number;
+  /** Severity carried by the enacted measure: drives daily strain and fatigue. */
+  severity?: SeverityProfile;
   /** Reservoir the trust cost is paid from; defaults by intervention kind. */
   trustTarget?: TrustTarget;
 }
@@ -117,6 +125,17 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     scope: "agency",
     intervention: { kind: "depositGuarantee", strength: 1 },
     trustDelta: 0.05,
+  },
+  "deploy-guard": {
+    id: "deploy-guard",
+    label: "Deploy the National Guard",
+    description:
+      "Agency-wide: troops on the streets - unrest suppressed now; strain, distrust and backlash for the rest of the run. Cannot be undone",
+    scope: "agency",
+    intervention: { kind: "guardDeployment", strength: 1 },
+    trustDelta: -0.15,
+    strainDelta: 10,
+    severity: { restriction: 3, enforcement: 1, legality: 2, coverage: 0.6 },
   },
   "public-address": {
     id: "public-address",

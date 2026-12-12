@@ -235,6 +235,18 @@ it("reveals queued arrivals one at a time", () => {
   store.getState().dismissArrivals();
   expect(store.getState().arrivalQueue).toHaveLength(0);
 });
+it("never lifts a guard deployment", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  const beforeTrust = store.getState().config.trustGovernment ?? 0.5;
+  store.getState().issueDirective("deploy-guard", { eventId: "unrest-1", level: 1 });
+  const deployed = () =>
+    store.getState().config.interventions.some((entry) => entry.kind === "guardDeployment");
+  expect(deployed()).toBe(true);
+  expect(store.getState().config.trustGovernment ?? 0.5).toBeLessThan(beforeTrust);
+  // The toggle is the ordinary way to lift a measure; for the guard it must do nothing.
+  store.getState().toggleIntervention("guardDeployment");
+  expect(deployed()).toBe(true);
+});
 it("the reassurance order restores trust and eases strain", () => {
   const store = createSandboxStore({ seed: () => 7 });
   const event = store.getState().events[0];

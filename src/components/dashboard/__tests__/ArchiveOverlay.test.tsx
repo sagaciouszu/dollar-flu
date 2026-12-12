@@ -83,7 +83,7 @@ it("opens the linked archive entry from an event", async () => {
   };
   useSandbox.setState({ events: [event], dossierEvent: "e1", focusedEvent: "e1", day: 1 });
   render(<EventDossier />);
-  await userEvent.click(screen.getByRole("button", { name: /archive.*GP-01-02/i }));
+  await userEvent.click(screen.getByRole("button", { name: /GP-01-02.*archive/i }));
   expect(useSandbox.getState().archiveOpen).toBe(true);
   expect(useSandbox.getState().archiveEntry).toBe("GP-01-02");
 });

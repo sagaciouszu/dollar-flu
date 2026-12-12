@@ -328,6 +328,19 @@ export const MEASURES: Record<InterventionKind, MeasureDef> = {
       note: "Confidence only; it has no direct contact effect.",
     },
   },
+  guardDeployment: {
+    kind: "guardDeployment",
+    label: "Guard deployment",
+    family: "containment",
+    contactAtFull: 0.05,
+    fatigueHalfLifeDays: Number.POSITIVE_INFINITY,
+    evidence: {
+      provenance: "placeholder",
+      confidence: "low",
+      source: "06-severe-reactions.md (enforcement and strain)",
+      note: "Troops on the street suppress unrest and add strain every day; it is never lifted.",
+    },
+  },
   reassurance: {
     kind: "reassurance",
     label: "Public address",

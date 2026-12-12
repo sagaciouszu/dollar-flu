@@ -44,6 +44,9 @@ export type Speed = 1 | 4 | 16 | 64;
 export const HOLD_TRUST_COST = 0.07;
 export const HOLD_STRAIN_COST = 3;
 
+/** Measures that can never be lifted once enacted: the run keeps their scars. */
+export const PERMANENT_KINDS: ReadonlySet<InterventionKind> = new Set(["guardDeployment"]);
+
 /** Which dossier-rail panel is showing. UI-only, like the archive overlay. */
 export type RailTab = "dossier" | "inbox" | "log";
 
@@ -598,6 +601,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         set({ ...freshRun(config), playing: false, detectedDay: null, presetId: null });
       },
       setInterventionStrength: (kind, strength) => {
+        if (PERMANENT_KINDS.has(kind)) return;
         const config = get().config;
         const entry = config.interventions.find((item) => item.kind === kind);
         if (!entry) return;
@@ -629,6 +633,11 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         set({ ...freshRun(next), playing: false, detectedDay: null, presetId: null });
       },
       toggleIntervention: (kind, startDay) => {
+        // A permanent measure is a one-way door: no toggle can undo it.
+        if (PERMANENT_KINDS.has(kind)) {
+          debugLog.warn("response", "permanent measure cannot be changed", { kind });
+          return;
+        }
         const config = get().config;
         const existing = config.interventions.find((entry) => entry.kind === kind);
         const from = startDay ?? get().day;
@@ -658,7 +667,14 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         const day = engine.day;
         const directive = directiveById(directiveId);
         const { kind, strength, days } = directive.intervention;
-        const next = applyIntervention(config, kind, day, strength, days ? day + days : undefined);
+        const next = applyIntervention(
+          config,
+          kind,
+          day,
+          strength,
+          days ? day + days : undefined,
+          directive.severity,
+        );
         // The order's cost is paid in trust, never shown as a number: medical
         // orders draw on public-health trust, the rest on government trust.
         const cost = directiveCost(directive);

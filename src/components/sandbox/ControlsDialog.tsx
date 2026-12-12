@@ -2,7 +2,8 @@ import { useState } from "react";
 import { ControlTabs } from "@/components/sandbox/ControlTabs";
 import { SlidersHorizontal } from "@/components/shd/icons";
 import { BracketButton, SegmentedBool, SettingRow, TerminalDialog } from "@/components/shd/kit";
-import { loadInterruptBudget, saveInterruptBudget } from "@/lib/settings";
+import { setMuted } from "@/lib/audio";
+import { loadInterruptBudget, loadMuted, saveInterruptBudget, saveMuted } from "@/lib/settings";
 import type { InterruptBudget, TriageCategory } from "@/lib/triage";
 import { useSandbox } from "@/store/sandbox";
 
@@ -33,6 +34,7 @@ export function InterruptSettings() {
   const autoPause = useSandbox((s) => s.autoPause);
   const setAutoPause = useSandbox((s) => s.setAutoPause);
   const [budget, setBudget] = useState<InterruptBudget>(() => loadInterruptBudget());
+  const [soundOn, setSoundOn] = useState(() => !loadMuted());
 
   const update = (category: TriageCategory, value: boolean): void => {
     const next = { ...budget, [category]: value };
@@ -55,6 +57,17 @@ export function InterruptSettings() {
           hint="Hold autoplay on an interrupt or a collapsing condition"
         >
           <SegmentedBool aria-label="Auto-pause" value={autoPause} onChange={setAutoPause} />
+        </SettingRow>
+        <SettingRow label="Sound cues" hint="Short terminal tones for steps, alerts and orders">
+          <SegmentedBool
+            aria-label="Sound cues"
+            value={soundOn}
+            onChange={(value) => {
+              setSoundOn(value);
+              saveMuted(!value);
+              setMuted(!value);
+            }}
+          />
         </SettingRow>
         {INTERRUPT_ROWS.map((row) =>
           row.id === "collapse" ? (

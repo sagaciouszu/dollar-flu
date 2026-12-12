@@ -214,38 +214,43 @@ export function DossierBody({ event }: { event: EventRecord }) {
         </div>
       )}
 
-      {/* Doing nothing is a choice, and it shows its own consequence. */}
-      <div className="flex flex-col gap-1 border border-border/60 p-2 transition-colors hover:border-primary/50 hover:bg-primary/5">
-        <div className="flex items-center justify-between gap-2">
-          <BracketButton
-            variant="ghost"
-            size="sm"
-            className="min-w-0 justify-start px-0 text-sm text-muted-foreground hover:text-foreground"
-            disabled={reviewing || issued !== undefined || held}
-            onClick={() => holdEvent(event.id)}
-          >
-            Do nothing
-          </BracketButton>
-          <Keycap>0</Keycap>
+      {/* Doing nothing is only a choice when there is something else to
+          choose. A read-only transmission is presented as the warning it is. */}
+      {actions.length > 0 && (
+        <div className="flex flex-col gap-1 border border-border/60 p-2 transition-colors hover:border-primary/50 hover:bg-primary/5">
+          <div className="flex items-center justify-between gap-2">
+            <BracketButton
+              variant="ghost"
+              size="sm"
+              className="min-w-0 justify-start px-0 text-sm text-muted-foreground hover:text-foreground"
+              disabled={reviewing || issued !== undefined || held}
+              onClick={() => holdEvent(event.id)}
+            >
+              Do nothing
+            </BracketButton>
+            <Keycap>0</Keycap>
+          </div>
+          <span className="font-data text-xs uppercase tracking-widest text-muted-foreground">
+            No order {"//"} no trust spent {"//"} situation continues
+          </span>
+          <span className="text-xs text-muted-foreground">
+            {"Consequence: trust -" +
+              Math.round(HOLD_TRUST_COST * 100) +
+              "%, strain +" +
+              HOLD_STRAIN_COST +
+              ". " +
+              ASSESSMENT[event.severity] +
+              ". The event is logged as held."}
+          </span>
         </div>
-        <span className="font-data text-xs uppercase tracking-widest text-muted-foreground">
-          No order {"//"} no trust spent {"//"} situation continues
-        </span>
-        <span className="text-xs text-muted-foreground">
-          {"Consequence: trust -" +
-            Math.round(HOLD_TRUST_COST * 100) +
-            "%, strain +" +
-            HOLD_STRAIN_COST +
-            ". " +
-            ASSESSMENT[event.severity] +
-            ". The event is logged as held."}
-        </span>
-      </div>
+      )}
 
       {event.lore && (
         <div className="flex flex-col gap-1 border-t border-border/60 pt-2">
-          <span className="hud-meta hud-meta-sub">{`Assessment // ${attribution ?? "ISAC"}`}</span>
-          <p className="border-l border-border/60 pl-2 font-data text-xs italic text-muted-foreground">
+          <span className="hud-meta hud-meta-sub">
+            {`Assessment // ${event.attribution ?? attribution ?? "ISAC"}`}
+          </span>
+          <p className="border-l border-border/60 pl-2 font-data text-xs text-muted-foreground">
             {event.lore}
           </p>
         </div>
@@ -254,13 +259,13 @@ export function DossierBody({ event }: { event: EventRecord }) {
       {archiveEntry && (
         <TextLink
           kind="archive"
-          className="w-full flex-wrap text-xs"
+          className="w-full flex-wrap items-baseline gap-x-1 border border-border/60 px-2 py-1 font-display text-xs tracking-wide hover:border-primary/60"
           onClick={() => {
             closeDossier();
             openArchive(event.archiveId);
           }}
         >
-          <span className="font-data">Archive · {event.archiveId}</span>
+          <span className="font-data">{event.archiveId}</span>
           <span className="text-muted-foreground">{archiveEntry.title}</span>
         </TextLink>
       )}

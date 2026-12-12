@@ -25,7 +25,10 @@ export interface ChoicePreview {
  * and cannot be taken back. Today the only one is the legal-regime change of a
  * lockdown; every other directive is a measure that can be renewed or lifted.
  */
-export const STANDING_ORDERS: ReadonlySet<DirectiveId> = new Set(["order-lockdown"]);
+export const STANDING_ORDERS: ReadonlySet<DirectiveId> = new Set([
+  "order-lockdown",
+  "deploy-guard",
+]);
 
 const TRAVEL_KINDS: ReadonlySet<InterventionKind> = new Set([
   "travelIntl",

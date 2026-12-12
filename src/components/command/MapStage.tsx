@@ -1,4 +1,5 @@
 import { useCallback, useMemo } from "react";
+import { CollapseBanner } from "@/components/command/CollapseBanner";
 import { type MapMilestone, MapPanel } from "@/components/map/MapPanel";
 import { patchCentroids } from "@/data/geo";
 import { ABELS_DEPARTMENT_STORE } from "@/data/pois";
@@ -7,7 +8,7 @@ import { levelForRegion } from "@/lib/regions";
 import { roadFlowShares } from "@/lib/roads";
 import { sumLeaves } from "@/sim/aggregate";
 import { TRAVEL_SCALE } from "@/sim/engine";
-import { combinedModifier } from "@/sim/interventions";
+import { activeKinds, combinedModifier } from "@/sim/interventions";
 import { resolveTrust } from "@/sim/resources";
 import { buildTravelMatrix, HUB_BOOST, TRAVEL_CALIBRATION } from "@/sim/travel";
 import type { PatchEpi, PatchId } from "@/sim/types";
@@ -138,7 +139,10 @@ export function MapStage({ focused = false, onToggleFocus }: MapStageProps = {})
       epiFor={epiFor}
       params={effectiveParams}
       contactModifier={contactModifier}
+      alert={<CollapseBanner />}
       trust={resolveTrust(config, "contact")}
+      strain={config.strain ?? 0}
+      militarized={activeKinds(config, day).includes("guardDeployment")}
       selected={selected}
       onSelect={selectPatch}
       onLevelChange={setLevel}
