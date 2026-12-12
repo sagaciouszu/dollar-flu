@@ -1,3 +1,7 @@
+import { conditionOf } from "@/lib/condition";
+import { eventKey } from "@/lib/event-key";
+import { INTERRUPT_BUDGET_KEY } from "@/lib/settings";
+import { DEFAULT_INTERRUPT_BUDGET, shouldAutoPause } from "@/lib/triage";
 import { combinedModifier } from "@/sim/interventions";
 import { PRESETS } from "@/sim/presets";
 import { resolveTrust } from "@/sim/resources";
@@ -13,6 +17,17 @@ it("starts, steps, and clamps seek", () => {
   store.getState().seek(10_000);
   expect(store.getState().day).toBe(720);
   expect(store.getState().history.at(0)).not.toBeNull();
+});
+
+it("keeps the initial config fixed while the live config changes", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  store.getState().applyPreset("canon");
+  const initial = store.getState().initialConfig;
+  store.getState().issueDirective("mask-up", { eventId: "evt-1", level: 2 });
+  store.getState().stepOnce();
+  expect(store.getState().config).not.toEqual(initial);
+  expect(store.getState().initialConfig).toEqual(initial);
+  expect(store.getState().initialConfig.seed).toBe(7);
 });
 
 it("loading a scenario resets the run", () => {
@@ -200,4 +215,289 @@ it("slider trust commit drives adherence even when reservoirs were set", () => {
   expect(resolveTrust(store.getState().config, "contact")).toBe(0.2);
   expect(resolveTrust(store.getState().config, "medical")).toBe(0.2);
   expect(combinedModifier(store.getState().config, 0)).toBeGreaterThan(raised);
+});
+
+it("steps exactly one day", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  const before = store.getState().day;
+  store.getState().stepPrimary();
+  expect(store.getState().day).toBe(before + 1);
+});
+
+it("clears the post-step report when the player seeks to another day", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  store.getState().stepPrimary();
+  expect(store.getState().lastStep).not.toBeNull();
+  store.getState().seek(0);
+  expect(store.getState().lastStep).toBeNull();
+});
+
+it("pauses autoplay when stepping a day", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  store.getState().play();
+  store.getState().stepPrimary();
+  expect(store.getState().playing).toBe(false);
+  expect(store.getState().day).toBe(1);
+});
+
+it("recognises a decision that must stop autoplay", () => {
+  const condition = conditionOf({
+    hospitalLoad: 0.3,
+    trustGovernment: 0.6,
+    trustPublicHealth: 0.6,
+    strain: 0,
+    cash: "normal",
+    deaths: 0,
+    deathsYesterday: 0,
+    loadYesterday: 0.3,
+  });
+  const decision = {
+    id: "e",
+    day: 3,
+    level: 2 as const,
+    title: "T",
+    body: "B",
+    severity: "warning" as const,
+    actions: ["mask-up" as const],
+  };
+  expect(shouldAutoPause([decision], condition, DEFAULT_INTERRUPT_BUDGET)).toBe(true);
+});
+
+it("defaults auto-pause on and lets the player turn it off", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  expect(store.getState().autoPause).toBe(true);
+  store.getState().setAutoPause(false);
+  expect(store.getState().autoPause).toBe(false);
+});
+
+it("auto-pauses autoplay when the condition is collapsing", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  store.getState().start({ ...PRESETS.canon, trust: 0, trustGovernment: 0, trustPublicHealth: 0 });
+  // Days 4-5 are quiet, so only the collapsing condition can stop the clock.
+  store.getState().advanceDays(4);
+  store.getState().play();
+  store.getState().advanceDays(1);
+  expect(store.getState().playing).toBe(false);
+});
+
+it("pauses and opens the verdict on collapse even when auto-pause is off", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  store.getState().start({ ...PRESETS.canon, trust: 0, trustGovernment: 0, trustPublicHealth: 0 });
+  store.getState().setAutoPause(false);
+  store.getState().play();
+  store.getState().advanceDays(1);
+  expect(store.getState().playing).toBe(false);
+  expect(store.getState().runEnd).toBe("collapsed");
+  expect(store.getState().verdictOpen).toBe(true);
+  // The collapse opens the verdict once; aftermath leaves it closed.
+  store.getState().continueAftermath();
+  store.getState().advanceDays(1);
+  expect(store.getState().verdictOpen).toBe(false);
+});
+
+it("reads the saved interruption budget when auto-pausing", () => {
+  const silenced = Object.fromEntries(
+    Object.keys(DEFAULT_INTERRUPT_BUDGET).map((category) => [category, false]),
+  );
+  window.localStorage.setItem(INTERRUPT_BUDGET_KEY, JSON.stringify(silenced));
+  try {
+    const store = createSandboxStore({ seed: () => 7 });
+    store.getState().start(PRESETS.canon);
+    store.getState().play();
+    store.getState().advanceDays(3);
+    // Day 3 carries a decision and an archive-linked warning; with every
+    // category silenced nothing may interrupt, so the clock keeps running.
+    expect(store.getState().playing).toBe(true);
+  } finally {
+    window.localStorage.removeItem(INTERRUPT_BUDGET_KEY);
+  }
+});
+
+it("interrupts for a category the saved budget enables", () => {
+  window.localStorage.setItem(
+    INTERRUPT_BUDGET_KEY,
+    JSON.stringify({ ...DEFAULT_INTERRUPT_BUDGET, decision: false, lore: true }),
+  );
+  try {
+    const store = createSandboxStore({ seed: () => 7 });
+    store.getState().start(PRESETS.canon);
+    store.getState().play();
+    store.getState().advanceDays(1);
+    // The first export warning is archive-linked (lore): with decisions off,
+    // only the lore flag can stop the clock here.
+    expect(store.getState().playing).toBe(false);
+  } finally {
+    window.localStorage.removeItem(INTERRUPT_BUDGET_KEY);
+  }
+});
+
+it("ends a run at the horizon and opens the verdict", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  store.getState().start({
+    ...PRESETS.mild,
+    autoResponse: "off",
+    trust: 1,
+    trustGovernment: 1,
+    trustPublicHealth: 1,
+    interventions: [],
+  });
+  store.getState().advanceDays(720);
+  expect(store.getState().day).toBe(720);
+  expect(store.getState().runEnd).toBe("horizon");
+  expect(store.getState().verdictOpen).toBe(true);
+});
+
+it("offers contained after fourteen zero-active days without forcing the end", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  store.getState().start({ ...PRESETS.extrapolated, initialInfections: 0, autoResponse: "off" });
+  store.getState().advanceDays(15);
+  expect(store.getState().pendingEnd).toBe("contained");
+  expect(store.getState().runEnd).toBeNull();
+  expect(store.getState().verdictOpen).toBe(false);
+  // Declining the offer keeps the run going and does not re-offer every day.
+  store.getState().dismissPendingEnd();
+  store.getState().advanceDays(1);
+  expect(store.getState().pendingEnd).toBeNull();
+});
+
+it("offers a protected end above the coverage threshold", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  store.getState().start({
+    ...PRESETS.extrapolated,
+    initialInfections: 0,
+    autoResponse: "off",
+    params: { ...PRESETS.extrapolated.params, initialImmuneFraction: 0.8 },
+  });
+  store.getState().advanceDays(1);
+  expect(store.getState().pendingEnd).toBe("protected");
+});
+
+it("ends on collapse and continues in aftermath", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  store.getState().start({ ...PRESETS.canon, trust: 0, trustGovernment: 0, trustPublicHealth: 0 });
+  store.getState().advanceDays(5);
+  expect(store.getState().runEnd).toBe("collapsed");
+  expect(store.getState().verdictOpen).toBe(true);
+  expect(store.getState().playing).toBe(false);
+  store.getState().continueAftermath();
+  expect(store.getState().verdictOpen).toBe(false);
+  expect(store.getState().aftermath).toBe(true);
+});
+
+it("marks an abandoned run and reopens the verdict from the run menu", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  store.getState().abandonRun();
+  expect(store.getState().runEnd).toBe("abandoned");
+  expect(store.getState().verdictOpen).toBe(true);
+  store.getState().closeVerdict();
+  expect(store.getState().verdictOpen).toBe(false);
+  store.getState().openVerdict();
+  expect(store.getState().verdictOpen).toBe(true);
+  store.getState().start(PRESETS.canon);
+  expect(store.getState().runEnd).toBeNull();
+  expect(store.getState().verdictOpen).toBe(false);
+});
+
+it("opens the horizon verdict even while an early end is offered", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  store.getState().start({
+    ...PRESETS.mild,
+    autoResponse: "off",
+    trust: 1,
+    trustGovernment: 1,
+    trustPublicHealth: 1,
+    interventions: [],
+    params: { ...PRESETS.mild.params, initialImmuneFraction: 0.8 },
+  });
+  // The protected offer is up for the whole run; the horizon still ends it.
+  store.getState().advanceDays(720);
+  expect(store.getState().day).toBe(720);
+  expect(store.getState().pendingEnd).toBeNull();
+  expect(store.getState().runEnd).toBe("horizon");
+  expect(store.getState().verdictOpen).toBe(true);
+});
+
+it("opens the horizon verdict when an offer is declined at the horizon", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  // The state a declined offer can leave behind on the last day: the clock
+  // cannot advance, so declining must land the horizon verdict itself.
+  store.setState({ day: 720, pendingEnd: "protected" });
+  store.getState().dismissPendingEnd();
+  expect(store.getState().pendingEnd).toBeNull();
+  expect(store.getState().runEnd).toBe("horizon");
+  expect(store.getState().verdictOpen).toBe(true);
+});
+
+it("activates the archive entries linked by the initial events", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  const linked = store.getState().events.filter((event) => event.archiveId);
+  expect(linked.length).toBeGreaterThan(0);
+  for (const event of linked) {
+    expect(store.getState().archiveActivated.has(event.archiveId!)).toBe(true);
+  }
+});
+
+it("resets activated entries when a new scenario starts", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  store.setState({ archiveActivated: new Set(["GP-06-04"]) });
+  store.getState().applyPreset("canon");
+  expect(store.getState().archiveActivated.has("GP-06-04")).toBe(false);
+});
+
+it("activates archive entries as their events arrive", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  store.getState().start(PRESETS.canon);
+  const before = new Set(store.getState().archiveActivated);
+  store.getState().advanceDays(5);
+  const linked = store
+    .getState()
+    .events.find((event) => event.day > 0 && event.archiveId && !before.has(event.archiveId));
+  expect(linked).toBeDefined();
+  expect(store.getState().archiveActivated.has(linked!.archiveId!)).toBe(true);
+});
+
+it("resets activated entries when the config restarts the run", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  store.setState({ archiveActivated: new Set(["GP-06-04"]) });
+  store.getState().updateConfig({ initialInfections: 12 });
+  expect(store.getState().archiveActivated.has("GP-06-04")).toBe(false);
+});
+
+it("opens the newest interrupt-tier arrival in the dossier when autoplay pauses", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  store.getState().start(PRESETS.canon);
+  store.getState().play();
+  store.getState().advanceDays(3);
+  expect(store.getState().playing).toBe(false);
+  const opened = store.getState().dossierEvent;
+  expect(opened).not.toBeNull();
+  expect(store.getState().focusedEvent).toBe(opened);
+  const event = store.getState().events.find((entry) => eventKey(entry) === opened);
+  expect(event).toBeDefined();
+  expect(event!.day).toBeLessThanOrEqual(store.getState().day);
+});
+
+it("leaves an already-open dossier alone when an interrupt pauses autoplay", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  store.getState().start(PRESETS.canon);
+  const first = store.getState().events[0];
+  expect(first).toBeDefined();
+  store.getState().openDossier(eventKey(first!));
+  store.getState().play();
+  store.getState().advanceDays(3);
+  expect(store.getState().playing).toBe(false);
+  expect(store.getState().dossierEvent).toBe(eventKey(first!));
+});
+
+it("records a branch thread and schedules its follow-ups when a directive is issued", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  store.getState().start(PRESETS.canon);
+  expect(store.getState().issueDirective("close-schools", { eventId: "e-branch", level: 2 })).toBe(
+    true,
+  );
+  const { threads } = store.getState();
+  expect(threads.flags.some((flag) => flag.id === "schools-closed")).toBe(true);
+  expect(threads.scheduled.length).toBeGreaterThan(0);
+  expect(threads.scheduled.every((entry) => entry.flagId === "schools-closed")).toBe(true);
+  expect(threads.scheduled.some((entry) => entry.dueDay > store.getState().day)).toBe(true);
 });

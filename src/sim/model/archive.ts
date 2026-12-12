@@ -57,6 +57,12 @@ export interface ArchiveEntry {
   /** Back-index for the archive UI: what this entry unlocks. */
   unlocks: ArchiveUnlocks;
   related?: string[];
+  /**
+   * In-universe timeline position for the archive's chronology sort, only
+   * assigned where chronology differs from chapter order. Entries without it
+   * fall back to registry order.
+   */
+  timelineOrder?: number;
 }
 
 export const CHAPTERS: Chapter[] = [
@@ -130,7 +136,19 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     register: "human",
     provenance: "canon",
     subject: { kind: "strain", id: "green-poison" },
-    unlocks: { eventIds: ["cash-traceback", "bank-run"] },
+    unlocks: {
+      eventIds: [
+        "cash-traceback",
+        "bank-run",
+        "cash-hoarding",
+        "cash-pressure-hoarding",
+        "cash-pressure-run",
+        "cash-pressure-eased",
+        "atm-shortage",
+        "bank-failure",
+        "deposit-guarantee",
+      ],
+    },
     related: ["GP-01-01", "GP-01-03"],
     sources: [
       DOSSIER + " section 1 (lore book p.11: banknotes coated with the virus, Manhattan retail)",
@@ -179,7 +197,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     register: "human",
     provenance: "inference",
     subject: { kind: "place", id: "new-york" },
-    unlocks: { eventIds: ["er-surge", "schools-closed"] },
+    unlocks: { eventIds: ["er-surge", "schools-closed", "nyc-hospitals-full"] },
     related: ["GP-02-01", "GP-02-03"],
     sources: [
       DOSSIER +
@@ -195,7 +213,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     register: "isac",
     provenance: "canon",
     subject: { kind: "place", id: "new-york" },
-    unlocks: { eventIds: ["nyc-emergency", "airports-closed"] },
+    unlocks: { eventIds: ["nyc-emergency", "airports-closed", "subway-cut"] },
     related: ["GP-02-01", "GP-03-01"],
     sources: [
       DOSSIER + " section 3 (bridges and tunnels barricaded, airspace closed, waterways blockaded)",
@@ -206,6 +224,9 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
   {
     id: "GP-02-04",
     chapter: "02-seal",
+    // Filed under the seal, but written after the global decline: the
+    // reopening happens long after the chapters that precede it.
+    timelineOrder: 22,
     title: "Perimeter reopening notice",
     register: "isac",
     provenance: "inference",
@@ -273,7 +294,15 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     register: "analyst",
     provenance: "canon",
     subject: { kind: "place", id: "new-york" },
-    unlocks: { eventIds: ["us-100k-deaths", "us-1m-deaths"] },
+    unlocks: {
+      eventIds: [
+        "us-100k-deaths",
+        "us-1m-deaths",
+        "us-hospitals-full",
+        "pandemic-1m-deaths",
+        "pandemic-10m-deaths",
+      ],
+    },
     related: ["GP-04-02", "GP-04-03"],
     sources: [
       DOSSIER +
@@ -351,7 +380,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     register: "human",
     provenance: "wiki",
     subject: { kind: "place", id: "pentagon" },
-    unlocks: { eventIds: ["global-vaccine-race"] },
+    unlocks: { eventIds: ["global-vaccine-race", "vaccine-sites", "vaccine-production-ramp"] },
     related: ["GP-05-01", "GP-05-02"],
     sources: [
       DOSSIER +
@@ -390,7 +419,56 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
       DOSSIER + " section 2 (existing smallpox vaccines ineffective against the chimera strain)",
     ],
     body: "Alert. Severe adverse events reported following vaccination. Causality under review. Confidence in public-health authorities declining. Mass campaign paused for fourteen days. Sites stood down. Doses retained in cold chain. Existing appointments cancelled pending review. Instruction: do not resume campaign unchanged. Revised eligibility and monitoring required before reissue. Public messaging discrepancy noted. Adverse event reporting continues. Campaign outcome suspended, not concluded. Protection total frozen at current level. Any resumption requires explicit reauthorisation. Monitoring continues until review completes or evidence contradicts the pause.",
-  }, // Chapter VI - Aftermath
+  },
+  {
+    id: "GP-05-06",
+    chapter: "05-response",
+    title: "Trial board memorandum, first readout",
+    register: "human",
+    provenance: "inference",
+    subject: { kind: "strain", id: "green-poison" },
+    unlocks: { eventIds: ["vaccine-trial-failure"] },
+    related: ["GP-05-02", "GP-05-07"],
+    sources: [
+      DOSSIER +
+        " section 6 (canon: CERA mass vaccination with existing smallpox stockpiles did not work)",
+      DOSSIER +
+        " section 2 (canon: existing smallpox vaccines ineffective against the Variola chimera)",
+    ],
+    body: "CERA trial board memorandum, distribution annex, page four. The first readout covers fourteen thousand recipients across nine metropolitan sites and a matched comparison group of equal size. Attack rates between the two groups are not distinguishable by any measure the board recognises: neither crude incidence nor hospital admission nor death. The stockpile product was released under emergency authority, and the board does not re-litigate that decision here. It records instead that the campaign has delivered its entire available stock and produced no protection the data can see. Distribution is suspended pending review. Sites are instructed to keep cold chain intact and to say nothing to the press until the Administrator has spoken.",
+  },
+  {
+    id: "GP-05-07",
+    chapter: "05-response",
+    title: "Retrial protocol, annex B",
+    register: "human",
+    provenance: "inference",
+    subject: { kind: "strain", id: "green-poison" },
+    unlocks: { eventIds: ["vaccine-retrial-offer"] },
+    related: ["GP-05-06", "GP-05-08"],
+    sources: [
+      DOSSIER + " section 6 (wiki: Kandel's vaccine research fed the broad-spectrum antiviral)",
+      DOSSIER + " section 2 (canon: a new vaccine was in early testing)",
+    ],
+    body: "Retrial protocol, annex B, distributed to medical wing leads. The board authorises a second campaign using the candidate developed from the New York samples, on three conditions. First, enrolment is voluntary and written, with the failure of the stockpile product printed on the consent page in the same type size as the benefits. Second, every site reports adverse events weekly, and the board reads them before it reads efficacy. Third, the campaign does not begin until cold chain capacity for the full course is confirmed at each site - the board has been burned by optimism about trucks. If the candidate protects, the record will show it. If it does not, the board will say so in the same forum it used for the first result.",
+  },
+  {
+    id: "GP-05-08",
+    chapter: "05-response",
+    title: "Analyst assessment: the second readout",
+    register: "analyst",
+    provenance: "inference",
+    subject: { kind: "strain", id: "green-poison" },
+    unlocks: { eventIds: ["vaccine-retrial-result", "vaccine-retrial-success"] },
+    related: ["GP-05-07", "GP-05-01"],
+    sources: [
+      DOSSIER +
+        " section 6 (wiki: BSAV developed at Ann Arbor from Kandel's research and NYC samples)",
+      DOSSIER + " section 6 (wiki: production limited by the perfusion bioreactor and cold chain)",
+    ],
+    body: "Analyst assessment: the second readout is better than the first and worse than a triumph. Among recipients of the candidate, hospital admissions fall measurably against the comparison group; deaths fall less, and the confidence interval around the death figure still includes zero. The campaign had dose supply for a fraction of the population, so whatever effect exists belongs to a small treated cohort, not to the country. Evidence: moderate for protection, low for durability - the observation window is shorter than the epidemic's tail. Unknown: whether the protection survives the next drift, and whether a population burned once will accept the number. Recommendation: extend the campaign while doses allow, and keep the null result on the record beside this one. The archive does not get to keep only the flattering page.",
+  },
+  // Chapter VI - Aftermath
   {
     id: "GP-06-01",
     chapter: "06-aftermath",
@@ -454,6 +532,22 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
       DOSSIER + " section 3 (quarantine friction at borough checkpoints)",
     ],
     body: "Handwritten notice, photographed at a checkpoint in the outer boroughs. \u2018They raised the barriers again on Tuesday, so we raised the tents on Wednesday. Nobody here hates the sick. We bury our own and we count them. We hate being counted as the problem by people who left before the counting started. The curfew took the night shift, the closures took the rent, and now the forms want a signature in triplicate. Burn the forms or read them. We will be standing here either way, and we are done apologising for the noise.\u2019",
+  },
+  {
+    id: "GP-06-05",
+    chapter: "06-aftermath",
+    title: "Analyst assessment: the confidence collapse",
+    register: "analyst",
+    provenance: "inference",
+    subject: { kind: "agency", id: "public-health-authority" },
+    unlocks: { eventIds: ["vaccine-fallout"] },
+    related: ["GP-05-04", "GP-05-06"],
+    sources: [
+      DOSSIER +
+        " section 6 (canon: mass vaccination with stockpiles did not work; public messaging contested)",
+      DOSSIER + " section 2 (canon: existing smallpox vaccines ineffective against the chimera)",
+    ],
+    body: "Analyst assessment: the confidence shock after the stockpile readout is larger than the readout itself. The recall notice - doses withdrawn from every site, lot numbers read aloud on the evening bulletins - lands in a population that queued for blocks. Rumours follow within days: that the vaccine caused the cases, that the trial was designed to fail, that the doses were never vaccine at all. Attendance at every medical intervention collapses, not just vaccination. Protests outside the sites turn into protests against the sites. Unknown: how much of the drop is the rumour and how much is the rational response to a product that did not work. Confidence: moderate. Recommendation: publish the null result in full, and do not ask this population to trust a second campaign on the strength of the same assurances.",
   },
 ];
 

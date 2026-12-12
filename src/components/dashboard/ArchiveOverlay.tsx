@@ -1,4 +1,5 @@
 import { ArchiveIndex, BracketButton, Keycap, TerminalDialog } from "@/components/shd/kit";
+import { visibleArchive } from "@/lib/archive-view";
 import { ARCHIVE_ENTRIES, type ArchiveEntry, CHAPTERS, type Chapter } from "@/sim/model/archive";
 import { useSandbox } from "@/store/sandbox";
 
@@ -11,9 +12,11 @@ export interface ArchiveOverlayProps {
 /**
  * The SHD archive overlay: a terminal dialog over the chaptered registry.
  * ArchiveIndex composes the index (left) and ArchiveCard detail (right).
- * Visibility and the selected entry are UI-only store state, never part of
- * the run config, so archive browsing cannot leak into a share code.
- * Escape is owned by the Base UI dialog (see TerminalDialog).
+ * Only entries activated in this run are rendered: the archive is the run's
+ * codex, not a full registry browser. Visibility and the selected entry are
+ * UI-only store state, never part of the run config, so archive browsing
+ * cannot leak into a share code. Escape is owned by the Base UI dialog
+ * (see TerminalDialog).
  */
 export function ArchiveOverlay({
   entries = ARCHIVE_ENTRIES,
@@ -21,8 +24,10 @@ export function ArchiveOverlay({
 }: ArchiveOverlayProps) {
   const archiveOpen = useSandbox((s) => s.archiveOpen);
   const archiveEntry = useSandbox((s) => s.archiveEntry);
+  const archiveActivated = useSandbox((s) => s.archiveActivated);
   const openArchive = useSandbox((s) => s.openArchive);
   const closeArchive = useSandbox((s) => s.closeArchive);
+  const visible = visibleArchive(entries, archiveActivated);
 
   return (
     <TerminalDialog
@@ -42,17 +47,19 @@ export function ArchiveOverlay({
         </>
       }
     >
-      {entries.length === 0 ? (
+      {visible.length === 0 ? (
         <div className="flex flex-col items-start gap-2 py-4">
-          <p className="hud-title text-sm font-semibold">No archive entries</p>
+          <p className="hud-title text-sm font-semibold">NO ENTRIES ACTIVATED IN THIS SCENARIO</p>
           <p className="text-sm text-muted-foreground">
-            Nothing has been filed in this archive yet. Close the archive and continue the run;
-            entries are filed as events unfold.
+            Archive entries are filed as events unfold. Continue the run and check back.
           </p>
+          <BracketButton size="sm" variant="solid" onClick={closeArchive}>
+            CONTINUE RUN
+          </BracketButton>
         </div>
       ) : (
         <ArchiveIndex
-          entries={entries}
+          entries={visible}
           chapters={chapters}
           selectedId={archiveEntry ?? undefined}
           onSelect={(id) => openArchive(id)}

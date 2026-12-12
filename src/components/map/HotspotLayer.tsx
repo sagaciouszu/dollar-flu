@@ -2,6 +2,7 @@
 import type { MouseEvent } from "react";
 import { HotspotGlyph } from "@/components/map/markers";
 import { formatCompact } from "@/lib/series";
+import { STATUS, statusOfLoad } from "@/lib/status";
 import type { PatchId } from "@/sim/types";
 
 export interface HotspotMarker {
@@ -67,9 +68,15 @@ export function HotspotLayer({
                 }}
                 onMouseEnter={(event) => onHover?.(spot.id, event)}
                 onMouseLeave={() => onHover?.(null)}
+                // Keyboard focus reveals the same readout as hover.
+                onFocus={() => onHover?.(spot.id)}
+                onBlur={() => onHover?.(null)}
                 tabIndex={0}
                 role="button"
-                aria-label={`${spot.name} hotspot`}
+                // Name + status + trend: the state never rides on colour alone.
+                aria-label={`${spot.name} pin, ${STATUS[statusOfLoad(spot.pressure)].label}, ${
+                  spot.growing ? "rising" : "steady"
+                }`}
                 className="map-hit cursor-pointer"
               />
             </g>

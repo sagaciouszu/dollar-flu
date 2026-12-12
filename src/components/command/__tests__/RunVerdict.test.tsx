@@ -1,0 +1,154 @@
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import { RunVerdict } from "@/components/command/RunVerdict";
+import { decodeShareCode } from "@/lib/scenario";
+import type { RunStats } from "@/lib/verdict";
+import { useSandbox } from "@/store/sandbox";
+
+beforeEach(() => {
+  useSandbox.getState().applyPreset("canon");
+});
+
+afterEach(() => {
+  useSandbox.getState().closeVerdict();
+});
+
+function openVerdict(
+  patch: { runEnd?: "horizon" | "contained" | "protected" | "collapsed" | "abandoned" } = {},
+) {
+  useSandbox.setState({ runEnd: patch.runEnd ?? "horizon", verdictOpen: true });
+}
+
+it("offers an early end as a banner with END RUN and CONTINUE", async () => {
+  useSandbox.setState({ pendingEnd: "contained" });
+  render(<RunVerdict />);
+  expect(screen.getByText(/CONTAINED OFFER/i)).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: "END RUN" }));
+  expect(useSandbox.getState().runEnd).toBe("contained");
+  expect(useSandbox.getState().verdictOpen).toBe(true);
+});
+
+it("keeps the run going when the offer is declined", async () => {
+  useSandbox.setState({ pendingEnd: "protected" });
+  render(<RunVerdict />);
+  await userEvent.click(screen.getByRole("button", { name: "CONTINUE" }));
+  expect(useSandbox.getState().pendingEnd).toBeNull();
+  expect(useSandbox.getState().runEnd).toBeNull();
+});
+
+it("shows the reason word, the verdict line and the statistics", () => {
+  openVerdict();
+  render(<RunVerdict />);
+  expect(screen.getByTestId("verdict-reason")).toHaveTextContent("HORIZON");
+  expect(screen.getByText(/still standing/i)).toBeInTheDocument();
+  expect(screen.getByText(/DAYS ELAPSED/i)).toBeInTheDocument();
+  expect(screen.getByText(/TOTAL DEATHS/i)).toBeInTheDocument();
+  expect(screen.getByText(/DAYS COLLAPSED/i)).toBeInTheDocument();
+  expect(screen.getByText(/BY LEVEL/i)).toBeInTheDocument();
+});
+
+it("lands the story: rank, coaching line, ledger, who paid and measures", () => {
+  useSandbox.setState({
+    directives: [
+      {
+        key: "mask-up-1-0",
+        directiveId: "mask-up",
+        day: 1,
+        level: 2,
+        label: "Mandate masks",
+        eventId: "e1",
+        trustTarget: "government",
+      },
+    ],
+  });
+  useSandbox.getState().advanceDays(2);
+  openVerdict();
+  render(<RunVerdict />);
+  expect(screen.getByTestId("verdict-rank")).toHaveTextContent(/RANK/);
+  expect(screen.getByText(/Next run:/i)).toBeInTheDocument();
+  expect(screen.getByText("DIRECTIVES LEDGER")).toBeInTheDocument();
+  expect(screen.getByText("Mandate masks")).toBeInTheDocument();
+  expect(screen.getByText("WHO PAID")).toBeInTheDocument();
+  expect(screen.getByText("MEASURES USED")).toBeInTheDocument();
+});
+
+it("exports the statistics as a csv download", async () => {
+  const createObjectURL = vi.fn((_blob: Blob) => "blob:verdict");
+  const revokeObjectURL = vi.fn();
+  Object.assign(URL, { createObjectURL, revokeObjectURL });
+  // jsdom logs a navigation error for the download anchor; the click itself is not under test.
+  const anchorClick = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+  openVerdict();
+  render(<RunVerdict />);
+  await userEvent.click(screen.getByRole("button", { name: /export csv/i }));
+  expect(createObjectURL).toHaveBeenCalledTimes(1);
+  const blob = createObjectURL.mock.calls[0][0] as Blob;
+  expect(await blob.text()).toContain("metric,value");
+  expect(revokeObjectURL).toHaveBeenCalledWith("blob:verdict");
+  anchorClick.mockRestore();
+});
+
+it("continues in aftermath from a collapse verdict", async () => {
+  openVerdict({ runEnd: "collapsed" });
+  render(<RunVerdict />);
+  await userEvent.click(screen.getByRole("button", { name: /continue in aftermath/i }));
+  expect(useSandbox.getState().aftermath).toBe(true);
+  expect(useSandbox.getState().verdictOpen).toBe(false);
+});
+
+it("lists the archive entries activated by the run", () => {
+  useSandbox.setState({ archiveActivated: new Set(["GP-01-02"]) });
+  openVerdict();
+  render(<RunVerdict />);
+  expect(screen.getByText("GP-01-02")).toBeInTheDocument();
+  expect(screen.getByText(/cash processing facility/i)).toBeInTheDocument();
+});
+
+it("shares the run's start state, never the live config", () => {
+  const initial = useSandbox.getState().initialConfig;
+  // The run has moved on since the start: the share code must not follow it.
+  useSandbox.setState({
+    config: { ...useSandbox.getState().config, seed: initial.seed + 1 },
+  });
+  openVerdict();
+  render(<RunVerdict />);
+  const code = screen.getByTestId("share-code").textContent ?? "";
+  expect(code.startsWith("DF1.")).toBe(true);
+  expect(decodeShareCode(code).config).toEqual(initial);
+});
+
+it("renders NO DATA when the level breakdown is empty", () => {
+  const stats: RunStats = {
+    days: 0,
+    peakActive: 0,
+    peakHospital: 0,
+    totalDeaths: 0,
+    daysByCondition: { stable: 0, strained: 0, critical: 0, imminent: 0, collapsed: 0 },
+    directives: 0,
+    strainPeak: 0,
+    vaccineCoverage: 0,
+    levels: [],
+  };
+  openVerdict();
+  render(<RunVerdict stats={stats} />);
+  expect(
+    within(screen.getByRole("region", { name: "By level" })).getByText("NO DATA"),
+  ).toBeInTheDocument();
+});
+
+describe("reason words", () => {
+  it("names each end", () => {
+    for (const [reason, word] of [
+      ["contained", "CONTAINED"],
+      ["protected", "PROTECTED"],
+      ["collapsed", "COLLAPSED"],
+      ["abandoned", "ABANDONED"],
+    ] as const) {
+      openVerdict({ runEnd: reason });
+      const { unmount } = render(<RunVerdict />);
+      expect(screen.getByTestId("verdict-reason")).toHaveTextContent(word);
+      unmount();
+    }
+  });
+});
