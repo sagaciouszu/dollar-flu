@@ -124,7 +124,7 @@ function AppShell() {
         else state.play();
       } else if (event.key === "ArrowRight") {
         event.preventDefault();
-        state.stepOnce();
+        state.stepPrimary();
       } else if (event.key >= "1" && event.key <= "4") {
         const digit = Number(event.key);
         const dossier = state.dossierEvent
@@ -180,8 +180,8 @@ function AppShell() {
           <KeycapBar
             className="mt-auto hidden shrink-0 sm:flex"
             items={[
-              { key: "SPACE", label: "Play / pause" },
-              { key: "→", label: "Step" },
+              { key: "SPACE", label: "AUTOPLAY" },
+              { key: "→", label: "STEP DAY" },
               { key: "1-4", label: "Speed" },
               mapFocused
                 ? { key: "ESC", label: "Exit focus" }
