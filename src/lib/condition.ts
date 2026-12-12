@@ -94,17 +94,10 @@ function bandLow(value: number, thresholds: BandThresholds): number {
   return 0;
 }
 
-/**
- * Days until a rising value crosses its threshold; Infinity once crossed or
- * flat. With `measured`, a trend that would cross within the day is treated
- * as a spike rather than a trajectory, so the current band stands instead of
- * an invented day count.
- */
-function daysRising(value: number, threshold: number, delta: number, measured = false): number {
+/** Days until a rising value crosses its threshold; Infinity once crossed or flat. */
+function daysRising(value: number, threshold: number, delta: number): number {
   const remaining = threshold - value;
-  if (remaining <= 0 || delta <= 0 || (measured && delta > remaining)) {
-    return Number.POSITIVE_INFINITY;
-  }
+  if (remaining <= 0 || delta <= 0) return Number.POSITIVE_INFINITY;
   return Math.max(1, Math.ceil(remaining / delta - EPSILON));
 }
 
@@ -115,6 +108,11 @@ function daysFalling(value: number, threshold: number, decay: number): number {
   return Math.max(1, Math.ceil(remaining / decay - EPSILON));
 }
 
+/** The next worse failure threshold: collapsed once critical, otherwise critical. */
+function nextThreshold(level: number, thresholds: BandThresholds): number {
+  return level >= 2 ? thresholds.collapsed : thresholds.critical;
+}
+
 function dimensionsOf(input: ConditionInput): Dimension[] {
   const thresholds = CONDITION_THRESHOLDS;
   const trust = Math.min(input.trustGovernment, input.trustPublicHealth);
@@ -122,30 +120,36 @@ function dimensionsOf(input: ConditionInput): Dimension[] {
     input.trustPublicHealth <= input.trustGovernment
       ? CONDITION_CAUSES.trustPublicHealth
       : CONDITION_CAUSES.trustGovernment;
+  const loadLevel = bandHigh(input.hospitalLoad, thresholds.hospitalLoad);
+  const trustLevel = bandLow(trust, thresholds.trust);
+  const strainLevel = bandHigh(input.strain, thresholds.strain);
 
   return [
     {
       label: CONDITION_CAUSES.hospitalLoad,
-      level: bandHigh(input.hospitalLoad, thresholds.hospitalLoad),
+      level: loadLevel,
       days:
         input.loadYesterday === null
           ? Number.POSITIVE_INFINITY
           : daysRising(
               input.hospitalLoad,
-              thresholds.hospitalLoad.critical,
+              nextThreshold(loadLevel, thresholds.hospitalLoad),
               input.hospitalLoad - input.loadYesterday,
-              true,
             ),
     },
     {
       label: trustLabel,
-      level: bandLow(trust, thresholds.trust),
-      days: daysFalling(trust, thresholds.trust.critical, TRUST_DECAY_PER_DAY),
+      level: trustLevel,
+      days: daysFalling(trust, nextThreshold(trustLevel, thresholds.trust), TRUST_DECAY_PER_DAY),
     },
     {
       label: CONDITION_CAUSES.strain,
-      level: bandHigh(input.strain, thresholds.strain),
-      days: daysRising(input.strain, thresholds.strain.critical, STRAIN_DECAY_PER_DAY),
+      level: strainLevel,
+      days: daysRising(
+        input.strain,
+        nextThreshold(strainLevel, thresholds.strain),
+        STRAIN_DECAY_PER_DAY,
+      ),
     },
     {
       label: CONDITION_CAUSES.cash,
