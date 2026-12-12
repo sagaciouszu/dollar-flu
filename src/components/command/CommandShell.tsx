@@ -32,7 +32,7 @@ export function CommandShell({
   focused = false,
 }: CommandShellProps) {
   return (
-    <div className="flex min-h-dvh flex-col gap-2 p-2 lg:h-dvh">
+    <div className="flex min-h-dvh flex-col gap-2 p-2 board:h-dvh">
       {bar}
       <div className="shrink-0">{forecast}</div>
       <main
@@ -40,21 +40,23 @@ export function CommandShell({
         className={
           focused
             ? "grid min-h-0 flex-1 grid-cols-1 grid-rows-1"
-            : "grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(180px,45%)_minmax(0,1fr)] lg:grid-cols-[minmax(280px,360px)_minmax(0,1fr)_minmax(220px,280px)] lg:grid-rows-1"
+            : "grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(180px,45%)_minmax(0,1fr)] board:grid-cols-[minmax(280px,360px)_minmax(0,1fr)_minmax(220px,280px)] board:grid-rows-1"
         }
       >
         {!focused && (
-          <div className="relative order-2 flex min-h-0 flex-col lg:order-1">{dossier}</div>
+          <div className="relative order-2 flex min-h-0 flex-col board:order-1">{dossier}</div>
         )}
         <div
           className={
-            focused ? "order-1 flex min-h-0 flex-col" : "order-1 flex min-h-0 flex-col lg:order-2"
+            focused
+              ? "order-1 flex min-h-0 flex-col"
+              : "order-1 flex min-h-0 flex-col board:order-2"
           }
         >
           {map}
         </div>
         {!focused && (
-          <aside aria-label="Status" className="order-3 hidden min-h-0 flex-col lg:flex">
+          <aside aria-label="Status" className="order-3 hidden min-h-0 flex-col board:flex">
             {status}
           </aside>
         )}

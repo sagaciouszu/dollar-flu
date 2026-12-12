@@ -57,6 +57,13 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* The command board's own breakpoint: the three-column board (dossier / map /
+   status rail) appears at 1008px, named by the design, while the rest of the
+   app keeps Tailwind's default sm / md / lg. */
+@theme {
+  --breakpoint-board: 1008px;
+}
+
 @theme inline {
     --font-heading: var(--font-display);
     --font-sans: 'Chakra Petch', system-ui, sans-serif;

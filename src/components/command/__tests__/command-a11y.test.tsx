@@ -129,11 +129,22 @@ it("announces the condition once per change", () => {
 it("keeps the bar condition readout visible while the map is focused", () => {
   render(<CommandBar mapFocused />);
   const chip = screen.getByTestId("condition-chip");
-  expect(chip.className).not.toContain("lg:hidden");
+  expect(chip.className).not.toContain("hidden");
   expect(chip.querySelector("[aria-live='polite']")).not.toBeNull();
 });
 
-it("hides the bar condition chip at lg while the status rail is mounted", () => {
+it("hides the bar condition chip at the board breakpoint while the status rail is mounted", () => {
   render(<ConditionChip condition={CALM} />);
-  expect(screen.getByTestId("condition-chip").className).toContain("lg:hidden");
+  expect(screen.getByTestId("condition-chip").className).toContain("board:hidden");
+});
+
+it("puts the three-column board at the 1008px board breakpoint", () => {
+  const css = readFileSync("src/index.css", "utf8");
+  expect(css).toMatch(/--breakpoint-board:\s*1008px/);
+  const shell = readFileSync("src/components/command/CommandShell.tsx", "utf8");
+  expect(shell).toContain("board:grid-cols-");
+  expect(shell).toContain("board:flex");
+  // The board is the only shape that moves: the rest of the app keeps lg.
+  expect(shell).not.toMatch(/\blg:/);
+  expect(readFileSync("src/components/command/CommandBar.tsx", "utf8")).toContain("lg:flex");
 });

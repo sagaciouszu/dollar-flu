@@ -184,9 +184,9 @@ function ConditionChipReadout({
       data-tone={condition.tone}
       className={cn(
         "inline-flex min-w-0 items-center gap-1 font-data text-xs uppercase tracking-widest",
-        // The status rail owns the readout at lg; while the map is focused that
-        // rail is unmounted, so the chip is the only condition readout left.
-        !focused && "lg:hidden",
+        // The status rail owns the readout from board up; while the map is
+        // focused that rail is unmounted, so the chip is the only readout left.
+        !focused && "board:hidden",
         "sm:border sm:border-current sm:px-1.5 sm:py-0.5",
         TONE_TEXT[condition.tone],
       )}
