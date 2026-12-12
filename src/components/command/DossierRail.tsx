@@ -168,6 +168,7 @@ export function DossierRail() {
   const day = useSandbox((s) => s.day);
   const openDossier = useSandbox((s) => s.openDossier);
   const stepPrimary = useSandbox((s) => s.stepPrimary);
+  const openBriefing = useSandbox((s) => s.openBriefing);
   const tab = useSandbox((s) => s.railTab);
   const setTab = useSandbox((s) => s.setRailTab);
   const arrivalQueue = useSandbox((s) => s.arrivalQueue);
@@ -238,9 +239,14 @@ export function DossierRail() {
               title="No dossier on file"
               body="No transmissions received."
               action={
-                <BracketButton size="sm" variant="bracket" onClick={stepPrimary}>
-                  ADVANCE DAY
-                </BracketButton>
+                <div className="flex flex-wrap gap-2">
+                  <BracketButton size="sm" variant="bracket" onClick={stepPrimary}>
+                    ADVANCE DAY
+                  </BracketButton>
+                  <BracketButton size="sm" variant="ghost" onClick={openBriefing}>
+                    READ BRIEFING
+                  </BracketButton>
+                </div>
               }
             />
           )}

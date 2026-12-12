@@ -127,6 +127,10 @@ export interface SandboxState extends RunState {
   /** Active dossier-rail panel; lets any surface send the rail to a panel. */
   railTab: RailTab;
   setRailTab: (tab: RailTab) => void;
+  /** Field briefing dialog visibility. UI-only, never in a share code. */
+  briefingOpen: boolean;
+  openBriefing: () => void;
+  closeBriefing: () => void;
   applyPreset: (id: PresetId) => void;
   start: (config: RunConfig) => void;
   play: () => void;
@@ -415,6 +419,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
       archiveOpen: false,
       archiveEntry: null,
       railTab: "dossier",
+      briefingOpen: false,
 
       focusEvent: (focusedEvent) => set({ focusedEvent }),
       openDossier: (dossierEvent) => {
@@ -437,6 +442,8 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
       },
       closeArchive: () => set({ archiveOpen: false }),
       setRailTab: (railTab) => set({ railTab }),
+      openBriefing: () => set({ briefingOpen: true }),
+      closeBriefing: () => set({ briefingOpen: false }),
       applyPreset: (id) => {
         debugLog.info("run", "preset applied", { preset: id });
         set({

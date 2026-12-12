@@ -55,6 +55,7 @@ export function RunMenu({ label }: { label?: string } = {}) {
   const launchingRef = useRef(false);
   const runEnd = useSandbox((s) => s.runEnd);
   const openVerdict = useSandbox((s) => s.openVerdict);
+  const openBriefing = useSandbox((s) => s.openBriefing);
   const abandonRun = useSandbox((s) => s.abandonRun);
   const launch = (action: () => void) => {
     launchingRef.current = true;
@@ -92,6 +93,7 @@ export function RunMenu({ label }: { label?: string } = {}) {
         ) : (
           <DropdownMenuItem onClick={() => launch(openVerdict)}>Run verdict</DropdownMenuItem>
         )}
+        <DropdownMenuItem onClick={() => launch(openBriefing)}>Field briefing</DropdownMenuItem>
         <DropdownMenuItem onClick={() => launch(() => setAboutOpen(true))}>
           About the model
         </DropdownMenuItem>

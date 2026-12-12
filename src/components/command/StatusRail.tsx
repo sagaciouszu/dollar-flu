@@ -1,3 +1,4 @@
+import { Sparkline } from "@/components/dashboard/Sparkline";
 import { SegmentedMeter, StatLine, type Tone } from "@/components/shd/kit";
 import { InfoTip } from "@/components/ui-hints/InfoTip";
 import { CONDITION_THRESHOLDS } from "@/lib/condition";
@@ -90,8 +91,16 @@ function ResourceCell({
  */
 export function StatusRail() {
   const day = useSandbox((s) => s.day);
-  const { condition, hospitalLoad, loadTrend, trustGovernment, trustPublicHealth, strain, cash } =
-    useSituationReadout();
+  const {
+    condition,
+    hospitalLoad,
+    loadTrend,
+    trustGovernment,
+    trustPublicHealth,
+    strain,
+    cash,
+    loadSeries,
+  } = useSituationReadout();
   const loadStatus = statusOfLoad(hospitalLoad);
   const trend = TREND[loadTrend];
   // Ties keep the ladder's own rule: public health is the lower reservoir.
@@ -163,6 +172,10 @@ export function StatusRail() {
           meter={hospitalLoad}
           tone={LOAD_STATUS[loadStatus].tone}
         />
+        <div className="flex items-end gap-2">
+          <Sparkline values={loadSeries} className="h-6 min-w-0 flex-1 text-primary" />
+          <span className="hud-meta hud-meta-sub shrink-0">14D</span>
+        </div>
       </div>
 
       <div className="flex flex-col gap-2 border-t border-border/60 pt-2">

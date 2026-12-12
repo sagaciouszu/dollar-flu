@@ -249,7 +249,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     register: "analyst",
     provenance: "canon",
     subject: { kind: "agency", id: "shd" },
-    unlocks: { eventIds: ["us-emergency"] },
+    unlocks: { eventIds: ["us-emergency", "shd-activated"] },
     related: ["GP-02-03", "GP-03-02"],
     sources: [
       DOSSIER +
@@ -257,6 +257,21 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
       DOSSIER + " section 7 (Waller entry, lore book p.11)",
     ],
     body: "Analyst assessment: activation of the Strategic Homeland Division under Directive 51 followed martial law and the sealing of New York; evidence high. The JTF merged surviving police, fire, Guard, military and CERA elements under one command, which reads as unity but was mostly consolidation of whoever remained. Unknown: the exact decision sequence inside the executive, and whether the sleeper-agent activation was contingency executed as written or improvised under fire. Relevance: SHD authority descends from that order, and every later legitimacy dispute traces back to how thin the paperwork was.",
+  },
+  {
+    id: "GP-03-05",
+    chapter: "03-dark-zone",
+    title: "Watch desk: the dormant directive",
+    register: "analyst",
+    provenance: "inference",
+    subject: { kind: "agency", id: "shd" },
+    unlocks: { eventIds: ["intro-briefing"] },
+    related: ["GP-03-01", "GP-03-04"],
+    sources: [
+      "NSPD-51 / Directive 51, continuity of government policy (public record)",
+      DOSSIER + " section 6 (SHD activated under Directive 51 after martial law)",
+    ],
+    body: "Analyst assessment: the Strategic Homeland Division exists in law before it exists in the field. Directive 51 gives it a continuity mission, not a police power; its agents are activated when the ordinary chain of command cannot answer. Until then the network is a watch desk: sensors, archives and analysts with no authority to act. Evidence for the desk's routine operations is inference from the division's own records; the legal text is real-world public record. Unknown: how many watch officers served before activation. Relevance: the first days of this archive are the desk, not the response - and the response inherits everything the desk chose to record.",
   },
   {
     id: "GP-03-02",

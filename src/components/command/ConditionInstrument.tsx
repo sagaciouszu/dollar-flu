@@ -19,6 +19,8 @@ export interface SituationReadout {
   trustPublicHealth: number;
   strain: number;
   cash: CashPressure;
+  /** Hospital load for the last two weeks, oldest first. */
+  loadSeries: number[];
 }
 
 /**
@@ -67,6 +69,13 @@ export function useSituationReadout(): SituationReadout {
     deathsYesterday,
     loadYesterday,
   });
+  const loadSeries: number[] = [];
+  for (let offset = 13; offset >= 0; offset -= 1) {
+    const frame = history.at(day - offset);
+    if (!frame) continue;
+    const frameKpis = kpis(frame, "WORLD", params);
+    loadSeries.push(frameKpis.capacity > 0 ? frameKpis.hospitalized / frameKpis.capacity : 0);
+  }
   const loadTrend: LoadTrend =
     loadYesterday === null
       ? "flat"
@@ -84,6 +93,7 @@ export function useSituationReadout(): SituationReadout {
     trustPublicHealth,
     strain,
     cash,
+    loadSeries,
   };
 }
 

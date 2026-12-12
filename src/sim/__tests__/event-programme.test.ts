@@ -61,10 +61,10 @@ describe("event programme metadata", () => {
   });
 
   it("carries act, voice and attribution onto the record", () => {
-    const def = DEFAULT_EVENTS.find((entry) => entry.id === "index-cluster");
+    const def = DEFAULT_EVENTS.find((entry) => entry.id === "intro-briefing");
     expect(def).toBeDefined();
     const record = evaluateEvents([def!], context(0), memory()).find(
-      (entry) => entry.id === "index-cluster",
+      (entry) => entry.id === "intro-briefing",
     );
     expect(record?.act).toBe(0);
     expect(record?.voice).toBe(def?.voice);

@@ -453,8 +453,15 @@ it("opens the horizon verdict when an offer is declined at the horizon", () => {
   expect(store.getState().verdictOpen).toBe(true);
 });
 
-it("activates the archive entries linked by the initial events", () => {
+it("activates archive entries as archive-linked events arrive", () => {
   const store = createSandboxStore({ seed: () => 7 });
+  // Day zero files only the briefing; more entries arrive with the outbreak.
+  const start = store.getState().archiveActivated.size;
+  let elapsed = 0;
+  while (elapsed < 10 && store.getState().archiveActivated.size === start) {
+    store.getState().advanceDays(1);
+    elapsed += 1;
+  }
   const linked = store.getState().events.filter((event) => event.archiveId);
   expect(linked.length).toBeGreaterThan(0);
   for (const event of linked) {

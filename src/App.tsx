@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { BriefingDialog } from "@/components/command/BriefingDialog";
 import { CollapseBanner } from "@/components/command/CollapseBanner";
 import { CommandBar } from "@/components/command/CommandBar";
 import { CommandShell } from "@/components/command/CommandShell";
@@ -230,6 +231,7 @@ function AppShell() {
         }
       />
       <ArchiveOverlay />
+      <BriefingDialog />
       <Toaster />
     </TooltipProvider>
   );

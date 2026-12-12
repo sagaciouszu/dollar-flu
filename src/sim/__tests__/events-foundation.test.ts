@@ -308,8 +308,8 @@ describe("new event detectors", () => {
 
 describe("event programme metadata", () => {
   it("carries act, voice and attribution from the def onto the record", () => {
-    const def = defById("index-cluster");
-    const record = firedRecords(contextWith({ day: 0 })).find((e) => e.id === "index-cluster");
+    const def = defById("intro-briefing");
+    const record = firedRecords(contextWith({ day: 0 })).find((e) => e.id === "intro-briefing");
     expect(record).toBeDefined();
     expect(record?.act).toBe(0);
     expect(record?.act).toBe(def.act);

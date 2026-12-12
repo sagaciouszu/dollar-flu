@@ -101,25 +101,28 @@ const hostileDayZero = (trust: number): EventContext => {
 };
 
 describe("event timing floors", () => {
-  it("fires only the index cluster on day 0, even with every condition hostile", () => {
+  it("fires only the SHD introduction on day 0, even with every condition hostile", () => {
     // Pretend every prerequisite has already fired (except the opening
     // cluster itself), so only the day floors can hold the rest back.
     const prerequisites = new Set(DEFAULT_EVENTS.flatMap((def) => def.requires ?? []));
-    prerequisites.delete("index-cluster");
+    prerequisites.delete("intro-briefing");
     for (const trust of [0, 0.1]) {
       const fired = evaluateEvents(
         DEFAULT_EVENTS,
         hostileDayZero(trust),
         memory([...prerequisites]),
       );
-      expect(fired.map((event) => event.id)).toEqual(["index-cluster"]);
+      expect(fired.map((event) => event.id)).toEqual(["intro-briefing"]);
     }
   });
 
   it("gives every non-opening event an effective earliest day after day 0", () => {
-    expect(effectiveEarliest("index-cluster")).toBe(0);
+    expect(effectiveEarliest("intro-briefing")).toBe(0);
+    // Patient zero arrives in the opening week, not on day zero.
+    expect(effectiveEarliest("index-cluster")).toBeGreaterThanOrEqual(1);
+    expect(effectiveEarliest("index-cluster")).toBeLessThanOrEqual(7);
     for (const def of DEFAULT_EVENTS) {
-      if (def.id === "index-cluster") continue;
+      if (def.id === "intro-briefing") continue;
       expect(effectiveEarliest(def.id), def.id).toBeGreaterThan(0);
     }
   });

@@ -18,9 +18,15 @@ const makeEngine = (overrides: Partial<typeof TEST_CONFIG> = {}) =>
     ...overrides,
   });
 
-it("fires the day-0 beats on day 0", () => {
+it("opens with the briefing on day 0", () => {
   const engine = makeEngine();
-  expect(eventsOnDay(engine, 0).map((e) => e.id)).toContain("index-cluster");
+  const day0 = eventsOnDay(engine, 0).map((e) => e.id);
+  expect(day0).toContain("intro-briefing");
+  // Patient zero arrives in the opening week, not on day zero.
+  expect(day0).not.toContain("index-cluster");
+  engine.runTo(2);
+  const cluster = engine.events().find((event) => event.id === "index-cluster");
+  expect(cluster?.day).toBe(1);
 });
 
 it("never fires an event before its prerequisite", () => {
