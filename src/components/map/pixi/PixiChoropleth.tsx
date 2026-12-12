@@ -15,6 +15,7 @@ import { PixiLabels } from "@/components/map/pixi/pixi-labels";
 import { drawPixiMarkers } from "@/components/map/pixi/pixi-markers";
 import type { ProjectedMap } from "@/components/map/projection";
 import type { MapData } from "@/components/map/useMapData";
+import { pixiDebug } from "@/lib/pixi-debug";
 import type { Level, PatchEpi, PatchId, PatchTree } from "@/sim/types";
 
 /**
@@ -72,6 +73,7 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
   const [ready, setReady] = useState(false);
   /** The WebGL context was lost (usually another app took it): stop drawing. */
   const lostRef = useRef(false);
+  const drawCountRef = useRef(0);
   const drawRef = useRef<() => void>(() => {});
 
   const regions = useMemo<Region[]>(() => {
@@ -93,6 +95,15 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
     const app = appRef.current;
     const layer = layerRef.current;
     if (!app || !layer || !app.renderer || lostRef.current) return;
+    if (import.meta.env.DEV) {
+      drawCountRef.current += 1;
+      if (drawCountRef.current % 120 === 0) {
+        pixiDebug("draw", {
+          n: drawCountRef.current,
+          screen: [app.screen.width, app.screen.height],
+        });
+      }
+    }
     const current = propsRef.current;
     const scale = Math.min(app.screen.width / width, app.screen.height / height);
     const globeProjection = current.globe
@@ -264,6 +275,13 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
     let disposed = false;
     let observer: ResizeObserver | null = null;
     const app = new Application();
+    // Read through the ref: the app is created once and resized by the observer,
+    // so the effect must not depend on the current viewport size.
+    pixiDebug("app:create", { width: propsRef.current.width, height: propsRef.current.height });
+    if (import.meta.env.DEV) {
+      const w = window as Window & { __pixiCreated?: number };
+      w.__pixiCreated = (w.__pixiCreated ?? 0) + 1;
+    }
     appRef.current = app;
     const initPromise = app
       .init({
@@ -278,17 +296,26 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
         // Cleanup already chained the destroy on this same promise.
         if (disposed) return;
         host.appendChild(app.canvas);
+        pixiDebug("app:ready", {
+          screen: [app.screen.width, app.screen.height],
+          renderer: app.renderer.name,
+        });
         // An element resize target needs its own observer; the resize event is
         // where layout should happen, so the globe rescales with the field.
         observer = new ResizeObserver(() => app.queueResize());
         observer.observe(host);
-        app.renderer.on("resize", () => drawRef.current());
+        app.renderer.on("resize", () => {
+          pixiDebug("app:resize", { screen: [app.screen.width, app.screen.height] });
+          drawRef.current();
+        });
         // A lost context cannot be drawn into: wait for the restore.
         app.canvas.addEventListener("webglcontextlost", () => {
           lostRef.current = true;
+          pixiDebug("context:lost");
         });
         app.canvas.addEventListener("webglcontextrestored", () => {
           lostRef.current = false;
+          pixiDebug("context:restored");
           drawRef.current();
         });
         // The render loop is what drives the idle turn; start it explicitly.
@@ -373,6 +400,11 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
       initPromise.then(() => {
         try {
           app.destroy({ removeView: true, releaseGlobalResources: true }, { children: true });
+          pixiDebug("app:destroy", { draws: drawCountRef.current });
+          if (import.meta.env.DEV) {
+            const w = window as Window & { __pixiDestroyed?: number };
+            w.__pixiDestroyed = (w.__pixiDestroyed ?? 0) + 1;
+          }
         } catch (error) {
           console.warn("Pixi field teardown failed", error);
         }
