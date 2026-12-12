@@ -294,20 +294,30 @@ import { PRESETS } from "@/sim/presets";
 const snapshotOf = (h: number) => ({
   day: 1,
   patches: new Map(),
-  aggregates: new Map([["WORLD", { s: 1000, e: [0, 0, 0], i: [10, 0, 0], h, r: 0, d: 0 }]]),
+  aggregates: new Map([["WORLD", { s: 1_000_000, e: [0, 0, 0], i: [10, 0, 0], h, r: 0, d: 0 }]]),
 });
 
 it("forecasts capacity with a range when load is rising", () => {
   const items = forecastNextDay({
     day: 1,
     config: PRESETS.canon,
-    snapshot: snapshotOf(260),
-    previous: snapshotOf(250),
+    snapshot: snapshotOf(2600),
+    previous: snapshotOf(2500),
     pending: [],
   });
   const capacity = items.find((i) => i.kind === "capacity");
   expect(capacity?.severity).toBe("danger");
   expect(capacity?.range).toBeDefined();
+});
+it("forecasts an overloaded hospital even with no trend yet", () => {
+  const items = forecastNextDay({
+    day: 1,
+    config: PRESETS.canon,
+    snapshot: snapshotOf(3000),
+    previous: null,
+    pending: [],
+  });
+  expect(items.find((i) => i.kind === "capacity")?.severity).toBe("danger");
 });
 it("lists a measure that expires tomorrow", () => {
   const config = {
@@ -345,7 +355,7 @@ Expected: FAIL - cannot resolve `@/lib/forecast`.
 Rules:
 
 - Order: capacity `0`, cash `1`, deaths `2`, measure `3`, thread `4`, event `5`.
-- Capacity: load = `h / capacityPer100k` on the aggregate, where `capacityPer100k` comes from the config's params. When load is rising (`load > loadYesterday`), project `load + delta`, emit `severity: danger` above `1`, `warning` at `>= 0.8`, else `info`; `range` is `[projected - delta, projected + delta]` in percent. When load is not rising, emit nothing.
+- Capacity: `load = h / (capacityPer100k * population / 1e5)`, with population the WORLD aggregate total (`s + e + i + h + r + d`) - the same formula as `src/lib/series.ts:55`. Emit when `load >= 0.8` or the load is rising. `severity` is `danger` above `1`, `warning` at `>= 0.8`, else `info`. With a previous snapshot and a rising load, project `load + delta` and set `range = [projected - delta, projected + delta]` in percent; otherwise report the current load with no range and a trend word (`RISING`, `FLAT`, `FALLING`).
 - Deaths: when yesterday's WORLD deaths delta is positive, emit the projected total with a range of `value ± delta`.
 - Cash: emit the current regime when it is `hoarding` or `run`.
 - Measure: every intervention with `endDay === day + 1`.
