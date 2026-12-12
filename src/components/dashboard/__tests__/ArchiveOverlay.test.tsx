@@ -10,6 +10,8 @@ import type { EventRecord } from "@/sim/types";
 import { useSandbox } from "@/store/sandbox";
 
 beforeEach(() => {
+  // The cross-run codex lives in storage; each test starts with an empty one.
+  localStorage.removeItem("dollar-flu:archive-unlocked");
   useSandbox.getState().start(PRESETS.canon);
   useSandbox.setState({
     archiveOpen: false,
@@ -63,6 +65,8 @@ it("renders only the entries activated in this run", () => {
 
 it("shows an empty state with a continue action when nothing is activated", async () => {
   useSandbox.setState({ archiveActivated: new Set() });
+  // start() above files the opening entries into the cross-run codex; empty it.
+  localStorage.removeItem("dollar-flu:archive-unlocked");
   useSandbox.getState().openArchive();
   render(<ArchiveOverlay />);
   expect(screen.getByText("NO ENTRIES ACTIVATED IN THIS SCENARIO")).toBeInTheDocument();

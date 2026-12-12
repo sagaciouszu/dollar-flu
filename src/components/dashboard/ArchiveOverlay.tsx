@@ -1,4 +1,5 @@
 import { ArchiveIndex, BracketButton, Keycap, TerminalDialog } from "@/components/shd/kit";
+import { loadArchiveUnlocks } from "@/lib/archive-unlocks";
 import { visibleArchive } from "@/lib/archive-view";
 import { ARCHIVE_ENTRIES, type ArchiveEntry, CHAPTERS, type Chapter } from "@/sim/model/archive";
 import { useSandbox } from "@/store/sandbox";
@@ -27,7 +28,10 @@ export function ArchiveOverlay({
   const archiveActivated = useSandbox((s) => s.archiveActivated);
   const openArchive = useSandbox((s) => s.openArchive);
   const closeArchive = useSandbox((s) => s.closeArchive);
-  const visible = visibleArchive(entries, archiveActivated);
+  // The codex is cross-run: entries filed by earlier runs stay readable, and
+  // the current run's activations merge on top.
+  const activated = new Set([...loadArchiveUnlocks(), ...archiveActivated]);
+  const visible = visibleArchive(entries, activated);
 
   return (
     <TerminalDialog
@@ -63,7 +67,7 @@ export function ArchiveOverlay({
           chapters={chapters}
           selectedId={archiveEntry ?? undefined}
           onSelect={(id) => openArchive(id)}
-          activated={archiveActivated}
+          activated={activated}
         />
       )}
     </TerminalDialog>

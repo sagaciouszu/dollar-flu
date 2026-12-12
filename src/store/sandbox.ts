@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { PATCH_META, POPULATION_ROWS } from "@/data/populations";
 import { branchFor } from "@/data/threads";
+import { mergeArchiveUnlocks } from "@/lib/archive-unlocks";
 import { autoResponseStep, isDetected } from "@/lib/auto-response";
 import { type ConditionInput, conditionOf } from "@/lib/condition";
 import { debugLog } from "@/lib/debug-log";
@@ -216,6 +217,11 @@ function freshRun(config: RunConfig): RunState {
   const history = new History(PATCH_TREE.leaves, HORIZON_DAYS + 1);
   history.record(0, engine.snapshot());
   const events = [...engine.events()];
+  const archiveActivated = new Set(
+    events.flatMap((event) => (event.archiveId ? [event.archiveId] : [])),
+  );
+  // The codex is cross-run: file the opening entries too, so a later run keeps them.
+  mergeArchiveUnlocks(archiveActivated);
   return {
     config,
     initialConfig: cloneConfig(config),
@@ -227,9 +233,7 @@ function freshRun(config: RunConfig): RunState {
     heldEvents: new Set<string>(),
     // Day-0 events are already in the run, so their archive links are active
     // from the start; advanceOneDay grows the set from later arrivals.
-    archiveActivated: new Set(
-      events.flatMap((event) => (event.archiveId ? [event.archiveId] : [])),
-    ),
+    archiveActivated,
     threads: EMPTY_THREADS,
     arrivalQueue: [],
     lastCallout: null,
@@ -316,6 +320,9 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
       const archiveActivated = new Set(get().archiveActivated);
       for (const event of arrived) {
         if (event.archiveId) archiveActivated.add(event.archiveId);
+      }
+      mergeArchiveUnlocks(archiveActivated);
+      for (const event of arrived) {
         debugLog.info("event", `${event.id}: ${event.title}`, {
           day: event.day,
           severity: event.severity,
