@@ -222,6 +222,14 @@ it("steps exactly one day", () => {
   expect(store.getState().day).toBe(before + 1);
 });
 
+it("clears the post-step report when the player seeks to another day", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  store.getState().stepPrimary();
+  expect(store.getState().lastStep).not.toBeNull();
+  store.getState().seek(0);
+  expect(store.getState().lastStep).toBeNull();
+});
+
 it("pauses autoplay when stepping a day", () => {
   const store = createSandboxStore({ seed: () => 7 });
   store.getState().play();

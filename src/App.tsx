@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { CollapseBanner } from "@/components/command/CollapseBanner";
 import { CommandBar } from "@/components/command/CommandBar";
 import { CommandShell } from "@/components/command/CommandShell";
+import { DayReport } from "@/components/command/DayReport";
 import { DossierRail } from "@/components/command/DossierRail";
 import { MapStage } from "@/components/command/MapStage";
 import { OperationsDeck } from "@/components/command/OperationsDeck";
@@ -168,6 +169,7 @@ function AppShell() {
           <>
             <CollapseBanner />
             <ResolutionStrip />
+            <DayReport />
           </>
         }
         dossier={<DossierRail />}
