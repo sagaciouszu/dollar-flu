@@ -14,7 +14,7 @@ export function SystemCallout() {
       key={callout.day}
       role="status"
       className={cn(
-        "kit-anim-flicker flex min-w-0 items-center gap-2 border border-border/60 px-2 py-1 font-data text-xs uppercase tracking-[0.14em]",
+        "kit-anim-flicker beat-callout flex min-w-0 items-center gap-2 border border-border/60 px-2 py-1 font-data text-xs uppercase tracking-[0.14em]",
         callout.tone === "danger"
           ? "text-destructive"
           : callout.tone === "warning"

@@ -851,6 +851,17 @@
   }
 }
 
+/* One beat per day: the map sweep lands first, then the ISAC callout,
+   then the day report. Delays only; the kit's reduced-motion guard turns
+   the whole beat off. */
+.beat-callout {
+  animation-delay: 120ms;
+}
+
+.beat-report {
+  animation-delay: 240ms;
+}
+
 @media (prefers-reduced-motion: reduce) {
   [class*="kit-anim-"] {
     animation: none !important;

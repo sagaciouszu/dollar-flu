@@ -60,7 +60,7 @@ export function DayReport() {
         <section
           key={lastStep.day}
           aria-label="Day resolution"
-          className="kit-anim-slide flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 border border-border/60 px-2 py-1 font-data text-xs"
+          className="kit-anim-slide beat-report flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 border border-border/60 px-2 py-1 font-data text-xs"
         >
           <span className="hud-meta hud-value shrink-0">{`T+${lastStep.day}`}</span>
           <Separator />
