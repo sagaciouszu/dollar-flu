@@ -4,6 +4,7 @@ import { InfoTip } from "@/components/ui-hints/InfoTip";
 import { CONDITION_THRESHOLDS } from "@/lib/condition";
 import { HINTS } from "@/lib/readout-hints";
 import { LOAD_STATUS, statusOfLoad } from "@/lib/status";
+import { unrestOf } from "@/lib/unrest";
 import { activeInterventions } from "@/sim/interventions";
 import { MEASURES } from "@/sim/model/measures";
 import type { CashPressure } from "@/sim/money";
@@ -108,7 +109,12 @@ export function StatusRail() {
     strain,
     cash,
     loadSeries,
+    activeShare,
+    militarized,
   } = useSituationReadout();
+  const unrest = unrestOf({ strain, trustGovernment, activeShare, militarized });
+  const unrestTone: Tone =
+    unrest.id === "riot" ? "danger" : unrest.id === "calm" ? "default" : "warning";
   const loadStatus = statusOfLoad(hospitalLoad);
   const trend = TREND[loadTrend];
   // Ties keep the ladder's own rule: public health is the lower reservoir.
@@ -161,6 +167,13 @@ export function StatusRail() {
             value={cashState.word}
             glyph={cashState.glyph}
             tone={cashState.tone}
+          />
+          <ResourceCell
+            label="Civil order"
+            hint={HINTS.unrest}
+            value={`${unrest.label} ${unrest.glyph}`}
+            meter={unrest.score}
+            tone={unrestTone}
           />
         </div>
       </div>

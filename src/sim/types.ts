@@ -102,6 +102,7 @@ export type DirectiveId =
   | "impose-curfew"
   | "quarantine-arrivals"
   | "public-address"
+  | "address-city-major"
   | "deploy-guard";
 
 /**

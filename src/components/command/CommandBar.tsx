@@ -190,11 +190,11 @@ export function CommandBar({ mapFocused = false }: { mapFocused?: boolean } = {}
           <BracketButton
             variant="ghost"
             size="sm"
-            aria-label="Archive"
+            aria-label="Dossier"
             onClick={() => openArchive()}
           >
             <Archive aria-hidden="true" />
-            <span className="hidden md:inline">Archive</span>
+            <span className="hidden md:inline">Dossier</span>
           </BracketButton>
           <ControlsDialog />
           <RunMenu />

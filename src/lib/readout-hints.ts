@@ -8,6 +8,8 @@ export const HINTS = {
   strain:
     "The social cost of restrictions. The longer and harsher they run, the higher it climbs: protests, court challenges and people ignoring orders follow.",
   cash: "Why cash is on the board: this disease spreads on money. Deaths, fear and bank runs move more cash, and more cash means more infection. A bank holiday or a deposit guarantee calms it.",
+  unrest:
+    "How close the streets are to open unrest. It rises with strain, low trust and heavy caseloads. Troops suppress it while deployed, but the strain and distrust they create keep raising the underlying pressure.",
   trend: "Which way hospital use is moving since the last day.",
   directives:
     "Every measure in force right now, how long it has run and what it is doing. Temporary measures can be renewed or lifted in Controls; standing orders are permanent.",

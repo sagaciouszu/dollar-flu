@@ -21,6 +21,10 @@ export interface SituationReadout {
   cash: CashPressure;
   /** Hospital load for the last two weeks, oldest first. */
   loadSeries: number[];
+  /** Active cases as a share of the world population. */
+  activeShare: number;
+  /** Guard deployment stands. */
+  militarized: boolean;
 }
 
 /**
@@ -76,6 +80,8 @@ export function useSituationReadout(): SituationReadout {
     const frameKpis = kpis(frame, "WORLD", params);
     loadSeries.push(frameKpis.capacity > 0 ? frameKpis.hospitalized / frameKpis.capacity : 0);
   }
+  const activeShare = current ? current.active / Math.max(1, current.population) : 0;
+  const militarized = activeKinds(config, day).includes("guardDeployment");
   const loadTrend: LoadTrend =
     loadYesterday === null
       ? "flat"
@@ -94,6 +100,8 @@ export function useSituationReadout(): SituationReadout {
     strain,
     cash,
     loadSeries,
+    activeShare,
+    militarized,
   };
 }
 

@@ -207,7 +207,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
         " section 4 (canon: symptoms emerged across NYC 1-5 December; hospitals overwhelmed within days)",
       DOSSIER + " section 4 (wiki clinical staging; diary voice is extrapolated texture)",
     ],
-    body: "Diary page, undated, attributed to a borough hospital nurse, first week of December. \"Day one it was fever and a rash that would not blanch. By day three they could not lift their heads. The doctors stopped saying the word they came in with. Influenza. It is not influenza when the ward smells like a pennies drawer. We ran out of clean linen on Tuesday and nobody apologised, we just stopped folding sheets. I tell the families the same sentence now. We are doing everything. It still sounds like a lie in my own mouth.\"",
+    body: 'Diary page, undated, attributed to a borough hospital nurse, first week of December. "Day one it was fever and a rash that would not blanch. By day three they could not lift their heads. The doctors stopped saying the word they came in with. Influenza. It is not influenza when the ward smells like a pennies drawer. We ran out of clean linen on Tuesday and nobody apologised, we just stopped folding sheets. I tell the families the same sentence now. We are doing everything. It still sounds like a lie in my own mouth."',
   },
   {
     id: "GP-02-03",
@@ -271,7 +271,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
       "NSPD-51 / Directive 51, continuity of government policy (public record)",
       DOSSIER + " section 6 (SHD activated under Directive 51 after martial law)",
     ],
-    body: "Analyst assessment: the Strategic Homeland Division exists in law before it exists in the field. Directive 51 gives it a continuity mission, not a police power; its agents are activated when the ordinary chain of command cannot answer. Until then the network is a watch desk: sensors, archives and analysts with no authority to act. Evidence for the desk's routine operations is inference from the division's own records; the legal text is real-world public record. Unknown: how many watch officers served before activation. Relevance: the first days of this archive are the desk, not the response, and the response inherits everything the desk chose to record.",
+    body: "Analyst assessment: the Strategic Homeland Division exists in law before it exists in the field. Directive 51 gives it a continuity mission, not a police power; its agents are activated when the ordinary chain of command cannot answer. Until then the network is a watch desk: sensors, archives and analysts with no authority to act. Evidence for the desk's routine operations is inference from the division's own records; the legal text is real-world public record. Unknown: how many watch officers served before activation. Relevance: the first days of this archive are the desk, not the response - and the response inherits everything the desk chose to record.",
   },
   {
     id: "GP-03-02",
@@ -302,7 +302,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
         " section 6 (wiki: Cleaners led by Joe Ferro burned infected people and contaminated areas)",
       DOSSIER + " section 6 (canon: CERA field clinics and mass treatment facility)",
     ],
-    body: "CERA field memo, Farley consolidation period. \"Personnel are reminded that unauthorised burning of structures and persons by unaffiliated groups identifying as Cleaners is not a sanitation measure and will be treated as arson where jurisdiction remains. Reports indicate infected individuals and contaminated sites have been burned on the stated belief that the sick are already dead. CERA clinics will continue regardless. Fuel requisitions are to be denied. Witness statements, however fragmented, should be forwarded. The agency does not adjudicate theology. It adjudicates exposure.\"",
+    body: 'CERA field memo, Farley consolidation period. "Personnel are reminded that unauthorised burning of structures and persons by unaffiliated groups identifying as Cleaners is not a sanitation measure and will be treated as arson where jurisdiction remains. Reports indicate infected individuals and contaminated sites have been burned on the stated belief that the sick are already dead. CERA clinics will continue regardless. Fuel requisitions are to be denied. Witness statements, however fragmented, should be forwarded. The agency does not adjudicate theology. It adjudicates exposure."',
   },
   // Chapter IV - Collapse
   {
@@ -327,7 +327,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
         " section 4 (lore book: more than 200,000 Manhattan deaths by New Year; 100,000 figure medium confidence)",
       DOSSIER + " section 5 (80-90% intended mortality band)",
     ],
-    body: "Analyst assessment: the mortality ledger is the least reliable document in this archive, and still the most damning. The lore record places Manhattan deaths above 200,000 by New Year, with the 100,000 crossing reported around mid-December. Against an intended mortality band of 80-90%, these figures are consistent with near-total infection in the densest boroughs, not with a contained surge. Unknown: rural counts, unregistered deaths, and any figure produced by an agency with a reason to round. State the model plainly. The counts lag the dying by weeks, so every threshold in this archive was crossed before it was announced.",
+    body: "Analyst assessment: the mortality ledger is the least reliable document in this archive, and still the most damning. The lore record places Manhattan deaths above 200,000 by New Year, with the 100,000 crossing reported around mid-December. Against an intended mortality band of 80-90%, these figures are consistent with near-total infection in the densest boroughs, not with a contained surge. Unknown: rural counts, unregistered deaths, and any figure produced by an agency with a reason to round. State the model plainly: the counts lag the dying by weeks, so every threshold in this archive was crossed before it was announced.",
   },
   {
     id: "GP-04-02",
@@ -342,7 +342,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
       DOSSIER +
         " section 4 (wiki, from New York Collapse: Valassi broadcast, 20 December, over 5,000,000 US deaths claimed)",
     ],
-    body: "Radio transcript fragment, pirate broadcast, late December, speaker identified in the source narrative as Rick Valassi. \"Count it with me, because nobody in an office will. Five million dead in America. Ten times that worldwide, and I am being polite. You want a differential? The differential is whichever friend of yours still answers the phone. They will tell you the numbers are unverified. Unverified means nobody got there to count the body. The fog of war is just fog when the war is a virus and the only honest instrument left is a man shouting into a transmitter at midnight.\"",
+    body: 'Radio transcript fragment, pirate broadcast, late December, speaker identified in the source narrative as Rick Valassi. "Count it with me, because nobody in an office will. Five million dead in America. Ten times that worldwide, and I am being polite. You want a differential? The differential is whichever friend of yours still answers the phone. They will tell you the numbers are unverified. Unverified means nobody got there to count the body. The fog of war is just fog when the war is a virus and the only honest instrument left is a man shouting into a transmitter at midnight."',
   },
   {
     id: "GP-04-03",
@@ -373,7 +373,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
         " section 6 (wiki: Kandel research; Broad-Spectrum Antiviral developed at Ann Arbor; first inoculations to Washington)",
       DOSSIER + " section 6 (wiki: BSAVs vaulted under the White House; recovered at Tidal Basin)",
     ],
-    body: "Analyst assessment: the credible countermeasure line runs through Dr. Jessica Kandel, whose vaccine research on NYC samples fed a broad-spectrum antiviral developed at Ann Arbor. Evidence is wiki-grade, repeated across compilations but never primary, so treat the chain as probable rather than confirmed. One widely repeated sequence is coherent and unverifiable from this desk: first doses to Washington as a continuity-of-government measure, stocks vaulted under the White House, recovery after the Tidal Basin action. Unknown: production yield, and who authorised the vaulting. Do not brief this as settled fact to anyone who can act on it.",
+    body: "Analyst assessment: the credible countermeasure line runs through Dr. Jessica Kandel, whose vaccine research on NYC samples fed a broad-spectrum antiviral developed at Ann Arbor. Evidence is wiki-grade, repeated across compilations but never primary, so treat the chain as probable rather than confirmed. The widely repeated sequence - first doses to Washington as a continuity-of-government measure, stocks vaulted under the White House, recovery after the Tidal Basin action - is coherent and unverifiable from this desk. Unknown: production yield, and who authorised the vaulting. Do not brief this as settled fact to anyone who can act on it.",
   },
   {
     id: "GP-05-02",
@@ -468,7 +468,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
       DOSSIER + " section 6 (wiki: Kandel's vaccine research fed the broad-spectrum antiviral)",
       DOSSIER + " section 2 (canon: a new vaccine was in early testing)",
     ],
-    body: "Retrial protocol, annex B, distributed to medical wing leads. The board authorises a second campaign using the candidate developed from the New York samples, on three conditions. First, enrolment is voluntary and written, with the failure of the stockpile product printed on the consent page in the same type size as the benefits. Second, every site reports adverse events weekly, and the board reads them before it reads efficacy. Third, the campaign does not begin until cold chain capacity for the full course is confirmed at each site. The board has been wrong about trucks before. If the candidate protects, the record will show it. If it does not, the board will say so in the same forum it used for the first result.",
+    body: "Retrial protocol, annex B, distributed to medical wing leads. The board authorises a second campaign using the candidate developed from the New York samples, on three conditions. First, enrolment is voluntary and written, with the failure of the stockpile product printed on the consent page in the same type size as the benefits. Second, every site reports adverse events weekly, and the board reads them before it reads efficacy. Third, the campaign does not begin until cold chain capacity for the full course is confirmed at each site - the board has been burned by optimism about trucks. If the candidate protects, the record will show it. If it does not, the board will say so in the same forum it used for the first result.",
   },
   {
     id: "GP-05-08",
@@ -484,7 +484,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
         " section 6 (wiki: BSAV developed at Ann Arbor from Kandel's research and NYC samples)",
       DOSSIER + " section 6 (wiki: production limited by the perfusion bioreactor and cold chain)",
     ],
-    body: "Analyst assessment: the second readout is better than the first and worse than a triumph. Among recipients of the candidate, hospital admissions fall measurably against the comparison group; deaths fall less, and the confidence interval around the death figure still includes zero. The campaign had dose supply for a fraction of the population, so whatever effect exists belongs to a small treated cohort, not to the country. Evidence: moderate for protection, low for durability. The observation window is shorter than the epidemic's tail. Unknown: whether the protection survives the next drift, and whether a population burned once will accept the number. Recommendation: extend the campaign while doses allow, and keep the null result on the record beside this one. The archive does not get to keep only the flattering page.",
+    body: "Analyst assessment: the second readout is better than the first and worse than a triumph. Among recipients of the candidate, hospital admissions fall measurably against the comparison group; deaths fall less, and the confidence interval around the death figure still includes zero. The campaign had dose supply for a fraction of the population, so whatever effect exists belongs to a small treated cohort, not to the country. Evidence: moderate for protection, low for durability - the observation window is shorter than the epidemic's tail. Unknown: whether the protection survives the next drift, and whether a population burned once will accept the number. Recommendation: extend the campaign while doses allow, and keep the null result on the record beside this one. The archive does not get to keep only the flattering page.",
   },
   // Chapter VI - Aftermath
   {
@@ -516,7 +516,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
       DOSSIER + " section 8 (later canon: seasons, manhunts, a long war after the acute phase)",
       DOSSIER + " section 4 (wiki survivor texture; diary voice extrapolated)",
     ],
-    body: "Diary fragment, later period, author unidentified, handwriting steadier than the early pages. \"The emergency ended the way a song ends when the singer forgets the words. Nobody announced it; we just stopped. The checkpoints became furniture. The masks went into pockets and came out like handkerchiefs, for dust, for grief, for the smell of the river in summer. Then the boards went up again with new names and new photographs, and everyone pretended surprise at the exact shape of their own memory. We are not survivors. We are people who have not finished being tested, practising in between examinations.\"",
+    body: 'Diary fragment, later period, author unidentified, handwriting steadier than the early pages. "The emergency ended the way a song ends when the singer forgets the words: nobody announced it, we just stopped. The checkpoints became furniture. The masks went into pockets and came out like handkerchiefs, for dust, for grief, for the smell of the river in summer. Then the boards went up again with new names and new photographs, and everyone pretended surprise at the exact shape of their own memory. We are not survivors. We are people who have not finished being tested, practising in between examinations."',
   },
   {
     id: "GP-06-03",
@@ -533,7 +533,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
       DOSSIER +
         " section 6 (canon: Directive 51 activation of the SHD; legal sequence beyond canon is inference)",
     ],
-    body: "Analyst assessment: every authority operating after the acute phase inherits a Directive 51-shaped hole in its paperwork. The canon record is thin and must stay thin: President Waller ordered the seal, invoked the directive, and died in January, officially cardiac arrest, rumoured viral. What followed is reconstruction, not record: succession, judicial tolerance, the boundary between emergency order and statute. This assessment therefore hedges where the archive usually cannot: legality here is a decay function, not a verdict. Unknown: which orders a court would still recognise. Confidence: low, and falling with every year the emergency powers remain unretired.",
+    body: "Analyst assessment: every authority operating after the acute phase inherits a Directive 51-shaped hole in its paperwork. The canon record is thin and must stay thin: President Waller ordered the seal, invoked the directive, and died in January, officially cardiac arrest, rumoured viral. What followed - succession, judicial tolerance, the boundary between emergency order and statute - is reconstruction, not record. This assessment therefore hedges where the archive usually cannot: legality here is a decay function, not a verdict. Unknown: which orders a court would still recognise. Confidence: low, and falling with every year the emergency powers remain unretired.",
   },
   {
     id: "GP-06-04",
@@ -565,7 +565,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
         " section 6 (canon: mass vaccination with stockpiles did not work; public messaging contested)",
       DOSSIER + " section 2 (canon: existing smallpox vaccines ineffective against the chimera)",
     ],
-    body: "Analyst assessment: the confidence shock after the stockpile readout is larger than the readout itself. The recall notice lands in a population that queued for blocks: doses withdrawn from every site, lot numbers read aloud on the evening bulletins. Rumours follow within days: that the vaccine caused the cases, that the trial was designed to fail, that the doses were never vaccine at all. Attendance at every medical intervention collapses, vaccination included. Protests outside the sites turn into protests against the sites. Unknown: how much of the drop is the rumour and how much is the rational response to a product that did not work. Confidence: moderate. Recommendation: publish the null result in full, and do not ask this population to trust a second campaign on the strength of the same assurances.",
+    body: "Analyst assessment: the confidence shock after the stockpile readout is larger than the readout itself. The recall notice - doses withdrawn from every site, lot numbers read aloud on the evening bulletins - lands in a population that queued for blocks. Rumours follow within days: that the vaccine caused the cases, that the trial was designed to fail, that the doses were never vaccine at all. Attendance at every medical intervention collapses, not just vaccination. Protests outside the sites turn into protests against the sites. Unknown: how much of the drop is the rumour and how much is the rational response to a product that did not work. Confidence: moderate. Recommendation: publish the null result in full, and do not ask this population to trust a second campaign on the strength of the same assurances.",
   },
 
   // Chapter II - additional ambient documents
@@ -583,7 +583,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
         " section 4 (canon: symptoms emerged across NYC 1-5 December; hospitals overwhelmed within days)",
       DOSSIER + " section 3 (canon: packed Black Friday crowds amplified initial spread)",
     ],
-    body: "Television transcript, undated, local evening broadcast, speaker identified as a field reporter outside a Manhattan emergency department. \"They will not let us inside, so I am describing the outside. There are more ambulances than curb. A man in a paper mask keeps telling the camera there is no reason to panic, and behind him the doors open and close like something is being loaded, not admitted. The hospital will not confirm a diagnosis. The city will not confirm a number. What I can confirm is the line of people waiting to be told which line to stand in. Back to you.\"",
+    body: 'Television transcript, undated, local evening broadcast, speaker identified as a field reporter outside a Manhattan emergency department. "They will not let us inside, so I am describing the outside. There are more ambulances than curb. A man in a paper mask keeps telling the camera there is no reason to panic, and behind him the doors open and close like something is being loaded, not admitted. The hospital will not confirm a diagnosis. The city will not confirm a number. What I can confirm is the line of people waiting to be told which line to stand in. Back to you."',
   },
   {
     id: "GP-02-06",
@@ -599,7 +599,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
       DOSSIER +
         " section 3 (canon: bridges and tunnels barricaded, airspace closed, waterways blockaded)",
     ],
-    body: "Cargo manifest, Port of Newark, page two of four. Entries for surgical masks, nitrile gloves, IV fluid and cold-chain crates are each marked delayed in the same block capitals. A handwritten margin note, initials illegible: \"Clerk says the ship is anchored offshore. Clerk says the crew is not permitted ashore. Clerk says this is normal now. We are counting what arrived, not what was ordered, and what arrived is short by half.\" At the bottom, a reefer container is held pending inspection. No signature.",
+    body: 'Cargo manifest, Port of Newark, page two of four. Entries for surgical masks, nitrile gloves, IV fluid and cold-chain crates are each marked delayed in the same block capitals. A handwritten margin note, initials illegible: "Clerk says the ship is anchored offshore. Clerk says the crew is not permitted ashore. Clerk says this is normal now. We are counting what arrived, not what was ordered, and what arrived is short by half." At the bottom, a reefer container is held pending inspection. No signature.',
   },
   // Chapter III - additional ambient document
   {
@@ -616,7 +616,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
         " section 4 (canon: symptoms and hospital pressure across NYC; clinical detail is wiki-grade)",
       DOSSIER + " section 8 (wiki survivor texture; diary voice extrapolated)",
     ],
-    body: "Diary page, undated, attributed to a Brooklyn schoolteacher, second week of the emergency. \"The school is closed, so I teach from the kitchen table and grade what comes back through the door. Half my class has stopped answering. I keep the register open anyway, because attendance is the only roll call I know how to take and closing it feels like agreeing with the silence. One boy sends a photograph of his grandmother's mask hanging on a nail. He writes that she does not need it anymore. I do not know what to write back, so I write that I am glad he is safe, which is a sentence I cannot verify.\"",
+    body: 'Diary page, undated, attributed to a Brooklyn schoolteacher, second week of the emergency. "The school is closed, so I teach from the kitchen table and grade what comes back through the door. Half my class has stopped answering. I keep the register open anyway, because attendance is the only roll call I know how to take and closing it feels like agreeing with the silence. One boy sends a photograph of his grandmother\'s mask hanging on a nail. He writes that she does not need it anymore. I do not know what to write back, so I write that I am glad he is safe, which is a sentence I cannot verify."',
   },
   // Chapter IV - additional ambient document
   {
@@ -650,7 +650,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
         " section 6 (canon: CERA mass vaccination with existing smallpox stockpiles did not work)",
       DOSSIER + " section 2 (canon: existing smallpox vaccines ineffective against the chimera)",
     ],
-    body: "Site log, CERA vaccination point, Queens, undated. The queue wraps two blocks and is mostly silent. Entries every fifteen minutes record the same counts: doses in cold chain, doses drawn, doses wasted when a vial is opened for too few arms. At the front a worker writes down questions verbatim. \"If this is the one that works, why are there soldiers?\" \"Do I come back for the second one?\" \"Is it true about the money?\" The log answers none of them; it records that they were asked, and by how many people.",
+    body: 'Site log, CERA vaccination point, Queens, undated. The queue wraps two blocks and is mostly silent. Entries every fifteen minutes record the same counts: doses in cold chain, doses drawn, doses wasted when a vial is opened for too few arms. At the front a worker writes down questions verbatim. "If this is the one that works, why are there soldiers?" "Do I come back for the second one?" "Is it true about the money?" The log answers none of them; it records that they were asked, and by how many people.',
   },
   // Chapter VI - additional ambient document
   {
@@ -666,7 +666,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
       DOSSIER + " section 6 (canon: CERA field clinics and supply distribution under JTF command)",
       DOSSIER + " section 8 (later canon: checkpoints became furniture; the long war continues)",
     ],
-    body: "CERA field memorandum, Farley consolidation period, distribution to team leads. \"Effective immediately: answer questions with numbers where numbers exist and with the word unknown where they do not. Do not repeat a rumour in order to deny it. Do not promise a date you have not been given. Do not identify a body before the family has been notified, and do not use the word stable for a patient who is not. The population is keeping score. Every correction we make will be compared to what we said first, so say less and say it carefully.\"",
+    body: 'CERA field memorandum, Farley consolidation period, distribution to team leads. "Effective immediately: answer questions with numbers where numbers exist and with the word unknown where they do not. Do not repeat a rumour in order to deny it. Do not promise a date you have not been given. Do not identify a body before the family has been notified, and do not use the word stable for a patient who is not. The population is keeping score. Every correction we make will be compared to what we said first, so say less and say it carefully."',
   },
 ];
 

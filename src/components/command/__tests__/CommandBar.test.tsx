@@ -53,7 +53,7 @@ it("holds the speed controls until autoplay is on", async () => {
 
 it("opens the archive and keeps the run menu wired", async () => {
   render(<CommandBar />);
-  await userEvent.click(screen.getByRole("button", { name: /^archive$/i }));
+  await userEvent.click(screen.getByRole("button", { name: /^dossier$/i }));
   expect(useSandbox.getState().archiveOpen).toBe(true);
   const trigger = screen.getByRole("button", { name: /run menu/i });
   trigger.focus();

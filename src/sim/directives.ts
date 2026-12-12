@@ -126,6 +126,16 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     intervention: { kind: "depositGuarantee", strength: 1 },
     trustDelta: 0.05,
   },
+  "address-city-major": {
+    id: "address-city-major",
+    label: "Address the nation",
+    description:
+      "Agency-wide: a prime-time address - a real restoration of trust and release of strain, still no contact effect",
+    scope: "agency",
+    intervention: { kind: "reassurance", strength: 1, days: 1 },
+    trustDelta: 0.1,
+    strainDelta: -14,
+  },
   "deploy-guard": {
     id: "deploy-guard",
     label: "Deploy the National Guard",

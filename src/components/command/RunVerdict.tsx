@@ -105,6 +105,7 @@ export function RunVerdict({ stats: injectedStats }: RunVerdictProps = {}) {
   const config = useSandbox((s) => s.config);
   const initialConfig = useSandbox((s) => s.initialConfig);
   const directives = useSandbox((s) => s.directives);
+  const heldEvents = useSandbox((s) => s.heldEvents);
   const events = useSandbox((s) => s.events);
   const archiveActivated = useSandbox((s) => s.archiveActivated);
   const endRun = useSandbox((s) => s.endRun);
@@ -134,6 +135,15 @@ export function RunVerdict({ stats: injectedStats }: RunVerdictProps = {}) {
     () => (verdictOpen ? whoPaid({ history, tree: PATCH_TREE, events }) : null),
     [verdictOpen, history, events],
   );
+  // Unanswered decision traffic: what the run was warned about and let pass.
+  const missed = useMemo(() => {
+    if (!verdictOpen) return [];
+    const handled = new Set([...directives.map((entry) => entry.eventId), ...heldEvents]);
+    return events
+      .filter((event) => (event.actions?.length ?? 0) > 0 && !handled.has(event.id))
+      .sort((a, b) => a.day - b.day)
+      .slice(0, 5);
+  }, [verdictOpen, events, directives, heldEvents]);
   const measures = useMemo(() => (verdictOpen ? measuresUsed(config) : []), [verdictOpen, config]);
   const shareCode = useMemo(
     () => encodeShareCode(scenarioFromConfig("Run start", initialConfig)),
@@ -338,6 +348,35 @@ export function RunVerdict({ stats: injectedStats }: RunVerdictProps = {}) {
                     </div>
                   </div>
                 )}
+              </section>
+            )}
+
+            {missed.length > 0 && (
+              <section aria-label="Signals missed" className="flex flex-col gap-1">
+                <SectionHeader
+                  title="SIGNALS MISSED"
+                  actions={
+                    <span className="hud-meta hud-value tabular-nums">
+                      {missed.length} UNANSWERED
+                    </span>
+                  }
+                />
+                <ul className="flex flex-col gap-0.5 px-1">
+                  {missed.map((event) => (
+                    <li
+                      key={event.id}
+                      className="flex items-baseline justify-between gap-2 text-sm"
+                    >
+                      <span className="min-w-0 truncate">{event.title}</span>
+                      <span className="font-data text-xs tabular-nums text-muted-foreground">
+                        D{event.day}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="px-1 text-xs text-muted-foreground">
+                  These transmissions asked for an order. None came.
+                </p>
               </section>
             )}
 

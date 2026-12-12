@@ -34,6 +34,7 @@ it("maps each directive to its intervention kind", () => {
     "impose-curfew": "curfew",
     "quarantine-arrivals": "travelQuarantine",
     "public-address": "reassurance",
+    "address-city-major": "reassurance",
     "deploy-guard": "guardDeployment",
   });
   expect(DIRECTIVES["bank-holiday"].intervention.days).toBe(14);
