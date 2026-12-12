@@ -1,12 +1,14 @@
 import { type CashPressure, cashPressure, cashRelieved } from "@/sim/money";
 import { DEFAULT_TRUST } from "@/sim/resources";
 import type {
+  ActId,
   DirectiveId,
   EventEffects,
   EventNature,
   EventRecord,
   EventSeverity,
   EventStat,
+  EventVoice,
   Intervention,
   InterventionKind,
   Level,
@@ -82,7 +84,23 @@ export interface EventDef {
    * regime leaves and later re-enters. Repeat/cooldown do not apply.
    */
   cashTransition?: CashPressure;
+  /** Pacing act of the event programme (Emergence 0 ... Endgame 5); metadata only. */
+  act?: ActId;
+  /** Register of the body text: ISAC machine status, SHD analyst, or a human document. */
+  voice?: EventVoice;
+  /** Named in-world source for long or quoted copy. */
+  attribution?: string;
 }
+
+/** Display names for the six acts, in run order. */
+export const ACT_LABELS: Record<ActId, string> = {
+  0: "Emergence",
+  1: "Detection",
+  2: "First wave",
+  3: "Strain",
+  4: "Second wave",
+  5: "Endgame",
+};
 
 /** What the engine remembers about events that already fired. */
 export interface EventMemory {
@@ -140,6 +158,9 @@ export function evaluateEvents(
         related: def.related,
         actions: def.actions,
         effects: def.effects,
+        act: def.act,
+        voice: def.voice,
+        attribution: def.attribution,
       });
       continue;
     }
@@ -182,6 +203,9 @@ export function evaluateEvents(
             related: def.related,
             actions: def.actions,
             effects: def.effects,
+            act: def.act,
+            voice: def.voice,
+            attribution: def.attribution,
             instanceKey: key,
             invalidatesInstance: def.invalidatesInstance,
           });
@@ -215,6 +239,9 @@ export function evaluateEvents(
       related: def.related,
       actions: def.actions,
       effects: def.effects,
+      act: def.act,
+      voice: def.voice,
+      attribution: def.attribution,
     });
   }
   if (currentRegime !== undefined) memory.cashPressure = currentRegime;
@@ -296,10 +323,21 @@ const outsideUsInfected = (ctx: EventContext): boolean => {
   return false;
 };
 
+/**
+ * The ambient event programme. `act` places each beat in the run's six-act
+ * pacing (Emergence 0, Detection 1, First wave 2, Strain 3, Second wave 4,
+ * Endgame 5); `voice` names the register of the body, and `attribution` the
+ * in-world source whenever the copy runs longer than an ISAC broadcast (two
+ * sentences, twenty words). ISAC bodies stay clipped; long copy belongs to a
+ * handler, an analyst or a document.
+ */
 export const DEFAULT_EVENTS: EventDef[] = [
   // New York City
   {
     id: "index-cluster",
+    act: 0,
+    voice: "human",
+    attribution: "Mount Sinai emergency intake, quoted by the SHD desk",
     archiveId: "GP-01-01",
     related: ["GP-01-02"],
     level: 2,
@@ -318,6 +356,8 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "cash-traceback",
+    act: 0,
+    voice: "analyst",
     archiveId: "GP-01-02",
     related: ["GP-01-01"],
     level: 2,
@@ -331,6 +371,9 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "er-surge",
+    act: 1,
+    voice: "human",
+    attribution: "Elmhurst Hospital ward log",
     archiveId: "GP-02-02",
     related: ["GP-02-01"],
     level: 2,
@@ -349,19 +392,24 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "orthopox-id",
+    act: 1,
+    voice: "isac",
     archiveId: "GP-01-03",
     related: ["GP-02-01"],
     level: 2,
     patch: "US-NY-NYC-MN",
     poi: "CDC Lab",
     title: "Orthopoxvirus identified",
-    body: "The CDC lab confirms a smallpox-family virus. Isolation of patients begins.",
+    body: "Orthopoxvirus identified. Isolation begun.",
     severity: "danger",
     requires: ["er-surge"],
     when: (ctx) => ctx.day >= 10,
   },
   {
     id: "nyc-emergency",
+    act: 1,
+    voice: "human",
+    attribution: "City Hall press briefing, WNBC-4",
     archiveId: "GP-02-03",
     related: ["GP-03-01"],
     level: 2,
@@ -377,6 +425,9 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "schools-closed",
+    act: 1,
+    voice: "human",
+    attribution: "NYC Department of Education notice",
     archiveId: "GP-02-02",
     level: 2,
     patch: "US-NY-NYC-BK",
@@ -388,6 +439,9 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "nyc-hospitals-full",
+    act: 2,
+    voice: "human",
+    attribution: "Bellevue Hospital bed report",
     archiveId: "GP-02-02",
     related: ["GP-04-01"],
     level: 2,
@@ -404,12 +458,14 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "airports-closed",
+    act: 1,
+    voice: "isac",
     archiveId: "GP-02-03",
     level: 2,
     patch: "US-NY-NYC-QN",
     poi: "JFK",
     title: "Air traffic restricted",
-    body: "JFK and LaGuardia reduce operations as travel restrictions take effect.",
+    body: "Air traffic restricted. JFK and LaGuardia operating at reduced capacity.",
     severity: "info",
     requires: ["nyc-emergency"],
     when: (ctx) => ctx.interventions.has("travelIntl") || ctx.interventions.has("travelDomestic"),
@@ -418,6 +474,9 @@ export const DEFAULT_EVENTS: EventDef[] = [
   // United States
   {
     id: "us-first-cases",
+    act: 1,
+    voice: "human",
+    attribution: "CDC laboratory network bulletin",
     archiveId: "GP-02-01",
     related: ["GP-02-03"],
     level: 1,
@@ -435,6 +494,9 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "us-emergency",
+    act: 1,
+    voice: "human",
+    attribution: "White House statement",
     archiveId: "GP-03-01",
     related: ["GP-06-03"],
     level: 1,
@@ -447,18 +509,23 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "vaccine-release",
+    act: 2,
+    voice: "isac",
     archiveId: "GP-05-02",
     related: ["GP-05-01"],
     level: 1,
     patch: "US-MD",
     title: "Smallpox vaccine released",
-    body: "The stockpile releases vaccine doses under an emergency protocol; distribution begins.",
+    body: "Smallpox vaccine released from the stockpile. Distribution begun.",
     severity: "info",
     requires: ["us-emergency"],
     when: (ctx) => ctx.day >= 20,
   },
   {
     id: "ring-vax",
+    act: 2,
+    voice: "human",
+    attribution: "CERA vaccination bulletin",
     archiveId: "GP-05-02",
     related: ["GP-05-01"],
     level: 1,
@@ -471,6 +538,9 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "mass-vax",
+    act: 3,
+    voice: "human",
+    attribution: "CERA campaign bulletin",
     archiveId: "GP-05-01",
     related: ["GP-05-02"],
     level: 1,
@@ -482,16 +552,20 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "us-hospitals-full",
+    act: 2,
+    voice: "isac",
     archiveId: "GP-04-01",
     level: 1,
     patch: "US-TX",
     title: "US hospitals overwhelmed",
-    body: "National hospital capacity is exhausted; fatality rates rise as care collapses.",
+    body: "National hospital capacity exhausted. Fatality rate rising.",
     severity: "danger",
     when: (ctx) => ctx.aggregate("US").h > ctx.capacity("US"),
   },
   {
     id: "us-100k-deaths",
+    act: 2,
+    voice: "analyst",
     archiveId: "GP-04-01",
     level: 1,
     title: "100,000 dead in the United States",
@@ -505,6 +579,9 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "us-1m-deaths",
+    act: 3,
+    voice: "analyst",
+    attribution: "SHD analyst desk, mortality ledger",
     archiveId: "GP-04-01",
     related: ["GP-04-02"],
     level: 1,
@@ -515,6 +592,8 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "second-wave",
+    act: 4,
+    voice: "analyst",
     archiveId: "GP-06-02",
     level: 1,
     title: "A second wave builds",
@@ -527,16 +606,21 @@ export const DEFAULT_EVENTS: EventDef[] = [
   // World
   {
     id: "pandemic-first-export",
+    act: 1,
+    voice: "isac",
     archiveId: "GP-02-01",
     level: 0,
     patch: "GB",
     title: "First case outside the United States",
-    body: "A traveller from New York is confirmed positive in London.",
+    body: "First case confirmed outside the United States. Location: London.",
     severity: "warning",
     when: outsideUsInfected,
   },
   {
     id: "pandemic-pheic",
+    act: 2,
+    voice: "human",
+    attribution: "WHO emergency committee statement",
     archiveId: "GP-04-03",
     related: ["GP-04-02"],
     level: 0,
@@ -550,6 +634,8 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "pandemic-declared",
+    act: 2,
+    voice: "analyst",
     archiveId: "GP-04-02",
     related: ["GP-04-03"],
     level: 0,
@@ -563,6 +649,8 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "pandemic-global-vaccine",
+    act: 3,
+    voice: "analyst",
     archiveId: "GP-05-01",
     related: ["GP-05-03"],
     level: 0,
@@ -574,10 +662,12 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "pandemic-1m-deaths",
+    act: 3,
+    voice: "isac",
     archiveId: "GP-04-01",
     level: 0,
     title: "One million dead worldwide",
-    body: "Global reported deaths pass one million.",
+    body: "Update. Global reported deaths exceed one million.",
     severity: "danger",
     when: (ctx) => ctx.aggregate("WORLD").d > 1_000_000,
     stats: (ctx) => [
@@ -587,6 +677,8 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "pandemic-10m-deaths",
+    act: 4,
+    voice: "analyst",
     archiveId: "GP-04-01",
     level: 0,
     title: "Ten million dead worldwide",
@@ -596,6 +688,9 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "bank-run",
+    act: 2,
+    voice: "human",
+    attribution: "Tribune banking desk",
     archiveId: "GP-01-02",
     related: ["GP-04-02"],
     level: 2,
@@ -616,6 +711,8 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "cash-hoarding",
+    act: 2,
+    voice: "analyst",
     archiveId: "GP-01-02",
     level: 1,
     title: "Cash hoarding",
@@ -634,6 +731,9 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "cash-pressure-hoarding",
+    act: 3,
+    voice: "analyst",
+    attribution: "SHD analyst desk, cash-pressure model",
     archiveId: "GP-01-02",
     level: 1,
     title: "Cash hoarding takes hold",
@@ -651,6 +751,9 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "cash-pressure-run",
+    act: 4,
+    voice: "human",
+    attribution: "Treasury markets call, transcript",
     archiveId: "GP-01-02",
     related: ["GP-05-02"],
     level: 1,
@@ -671,6 +774,8 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "cash-pressure-eased",
+    act: 4,
+    voice: "analyst",
     archiveId: "GP-01-02",
     level: 1,
     patch: "US-DC",
@@ -688,6 +793,9 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "atm-shortage",
+    act: 2,
+    voice: "human",
+    attribution: "Bank branch manager, Bronx",
     archiveId: "GP-01-02",
     level: 2,
     patch: "US-NY-NYC-MN",
@@ -704,6 +812,9 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "bank-failure",
+    act: 2,
+    voice: "analyst",
+    attribution: "SHD analyst desk, banking supervision note",
     archiveId: "GP-01-02",
     related: ["GP-04-01"],
     level: 1,
@@ -723,6 +834,9 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "deposit-guarantee",
+    act: 2,
+    voice: "human",
+    attribution: "Treasury statement",
     archiveId: "GP-01-02",
     related: ["GP-05-01"],
     level: 1,
@@ -740,6 +854,9 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "subway-cut",
+    act: 1,
+    voice: "human",
+    attribution: "MTA service notice",
     archiveId: "GP-02-03",
     level: 2,
     patch: "US-NY-NYC-QN",
@@ -752,6 +869,9 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "unrest",
+    act: 2,
+    voice: "human",
+    attribution: "Borough stringer report",
     archiveId: "GP-03-02",
     related: ["GP-03-03"],
     level: 2,
@@ -765,18 +885,23 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "guard-deployed",
+    act: 2,
+    voice: "isac",
     archiveId: "GP-03-03",
     related: ["GP-03-01"],
     level: 1,
     patch: "US-NY",
     title: "National Guard deployed",
-    body: "Troops set up quarantine checkpoints and field hospitals in the Bronx and Queens.",
+    body: "National Guard deployed. Quarantine checkpoints established in the Bronx and Queens.",
     severity: "info",
     requires: ["us-emergency"],
     when: (ctx) => ctx.day >= 30,
   },
   {
     id: "vaccine-sites",
+    act: 2,
+    voice: "human",
+    attribution: "KNBC-4 television report",
     archiveId: "GP-05-03",
     related: ["GP-05-02"],
     level: 1,
@@ -788,6 +913,8 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "global-vaccine-race",
+    act: 3,
+    voice: "analyst",
     archiveId: "GP-05-03",
     related: ["GP-05-01"],
     level: 0,
@@ -799,6 +926,8 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "pandemic-burnout",
+    act: 5,
+    voice: "analyst",
     archiveId: "GP-06-01",
     related: ["GP-06-02"],
     level: 0,
@@ -810,6 +939,9 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "protest",
+    act: 2,
+    voice: "human",
+    attribution: "Street interview, Lower Manhattan",
     archiveId: "GP-06-02",
     related: ["GP-06-03"],
     level: 1,
@@ -829,6 +961,9 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "court-invalidation",
+    act: 2,
+    voice: "human",
+    attribution: "Southern District of New York ruling",
     archiveId: "GP-06-03",
     related: ["GP-03-01"],
     level: 1,
@@ -851,6 +986,9 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "protest-unrest",
+    act: 4,
+    voice: "human",
+    attribution: "NYPD radio traffic, transcribed",
     archiveId: "GP-06-04",
     related: ["GP-06-02", "GP-06-03"],
     level: 1,
@@ -882,6 +1020,9 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "misinformation-wave",
+    act: 3,
+    voice: "analyst",
+    attribution: "SHD analyst desk, information environment note",
     archiveId: "GP-05-04",
     related: ["GP-05-02", "GP-05-01"],
     level: 1,
@@ -903,6 +1044,9 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "vaccine-safety-shock",
+    act: 4,
+    voice: "analyst",
+    attribution: "SHD analyst desk, pharmacovigilance note",
     archiveId: "GP-05-05",
     related: ["GP-05-02", "GP-05-04"],
     level: 1,
@@ -929,6 +1073,9 @@ export const DEFAULT_EVENTS: EventDef[] = [
   },
   {
     id: "travel-rebound",
+    act: 3,
+    voice: "analyst",
+    attribution: "SHD analyst desk, border note",
     archiveId: "GP-02-04",
     related: ["GP-02-03", "GP-02-01"],
     level: 0,

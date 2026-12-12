@@ -130,7 +130,19 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     register: "human",
     provenance: "canon",
     subject: { kind: "strain", id: "green-poison" },
-    unlocks: { eventIds: ["cash-traceback", "bank-run"] },
+    unlocks: {
+      eventIds: [
+        "cash-traceback",
+        "bank-run",
+        "cash-hoarding",
+        "cash-pressure-hoarding",
+        "cash-pressure-run",
+        "cash-pressure-eased",
+        "atm-shortage",
+        "bank-failure",
+        "deposit-guarantee",
+      ],
+    },
     related: ["GP-01-01", "GP-01-03"],
     sources: [
       DOSSIER + " section 1 (lore book p.11: banknotes coated with the virus, Manhattan retail)",
@@ -179,7 +191,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     register: "human",
     provenance: "inference",
     subject: { kind: "place", id: "new-york" },
-    unlocks: { eventIds: ["er-surge", "schools-closed"] },
+    unlocks: { eventIds: ["er-surge", "schools-closed", "nyc-hospitals-full"] },
     related: ["GP-02-01", "GP-02-03"],
     sources: [
       DOSSIER +
@@ -195,7 +207,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     register: "isac",
     provenance: "canon",
     subject: { kind: "place", id: "new-york" },
-    unlocks: { eventIds: ["nyc-emergency", "airports-closed"] },
+    unlocks: { eventIds: ["nyc-emergency", "airports-closed", "subway-cut"] },
     related: ["GP-02-01", "GP-03-01"],
     sources: [
       DOSSIER + " section 3 (bridges and tunnels barricaded, airspace closed, waterways blockaded)",
@@ -273,7 +285,15 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     register: "analyst",
     provenance: "canon",
     subject: { kind: "place", id: "new-york" },
-    unlocks: { eventIds: ["us-100k-deaths", "us-1m-deaths"] },
+    unlocks: {
+      eventIds: [
+        "us-100k-deaths",
+        "us-1m-deaths",
+        "us-hospitals-full",
+        "pandemic-1m-deaths",
+        "pandemic-10m-deaths",
+      ],
+    },
     related: ["GP-04-02", "GP-04-03"],
     sources: [
       DOSSIER +
@@ -351,7 +371,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     register: "human",
     provenance: "wiki",
     subject: { kind: "place", id: "pentagon" },
-    unlocks: { eventIds: ["global-vaccine-race"] },
+    unlocks: { eventIds: ["global-vaccine-race", "vaccine-sites"] },
     related: ["GP-05-01", "GP-05-02"],
     sources: [
       DOSSIER +
