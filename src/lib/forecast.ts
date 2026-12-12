@@ -2,6 +2,7 @@ import { INTERVENTION_LABELS } from "@/lib/labels";
 import { formatCompact } from "@/lib/series";
 import { activeOf, emptyEpi } from "@/sim/aggregate";
 import { epiTotal } from "@/sim/disease";
+import { activeKinds } from "@/sim/interventions";
 import { cashPressure, cashRelieved } from "@/sim/money";
 import { resolveTrust } from "@/sim/resources";
 import type { EventSeverity, InterventionKind, PatchEpi, RunConfig, Snapshot } from "@/sim/types";
@@ -136,16 +137,18 @@ function deathsItem(world: PatchEpi, yesterday: PatchEpi | null): ForecastItem |
 
 /**
  * Cash: the current regime, re-derived from the same inputs the engine's
- * events use (US deaths, government trust, strain, relief). Only pressure
- * worth acting on is listed; `normal` stays off the strip.
+ * events use (US deaths, government trust, strain, relief). Relief counts
+ * only for finance measures active on the day - a guarantee scheduled for
+ * later or already expired must not mask a run. Only pressure worth acting
+ * on is listed; `normal` stays off the strip.
  */
-function cashItem(snapshot: Snapshot, world: PatchEpi, config: RunConfig): ForecastItem | null {
-  const us = snapshot.aggregates.get("US") ?? world;
+function cashItem(input: ForecastInput, world: PatchEpi): ForecastItem | null {
+  const us = input.snapshot.aggregates.get("US") ?? world;
   const regime = cashPressure({
     usDeaths: us.d,
-    trust: resolveTrust(config, "contact"),
-    strain: config.strain ?? 0,
-    relieved: cashRelieved(config.interventions.map((entry) => entry.kind)),
+    trust: resolveTrust(input.config, "contact"),
+    strain: input.config.strain ?? 0,
+    relieved: cashRelieved(activeKinds(input.config, input.day)),
   });
   if (regime === "normal") return null;
   const run = regime === "run";
@@ -202,7 +205,7 @@ export function forecastNextDay(input: ForecastInput): ForecastItem[] {
   const yesterday = input.previous?.aggregates.get("WORLD") ?? null;
   const items: (ForecastItem | null)[] = [
     capacityItem(world, yesterday, input.config),
-    cashItem(input.snapshot, world, input.config),
+    cashItem(input, world),
     deathsItem(world, yesterday),
     ...measureItems(input),
     ...threadItems(input),
