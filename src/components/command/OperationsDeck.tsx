@@ -1,4 +1,5 @@
-import { BracketButton, Keycap } from "@/components/shd/kit";
+import { BracketButton, HoldButton, Keycap } from "@/components/shd/kit";
+import { previewDirective } from "@/lib/choice";
 import { eventKey } from "@/lib/event-key";
 import { directiveById } from "@/sim/directives";
 import { PATCH_TREE, useSandbox } from "@/store/sandbox";
@@ -20,6 +21,7 @@ export function OperationsDeck() {
   const engine = useSandbox((s) => s.engine);
   const issueDirective = useSandbox((s) => s.issueDirective);
   const openArchive = useSandbox((s) => s.openArchive);
+  const config = useSandbox((s) => s.config);
 
   const event = events.find((entry) => eventKey(entry) === dossierEvent);
   const actions = (event?.actions ?? []).slice(0, 3);
@@ -47,23 +49,45 @@ export function OperationsDeck() {
         {event &&
           actions.map((id, index) => {
             const directive = directiveById(id);
-            return (
+            const preview = previewDirective(id, config);
+            const disabled = reviewing || issued || preview.disabledReason !== null;
+            const issue = () =>
+              issueDirective(id, {
+                eventId: event.id,
+                level: event.level,
+                patch: event.patch,
+              });
+            const label = (
+              <>
+                <Keycap>{String(index + 1)}</Keycap>
+                {directive.label}
+              </>
+            );
+            // A permanent order commits only through the hold control; the
+            // keycap still shows the shortcut that reaches it.
+            return preview.permanent ? (
+              <HoldButton
+                key={id}
+                variant="ghost"
+                size="sm"
+                className="text-primary"
+                data-hold-id={id}
+                disabled={disabled}
+                onConfirm={issue}
+                reason="A standing order changes the run's rules for good and cannot be taken back. Hold to confirm."
+              >
+                {label}
+              </HoldButton>
+            ) : (
               <BracketButton
                 key={id}
                 variant="ghost"
                 size="sm"
                 className="text-primary"
-                disabled={reviewing || issued}
-                onClick={() =>
-                  issueDirective(id, {
-                    eventId: event.id,
-                    level: event.level,
-                    patch: event.patch,
-                  })
-                }
+                disabled={disabled}
+                onClick={issue}
               >
-                <Keycap>{String(index + 1)}</Keycap>
-                {directive.label}
+                {label}
               </BracketButton>
             );
           })}

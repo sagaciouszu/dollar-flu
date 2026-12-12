@@ -14,6 +14,7 @@ import { HudOverlay, isKitRoute, KeycapBar, KitGallery } from "@/components/shd/
 import { Toaster } from "@/components/ui/sonner";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { appConfig } from "@/config/app";
+import { previewDirective } from "@/lib/choice";
 import { eventKey } from "@/lib/event-key";
 import { PlaybackLoop } from "@/lib/playback";
 import { levelForRegion } from "@/lib/regions";
@@ -139,11 +140,18 @@ function AppShell() {
           event.preventDefault();
           const issued = state.directives.some((entry) => entry.eventId === dossier.id);
           if (state.day >= state.engine.day && !issued) {
-            state.issueDirective(action, {
-              eventId: dossier.id,
-              level: dossier.level,
-              patch: dossier.patch,
-            });
+            if (previewDirective(action, state.config).permanent) {
+              // An irreversible order never commits from a single keypress:
+              // the digit hands the gesture to the deck's hold control, which
+              // the player confirms by holding Enter or Space.
+              document.querySelector<HTMLButtonElement>(`[data-hold-id="${action}"]`)?.focus();
+            } else {
+              state.issueDirective(action, {
+                eventId: dossier.id,
+                level: dossier.level,
+                patch: dossier.patch,
+              });
+            }
           }
           return;
         }

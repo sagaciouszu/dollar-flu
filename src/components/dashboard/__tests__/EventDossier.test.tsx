@@ -1,5 +1,5 @@
-import { fireEvent, render, screen } from "@testing-library/react";
-import { beforeEach } from "vitest";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { beforeEach, vi } from "vitest";
 import { EventDossier } from "@/components/dashboard/EventDossier";
 import { PRESETS } from "@/sim/presets";
 import type { EventRecord } from "@/sim/types";
@@ -87,6 +87,30 @@ it("shows effect, cost and forecast for each action", () => {
   expect(screen.getByText(/trust \+0\.03/i)).toBeInTheDocument();
   expect(screen.getByText(/immediate$/i)).toBeInTheDocument();
   expect(screen.getByText(/^measure/i)).toBeInTheDocument();
+});
+
+it("requires a hold before issuing a permanent standing order", () => {
+  vi.useFakeTimers();
+  try {
+    const lockdown: EventRecord = { ...event, actions: ["order-lockdown"] };
+    useSandbox.setState({ events: [lockdown], dossierEvent: "e1", focusedEvent: "e1", day: 1 });
+    render(<EventDossier />);
+    const button = screen.getByRole("button", { name: /order a lockdown/i });
+    // A click alone never commits an irreversible order.
+    fireEvent.click(button);
+    expect(useSandbox.getState().config.interventions.some((i) => i.kind === "lockdown")).toBe(
+      false,
+    );
+    fireEvent.pointerDown(button, { button: 0 });
+    act(() => {
+      vi.advanceTimersByTime(700);
+    });
+    expect(useSandbox.getState().config.interventions.some((i) => i.kind === "lockdown")).toBe(
+      true,
+    );
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 it("renders event stats as stat lines", () => {
