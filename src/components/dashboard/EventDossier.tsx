@@ -100,6 +100,9 @@ export function DossierBody({ event }: { event: EventRecord }) {
               label: directiveById(id).label,
               disabled:
                 reviewing || issued !== undefined || previews[index].disabledReason !== null,
+              hold: previews[index].permanent,
+              holdReason:
+                "A standing order changes the run's rules for good and cannot be taken back. Hold to confirm.",
               onSelect: () =>
                 issueDirective(id, {
                   eventId: event.id,

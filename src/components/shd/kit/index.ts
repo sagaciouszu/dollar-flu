@@ -25,6 +25,7 @@ export {
 } from "./FeedFilter";
 export { Frame, FrameHeader, FramePanel } from "./Frame";
 export { GraphFrame, type GraphFrameProps } from "./GraphFrame";
+export { HOLD_TO_CONFIRM_MS, HoldButton, type HoldButtonProps } from "./HoldButton";
 export { HudOverlay } from "./HudOverlay";
 export { Keycap, KeycapBar } from "./Keycap";
 export { isKitRoute, KitGallery } from "./KitGallery";
