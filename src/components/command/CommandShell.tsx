@@ -44,9 +44,7 @@ export function CommandShell({
         }
       >
         {!focused && (
-          <aside aria-label="Dossier" className="relative order-2 flex min-h-0 flex-col lg:order-1">
-            {dossier}
-          </aside>
+          <div className="relative order-2 flex min-h-0 flex-col lg:order-1">{dossier}</div>
         )}
         <div
           className={

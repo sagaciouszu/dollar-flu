@@ -14,7 +14,7 @@ import { levelForRegion } from "@/lib/regions";
 import { statusOfSeverity } from "@/lib/status";
 import { directiveById, directiveCost } from "@/sim/directives";
 import { archiveById } from "@/sim/model/archive";
-import type { EventSeverity } from "@/sim/types";
+import type { EventRecord, EventSeverity } from "@/sim/types";
 import { useSandbox } from "@/store/sandbox";
 
 const ASSESSMENT: Record<EventSeverity, string> = {
@@ -26,12 +26,16 @@ const ASSESSMENT: Record<EventSeverity, string> = {
 
 const LEVEL_LABEL = { 0: "WORLD", 1: "US", 2: "NYC" } as const;
 
-/** Expanded intel for one event, floating over the rail so the map stays visible. */
-export function EventDossier() {
+/**
+ * The dossier stack for one event: severity, previous/next navigation, lore,
+ * archive links, stats, directives and related transmissions. It reads the
+ * run from the store itself so the rail and the floating dossier share one
+ * body - only the frame around it differs.
+ */
+export function DossierBody({ event }: { event: EventRecord }) {
   const events = useSandbox((s) => s.events);
-  const dossierEvent = useSandbox((s) => s.dossierEvent);
-  const closeDossier = useSandbox((s) => s.closeDossier);
   const openDossier = useSandbox((s) => s.openDossier);
+  const closeDossier = useSandbox((s) => s.closeDossier);
   const openArchive = useSandbox((s) => s.openArchive);
   const selectPatch = useSandbox((s) => s.selectPatch);
   const setLevel = useSandbox((s) => s.setLevel);
@@ -41,19 +45,6 @@ export function EventDossier() {
   const level = useSandbox((s) => s.level);
   const day = useSandbox((s) => s.day);
   const engine = useSandbox((s) => s.engine);
-
-  // The dossier floats over the rail: move focus into it when it opens and
-  // hand focus back to whatever opened it when it closes.
-  const panelRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!dossierEvent) return;
-    const previous = document.activeElement as HTMLElement | null;
-    panelRef.current?.focus();
-    return () => previous?.focus?.();
-  }, [dossierEvent]);
-
-  const event = events.find((entry) => eventKey(entry) === dossierEvent);
-  if (!event) return null;
 
   // A displayed day behind the live engine day is a review of the past: the
   // order would land at the wrong point in the run, so the store refuses it.
@@ -92,6 +83,177 @@ export function EventDossier() {
   const attribution = breadcrumb || undefined;
 
   return (
+    <Dossier
+      title={event.title}
+      meta={meta}
+      attribution={attribution}
+      level={`LEVEL ${event.level} — ${LEVEL_LABEL[event.level] ?? "WORLD"}`}
+      actions={
+        actions.length > 0 ? (
+          <ActionRow
+            actions={actions.map((id) => ({
+              id,
+              label: directiveById(id).label,
+              disabled: reviewing || issued !== undefined,
+              onSelect: () =>
+                issueDirective(id, {
+                  eventId: event.id,
+                  level: event.level,
+                  patch: event.patch,
+                }),
+            }))}
+          />
+        ) : undefined
+      }
+    >
+      <div className="flex flex-wrap items-center gap-2">
+        <StatusTag status={statusOfSeverity(event.severity)}>{event.severity}</StatusTag>
+        {issued && <StatusTag status="nominal">Issued</StatusTag>}
+        {reviewing && <StatusTag status="standby">Reviewing</StatusTag>}
+      </div>
+
+      {index >= 0 && (
+        <div className="flex items-center justify-between gap-2 border-b border-border/60 pb-2">
+          <BracketButton
+            size="sm"
+            variant="ghost"
+            aria-label="Previous event"
+            disabled={!previous}
+            onClick={() => previous && open(eventKey(previous))}
+          >
+            <ChevronLeft aria-hidden="true" /> Prev
+          </BracketButton>
+          <span className="font-data text-xs tabular-nums text-muted-foreground">
+            {index + 1} / {ordered.length}
+          </span>
+          <BracketButton
+            size="sm"
+            variant="ghost"
+            aria-label="Next event"
+            disabled={!next}
+            onClick={() => next && open(eventKey(next))}
+          >
+            Next <ChevronRight aria-hidden="true" />
+          </BracketButton>
+        </div>
+      )}
+
+      <p className="text-sm text-muted-foreground">{event.body}</p>
+      {event.lore && (
+        <p className="border-l border-border/60 pl-2 font-data text-xs italic text-muted-foreground">
+          {event.lore}
+        </p>
+      )}
+
+      {event.archiveId && (
+        <BracketButton
+          size="sm"
+          variant="bracket"
+          onClick={() => {
+            closeDossier();
+            openArchive(event.archiveId);
+          }}
+        >
+          Archive · {event.archiveId}
+          {archiveById(event.archiveId) ? ` — ${archiveById(event.archiveId)?.title}` : ""}
+        </BracketButton>
+      )}
+
+      {event.stats !== undefined && event.stats.length > 0 && (
+        <div className="flex flex-col gap-1">
+          {event.stats.map((stat) => (
+            <StatLine key={stat.label} label={stat.label} value={stat.value} />
+          ))}
+        </div>
+      )}
+
+      <p className="text-xs text-muted-foreground">SHD assessment: {ASSESSMENT[event.severity]}.</p>
+
+      {actions.length > 0 && (
+        <div className="flex flex-col gap-1 border-t border-border/60 pt-2">
+          <span className="text-xs uppercase tracking-widest text-muted-foreground">
+            Directives
+          </span>
+          {!issued && (
+            <p className="text-xs text-muted-foreground">
+              One directive per event. {actions.length > 1 ? "Choose once." : ""}
+            </p>
+          )}
+          {actions.map((id) => {
+            const directive = directiveById(id);
+            return (
+              <div key={id} className="flex flex-col gap-0.5">
+                <span className="text-xs text-muted-foreground">{directive.description}</span>
+                <span className="font-data text-xs uppercase tracking-widest text-muted-foreground/80">
+                  {(directiveCost(directive).trust ?? 0) < 0
+                    ? "Restores public trust"
+                    : "Cost: public trust"}
+                </span>
+              </div>
+            );
+          })}
+          {reviewing && <p className="text-xs text-muted-foreground">Return to live to issue.</p>}
+        </div>
+      )}
+
+      {related.length > 0 && (
+        <div className="flex flex-col gap-1 border-t border-border/60 pt-2">
+          <span className="text-xs uppercase tracking-widest text-muted-foreground">
+            Related transmissions
+          </span>
+          {related.map((entry) => (
+            <button
+              key={eventKey(entry)}
+              type="button"
+              className="flex items-baseline gap-2 text-left text-xs transition-colors hover:text-primary"
+              onClick={() => open(eventKey(entry))}
+            >
+              <span className="font-data text-muted-foreground">D{entry.day}</span>
+              <span className="font-display uppercase tracking-tight">{entry.title}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      <div className="flex items-center justify-between gap-2 border-t border-border/60 pt-2">
+        <span className="text-xs text-muted-foreground">
+          Simulation paused while the dossier is open.
+        </span>
+        <BracketButton
+          size="sm"
+          variant="bracket"
+          onClick={() => {
+            closeDossier();
+            play();
+          }}
+        >
+          <Play aria-hidden="true" /> Resume
+        </BracketButton>
+      </div>
+    </Dossier>
+  );
+}
+
+/** Expanded intel for one event, floating over the rail so the map stays visible. */
+export function EventDossier() {
+  const events = useSandbox((s) => s.events);
+  const dossierEvent = useSandbox((s) => s.dossierEvent);
+  const closeDossier = useSandbox((s) => s.closeDossier);
+
+  // The dossier floats over the rail: move focus into it when it opens and
+  // hand focus back to whatever opened it when it closes.
+  const panelRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!dossierEvent) return;
+    const previous = document.activeElement as HTMLElement | null;
+    panelRef.current?.focus();
+    return () => previous?.focus?.();
+  }, [dossierEvent]);
+
+  const event = events.find((entry) => eventKey(entry) === dossierEvent);
+  if (!event) return null;
+
+  return (
     <div className="fixed inset-3 z-30 bg-background lg:absolute lg:inset-0 lg:z-20">
       <Frame
         ref={panelRef}
@@ -114,158 +276,7 @@ export function EventDossier() {
               <X aria-hidden="true" />
             </BracketButton>
           </div>
-          <Dossier
-            title={event.title}
-            meta={meta}
-            attribution={attribution}
-            level={`LEVEL ${event.level} — ${LEVEL_LABEL[event.level] ?? "WORLD"}`}
-            actions={
-              actions.length > 0 ? (
-                <ActionRow
-                  actions={actions.map((id) => ({
-                    id,
-                    label: directiveById(id).label,
-                    disabled: reviewing || issued !== undefined,
-                    onSelect: () =>
-                      issueDirective(id, {
-                        eventId: event.id,
-                        level: event.level,
-                        patch: event.patch,
-                      }),
-                  }))}
-                />
-              ) : undefined
-            }
-          >
-            <div className="flex flex-wrap items-center gap-2">
-              <StatusTag status={statusOfSeverity(event.severity)}>{event.severity}</StatusTag>
-              {issued && <StatusTag status="nominal">Issued</StatusTag>}
-              {reviewing && <StatusTag status="standby">Reviewing</StatusTag>}
-            </div>
-
-            {index >= 0 && (
-              <div className="flex items-center justify-between gap-2 border-b border-border/60 pb-2">
-                <BracketButton
-                  size="sm"
-                  variant="ghost"
-                  aria-label="Previous event"
-                  disabled={!previous}
-                  onClick={() => previous && open(eventKey(previous))}
-                >
-                  <ChevronLeft aria-hidden="true" /> Prev
-                </BracketButton>
-                <span className="font-data text-xs tabular-nums text-muted-foreground">
-                  {index + 1} / {ordered.length}
-                </span>
-                <BracketButton
-                  size="sm"
-                  variant="ghost"
-                  aria-label="Next event"
-                  disabled={!next}
-                  onClick={() => next && open(eventKey(next))}
-                >
-                  Next <ChevronRight aria-hidden="true" />
-                </BracketButton>
-              </div>
-            )}
-
-            <p className="text-sm text-muted-foreground">{event.body}</p>
-            {event.lore && (
-              <p className="border-l border-border/60 pl-2 font-data text-xs italic text-muted-foreground">
-                {event.lore}
-              </p>
-            )}
-
-            {event.archiveId && (
-              <BracketButton
-                size="sm"
-                variant="bracket"
-                onClick={() => {
-                  closeDossier();
-                  openArchive(event.archiveId);
-                }}
-              >
-                Archive · {event.archiveId}
-                {archiveById(event.archiveId) ? ` — ${archiveById(event.archiveId)?.title}` : ""}
-              </BracketButton>
-            )}
-
-            {event.stats !== undefined && event.stats.length > 0 && (
-              <div className="flex flex-col gap-1">
-                {event.stats.map((stat) => (
-                  <StatLine key={stat.label} label={stat.label} value={stat.value} />
-                ))}
-              </div>
-            )}
-
-            <p className="text-xs text-muted-foreground">
-              SHD assessment: {ASSESSMENT[event.severity]}.
-            </p>
-
-            {actions.length > 0 && (
-              <div className="flex flex-col gap-1 border-t border-border/60 pt-2">
-                <span className="text-xs uppercase tracking-widest text-muted-foreground">
-                  Directives
-                </span>
-                {!issued && (
-                  <p className="text-xs text-muted-foreground">
-                    One directive per event. {actions.length > 1 ? "Choose once." : ""}
-                  </p>
-                )}
-                {actions.map((id) => {
-                  const directive = directiveById(id);
-                  return (
-                    <div key={id} className="flex flex-col gap-0.5">
-                      <span className="text-xs text-muted-foreground">{directive.description}</span>
-                      <span className="font-data text-xs uppercase tracking-widest text-muted-foreground/80">
-                        {(directiveCost(directive).trust ?? 0) < 0
-                          ? "Restores public trust"
-                          : "Cost: public trust"}
-                      </span>
-                    </div>
-                  );
-                })}
-                {reviewing && (
-                  <p className="text-xs text-muted-foreground">Return to live to issue.</p>
-                )}
-              </div>
-            )}
-
-            {related.length > 0 && (
-              <div className="flex flex-col gap-1 border-t border-border/60 pt-2">
-                <span className="text-xs uppercase tracking-widest text-muted-foreground">
-                  Related transmissions
-                </span>
-                {related.map((entry) => (
-                  <button
-                    key={eventKey(entry)}
-                    type="button"
-                    className="flex items-baseline gap-2 text-left text-xs transition-colors hover:text-primary"
-                    onClick={() => open(eventKey(entry))}
-                  >
-                    <span className="font-data text-muted-foreground">D{entry.day}</span>
-                    <span className="font-display uppercase tracking-tight">{entry.title}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-
-            <div className="flex items-center justify-between gap-2 border-t border-border/60 pt-2">
-              <span className="text-xs text-muted-foreground">
-                Simulation paused while the dossier is open.
-              </span>
-              <BracketButton
-                size="sm"
-                variant="bracket"
-                onClick={() => {
-                  closeDossier();
-                  play();
-                }}
-              >
-                <Play aria-hidden="true" /> Resume
-              </BracketButton>
-            </div>
-          </Dossier>
+          <DossierBody event={event} />
         </FramePanel>
       </Frame>
     </div>

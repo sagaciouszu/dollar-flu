@@ -1,0 +1,176 @@
+import { type ReactNode, useEffect, useState } from "react";
+import { useSituationReadout } from "@/components/command/ConditionInstrument";
+import { DossierBody } from "@/components/dashboard/EventDossier";
+import { LogBody } from "@/components/dashboard/EventFeed";
+import { BracketButton, Dossier, TabStrip, type TabStripTab } from "@/components/shd/kit";
+import { eventKey } from "@/lib/event-key";
+import { mergeFeed } from "@/lib/feed";
+import { DEFAULT_INTERRUPT_BUDGET, tierOf } from "@/lib/triage";
+import type { EventRecord, EventSeverity } from "@/sim/types";
+import { useSandbox } from "@/store/sandbox";
+
+export type RailTab = "dossier" | "inbox" | "log";
+
+const SEVERITY_GLYPH: Record<EventSeverity, { glyph: string; text: string }> = {
+  info: { glyph: "●", text: "text-info" },
+  warning: { glyph: "▲", text: "text-warning" },
+  danger: { glyph: "■", text: "text-destructive" },
+  success: { glyph: "●", text: "text-success" },
+};
+
+function EmptyState({ title, body, action }: { title: string; body: string; action: ReactNode }) {
+  return (
+    <div className="flex flex-col items-start gap-2 py-4">
+      <p className="hud-title text-sm font-semibold">{title}</p>
+      <p className="text-sm text-muted-foreground">{body}</p>
+      {action}
+    </div>
+  );
+}
+
+/**
+ * The permanent left rail: one dossier at a time behind DOSSIER / INBOX / LOG
+ * tabs. The rail itself never unmounts - below lg the shell moves it under the
+ * map - and every panel's empty state carries the action that gets it going
+ * again. Inbox counts are queued arrivals only; the log is the bounded,
+ * virtualised feed.
+ */
+export function DossierRail() {
+  const events = useSandbox((s) => s.events);
+  const directives = useSandbox((s) => s.directives);
+  const dossierEvent = useSandbox((s) => s.dossierEvent);
+  const day = useSandbox((s) => s.day);
+  const level = useSandbox((s) => s.level);
+  const openDossier = useSandbox((s) => s.openDossier);
+  const stepOnce = useSandbox((s) => s.stepOnce);
+  const { condition } = useSituationReadout();
+  const [tab, setTab] = useState<RailTab>("dossier");
+
+  // Opening a dossier from the map, the feed or the inbox brings the rail to it.
+  useEffect(() => {
+    if (dossierEvent) setTab("dossier");
+  }, [dossierEvent]);
+
+  const handled = new Set(directives.map((entry) => entry.eventId));
+  const queued = events
+    .filter(
+      (event) =>
+        event.day <= day &&
+        event.level <= level &&
+        !handled.has(event.id) &&
+        tierOf(event, condition, DEFAULT_INTERRUPT_BUDGET) === "queue",
+    )
+    .reverse();
+
+  const selectedEvent = events.find((entry) => eventKey(entry) === dossierEvent);
+  const latest = events.filter((entry) => entry.day <= day).slice(-1)[0];
+
+  const locate = (event: EventRecord): void => {
+    openDossier(eventKey(event));
+  };
+
+  const tabs: TabStripTab[] = [
+    { id: "dossier", label: "DOSSIER" },
+    { id: "inbox", label: `INBOX ${queued.length}` },
+    { id: "log", label: `LOG ${mergeFeed(events, directives).length}` },
+  ];
+
+  return (
+    <aside aria-label="Dossier" className="flex min-h-0 flex-1 flex-col gap-2">
+      <TabStrip tabs={tabs} value={tab} onValueChange={(id) => setTab(id as RailTab)} />
+
+      {tab === "dossier" && (
+        <div className="min-h-0 flex-1 overflow-y-auto pb-1">
+          {selectedEvent ? (
+            <DossierBody event={selectedEvent} />
+          ) : latest ? (
+            <Dossier
+              title={latest.title}
+              meta={`D${latest.day} · ${latest.severity} · ${latest.patch ?? "aggregate"}`}
+              attribution={[latest.chapter, latest.topic].filter(Boolean).join(" · ") || undefined}
+            >
+              <p className="text-sm text-muted-foreground">{latest.body}</p>
+              <BracketButton
+                size="sm"
+                variant="bracket"
+                className="self-start"
+                onClick={() => openDossier(eventKey(latest))}
+              >
+                OPEN FULL DOSSIER
+              </BracketButton>
+            </Dossier>
+          ) : (
+            <EmptyState
+              title="No dossier on file"
+              body="Nothing has been received yet."
+              action={
+                <BracketButton size="sm" variant="bracket" onClick={stepOnce}>
+                  ADVANCE DAY
+                </BracketButton>
+              }
+            />
+          )}
+        </div>
+      )}
+
+      {tab === "inbox" && (
+        <div className="min-h-0 flex-1 overflow-y-auto pb-1">
+          {queued.length === 0 ? (
+            <EmptyState
+              title="No incidents queued"
+              body="Everything urgent is either handled or already logged."
+              action={
+                <BracketButton size="sm" variant="bracket" onClick={() => setTab("log")}>
+                  OPEN LOG
+                </BracketButton>
+              }
+            />
+          ) : (
+            <ul className="flex flex-col">
+              {queued.map((event) => {
+                const severity = SEVERITY_GLYPH[event.severity];
+                return (
+                  <li
+                    key={eventKey(event)}
+                    className="flex items-start gap-2 border-b border-border py-2 last:border-b-0"
+                  >
+                    <span aria-hidden="true" className={`shrink-0 pt-0.5 text-xs ${severity.text}`}>
+                      {severity.glyph}
+                    </span>
+                    <span className="sr-only">{event.severity}</span>
+                    <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                      <span className="hud-title text-sm font-semibold">{event.title}</span>
+                      <span className="font-data text-xs uppercase tracking-widest text-muted-foreground">
+                        DAY {event.day}
+                      </span>
+                    </span>
+                    <BracketButton
+                      size="sm"
+                      variant="bracket"
+                      onClick={() => locate(event)}
+                      aria-label={`Locate ${event.title}`}
+                    >
+                      LOCATE
+                    </BracketButton>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+      )}
+
+      {tab === "log" && (
+        <LogBody
+          virtualize
+          className="min-h-0 flex-1"
+          emptyAction={
+            <BracketButton size="sm" variant="bracket" onClick={stepOnce}>
+              ADVANCE DAY
+            </BracketButton>
+          }
+        />
+      )}
+    </aside>
+  );
+}
