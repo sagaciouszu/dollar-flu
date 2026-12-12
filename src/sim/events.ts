@@ -274,7 +274,7 @@ const activeOf = (state: PatchEpi): number =>
 const populationOf = (ctx: EventContext, id: PatchId): number =>
   ctx.tree.nodes.get(id)?.population ?? 0;
 
-/** Active cases as a share of the patch population - preset-independent thresholds. */
+/** Active cases as a share of the patch population, preset-independent thresholds. */
 const prevalence = (ctx: EventContext, id: PatchId): number =>
   activeOf(ctx.aggregate(id)) / Math.max(1, populationOf(ctx, id));
 
@@ -356,7 +356,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
     body: "SHD network online. Analyst assigned: outbreak watch.",
     severity: "info",
     when: (ctx) => ctx.day === 0,
-    lore: "Your post is the watch desk. Each day brings transmissions; some put orders on the table. Read the dossier, weigh each order's effect and cost, and issue one - or hold. Orders are irreversible, and the clock only moves when you advance it. Hospitals, public trust, social strain and cash are the four pressures you balance. If the situation breaks, Directive 51 activates this division and the watch becomes the response. Contain the outbreak to end the run early; reach the horizon if you cannot.",
+    lore: "Your post is the watch desk. Each day brings transmissions; some put orders on the table. Read the dossier, weigh each order's effect and cost, and issue one, or hold. Orders are irreversible, and the clock only moves when you advance it. Hospitals, public trust, social strain and cash are the four pressures you balance. If the situation breaks, Directive 51 activates this division and the watch becomes the response. Contain the outbreak to end the run early; reach the horizon if you cannot.",
   },
   {
     id: "index-cluster",
@@ -377,7 +377,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
       { label: "Cases", value: "3" },
       { label: "Hospitals", value: "2" },
     ],
-    lore: "ISAC has the cluster before the hospitals do: three severe hemorrhagic presentations in forty-eight hours, no shared address, no shared flight. That is not how a known pathogen moves. Manhattan is the index until the data says otherwise - and the data is already late.",
+    lore: "ISAC has the cluster before the hospitals do: three severe hemorrhagic presentations in forty-eight hours, no shared address, no shared flight. That is not how a known pathogen moves. Manhattan is the index until the data says otherwise, and the data is already late.",
     actions: ["isolate-cases"],
   },
   {
@@ -391,7 +391,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
     patch: "US-NY-NYC-MN",
     poi: "Cash Processing Facility",
     title: "Traceback points at contaminated currency",
-    body: "Epidemiologists link the first cluster to a cash-processing facility in Manhattan. Banknotes are being tested.",
+    body: "The traceback links the first cluster to a cash-processing facility in Manhattan. Banknotes are being tested.",
     severity: "warning",
     requires: ["index-cluster"],
     when: (ctx) => ctx.day >= 2,
@@ -524,7 +524,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
       { label: "Active US", value: compact(activeOf(ctx.aggregate("US"))) },
       { label: "States hit", value: `${countPatches(ctx, "US")}` },
     ],
-    lore: "California and Illinois confirm the same orthopox signature. It left New York before we knew what it was - which makes the border a formality now. Trace what moved, where it landed, and who was standing next to it.",
+    lore: "California and Illinois confirm the same orthopox signature. It left New York before we knew what it was, which makes the border a formality now. Trace what moved, where it landed, and who was standing next to it.",
     actions: ["suspend-intl-travel"],
   },
   {
@@ -646,7 +646,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
     related: ["GP-04-02"],
     level: 1,
     title: "One million dead in the United States",
-    body: "The death toll passes a million - larger than the American Civil War and the 1918 flu combined in absolute terms.",
+    body: "The death toll passes a million, larger than the American Civil War and the 1918 flu combined in absolute terms.",
     severity: "danger",
     when: (ctx) => ctx.aggregate("US").d > 1_000_000,
   },
@@ -689,11 +689,11 @@ export const DEFAULT_EVENTS: EventDef[] = [
     related: ["GP-04-02"],
     level: 0,
     title: "WHO declares a public health emergency",
-    body: "The WHO declares a Public Health Emergency of International Concern (PHEIC).",
+    body: "The WHO declares a Public Health Emergency of International Concern, or PHEIC.",
     severity: "danger",
     requires: ["pandemic-first-export"],
     when: (ctx) => activeOf(ctx.aggregate("WORLD")) > 1_000,
-    lore: "The emergency committee has declared a PHEIC. That is a legal instrument, not a solution - it unlocks reporting, funding and the right to be ignored. Our job is to make sure the next declaration arrives with better numbers attached.",
+    lore: "The emergency committee has declared a PHEIC. That is a legal instrument, not a solution. It unlocks reporting, funding and the right to be ignored. Our job is to make sure the next declaration arrives with better numbers attached.",
     actions: ["suspend-intl-travel"],
   },
   {
@@ -709,7 +709,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
     severity: "danger",
     requires: ["pandemic-pheic"],
     when: (ctx) => activeOf(ctx.aggregate("WORLD")) > 10_000,
-    lore: "Sustained transmission on four continents - the pandemic is declared. The window where this was a New York problem is closed. From here every decision is an allocation decision: beds, doses, cash, attention.",
+    lore: "Sustained transmission on four continents. The pandemic is declared. The window where this was a New York problem is closed. From here every decision is an allocation decision: beds, doses, cash, attention.",
     actions: ["close-workplaces"],
   },
   {
@@ -750,7 +750,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
     archiveId: "GP-04-01",
     level: 0,
     title: "Ten million dead worldwide",
-    body: "Global reported deaths pass ten million - beyond any pandemic in recorded history.",
+    body: "Global reported deaths pass ten million, beyond any pandemic in recorded history.",
     severity: "danger",
     when: (ctx) => ctx.aggregate("WORLD").d > 10_000_000,
   },
@@ -775,7 +775,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
       { label: "Prevalence", value: `${(prevalence(ctx, "US-NY-NYC") * 100).toFixed(2)}%` },
       { label: "ATM limit", value: "$1,000/day" },
     ],
-    lore: "The run is a clinical symptom now: withdrawals spiking, banks rationing, card networks buckling under the load. Money is a belief system, and belief is contagious in both directions. Stabilize the banks or watch the quarantine collapse into a cash panic.",
+    lore: "Withdrawals are spiking, banks are rationing, and card networks are buckling under the load. Depositors are losing confidence in the banks, and confidence is the only thing keeping them open. Stabilize the banks or watch the quarantine collapse into a cash panic.",
     actions: ["guarantee-deposits", "bank-holiday"],
   },
   {
@@ -817,7 +817,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
       { label: "Trust", value: Math.round((ctx.trustGovernment ?? DEFAULT_TRUST) * 100) + "%" },
       { label: "Strain", value: String(Math.round(ctx.strain ?? 0)) },
     ],
-    lore: "The withdrawal queues are the outbreak's second contagion curve: fear converting deposits into paper under mattresses. Every note pulled out of circulation is a note that changed hands twice today. A guarantee buys belief; a holiday buys time. Either costs less than the alternative.",
+    lore: "The withdrawal queues follow the outbreak: fear converting deposits into paper. Every note pulled out of circulation is a note that changed hands twice today. A guarantee restores confidence; a bank holiday gives the banks time to reopen. Either costs less than a collapsed banking system.",
     actions: ["guarantee-deposits", "bank-holiday"],
   },
   {
@@ -841,7 +841,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
       { label: "Trust", value: Math.round((ctx.trustGovernment ?? DEFAULT_TRUST) * 100) + "%" },
       { label: "Strain", value: String(Math.round(ctx.strain ?? 0)) },
     ],
-    lore: "This is no longer a liquidity problem; it is a belief problem with a queue attached. The run feeds the very crowding that spreads the virus, and the virus feeds the run. Treasury has two levers left - close the banks or guarantee the deposits - and both have to be pulled before the ATMs decide for us.",
+    lore: "This is no longer a liquidity problem; it is a belief problem with a queue attached. The run feeds the very crowding that spreads the virus, and the virus feeds the run. Treasury has two levers left: close the banks or guarantee the deposits. Both have to be pulled before the ATMs decide for us.",
     actions: ["guarantee-deposits", "bank-holiday"],
   },
   {
@@ -862,7 +862,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
       { label: "Trust", value: Math.round((ctx.trustGovernment ?? DEFAULT_TRUST) * 100) + "%" },
       { label: "Strain", value: String(Math.round(ctx.strain ?? 0)) },
     ],
-    lore: "The queues are thinning. Confidence, once guaranteed, does the work that armoured cars could not: notes come back, branches reopen, and the money is just money again. Pressure this high does not stay eased on its own - the deaths that caused it are still arriving.",
+    lore: "The queues are thinning. Confidence, once guaranteed, does the work that armoured cars could not: notes come back, branches reopen, and the money is just money again. Pressure this high does not stay eased on its own. The deaths that caused it are still arriving.",
   },
   {
     id: "atm-shortage",
@@ -1016,7 +1016,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
     related: ["GP-05-01", "GP-05-02"],
     level: 0,
     title: "First distribution wave",
-    body: "The first production wave reaches distribution: a fraction of the doses the modelling asks for, released against a priority list that changes weekly. Doses, not intent, are the constraint - every site that opens is limited by what arrives in cold chain, and a directed mass campaign remains the stronger instrument while supply lasts.",
+    body: "The first production wave reaches distribution: a fraction of the doses the modelling asks for, released against a priority list that changes weekly. Doses, not intent, are the constraint. Every site that opens is limited by what arrives in cold chain, and a directed mass campaign remains the stronger instrument while supply lasts.",
     severity: "info",
     requires: ["global-vaccine-race"],
     when: (ctx) =>
@@ -1105,7 +1105,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
       { label: "Gov trust", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
       { label: "Strain", value: String(Math.round(ctx.strain ?? 0)) },
     ],
-    lore: "Order is a resource like any other. A curfew buys the streets back and spends legitimacy; a deposit guarantee or a public concession restores belief and lets the outbreak run. Enforcement and reassurance pull in opposite directions - decide which you can afford to lose before the crowd does.",
+    lore: "Order is a resource like any other. A curfew buys the streets back and spends legitimacy; a deposit guarantee or a public concession restores belief and lets the outbreak run. Enforcement and reassurance pull in opposite directions. Decide which you can afford to lose before the crowd does.",
     actions: ["address-city-major", "deploy-guard", "guarantee-deposits", "order-lockdown"],
   },
   {
@@ -1125,7 +1125,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
     when: (ctx) => measurePresent(ctx, "guardDeployment"),
     effects: { trustGovernment: -0.04 },
     stats: (ctx) => [{ label: "Gov trust", value: Math.round(governmentTrustOf(ctx) * 100) + "%" }],
-    lore: "This is the part the order did not mention: the guard does not leave when the streets go quiet, because the quiet is the reason it stays. Every checkpoint is a reminder of who ordered it. The trust it spends now is spent for good - there is no ceremony for standing down, and no way to un-occupy a memory.",
+    lore: "This is the part the order did not mention: the guard does not leave when the streets go quiet, because the quiet is the reason it stays. Every checkpoint is a reminder of who ordered it. The trust it spends now is spent for good. There is no ceremony for standing down, and no way to un-occupy a memory.",
     actions: ["address-city-major"],
   },
   {
@@ -1283,7 +1283,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
     related: ["GP-05-06", "GP-05-04"],
     level: 1,
     title: "Vaccine fallout",
-    body: "The stockpile campaign is over and the argument about it is not. Doses are recalled from every site, lot numbers are read on the evening bulletins, and the queues outside the vaccination tents turn into crowds with signs. The rumour set is familiar - the vaccine caused the cases, the trial was built to fail, the doses were never vaccine - and each version is more useful to its believers than the null result. Public-health trust is falling across every medical intervention, not just vaccination. The protests are small and local for now. The next campaign will be judged before it is read out.",
+    body: "The stockpile campaign is over and the argument about it is not. Doses are recalled from every site, lot numbers are read on the evening bulletins, and the queues outside the vaccination tents turn into crowds with signs. The rumour set is familiar: the vaccine caused the cases, the trial was built to fail, the doses were never vaccine. Each version is more useful to its believers than the null result. Public-health trust is falling across every medical intervention, vaccination included. The protests are small and local for now. The next campaign will be judged before it is read out.",
     severity: "warning",
     nature: "emergent",
     requires: ["vaccine-trial-failure"],
@@ -1349,7 +1349,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
     related: ["GP-05-07", "GP-05-01"],
     level: 1,
     title: "Retrial readout: protection",
-    body: "Sixty days into the second campaign the readout arrives. Among recipients the hospital admissions curve separates from the comparison group; the death curve separates later and less cleanly. The effect belongs to a small treated cohort - doses, not intent, remain the constraint - and the confidence interval is still wide. The campaign continues while supply allows, and the null result stays in the record beside this one. The archive does not get to keep only the flattering page.",
+    body: "Sixty days into the second campaign the readout arrives. Among recipients the hospital admissions curve separates from the comparison group; the death curve separates later and less cleanly. The effect belongs to a small treated cohort. Doses, not intent, remain the constraint, and the confidence interval is still wide. The campaign continues while supply allows, and the null result stays in the record beside this one. The archive does not get to keep only the flattering page.",
     severity: "success",
     nature: "emergent",
     requires: ["vaccine-retrial-offer"],
@@ -1489,7 +1489,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
     level: 1,
     minDay: 20,
     title: "The rumour chain",
-    body: "Analyst assessment: the same three claims circulate in different order - that the vaccine is the cause, that the count is capped, that the quarantine is a land grab. Evidence for each is low; reach is high. Recommendation: track the chain, not the claim.",
+    body: "Analyst assessment: the same three claims circulate in different order: that the vaccine is the cause, that the count is capped, that the quarantine is a land grab. Evidence for each is low; reach is high. Recommendation: track the chain, not the claim.",
     severity: "info",
     requires: ["us-first-cases"],
     when: (ctx) => publicHealthTrustOf(ctx) < 0.5,
@@ -1504,7 +1504,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
     level: 1,
     minDay: 20,
     title: "The correction outruns the rumour",
-    body: "Analyst assessment: site-level numbers are landing ahead of the rumour for once - doses administered, adverse events, deaths by week. Confidence in public health is holding. Do not generalise from one good week; keep publishing the denominator.",
+    body: "Analyst assessment: site-level numbers are landing ahead of the rumour for once: doses administered, adverse events, deaths by week. Confidence in public health is holding. Do not generalise from one good week; keep publishing the denominator.",
     severity: "info",
     requires: ["us-first-cases"],
     when: (ctx) => publicHealthTrustOf(ctx) >= 0.5,

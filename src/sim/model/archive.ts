@@ -271,7 +271,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
       "NSPD-51 / Directive 51, continuity of government policy (public record)",
       DOSSIER + " section 6 (SHD activated under Directive 51 after martial law)",
     ],
-    body: "Analyst assessment: the Strategic Homeland Division exists in law before it exists in the field. Directive 51 gives it a continuity mission, not a police power; its agents are activated when the ordinary chain of command cannot answer. Until then the network is a watch desk: sensors, archives and analysts with no authority to act. Evidence for the desk's routine operations is inference from the division's own records; the legal text is real-world public record. Unknown: how many watch officers served before activation. Relevance: the first days of this archive are the desk, not the response - and the response inherits everything the desk chose to record.",
+    body: "Analyst assessment: the Strategic Homeland Division exists in law before it exists in the field. Directive 51 gives it a continuity mission, not a police power; its agents are activated when the ordinary chain of command cannot answer. Until then the network is a watch desk: sensors, archives and analysts with no authority to act. Evidence for the desk's routine operations is inference from the division's own records; the legal text is real-world public record. Unknown: how many watch officers served before activation. Relevance: the first days of this archive are the desk, not the response, and the response inherits everything the desk chose to record.",
   },
   {
     id: "GP-03-02",
@@ -327,7 +327,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
         " section 4 (lore book: more than 200,000 Manhattan deaths by New Year; 100,000 figure medium confidence)",
       DOSSIER + " section 5 (80-90% intended mortality band)",
     ],
-    body: "Analyst assessment: the mortality ledger is the least reliable document in this archive, and still the most damning. The lore record places Manhattan deaths above 200,000 by New Year, with the 100,000 crossing reported around mid-December. Against an intended mortality band of 80-90%, these figures are consistent with near-total infection in the densest boroughs, not with a contained surge. Unknown: rural counts, unregistered deaths, and any figure produced by an agency with a reason to round. State the model plainly: the counts lag the dying by weeks, so every threshold in this archive was crossed before it was announced.",
+    body: "Analyst assessment: the mortality ledger is the least reliable document in this archive, and still the most damning. The lore record places Manhattan deaths above 200,000 by New Year, with the 100,000 crossing reported around mid-December. Against an intended mortality band of 80-90%, these figures are consistent with near-total infection in the densest boroughs, not with a contained surge. Unknown: rural counts, unregistered deaths, and any figure produced by an agency with a reason to round. State the model plainly. The counts lag the dying by weeks, so every threshold in this archive was crossed before it was announced.",
   },
   {
     id: "GP-04-02",
@@ -373,7 +373,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
         " section 6 (wiki: Kandel research; Broad-Spectrum Antiviral developed at Ann Arbor; first inoculations to Washington)",
       DOSSIER + " section 6 (wiki: BSAVs vaulted under the White House; recovered at Tidal Basin)",
     ],
-    body: "Analyst assessment: the credible countermeasure line runs through Dr. Jessica Kandel, whose vaccine research on NYC samples fed a broad-spectrum antiviral developed at Ann Arbor. Evidence is wiki-grade, repeated across compilations but never primary, so treat the chain as probable rather than confirmed. The widely repeated sequence - first doses to Washington as a continuity-of-government measure, stocks vaulted under the White House, recovery after the Tidal Basin action - is coherent and unverifiable from this desk. Unknown: production yield, and who authorised the vaulting. Do not brief this as settled fact to anyone who can act on it.",
+    body: "Analyst assessment: the credible countermeasure line runs through Dr. Jessica Kandel, whose vaccine research on NYC samples fed a broad-spectrum antiviral developed at Ann Arbor. Evidence is wiki-grade, repeated across compilations but never primary, so treat the chain as probable rather than confirmed. One widely repeated sequence is coherent and unverifiable from this desk: first doses to Washington as a continuity-of-government measure, stocks vaulted under the White House, recovery after the Tidal Basin action. Unknown: production yield, and who authorised the vaulting. Do not brief this as settled fact to anyone who can act on it.",
   },
   {
     id: "GP-05-02",
@@ -468,7 +468,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
       DOSSIER + " section 6 (wiki: Kandel's vaccine research fed the broad-spectrum antiviral)",
       DOSSIER + " section 2 (canon: a new vaccine was in early testing)",
     ],
-    body: "Retrial protocol, annex B, distributed to medical wing leads. The board authorises a second campaign using the candidate developed from the New York samples, on three conditions. First, enrolment is voluntary and written, with the failure of the stockpile product printed on the consent page in the same type size as the benefits. Second, every site reports adverse events weekly, and the board reads them before it reads efficacy. Third, the campaign does not begin until cold chain capacity for the full course is confirmed at each site - the board has been burned by optimism about trucks. If the candidate protects, the record will show it. If it does not, the board will say so in the same forum it used for the first result.",
+    body: "Retrial protocol, annex B, distributed to medical wing leads. The board authorises a second campaign using the candidate developed from the New York samples, on three conditions. First, enrolment is voluntary and written, with the failure of the stockpile product printed on the consent page in the same type size as the benefits. Second, every site reports adverse events weekly, and the board reads them before it reads efficacy. Third, the campaign does not begin until cold chain capacity for the full course is confirmed at each site. The board has been wrong about trucks before. If the candidate protects, the record will show it. If it does not, the board will say so in the same forum it used for the first result.",
   },
   {
     id: "GP-05-08",
@@ -484,7 +484,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
         " section 6 (wiki: BSAV developed at Ann Arbor from Kandel's research and NYC samples)",
       DOSSIER + " section 6 (wiki: production limited by the perfusion bioreactor and cold chain)",
     ],
-    body: "Analyst assessment: the second readout is better than the first and worse than a triumph. Among recipients of the candidate, hospital admissions fall measurably against the comparison group; deaths fall less, and the confidence interval around the death figure still includes zero. The campaign had dose supply for a fraction of the population, so whatever effect exists belongs to a small treated cohort, not to the country. Evidence: moderate for protection, low for durability - the observation window is shorter than the epidemic's tail. Unknown: whether the protection survives the next drift, and whether a population burned once will accept the number. Recommendation: extend the campaign while doses allow, and keep the null result on the record beside this one. The archive does not get to keep only the flattering page.",
+    body: "Analyst assessment: the second readout is better than the first and worse than a triumph. Among recipients of the candidate, hospital admissions fall measurably against the comparison group; deaths fall less, and the confidence interval around the death figure still includes zero. The campaign had dose supply for a fraction of the population, so whatever effect exists belongs to a small treated cohort, not to the country. Evidence: moderate for protection, low for durability. The observation window is shorter than the epidemic's tail. Unknown: whether the protection survives the next drift, and whether a population burned once will accept the number. Recommendation: extend the campaign while doses allow, and keep the null result on the record beside this one. The archive does not get to keep only the flattering page.",
   },
   // Chapter VI - Aftermath
   {
@@ -516,7 +516,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
       DOSSIER + " section 8 (later canon: seasons, manhunts, a long war after the acute phase)",
       DOSSIER + " section 4 (wiki survivor texture; diary voice extrapolated)",
     ],
-    body: 'Diary fragment, later period, author unidentified, handwriting steadier than the early pages. "The emergency ended the way a song ends when the singer forgets the words: nobody announced it, we just stopped. The checkpoints became furniture. The masks went into pockets and came out like handkerchiefs, for dust, for grief, for the smell of the river in summer. Then the boards went up again with new names and new photographs, and everyone pretended surprise at the exact shape of their own memory. We are not survivors. We are people who have not finished being tested, practising in between examinations."',
+    body: 'Diary fragment, later period, author unidentified, handwriting steadier than the early pages. "The emergency ended the way a song ends when the singer forgets the words. Nobody announced it; we just stopped. The checkpoints became furniture. The masks went into pockets and came out like handkerchiefs, for dust, for grief, for the smell of the river in summer. Then the boards went up again with new names and new photographs, and everyone pretended surprise at the exact shape of their own memory. We are not survivors. We are people who have not finished being tested, practising in between examinations."',
   },
   {
     id: "GP-06-03",
@@ -533,7 +533,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
       DOSSIER +
         " section 6 (canon: Directive 51 activation of the SHD; legal sequence beyond canon is inference)",
     ],
-    body: "Analyst assessment: every authority operating after the acute phase inherits a Directive 51-shaped hole in its paperwork. The canon record is thin and must stay thin: President Waller ordered the seal, invoked the directive, and died in January, officially cardiac arrest, rumoured viral. What followed - succession, judicial tolerance, the boundary between emergency order and statute - is reconstruction, not record. This assessment therefore hedges where the archive usually cannot: legality here is a decay function, not a verdict. Unknown: which orders a court would still recognise. Confidence: low, and falling with every year the emergency powers remain unretired.",
+    body: "Analyst assessment: every authority operating after the acute phase inherits a Directive 51-shaped hole in its paperwork. The canon record is thin and must stay thin: President Waller ordered the seal, invoked the directive, and died in January, officially cardiac arrest, rumoured viral. What followed is reconstruction, not record: succession, judicial tolerance, the boundary between emergency order and statute. This assessment therefore hedges where the archive usually cannot: legality here is a decay function, not a verdict. Unknown: which orders a court would still recognise. Confidence: low, and falling with every year the emergency powers remain unretired.",
   },
   {
     id: "GP-06-04",
@@ -565,7 +565,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
         " section 6 (canon: mass vaccination with stockpiles did not work; public messaging contested)",
       DOSSIER + " section 2 (canon: existing smallpox vaccines ineffective against the chimera)",
     ],
-    body: "Analyst assessment: the confidence shock after the stockpile readout is larger than the readout itself. The recall notice - doses withdrawn from every site, lot numbers read aloud on the evening bulletins - lands in a population that queued for blocks. Rumours follow within days: that the vaccine caused the cases, that the trial was designed to fail, that the doses were never vaccine at all. Attendance at every medical intervention collapses, not just vaccination. Protests outside the sites turn into protests against the sites. Unknown: how much of the drop is the rumour and how much is the rational response to a product that did not work. Confidence: moderate. Recommendation: publish the null result in full, and do not ask this population to trust a second campaign on the strength of the same assurances.",
+    body: "Analyst assessment: the confidence shock after the stockpile readout is larger than the readout itself. The recall notice lands in a population that queued for blocks: doses withdrawn from every site, lot numbers read aloud on the evening bulletins. Rumours follow within days: that the vaccine caused the cases, that the trial was designed to fail, that the doses were never vaccine at all. Attendance at every medical intervention collapses, vaccination included. Protests outside the sites turn into protests against the sites. Unknown: how much of the drop is the rumour and how much is the rational response to a product that did not work. Confidence: moderate. Recommendation: publish the null result in full, and do not ask this population to trust a second campaign on the strength of the same assurances.",
   },
 
   // Chapter II - additional ambient documents

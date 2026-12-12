@@ -13,11 +13,11 @@ const SECTIONS: Section[] = [
   },
   {
     title: "The four pressures",
-    body: "Hospitals: over capacity, more people die. Public trust: low trust loses compliance - government trust for closures, public-health trust for vaccination and isolation. Social strain: restrictions breed protest, court challenges and ignored orders. Cash: this disease rides money; hoarding and bank runs move more of it.",
+    body: "Hospitals: over capacity, more people die. Public trust: low trust loses compliance. Government trust governs closures; public-health trust governs vaccination and isolation. Social strain: restrictions breed protest, court challenges and ignored orders. Cash: this disease spreads on money; hoarding and bank runs move more of it.",
   },
   {
     title: "How a day runs",
-    body: "Read the next-day strip. Open the dossier. Weigh each directive's effect, cost and delay. Issue one - or hold. Then advance the day. The clock is yours; nothing moves until you do.",
+    body: "Read the next-day strip. Open the dossier. Weigh each directive's effect, cost and delay. Issue one, or hold. Then advance the day. The clock is yours; nothing moves until you do.",
   },
   {
     title: "What cannot be undone",
@@ -29,7 +29,7 @@ const SECTIONS: Section[] = [
   },
   {
     title: "Reading the board",
-    body: "Map centre, three levels (WORLD, US, NYC) and one lens at a time. Dossier left, with DOSSIER, INBOX and LOG. Status right: condition, beds, trust, strain, cash. Archive and this briefing live in the run menu.",
+    body: "Map centre, three levels: WORLD, US, NYC and one lens at a time. Dossier left, with DOSSIER, INBOX and LOG. Status right: condition, beds, trust, strain, cash. Archive and this briefing live in the run menu.",
   },
 ];
 
