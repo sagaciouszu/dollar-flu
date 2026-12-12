@@ -1,0 +1,138 @@
+import { PATCH_META, POPULATION_ROWS } from "@/data/populations";
+import { emptyEpi } from "@/sim/aggregate";
+import { DEFAULT_EVENTS, type EventContext, type EventMemory, evaluateEvents } from "@/sim/events";
+import { archiveById } from "@/sim/model/archive";
+import { buildPatchTree } from "@/sim/tree";
+import type { Intervention } from "@/sim/types";
+
+const tree = buildPatchTree(POPULATION_ROWS, PATCH_META);
+const memory = (fired: string[] = []): EventMemory => ({
+  fired: new Set(fired),
+  lastDay: new Map(),
+  counts: new Map(),
+});
+const context = (opts: {
+  day: number;
+  entries?: Intervention[];
+  trustPublicHealth?: number;
+  vaccineEfficacy?: number;
+}): EventContext => ({
+  day: opts.day,
+  tree,
+  aggregate: () => emptyEpi(),
+  capacity: () => 1e9,
+  interventions: new Set((opts.entries ?? []).map((entry) => entry.kind)),
+  entries: opts.entries ?? [],
+  trustPublicHealth: opts.trustPublicHealth,
+  vaccineEfficacy: opts.vaccineEfficacy,
+});
+const fired = (ctx: EventContext, mem: EventMemory): string[] =>
+  evaluateEvents(DEFAULT_EVENTS, ctx, mem).map((event) => event.id);
+const recordOf = (ctx: EventContext, mem: EventMemory, id: string) =>
+  evaluateEvents(DEFAULT_EVENTS, ctx, mem).find((event) => event.id === id);
+
+const byId = (id: string) => DEFAULT_EVENTS.find((event) => event.id === id);
+
+it("chains a failed trial to a retrial offer and result", () => {
+  expect(byId("vaccine-trial-failure")).toBeDefined();
+  expect(byId("vaccine-retrial-offer")?.requires).toContain("vaccine-trial-failure");
+  expect(byId("vaccine-retrial-result")?.requires).toContain("vaccine-retrial-offer");
+});
+it("models failure with a measure pause and a trust cost, never a parameter edit", () => {
+  const failure = byId("vaccine-trial-failure");
+  expect(failure?.effects?.measure?.kind).toBe("massVax");
+  expect(failure?.effects?.measure?.strength).toBe(0);
+  expect(failure?.effects?.trustPublicHealth).toBeLessThan(0);
+});
+it("links the arc to real archive entries", () => {
+  for (const id of ["vaccine-trial-failure", "vaccine-retrial-offer", "vaccine-retrial-result"]) {
+    const archiveId = byId(id)?.archiveId;
+    expect(archiveId).toBeDefined();
+    expect(archiveById(archiveId!)).toBeDefined();
+  }
+});
+it("ramps distribution below the player-directed campaign", () => {
+  const ramp = byId("vaccine-production-ramp");
+  expect(ramp?.effects?.measure?.kind).toBe("massVax");
+  expect(ramp?.effects?.measure?.strength).toBeGreaterThan(0);
+  expect(ramp?.effects?.measure?.strength).toBeLessThan(0.35);
+});
+
+describe("vaccine arc behaviour", () => {
+  const campaign: Intervention = { kind: "massVax", startDay: 10, strength: 1 };
+
+  it("fires the failed trial only on a 30-day campaign with an ineffective vaccine", () => {
+    const at = (opts: { day?: number; entries?: Intervention[]; vaccineEfficacy?: number }) =>
+      fired(
+        context({
+          day: opts.day ?? 40,
+          entries: opts.entries ?? [campaign],
+          vaccineEfficacy: opts.vaccineEfficacy ?? 0,
+        }),
+        memory(["vaccine-release"]),
+      );
+    expect(at({})).toContain("vaccine-trial-failure");
+    // Fallout and the retrial offer chain off the failure in the same pass.
+    expect(at({})).toContain("vaccine-fallout");
+    expect(at({})).toContain("vaccine-retrial-offer");
+    expect(at({})).not.toContain("vaccine-retrial-result");
+    expect(at({ day: 39 })).not.toContain("vaccine-trial-failure");
+    expect(at({ vaccineEfficacy: 0.8 })).not.toContain("vaccine-trial-failure");
+    expect(at({ entries: [{ ...campaign, strength: 0 }] })).not.toContain("vaccine-trial-failure");
+  });
+
+  it("reads the retrial out after 60 days and branches on public-health trust", () => {
+    const reissued: Intervention = { kind: "massVax", startDay: 100, strength: 0.9 };
+    const mem = () => memory(["vaccine-trial-failure", "vaccine-retrial-offer"]);
+    const early = context({ day: 159, entries: [reissued], trustPublicHealth: 0.5 });
+    expect(fired(early, mem())).not.toContain("vaccine-retrial-result");
+
+    const trusted = context({ day: 160, entries: [reissued], trustPublicHealth: 0.5 });
+    const success = recordOf(trusted, mem(), "vaccine-retrial-result");
+    expect(success?.effects?.measure?.kind).toBe("massVax");
+    expect(success?.effects?.measure?.strength).toBe(0.45);
+    expect(success?.effects?.measure?.days).toBe(120);
+    expect(success?.effects?.trustPublicHealth).toBeGreaterThan(0);
+
+    const doubted = context({ day: 160, entries: [reissued], trustPublicHealth: 0.2 });
+    const setback = recordOf(doubted, mem(), "vaccine-retrial-result");
+    expect(setback?.effects?.measure?.kind).toBe("massVax");
+    expect(setback?.effects?.measure?.strength).toBe(0);
+    expect(setback?.effects?.trustPublicHealth).toBeLessThan(0);
+  });
+
+  it("caps the arc at two retrials", () => {
+    const result = byId("vaccine-retrial-result");
+    expect(result?.repeat?.max).toBe(2);
+    const mem = memory(["vaccine-trial-failure", "vaccine-retrial-offer"]);
+    mem.counts.set("vaccine-retrial-result", 2);
+    const ctx = context({
+      day: 300,
+      entries: [{ kind: "massVax", startDay: 200, strength: 0.9 }],
+    });
+    expect(fired(ctx, mem)).not.toContain("vaccine-retrial-result");
+  });
+
+  it("does not replace a stronger directed campaign with the distribution ramp", () => {
+    const strong = context({
+      day: 130,
+      entries: [{ kind: "massVax", startDay: 120, strength: 0.9 }],
+    });
+    expect(fired(strong, memory(["global-vaccine-race"]))).not.toContain("vaccine-production-ramp");
+    const open = context({ day: 130 });
+    expect(fired(open, memory(["global-vaccine-race"]))).toContain("vaccine-production-ramp");
+  });
+
+  it("links every new arc entry back to its event", () => {
+    for (const id of [
+      "vaccine-trial-failure",
+      "vaccine-fallout",
+      "vaccine-retrial-offer",
+      "vaccine-retrial-result",
+    ]) {
+      const archiveId = byId(id)?.archiveId;
+      expect(archiveId, id).toBeDefined();
+      expect(archiveById(archiveId!)?.unlocks.eventIds ?? [], id).toContain(id);
+    }
+  });
+});

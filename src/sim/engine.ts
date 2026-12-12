@@ -116,6 +116,7 @@ export class OutbreakEngine {
       trustPublicHealth: resolveTrust(this.config, "medical"),
       entries,
       vaccineReleased: entries.some((entry) => entry.kind === "massVax"),
+      vaccineEfficacy: this.config.params.vaccineEfficacy ?? 1,
       worldActiveDelta,
       worldActiveCasesFalling: worldActiveDelta < 0,
       recentlyEndedEntries: this.interventions.filter(
