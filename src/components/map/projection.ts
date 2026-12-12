@@ -1,4 +1,4 @@
-import type { GeoPermissibleObjects } from "d3-geo";
+import type { GeoContext, GeoPermissibleObjects } from "d3-geo";
 import {
   type GeoProjection,
   geoAlbersUsa,
@@ -13,6 +13,8 @@ export interface ProjectedMap {
   (point: [number, number]): [number, number] | null;
   path: (object: GeoPermissibleObjects) => string;
   graticule: () => string;
+  /** Path generator bound to a caller's own context, for canvas renderers. */
+  contextPath: (context: GeoContext) => (object: GeoPermissibleObjects) => void;
 }
 
 function wrap(projection: GeoProjection): ProjectedMap {
@@ -23,6 +25,12 @@ function wrap(projection: GeoProjection): ProjectedMap {
   // The graticule covers the whole globe; cache it so a re-render never
   // re-projects thousands of segments.
   let graticulePath: string | null = null;
+  project.contextPath = (context) => {
+    const generator = geoPath(projection, context);
+    return (object) => {
+      generator(object);
+    };
+  };
   project.graticule = () => {
     if (graticulePath === null) graticulePath = pathGenerator(geoGraticule10()) ?? "";
     return graticulePath;

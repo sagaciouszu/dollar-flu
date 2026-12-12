@@ -1,5 +1,5 @@
 // biome-ignore-all lint/a11y/useSemanticElements: interactive SVG map elements cannot be <button>
-import type { MouseEvent, RefObject } from "react";
+import { lazy, type MouseEvent, type RefObject, Suspense } from "react";
 import { ChoroplethLayer } from "@/components/map/ChoroplethLayer";
 import { DivisionOverlay } from "@/components/map/DivisionOverlay";
 import { HotspotLayer } from "@/components/map/HotspotLayer";
@@ -10,6 +10,7 @@ import {
   SEVERITY_COLOR,
   SEVERITY_SHAPE,
 } from "@/components/map/markers";
+import { pixiEnabled } from "@/components/map/pixi/pixi-flag";
 import { RegionLabels } from "@/components/map/RegionLabels";
 import { RoadsLayer } from "@/components/map/RoadsLayer";
 import { SelectionReticle } from "@/components/map/SelectionReticle";
@@ -20,6 +21,13 @@ import { NYC_POIS } from "@/data/pois";
 import { markerPx } from "@/lib/regions";
 import { zoomTransform } from "@/lib/zoom";
 import type { Level, PatchEpi, PatchId, PatchTree } from "@/sim/types";
+
+// Pixi is only fetched when the experimental renderer is on.
+const PixiChoropleth = lazy(() =>
+  import("@/components/map/pixi/PixiChoropleth").then((module) => ({
+    default: module.PixiChoropleth,
+  })),
+);
 
 export interface MapLayersProps {
   data: MapData;
@@ -74,6 +82,26 @@ export function MapLayers({
     basemap,
     fontPx,
   } = data;
+
+  if (pixiEnabled() && level === 0) {
+    return (
+      <Suspense fallback={<div className="absolute inset-0" />}>
+        <PixiChoropleth
+          features={features}
+          viewNodeIds={nodes}
+          tree={tree}
+          epiFor={epiFor}
+          projection={projection}
+          fillFor={fillFor}
+          selected={selected}
+          onSelect={select}
+          onHover={(id, point) => handleHover(id, point as unknown as MouseEvent)}
+          width={WIDTH}
+          height={HEIGHT}
+        />
+      </Suspense>
+    );
+  }
 
   return (
     <svg
