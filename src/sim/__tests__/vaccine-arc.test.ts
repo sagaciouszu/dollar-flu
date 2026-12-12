@@ -104,16 +104,25 @@ describe("vaccine arc behaviour", () => {
     expect(setback?.effects?.trustPublicHealth).toBeLessThan(0);
   });
 
-  it("caps the arc at two retrials", () => {
+  it("caps the arc at two retrials across both outcome branches", () => {
+    // One readout per branch is the most the arc may produce (1 + 1 = 2);
+    // repeat counts are per event id, so neither branch may allow a second.
     for (const id of ["vaccine-retrial-result", "vaccine-retrial-success"]) {
-      expect(byId(id)?.repeat?.max, id).toBe(2);
-      const mem = memory(["vaccine-trial-failure", "vaccine-retrial-offer"]);
-      mem.counts.set(id, 2);
+      expect(byId(id)?.repeat?.max, id).toBe(1);
+    }
+    // Two readouts already happened, one in each branch.
+    const mem = memory(["vaccine-trial-failure", "vaccine-retrial-offer"]);
+    mem.counts.set("vaccine-retrial-result", 1);
+    mem.counts.set("vaccine-retrial-success", 1);
+    for (const trustPublicHealth of [0.5, 0.2]) {
       const ctx = context({
         day: 300,
         entries: [{ kind: "massVax", startDay: 200, strength: 0.9 }],
+        trustPublicHealth,
       });
-      expect(fired(ctx, mem), id).not.toContain(id);
+      const ids = fired(ctx, mem);
+      expect(ids, String(trustPublicHealth)).not.toContain("vaccine-retrial-result");
+      expect(ids, String(trustPublicHealth)).not.toContain("vaccine-retrial-success");
     }
   });
 

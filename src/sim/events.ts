@@ -1167,7 +1167,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
     severity: "warning",
     nature: "emergent",
     requires: ["vaccine-retrial-offer"],
-    repeat: { cooldownDays: 60, max: 2 },
+    repeat: { cooldownDays: 60, max: 1 },
     when: (ctx) =>
       publicHealthTrustOf(ctx) < 0.4 &&
       (ctx.entries ?? []).some(
@@ -1195,7 +1195,7 @@ export const DEFAULT_EVENTS: EventDef[] = [
     severity: "success",
     nature: "emergent",
     requires: ["vaccine-retrial-offer"],
-    repeat: { cooldownDays: 60, max: 2 },
+    repeat: { cooldownDays: 60, max: 1 },
     when: (ctx) =>
       publicHealthTrustOf(ctx) >= 0.4 &&
       (ctx.entries ?? []).some(
