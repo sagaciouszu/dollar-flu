@@ -152,7 +152,7 @@ export function DossierBody({ event }: { event: EventRecord }) {
               <div
                 key={id}
                 data-directive-id={id}
-                className="flex flex-col gap-1 border border-border/60 p-2 transition-colors hover:border-primary/50 hover:bg-primary/5"
+                className="flex flex-col gap-1 border-l-2 border-border/60 py-1 pr-1 pl-2 transition-colors hover:border-primary/60 hover:bg-primary/5"
               >
                 <div className="flex items-center justify-between gap-2">
                   {preview.permanent ? (
@@ -217,7 +217,7 @@ export function DossierBody({ event }: { event: EventRecord }) {
       {/* Doing nothing is only a choice when there is something else to
           choose. A read-only transmission is presented as the warning it is. */}
       {actions.length > 0 && (
-        <div className="flex flex-col gap-1 border border-border/60 p-2 transition-colors hover:border-primary/50 hover:bg-primary/5">
+        <div className="flex flex-col gap-1 border-l-2 border-border/60 py-1 pr-1 pl-2 transition-colors hover:border-primary/60 hover:bg-primary/5">
           <div className="flex items-center justify-between gap-2">
             <BracketButton
               variant="ghost"

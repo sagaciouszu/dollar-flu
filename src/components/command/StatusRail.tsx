@@ -189,12 +189,11 @@ export function StatusRail() {
             </span>
           </InfoTip>
         </div>
-        <StatLine
-          label={LOAD_STATUS[loadStatus].label}
-          value={`${percent(hospitalLoad)} ${trend.glyph}`}
-          meter={hospitalLoad}
-          tone={LOAD_STATUS[loadStatus].tone}
-        />
+        {/* The summary above already carries the number and meter: this
+            section adds the graded word and the two-week shape only. */}
+        <p className="font-data text-xs uppercase tracking-widest text-muted-foreground">
+          {LOAD_STATUS[loadStatus].label}
+        </p>
         <div className="flex items-end gap-2">
           <Sparkline values={loadSeries} className="h-6 min-w-0 flex-1 text-primary" />
           <span className="hud-meta hud-meta-sub shrink-0">14D</span>
