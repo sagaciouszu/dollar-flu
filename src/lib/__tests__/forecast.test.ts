@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { forecastNextDay } from "@/lib/forecast";
 import { PRESETS } from "@/sim/presets";
+import type { RunConfig } from "@/sim/types";
 
 const snapshotOf = (h: number) => ({
   day: 1,
@@ -110,6 +111,28 @@ describe("forecastNextDay", () => {
     const cash = items.find((i) => i.kind === "cash");
     expect(cash?.id).toBe("cash:run");
     expect(cash?.severity).toBe("danger");
+  });
+
+  it("counts finance relief only while the measure is active", () => {
+    const base = { ...PRESETS.canon, trust: 0.2, strain: 80 };
+    const regimeFor = (interventions: RunConfig["interventions"]) =>
+      forecastNextDay({
+        day: 1,
+        config: { ...base, interventions },
+        snapshot: snapshotOfWith({ usDeaths: 1_000_000 }),
+        previous: null,
+        pending: [],
+      }).find((i) => i.kind === "cash")?.id;
+    // Scheduled for later: no relief yet.
+    expect(regimeFor([{ kind: "depositGuarantee", startDay: 5, strength: 1 }])).toBe("cash:run");
+    // Already ended: no relief any more.
+    expect(regimeFor([{ kind: "bankHoliday", startDay: 0, endDay: 1, strength: 1 }])).toBe(
+      "cash:run",
+    );
+    // Active today: relief applies.
+    expect(regimeFor([{ kind: "depositGuarantee", startDay: 0, strength: 1 }])).toBe(
+      "cash:hoarding",
+    );
   });
 
   it("orders capacity before deaths, measures and threads", () => {
