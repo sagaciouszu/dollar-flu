@@ -417,7 +417,9 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
           get().selectPatch(event.patch);
           get().setLevel(levelForRegion(event.patch));
         }
-        set({ dossierEvent, focusedEvent: dossierEvent });
+        // Opening a dossier is also a navigation: the rail must show it,
+        // even when the player located it from the inbox.
+        set({ dossierEvent, focusedEvent: dossierEvent, railTab: "dossier" });
       },
       closeDossier: () => set({ dossierEvent: null }),
       openArchive: (id) => {

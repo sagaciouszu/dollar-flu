@@ -1,11 +1,11 @@
 import { ChevronLeft, ChevronRight, Play, X } from "lucide-react";
 import { useEffect, useRef } from "react";
 import {
-  ActionRow,
   BracketButton,
   Dossier,
   Frame,
   FramePanel,
+  HoldButton,
   StatLine,
   StatusTag,
 } from "@/components/shd/kit";
@@ -13,7 +13,6 @@ import { previewDirective } from "@/lib/choice";
 import { eventKey } from "@/lib/event-key";
 import { levelForRegion } from "@/lib/regions";
 import { statusOfSeverity } from "@/lib/status";
-import { directiveById } from "@/sim/directives";
 import { archiveById } from "@/sim/model/archive";
 import type { EventRecord, EventSeverity } from "@/sim/types";
 import { useSandbox } from "@/store/sandbox";
@@ -92,28 +91,73 @@ export function DossierBody({ event }: { event: EventRecord }) {
       meta={meta}
       attribution={attribution}
       level={`LEVEL ${event.level} — ${LEVEL_LABEL[event.level] ?? "WORLD"}`}
-      actions={
-        actions.length > 0 ? (
-          <ActionRow
-            actions={actions.map((id, index) => ({
-              id,
-              label: directiveById(id).label,
-              disabled:
-                reviewing || issued !== undefined || previews[index].disabledReason !== null,
-              hold: previews[index].permanent,
-              holdReason:
-                "A standing order changes the run's rules for good and cannot be taken back. Hold to confirm.",
-              onSelect: () =>
-                issueDirective(id, {
-                  eventId: event.id,
-                  level: event.level,
-                  patch: event.patch,
-                }),
-            }))}
-          />
-        ) : undefined
-      }
     >
+      {actions.length > 0 && (
+        <div className="flex flex-col gap-1 border-t border-border/60 pt-2">
+          <span className="text-xs uppercase tracking-widest text-muted-foreground">
+            Directives
+          </span>
+          {!issued && (
+            <p className="text-xs text-muted-foreground">
+              One directive per event. {actions.length > 1 ? "Choose once." : ""}
+            </p>
+          )}
+          {actions.map((id, index) => {
+            const preview = previews[index];
+            const disabled = reviewing || issued !== undefined || preview.disabledReason !== null;
+            const issue = () =>
+              issueDirective(id, {
+                eventId: event.id,
+                level: event.level,
+                patch: event.patch,
+              });
+            return (
+              <div
+                key={id}
+                className="flex flex-col gap-0.5 border-b border-border/30 pb-1 last:border-b-0 last:pb-0"
+              >
+                {preview.permanent ? (
+                  <HoldButton
+                    variant="ghost"
+                    size="sm"
+                    className="justify-start px-0 text-primary hover:text-primary"
+                    disabled={disabled}
+                    onConfirm={issue}
+                    reason="A standing order changes the run's rules for good and cannot be taken back. Hold to confirm."
+                  >
+                    {preview.label}
+                  </HoldButton>
+                ) : (
+                  <BracketButton
+                    variant="ghost"
+                    size="sm"
+                    className="justify-start px-0 text-primary hover:text-primary"
+                    disabled={disabled}
+                    onClick={issue}
+                  >
+                    {preview.label}
+                  </BracketButton>
+                )}
+                <span className="font-data text-xs uppercase tracking-widest text-muted-foreground/80">
+                  {[preview.effect, preview.cost, preview.forecast].join(" // ")}
+                </span>
+                <span className="text-xs text-muted-foreground">
+                  {preview.permanent
+                    ? "Standing order - permanent for the run"
+                    : "Measure - temporary, can be renewed or lifted"}
+                </span>
+                {preview.disabledReason && (
+                  <span className="font-data text-xs uppercase tracking-widest text-warning">
+                    {preview.disabledReason}
+                  </span>
+                )}
+              </div>
+            );
+          })}
+          {reviewing && <p className="text-xs text-muted-foreground">Return to live to issue.</p>}
+        </div>
+      )}
+
       <div className="flex flex-wrap items-center gap-2">
         <StatusTag status={statusOfSeverity(event.severity)}>{event.severity}</StatusTag>
         {issued && <StatusTag status="nominal">Issued</StatusTag>}
@@ -157,13 +201,16 @@ export function DossierBody({ event }: { event: EventRecord }) {
         <BracketButton
           size="sm"
           variant="bracket"
+          className="h-auto w-full flex-col items-start gap-0.5 py-1 text-left whitespace-normal"
           onClick={() => {
             closeDossier();
             openArchive(event.archiveId);
           }}
         >
-          Archive · {event.archiveId}
-          {archiveById(event.archiveId) ? ` — ${archiveById(event.archiveId)?.title}` : ""}
+          <span>{`Archive · ${event.archiveId}`}</span>
+          {archiveById(event.archiveId) && (
+            <span className="text-muted-foreground">{archiveById(event.archiveId)?.title}</span>
+          )}
         </BracketButton>
       )}
 
@@ -176,43 +223,6 @@ export function DossierBody({ event }: { event: EventRecord }) {
       )}
 
       <p className="text-xs text-muted-foreground">SHD assessment: {ASSESSMENT[event.severity]}.</p>
-
-      {actions.length > 0 && (
-        <div className="flex flex-col gap-1 border-t border-border/60 pt-2">
-          <span className="text-xs uppercase tracking-widest text-muted-foreground">
-            Directives
-          </span>
-          {!issued && (
-            <p className="text-xs text-muted-foreground">
-              One directive per event. {actions.length > 1 ? "Choose once." : ""}
-            </p>
-          )}
-          {previews.map((preview) => (
-            <div
-              key={preview.directiveId}
-              className="flex flex-col gap-0.5 border-b border-border/30 pb-1 last:border-b-0 last:pb-0"
-            >
-              <span className="font-display text-xs uppercase tracking-tight text-foreground">
-                {preview.label}
-              </span>
-              <span className="font-data text-xs uppercase tracking-widest text-muted-foreground/80">
-                {[preview.effect, preview.cost, preview.forecast].join(" // ")}
-              </span>
-              <span className="text-xs text-muted-foreground">
-                {preview.permanent
-                  ? "Standing order - permanent for the run"
-                  : "Measure - temporary, can be renewed or lifted"}
-              </span>
-              {preview.disabledReason && (
-                <span className="font-data text-xs uppercase tracking-widest text-warning">
-                  {preview.disabledReason}
-                </span>
-              )}
-            </div>
-          ))}
-          {reviewing && <p className="text-xs text-muted-foreground">Return to live to issue.</p>}
-        </div>
-      )}
 
       {related.length > 0 && (
         <div className="flex flex-col gap-1 border-t border-border/60 pt-2">
