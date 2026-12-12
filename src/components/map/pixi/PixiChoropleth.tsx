@@ -186,7 +186,13 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
   }, [draw]);
 
   useEffect(() => {
-    if (ready) draw();
+    if (!ready) return;
+    // Draw reads the latest props through a ref; these names make the redraw
+    // triggers explicit (a day step changes the fills, selection the stroke).
+    void props.fillFor;
+    void props.epiFor;
+    void props.selected;
+    draw();
   }, [ready, draw, props.fillFor, props.epiFor, props.selected]);
 
   return (
