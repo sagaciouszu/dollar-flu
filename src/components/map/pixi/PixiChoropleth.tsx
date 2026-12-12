@@ -82,6 +82,7 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
           .fitSize([width, height], { type: "Sphere" })
       : null;
     const host = hostRef.current;
+    if (host) host.dataset.regions = String(regions.length);
 
     for (const region of regions) {
       let graphics = graphicsRef.current.get(region.patchId);
@@ -127,13 +128,24 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
     const app = new Application();
     appRef.current = app;
     app
-      .init({ backgroundAlpha: 0, resizeTo: host, antialias: true, preference: "webgl" })
+      .init({
+        background: "#000000",
+        backgroundAlpha: 0,
+        clearBeforeRender: true,
+        resizeTo: host,
+        antialias: true,
+        preference: "webgl",
+      })
       .then(() => {
         if (disposed) {
           if (app.renderer) app.destroy(true, { children: true });
           return;
         }
         host.appendChild(app.canvas);
+        // Dev-only handle so the rendered field can be inspected from the console.
+        if (import.meta.env.DEV) {
+          (window as Window & { __pixiMap?: Application }).__pixiMap = app;
+        }
         const layer = new Container();
         app.stage.addChild(layer);
         layerRef.current = layer;
