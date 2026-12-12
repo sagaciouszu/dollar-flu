@@ -47,7 +47,7 @@ export function ResolutionStrip() {
   const config = useSandbox((s) => s.config);
   const history = useSandbox((s) => s.history);
   const threads = useSandbox((s) => s.threads);
-  const stepOnce = useSandbox((s) => s.stepOnce);
+  const stepPrimary = useSandbox((s) => s.stepPrimary);
   const setRailTab = useSandbox((s) => s.setRailTab);
   const [expanded, setExpanded] = useState<string | null>(null);
   const listRef = useRef<HTMLOListElement>(null);
@@ -85,7 +85,12 @@ export function ResolutionStrip() {
       className="flex flex-col gap-1 border border-border/60 px-2 py-1"
     >
       {items.length === 0 ? (
-        <BracketButton variant="ghost" size="sm" className="hud-meta self-start" onClick={stepOnce}>
+        <BracketButton
+          variant="ghost"
+          size="sm"
+          className="hud-meta self-start"
+          onClick={stepPrimary}
+        >
           NO QUEUED RESOLUTIONS <span aria-hidden="true">{"//"}</span> ADVANCE DAY
         </BracketButton>
       ) : (

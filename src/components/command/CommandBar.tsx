@@ -116,7 +116,7 @@ export function CommandBar() {
   const play = useSandbox((s) => s.play);
   const pause = useSandbox((s) => s.pause);
   const setSpeed = useSandbox((s) => s.setSpeed);
-  const stepOnce = useSandbox((s) => s.stepOnce);
+  const stepPrimary = useSandbox((s) => s.stepPrimary);
   const setLevel = useSandbox((s) => s.setLevel);
   const openArchive = useSandbox((s) => s.openArchive);
 
@@ -160,7 +160,7 @@ export function CommandBar() {
       }
       right={
         <>
-          <BracketButton variant="solid" size="sm" aria-label="Advance day" onClick={stepOnce}>
+          <BracketButton variant="solid" size="sm" aria-label="Advance day" onClick={stepPrimary}>
             <ArrowRight aria-hidden="true" />
             <span className="hidden sm:inline">ADVANCE DAY</span>
           </BracketButton>

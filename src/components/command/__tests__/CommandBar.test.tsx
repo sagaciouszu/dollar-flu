@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach } from "vitest";
 import { CommandBar } from "@/components/command/CommandBar";
+import { PRESETS } from "@/sim/presets";
 import { useSandbox } from "@/store/sandbox";
 
 beforeEach(() => {
@@ -13,6 +14,19 @@ it("steps the day from the primary control", async () => {
   const before = screen.getByTestId("clock-day").textContent;
   await userEvent.click(screen.getByRole("button", { name: /advance day/i }));
   expect(screen.getByTestId("clock-day").textContent).not.toBe(before);
+});
+
+it("holds autoplay when the primary control advances the day", async () => {
+  useSandbox.getState().start(PRESETS.canon);
+  // Auto-pause is covered in the store tests; off here, only the step control
+  // itself can stop the clock.
+  useSandbox.setState({ playing: true, autoPause: false });
+  render(<CommandBar />);
+  const before = useSandbox.getState().day;
+  await userEvent.click(screen.getByRole("button", { name: /advance day/i }));
+  expect(useSandbox.getState().playing).toBe(false);
+  expect(useSandbox.getState().day).toBe(before + 1);
+  useSandbox.setState({ autoPause: true });
 });
 
 it("shows the date, day and speed controls", () => {

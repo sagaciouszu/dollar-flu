@@ -40,7 +40,7 @@ export function DossierRail() {
   const day = useSandbox((s) => s.day);
   const level = useSandbox((s) => s.level);
   const openDossier = useSandbox((s) => s.openDossier);
-  const stepOnce = useSandbox((s) => s.stepOnce);
+  const stepPrimary = useSandbox((s) => s.stepPrimary);
   const tab = useSandbox((s) => s.railTab);
   const setTab = useSandbox((s) => s.setRailTab);
   const { condition } = useSituationReadout();
@@ -103,7 +103,7 @@ export function DossierRail() {
               title="No dossier on file"
               body="Nothing has been received yet."
               action={
-                <BracketButton size="sm" variant="bracket" onClick={stepOnce}>
+                <BracketButton size="sm" variant="bracket" onClick={stepPrimary}>
                   ADVANCE DAY
                 </BracketButton>
               }
@@ -164,7 +164,7 @@ export function DossierRail() {
           virtualize
           className="min-h-0 flex-1"
           emptyAction={
-            <BracketButton size="sm" variant="bracket" onClick={stepOnce}>
+            <BracketButton size="sm" variant="bracket" onClick={stepPrimary}>
               ADVANCE DAY
             </BracketButton>
           }

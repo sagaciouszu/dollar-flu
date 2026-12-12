@@ -101,3 +101,15 @@ it("advances the day from the all-clear state", async () => {
   await userEvent.click(screen.getByRole("button", { name: /advance day/i }));
   expect(useSandbox.getState().day).toBe(before + 1);
 });
+
+it("holds autoplay when the all-clear control advances the day", async () => {
+  // Auto-pause is covered in the store tests; off here, only the step control
+  // itself can stop the clock.
+  useSandbox.setState({ playing: true, autoPause: false });
+  render(<ResolutionStrip />);
+  const before = useSandbox.getState().day;
+  await userEvent.click(screen.getByRole("button", { name: /advance day/i }));
+  expect(useSandbox.getState().playing).toBe(false);
+  expect(useSandbox.getState().day).toBe(before + 1);
+  useSandbox.setState({ autoPause: true });
+});
