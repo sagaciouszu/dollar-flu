@@ -10,6 +10,7 @@ import { MEASURES } from "@/sim/model/measures";
 import type { CashPressure } from "@/sim/money";
 import { useSandbox } from "@/store/sandbox";
 import { ConditionInstrument, type LoadTrend, useSituationReadout } from "./ConditionInstrument";
+import { HorizonInstrument } from "./HorizonInstrument";
 
 const percent = (value: number): string => `${Math.round(value * 100)}%`;
 
@@ -136,6 +137,7 @@ export function StatusRail() {
         </span>
       </div>
       <ConditionInstrument condition={condition} />
+      <HorizonInstrument />
 
       <div className="flex flex-col gap-2 border-t border-border/60 pt-2">
         <span className="hud-meta hud-meta-sub">At a glance</span>

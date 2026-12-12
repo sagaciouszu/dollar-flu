@@ -51,6 +51,14 @@ describe("StatusChipRow", () => {
   });
 });
 
+describe("HorizonInstrument", () => {
+  it("always shows the days left in the run", () => {
+    render(<StatusRail />);
+    expect(screen.getByTestId("horizon")).toHaveTextContent(/HORIZON/i);
+    expect(screen.getByTestId("horizon")).toHaveTextContent(/720D/);
+  });
+});
+
 describe("ConditionInstrument", () => {
   it("names the cause and the projected days to failure", () => {
     render(<ConditionInstrument condition={imminent} />);
