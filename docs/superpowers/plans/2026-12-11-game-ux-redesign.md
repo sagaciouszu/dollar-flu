@@ -1418,10 +1418,13 @@ git commit -m "feat(verdict): end states, run statistics and csv export"
 - Modify: `src/components/shd/kit/ArchiveCard.tsx`
 - Modify: `src/store/sandbox.ts`
 - Modify: `src/components/command/RunVerdict.tsx`
+- Modify: `src/sim/model/archive.ts` (optional `timelineOrder`)
+- Modify: `src/components/shd/kit/ArchiveIndex.tsx`
 
 **Interfaces:**
 
 - Produces: `loadUnlocked(): Set<string>`, `unlock(id: string): Set<string>`, `isUnlocked(id: string, unlocked: Set<string>): boolean`, key `dollar-flu:archive-unlocked`.
+- Produces: `type ArchiveSort = "category" | "chronology"` and `sortArchive(entries: ArchiveEntry[], sort: ArchiveSort): ArchiveEntry[]`.
 - Consumes: `ARCHIVE_ENTRIES`, `archiveById`.
 
 - [ ] **Step 1: Write the failing test**
@@ -1436,6 +1439,12 @@ it("falls back to an empty set on corrupt storage", () => {
   localStorage.setItem("dollar-flu:archive-unlocked", "{oops");
   expect(loadUnlocked().size).toBe(0);
 });
+it("sorts by category or by chronology", () => {
+  const a = { ...archiveById("GP-01-01")!, id: "A", timelineOrder: 20 };
+  const b = { ...archiveById("GP-02-01")!, id: "B", timelineOrder: 10 };
+  expect(sortArchive([a, b], "category").map((entry) => entry.id)).toEqual(["A", "B"]);
+  expect(sortArchive([a, b], "chronology").map((entry) => entry.id)).toEqual(["B", "A"]);
+});
 ```
 
 - [ ] **Step 2: Run to verify it fails**
@@ -1449,6 +1458,8 @@ Expected: FAIL - cannot resolve module.
 - When an event with `archiveId` arrives, `advanceOneDay` calls `unlock(archiveId)`.
 - `ArchiveOverlay` passes the set down; `ArchiveCard` renders a locked entry as `ENTRY SEALED // UNLOCK VIA FIELD EVENT` with the title and a redaction bar over the body (SHD redaction grammar), never hiding the entry entirely.
 - The verdict lists newly unlocked entries.
+- `ArchiveEntry.timelineOrder?: number` orders entries by the in-universe timeline when it differs from chapter order; entries without it fall back to registry order.
+- `ArchiveIndex` gets one sort control, `SORT: CATEGORY | CHRONOLOGY` (a text `TabStrip`, not buttons). Category groups by `CHAPTERS` order then entry order; chronology sorts by `timelineOrder ?? registry index`. The selected entry survives a sort change.
 
 - [ ] **Step 4: Run to verify it passes**
 
@@ -1458,7 +1469,7 @@ Expected: PASS.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add src/lib/archive-unlocks.ts src/lib/__tests__/archive-unlocks.test.ts src/components/dashboard/ArchiveOverlay.tsx src/components/shd/kit/ArchiveCard.tsx src/store/sandbox.ts
+git add src/lib/archive-unlocks.ts src/lib/__tests__/archive-unlocks.test.ts src/components/dashboard/ArchiveOverlay.tsx src/components/shd/kit/ArchiveCard.tsx src/sim/model/archive.ts src/components/shd/kit/ArchiveIndex.tsx src/store/sandbox.ts
 git commit -m "feat(archive): persistent unlocks with sealed entries"
 ```
 

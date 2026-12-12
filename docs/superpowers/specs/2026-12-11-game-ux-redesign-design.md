@@ -306,8 +306,9 @@ per-patch state or change the share-code version.
 - Attribution is in-world and varied: a TV broadcast, a street rumour, a
   direct conversation quote, an analyst note, or a real-world parallel where
   it fits better. Long copy always has a named source; ISAC is never padded.
-- Archive entries are the meta reward: their own overlay, grouped by chapter
-  and subject, readable after the run.
+- Archive entries are the meta reward: their own overlay, readable after
+  the run, sortable by category (chapter: Bank Notes, The Seal, ...) or in
+  chronological order.
 - Confidence is shown in fiction: canon reads SHD ARCHIVE, research reads
   ANALYST MODEL, placeholder reads AGENT NOTE.
 
