@@ -1,18 +1,10 @@
-import { type CSSProperties, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { CommandBar } from "@/components/command/CommandBar";
+import { CommandShell } from "@/components/command/CommandShell";
 import { ArchiveOverlay } from "@/components/dashboard/ArchiveOverlay";
 import { EventDossier } from "@/components/dashboard/EventDossier";
-import { Header } from "@/components/dashboard/Header";
-import { KpiRow } from "@/components/dashboard/KpiRow";
-import { RegionReadout } from "@/components/dashboard/RegionReadout";
-import { ResolutionCenter } from "@/components/dashboard/ResolutionCenter";
 import { type MapMilestone, MapPanel } from "@/components/map/MapPanel";
-import {
-  HudOverlay,
-  isKitRoute,
-  KeycapBar,
-  KitGallery,
-  useResizableSize,
-} from "@/components/shd/kit";
+import { HudOverlay, isKitRoute, KeycapBar, KitGallery } from "@/components/shd/kit";
 import { Toaster } from "@/components/ui/sonner";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { appConfig } from "@/config/app";
@@ -28,7 +20,6 @@ import { surgedCapacityPer100k, surgeOf } from "@/sim/capacity";
 import { TRAVEL_SCALE } from "@/sim/engine";
 import { combinedModifier, HORIZON_DAYS } from "@/sim/interventions";
 import { buildTravelMatrix, HUB_BOOST, TRAVEL_CALIBRATION } from "@/sim/travel";
-import { viewNodes } from "@/sim/tree";
 import type { Level, PatchEpi, PatchId } from "@/sim/types";
 import { PATCH_TREE, useSandbox } from "@/store/sandbox";
 
@@ -86,23 +77,6 @@ function AppShell() {
     if (Number.isInteger(level) && isLevel(level)) useSandbox.getState().setLevel(level);
   }, []);
 
-  const rail = useResizableSize({
-    storageKey: "dollar-flu:rail-width",
-    initial: 420,
-    min: 320,
-    max: 640,
-    direction: "left",
-    label: "Resize side panel",
-  });
-  const mapPane = useResizableSize({
-    storageKey: "dollar-flu:map-height",
-    initial: 340,
-    min: 220,
-    max: 620,
-    direction: "down",
-    orientation: "horizontal",
-    label: "Resize map",
-  });
   const [mapFocused, setMapFocused] = useState(false);
   const mapFocusedRef = useRef(false);
   mapFocusedRef.current = mapFocused;
@@ -190,7 +164,6 @@ function AppShell() {
     () => (capacityPer100k === params.capacityPer100k ? params : { ...params, capacityPer100k }),
     [params, capacityPer100k],
   );
-  const viewNodeIds = useMemo(() => viewNodes(PATCH_TREE, level), [level]);
 
   const milestones = useMemo<MapMilestone[]>(() => {
     const pins: MapMilestone[] = events
@@ -257,126 +230,81 @@ function AppShell() {
   return (
     <TooltipProvider delay={0}>
       <HudOverlay />
-      <div className="flex min-h-dvh flex-col gap-3 p-3 text-foreground lg:h-dvh">
-        <a
-          href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:border focus:border-border focus:bg-card focus:px-2 focus:py-1 focus:text-xs"
-        >
-          Skip to main content
-        </a>
-        <Header />
-
-        <main
-          id="main"
-          style={{ "--rail": `${rail.size}px` } as CSSProperties}
-          className={`relative grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-visible lg:overflow-hidden ${
-            mapFocused ? "lg:grid-cols-1" : "lg:grid-cols-[minmax(0,1fr)_var(--rail)]"
-          }`}
-        >
-          {!mapFocused && (
-            <div
-              {...rail.handleProps}
-              className="absolute inset-y-0 right-(--rail) z-10 hidden w-3 cursor-col-resize touch-none items-center justify-center outline-none lg:flex"
-            >
-              <span className="h-full w-px bg-border transition-colors hover:bg-primary focus-visible:bg-primary" />
-            </div>
-          )}
-          <section className="flex min-h-0 flex-col gap-3">
-            <div
-              style={{ "--map-h": `${mapPane.size}px` } as CSSProperties}
-              className={`flex min-h-0 flex-col ${mapFocused ? "flex-1" : "lg:h-(--map-h)"}`}
-            >
-              <MapPanel
-                tree={PATCH_TREE}
-                level={level}
-                epiFor={epiFor}
-                params={effectiveParams}
-                contactModifier={contactModifier}
-                selected={selected}
-                onSelect={selectPatch}
-                onLevelChange={setLevel}
-                focused={mapFocused}
-                onToggleFocus={() => setMapFocused((value) => !value)}
-                links={travelLinks}
-                roadFlow={roadFlow}
-                milestones={milestones}
-                focusedMilestone={focusedEvent}
-                onMilestoneSelect={(id) => {
-                  focusEvent(focusedEvent === id ? null : id);
-                  const event = events.find((entry) => eventKey(entry) === id);
-                  if (event?.patch) {
-                    selectPatch(event.patch);
-                    setLevel(levelForRegion(event.patch));
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:border focus:border-border focus:bg-card focus:px-2 focus:py-1 focus:text-xs"
+      >
+        Skip to main content
+      </a>
+      <CommandShell
+        bar={<CommandBar />}
+        forecast={<div />}
+        dossier={<EventDossier />}
+        map={
+          <MapPanel
+            tree={PATCH_TREE}
+            level={level}
+            epiFor={epiFor}
+            params={effectiveParams}
+            contactModifier={contactModifier}
+            selected={selected}
+            onSelect={selectPatch}
+            onLevelChange={setLevel}
+            focused={mapFocused}
+            onToggleFocus={() => setMapFocused((value) => !value)}
+            links={travelLinks}
+            roadFlow={roadFlow}
+            milestones={milestones}
+            focusedMilestone={focusedEvent}
+            onMilestoneSelect={(id) => {
+              focusEvent(focusedEvent === id ? null : id);
+              const event = events.find((entry) => eventKey(entry) === id);
+              if (event?.patch) {
+                selectPatch(event.patch);
+                setLevel(levelForRegion(event.patch));
+              }
+            }}
+          />
+        }
+        status={<div />}
+        operations={<div />}
+        keys={
+          <KeycapBar
+            className="mt-auto hidden shrink-0 sm:flex"
+            items={[
+              { key: "SPACE", label: "Play / pause" },
+              { key: "→", label: "Step" },
+              { key: "1-4", label: "Speed" },
+              mapFocused
+                ? { key: "ESC", label: "Exit focus" }
+                : selected
+                  ? { key: "ESC", label: "Clear region" }
+                  : { key: "CLICK", label: "Inspect region" },
+            ]}
+            trailing={
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <a
+                      href={`${appConfig.repoUrl}/commit/${__GIT_COMMIT__.replace(/\+$/, "")}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="transition-colors hover:text-foreground"
+                    />
                   }
-                }}
-              />
-            </div>
-            {!mapFocused && (
-              <div
-                {...mapPane.handleProps}
-                className="group hidden h-3 cursor-row-resize touch-none items-center justify-center outline-none lg:flex"
-              >
-                <span className="h-px w-full bg-border transition-colors group-hover:bg-primary group-focus-visible:bg-primary" />
-              </div>
-            )}
-            {!mapFocused && <ResolutionCenter />}
-          </section>
-
-          {!mapFocused && (
-            <aside className="relative flex min-h-0 flex-col gap-3 lg:overflow-y-auto">
-              <EventDossier />
-              <RegionReadout
-                tree={PATCH_TREE}
-                level={level}
-                nodes={viewNodeIds}
-                epiFor={epiFor}
-                params={effectiveParams}
-                contactModifier={contactModifier}
-                selected={selected}
-                onSelect={selectPatch}
-                history={history}
-                day={day}
-              />
-              <KpiRow />
-            </aside>
-          )}
-        </main>
-
-        <KeycapBar
-          className="mt-auto hidden shrink-0 sm:flex"
-          items={[
-            { key: "SPACE", label: "Play / pause" },
-            { key: "→", label: "Step" },
-            { key: "1-4", label: "Speed" },
-            mapFocused
-              ? { key: "ESC", label: "Exit focus" }
-              : selected
-                ? { key: "ESC", label: "Clear region" }
-                : { key: "CLICK", label: "Inspect region" },
-          ]}
-          trailing={
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <a
-                    href={`${appConfig.repoUrl}/commit/${__GIT_COMMIT__.replace(/\+$/, "")}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="transition-colors hover:text-foreground"
-                  />
-                }
-              >
-                v{appConfig.version}
-              </TooltipTrigger>
-              <TooltipContent>
-                Built from commit {__GIT_COMMIT__}
-                {__GIT_COMMIT__.endsWith("+") ? " with uncommitted changes" : ""} ·{" "}
-                {appConfig.repoUrl.replace("https://", "")}
-              </TooltipContent>
-            </Tooltip>
-          }
-        />
-      </div>
+                >
+                  v{appConfig.version}
+                </TooltipTrigger>
+                <TooltipContent>
+                  Built from commit {__GIT_COMMIT__}
+                  {__GIT_COMMIT__.endsWith("+") ? " with uncommitted changes" : ""} ·{" "}
+                  {appConfig.repoUrl.replace("https://", "")}
+                </TooltipContent>
+              </Tooltip>
+            }
+          />
+        }
+      />
       <ArchiveOverlay />
       <Toaster />
     </TooltipProvider>

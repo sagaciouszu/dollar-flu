@@ -1,9 +1,15 @@
-import { Archive, MoreHorizontal, Pause, Play, SkipForward } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { Archive, ArrowRight, MoreHorizontal, Pause, Play } from "lucide-react";
+import { useRef, useState } from "react";
 import { AboutDialog } from "@/components/sandbox/AboutDialog";
 import { ControlsDialog } from "@/components/sandbox/ControlsDialog";
 import { DebugDialog } from "@/components/sandbox/DebugDialog";
-import { BracketButton, CommandBar, StatusTag } from "@/components/shd/kit";
+import {
+  BracketButton,
+  CommandBar as KitCommandBar,
+  StatusTag,
+  TabStrip,
+  type TabStripTab,
+} from "@/components/shd/kit";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -12,9 +18,18 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { appConfig } from "@/config/app";
+import type { Level } from "@/sim/types";
 import { type Speed, useSandbox } from "@/store/sandbox";
 
 const SPEEDS: Speed[] = [1, 4, 16, 64];
+
+const LEVEL_TABS: TabStripTab[] = [
+  { id: "0", label: "WORLD" },
+  { id: "1", label: "US" },
+  { id: "2", label: "NYC" },
+];
+
+const isLevel = (value: number): value is Level => value === 0 || value === 1 || value === 2;
 
 const dateFormatter = new Intl.DateTimeFormat("en-US", {
   month: "short",
@@ -46,61 +61,8 @@ function ShdMark() {
   );
 }
 
-const HINT_KEY = "dollar-flu:controls-hint";
-
-/** One-time callout pointing at the controls; auto-dismisses and stays dismissed. */
-function ControlsHint() {
-  const [visible, setVisible] = useState(() => {
-    try {
-      return !window.localStorage.getItem(HINT_KEY);
-    } catch {
-      return true;
-    }
-  });
-
-  useEffect(() => {
-    if (!visible) return;
-    const timer = window.setTimeout(() => {
-      setVisible(false);
-      try {
-        window.localStorage.setItem(HINT_KEY, "1");
-      } catch {
-        // private mode: the hint simply shows again next time
-      }
-    }, 7000);
-    return () => window.clearTimeout(timer);
-  }, [visible]);
-
-  if (!visible) return null;
-  const dismiss = () => {
-    setVisible(false);
-    try {
-      window.localStorage.setItem(HINT_KEY, "1");
-    } catch {
-      // private mode: the hint simply shows again next time
-    }
-  };
-  return (
-    <button
-      type="button"
-      onClick={dismiss}
-      className="absolute top-full right-0 z-10 mt-2 flex w-56 flex-col gap-0.5 border border-border bg-popover px-2 py-1.5 text-left animate-in fade-in slide-in-from-top-1 duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:animate-none"
-    >
-      <span className="absolute -top-1 right-16 size-2 rotate-45 border-t border-l border-border bg-popover" />
-      <span className="flex items-center gap-1 text-xs font-semibold uppercase tracking-widest text-primary">
-        Controls
-      </span>
-      <span className="text-xs text-muted-foreground">
-        Outbreak, response and scenario settings live here.
-      </span>
-      <span className="font-data text-xs text-muted-foreground">
-        SPACE play · → step · 1-4 speed
-      </span>
-    </button>
-  );
-}
-
-function MoreMenu() {
+/** Run menu: the dialogs that used to live in the dashboard header. */
+function RunMenu() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [debugOpen, setDebugOpen] = useState(false);
@@ -118,9 +80,7 @@ function MoreMenu() {
         if (open) launchingRef.current = false;
       }}
     >
-      <DropdownMenuTrigger
-        render={<Button size="icon" variant="ghost" aria-label="More options" />}
-      >
+      <DropdownMenuTrigger render={<Button size="icon" variant="ghost" aria-label="Run menu" />}>
         <MoreHorizontal aria-hidden="true" />
       </DropdownMenuTrigger>
       <DropdownMenuContent
@@ -139,27 +99,29 @@ function MoreMenu() {
   );
 }
 
-export function Header() {
+export function CommandBar() {
   const playing = useSandbox((s) => s.playing);
   const speed = useSandbox((s) => s.speed);
   const day = useSandbox((s) => s.day);
+  const level = useSandbox((s) => s.level);
   const config = useSandbox((s) => s.config);
   const play = useSandbox((s) => s.play);
   const pause = useSandbox((s) => s.pause);
   const setSpeed = useSandbox((s) => s.setSpeed);
   const stepOnce = useSandbox((s) => s.stepOnce);
+  const setLevel = useSandbox((s) => s.setLevel);
   const openArchive = useSandbox((s) => s.openArchive);
 
   return (
-    <CommandBar
+    <KitCommandBar
       left={
         <>
           <ShdMark />
-          <div className="flex flex-col">
+          <div className="flex min-w-0 flex-col">
             <h1 className="font-display text-xl leading-none font-semibold uppercase tracking-tight">
               {appConfig.name}
             </h1>
-            <span className="flex items-center gap-1 font-data text-xs uppercase tracking-[0.2em] text-muted-foreground">
+            <span className="flex items-center gap-1 truncate font-data text-xs uppercase tracking-[0.2em] text-muted-foreground">
               <span className="text-primary" aria-hidden="true">
                 ▸
               </span>
@@ -173,12 +135,15 @@ export function Header() {
         </>
       }
       center={
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="flex items-center gap-2 md:gap-3">
           <div className="flex flex-col items-end leading-none">
-            <span className="hud-glow font-data text-xl tabular-nums text-primary">
-              T+{String(day).padStart(3, "0")}
+            <span
+              data-testid="clock-day"
+              className="hud-glow font-data text-xl tabular-nums text-primary"
+            >
+              DAY {String(day).padStart(3, "0")}
             </span>
-            <span className="font-data text-xs text-muted-foreground">
+            <span className="hidden font-data text-xs text-muted-foreground sm:inline">
               {dateFor(config.startDate, day)}
             </span>
           </div>
@@ -191,32 +156,44 @@ export function Header() {
       }
       right={
         <>
-          {playing ? (
-            <BracketButton variant="solid" size="sm" onClick={pause}>
-              <Pause aria-hidden="true" /> Pause
-            </BracketButton>
-          ) : (
-            <BracketButton variant="solid" size="sm" onClick={play}>
-              <Play aria-hidden="true" /> Play
-            </BracketButton>
-          )}
-          <BracketButton variant="ghost" size="sm" onClick={stepOnce} aria-label="Step one day">
-            <SkipForward aria-hidden="true" />
+          <BracketButton variant="solid" size="sm" aria-label="Advance day" onClick={stepOnce}>
+            <ArrowRight aria-hidden="true" />
+            <span className="hidden sm:inline">ADVANCE DAY</span>
           </BracketButton>
-          <div className="hidden items-center md:flex">
+          <BracketButton
+            variant="ghost"
+            size="sm"
+            aria-label={playing ? "Pause autoplay" : "Play autoplay"}
+            aria-pressed={playing}
+            onClick={playing ? pause : play}
+          >
+            {playing ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
+          </BracketButton>
+          <fieldset aria-label="Speed" className="m-0 hidden items-center border-0 p-0 md:flex">
             {SPEEDS.map((option) => (
               <BracketButton
                 key={option}
                 variant="ghost"
                 size="sm"
                 aria-pressed={speed === option}
-                aria-label={`Playback speed ${option}×`}
+                aria-label={`Speed ${option}×`}
+                disabled={!playing}
                 className={speed === option ? "text-primary" : "text-muted-foreground"}
                 onClick={() => setSpeed(option)}
               >
                 {option}×
               </BracketButton>
             ))}
+          </fieldset>
+          <div className="hidden items-center lg:flex">
+            <TabStrip
+              tabs={LEVEL_TABS}
+              value={String(level)}
+              onValueChange={(id) => {
+                const next = Number(id);
+                if (isLevel(next)) setLevel(next);
+              }}
+            />
           </div>
           <BracketButton
             variant="ghost"
@@ -227,14 +204,8 @@ export function Header() {
             <Archive aria-hidden="true" />
             <span className="hidden md:inline">Archive</span>
           </BracketButton>
-          <span className="hidden font-data text-xs text-muted-foreground lg:inline">
-            SEED {config.seed}
-          </span>
-          <span className="relative">
-            <ControlsDialog />
-            <ControlsHint />
-          </span>
-          <MoreMenu />
+          <ControlsDialog />
+          <RunMenu />
         </>
       }
     />
