@@ -2,6 +2,8 @@ import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, vi } from "vitest";
 import { DossierRail } from "@/components/command/DossierRail";
+import { saveInterruptBudget } from "@/lib/settings";
+import { DEFAULT_INTERRUPT_BUDGET } from "@/lib/triage";
 import { PRESETS } from "@/sim/presets";
 import { useSandbox } from "@/store/sandbox";
 
@@ -9,6 +11,8 @@ beforeEach(() => {
   // jsdom has no layout: give the virtualised log a viewport to window against.
   vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(600);
   vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(320);
+  // A persisted budget must never leak between tests.
+  window.localStorage.clear();
   useSandbox.setState({
     events: [],
     directives: [],
@@ -126,6 +130,42 @@ it("locates a queued incident into the dossier", async () => {
   await userEvent.click(screen.getByRole("button", { name: /locate/i }));
   expect(useSandbox.getState().dossierEvent).toBe("q1");
   expect(screen.getByRole("heading", { name: /queued incident/i })).toBeInTheDocument();
+});
+
+it("filters the log with ALL / ALERTS / INFO counts", async () => {
+  useSandbox.setState({
+    events: [
+      { id: "e1", day: 0, level: 2, title: "Banks close", body: "", severity: "warning" },
+      { id: "e2", day: 0, level: 2, title: "Notice", body: "", severity: "info" },
+    ],
+  });
+  render(<DossierRail />);
+  await userEvent.click(screen.getByRole("tab", { name: /log/i }));
+  expect(screen.getByRole("tab", { name: /^all 2/i })).toBeInTheDocument();
+  expect(screen.getByRole("tab", { name: /^alerts 1/i })).toBeInTheDocument();
+  expect(screen.getByRole("tab", { name: /^info 1/i })).toBeInTheDocument();
+});
+
+it("queues by the saved interruption budget", async () => {
+  saveInterruptBudget({ ...DEFAULT_INTERRUPT_BUDGET, money: true });
+  useSandbox.setState({
+    events: [
+      {
+        id: "m1",
+        day: 1,
+        level: 2,
+        title: "Bank run",
+        body: "",
+        severity: "warning",
+        topic: "money",
+      },
+    ],
+    day: 1,
+  });
+  render(<DossierRail />);
+  await userEvent.click(screen.getByRole("tab", { name: /inbox/i }));
+  // Money now interrupts, so the inbox has nothing left to queue.
+  expect(screen.getByText(/no incidents queued/i)).toBeInTheDocument();
 });
 
 it("lists transmissions in the log and offers an action when empty", async () => {
