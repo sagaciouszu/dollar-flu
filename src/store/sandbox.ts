@@ -321,7 +321,9 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
           // automatic pauses (decisions, the imminent warning), never the
           // failure itself.
           end.playing = false;
-        } else if (reason === "horizon") {
+        } else if (reason === "horizon" || engine.day >= HORIZON_DAYS) {
+          // The horizon ends the run whatever early-end condition is also true:
+          // an offer must never hold the clock past day 720.
           end.runEnd = "horizon";
           end.verdictOpen = true;
           end.pendingEnd = null;
@@ -457,7 +459,12 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         debugLog.info("run", "aftermath", { day: get().day });
         set({ verdictOpen: false, aftermath: true });
       },
-      dismissPendingEnd: () => set({ pendingEnd: null, pendingDismissed: true }),
+      dismissPendingEnd: () => {
+        set({ pendingEnd: null, pendingDismissed: true });
+        // An offer can be up on the last day (the clock cannot advance), so
+        // declining it must land the horizon verdict rather than silence.
+        if (get().runEnd === null && get().day >= HORIZON_DAYS) get().endRun("horizon");
+      },
       seek: (raw) => {
         const target = clampDay(raw);
         const changed = target !== get().day;
