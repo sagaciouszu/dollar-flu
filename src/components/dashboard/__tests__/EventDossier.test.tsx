@@ -30,6 +30,14 @@ it("shows lore and issues a directive", () => {
   expect(useSandbox.getState().config.interventions.some((i) => i.kind === "surge")).toBe(true);
 });
 
+it("always offers Do nothing with its consequence", () => {
+  useSandbox.setState({ events: [event], dossierEvent: "e1", focusedEvent: "e1", day: 1 });
+  render(<EventDossier />);
+  expect(screen.getByText(/consequence:/i)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: /do nothing/i }));
+  expect(useSandbox.getState().heldEvents.has("e1")).toBe(true);
+});
+
 it("disables directives while reviewing a past day", () => {
   useSandbox.getState().advanceDays(5);
   // Re-pin the dossier after advancing: the step replaces the event list.

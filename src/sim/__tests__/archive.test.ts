@@ -54,7 +54,9 @@ describe("archive registry", () => {
       expect(words, entry.id).toBeGreaterThanOrEqual(60);
       expect(words, entry.id).toBeLessThanOrEqual(160);
     }
-    expect(registers).toEqual(new Set(["isac", "analyst", "human"]));
+    // ISAC never authors a 60-160 word archive entry: machine traffic is
+    // quoted inside the analyst register instead.
+    expect(registers).toEqual(new Set(["analyst", "human"]));
   });
 
   it("resolves every event archive link and related id", () => {

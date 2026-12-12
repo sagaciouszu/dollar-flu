@@ -83,20 +83,24 @@ export function MapChrome({
         />
       </FrameHeader>
       <FramePanel className="flex min-h-0 flex-1 flex-col gap-3">
-        <TabStrip
-          tabs={[
-            { id: "0", label: "World" },
-            { id: "1", label: "US" },
-            { id: "2", label: "NYC" },
-          ]}
-          value={String(level)}
-          onValueChange={(value) => onLevelChange(Number(value) as Level)}
-        />
-        <TabStrip
-          tabs={MAP_LENSES.map((entry) => ({ id: entry.id, label: entry.label }))}
-          value={lens}
-          onValueChange={(value) => onLensChange(value as MapLens)}
-        />
+        <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1">
+          <TabStrip
+            className="min-w-0"
+            tabs={[
+              { id: "0", label: "World" },
+              { id: "1", label: "US" },
+              { id: "2", label: "NYC" },
+            ]}
+            value={String(level)}
+            onValueChange={(value) => onLevelChange(Number(value) as Level)}
+          />
+          <TabStrip
+            className="min-w-0"
+            tabs={MAP_LENSES.map((entry) => ({ id: entry.id, label: entry.label }))}
+            value={lens}
+            onValueChange={(value) => onLensChange(value as MapLens)}
+          />
+        </div>
         {features.features.length === 0 ? (
           <div className="flex h-80 items-center justify-center text-sm text-muted-foreground">
             No map data for this level.

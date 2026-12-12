@@ -20,6 +20,9 @@ export function OperationsDeck() {
   const engine = useSandbox((s) => s.engine);
   const issueDirective = useSandbox((s) => s.issueDirective);
   const config = useSandbox((s) => s.config);
+  const arrivalQueue = useSandbox((s) => s.arrivalQueue);
+  const lastStep = useSandbox((s) => s.lastStep);
+  const heldEvents = useSandbox((s) => s.heldEvents);
 
   const event = events.find((entry) => eventKey(entry) === dossierEvent);
   const actions = (event?.actions ?? []).slice(0, 3);
@@ -29,6 +32,18 @@ export function OperationsDeck() {
   // The left block names whatever the deck is acting on: the selected region
   // first, or the open transmission when the event carries no patch.
   const context = regionName ?? event?.title ?? null;
+  // The one line that answers "what am I supposed to do now?".
+  const handled = event
+    ? directives.some((entry) => entry.eventId === event.id) || heldEvents.has(event.id)
+    : false;
+  const move =
+    arrivalQueue.length > 0
+      ? { label: `READ ${arrivalQueue.length} PENDING`, key: "NEXT" }
+      : event && (event.actions?.length ?? 0) > 0 && !handled
+        ? { label: "ISSUE ONE ORDER OR HOLD", key: "1-3 / 0" }
+        : lastStep && lastStep.newEvents > 0
+          ? { label: "REVIEW THE DAY", key: "LOG" }
+          : { label: "ADVANCE THE DAY", key: "→" };
 
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 border-t border-border/60 px-1 py-1">
@@ -89,6 +104,12 @@ export function OperationsDeck() {
               </BracketButton>
             );
           })}
+      </div>
+
+      <div className="ml-auto flex shrink-0 items-center gap-2">
+        <span className="hud-meta text-primary">Your move</span>
+        <span className="hud-meta hud-value text-foreground">{move.label}</span>
+        <Keycap>{move.key}</Keycap>
       </div>
     </div>
   );

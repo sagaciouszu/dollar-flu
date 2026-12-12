@@ -118,7 +118,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     id: "GP-01-01",
     chapter: "01-bank-notes",
     title: "Cluster pattern confirmed",
-    register: "isac",
+    register: "analyst",
     provenance: "canon",
     subject: { kind: "strain", id: "green-poison" },
     unlocks: { eventIds: ["index-cluster"] },
@@ -127,7 +127,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
       DOSSIER + " section 1 (lore book p.11: banknote vector, seven-day incubation)",
       DOSSIER + " section 3 (contaminated currency as definitive method)",
     ],
-    body: "Attention. Cluster pattern confirmed. Three severe cases. Two hospitals. Forty-eight hours. Common contact: none detected. Shared address: none detected. Shared flight: none detected. Environmental exposure: unresolved. Movement traces retained. Cash handling recorded at all three sites. Significance: undetermined. Pattern matches no listed pathogen. Action: expand trace. Hold public announcement. Vector identification pending. Monitoring continues. Alerts remain active until pattern resolves or evidence contradicts. No further instruction issued.",
+    body: "Analyst assessment. Cluster pattern confirmed. Three severe cases. Two hospitals. Forty-eight hours. Common contact: none detected. Shared address: none detected. Shared flight: none detected. Environmental exposure: unresolved. Movement traces retained. Cash handling recorded at all three sites. Significance: undetermined. Pattern matches no listed pathogen. Action: expand trace. Hold public announcement. Vector identification pending. Monitoring continues. Alerts remain active until pattern resolves or evidence contradicts. No further instruction issued.",
   },
   {
     id: "GP-01-02",
@@ -213,7 +213,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     id: "GP-02-03",
     chapter: "02-seal",
     title: "Perimeter status",
-    register: "isac",
+    register: "analyst",
     provenance: "canon",
     subject: { kind: "place", id: "new-york" },
     unlocks: { eventIds: ["nyc-emergency", "airports-closed", "subway-cut"] },
@@ -222,7 +222,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
       DOSSIER + " section 3 (bridges and tunnels barricaded, airspace closed, waterways blockaded)",
       DOSSIER + " section 6 (National Guard locked down NYC)",
     ],
-    body: "Warning. Perimeter status: sealed. Bridges barricaded. Tunnels closed. Airspace closed. Waterways blockaded. Transit suspended. Shelter instruction in effect. Contact tracing capacity exceeded. Hospital capacity exceeded. Quarantine zones designated. Five boroughs affected. Enforcement positions occupied. Supply corridors: restricted. Medical corridors: restricted. Message traffic to sealed zone: intermittent. Identity confirmation unavailable for unregistered personnel. Perimeter integrity: maintained. Internal conditions: deteriorating. No transit authority contact. Awaiting updated instruction. Monitoring continues without interruption.",
+    body: "Analyst assessment. Perimeter status: sealed. Bridges barricaded. Tunnels closed. Airspace closed. Waterways blockaded. Transit suspended. Shelter instruction in effect. Contact tracing capacity exceeded. Hospital capacity exceeded. Quarantine zones designated. Five boroughs affected. Enforcement positions occupied. Supply corridors: restricted. Medical corridors: restricted. Message traffic to sealed zone: intermittent. Identity confirmation unavailable for unregistered personnel. Perimeter integrity: maintained. Internal conditions: deteriorating. No transit authority contact. Awaiting updated instruction. Monitoring continues without interruption.",
   },
   {
     id: "GP-02-04",
@@ -231,7 +231,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     // reopening happens long after the chapters that precede it.
     timelineOrder: 22,
     title: "Perimeter reopening notice",
-    register: "isac",
+    register: "analyst",
     provenance: "inference",
     subject: { kind: "place", id: "airports" },
     unlocks: { eventIds: ["travel-rebound"] },
@@ -240,7 +240,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
       DOSSIER + " section 4 (seven-day incubation; travellers exported cases before symptoms)",
       DOSSIER + " section 1 (pre-quarantine travel established the exported pattern)",
     ],
-    body: "Update. Travel measure expired. Route capacity restoring. Bookings rising. Border screening capacity not restored. Arrival testing discontinued. Quarantine staffing reassigned. Active cases declining globally. Decline assessed as genuine. Importation risk reassessed as elevated. Reopening sequence outpacing surveillance sequence. Exporting regions remain infectious. Receiving regions remain susceptible in part. Every restored route is a corridor. Corridor volume precedes case detection by incubation interval. Instruction: retain arrival monitoring. Retain genomic sampling. Do not certify border status from booking data. Mobility is not immunity. Monitoring continues.",
+    body: "Analyst assessment. Travel measure expired. Route capacity restoring. Bookings rising. Border screening capacity not restored. Arrival testing discontinued. Quarantine staffing reassigned. Active cases declining globally. Decline assessed as genuine. Importation risk reassessed as elevated. Reopening sequence outpacing surveillance sequence. Exporting regions remain infectious. Receiving regions remain susceptible in part. Every restored route is a corridor. Corridor volume precedes case detection by incubation interval. Instruction: retain arrival monitoring. Retain genomic sampling. Do not certify border status from booking data. Mobility is not immunity. Monitoring continues.",
   }, // Chapter III - The Dark Zone
   {
     id: "GP-03-01",
@@ -277,7 +277,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     id: "GP-03-02",
     chapter: "03-dark-zone",
     title: "Midtown power status",
-    register: "isac",
+    register: "analyst",
     provenance: "canon",
     subject: { kind: "place", id: "dark-zone" },
     unlocks: { eventIds: ["unrest"] },
@@ -286,7 +286,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
       DOSSIER +
         " section 6 (rolling blackout; JTF forced withdrawal to James Farley Post Office; sick zone became Dark Zone)",
     ],
-    body: "Alert. Midtown power disrupted. Grid segment isolated. Rolling blackout in progress. Main terminal offline. JTF positions withdrawn. Perimeter now held at James Farley Post Office. Sick zone designation superseded. Dark Zone status: effective. Respirator requirement: level four filter. Contaminated area entry unrestricted. Law enforcement presence: absent. Medical presence: absent. Communications relay: degraded. Proximity coverage only. Human remains detected: multiple. Identification unavailable. Extraction routes unconfirmed. Risk assessment: extreme. No friendly units inside perimeter. Monitoring continues from exterior positions only.",
+    body: "Analyst assessment. Midtown power disrupted. Grid segment isolated. Rolling blackout in progress. Main terminal offline. JTF positions withdrawn. Perimeter now held at James Farley Post Office. Sick zone designation superseded. Dark Zone status: effective. Respirator requirement: level four filter. Contaminated area entry unrestricted. Law enforcement presence: absent. Medical presence: absent. Communications relay: degraded. Proximity coverage only. Human remains detected: multiple. Identification unavailable. Extraction routes unconfirmed. Risk assessment: extreme. No friendly units inside perimeter. Monitoring continues from exterior positions only.",
   },
   {
     id: "GP-03-03",
@@ -348,7 +348,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     id: "GP-04-03",
     chapter: "04-collapse",
     title: "Pandemic classification",
-    register: "isac",
+    register: "analyst",
     provenance: "canon",
     subject: { kind: "agency", id: "who" },
     unlocks: { eventIds: ["pandemic-pheic"] },
@@ -356,7 +356,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     sources: [
       DOSSIER + " section 1 (lore book p.11: WHO declared it a pandemic on about 11-14 December)",
     ],
-    body: "Alert. Classification updated. Pandemic confirmed. Sustained transmission: multiple continents. International spread recorded. Emergency committee action completed. Declaration window: mid-December per official record. Regional outbreaks no longer independent. Allocation authority contested. Reporting channels saturated. Revised modelling required. Border measures assessed as historical. No containment perimeter recognised. Global coordination body notified. Member-state compliance: variable. Data quality: degraded. Mortality estimates superseded repeatedly. Public instruction unchanged. Medical instruction unchanged. Classification does not alter exposure. Monitoring continues. Further updates issued on confirmation only.",
+    body: "Analyst assessment. Classification updated. Pandemic confirmed. Sustained transmission: multiple continents. International spread recorded. Emergency committee action completed. Declaration window: mid-December per official record. Regional outbreaks no longer independent. Allocation authority contested. Reporting channels saturated. Revised modelling required. Border measures assessed as historical. No containment perimeter recognised. Global coordination body notified. Member-state compliance: variable. Data quality: degraded. Mortality estimates superseded repeatedly. Public instruction unchanged. Medical instruction unchanged. Classification does not alter exposure. Monitoring continues. Further updates issued on confirmation only.",
   },
   // Chapter V - Response
   {
@@ -379,7 +379,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     id: "GP-05-02",
     chapter: "05-response",
     title: "Stockpile efficacy log",
-    register: "isac",
+    register: "analyst",
     provenance: "canon",
     subject: { kind: "strain", id: "green-poison" },
     unlocks: { eventIds: ["vaccine-release", "ring-vax"] },
@@ -389,7 +389,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
         " section 6 (lore book p.11: CERA mass vaccination with existing smallpox stockpiles did not work)",
       DOSSIER + " section 2 (existing smallpox vaccines ineffective against Variola chimera)",
     ],
-    body: "Update. Stockpile release authorised. Distribution commenced. Administration recorded nationwide. Efficacy assessment: none detected. Antibody recognition: failed. Variant drift: continuous. Breakthrough cases confirmed in vaccinated cohorts. Ring protocol suspended pending review. Mass campaign outcome: no measurable effect. Existing smallpox vaccine: ineffective against chimera strain. New vaccine candidate: early testing only. Public messaging discrepancy noted. Adverse event reporting: active. Doses administered total continues to rise. Protection total does not. Instruction: do not repeat campaign unchanged. Revised countermeasure required. Monitoring continues.",
+    body: "Analyst assessment. Stockpile release authorised. Distribution commenced. Administration recorded nationwide. Efficacy assessment: none detected. Antibody recognition: failed. Variant drift: continuous. Breakthrough cases confirmed in vaccinated cohorts. Ring protocol suspended pending review. Mass campaign outcome: no measurable effect. Existing smallpox vaccine: ineffective against chimera strain. New vaccine candidate: early testing only. Public messaging discrepancy noted. Adverse event reporting: active. Doses administered total continues to rise. Protection total does not. Instruction: do not repeat campaign unchanged. Revised countermeasure required. Monitoring continues.",
   },
   {
     id: "GP-05-03",
@@ -426,7 +426,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     id: "GP-05-05",
     chapter: "05-response",
     title: "Campaign pause notice",
-    register: "isac",
+    register: "analyst",
     provenance: "inference",
     subject: { kind: "strain", id: "green-poison" },
     unlocks: { eventIds: ["vaccine-safety-shock"] },
@@ -436,7 +436,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
         " section 6 (CERA mass vaccination with existing stockpiles; adverse-event reporting active)",
       DOSSIER + " section 2 (existing smallpox vaccines ineffective against the chimera strain)",
     ],
-    body: "Alert. Severe adverse events reported following vaccination. Causality under review. Confidence in public-health authorities declining. Mass campaign paused for fourteen days. Sites stood down. Doses retained in cold chain. Existing appointments cancelled pending review. Instruction: do not resume campaign unchanged. Revised eligibility and monitoring required before reissue. Public messaging discrepancy noted. Adverse event reporting continues. Campaign outcome suspended, not concluded. Protection total frozen at current level. Any resumption requires explicit reauthorisation. Monitoring continues until review completes or evidence contradicts the pause.",
+    body: "Analyst assessment. Severe adverse events reported following vaccination. Causality under review. Confidence in public-health authorities declining. Mass campaign paused for fourteen days. Sites stood down. Doses retained in cold chain. Existing appointments cancelled pending review. Instruction: do not resume campaign unchanged. Revised eligibility and monitoring required before reissue. Public messaging discrepancy noted. Adverse event reporting continues. Campaign outcome suspended, not concluded. Protection total frozen at current level. Any resumption requires explicit reauthorisation. Monitoring continues until review completes or evidence contradicts the pause.",
   },
   {
     id: "GP-05-06",
@@ -491,7 +491,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     id: "GP-06-01",
     chapter: "06-aftermath",
     title: "Transmission decline notice",
-    register: "isac",
+    register: "analyst",
     provenance: "wiki",
     subject: { kind: "strain", id: "green-poison" },
     unlocks: { eventIds: ["pandemic-burnout"] },
@@ -501,7 +501,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
         " section 8 (wiki: Amherst believed to have programmed the virus to burn out after a time)",
       DOSSIER + " section 8 (canon: by Division 2 the virus has mostly burned out)",
     ],
-    body: "Update. Active transmission declining. New detections below replacement threshold in most regions. Vector persistence on surfaces: unresolved. Susceptible population remaining: undetermined. Reintroduction risk: assessed, not excluded. One hypothesis in circulation holds that the agent was programmed to burn out after a fixed interval, clearing contaminated areas on schedule. Evidence for programmed fade: anecdotal. Evidence for susceptible depletion: strong. These explanations are not distinguished by current data. Do not certify eradication. Do not certify intent. Monitoring continues indefinitely. Archive remains open.",
+    body: "Analyst assessment. Active transmission declining. New detections below replacement threshold in most regions. Vector persistence on surfaces: unresolved. Susceptible population remaining: undetermined. Reintroduction risk: assessed, not excluded. One hypothesis in circulation holds that the agent was programmed to burn out after a fixed interval, clearing contaminated areas on schedule. Evidence for programmed fade: anecdotal. Evidence for susceptible depletion: strong. These explanations are not distinguished by current data. Do not certify eradication. Do not certify intent. Monitoring continues indefinitely. Archive remains open.",
   },
   {
     id: "GP-06-02",

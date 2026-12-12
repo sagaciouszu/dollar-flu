@@ -154,7 +154,7 @@ export function LogBody({ virtualize = false, emptyAction, className }: LogBodyP
         ))}
       </div>
 
-      {topics.length > 0 && (
+      {topics.length > 1 && (
         <Select
           items={[
             { value: "all", label: "All topics" },

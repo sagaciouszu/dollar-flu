@@ -135,24 +135,27 @@ it("scrolls the focused event into view", () => {
   expect(vi.mocked(Element.prototype.scrollIntoView)).toHaveBeenCalledWith({ block: "nearest" });
 });
 
-it("offers a topic filter when events carry topics", () => {
+it("offers a topic filter only when there is more than one topic", () => {
+  const base = {
+    id: "e1",
+    day: 0,
+    level: 2 as const,
+    title: "Banks close",
+    body: "",
+    severity: "warning" as const,
+    topic: "The Dollar",
+  };
   useSandbox.setState({
-    events: [
-      {
-        id: "e1",
-        day: 0,
-        level: 2,
-        title: "Banks close",
-        body: "",
-        severity: "warning",
-        topic: "The Dollar",
-      },
-    ],
+    events: [base],
     directives: [],
     focusedEvent: null,
     dossierEvent: null,
   });
-  render(<EventFeed />);
+  const { rerender } = render(<EventFeed />);
+  // One topic is not a choice: no filter box.
+  expect(screen.queryByLabelText("Filter by topic")).not.toBeInTheDocument();
+  useSandbox.setState({ events: [base, { ...base, id: "e2", topic: "Outbreak" }] });
+  rerender(<EventFeed />);
   expect(screen.getByLabelText("Filter by topic")).toBeInTheDocument();
 });
 

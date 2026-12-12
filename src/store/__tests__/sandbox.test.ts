@@ -235,6 +235,11 @@ it("reveals queued arrivals one at a time", () => {
   store.getState().dismissArrivals();
   expect(store.getState().arrivalQueue).toHaveLength(0);
 });
+it("records a deliberate hold", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  store.getState().holdEvent("e1");
+  expect(store.getState().heldEvents.has("e1")).toBe(true);
+});
 it("steps exactly one day", () => {
   const store = createSandboxStore({ seed: () => 7 });
   const before = store.getState().day;

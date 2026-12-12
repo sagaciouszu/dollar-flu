@@ -28,6 +28,20 @@ const ASSESSMENT: Record<EventSeverity, string> = {
 
 const LEVEL_LABEL = { 0: "WORLD", 1: "US", 2: "NYC" } as const;
 
+/** Story turns that deserve weight even when they carry no order. */
+const PIVOTAL_IDS = new Set([
+  "index-cluster",
+  "canon-index-cluster",
+  "pandemic-first-export",
+  "pandemic-pheic",
+  "pandemic-declared",
+  "us-emergency",
+  "shd-activated",
+  "nyc-emergency",
+  "vaccine-trial-failure",
+  "vaccine-retrial-success",
+]);
+
 /**
  * The dossier stack for one event: severity, previous/next navigation, lore,
  * archive links, stats, directives and related transmissions. It reads the
@@ -44,6 +58,8 @@ export function DossierBody({ event }: { event: EventRecord }) {
   const play = useSandbox((s) => s.play);
   const issueDirective = useSandbox((s) => s.issueDirective);
   const directives = useSandbox((s) => s.directives);
+  const heldEvents = useSandbox((s) => s.heldEvents);
+  const holdEvent = useSandbox((s) => s.holdEvent);
   const config = useSandbox((s) => s.config);
   const level = useSandbox((s) => s.level);
   const day = useSandbox((s) => s.day);
@@ -56,6 +72,7 @@ export function DossierBody({ event }: { event: EventRecord }) {
   // Every action's anatomy is computed once: effect, cost, forecast, commitment.
   const previews = actions.map((id) => previewDirective(id, config));
   const issued = directives.find((entry) => entry.eventId === event.id);
+  const held = heldEvents.has(event.id);
 
   const ordered = events
     .filter((entry) => entry.level <= level && entry.day <= day)
@@ -84,7 +101,16 @@ export function DossierBody({ event }: { event: EventRecord }) {
     .reverse();
 
   const breadcrumb = [event.chapter, event.topic].filter(Boolean).join(" · ");
-  const meta = `D${event.day} · ${event.severity} · ${event.patch ?? "aggregate"}`;
+  // Turning points are marked in-world as priority traffic, not labelled as plot.
+  const pivotal = actions.length > 0 || PIVOTAL_IDS.has(event.id);
+  const meta =
+    "D" +
+    event.day +
+    " · " +
+    event.severity +
+    " · " +
+    (event.patch ?? "aggregate") +
+    (pivotal ? " · PRIORITY" : "");
   const attribution = breadcrumb || undefined;
   const archiveEntry = event.archiveId ? archiveById(event.archiveId) : undefined;
   const controlClass = "min-w-0 justify-start px-0 text-sm text-primary hover:text-primary";
@@ -94,10 +120,16 @@ export function DossierBody({ event }: { event: EventRecord }) {
       title={event.title}
       meta={meta}
       attribution={attribution}
+      className={pivotal ? "border-l-2 border-primary/70 pl-2" : undefined}
       level={`LEVEL ${event.level} — ${LEVEL_LABEL[event.level] ?? "WORLD"}`}
     >
       {/* Pertinent read first: what happened, before any action or colour. */}
       <p className="text-sm text-muted-foreground">{event.body}</p>
+
+      <p className="flex flex-wrap items-baseline gap-x-2 text-xs text-muted-foreground">
+        <span className="hud-meta text-foreground">Stakes</span>
+        <span>{ASSESSMENT[event.severity]}.</span>
+      </p>
 
       {actions.length > 0 && (
         <div className="flex flex-col gap-2 border-t border-border/60 pt-2">
@@ -147,8 +179,10 @@ export function DossierBody({ event }: { event: EventRecord }) {
                   )}
                   <Keycap>{String(actionIndex + 1)}</Keycap>
                 </div>
-                <span className="font-data text-xs uppercase tracking-widest text-muted-foreground/80">
-                  {[preview.effect, preview.cost, preview.forecast].join(" // ")}
+                <span className="flex flex-wrap gap-x-2 font-data text-xs uppercase tracking-widest">
+                  <span className="text-foreground">{preview.effect}</span>
+                  <span className="text-warning">{preview.cost}</span>
+                  <span className="text-muted-foreground">{preview.forecast}</span>
                 </span>
                 <span className="text-xs text-muted-foreground">
                   {preview.permanent
@@ -167,13 +201,38 @@ export function DossierBody({ event }: { event: EventRecord }) {
         </div>
       )}
 
-      {(issued || reviewing) && (
+      {(issued || held || reviewing) && (
         <div className="flex flex-wrap items-center gap-2">
           <StatusTag status={statusOfSeverity(event.severity)}>{event.severity}</StatusTag>
           {issued && <StatusTag status="nominal">Issued</StatusTag>}
+          {held && <StatusTag status="standby">Held</StatusTag>}
           {reviewing && <StatusTag status="standby">Reviewing</StatusTag>}
         </div>
       )}
+
+      {/* Doing nothing is a choice, and it shows its own consequence. */}
+      <div className="flex flex-col gap-1 border border-border/60 p-2 transition-colors hover:border-primary/50 hover:bg-primary/5">
+        <div className="flex items-center justify-between gap-2">
+          <BracketButton
+            variant="ghost"
+            size="sm"
+            className="min-w-0 justify-start px-0 text-sm text-muted-foreground hover:text-foreground"
+            disabled={reviewing || issued !== undefined || held}
+            onClick={() => holdEvent(event.id)}
+          >
+            Do nothing
+          </BracketButton>
+          <Keycap>0</Keycap>
+        </div>
+        <span className="font-data text-xs uppercase tracking-widest text-muted-foreground">
+          No order {"//"} no trust spent {"//"} situation continues
+        </span>
+        <span className="text-xs text-muted-foreground">
+          {"Consequence: " +
+            ASSESSMENT[event.severity] +
+            ". The event is logged as held and leaves the inbox."}
+        </span>
+      </div>
 
       {event.lore && (
         <div className="flex flex-col gap-1 border-t border-border/60 pt-2">
@@ -205,8 +264,6 @@ export function DossierBody({ event }: { event: EventRecord }) {
           ))}
         </div>
       )}
-
-      <p className="text-xs text-muted-foreground">SHD assessment: {ASSESSMENT[event.severity]}.</p>
 
       {related.length > 0 && (
         <div className="flex flex-col gap-1 border-t border-border/60 pt-2">

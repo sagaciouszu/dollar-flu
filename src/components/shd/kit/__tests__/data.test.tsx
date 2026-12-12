@@ -170,6 +170,22 @@ it("renders an empty state for no rows", () => {
   expect(screen.getByText(/no rows/i)).toBeInTheDocument();
 });
 
+it("lists only activated related entries and opens them", async () => {
+  const onOpen = vi.fn();
+  const { rerender } = render(
+    <ArchiveCard
+      entry={entry({ related: ["GP-01-02", "GP-01-03"] })}
+      activated={new Set(["GP-01-02"])}
+      onOpen={onOpen}
+    />,
+  );
+  await userEvent.click(screen.getByText("GP-01-02"));
+  expect(onOpen).toHaveBeenCalledWith("GP-01-02");
+  expect(screen.queryByText("GP-01-03")).not.toBeInTheDocument();
+  rerender(<ArchiveCard entry={entry({ related: ["GP-01-02"] })} activated={new Set()} />);
+  expect(screen.queryByText("GP-01-02")).not.toBeInTheDocument();
+});
+
 it("renders an archive card with title, body and subject", () => {
   render(<ArchiveCard entry={entry()} />);
   expect(screen.getByRole("heading", { name: "The bills" })).toBeInTheDocument();

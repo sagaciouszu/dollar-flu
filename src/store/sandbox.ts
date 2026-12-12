@@ -81,6 +81,8 @@ interface RunState {
   day: number;
   events: EventRecord[];
   directives: DirectiveRecord[];
+  /** Events the player deliberately left unanswered; the inbox treats them as handled. */
+  heldEvents: ReadonlySet<string>;
   /** Archive entries unlocked by events in this run; resets with the run. */
   archiveActivated: ReadonlySet<string>;
   /** Choice flags and their scheduled follow-ups; resets with the run. */
@@ -169,6 +171,8 @@ export interface SandboxState extends RunState {
     directiveId: DirectiveId,
     source: { eventId: string; level: Level; patch?: PatchId },
   ) => boolean;
+  /** Record a deliberate hold: no order, no state change, the event stops queueing. */
+  holdEvent: (eventId: string) => void;
   /** Record a branch's flag and schedule its follow-ups for this run. */
   recordThread: (branch: BranchDef, day: number, sourceEventId: string) => void;
   setAutoResponse: (auto: AutoResponse) => void;
@@ -190,6 +194,7 @@ function freshRun(config: RunConfig): RunState {
     day: 0,
     events,
     directives: [],
+    heldEvents: new Set<string>(),
     // Day-0 events are already in the run, so their archive links are active
     // from the start; advanceOneDay grows the set from later arrivals.
     archiveActivated: new Set(
@@ -664,6 +669,12 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
       loadScenario: (scenario) => {
         debugLog.info("scenario", "loaded", { seed: scenario.config.seed });
         set({ ...freshRun(scenario.config), playing: false, detectedDay: null, presetId: null });
+      },
+      holdEvent: (eventId) => {
+        const held = new Set(get().heldEvents);
+        held.add(eventId);
+        debugLog.info("response", "event held", { eventId });
+        set({ heldEvents: held });
       },
       setCompare: (a, b) => {
         debugLog.info("compare", "runs set", { a: a.seed, b: b.seed });

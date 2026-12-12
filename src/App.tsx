@@ -160,6 +160,19 @@ function AppShell() {
           return;
         }
         state.setSpeed(speeds[digit - 1]);
+      } else if (event.key === "0") {
+        const dossier = state.dossierEvent
+          ? state.events.find((entry) => eventKey(entry) === state.dossierEvent)
+          : undefined;
+        if (
+          dossier &&
+          state.day >= state.engine.day &&
+          !state.heldEvents.has(dossier.id) &&
+          !state.directives.some((entry) => entry.eventId === dossier.id)
+        ) {
+          event.preventDefault();
+          state.holdEvent(dossier.id);
+        }
       }
     };
     window.addEventListener("keydown", onKeyDown);

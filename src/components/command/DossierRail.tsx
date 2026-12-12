@@ -60,7 +60,8 @@ function useQueuedEvents(): EventRecord[] {
   const level = useSandbox((s) => s.level);
   const { condition } = useSituationReadout();
   const budget = loadInterruptBudget();
-  const handled = new Set(directives.map((entry) => entry.eventId));
+  const heldEvents = useSandbox((s) => s.heldEvents);
+  const handled = new Set([...directives.map((entry) => entry.eventId), ...heldEvents]);
   return events
     .filter(
       (event) =>
