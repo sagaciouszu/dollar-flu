@@ -5,6 +5,7 @@ import { CommandShell } from "@/components/command/CommandShell";
 import { DossierRail } from "@/components/command/DossierRail";
 import { MapStage } from "@/components/command/MapStage";
 import { OperationsDeck } from "@/components/command/OperationsDeck";
+import { ResolutionStrip } from "@/components/command/ResolutionStrip";
 import { StatusRail } from "@/components/command/StatusRail";
 import { ArchiveOverlay } from "@/components/dashboard/ArchiveOverlay";
 import { HudOverlay, isKitRoute, KeycapBar, KitGallery } from "@/components/shd/kit";
@@ -163,7 +164,12 @@ function AppShell() {
       <CommandShell
         focused={mapFocused}
         bar={<CommandBar />}
-        forecast={<CollapseBanner />}
+        forecast={
+          <>
+            <CollapseBanner />
+            <ResolutionStrip />
+          </>
+        }
         dossier={<DossierRail />}
         map={
           <MapStage focused={mapFocused} onToggleFocus={() => setMapFocused((value) => !value)} />

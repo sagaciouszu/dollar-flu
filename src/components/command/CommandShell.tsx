@@ -34,7 +34,7 @@ export function CommandShell({
   return (
     <div className="flex min-h-dvh flex-col gap-2 p-2 lg:h-dvh">
       {bar}
-      {forecast}
+      <div className="shrink-0">{forecast}</div>
       <main
         id="main"
         className={
