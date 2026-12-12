@@ -217,6 +217,24 @@ it("slider trust commit drives adherence even when reservoirs were set", () => {
   expect(combinedModifier(store.getState().config, 0)).toBeGreaterThan(raised);
 });
 
+it("reveals queued arrivals one at a time", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  const arrival = {
+    id: "queue-1",
+    day: 1,
+    level: 2 as const,
+    title: "Queued arrival",
+    body: "Body",
+    severity: "warning" as const,
+    actions: ["mask-up" as const],
+  };
+  store.setState({ arrivalQueue: [arrival, { ...arrival, id: "queue-2" }] });
+  store.getState().revealNext();
+  expect(store.getState().arrivalQueue.map((entry) => entry.id)).toEqual(["queue-2"]);
+  expect(store.getState().dossierEvent).toContain("queue-1");
+  store.getState().dismissArrivals();
+  expect(store.getState().arrivalQueue).toHaveLength(0);
+});
 it("steps exactly one day", () => {
   const store = createSandboxStore({ seed: () => 7 });
   const before = store.getState().day;

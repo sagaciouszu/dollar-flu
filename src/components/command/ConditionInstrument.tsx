@@ -104,9 +104,10 @@ function ConditionReadout({ condition }: { condition: ConditionState }) {
     <div className="flex flex-col gap-1" data-condition={condition.id}>
       <div className="flex items-start gap-2">
         <span
+          key={condition.id}
           aria-hidden="true"
           className={cn(
-            "mt-0.5 shrink-0 font-data text-base leading-none",
+            "kit-anim-flicker mt-0.5 shrink-0 font-data text-base leading-none",
             TONE_TEXT[condition.tone],
           )}
         >

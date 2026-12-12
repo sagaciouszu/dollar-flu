@@ -4,12 +4,7 @@ import { ConditionChip } from "@/components/command/ConditionInstrument";
 import { AboutDialog } from "@/components/sandbox/AboutDialog";
 import { ControlsDialog } from "@/components/sandbox/ControlsDialog";
 import { DebugDialog } from "@/components/sandbox/DebugDialog";
-import {
-  BracketButton,
-  CommandBar as KitCommandBar,
-  TabStrip,
-  type TabStripTab,
-} from "@/components/shd/kit";
+import { BracketButton, CommandBar as KitCommandBar } from "@/components/shd/kit";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -18,18 +13,9 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { appConfig } from "@/config/app";
-import type { Level } from "@/sim/types";
 import { type Speed, useSandbox } from "@/store/sandbox";
 
 const SPEEDS: Speed[] = [1, 4, 16, 64];
-
-const LEVEL_TABS: TabStripTab[] = [
-  { id: "0", label: "WORLD" },
-  { id: "1", label: "US" },
-  { id: "2", label: "NYC" },
-];
-
-const isLevel = (value: number): value is Level => value === 0 || value === 1 || value === 2;
 
 const dateFormatter = new Intl.DateTimeFormat("en-US", {
   month: "short",
@@ -123,13 +109,11 @@ export function CommandBar({ mapFocused = false }: { mapFocused?: boolean } = {}
   const playing = useSandbox((s) => s.playing);
   const speed = useSandbox((s) => s.speed);
   const day = useSandbox((s) => s.day);
-  const level = useSandbox((s) => s.level);
   const config = useSandbox((s) => s.config);
   const play = useSandbox((s) => s.play);
   const pause = useSandbox((s) => s.pause);
   const setSpeed = useSandbox((s) => s.setSpeed);
   const stepPrimary = useSandbox((s) => s.stepPrimary);
-  const setLevel = useSandbox((s) => s.setLevel);
   const openArchive = useSandbox((s) => s.openArchive);
 
   return (
@@ -138,7 +122,7 @@ export function CommandBar({ mapFocused = false }: { mapFocused?: boolean } = {}
         <>
           <ShdMark />
           <div className="flex min-w-0 flex-col">
-            <h1 className="font-display text-xl leading-none font-semibold uppercase tracking-tight">
+            <h1 className="hidden font-display text-xl leading-none font-semibold uppercase tracking-tight sm:block">
               {appConfig.name}
             </h1>
             <span className="flex items-center gap-1 truncate font-data text-xs uppercase tracking-[0.2em] text-muted-foreground">
@@ -172,7 +156,7 @@ export function CommandBar({ mapFocused = false }: { mapFocused?: boolean } = {}
       }
       right={
         <>
-          <BracketButton variant="solid" size="sm" aria-label="Advance day" onClick={stepPrimary}>
+          <BracketButton variant="bracket" size="sm" aria-label="Advance day" onClick={stepPrimary}>
             <ArrowRight aria-hidden="true" />
             <span className="hidden sm:inline">ADVANCE DAY</span>
           </BracketButton>
@@ -201,16 +185,6 @@ export function CommandBar({ mapFocused = false }: { mapFocused?: boolean } = {}
               </BracketButton>
             ))}
           </fieldset>
-          <div className="hidden items-center lg:flex">
-            <TabStrip
-              tabs={LEVEL_TABS}
-              value={String(level)}
-              onValueChange={(id) => {
-                const next = Number(id);
-                if (isLevel(next)) setLevel(next);
-              }}
-            />
-          </div>
           <BracketButton
             variant="ghost"
             size="sm"

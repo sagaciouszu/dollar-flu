@@ -74,7 +74,7 @@ function TransmissionRow({
             onClick={() => onOpen(entry.key)}
             className={cn(
               titleClass,
-              "cursor-pointer transition-colors outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring/60",
+              "cursor-pointer underline decoration-dotted underline-offset-2 transition-colors outline-none hover:text-primary hover:decoration-solid focus-visible:ring-2 focus-visible:ring-ring/60",
             )}
           >
             {entry.title}

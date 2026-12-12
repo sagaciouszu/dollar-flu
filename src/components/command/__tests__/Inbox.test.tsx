@@ -115,7 +115,7 @@ it("groups queued incidents by category with the newest first", () => {
 
 it("offers the log from an empty inbox", async () => {
   render(<InboxPanel />);
-  expect(screen.getByText(/no incidents queued/i)).toBeInTheDocument();
+  expect(screen.getByText(/no queued incidents/i)).toBeInTheDocument();
   await userEvent.click(screen.getByRole("button", { name: /open log/i }));
   expect(useSandbox.getState().railTab).toBe("log");
 });

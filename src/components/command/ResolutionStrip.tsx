@@ -1,5 +1,5 @@
 import { type KeyboardEvent, useId, useMemo, useRef, useState } from "react";
-import { BracketButton, Keycap, StatusTag, TickRule } from "@/components/shd/kit";
+import { BracketButton, Keycap, StatusTag } from "@/components/shd/kit";
 import { type ForecastItem, type ForecastKind, forecastNextDay } from "@/lib/forecast";
 import { formatCompact } from "@/lib/series";
 import { statusOfSeverity } from "@/lib/status";
@@ -95,12 +95,8 @@ export function ResolutionStrip() {
         </BracketButton>
       ) : (
         <>
-          <div className="flex min-w-0 items-center gap-2">
-            <span className="hud-meta hud-value shrink-0">{`NEXT DAY // ${items.length} QUEUED`}</span>
-            <TickRule className="min-w-2 flex-1" />
-            <Keycap className="shrink-0">←→</Keycap>
-          </div>
           <div className="flex min-w-0 items-start gap-2">
+            <span className="hud-meta hud-value shrink-0 pt-1">{`NEXT DAY // ${items.length} QUEUED`}</span>
             <ol
               ref={listRef}
               aria-label="Queued resolutions"
@@ -155,6 +151,7 @@ export function ResolutionStrip() {
                 {`+${hidden} MORE`}
               </BracketButton>
             )}
+            <Keycap className="ml-auto shrink-0">←→</Keycap>
           </div>
           {expandedItem && (
             <div

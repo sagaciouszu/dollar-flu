@@ -79,6 +79,7 @@ function AppShell() {
 
   const level = useSandbox((s) => s.level);
   const selected = useSandbox((s) => s.selectedPatch);
+  const day = useSandbox((s) => s.day);
 
   // Declared after the URL init effect on purpose: effects run in order, so a
   // deep link is read before the app rewrites the query with the live view.
@@ -184,7 +185,10 @@ function AppShell() {
         }
         dossier={<DossierRail />}
         map={
-          <MapStage focused={mapFocused} onToggleFocus={() => setMapFocused((value) => !value)} />
+          <div className="relative flex min-h-0 flex-1 flex-col">
+            <MapStage focused={mapFocused} onToggleFocus={() => setMapFocused((value) => !value)} />
+            <div key={day} className="day-sweep" aria-hidden="true" />
+          </div>
         }
         status={<StatusRail />}
         operations={<OperationsDeck />}

@@ -3,7 +3,6 @@ import { previewDirective } from "@/lib/choice";
 import { eventKey } from "@/lib/event-key";
 import { directiveById } from "@/sim/directives";
 import { PATCH_TREE, useSandbox } from "@/store/sandbox";
-import { RunMenu } from "./CommandBar";
 
 /**
  * The operations deck: one hairline strip between the board and the keycaps.
@@ -20,7 +19,6 @@ export function OperationsDeck() {
   const day = useSandbox((s) => s.day);
   const engine = useSandbox((s) => s.engine);
   const issueDirective = useSandbox((s) => s.issueDirective);
-  const openArchive = useSandbox((s) => s.openArchive);
   const config = useSandbox((s) => s.config);
 
   const event = events.find((entry) => eventKey(entry) === dossierEvent);
@@ -91,13 +89,6 @@ export function OperationsDeck() {
               </BracketButton>
             );
           })}
-      </div>
-
-      <div className="ml-auto flex shrink-0 items-center gap-2">
-        <BracketButton variant="ghost" size="sm" onClick={() => openArchive()}>
-          OPEN ARCHIVE
-        </BracketButton>
-        <RunMenu label="RUN MENU" />
       </div>
     </div>
   );

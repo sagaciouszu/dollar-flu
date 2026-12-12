@@ -39,7 +39,7 @@ it("is present with all three tabs", () => {
 it("follows the rail tab set from the store", () => {
   render(<DossierRail />);
   act(() => useSandbox.getState().setRailTab("inbox"));
-  expect(screen.getByText(/no incidents queued/i)).toBeInTheDocument();
+  expect(screen.getByText(/no queued incidents/i)).toBeInTheDocument();
 });
 
 it("holds autoplay when the empty dossier action advances the day", async () => {
@@ -58,7 +58,7 @@ it("holds autoplay when the empty dossier action advances the day", async () => 
 it("shows an empty state with an action in the inbox", async () => {
   render(<DossierRail />);
   await userEvent.click(screen.getByRole("tab", { name: /inbox/i }));
-  expect(screen.getByText(/no incidents queued/i)).toBeInTheDocument();
+  expect(screen.getByText(/no queued incidents/i)).toBeInTheDocument();
   expect(screen.getByRole("button", { name: /open log/i })).toBeInTheDocument();
 });
 
@@ -165,7 +165,7 @@ it("queues by the saved interruption budget", async () => {
   render(<DossierRail />);
   await userEvent.click(screen.getByRole("tab", { name: /inbox/i }));
   // Money now interrupts, so the inbox has nothing left to queue.
-  expect(screen.getByText(/no incidents queued/i)).toBeInTheDocument();
+  expect(screen.getByText(/no queued incidents/i)).toBeInTheDocument();
 });
 
 it("lists transmissions in the log and offers an action when empty", async () => {

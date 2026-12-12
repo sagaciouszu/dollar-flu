@@ -72,10 +72,9 @@ it("reopens the verdict from the run menu after the run ends", async () => {
   await waitFor(() => expect(useSandbox.getState().verdictOpen).toBe(true));
 });
 
-it("switches the map level from the level tabs", async () => {
+it("leaves the map level to the map chrome", () => {
   render(<CommandBar />);
-  await userEvent.click(screen.getByRole("tab", { name: "US" }));
-  expect(useSandbox.getState().level).toBe(1);
+  expect(screen.queryByRole("tab", { name: "US" })).not.toBeInTheDocument();
 });
 
 it("shows the condition chip below lg", () => {

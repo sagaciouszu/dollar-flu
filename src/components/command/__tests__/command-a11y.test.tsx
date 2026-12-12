@@ -146,5 +146,6 @@ it("puts the three-column board at the 1008px board breakpoint", () => {
   expect(shell).toContain("board:flex");
   // The board is the only shape that moves: the rest of the app keeps lg.
   expect(shell).not.toMatch(/\blg:/);
-  expect(readFileSync("src/components/command/CommandBar.tsx", "utf8")).toContain("lg:flex");
+  // The board breakpoint belongs to the shell; the bar itself stays out of it.
+  expect(readFileSync("src/components/command/CommandBar.tsx", "utf8")).not.toMatch(/\bboard:/);
 });

@@ -38,6 +38,7 @@ export { StatLine, type StatLineProps, type Tone } from "./StatLine";
 export { StatusTag } from "./StatusTag";
 export { TabStrip, type TabStripProps, type TabStripTab } from "./TabStrip";
 export { TerminalDialog, type TerminalDialogProps } from "./TerminalDialog";
+export { LINK_GLYPH, type LinkKind, linkClass, TextLink, type TextLinkProps } from "./TextLink";
 export { TickRule } from "./TickRule";
 export { TickSlider, type TickSliderProps } from "./TickSlider";
 export {

@@ -492,6 +492,35 @@
   }
 }
 
+/* One mechanical sweep per advanced day: the map changes, not just the number. */
+.day-sweep {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(255 127 0 / 0.55), transparent);
+  animation: day-sweep 260ms cubic-bezier(0.22, 1, 0.36, 1) 1;
+  pointer-events: none;
+}
+
+@keyframes day-sweep {
+  from {
+    transform: translateY(0);
+    opacity: 0.8;
+  }
+  to {
+    transform: translateY(60vh);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .day-sweep {
+    animation: none;
+    opacity: 0;
+  }
+}
+
 /* ── SHD terminal chrome ───────────────────────────────────────────────
    Flat panels with corner brackets, tick rules, status tags and the HUD
    film. Static by design: the terminal reads as an instrument, not a toy. */
@@ -781,6 +810,23 @@
   }
   100% {
     opacity: 1;
+  }
+}
+
+/* In-place content swap: a short left-to-right wipe plus opacity for a
+   panel or strip whose contents change without a view change. */
+.kit-anim-wipe {
+  animation: kit-wipe 180ms var(--kit-easing) both;
+}
+
+@keyframes kit-wipe {
+  from {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
   }
 }
 

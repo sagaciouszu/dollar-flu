@@ -40,7 +40,7 @@ export function CommandShell({
         className={
           focused
             ? "grid min-h-0 flex-1 grid-cols-1 grid-rows-1"
-            : "grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(180px,45%)_minmax(0,1fr)] board:grid-cols-[minmax(280px,360px)_minmax(0,1fr)_minmax(220px,280px)] board:grid-rows-1"
+            : "grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(240px,55%)_minmax(0,1fr)] board:grid-cols-[minmax(280px,360px)_minmax(0,1fr)_minmax(220px,280px)] board:grid-rows-1"
         }
       >
         {!focused && (

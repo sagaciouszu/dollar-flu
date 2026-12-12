@@ -87,6 +87,8 @@ interface RunState {
   threads: ThreadState;
   /** The last resolved day's deltas for the post-step report; cleared by dismiss. */
   lastStep: StepDelta | null;
+  /** New arrivals not yet read in the dossier, oldest first; the log keeps all. */
+  arrivalQueue: EventRecord[];
   /** How the run ended, or null while it is still running. */
   runEnd: RunEndReason | null;
   /** The verdict dialog is showing. */
@@ -136,6 +138,10 @@ export interface SandboxState extends RunState {
   stepPrimary: () => void;
   /** Clear the post-step report. */
   dismissStep: () => void;
+  /** Open the oldest queued arrival and drop it from the queue. */
+  revealNext: () => void;
+  /** Drop the arrival queue; the log still holds every event. */
+  dismissArrivals: () => void;
   /** Close the run with a reason, pause the clock and open the verdict. */
   endRun: (reason: RunEndReason) => void;
   /** Close the run as abandoned and open the verdict. */
@@ -186,6 +192,7 @@ function freshRun(config: RunConfig): RunState {
       events.flatMap((event) => (event.archiveId ? [event.archiveId] : [])),
     ),
     threads: EMPTY_THREADS,
+    arrivalQueue: [],
     lastStep: null,
     runEnd: null,
     verdictOpen: false,
@@ -295,6 +302,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         events: [...engine.events()],
         detectedDay,
         archiveActivated,
+        arrivalQueue: [...get().arrivalQueue, ...arrived],
         lastStep: {
           day: engine.day,
           active,
@@ -360,21 +368,22 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
           (event) => tierOf(event, condition, budget) === "interrupt",
         );
         if (collapsing || interrupting.length > 0) {
-          const newestInterrupt = interrupting.at(-1);
+          // One arrival at a time: the oldest interrupting event opens, and
+          // the rest wait in the queue so a day never dumps several cards at once.
+          const firstInterrupt = interrupting[0];
           const alreadyOpen = get().dossierEvent !== null;
           set({
             playing: false,
-            ...(newestInterrupt && !alreadyOpen
+            ...(firstInterrupt && !alreadyOpen
               ? {
-                  dossierEvent: eventKey(newestInterrupt),
-                  focusedEvent: eventKey(newestInterrupt),
+                  dossierEvent: eventKey(firstInterrupt),
+                  focusedEvent: eventKey(firstInterrupt),
                 }
               : {}),
           });
-          const newest = arrived.filter((event) => (event.actions?.length ?? 0) > 0).at(-1);
-          if (newest?.patch) {
-            get().selectPatch(newest.patch);
-            get().setLevel(levelForRegion(newest.patch));
+          if (firstInterrupt?.patch) {
+            get().selectPatch(firstInterrupt.patch);
+            get().setLevel(levelForRegion(firstInterrupt.patch));
           }
         }
       }
@@ -471,6 +480,13 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         advance(1);
       },
       dismissStep: () => set({ lastStep: null }),
+      revealNext: () => {
+        const [next, ...rest] = get().arrivalQueue;
+        if (!next) return;
+        set({ arrivalQueue: rest });
+        get().openDossier(eventKey(next));
+      },
+      dismissArrivals: () => set({ arrivalQueue: [] }),
       endRun: (reason) => {
         debugLog.info("run", "ended", { reason });
         set({ runEnd: reason, verdictOpen: true, pendingEnd: null, playing: false });

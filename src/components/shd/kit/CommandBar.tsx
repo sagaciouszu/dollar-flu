@@ -17,13 +17,13 @@ export function CommandBar({ left, center, right, className }: CommandBarProps) 
   return (
     <header
       className={cn(
-        "grid grid-cols-[1fr_auto_1fr] items-center gap-3 border-b border-border px-3 py-2",
+        "flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border px-3 py-2",
         className,
       )}
     >
-      <div className="flex min-w-0 items-center gap-2 justify-self-start">{left}</div>
-      <div className="flex items-center justify-self-center">{center}</div>
-      <div className="flex items-center gap-2 justify-self-end">{right}</div>
+      <div className="flex min-w-0 items-center gap-2">{left}</div>
+      <div className="flex min-w-0 flex-1 items-center justify-center">{center}</div>
+      <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">{right}</div>
     </header>
   );
 }

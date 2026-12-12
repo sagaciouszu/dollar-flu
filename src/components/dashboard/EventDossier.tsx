@@ -8,6 +8,7 @@ import {
   HoldButton,
   StatLine,
   StatusTag,
+  TextLink,
 } from "@/components/shd/kit";
 import { previewDirective } from "@/lib/choice";
 import { eventKey } from "@/lib/event-key";
@@ -198,20 +199,19 @@ export function DossierBody({ event }: { event: EventRecord }) {
       )}
 
       {event.archiveId && (
-        <BracketButton
-          size="sm"
-          variant="bracket"
-          className="h-auto w-full flex-col items-start gap-0.5 py-1 text-left whitespace-normal"
+        <TextLink
+          kind="archive"
+          className="w-full flex-wrap text-xs"
           onClick={() => {
             closeDossier();
             openArchive(event.archiveId);
           }}
         >
-          <span>{`Archive · ${event.archiveId}`}</span>
+          <span className="font-data">Archive · {event.archiveId}</span>
           {archiveById(event.archiveId) && (
             <span className="text-muted-foreground">{archiveById(event.archiveId)?.title}</span>
           )}
-        </BracketButton>
+        </TextLink>
       )}
 
       {event.stats !== undefined && event.stats.length > 0 && (
@@ -230,15 +230,15 @@ export function DossierBody({ event }: { event: EventRecord }) {
             Related transmissions
           </span>
           {related.map((entry) => (
-            <button
+            <TextLink
               key={eventKey(entry)}
-              type="button"
-              className="flex items-baseline gap-2 text-left text-xs transition-colors hover:text-primary"
+              kind="dossier"
+              className="items-baseline gap-2 text-xs"
               onClick={() => open(eventKey(entry))}
             >
               <span className="font-data text-muted-foreground">D{entry.day}</span>
               <span className="font-display uppercase tracking-tight">{entry.title}</span>
-            </button>
+            </TextLink>
           ))}
         </div>
       )}

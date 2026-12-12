@@ -41,8 +41,10 @@ export function MapInstrument({
           className="size-3.5 shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-data-open:rotate-180 motion-reduce:transition-none"
         />
       </Collapsible.Trigger>
-      <Collapsible.Panel className="border-t border-border">
-        <div className="flex min-w-0 flex-col gap-1 px-3 py-2">{children}</div>
+      <Collapsible.Panel className="grid grid-rows-[0fr] overflow-hidden border-t border-border transition-[grid-template-rows,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] data-closed:opacity-0 data-open:grid-rows-[1fr] motion-reduce:transition-none">
+        <div className="flex min-h-0 min-w-0 flex-col gap-1 overflow-hidden px-3 py-2">
+          {children}
+        </div>
       </Collapsible.Panel>
     </Collapsible.Root>
   );

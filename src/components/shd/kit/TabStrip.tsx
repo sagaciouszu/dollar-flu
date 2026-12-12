@@ -52,7 +52,7 @@ export function TabStrip({ tabs, value, onValueChange, trailing, className }: Ta
           ))}
           <Tabs.Indicator
             aria-hidden="true"
-            className="pointer-events-none absolute top-[var(--active-tab-top)] left-[var(--active-tab-left)] h-[var(--active-tab-height)] w-[var(--active-tab-width)] bg-primary"
+            className="pointer-events-none absolute top-[var(--active-tab-top)] left-[var(--active-tab-left)] h-[var(--active-tab-height)] w-[var(--active-tab-width)] bg-primary transition-[top,left,width,height] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
           />
         </Tabs.List>
         {trailing && <div className="ml-auto flex shrink-0 items-center gap-2">{trailing}</div>}

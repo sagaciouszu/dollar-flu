@@ -90,8 +90,8 @@ export function InboxPanel() {
   if (queued.length === 0) {
     return (
       <EmptyState
-        title="No incidents queued"
-        body="Everything urgent is either handled or already logged."
+        title="No queued incidents"
+        body="All urgent traffic handled or logged."
         action={
           <BracketButton size="sm" variant="bracket" onClick={() => setRailTab("log")}>
             OPEN LOG
@@ -170,6 +170,9 @@ export function DossierRail() {
   const stepPrimary = useSandbox((s) => s.stepPrimary);
   const tab = useSandbox((s) => s.railTab);
   const setTab = useSandbox((s) => s.setRailTab);
+  const arrivalQueue = useSandbox((s) => s.arrivalQueue);
+  const revealNext = useSandbox((s) => s.revealNext);
+  const dismissArrivals = useSandbox((s) => s.dismissArrivals);
   const queued = useQueuedEvents();
 
   // Opening a dossier from the map, the feed or the inbox brings the rail to it.
@@ -190,8 +193,28 @@ export function DossierRail() {
     <aside aria-label="Dossier" className="flex min-h-0 flex-1 flex-col gap-2">
       <TabStrip tabs={tabs} value={tab} onValueChange={(id) => setTab(id as RailTab)} />
 
+      {arrivalQueue.length > 0 && (
+        <div className="flex items-center gap-2 border border-border/60 px-2 py-1 font-data text-xs uppercase tracking-widest">
+          <span aria-hidden="true" className="text-warning">
+            ▲
+          </span>
+          <span className="min-w-0 flex-1 truncate text-muted-foreground">
+            {arrivalQueue.length} TRANSMISSION{arrivalQueue.length === 1 ? "" : "S"} PENDING
+          </span>
+          <BracketButton size="sm" variant="bracket" onClick={revealNext}>
+            NEXT
+          </BracketButton>
+          <BracketButton size="sm" variant="ghost" onClick={dismissArrivals}>
+            DISMISS
+          </BracketButton>
+        </div>
+      )}
+
       {tab === "dossier" && (
-        <div className="min-h-0 flex-1 overflow-y-auto pb-1">
+        <div
+          key={`dossier-${dossierEvent ?? (latest ? eventKey(latest) : "empty")}`}
+          className="kit-anim-wipe min-h-0 flex-1 overflow-y-auto pb-1"
+        >
           {selectedEvent ? (
             <DossierBody event={selectedEvent} />
           ) : latest ? (
@@ -213,7 +236,7 @@ export function DossierRail() {
           ) : (
             <EmptyState
               title="No dossier on file"
-              body="Nothing has been received yet."
+              body="No transmissions received."
               action={
                 <BracketButton size="sm" variant="bracket" onClick={stepPrimary}>
                   ADVANCE DAY
@@ -225,21 +248,23 @@ export function DossierRail() {
       )}
 
       {tab === "inbox" && (
-        <div className="min-h-0 flex-1 overflow-y-auto pb-1">
+        <div key="inbox" className="kit-anim-wipe min-h-0 flex-1 overflow-y-auto pb-1">
           <InboxPanel />
         </div>
       )}
 
       {tab === "log" && (
-        <LogBody
-          virtualize
-          className="min-h-0 flex-1"
-          emptyAction={
-            <BracketButton size="sm" variant="bracket" onClick={stepPrimary}>
-              ADVANCE DAY
-            </BracketButton>
-          }
-        />
+        <div key="log" className="kit-anim-wipe min-h-0 flex-1">
+          <LogBody
+            virtualize
+            className="min-h-0 flex-1"
+            emptyAction={
+              <BracketButton size="sm" variant="bracket" onClick={stepPrimary}>
+                ADVANCE DAY
+              </BracketButton>
+            }
+          />
+        </div>
       )}
     </aside>
   );
