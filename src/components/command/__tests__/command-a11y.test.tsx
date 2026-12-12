@@ -135,7 +135,7 @@ it("keeps the bar condition readout visible while the map is focused", () => {
 
 it("hides the bar condition chip at the board breakpoint while the status rail is mounted", () => {
   render(<ConditionChip condition={CALM} />);
-  expect(screen.getByTestId("condition-chip").className).toContain("board:hidden");
+  expect(screen.getByTestId("condition-chip").className).toContain("min-[600px]:hidden");
 });
 
 it("puts the three-column board at the 1008px board breakpoint", () => {

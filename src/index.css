@@ -492,6 +492,18 @@
   }
 }
 
+/* The middle-width status line: only between 600px and the 1008px board,
+   where neither the bar chip nor the right rail is the right home. */
+.status-chip-row {
+  display: none;
+}
+
+@media (min-width: 600px) and (max-width: 1007.98px) {
+  .status-chip-row {
+    display: flex;
+  }
+}
+
 /* One mechanical sweep per advanced day: the map changes, not just the number. */
 .day-sweep {
   position: absolute;

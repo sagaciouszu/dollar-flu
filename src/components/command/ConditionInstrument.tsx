@@ -197,7 +197,9 @@ function ConditionChipReadout({
         "inline-flex min-w-0 items-center gap-1 font-data text-xs uppercase tracking-widest",
         // The status rail owns the readout from board up; while the map is
         // focused that rail is unmounted, so the chip is the only readout left.
-        !focused && "board:hidden",
+        // Below 600 the bar chip is the only readout; from 600 the chip row
+        // (600-1007) or the status rail (board+) carries it instead.
+        !focused && "min-[600px]:hidden",
         "sm:border sm:border-current sm:px-1.5 sm:py-0.5",
         TONE_TEXT[condition.tone],
       )}

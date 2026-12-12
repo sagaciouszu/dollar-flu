@@ -2,6 +2,7 @@ import { act, render, screen } from "@testing-library/react";
 import { beforeEach } from "vitest";
 import { CollapseBanner } from "@/components/command/CollapseBanner";
 import { ConditionInstrument } from "@/components/command/ConditionInstrument";
+import { StatusChipRow } from "@/components/command/StatusChipRow";
 import { StatusRail } from "@/components/command/StatusRail";
 import { conditionOf } from "@/lib/condition";
 import { useSandbox } from "@/store/sandbox";
@@ -37,6 +38,17 @@ it("stays silent while stable", () => {
 it("declares a collapse once it has happened", () => {
   render(<CollapseBanner condition={collapsed} />);
   expect(screen.getByRole("status")).toHaveTextContent(/COLLAPSED/);
+});
+
+describe("StatusChipRow", () => {
+  it("carries the condition and four resources between sm and the board", () => {
+    render(<StatusChipRow />);
+    const row = screen.getByTestId("status-chip-row");
+    expect(row.className).toContain("status-chip-row");
+    for (const label of [/BEDS/, /TRUST/, /STRAIN/, /CASH/]) {
+      expect(screen.getByText(label)).toBeInTheDocument();
+    }
+  });
 });
 
 describe("ConditionInstrument", () => {

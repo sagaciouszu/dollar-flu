@@ -9,6 +9,7 @@ import { MapStage } from "@/components/command/MapStage";
 import { OperationsDeck } from "@/components/command/OperationsDeck";
 import { ResolutionStrip } from "@/components/command/ResolutionStrip";
 import { RunVerdict } from "@/components/command/RunVerdict";
+import { StatusChipRow } from "@/components/command/StatusChipRow";
 import { StatusRail } from "@/components/command/StatusRail";
 import { ArchiveOverlay } from "@/components/dashboard/ArchiveOverlay";
 import { HudOverlay, isKitRoute, KeycapBar, KitGallery } from "@/components/shd/kit";
@@ -176,7 +177,12 @@ function AppShell() {
       <RunVerdict />
       <CommandShell
         focused={mapFocused}
-        bar={<CommandBar mapFocused={mapFocused} />}
+        bar={
+          <>
+            <CommandBar mapFocused={mapFocused} />
+            <StatusChipRow />
+          </>
+        }
         forecast={
           <>
             <CollapseBanner />
