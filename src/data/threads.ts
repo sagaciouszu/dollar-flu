@@ -97,6 +97,8 @@ export const BRANCHES: BranchDef[] = [
         severity: "info",
         level: 2,
         requiresFlag: "schools-closed",
+        actions: ["limit-gatherings"],
+        archiveId: "GP-02-02",
       },
       {
         id: "schools-household-strain",
@@ -106,6 +108,7 @@ export const BRANCHES: BranchDef[] = [
         severity: "warning",
         level: 2,
         requiresFlag: "schools-closed",
+        archiveId: "GP-02-02",
       },
       SCHOOLS_REOPENING.variants[0] as FollowUp,
     ],
@@ -127,6 +130,7 @@ export const BRANCHES: BranchDef[] = [
         severity: "warning",
         level: 2,
         requiresFlag: "lockdown-ordered",
+        archiveId: "GP-06-03",
       },
       {
         id: "lockdown-strain",
@@ -136,8 +140,19 @@ export const BRANCHES: BranchDef[] = [
         severity: "warning",
         level: 2,
         requiresFlag: "lockdown-ordered",
+        archiveId: "GP-06-02",
       },
       LOCKDOWN_LEGITIMACY.variants[0] as FollowUp,
+      {
+        id: "lockdown-long-tail",
+        afterDays: 200,
+        title: "The emergency is the government now",
+        body: "Analyst assessment: two hundred days in, the order has outlived every benchmark that justified it. Adherence has settled into habit, and each renewal spends legitimacy the 1918 record and the pandemic-protest counts both suggest is never repaid, evidence medium. Recommendation: attach a sunset and a public review before the street attaches one for you.",
+        severity: "warning",
+        level: 1,
+        requiresFlag: "lockdown-ordered",
+        archiveId: "GP-06-03",
+      },
     ],
   },
   // Provenance: docs/research/pandemic-measures/02-npi-effectiveness.md section 5.4
@@ -158,6 +173,7 @@ export const BRANCHES: BranchDef[] = [
         severity: "info",
         level: 2,
         requiresFlag: "masks-mandated",
+        archiveId: "GP-05-04",
       },
       {
         id: "masks-fatigue",
@@ -167,6 +183,7 @@ export const BRANCHES: BranchDef[] = [
         severity: "warning",
         level: 2,
         requiresFlag: "masks-mandated",
+        archiveId: "GP-06-03",
       },
     ],
   },
@@ -187,6 +204,7 @@ export const BRANCHES: BranchDef[] = [
         severity: "warning",
         level: 1,
         requiresFlag: "bank-holiday",
+        archiveId: "GP-01-02",
       },
       {
         id: "bank-holiday-guarantee",
@@ -220,6 +238,7 @@ export const BRANCHES: BranchDef[] = [
         severity: "info",
         level: 1,
         requiresFlag: "arrivals-quarantined",
+        archiveId: "GP-02-04",
       },
       {
         id: "arrivals-compliance",

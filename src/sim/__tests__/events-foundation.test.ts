@@ -305,3 +305,34 @@ describe("new event detectors", () => {
     expect(a.map((e) => e.id + e.day)).toEqual(b.map((e) => e.id + e.day));
   });
 });
+
+describe("event programme metadata", () => {
+  it("carries act, voice and attribution from the def onto the record", () => {
+    const def = defById("index-cluster");
+    const record = firedRecords(contextWith({ day: 0 })).find((e) => e.id === "index-cluster");
+    expect(record).toBeDefined();
+    expect(record?.act).toBe(0);
+    expect(record?.act).toBe(def.act);
+    expect(record?.voice).toBe(def.voice);
+    expect(record?.attribution).toBe(def.attribution);
+  });
+
+  it("carries the act onto instance and cash-transition records", () => {
+    const courtCtx = contextWith({
+      entries: [
+        {
+          kind: "workplace",
+          startDay: 3,
+          strength: 1,
+          severity: { restriction: 3, enforcement: 1, legality: 3, coverage: 1 },
+        },
+      ],
+    });
+    const court = firedRecords(courtCtx).find((e) => e.id === "court-invalidation");
+    expect(court?.act).toBe(defById("court-invalidation").act);
+
+    const cashCtx = contextWith({ trustGovernment: 0, strain: 100 });
+    const cash = firedRecords(cashCtx).find((e) => e.id === "cash-pressure-hoarding");
+    expect(cash?.act).toBe(defById("cash-pressure-hoarding").act);
+  });
+});

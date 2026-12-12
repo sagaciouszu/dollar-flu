@@ -1,5 +1,15 @@
 export type Level = 0 | 1 | 2;
 
+/**
+ * Pacing act of the event programme: Emergence (0), Detection (1),
+ * First wave (2), Strain (3), Second wave (4), Endgame (5). Declared here
+ * rather than in events.ts so EventRecord can carry it without a cycle.
+ */
+export type ActId = 0 | 1 | 2 | 3 | 4 | 5;
+
+/** Register of an event body: ISAC machine status, SHD analyst, or a human document. */
+export type EventVoice = "isac" | "analyst" | "human";
+
 export type PatchId = string;
 
 export interface PatchNode {
@@ -224,4 +234,10 @@ export interface EventRecord {
   instanceKey?: string;
   /** The engine removed the firing instance's intervention entry. */
   invalidatesInstance?: boolean;
+  /** Pacing act of the event programme; metadata only, never serialised. */
+  act?: ActId;
+  /** Register of the body text, carried from the event def. */
+  voice?: EventVoice;
+  /** Named in-world source for long or quoted copy, carried from the event def. */
+  attribution?: string;
 }
