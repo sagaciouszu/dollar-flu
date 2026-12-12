@@ -1464,6 +1464,7 @@ Expected: FAIL - cannot resolve `@/lib/archive-view`.
 - [ ] **Step 3: Implement**
 
 - `archiveActivated` starts empty in `freshRun` and resets on every new run (`applyPreset`, `start`, `loadScenario`, `updateConfig`, `setParam`).
+- `visibleArchive` takes the activated set as an argument and never reads storage itself, so a future persistent collection can be merged at the call site. No localStorage ships in this task.
 - `advanceOneDay` adds each arrived event's `archiveId` to the set.
 - `ArchiveOverlay` renders `visibleArchive(entries, archiveActivated)` only; entries not activated in this run are not rendered at all. Empty state: `NO ENTRIES ACTIVATED IN THIS SCENARIO` with a `CONTINUE RUN` action.
 - `ArchiveIndex` gets one sort control, `SORT: CATEGORY | CHRONOLOGY` (a text `TabStrip`, not buttons). Category groups by `CHAPTERS` order then entry order; chronology sorts by `timelineOrder ?? registry index`. The selected entry survives a sort change.

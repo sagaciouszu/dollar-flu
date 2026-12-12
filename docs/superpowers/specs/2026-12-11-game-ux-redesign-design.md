@@ -466,7 +466,9 @@ Follow the SHD contract exactly:
 
 - Archive entries are scoped to the run: only entries activated in the current
   scenario are visible, and a new run starts empty. This supersedes the earlier
-  persistence call.
+  persistence call. The door stays open: the archive view takes the activated set
+  as an argument, so a persistent collection can be merged in later without
+  reworking the view. No persistence ships in this pass.
 - Region selection contextualises agency-wide orders; it does not create
   per-region orders.
 - Trust readout shows both reservoirs; the condition ladder uses the lower.
