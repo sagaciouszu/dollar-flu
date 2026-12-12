@@ -10,6 +10,8 @@ export interface ArchiveIndexProps {
   chapters: Chapter[];
   selectedId?: string;
   onSelect: (id: string) => void;
+  /** Entries activated in this run, forwarded to the crosslink filter. */
+  activated?: ReadonlySet<string>;
   className?: string;
 }
 
@@ -76,6 +78,7 @@ export function ArchiveIndex({
   chapters,
   selectedId,
   onSelect,
+  activated,
   className,
 }: ArchiveIndexProps) {
   const [sort, setSort] = useState<ArchiveSort>("category");
@@ -206,7 +209,9 @@ export function ArchiveIndex({
             </>
           )}
         </div>
-        <div className="min-w-0">{selected && <ArchiveCard entry={selected} />}</div>
+        <div className="min-w-0">
+          {selected && <ArchiveCard entry={selected} onOpen={onSelect} activated={activated} />}
+        </div>
       </div>
     </div>
   );

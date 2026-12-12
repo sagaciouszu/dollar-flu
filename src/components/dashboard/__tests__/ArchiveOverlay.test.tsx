@@ -36,7 +36,9 @@ it("does not render the archive while closed", () => {
 it("selects another entry from the index", async () => {
   useSandbox.getState().openArchive("GP-01-01");
   render(<ArchiveOverlay />);
-  await userEvent.click(screen.getByRole("button", { name: /GP-01-02/ }));
+  const indexRow = document.querySelector('[data-entry-id="GP-01-02"]');
+  expect(indexRow).not.toBeNull();
+  await userEvent.click(indexRow as HTMLElement);
   expect(useSandbox.getState().archiveEntry).toBe("GP-01-02");
   expect(
     screen.getByRole("heading", { name: "Cash processing facility, fragment" }),

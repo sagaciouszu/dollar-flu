@@ -1,8 +1,13 @@
 import { cn } from "@/lib/utils";
 import type { ArchiveEntry } from "@/sim/model/archive";
+import { TextLink } from "./TextLink";
 
 export interface ArchiveCardProps {
   entry: ArchiveEntry;
+  /** Opens a crosslinked entry in the same archive. */
+  onOpen?: (id: string) => void;
+  /** Entries activated in this run; related ids outside it are not listed. */
+  activated?: ReadonlySet<string>;
   className?: string;
 }
 
@@ -33,7 +38,7 @@ const REGISTER_LABELS: Record<string, string> = {
  * text blocks separated by hairlines - no card, no fill, no pill badge.
  * Fields are read defensively so partial entries still render.
  */
-export function ArchiveCard({ entry, className }: ArchiveCardProps) {
+export function ArchiveCard({ entry, onOpen, activated, className }: ArchiveCardProps) {
   const provenance = entry?.provenance as string | undefined;
   // Unknown provenance must never borrow the canon stamp: show the raw
   // value, and a neutral UNFILED stamp when provenance is missing.
@@ -42,7 +47,9 @@ export function ArchiveCard({ entry, className }: ArchiveCardProps) {
   const registerLabel = register ? (REGISTER_LABELS[register] ?? register) : undefined;
   const subject = entry?.subject;
   const sources = entry?.sources ?? [];
-  const related = entry?.related ?? [];
+  // Only crosslink to entries the run has actually activated: an archive
+  // never spoils an entry the player has not reached.
+  const related = (entry?.related ?? []).filter((id) => !activated || activated.has(id));
 
   return (
     <article className={cn("flex min-w-0 flex-col gap-2", className)} data-provenance={provenance}>
@@ -92,9 +99,20 @@ export function ArchiveCard({ entry, className }: ArchiveCardProps) {
               {related.map((id, index) => (
                 <span key={id}>
                   {index > 0 && ", "}
-                  <span data-related-id={id} className="hud-value text-foreground">
-                    {id}
-                  </span>
+                  {onOpen ? (
+                    <TextLink
+                      kind="archive"
+                      data-related-id={id}
+                      className="hud-value"
+                      onClick={() => onOpen(id)}
+                    >
+                      {id}
+                    </TextLink>
+                  ) : (
+                    <span data-related-id={id} className="hud-value text-foreground">
+                      {id}
+                    </span>
+                  )}
                 </span>
               ))}
             </p>

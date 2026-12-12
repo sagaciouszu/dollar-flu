@@ -58,14 +58,14 @@ describe("StatusRail", () => {
 
   it("marks the lower trust reservoir binding", () => {
     render(<StatusRail />);
-    expect(screen.getByText(/government.*binding/i)).toBeInTheDocument();
-    expect(screen.queryByText(/public.health.*binding/i)).not.toBeInTheDocument();
+    expect(screen.getByText(/government.*lowest/i)).toBeInTheDocument();
+    expect(screen.queryByText(/public.health.*lowest/i)).not.toBeInTheDocument();
   });
 
   it("shows the condition and the resource summary", () => {
     render(<StatusRail />);
     expect(screen.getByText("COLLAPSE IMMINENT")).toBeInTheDocument();
-    expect(screen.getByText(/hospital load/i)).toBeInTheDocument();
+    expect(screen.getByText(/hospital capacity/i)).toBeInTheDocument();
     expect(screen.getByText("Strain")).toBeInTheDocument();
     expect(screen.getByText("Cash")).toBeInTheDocument();
     expect(screen.getByText(/NOMINAL/)).toBeInTheDocument();

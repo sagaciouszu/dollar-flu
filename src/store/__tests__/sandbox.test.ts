@@ -340,10 +340,17 @@ it("interrupts for a category the saved budget enables", () => {
     const store = createSandboxStore({ seed: () => 7 });
     store.getState().start(PRESETS.canon);
     store.getState().play();
-    store.getState().advanceDays(1);
-    // The first export warning is archive-linked (lore): with decisions off,
-    // only the lore flag can stop the clock here.
+    // No world-shaking event runs on day zero: walk to the first archive-linked
+    // arrival, which is lore-tier. With decisions off, only the lore flag can
+    // stop the clock.
+    let elapsed = 0;
+    while (store.getState().playing && elapsed < 120) {
+      store.getState().advanceDays(1);
+      elapsed += 1;
+    }
+    expect(elapsed).toBeLessThan(120);
     expect(store.getState().playing).toBe(false);
+    expect(store.getState().events.some((event) => event.archiveId && event.day > 0)).toBe(true);
   } finally {
     window.localStorage.removeItem(INTERRUPT_BUDGET_KEY);
   }

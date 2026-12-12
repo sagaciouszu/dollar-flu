@@ -38,14 +38,14 @@ const CASH_META: Record<CashPressure, { glyph: string; word: string; tone: Tone 
 
 const HINTS = {
   condition:
-    "The run's overall condition: stable, strained, critical, imminent or collapsed. It reads the worst of beds, trust, strain and cash, and projects days to the next failure threshold.",
-  beds: "Hospital beds in use against surge-adjusted capacity. Above 100% care is overwhelmed and the death rate climbs; under 80% is headroom.",
+    "What state the run is in: stable, strained, critical, failing soon or collapsed. It watches beds, trust, strain and cash, and counts the days until the next limit is crossed.",
+  beds: "How full the hospitals are. Over 100% means care is overwhelmed and more people die. Under 80% leaves room to absorb a surge.",
   trust:
-    "Confidence in the agency. Government trust drives adherence to contact measures; public-health trust drives vaccination and isolation. The lower reservoir binds.",
+    "How much people trust the agency. Low trust means fewer people follow orders: closures work less, and vaccination and isolation are refused more. Government trust governs closures; public-health trust governs medical measures. The lower one limits you.",
   strain:
-    "Social cost of sustained restriction and enforcement. Rising strain feeds protest, court challenges and lost compliance.",
-  cash: "Cash pressure from deaths, distrust and strain. Hoarding and bank runs speed the money route of the outbreak.",
-  trend: "Direction of the bed load since the previous recorded day.",
+    "The social cost of restrictions. The longer and harsher they run, the higher it climbs: protests, court challenges and people ignoring orders follow.",
+  cash: "Why cash is on the board: this disease spreads on money. Deaths, fear and bank runs move more cash, and more cash means more infection. A bank holiday or a deposit guarantee calms it.",
+  trend: "Which way hospital use is moving since the last day.",
 } as const;
 
 /** One summary cell: a labelled, explained value with an optional meter. */
@@ -104,7 +104,7 @@ export function StatusRail() {
     <div className="flex min-h-0 flex-col gap-3 overflow-y-auto pb-1">
       <div className="flex items-center justify-between gap-2">
         <InfoTip hint={HINTS.condition} side="left">
-          <span className="hud-meta hud-meta-sub">Situation</span>
+          <span className="hud-meta hud-meta-sub">Status</span>
         </InfoTip>
         <span className="font-data text-xs tabular-nums text-muted-foreground">
           {day > 0 ? `DAY ${String(day).padStart(3, "0")}` : "DAY ZERO"}
@@ -113,7 +113,7 @@ export function StatusRail() {
       <ConditionInstrument condition={condition} />
 
       <div className="flex flex-col gap-2 border-t border-border/60 pt-2">
-        <span className="hud-meta hud-meta-sub">Resources</span>
+        <span className="hud-meta hud-meta-sub">At a glance</span>
         <div className="grid grid-cols-1 gap-y-2">
           <ResourceCell
             label="Beds"
@@ -149,7 +149,7 @@ export function StatusRail() {
       <div className="flex flex-col gap-1 border-t border-border/60 pt-2">
         <div className="flex items-center justify-between gap-2">
           <InfoTip hint={HINTS.beds} side="left">
-            <span className="hud-meta hud-meta-sub">Hospital load</span>
+            <span className="hud-meta hud-meta-sub">Hospital capacity</span>
           </InfoTip>
           <InfoTip hint={HINTS.trend} side="left">
             <span className="font-data text-xs uppercase tracking-[0.14em] text-muted-foreground">
@@ -167,16 +167,16 @@ export function StatusRail() {
 
       <div className="flex flex-col gap-2 border-t border-border/60 pt-2">
         <InfoTip hint={HINTS.trust} side="left">
-          <span className="hud-meta hud-meta-sub">Trust reservoirs</span>
+          <span className="hud-meta hud-meta-sub">Public trust</span>
         </InfoTip>
         <StatLine
-          label={governmentBinding ? "Government · binding" : "Government"}
+          label={governmentBinding ? "Government · lowest" : "Government"}
           value={percent(trustGovernment)}
           meter={trustGovernment}
           tone={governmentBinding ? "warning" : "default"}
         />
         <StatLine
-          label={governmentBinding ? "Public health" : "Public health · binding"}
+          label={governmentBinding ? "Public health" : "Public health · lowest"}
           value={percent(trustPublicHealth)}
           meter={trustPublicHealth}
           tone={governmentBinding ? "default" : "warning"}
