@@ -1,7 +1,7 @@
-import { Crosshair } from "lucide-react";
 import { useMemo, useState } from "react";
 import { SectionHeading } from "@/components/dashboard/SectionHeading";
 import { Sparkline } from "@/components/dashboard/Sparkline";
+import { Crosshair } from "@/components/shd/icons";
 import {
   BracketButton,
   DataList,

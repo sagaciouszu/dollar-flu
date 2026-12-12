@@ -1,9 +1,9 @@
-import { Biohazard, FlaskConical, Siren } from "lucide-react";
 import { useState } from "react";
 import { ComparePanel } from "@/components/sandbox/ComparePanel";
 import { OutbreakPanel } from "@/components/sandbox/OutbreakPanel";
 import { ResponsePanel } from "@/components/sandbox/ResponsePanel";
 import { ScenarioPanel } from "@/components/sandbox/ScenarioPanel";
+import { Biohazard, FlaskConical, Siren } from "@/components/shd/icons";
 import { TabStrip } from "@/components/shd/kit";
 
 const TABS = [

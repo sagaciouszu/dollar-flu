@@ -1,5 +1,5 @@
-import { InfoIcon } from "lucide-react";
 import type { ReactNode } from "react";
+import { InfoIcon } from "@/components/shd/icons";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 interface InfoTipProps {

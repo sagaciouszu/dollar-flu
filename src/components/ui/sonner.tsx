@@ -1,11 +1,11 @@
+import { Toaster as Sonner, type ToasterProps } from "sonner";
 import {
   CircleCheckIcon,
   InfoIcon,
   Loader2Icon,
   OctagonXIcon,
   TriangleAlertIcon,
-} from "lucide-react";
-import { Toaster as Sonner, type ToasterProps } from "sonner";
+} from "@/components/shd/icons";
 
 const Toaster = ({ ...props }: ToasterProps) => {
   return (

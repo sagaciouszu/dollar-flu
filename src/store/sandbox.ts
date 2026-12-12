@@ -40,6 +40,10 @@ export const PATCH_TREE = buildPatchTree(POPULATION_ROWS, PATCH_META);
 
 export type Speed = 1 | 4 | 16 | 64;
 
+/** What an unanswered event costs: government trust and social strain. */
+export const HOLD_TRUST_COST = 0.07;
+export const HOLD_STRAIN_COST = 3;
+
 /** Which dossier-rail panel is showing. UI-only, like the archive overlay. */
 export type RailTab = "dossier" | "inbox" | "log";
 
@@ -673,8 +677,20 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
       holdEvent: (eventId) => {
         const held = new Set(get().heldEvents);
         held.add(eventId);
-        debugLog.info("response", "event held", { eventId });
-        set({ heldEvents: held });
+        const { engine, config } = get();
+        // Holding is a decision with a price: doing nothing erodes the
+        // government's standing and adds social strain, which is what later
+        // turns into unrest. It is not a free skip.
+        const current = resolveTrust(config, "contact");
+        const trust = Math.max(0, current - HOLD_TRUST_COST);
+        const strain = (config.strain ?? 0) + HOLD_STRAIN_COST;
+        if (trust !== current) engine.setTrustReservoir("government", trust);
+        engine.setStrain(strain);
+        debugLog.info("response", "event held", { eventId, trust, strain });
+        set({
+          heldEvents: held,
+          config: { ...config, trustGovernment: trust, strain },
+        });
       },
       setCompare: (a, b) => {
         debugLog.info("compare", "runs set", { a: a.seed, b: b.seed });

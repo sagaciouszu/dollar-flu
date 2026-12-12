@@ -1,9 +1,9 @@
-import { Map as MapIcon, Maximize, Minimize, Minus, Plus, Scan } from "lucide-react";
 import type { ReactNode, RefObject } from "react";
 import { SectionHeading } from "@/components/dashboard/SectionHeading";
 import { MAP_LENSES, type MapLens } from "@/components/map/lenses";
 import { MapLegend } from "@/components/map/MapLegend";
 import { LEVEL_LABELS, type MapData } from "@/components/map/useMapData";
+import { Map as MapIcon, Maximize, Minimize, Minus, Plus, Scan } from "@/components/shd/icons";
 import { FrameHeader, FramePanel, Keycap, StatusTag, TabStrip } from "@/components/shd/kit";
 import { Button } from "@/components/ui/button";
 import { formatCompact } from "@/lib/series";

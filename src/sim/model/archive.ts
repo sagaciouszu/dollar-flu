@@ -542,7 +542,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     register: "human",
     provenance: "inference",
     subject: { kind: "place", id: "new-york" },
-    unlocks: { eventIds: ["protest-unrest"] },
+    unlocks: { eventIds: ["protest-unrest", "civil-unrest"] },
     related: ["GP-06-02", "GP-06-03"],
     sources: [
       DOSSIER +

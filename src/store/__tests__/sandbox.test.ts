@@ -235,10 +235,15 @@ it("reveals queued arrivals one at a time", () => {
   store.getState().dismissArrivals();
   expect(store.getState().arrivalQueue).toHaveLength(0);
 });
-it("records a deliberate hold", () => {
+it("records a deliberate hold and charges it to trust and strain", () => {
   const store = createSandboxStore({ seed: () => 7 });
+  const before = store.getState().config;
   store.getState().holdEvent("e1");
   expect(store.getState().heldEvents.has("e1")).toBe(true);
+  expect(store.getState().config.trustGovernment).toBeLessThan(
+    before.trustGovernment ?? before.trust ?? 0.5,
+  );
+  expect(store.getState().config.strain ?? 0).toBeGreaterThan(before.strain ?? 0);
 });
 it("steps exactly one day", () => {
   const store = createSandboxStore({ seed: () => 7 });

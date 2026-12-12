@@ -1,5 +1,5 @@
-import { ChevronLeft, ChevronRight, Play, X } from "lucide-react";
 import { useEffect, useRef } from "react";
+import { ChevronLeft, ChevronRight, Play, X } from "@/components/shd/icons";
 import {
   BracketButton,
   Dossier,
@@ -17,7 +17,7 @@ import { levelForRegion } from "@/lib/regions";
 import { statusOfSeverity } from "@/lib/status";
 import { archiveById } from "@/sim/model/archive";
 import type { EventRecord, EventSeverity } from "@/sim/types";
-import { useSandbox } from "@/store/sandbox";
+import { HOLD_STRAIN_COST, HOLD_TRUST_COST, useSandbox } from "@/store/sandbox";
 
 const ASSESSMENT: Record<EventSeverity, string> = {
   info: "informational - no immediate action required",
@@ -228,9 +228,13 @@ export function DossierBody({ event }: { event: EventRecord }) {
           No order {"//"} no trust spent {"//"} situation continues
         </span>
         <span className="text-xs text-muted-foreground">
-          {"Consequence: " +
+          {"Consequence: trust -" +
+            Math.round(HOLD_TRUST_COST * 100) +
+            "%, strain +" +
+            HOLD_STRAIN_COST +
+            ". " +
             ASSESSMENT[event.severity] +
-            ". The event is logged as held and leaves the inbox."}
+            ". The event is logged as held."}
         </span>
       </div>
 

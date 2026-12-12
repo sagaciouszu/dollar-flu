@@ -1,7 +1,7 @@
-import { Activity } from "lucide-react";
 import { EpidemicCurve } from "@/components/dashboard/EpidemicCurve";
 import { SectionHeading } from "@/components/dashboard/SectionHeading";
 import { Sparkline } from "@/components/dashboard/Sparkline";
+import { Activity } from "@/components/shd/icons";
 import { Frame, FrameHeader, FramePanel, StatLine, StatusTag } from "@/components/shd/kit";
 import { appConfig } from "@/config/app";
 import { formatCompact, kpis, toSeries } from "@/lib/series";

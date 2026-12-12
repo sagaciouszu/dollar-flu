@@ -1,6 +1,6 @@
-import { Copy, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { Copy, Trash2 } from "@/components/shd/icons";
 import { StatusTag, TerminalDialog } from "@/components/shd/kit";
 import { Button } from "@/components/ui/button";
 import { type DebugLevel, debugLog } from "@/lib/debug-log";

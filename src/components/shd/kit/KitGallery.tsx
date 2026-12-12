@@ -1,5 +1,5 @@
-import { Radar } from "lucide-react";
 import { useState } from "react";
+import { Radar } from "@/components/shd/icons";
 import { ActionRow } from "./ActionRow";
 import { ArchiveCard } from "./ArchiveCard";
 import { ArchiveIndex } from "./ArchiveIndex";

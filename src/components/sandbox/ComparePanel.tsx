@@ -1,6 +1,6 @@
-import { GitCompareArrows } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Line, LineChart, XAxis } from "recharts";
+import { GitCompareArrows } from "@/components/shd/icons";
 import {
   BracketButton,
   ChoiceControl,

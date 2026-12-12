@@ -1,4 +1,3 @@
-import { Download } from "lucide-react";
 import { useMemo, useState } from "react";
 import {
   Area,
@@ -9,6 +8,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { Download } from "@/components/shd/icons";
 import { Button } from "@/components/ui/button";
 import {
   type ChartConfig,

@@ -192,7 +192,7 @@ export function DossierRail() {
   ];
 
   return (
-    <aside aria-label="Dossier" className="flex min-h-0 flex-1 flex-col gap-2">
+    <aside aria-label="Dossier" className="flex min-h-0 flex-1 flex-col gap-2 px-2 pb-1">
       <TabStrip
         className="min-h-0 flex-1"
         tabs={tabs}

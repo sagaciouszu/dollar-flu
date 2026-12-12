@@ -1,6 +1,6 @@
-import { SlidersHorizontal } from "lucide-react";
 import { useState } from "react";
 import { ControlTabs } from "@/components/sandbox/ControlTabs";
+import { SlidersHorizontal } from "@/components/shd/icons";
 import { BracketButton, SegmentedBool, SettingRow, TerminalDialog } from "@/components/shd/kit";
 import { loadInterruptBudget, saveInterruptBudget } from "@/lib/settings";
 import type { InterruptBudget, TriageCategory } from "@/lib/triage";

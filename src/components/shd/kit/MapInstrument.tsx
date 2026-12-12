@@ -1,6 +1,6 @@
 import { Collapsible } from "@base-ui/react/collapsible";
-import { ChevronDownIcon } from "lucide-react";
 import type { ReactNode } from "react";
+import { ChevronDownIcon } from "@/components/shd/icons";
 import { cn } from "@/lib/utils";
 import { TickRule } from "./TickRule";
 

@@ -1,4 +1,4 @@
-import { Ban, BookOpen, Database, Share2, Sigma } from "lucide-react";
+import { Ban, BookOpen, Database, Share2, Sigma } from "@/components/shd/icons";
 import { StatusTag, TerminalDialog } from "@/components/shd/kit";
 
 interface AboutDialogProps {

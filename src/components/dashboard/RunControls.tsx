@@ -1,4 +1,11 @@
-import { ChevronLeft, ChevronRight, Pause, Play, SkipBack, SkipForward } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Pause,
+  Play,
+  SkipBack,
+  SkipForward,
+} from "@/components/shd/icons";
 import { Button } from "@/components/ui/button";
 import { nextEventDay, previousEventDay } from "@/lib/stepper";
 import { HORIZON_DAYS } from "@/sim/interventions";

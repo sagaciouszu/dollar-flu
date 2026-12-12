@@ -1,8 +1,8 @@
-import { ListChecks, Radar, Radio } from "lucide-react";
 import { EventFeed } from "@/components/dashboard/EventFeed";
 import { RunControls } from "@/components/dashboard/RunControls";
 import { SectionHeading } from "@/components/dashboard/SectionHeading";
 import { Timeline } from "@/components/dashboard/Timeline";
+import { ListChecks, Radar, Radio } from "@/components/shd/icons";
 import { Frame, FrameHeader, FramePanel, TickRule } from "@/components/shd/kit";
 import { Button } from "@/components/ui/button";
 import { eventKey } from "@/lib/event-key";
