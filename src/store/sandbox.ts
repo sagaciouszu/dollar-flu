@@ -2,17 +2,21 @@ import { create } from "zustand";
 import { PATCH_META, POPULATION_ROWS } from "@/data/populations";
 import { branchFor } from "@/data/threads";
 import { autoResponseStep, isDetected } from "@/lib/auto-response";
+import { type ConditionInput, conditionOf } from "@/lib/condition";
 import { debugLog } from "@/lib/debug-log";
 import { eventKey } from "@/lib/event-key";
 import { applyIntervention, removeIntervention } from "@/lib/interventions";
 import { levelForRegion } from "@/lib/regions";
 import { cloneConfig, newSeed, withFreshSeed } from "@/lib/run-identity";
+import { kpis } from "@/lib/series";
 import { type BranchDef, EMPTY_THREADS, recordChoice, type ThreadState } from "@/lib/threads";
+import { DEFAULT_INTERRUPT_BUDGET, shouldAutoPause } from "@/lib/triage";
 import { surgedCapacityPer100k, surgeOf } from "@/sim/capacity";
 import { directiveById, directiveCost } from "@/sim/directives";
 import { OutbreakEngine } from "@/sim/engine";
 import { History } from "@/sim/history";
-import { HORIZON_DAYS } from "@/sim/interventions";
+import { activeKinds, HORIZON_DAYS } from "@/sim/interventions";
+import { cashPressure, cashRelieved } from "@/sim/money";
 import { PRESETS, type PresetId } from "@/sim/presets";
 import { resolveTrust, type TrustTarget } from "@/sim/resources";
 import { buildPatchTree } from "@/sim/tree";
@@ -68,6 +72,8 @@ interface RunState {
 export interface SandboxState extends RunState {
   playing: boolean;
   speed: Speed;
+  /** Autoplay stops on an interrupt-tier arrival or a collapsing condition. */
+  autoPause: boolean;
   level: Level;
   selectedPatch: PatchId | null;
   compare: { a: RunConfig; b: RunConfig } | null;
@@ -92,7 +98,10 @@ export interface SandboxState extends RunState {
   play: () => void;
   pause: () => void;
   setSpeed: (speed: Speed) => void;
+  setAutoPause: (value: boolean) => void;
   stepOnce: () => void;
+  /** The primary clock action: hold autoplay and advance exactly one day. */
+  stepPrimary: () => void;
   seek: (day: number) => void;
   advanceDays: (days: number) => void;
   updateConfig: (partial: Partial<RunConfig>) => void;
@@ -138,6 +147,39 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
     // re-enacts it with the same severity. Only toggle removal is
     // remembered: court-invalidated or directive-fresh entries start neutral.
     const rememberedSeverity = new Map<InterventionKind, SeverityProfile>();
+    // The same world read the status rail grades, projected from store state
+    // for the auto-pause check (the store cannot call a React hook).
+    const conditionInput = (): ConditionInput => {
+      const { history, day, config } = get();
+      const snapshot = history.at(day) ?? history.at(history.days[history.days.length - 1] ?? 0);
+      const previous = history.at(day - 1);
+      // Surge measures raise effective capacity in the engine; the readout must agree.
+      const capacityPer100k = surgedCapacityPer100k(config.params, surgeOf(config, day));
+      const params =
+        capacityPer100k === config.params.capacityPer100k
+          ? config.params
+          : { ...config.params, capacityPer100k };
+      const current = snapshot ? kpis(snapshot, "WORLD", params) : null;
+      const before = previous ? kpis(previous, "WORLD", params) : null;
+      const trustGovernment = resolveTrust(config, "contact");
+      const strain = config.strain ?? 0;
+      const deaths = current?.deaths ?? 0;
+      return {
+        hospitalLoad: current && current.capacity > 0 ? current.hospitalized / current.capacity : 0,
+        trustGovernment,
+        trustPublicHealth: resolveTrust(config, "medical"),
+        strain,
+        cash: cashPressure({
+          usDeaths: snapshot?.aggregates.get("US")?.d ?? deaths,
+          trust: trustGovernment,
+          strain,
+          relieved: cashRelieved(activeKinds(config, day)),
+        }),
+        deaths,
+        deathsYesterday: before?.deaths ?? 0,
+        loadYesterday: before && before.capacity > 0 ? before.hospitalized / before.capacity : null,
+      };
+    };
     const advanceOneDay = (): void => {
       const { engine, history } = get();
       const seenEvents = get().events.length;
@@ -166,18 +208,6 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
           severity: event.severity,
         });
       }
-      // An actionable event is the player's cue: stop the clock and put the
-      // map where it happened, instead of letting it scroll past.
-      const actionable = arrived.filter((event) => (event.actions?.length ?? 0) > 0);
-      if (actionable.length > 0 && get().playing) {
-        set({ playing: false });
-        const newest = actionable[actionable.length - 1];
-        if (newest.patch) {
-          get().selectPatch(newest.patch);
-          get().setLevel(levelForRegion(newest.patch));
-        }
-      }
-
       let detectedDay = get().detectedDay;
       if (detectedDay === null && isDetected(snapshot)) {
         detectedDay = engine.day;
@@ -195,17 +225,40 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         set({ config });
       }
       set({ day: engine.day, events: [...engine.events()], detectedDay });
+
+      // Auto-pause: an interrupt-tier arrival is the player's cue, and a
+      // collapsing condition means the clock must not run ahead of the
+      // answer. The map follows the newest actionable event.
+      if (get().playing && get().autoPause) {
+        const condition = conditionOf(conditionInput());
+        const collapsing = condition.id === "imminent" || condition.id === "collapsed";
+        if (collapsing || shouldAutoPause(arrived, condition, DEFAULT_INTERRUPT_BUDGET)) {
+          set({ playing: false });
+          const newest = arrived.filter((event) => (event.actions?.length ?? 0) > 0).at(-1);
+          if (newest?.patch) {
+            get().selectPatch(newest.patch);
+            get().setLevel(levelForRegion(newest.patch));
+          }
+        }
+      }
     };
 
     const advance = (days: number): void => {
       const target = Math.min(get().engine.day + days, HORIZON_DAYS);
-      while (get().engine.day < target) advanceOneDay();
+      const wasPlaying = get().playing;
+      while (get().engine.day < target) {
+        advanceOneDay();
+        // Auto-pause stops the clock on the interrupting day, not at the end
+        // of a multi-day autoplay chunk.
+        if (wasPlaying && !get().playing) break;
+      }
     };
 
     return {
       ...freshRun(withFreshSeed(PRESETS.canon, drawSeed())),
       playing: false,
       speed: 4,
+      autoPause: true,
       level: 2,
       selectedPatch: "US-NY-NYC-MN",
       compare: null,
@@ -269,7 +322,15 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         debugLog.debug("playback", "speed", { speed });
         set({ speed });
       },
+      setAutoPause: (autoPause) => {
+        debugLog.debug("playback", "auto-pause", { autoPause });
+        set({ autoPause });
+      },
       stepOnce: () => advance(1),
+      stepPrimary: () => {
+        get().pause();
+        advance(1);
+      },
       seek: (raw) => {
         const target = clampDay(raw);
         // Scrubbing is a review action: hold the clock so the view stays put.

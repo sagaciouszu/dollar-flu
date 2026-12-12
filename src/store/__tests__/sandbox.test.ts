@@ -1,3 +1,5 @@
+import { conditionOf } from "@/lib/condition";
+import { DEFAULT_INTERRUPT_BUDGET, shouldAutoPause } from "@/lib/triage";
 import { combinedModifier } from "@/sim/interventions";
 import { PRESETS } from "@/sim/presets";
 import { resolveTrust } from "@/sim/resources";
@@ -211,4 +213,69 @@ it("slider trust commit drives adherence even when reservoirs were set", () => {
   expect(resolveTrust(store.getState().config, "contact")).toBe(0.2);
   expect(resolveTrust(store.getState().config, "medical")).toBe(0.2);
   expect(combinedModifier(store.getState().config, 0)).toBeGreaterThan(raised);
+});
+
+it("steps exactly one day", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  const before = store.getState().day;
+  store.getState().stepPrimary();
+  expect(store.getState().day).toBe(before + 1);
+});
+
+it("pauses autoplay when stepping a day", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  store.getState().play();
+  store.getState().stepPrimary();
+  expect(store.getState().playing).toBe(false);
+  expect(store.getState().day).toBe(1);
+});
+
+it("recognises a decision that must stop autoplay", () => {
+  const condition = conditionOf({
+    hospitalLoad: 0.3,
+    trustGovernment: 0.6,
+    trustPublicHealth: 0.6,
+    strain: 0,
+    cash: "normal",
+    deaths: 0,
+    deathsYesterday: 0,
+    loadYesterday: 0.3,
+  });
+  const decision = {
+    id: "e",
+    day: 3,
+    level: 2 as const,
+    title: "T",
+    body: "B",
+    severity: "warning" as const,
+    actions: ["mask-up" as const],
+  };
+  expect(shouldAutoPause([decision], condition, DEFAULT_INTERRUPT_BUDGET)).toBe(true);
+});
+
+it("defaults auto-pause on and lets the player turn it off", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  expect(store.getState().autoPause).toBe(true);
+  store.getState().setAutoPause(false);
+  expect(store.getState().autoPause).toBe(false);
+});
+
+it("auto-pauses autoplay when the condition is collapsing", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  store.getState().start({ ...PRESETS.canon, trust: 0, trustGovernment: 0, trustPublicHealth: 0 });
+  // Days 4-5 are quiet, so only the collapsing condition can stop the clock.
+  store.getState().advanceDays(4);
+  store.getState().play();
+  store.getState().advanceDays(1);
+  expect(store.getState().playing).toBe(false);
+});
+
+it("keeps autoplay running through a collapse when auto-pause is off", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  store.getState().start({ ...PRESETS.canon, trust: 0, trustGovernment: 0, trustPublicHealth: 0 });
+  store.getState().setAutoPause(false);
+  store.getState().advanceDays(4);
+  store.getState().play();
+  store.getState().advanceDays(1);
+  expect(store.getState().playing).toBe(true);
 });
