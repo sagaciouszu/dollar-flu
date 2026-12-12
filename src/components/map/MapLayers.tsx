@@ -84,7 +84,7 @@ export function MapLayers({
     fontPx,
   } = data;
 
-  if (pixiEnabled() && level === 0) {
+  if (pixiEnabled()) {
     return (
       <Suspense fallback={<div className="absolute inset-0" />}>
         <PixiChoropleth
@@ -100,6 +100,8 @@ export function MapLayers({
           width={WIDTH}
           height={HEIGHT}
           globe={level === 0}
+          mapData={data}
+          level={level}
         />
       </Suspense>
     );

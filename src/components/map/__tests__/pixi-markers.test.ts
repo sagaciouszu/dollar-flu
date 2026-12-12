@@ -1,0 +1,129 @@
+import type { Container } from "pixi.js";
+import { describe, expect, it, vi } from "vitest";
+import { SEVERITY_SHAPE } from "@/components/map/markers";
+import {
+  arcPoints,
+  drawPixiMarkers,
+  hotspotRadius,
+  pressureColor,
+  pressureStep,
+  shapePoints,
+} from "@/components/map/pixi/pixi-markers";
+import type { MapData } from "@/components/map/useMapData";
+import type { EventSeverity, Level, PatchId } from "@/sim/types";
+
+describe("hotspotRadius", () => {
+  it("grows monotonically with active cases", () => {
+    const values = [0, 1, 10, 100, 1000, 10000].map(hotspotRadius);
+    for (let i = 1; i < values.length; i++) {
+      expect(values[i]).toBeGreaterThan(values[i - 1]);
+    }
+  });
+
+  it("stays positive and clamped", () => {
+    expect(hotspotRadius(-5)).toBeGreaterThan(0);
+    expect(hotspotRadius(1e9)).toBeLessThanOrEqual(13);
+  });
+});
+
+describe("pressure colour steps", () => {
+  it("steps nominal -> alert -> critical with hospital load", () => {
+    expect(pressureStep(0.2)).toBe("nominal");
+    expect(pressureStep(0.8)).toBe("alert");
+    expect(pressureStep(1.01)).toBe("critical");
+    expect(new Set([pressureColor(0.2), pressureColor(0.9), pressureColor(1.2)]).size).toBe(3);
+  });
+});
+
+describe("shape carries state", () => {
+  it("gives every severity a different shape", () => {
+    const severities: EventSeverity[] = ["info", "warning", "danger", "success"];
+    const shapes = new Set(
+      severities.map((severity) => JSON.stringify(shapePoints(SEVERITY_SHAPE[severity], 8))),
+    );
+    expect(shapes.size).toBe(severities.length);
+  });
+
+  it("draws the gauge arc clockwise from 12 o'clock", () => {
+    const [first] = arcPoints(10, 0.5);
+    expect(first[0]).toBeCloseTo(0, 5);
+    expect(first[1]).toBeCloseTo(-10, 5);
+  });
+});
+
+function fakeContainer() {
+  const children: unknown[] = [];
+  return {
+    children,
+    removeChildren: () => children.splice(0),
+    addChild: (child: unknown) => {
+      children.push(child);
+    },
+  };
+}
+
+const project = Object.assign((point: [number, number]) => point as [number, number] | null, {
+  path: () => "",
+  graticule: () => "",
+  contextPath: () => () => {},
+});
+
+const data = {
+  hotspots: [
+    {
+      id: "US-NY",
+      name: "New York",
+      point: [100, 100] as [number, number],
+      active: 120,
+      pressure: 0.9,
+      growing: true,
+    },
+  ],
+  visibleMilestones: [
+    {
+      id: "m1",
+      patch: "US-NY",
+      label: "Outbreak",
+      severity: "danger" as EventSeverity,
+      level: 2 as Level,
+      point: [10, 10] as [number, number],
+      fresh: true,
+    },
+  ],
+  centroids: new Map<PatchId, [number, number]>(),
+  projection: project,
+} as unknown as MapData;
+
+describe("drawPixiMarkers", () => {
+  it("draws into a container-shaped object without throwing", () => {
+    const container = fakeContainer();
+    const onSelect = vi.fn();
+    expect(() =>
+      drawPixiMarkers({
+        container: container as unknown as Container,
+        data,
+        level: 2 as Level,
+        scale: 2,
+        selected: null,
+        onSelect,
+      }),
+    ).not.toThrow();
+    // one hotspot, one milestone, all eight NYC POIs
+    expect(container.children.length).toBe(2 + 8);
+  });
+
+  it("clears the previous frame before drawing", () => {
+    const container = fakeContainer();
+    const input = {
+      container: container as unknown as Container,
+      data,
+      level: 2 as Level,
+      scale: 1,
+      selected: null,
+    };
+    drawPixiMarkers(input);
+    const first = container.children.length;
+    drawPixiMarkers(input);
+    expect(container.children.length).toBe(first);
+  });
+});

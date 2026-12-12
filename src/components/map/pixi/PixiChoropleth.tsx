@@ -10,8 +10,12 @@ import {
 } from "pixi.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { geoContext } from "@/components/map/pixi/geo-context";
+import { drawPixiBasemap } from "@/components/map/pixi/pixi-basemap";
+import { PixiLabels } from "@/components/map/pixi/pixi-labels";
+import { drawPixiMarkers } from "@/components/map/pixi/pixi-markers";
 import type { ProjectedMap } from "@/components/map/projection";
-import type { PatchEpi, PatchId, PatchTree } from "@/sim/types";
+import type { MapData } from "@/components/map/useMapData";
+import type { Level, PatchEpi, PatchId, PatchTree } from "@/sim/types";
 
 /**
  * The Pixi map field. It draws the same projected regions the SVG layer draws,
@@ -36,6 +40,9 @@ export interface PixiChoroplethProps {
   height: number;
   /** World level: render and turn an orthographic globe. */
   globe?: boolean;
+  /** The full map data, for the context, marker and label layers. */
+  mapData?: MapData;
+  level?: Level;
 }
 
 interface Region {
@@ -52,6 +59,8 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
   const layerRef = useRef<Container | null>(null);
   const graphicsRef = useRef(new Map<PatchId, Graphics>());
   const gridRef = useRef<Graphics | null>(null);
+  const basemapRef = useRef<Container | null>(null);
+  const markersRef = useRef<Container | null>(null);
   const labelsRef = useRef<Container | null>(null);
   const textRef = useRef(new Map<PatchId, Text>());
   const rotationRef = useRef({ lon: 74, lat: -30 });
@@ -83,6 +92,11 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
     if (!app || !layer) return;
     const current = propsRef.current;
     const scale = Math.min(app.screen.width / width, app.screen.height / height);
+    const globeProjection = current.globe
+      ? geoOrthographic()
+          .rotate([rotationRef.current.lon, rotationRef.current.lat])
+          .fitSize([width, height], { type: "Sphere" })
+      : null;
     const originX = (app.screen.width - width * scale) / 2;
     const originY = (app.screen.height - height * scale) / 2;
     layer.scale.set(scale);
@@ -92,11 +106,36 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
       labels.scale.set(scale);
       labels.position.set(originX, originY);
     }
-    const globeProjection = current.globe
-      ? geoOrthographic()
-          .rotate([rotationRef.current.lon, rotationRef.current.lat])
-          .fitSize([width, height], { type: "Sphere" })
-      : null;
+    for (const extra of [basemapRef.current, markersRef.current]) {
+      if (!extra) continue;
+      extra.scale.set(scale);
+      extra.position.set(originX, originY);
+    }
+    // Context and markers are built on the flat projection; the globe has its
+    // own rotating geometry, so they wait until the sphere settles flat.
+    const mapData = current.mapData;
+    if (basemapRef.current) {
+      if (mapData && !globeProjection) {
+        drawPixiBasemap({ container: basemapRef.current, data: mapData, scale });
+      } else {
+        basemapRef.current.removeChildren().forEach((child) => child.destroy());
+      }
+    }
+    if (markersRef.current) {
+      if (mapData && !globeProjection) {
+        drawPixiMarkers({
+          container: markersRef.current,
+          data: mapData,
+          level: current.level ?? 2,
+          scale,
+          selected: current.selected,
+          onSelect: current.onSelect,
+        });
+      } else {
+        markersRef.current.removeChildren().forEach((child) => child.destroy());
+      }
+    }
+
     const host = hostRef.current;
     if (host) host.dataset.regions = String(regions.length);
 
@@ -234,10 +273,14 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
         if (import.meta.env.DEV) {
           (window as Window & { __pixiMap?: Application }).__pixiMap = app;
         }
+        const basemap = new Container();
         const layer = new Container();
+        const markers = new Container();
         const labels = new Container();
-        app.stage.addChild(layer, labels);
+        app.stage.addChild(basemap, layer, markers, labels);
+        basemapRef.current = basemap;
         layerRef.current = layer;
+        markersRef.current = markers;
         labelsRef.current = labels;
         // Drag to turn the globe; the stage owns the gesture so regions keep
         // their own click handling.
@@ -315,6 +358,22 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
     draw();
   }, [ready, draw, props.fillFor, props.epiFor, props.selected]);
 
+  const mapData = props.mapData;
+  const baseLabels = mapData
+    ? [
+        ...(mapData.basemap?.labels ?? []).map((label) => ({
+          id: "base-" + label.text,
+          text: label.text,
+          point: label.point,
+        })),
+        ...mapData.labelIds.flatMap((id) => {
+          const point = mapData.centroids.get(id);
+          const name = tree.nodes.get(id)?.name;
+          return point && name ? [{ id, text: name, point }] : [];
+        }),
+      ]
+    : [];
+
   return (
     <div className="absolute inset-0">
       <div
@@ -322,6 +381,9 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
         className="absolute inset-0 cursor-grab active:cursor-grabbing"
         aria-hidden="true"
       />
+      {!props.globe && baseLabels.length > 0 && (
+        <PixiLabels labels={baseLabels} width={width} height={height} />
+      )}
       <ul className="sr-only">
         {regions.map((region) => (
           <li key={region.patchId}>
