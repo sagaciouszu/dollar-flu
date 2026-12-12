@@ -94,6 +94,7 @@ export function RunVerdict({ stats: injectedStats }: RunVerdictProps = {}) {
   const initialConfig = useSandbox((s) => s.initialConfig);
   const directives = useSandbox((s) => s.directives);
   const events = useSandbox((s) => s.events);
+  const archiveActivated = useSandbox((s) => s.archiveActivated);
   const endRun = useSandbox((s) => s.endRun);
   const dismissPendingEnd = useSandbox((s) => s.dismissPendingEnd);
   const closeVerdict = useSandbox((s) => s.closeVerdict);
@@ -112,19 +113,16 @@ export function RunVerdict({ stats: injectedStats }: RunVerdictProps = {}) {
     () => encodeShareCode(scenarioFromConfig("Run start", initialConfig)),
     [initialConfig],
   );
-  const archiveUnlocks = useMemo(() => {
-    const seen = new Set<string>();
-    const out: Array<{ id: string; title: string }> = [];
-    for (const event of events) {
-      if (!event.archiveId || seen.has(event.archiveId)) continue;
-      seen.add(event.archiveId);
-      out.push({
-        id: event.archiveId,
-        title: archiveById(event.archiveId)?.title ?? event.archiveId,
-      });
-    }
-    return out;
-  }, [events]);
+  // The run-scoped activated set is the single source: the verdict lists
+  // exactly the archive entries this run unlocked, in arrival order.
+  const archiveUnlocks = useMemo(
+    () =>
+      Array.from(archiveActivated, (id) => ({
+        id,
+        title: archiveById(id)?.title ?? id,
+      })),
+    [archiveActivated],
+  );
 
   // Closing the collapse verdict is continuing: dismissing the dialog must
   // never abandon the run.

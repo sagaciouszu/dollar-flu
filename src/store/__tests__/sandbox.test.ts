@@ -426,3 +426,27 @@ it("opens the horizon verdict when an offer is declined at the horizon", () => {
   expect(store.getState().runEnd).toBe("horizon");
   expect(store.getState().verdictOpen).toBe(true);
 });
+
+it("resets activated entries when a new scenario starts", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  store.setState({ archiveActivated: new Set(["GP-01-01"]) });
+  store.getState().applyPreset("canon");
+  expect(store.getState().archiveActivated.size).toBe(0);
+});
+
+it("activates archive entries as their events arrive", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  store.getState().start(PRESETS.canon);
+  expect(store.getState().archiveActivated.size).toBe(0);
+  store.getState().advanceDays(5);
+  const linked = store.getState().events.find((event) => event.day > 0 && event.archiveId);
+  expect(linked).toBeDefined();
+  expect(store.getState().archiveActivated.has(linked!.archiveId!)).toBe(true);
+});
+
+it("resets activated entries when the config restarts the run", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  store.setState({ archiveActivated: new Set(["GP-01-01"]) });
+  store.getState().updateConfig({ initialInfections: 12 });
+  expect(store.getState().archiveActivated.size).toBe(0);
+});

@@ -57,6 +57,12 @@ export interface ArchiveEntry {
   /** Back-index for the archive UI: what this entry unlocks. */
   unlocks: ArchiveUnlocks;
   related?: string[];
+  /**
+   * In-universe timeline position for the archive's chronology sort, only
+   * assigned where chronology differs from chapter order. Entries without it
+   * fall back to registry order.
+   */
+  timelineOrder?: number;
 }
 
 export const CHAPTERS: Chapter[] = [
@@ -218,6 +224,9 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
   {
     id: "GP-02-04",
     chapter: "02-seal",
+    // Filed under the seal, but written after the global decline: the
+    // reopening happens long after the chapters that precede it.
+    timelineOrder: 22,
     title: "Perimeter reopening notice",
     register: "isac",
     provenance: "inference",
