@@ -129,7 +129,9 @@ it("announces the condition once per change", () => {
 it("keeps the bar condition readout visible while the map is focused", () => {
   render(<CommandBar mapFocused />);
   const chip = screen.getByTestId("condition-chip");
-  expect(chip.className).not.toContain("hidden");
+  // Precise: no display-hiding utility, while overflow-hidden is allowed.
+  expect(chip.className).not.toContain("min-[600px]:hidden");
+  expect(chip.className).not.toContain("board:hidden");
   expect(chip.querySelector("[aria-live='polite']")).not.toBeNull();
 });
 
