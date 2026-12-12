@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { ConditionChip } from "@/components/command/ConditionInstrument";
+import { KeycapSheet } from "@/components/command/KeycapSheet";
 import { AboutDialog } from "@/components/sandbox/AboutDialog";
 import { ControlsDialog } from "@/components/sandbox/ControlsDialog";
 import { DebugDialog } from "@/components/sandbox/DebugDialog";
@@ -55,6 +56,7 @@ export function RunMenu({ label }: { label?: string } = {}) {
   const launchingRef = useRef(false);
   const runEnd = useSandbox((s) => s.runEnd);
   const openVerdict = useSandbox((s) => s.openVerdict);
+  const openArchive = useSandbox((s) => s.openArchive);
   const openBriefing = useSandbox((s) => s.openBriefing);
   const abandonRun = useSandbox((s) => s.abandonRun);
   const launch = (action: () => void) => {
@@ -94,6 +96,7 @@ export function RunMenu({ label }: { label?: string } = {}) {
           <DropdownMenuItem onClick={() => launch(openVerdict)}>Run verdict</DropdownMenuItem>
         )}
         <DropdownMenuItem onClick={() => launch(openBriefing)}>Field briefing</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => launch(() => openArchive())}>Dossier</DropdownMenuItem>
         <DropdownMenuItem onClick={() => launch(() => setAboutOpen(true))}>
           About the model
         </DropdownMenuItem>
@@ -190,6 +193,7 @@ export function CommandBar({ mapFocused = false }: { mapFocused?: boolean } = {}
           <BracketButton
             variant="ghost"
             size="sm"
+            className="hidden md:inline-flex"
             aria-label="Dossier"
             onClick={() => openArchive()}
           >
@@ -197,6 +201,7 @@ export function CommandBar({ mapFocused = false }: { mapFocused?: boolean } = {}
             <span className="hidden md:inline">Dossier</span>
           </BracketButton>
           <ControlsDialog />
+          <KeycapSheet mapFocused={mapFocused} />
           <RunMenu />
         </>
       }

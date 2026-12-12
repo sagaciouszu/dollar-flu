@@ -158,6 +158,9 @@ export interface SandboxState extends RunState {
   bumpBudget: () => void;
   /** Field briefing dialog visibility. UI-only, never in a share code. */
   briefingOpen: boolean;
+  /** Keycap sheet visibility below sm, where the footer is hidden. */
+  keycapSheetOpen: boolean;
+  setKeycapSheetOpen: (open: boolean) => void;
   openBriefing: () => void;
   closeBriefing: () => void;
   applyPreset: (id: PresetId) => void;
@@ -472,6 +475,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
       budgetRevision: 0,
       bumpBudget: () => set((state) => ({ budgetRevision: state.budgetRevision + 1 })),
       briefingOpen: false,
+      keycapSheetOpen: false,
 
       focusEvent: (focusedEvent) => set({ focusedEvent }),
       openDossier: (dossierEvent) => {
@@ -495,6 +499,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
       closeArchive: () => set({ archiveOpen: false }),
       setRailTab: (railTab) => set({ railTab }),
       openBriefing: () => set({ briefingOpen: true }),
+      setKeycapSheetOpen: (keycapSheetOpen) => set({ keycapSheetOpen }),
       closeBriefing: () => set({ briefingOpen: false }),
       applyPreset: (id) => {
         debugLog.info("run", "preset applied", { preset: id });

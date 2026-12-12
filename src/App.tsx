@@ -20,6 +20,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { appConfig } from "@/config/app";
 import { previewDirective } from "@/lib/choice";
 import { eventKey } from "@/lib/event-key";
+import { keybindsFor } from "@/lib/keybinds";
 import { PlaybackLoop } from "@/lib/playback";
 import { levelForRegion } from "@/lib/regions";
 import { decodeShareCode } from "@/lib/scenario";
@@ -225,22 +226,7 @@ function AppShell() {
         keys={
           <KeycapBar
             className="mt-auto hidden shrink-0 sm:flex"
-            items={[
-              { key: "SPACE", label: "AUTOPLAY" },
-              { key: "→", label: "STEP DAY" },
-              ...(openOrders
-                ? [
-                    { key: "1-3", label: "ORDERS" },
-                    { key: "0", label: "HOLD" },
-                    { key: "4", label: "SPEED" },
-                  ]
-                : [{ key: "1-4", label: "SPEED" }]),
-              mapFocused
-                ? { key: "ESC", label: "Exit focus" }
-                : selected
-                  ? { key: "ESC", label: "Clear region" }
-                  : { key: "CLICK", label: "Inspect region" },
-            ]}
+            items={keybindsFor({ mapFocused, selected, hasOrders: openOrders })}
             trailing={
               <Tooltip>
                 <TooltipTrigger
