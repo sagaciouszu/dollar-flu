@@ -150,11 +150,15 @@ export function MapLegend({
               </span>
             </span>,
           )}
-          {level === 1 &&
+          {(level === 1 || level === 2) &&
             row(
               "roads",
               <span className="h-px w-3 bg-info/60" aria-hidden="true" />,
-              <>interstate traffic, brighter where flow is higher</>,
+              level === 1 ? (
+                <>interstate traffic, brighter where flow is higher</>
+              ) : (
+                <>major roads (context only)</>
+              ),
             )}
           {hasLinks &&
             row(
@@ -186,9 +190,14 @@ export function MapLegend({
               <MarkerSwatch shape={POI_SHAPE.airport} color={POI_COLOR.airport} label="" />,
               <span className="flex flex-wrap items-center gap-x-2">
                 POIs
-                <MarkerSwatch shape={POI_SHAPE.hub} color={POI_COLOR.hub} label="hub" />
-                <MarkerSwatch shape={POI_SHAPE.hospital} color={POI_COLOR.hospital} label="hosp" />
-                <MarkerSwatch shape={POI_SHAPE.vault} color={POI_COLOR.vault} label="vault" />
+                <MarkerSwatch shape={POI_SHAPE.airport} color={POI_COLOR.airport} label="airport" />
+                <MarkerSwatch shape={POI_SHAPE.hub} color={POI_COLOR.hub} label="transit" />
+                <MarkerSwatch
+                  shape={POI_SHAPE.hospital}
+                  color={POI_COLOR.hospital}
+                  label="hospital"
+                />
+                <MarkerSwatch shape={POI_SHAPE.vault} color={POI_COLOR.vault} label="cash" />
               </span>,
             )}
           {level === 2 &&

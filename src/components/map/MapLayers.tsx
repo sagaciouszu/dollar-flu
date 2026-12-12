@@ -129,6 +129,11 @@ export function MapLayers({
           </g>
         )}
         {level === 2 && (
+          <g className={dim("roads")}>
+            <RoadsLayer projection={projection} states={features} tree={tree} flow={roadFlow} />
+          </g>
+        )}
+        {level === 2 && (
           <g className={dim("division")}>
             <DivisionOverlay
               projection={projection}

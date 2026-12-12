@@ -11,7 +11,7 @@ import type { ArcLink } from "@/components/map/TravelArcs";
 import { DIVISION_ZONES } from "@/data/division";
 import { nycBoroughFeatures, patchCentroids, usStateFeatures, worldFeatures } from "@/data/geo";
 import nycBasemap from "@/data/nyc-basemap.json";
-import { NYC_POIS } from "@/data/pois";
+import { NYC_POIS, POI_KIND_LABEL } from "@/data/pois";
 import {
   labelPx,
   layoutMapLabels,
@@ -358,7 +358,7 @@ export function useMapData({
           kind: "poi",
           x: x + 6 * u,
           y: y + 3 * u,
-          text: poi.name,
+          text: `${poi.name} · ${POI_KIND_LABEL[poi.kind]}`,
           fontPx: labelFont,
           anchor: "start",
         });

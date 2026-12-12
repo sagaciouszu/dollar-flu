@@ -3,6 +3,8 @@ import { SegmentedMeter, StatLine, type Tone } from "@/components/shd/kit";
 import { InfoTip } from "@/components/ui-hints/InfoTip";
 import { CONDITION_THRESHOLDS } from "@/lib/condition";
 import { LOAD_STATUS, statusOfLoad } from "@/lib/status";
+import { activeInterventions } from "@/sim/interventions";
+import { MEASURES } from "@/sim/model/measures";
 import type { CashPressure } from "@/sim/money";
 import { useSandbox } from "@/store/sandbox";
 import { ConditionInstrument, type LoadTrend, useSituationReadout } from "./ConditionInstrument";
@@ -47,7 +49,26 @@ const HINTS = {
     "The social cost of restrictions. The longer and harsher they run, the higher it climbs: protests, court challenges and people ignoring orders follow.",
   cash: "Why cash is on the board: this disease spreads on money. Deaths, fear and bank runs move more cash, and more cash means more infection. A bank holiday or a deposit guarantee calms it.",
   trend: "Which way hospital use is moving since the last day.",
+  directives:
+    "Every measure in force right now, how long it has run and what it is doing. Temporary measures can be renewed or lifted in Controls; standing orders are permanent.",
 } as const;
+
+/** What one in-force measure is doing, in the measure registry's own numbers. */
+function effectOf(entry: ReturnType<typeof activeInterventions>[number]): string {
+  const def = MEASURES[entry.kind];
+  const parts: string[] = [];
+  const contact = def.contactAtFull * entry.strength;
+  if (contact > 0) parts.push(`CONTACT -${Math.round(contact * 100)}%`);
+  if (def.travelAtFull)
+    parts.push(`TRAVEL -${Math.round(def.travelAtFull * entry.strength * 100)}%`);
+  // Surge raises effective capacity by 1.5x at full strength (engine capacity.ts).
+  if (entry.kind === "surge") parts.push(`CAPACITY +${Math.round(entry.strength * 150)}%`);
+  if (entry.severity) {
+    const { restriction, enforcement } = entry.severity;
+    parts.push(enforcement > 0 ? `R${restriction} · E${enforcement}` : `R${restriction}`);
+  }
+  return parts.length > 0 ? parts.join(" // ") : "IN FORCE";
+}
 
 /** One summary cell: a labelled, explained value with an optional meter. */
 function ResourceCell({
@@ -108,6 +129,8 @@ export function StatusRail() {
   const bindingTrust = Math.min(trustGovernment, trustPublicHealth);
   const strainState = strainMeta(strain);
   const cashState = CASH_META[cash];
+  const config = useSandbox((s) => s.config);
+  const active = activeInterventions(config, day);
 
   return (
     <div className="flex min-h-0 flex-col gap-3 overflow-y-auto pb-1">
@@ -176,6 +199,45 @@ export function StatusRail() {
           <Sparkline values={loadSeries} className="h-6 min-w-0 flex-1 text-primary" />
           <span className="hud-meta hud-meta-sub shrink-0">14D</span>
         </div>
+      </div>
+
+      <div className="flex flex-col gap-1 border-t border-border/60 pt-2">
+        <div className="flex items-center justify-between gap-2">
+          <InfoTip hint={HINTS.directives} side="left">
+            <span className="hud-meta hud-meta-sub">Active directives</span>
+          </InfoTip>
+          <span className="font-data text-xs tabular-nums text-muted-foreground">
+            {String(active.length).padStart(2, "0")}
+          </span>
+        </div>
+        {active.length === 0 ? (
+          <span className="text-xs text-muted-foreground">None in force</span>
+        ) : (
+          <ul className="flex flex-col gap-1.5">
+            {active.map((entry) => {
+              const duration =
+                entry.endDay === undefined
+                  ? `SINCE DAY ${entry.startDay} · OPEN`
+                  : `${Math.max(0, entry.endDay - day)} DAYS LEFT`;
+              return (
+                <li
+                  key={`${entry.kind}-${entry.startDay}`}
+                  className="flex flex-col gap-0.5 border-b border-border/30 pb-1 last:border-b-0 last:pb-0"
+                >
+                  <span className="flex items-baseline justify-between gap-2">
+                    <span className="hud-title min-w-0 truncate text-xs">
+                      {MEASURES[entry.kind].label}
+                    </span>
+                    <span className="shrink-0 font-data text-xs tabular-nums text-muted-foreground">
+                      {duration}
+                    </span>
+                  </span>
+                  <span className="font-data text-xs text-muted-foreground">{effectOf(entry)}</span>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </div>
 
       <div className="flex flex-col gap-2 border-t border-border/60 pt-2">

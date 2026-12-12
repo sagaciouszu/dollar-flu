@@ -77,20 +77,30 @@ export function MapStage({ focused = false, onToggleFocus }: MapStageProps = {})
             ]
           : [],
       );
-    return [
-      {
-        id: "patient-zero",
-        patch: seedLocation ?? "US-NY-NYC-MN",
-        label: "Patient zero",
-        severity: "danger",
-        level: levelForRegion(seedLocation ?? "US-NY-NYC-MN"),
-        // The Manhattan patch is the whole borough; the story starts in
-        // Abel's Department Store, so pin the exact store instead of the centroid.
-        point:
-          (seedLocation ?? "US-NY-NYC-MN") === "US-NY-NYC-MN" ? ABELS_DEPARTMENT_STORE : undefined,
-      },
-      ...pins,
-    ];
+    // The index is not a known place until the cluster is reported: no pin
+    // before the event that names it.
+    const indexReported = events.some(
+      (event) =>
+        event.day <= day && (event.id === "index-cluster" || event.id === "canon-index-cluster"),
+    );
+    const zeroPin: MapMilestone[] = indexReported
+      ? [
+          {
+            id: "patient-zero",
+            patch: seedLocation ?? "US-NY-NYC-MN",
+            label: "Patient zero",
+            severity: "danger",
+            level: levelForRegion(seedLocation ?? "US-NY-NYC-MN"),
+            // The Manhattan patch is the whole borough; the story starts in
+            // Abel's Department Store, so pin the exact store instead of the centroid.
+            point:
+              (seedLocation ?? "US-NY-NYC-MN") === "US-NY-NYC-MN"
+                ? ABELS_DEPARTMENT_STORE
+                : undefined,
+          },
+        ]
+      : [];
+    return [...zeroPin, ...pins];
   }, [events, seedLocation, day]);
 
   const { travelLinks, roadFlow } = useMemo(() => {

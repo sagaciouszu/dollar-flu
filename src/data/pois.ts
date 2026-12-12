@@ -6,6 +6,14 @@ export interface Poi {
   lat: number;
 }
 
+/** Plain words beside a POI name: nobody should have to know what "Penn" is. */
+export const POI_KIND_LABEL: Record<Poi["kind"], string> = {
+  airport: "airport",
+  hub: "transit hub",
+  hospital: "hospital",
+  vault: "cash vault",
+};
+
 export const NYC_POIS: Poi[] = [
   { id: "jfk", name: "JFK", kind: "airport", lon: -73.7781, lat: 40.6413 },
   { id: "lga", name: "LaGuardia", kind: "airport", lon: -73.874, lat: 40.7769 },
