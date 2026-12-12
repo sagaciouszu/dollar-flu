@@ -1,4 +1,4 @@
-import { geoOrthographic, geoPath } from "d3-geo";
+import { geoGraticule10, geoOrthographic, geoPath } from "d3-geo";
 import type { Feature, FeatureCollection } from "geojson";
 import { Application, Container, type FederatedPointerEvent, Graphics } from "pixi.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -44,6 +44,7 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
   const appRef = useRef<Application | null>(null);
   const layerRef = useRef<Container | null>(null);
   const graphicsRef = useRef(new Map<PatchId, Graphics>());
+  const gridRef = useRef<Graphics | null>(null);
   const rotationRef = useRef({ lon: 74, lat: -30 });
   const dragRef = useRef<{ x: number; y: number } | null>(null);
   const propsRef = useRef(props);
@@ -84,6 +85,31 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
     const host = hostRef.current;
     if (host) host.dataset.regions = String(regions.length);
 
+    // The sphere's skeleton: a graticule under the regions so the globe reads
+    // as a globe at day zero, when every infection fill is near-black.
+    if (globeProjection) {
+      if (!gridRef.current) {
+        gridRef.current = new Graphics();
+        layer.addChild(gridRef.current);
+      }
+      const grid = gridRef.current;
+      grid.clear();
+      geoPath(
+        globeProjection,
+        geoContext({
+          beginPath: () => {},
+          moveTo: (x, y) => grid.moveTo(x, y),
+          lineTo: (x, y) => grid.lineTo(x, y),
+          closePath: () => grid.closePath(),
+          arc: (x, y, radius) => grid.circle(x, y, radius),
+        }),
+      )(geoGraticule10());
+      grid.setStrokeStyle({ width: 0.5, color: 0x6b7378, alpha: 0.45 });
+      grid.stroke();
+    } else if (gridRef.current) {
+      gridRef.current.clear();
+    }
+
     for (const region of regions) {
       let graphics = graphicsRef.current.get(region.patchId);
       if (!graphics) {
@@ -116,7 +142,7 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
         color: current.fillFor(region.patchId, current.epiFor(region.patchId), region.population),
       });
       graphics.fill();
-      graphics.setStrokeStyle({ width: active ? 2 : 0.6, color: active ? 0xffffff : 0x8a9298 });
+      graphics.setStrokeStyle({ width: active ? 2 : 0.8, color: active ? 0xffffff : 0x9aa2a8 });
       graphics.stroke();
     }
   }, [regions, width, height]);
