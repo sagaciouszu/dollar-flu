@@ -118,7 +118,9 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
       if (mapData && !globeProjection) {
         drawPixiBasemap({ container: basemapRef.current, data: mapData, scale });
       } else {
-        basemapRef.current.removeChildren().forEach((child) => child.destroy());
+        basemapRef.current.removeChildren().forEach((child) => {
+          child.destroy();
+        });
       }
     }
     if (markersRef.current) {
@@ -132,7 +134,9 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
           onSelect: current.onSelect,
         });
       } else {
-        markersRef.current.removeChildren().forEach((child) => child.destroy());
+        markersRef.current.removeChildren().forEach((child) => {
+          child.destroy();
+        });
       }
     }
 
