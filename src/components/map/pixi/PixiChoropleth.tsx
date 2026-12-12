@@ -1,6 +1,7 @@
+import { geoOrthographic, geoPath } from "d3-geo";
 import type { Feature, FeatureCollection } from "geojson";
 import { Application, Container, type FederatedPointerEvent, Graphics } from "pixi.js";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { geoContext } from "@/components/map/pixi/geo-context";
 import type { ProjectedMap } from "@/components/map/projection";
 import type { PatchEpi, PatchId, PatchTree } from "@/sim/types";
@@ -10,6 +11,9 @@ import type { PatchEpi, PatchId, PatchTree } from "@/sim/types";
  * with hover, selection and a screen-reader mirror of every region as a real
  * button. It is experimental and opt-in (?renderer=pixi), because WebGL is
  * unavailable in tests and some machines; MapLayers falls back to SVG.
+ *
+ * At world level it becomes a geoscape: an orthographic globe that turns on
+ * its own and can be dragged, the way the XCOM world map invites survey.
  */
 export interface PixiChoroplethProps {
   features: FeatureCollection;
@@ -23,27 +27,30 @@ export interface PixiChoroplethProps {
   onHover?: (id: PatchId | null, point?: { clientX: number; clientY: number }) => void;
   width: number;
   height: number;
+  /** World level: render and turn an orthographic globe. */
+  globe?: boolean;
 }
 
-export function PixiChoropleth({
-  features,
-  viewNodeIds,
-  tree,
-  epiFor,
-  projection,
-  fillFor,
-  selected,
-  onSelect,
-  onHover,
-  width,
-  height,
-}: PixiChoroplethProps) {
+interface Region {
+  patchId: PatchId;
+  feature: Feature;
+  name: string;
+  population: number;
+}
+
+export function PixiChoropleth(props: PixiChoroplethProps) {
+  const { features, viewNodeIds, tree, width, height } = props;
   const hostRef = useRef<HTMLDivElement>(null);
   const appRef = useRef<Application | null>(null);
   const layerRef = useRef<Container | null>(null);
+  const graphicsRef = useRef(new Map<PatchId, Graphics>());
+  const rotationRef = useRef({ lon: 74, lat: -30 });
+  const dragRef = useRef<{ x: number; y: number } | null>(null);
+  const propsRef = useRef(props);
+  propsRef.current = props;
   const [ready, setReady] = useState(false);
 
-  const regions = useMemo(() => {
+  const regions = useMemo<Region[]>(() => {
     const byGeoKey = new Map<string, PatchId>();
     for (const id of viewNodeIds) {
       const geoKey = tree.nodes.get(id)?.geoKey;
@@ -58,6 +65,61 @@ export function PixiChoropleth({
     });
   }, [features, tree, viewNodeIds]);
 
+  const draw = useCallback(() => {
+    const app = appRef.current;
+    const layer = layerRef.current;
+    if (!app || !layer) return;
+    const current = propsRef.current;
+    const scale = Math.min(app.screen.width / width, app.screen.height / height);
+    layer.scale.set(scale);
+    layer.position.set(
+      (app.screen.width - width * scale) / 2,
+      (app.screen.height - height * scale) / 2,
+    );
+    const globeProjection = current.globe
+      ? geoOrthographic()
+          .rotate([rotationRef.current.lon, rotationRef.current.lat])
+          .fitSize([width, height], { type: "Sphere" })
+      : null;
+    const host = hostRef.current;
+
+    for (const region of regions) {
+      let graphics = graphicsRef.current.get(region.patchId);
+      if (!graphics) {
+        graphics = new Graphics();
+        graphics.eventMode = "static";
+        graphics.cursor = "pointer";
+        graphics.on("pointertap", () => propsRef.current.onSelect(region.patchId));
+        graphics.on("pointerover", (event: FederatedPointerEvent) => {
+          const rect = host?.getBoundingClientRect();
+          propsRef.current.onHover?.(region.patchId, {
+            clientX: (rect?.left ?? 0) + event.global.x,
+            clientY: (rect?.top ?? 0) + event.global.y,
+          });
+        });
+        graphics.on("pointerout", () => propsRef.current.onHover?.(null));
+        graphicsRef.current.set(region.patchId, graphics);
+        layer.addChild(graphics);
+      }
+      graphics.clear();
+      const surface = {
+        moveTo: (x: number, y: number) => graphics?.moveTo(x, y),
+        lineTo: (x: number, y: number) => graphics?.lineTo(x, y),
+        closePath: () => graphics?.closePath(),
+        arc: (x: number, y: number, radius: number) => graphics?.circle(x, y, radius),
+      };
+      if (globeProjection) geoPath(globeProjection, geoContext(surface))(region.feature);
+      else current.projection.contextPath(geoContext(surface))(region.feature);
+      const active = region.patchId === current.selected;
+      graphics.setFillStyle({
+        color: current.fillFor(region.patchId, current.epiFor(region.patchId), region.population),
+      });
+      graphics.fill();
+      graphics.setStrokeStyle({ width: active ? 2 : 0.6, color: active ? 0xffffff : 0x8a9298 });
+      graphics.stroke();
+    }
+  }, [regions, width, height]);
+
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
@@ -68,7 +130,6 @@ export function PixiChoropleth({
       .init({ backgroundAlpha: 0, resizeTo: host, antialias: true, preference: "webgl" })
       .then(() => {
         if (disposed) {
-          // StrictMode double-mount: the first app may resolve after cleanup.
           if (app.renderer) app.destroy(true, { children: true });
           return;
         }
@@ -76,6 +137,38 @@ export function PixiChoropleth({
         const layer = new Container();
         app.stage.addChild(layer);
         layerRef.current = layer;
+        // Drag to turn the globe; the stage owns the gesture so regions keep
+        // their own click handling.
+        app.stage.eventMode = "static";
+        app.stage.hitArea = app.screen;
+        app.stage.on("pointerdown", (event: FederatedPointerEvent) => {
+          dragRef.current = { x: event.global.x, y: event.global.y };
+        });
+        app.stage.on("globalpointermove", (event: FederatedPointerEvent) => {
+          const drag = dragRef.current;
+          if (!drag) return;
+          rotationRef.current.lon += (event.global.x - drag.x) * 0.3;
+          rotationRef.current.lat = Math.max(
+            -60,
+            Math.min(60, rotationRef.current.lat - (event.global.y - drag.y) * 0.3),
+          );
+          dragRef.current = { x: event.global.x, y: event.global.y };
+          draw();
+        });
+        app.stage.on("pointerup", () => {
+          dragRef.current = null;
+        });
+        app.stage.on("pointerupoutside", () => {
+          dragRef.current = null;
+        });
+        // Idle survey turn: slow, mechanical, paused while the player drags.
+        let frame = 0;
+        app.ticker.add(() => {
+          frame += 1;
+          if (!propsRef.current.globe || dragRef.current || frame % 6 !== 0) return;
+          rotationRef.current.lon += 0.15;
+          draw();
+        });
         setReady(true);
       })
       .catch((error: unknown) => {
@@ -85,69 +178,28 @@ export function PixiChoropleth({
       disposed = true;
       appRef.current = null;
       layerRef.current = null;
+      graphicsRef.current.clear();
       // Only destroy a fully initialised app; destroying mid-init throws in
       // Pixi's resize plugin.
       if (app.renderer) app.destroy(true, { children: true });
     };
-  }, []);
+  }, [draw]);
 
   useEffect(() => {
-    const app = appRef.current;
-    const layer = layerRef.current;
-    if (!ready || !app || !layer) return;
-    for (const child of layer.removeChildren()) child.destroy();
-    const scale = Math.min(app.screen.width / width, app.screen.height / height);
-    layer.scale.set(scale);
-    layer.position.set(
-      (app.screen.width - width * scale) / 2,
-      (app.screen.height - height * scale) / 2,
-    );
-    const host = hostRef.current;
-
-    for (const region of regions) {
-      const graphics = new Graphics();
-      graphics.eventMode = "static";
-      graphics.cursor = "pointer";
-      projection.contextPath(
-        geoContext({
-          beginPath: () => {},
-          moveTo: (x, y) => graphics.moveTo(x, y),
-          lineTo: (x, y) => graphics.lineTo(x, y),
-          closePath: () => graphics.closePath(),
-          arc: (x, y, radius) => graphics.circle(x, y, radius),
-        }),
-      )(region.feature);
-      const active = region.patchId === selected;
-      graphics.setFillStyle({
-        color: fillFor(region.patchId, epiFor(region.patchId), region.population),
-      });
-      graphics.fill();
-      graphics.setStrokeStyle({ width: active ? 2 : 0.6, color: active ? 0xffffff : 0x8a9298 });
-      graphics.stroke();
-      graphics.on("pointertap", () => onSelect(region.patchId));
-      if (onHover) {
-        const report = (event: FederatedPointerEvent) => {
-          const rect = host?.getBoundingClientRect();
-          onHover(region.patchId, {
-            clientX: (rect?.left ?? 0) + event.global.x,
-            clientY: (rect?.top ?? 0) + event.global.y,
-          });
-        };
-        graphics.on("pointerover", report);
-        graphics.on("pointermove", report);
-        graphics.on("pointerout", () => onHover(null));
-      }
-      layer.addChild(graphics);
-    }
-  }, [ready, regions, projection, fillFor, epiFor, selected, onSelect, onHover, width, height]);
+    if (ready) draw();
+  }, [ready, draw, props.fillFor, props.epiFor, props.selected]);
 
   return (
     <div className="absolute inset-0">
-      <div ref={hostRef} className="absolute inset-0" aria-hidden="true" />
+      <div
+        ref={hostRef}
+        className="absolute inset-0 cursor-grab active:cursor-grabbing"
+        aria-hidden="true"
+      />
       <ul className="sr-only">
         {regions.map((region) => (
           <li key={region.patchId}>
-            <button type="button" onClick={() => onSelect(region.patchId)}>
+            <button type="button" onClick={() => props.onSelect(region.patchId)}>
               {region.name}
             </button>
           </li>

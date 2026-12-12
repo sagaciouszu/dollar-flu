@@ -11,6 +11,7 @@ import {
   SEVERITY_SHAPE,
 } from "@/components/map/markers";
 import { pixiEnabled } from "@/components/map/pixi/pixi-flag";
+
 import { RegionLabels } from "@/components/map/RegionLabels";
 import { RoadsLayer } from "@/components/map/RoadsLayer";
 import { SelectionReticle } from "@/components/map/SelectionReticle";
@@ -156,11 +157,7 @@ export function MapLayers({
             <RoadsLayer projection={projection} states={features} tree={tree} flow={roadFlow} />
           </g>
         )}
-        {level === 2 && (
-          <g className={dim("roads")}>
-            <RoadsLayer projection={projection} states={features} tree={tree} flow={roadFlow} />
-          </g>
-        )}
+
         {level === 2 && (
           <g className={dim("division")}>
             <DivisionOverlay
