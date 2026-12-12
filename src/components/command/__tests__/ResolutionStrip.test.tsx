@@ -4,7 +4,10 @@ import { ResolutionStrip } from "@/components/command/ResolutionStrip";
 import { useSandbox } from "@/store/sandbox";
 
 beforeEach(() => useSandbox.getState().applyPreset("canon"));
-afterEach(() => useSandbox.getState().closeArchive());
+afterEach(() => {
+  useSandbox.getState().closeArchive();
+  useSandbox.getState().setRailTab("dossier");
+});
 
 type MeasureKind =
   | "travelIntl"
@@ -56,7 +59,8 @@ it("counts every queued item but lists at most five, then opens the log", async 
   expect(screen.getByText(/NEXT DAY \/\/ 6 QUEUED/)).toBeInTheDocument();
   expect(screen.getAllByRole("listitem")).toHaveLength(5);
   await userEvent.click(screen.getByRole("button", { name: /\+1 MORE/i }));
-  expect(useSandbox.getState().archiveOpen).toBe(true);
+  expect(useSandbox.getState().railTab).toBe("log");
+  expect(useSandbox.getState().archiveOpen).toBe(false);
 });
 
 it("moves between items with the arrow keys, one expanded at a time", async () => {

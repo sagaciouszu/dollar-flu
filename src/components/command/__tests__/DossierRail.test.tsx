@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, vi } from "vitest";
 import { DossierRail } from "@/components/command/DossierRail";
@@ -16,6 +16,7 @@ beforeEach(() => {
     day: 0,
     level: 2,
     playing: false,
+    railTab: "dossier",
   });
 });
 
@@ -28,6 +29,12 @@ it("is present with all three tabs", () => {
   expect(screen.getByRole("tab", { name: /dossier/i })).toBeInTheDocument();
   expect(screen.getByRole("tab", { name: /inbox/i })).toBeInTheDocument();
   expect(screen.getByRole("tab", { name: /log/i })).toBeInTheDocument();
+});
+
+it("follows the rail tab set from the store", () => {
+  render(<DossierRail />);
+  act(() => useSandbox.getState().setRailTab("inbox"));
+  expect(screen.getByText(/no incidents queued/i)).toBeInTheDocument();
 });
 
 it("shows an empty state with an action in the inbox", async () => {

@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect } from "react";
 import { useSituationReadout } from "@/components/command/ConditionInstrument";
 import { DossierBody } from "@/components/dashboard/EventDossier";
 import { LogBody } from "@/components/dashboard/EventFeed";
@@ -7,9 +7,7 @@ import { eventKey } from "@/lib/event-key";
 import { mergeFeed } from "@/lib/feed";
 import { DEFAULT_INTERRUPT_BUDGET, tierOf } from "@/lib/triage";
 import type { EventRecord, EventSeverity } from "@/sim/types";
-import { useSandbox } from "@/store/sandbox";
-
-export type RailTab = "dossier" | "inbox" | "log";
+import { type RailTab, useSandbox } from "@/store/sandbox";
 
 const SEVERITY_GLYPH: Record<EventSeverity, { glyph: string; text: string }> = {
   info: { glyph: "●", text: "text-info" },
@@ -43,13 +41,14 @@ export function DossierRail() {
   const level = useSandbox((s) => s.level);
   const openDossier = useSandbox((s) => s.openDossier);
   const stepOnce = useSandbox((s) => s.stepOnce);
+  const tab = useSandbox((s) => s.railTab);
+  const setTab = useSandbox((s) => s.setRailTab);
   const { condition } = useSituationReadout();
-  const [tab, setTab] = useState<RailTab>("dossier");
 
   // Opening a dossier from the map, the feed or the inbox brings the rail to it.
   useEffect(() => {
     if (dossierEvent) setTab("dossier");
-  }, [dossierEvent]);
+  }, [dossierEvent, setTab]);
 
   const handled = new Set(directives.map((entry) => entry.eventId));
   const queued = events

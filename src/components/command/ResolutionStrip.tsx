@@ -48,7 +48,7 @@ export function ResolutionStrip() {
   const history = useSandbox((s) => s.history);
   const threads = useSandbox((s) => s.threads);
   const stepOnce = useSandbox((s) => s.stepOnce);
-  const openArchive = useSandbox((s) => s.openArchive);
+  const setRailTab = useSandbox((s) => s.setRailTab);
   const [expanded, setExpanded] = useState<string | null>(null);
   const listRef = useRef<HTMLOListElement>(null);
   const detailId = useId();
@@ -145,7 +145,7 @@ export function ResolutionStrip() {
                 variant="ghost"
                 size="sm"
                 className="hud-meta shrink-0"
-                onClick={() => openArchive()}
+                onClick={() => setRailTab("log")}
               >
                 {`+${hidden} MORE`}
               </BracketButton>

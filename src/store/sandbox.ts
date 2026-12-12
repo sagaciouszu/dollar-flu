@@ -32,6 +32,9 @@ export const PATCH_TREE = buildPatchTree(POPULATION_ROWS, PATCH_META);
 
 export type Speed = 1 | 4 | 16 | 64;
 
+/** Which dossier-rail panel is showing. UI-only, like the archive overlay. */
+export type RailTab = "dossier" | "inbox" | "log";
+
 export interface ScenarioLike {
   config: RunConfig;
 }
@@ -81,6 +84,9 @@ export interface SandboxState extends RunState {
   archiveEntry: string | null;
   openArchive: (id?: string) => void;
   closeArchive: () => void;
+  /** Active dossier-rail panel; lets any surface send the rail to a panel. */
+  railTab: RailTab;
+  setRailTab: (tab: RailTab) => void;
   applyPreset: (id: PresetId) => void;
   start: (config: RunConfig) => void;
   play: () => void;
@@ -209,6 +215,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
       dossierEvent: null,
       archiveOpen: false,
       archiveEntry: null,
+      railTab: "dossier",
 
       focusEvent: (focusedEvent) => set({ focusedEvent }),
       openDossier: (dossierEvent) => {
@@ -228,6 +235,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         set({ archiveOpen: true, ...(id === undefined ? {} : { archiveEntry: id }) });
       },
       closeArchive: () => set({ archiveOpen: false }),
+      setRailTab: (railTab) => set({ railTab }),
       applyPreset: (id) => {
         debugLog.info("run", "preset applied", { preset: id });
         set({
