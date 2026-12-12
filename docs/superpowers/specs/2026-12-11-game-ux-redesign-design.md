@@ -286,6 +286,25 @@ Event families and their evidence sources:
 - **People** (The Division canon): named officials, teams and patients whose
   fate the player can affect; archive entries unlock their dossiers.
 
+### Vaccine arc
+
+The vaccine can fail. `vaccineEfficacy` already exists as a run parameter, and
+the canon preset sets it to 0: the stockpile vaccine does not protect against
+the chimera, which is the lore-accurate outcome.
+
+- Stages: release -> trial read -> failure, partial or success -> fallout ->
+  retrial decision -> outcome. At most two retrials.
+- Fallout: public-health trust falls, rumour events amplify, adherence drops,
+  protest may fire, and the archive gains the failed-trial entries.
+- Retrial is a decision with real options: re-issue mass vaccination, fall back
+  to ring vaccination, or accept the failure. Success is represented by an
+  event enacting a stronger, longer mass-vaccination measure - never by
+  editing disease parameters.
+- The existing safety-shock and rumour events are the base this extends.
+- The verdict records trials, failures and doses wasted.
+- A future engine project can make efficacy dynamic; this push stays
+  content-only.
+
 Every event choice must change state or foreclose a later option. A "hold"
 choice is allowed only when it has a named cost ("hold: hospitals exceed
 capacity in 4 days"). No choice exists just to consume time.

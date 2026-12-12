@@ -1562,6 +1562,72 @@ git commit -m "fix(command): keyboard pins, focus reveals and reduced motion"
 
 ---
 
+### Task 18: Vaccine trial, failure and retrial arc
+
+**Files:**
+
+- Modify: `src/sim/events.ts`
+- Modify: `src/sim/model/archive.ts`
+- Create: `src/sim/__tests__/vaccine-arc.test.ts`
+
+**Interfaces:**
+
+- Produces event ids: `vaccine-trial-failure`, `vaccine-fallout`, `vaccine-retrial-offer`, `vaccine-retrial-result`.
+- Consumes: existing `EventDef.requires`, `EventDef.when`, `EventDef.effects.measure`, `EventDef.effects.trustPublicHealth`, `repeat`, `archiveId`.
+
+- [ ] **Step 1: Write the failing test**
+
+```ts
+import { DEFAULT_EVENTS } from "@/sim/events";
+import { archiveById } from "@/sim/model/archive";
+
+const byId = (id: string) => DEFAULT_EVENTS.find((event) => event.id === id);
+
+it("chains a failed trial to a retrial offer and result", () => {
+  expect(byId("vaccine-trial-failure")).toBeDefined();
+  expect(byId("vaccine-retrial-offer")?.requires).toContain("vaccine-trial-failure");
+  expect(byId("vaccine-retrial-result")?.requires).toContain("vaccine-retrial-offer");
+});
+it("models failure with a measure pause and a trust cost, never a parameter edit", () => {
+  const failure = byId("vaccine-trial-failure");
+  expect(failure?.effects?.measure?.kind).toBe("massVax");
+  expect(failure?.effects?.measure?.strength).toBe(0);
+  expect(failure?.effects?.trustPublicHealth).toBeLessThan(0);
+});
+it("links the arc to real archive entries", () => {
+  for (const id of ["vaccine-trial-failure", "vaccine-retrial-offer", "vaccine-retrial-result"]) {
+    const archiveId = byId(id)?.archiveId;
+    expect(archiveId).toBeDefined();
+    expect(archiveById(archiveId!)).toBeDefined();
+  }
+});
+```
+
+- [ ] **Step 2: Run to verify it fails**
+
+Run: `~/.bun/bin/bun run test -- src/sim/__tests__/vaccine-arc.test.ts`
+Expected: FAIL - the event ids are missing.
+
+- [ ] **Step 3: Implement**
+
+- `vaccine-trial-failure`: requires `vaccine-release`; fires when mass vaccination is active at strength > 0 and `vaccineEfficacy === 0`; effects `{ trustPublicHealth: -0.08, measure: { kind: "massVax", strength: 0, days: 21 } }`.
+- `vaccine-fallout`: requires the failure; `repeat: { cooldownDays: 30, max: 2 }`; effects `{ trustPublicHealth: -0.04 }`; body carries the rumour, recall and protest consequences; archive entry.
+- `vaccine-retrial-offer`: requires the failure; `actions: ["mass-vax" equivalents available today]` - use the existing mass/ring vaccination directives; archive entry.
+- `vaccine-retrial-result`: requires the retrial offer; fires 21 days later when a mass-vaccination entry exists at strength > 0; if `trustPublicHealth >= 0.4` it enacts `{ kind: "massVax", strength: 0.45, days: 60 }` and `trustPublicHealth: +0.05`, otherwise it enacts strength 0 for 21 days again and costs trust; `repeat.max: 2` caps the arc at two retrials.
+- Add archive entries for the failure, fallout, retrial and success in existing chapters with provenance tags; no engine or share-code change.
+
+- [ ] **Step 4: Run to verify it passes**
+
+Run: `~/.bun/bin/bun run test -- src/sim/__tests__/vaccine-arc.test.ts src/sim/__tests__/archive.test.ts`
+Expected: PASS.
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add src/sim/events.ts src/sim/model/archive.ts src/sim/__tests__/vaccine-arc.test.ts
+git commit -m "feat(lore): vaccine failure, fallout and retrial arc"
+```
+
 ## Self-review notes
 
 - Spec coverage: command board (Tasks 6-9), permanent dossier (8), day clock and autoplay (10), condition ladder and collapse (2, 7), forecast (3, 9), triage (5, 14), branching (4, 13), verdict and statistics (15), start-state sharing and fresh seeds (1), archive meta (16), accessibility and responsive (17), CI gates (every task).
