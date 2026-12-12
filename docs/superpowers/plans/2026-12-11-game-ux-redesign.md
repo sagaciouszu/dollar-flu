@@ -208,7 +208,7 @@ describe("conditionOf", () => {
     expect(conditionOf({ ...base, hospitalLoad: 1.6 }).id).toBe("collapsed");
   });
   it("never returns a cause below critical", () => {
-    expect(conditionOf({ ...base, hospitalLoad: 0.85 }).cause).toBeNull();
+    expect(conditionOf({ ...base, hospitalLoad: 0.85, loadYesterday: 0.85 }).cause).toBeNull();
   });
 });
 ```
