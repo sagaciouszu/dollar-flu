@@ -1,0 +1,196 @@
+import { INTERVENTION_LABELS } from "@/lib/labels";
+import { formatCompact } from "@/lib/series";
+import { activeOf, emptyEpi } from "@/sim/aggregate";
+import { cashPressure, cashRelieved } from "@/sim/money";
+import { resolveTrust } from "@/sim/resources";
+import type { EventSeverity, InterventionKind, PatchEpi, RunConfig, Snapshot } from "@/sim/types";
+
+/**
+ * The resolution strip's next-day forecast: what tomorrow looks like, read
+ * from the last two engine snapshots and the run config. Pure and
+ * deterministic - it never advances or clones the engine, so every number is
+ * a projection of the observed trend, not a second epi model.
+ */
+export type ForecastKind = "capacity" | "deaths" | "cash" | "measure" | "thread" | "event";
+
+export interface ForecastItem {
+  id: string;
+  kind: ForecastKind;
+  order: number;
+  label: string;
+  detail: string;
+  severity: EventSeverity;
+  value?: string;
+  range?: [number, number];
+}
+
+export interface ForecastInput {
+  day: number;
+  config: RunConfig;
+  snapshot: Snapshot;
+  previous: Snapshot | null;
+  pending: PendingTransmission[];
+}
+
+/** The minimum a follow-up needs; ScheduledTransmission (Task 4) is assignable to it. */
+export interface PendingTransmission {
+  id: string;
+  dueDay: number;
+  title: string;
+}
+
+/**
+ * Stable order of the strip: capacity leads because it is the failure that
+ * ends a run, threads trail because they are follow-ups rather than state.
+ */
+export const FORECAST_ORDER: Record<ForecastKind, number> = {
+  capacity: 0,
+  cash: 1,
+  deaths: 2,
+  measure: 3,
+  thread: 4,
+  event: 5,
+};
+
+/** Load bands shared with the capacity readouts: full above 1, tight at 0.8. */
+const LOAD_DANGER = 1;
+const LOAD_WARNING = 0.8;
+
+/** Measures whose expiry reopens movement between patches. */
+const TRAVEL_KINDS: ReadonlySet<InterventionKind> = new Set([
+  "travelDomestic",
+  "travelIntl",
+  "travelQuarantine",
+]);
+
+const percent = (load: number): string => `${Math.round(load * 100)}%`;
+
+/**
+ * Beds: project today's load one step along yesterday's slope. Only a rising
+ * load is worth forecasting - a flat or falling bed count needs no warning.
+ * The range is the slope's own uncertainty band, in percent of capacity.
+ */
+function capacityItem(
+  world: PatchEpi,
+  yesterday: PatchEpi | null,
+  config: RunConfig,
+): ForecastItem | null {
+  const capacityPer100k = config.params.capacityPer100k;
+  if (!yesterday || capacityPer100k <= 0) return null;
+  const load = world.h / capacityPer100k;
+  const loadYesterday = yesterday.h / capacityPer100k;
+  if (load <= loadYesterday) return null;
+  const delta = load - loadYesterday;
+  const projected = load + delta;
+  const severity: EventSeverity =
+    projected > LOAD_DANGER ? "danger" : projected >= LOAD_WARNING ? "warning" : "info";
+  return {
+    id: "capacity:world",
+    kind: "capacity",
+    order: FORECAST_ORDER.capacity,
+    label: "HOSPITAL CAPACITY",
+    detail: `Beds are projected ${percent(projected)} full tomorrow, up from ${percent(load)}; ${Math.round(activeOf(world))} people need care now and over-capacity care raises fatality.`,
+    severity,
+    value: percent(projected),
+    range: [(projected - delta) * 100, (projected + delta) * 100],
+  };
+}
+
+/**
+ * Deaths: only a positive yesterday-to-today delta is projected forward. The
+ * range is the same daily delta either side of the projected total.
+ */
+function deathsItem(world: PatchEpi, yesterday: PatchEpi | null): ForecastItem | null {
+  if (!yesterday) return null;
+  const delta = world.d - yesterday.d;
+  if (delta <= 0) return null;
+  const projected = world.d + delta;
+  return {
+    id: "deaths:world",
+    kind: "deaths",
+    order: FORECAST_ORDER.deaths,
+    label: "MORTALITY",
+    detail: `Deaths rose by ${formatCompact(delta)} yesterday; the toll is projected at ${formatCompact(projected)} tomorrow and keeps climbing while care is short.`,
+    severity: "warning",
+    value: formatCompact(projected),
+    range: [projected - delta, projected + delta],
+  };
+}
+
+/**
+ * Cash: the current regime, re-derived from the same inputs the engine's
+ * events use (US deaths, government trust, strain, relief). Only pressure
+ * worth acting on is listed; `normal` stays off the strip.
+ */
+function cashItem(snapshot: Snapshot, world: PatchEpi, config: RunConfig): ForecastItem | null {
+  const us = snapshot.aggregates.get("US") ?? world;
+  const regime = cashPressure({
+    usDeaths: us.d,
+    trust: resolveTrust(config, "contact"),
+    strain: config.strain ?? 0,
+    relieved: cashRelieved(config.interventions.map((entry) => entry.kind)),
+  });
+  if (regime === "normal") return null;
+  const run = regime === "run";
+  return {
+    id: `cash:${regime}`,
+    kind: "cash",
+    order: FORECAST_ORDER.cash,
+    label: run ? "BANK RUN" : "CASH HOARDING",
+    detail: run
+      ? "A bank run is under way; branches and payment systems may fail and supply chains seize up."
+      : "Deposit withdrawals are building; a run would freeze payments and the cash-dependent response.",
+    severity: run ? "danger" : "warning",
+    value: regime.toUpperCase(),
+  };
+}
+
+/** Measures whose end day is tomorrow: list each so the board can plan for the lapse. */
+function measureItems(input: ForecastInput): ForecastItem[] {
+  return input.config.interventions
+    .filter((entry) => entry.endDay === input.day + 1)
+    .map((entry) => {
+      const name = INTERVENTION_LABELS[entry.kind];
+      const consequence = TRAVEL_KINDS.has(entry.kind)
+        ? "travel resumes and new patches can be seeded again"
+        : "its protection lapses";
+      return {
+        id: `measure:${entry.kind}:${entry.startDay}`,
+        kind: "measure",
+        order: FORECAST_ORDER.measure,
+        label: name.toUpperCase(),
+        detail: `${name} ends tomorrow; ${consequence}.`,
+        severity: "info",
+      };
+    });
+}
+
+/** Pending follow-ups due tomorrow, in the order the thread system scheduled them. */
+function threadItems(input: ForecastInput): ForecastItem[] {
+  return input.pending
+    .filter((pending) => pending.dueDay === input.day + 1)
+    .map((pending) => ({
+      id: `thread:${pending.id}`,
+      kind: "thread",
+      order: FORECAST_ORDER.thread,
+      label: pending.title,
+      detail: `${pending.title} is due tomorrow; follow it up to keep the response ahead of it.`,
+      severity: "info",
+    }));
+}
+
+/** Everything the resolution strip should warn about for the next day, ordered. */
+export function forecastNextDay(input: ForecastInput): ForecastItem[] {
+  const world = input.snapshot.aggregates.get("WORLD") ?? emptyEpi();
+  const yesterday = input.previous?.aggregates.get("WORLD") ?? null;
+  const items: (ForecastItem | null)[] = [
+    capacityItem(world, yesterday, input.config),
+    cashItem(input.snapshot, world, input.config),
+    deathsItem(world, yesterday),
+    ...measureItems(input),
+    ...threadItems(input),
+  ];
+  return items
+    .filter((item): item is ForecastItem => item !== null)
+    .sort((a, b) => a.order - b.order);
+}
