@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { EpidemicCurve } from "@/components/dashboard/EpidemicCurve";
 import {
   BracketButton,
   DataList,
@@ -10,7 +11,18 @@ import { CONDITION_META } from "@/lib/condition";
 import { downloadCsv } from "@/lib/export";
 import { encodeShareCode, scenarioFromConfig } from "@/lib/scenario";
 import { formatCompact } from "@/lib/series";
-import { type RunEndReason, type RunStats, runStats, statsToCsv } from "@/lib/verdict";
+import {
+  directiveLedger,
+  measuresUsed,
+  nextRunSuggestion,
+  type RunEndReason,
+  type RunStats,
+  runRanking,
+  runStats,
+  statsToCsv,
+  verdictLine,
+  whoPaid,
+} from "@/lib/verdict";
 import { archiveById } from "@/sim/model/archive";
 import type { Level } from "@/sim/types";
 import { PATCH_TREE, useSandbox } from "@/store/sandbox";
@@ -109,6 +121,20 @@ export function RunVerdict({ stats: injectedStats }: RunVerdictProps = {}) {
     [verdictOpen, history, directives, events, config],
   );
   const stats = injectedStats ?? liveStats;
+  const population = PATCH_TREE.nodes.get("WORLD")?.population ?? 1;
+  const ranking = useMemo(
+    () => (stats ? runRanking({ stats, config, population }) : null),
+    [stats, config, population],
+  );
+  const ledger = useMemo(
+    () => (verdictOpen ? directiveLedger({ history, tree: PATCH_TREE, directives }) : []),
+    [verdictOpen, history, directives],
+  );
+  const paid = useMemo(
+    () => (verdictOpen ? whoPaid({ history, tree: PATCH_TREE, events }) : null),
+    [verdictOpen, history, events],
+  );
+  const measures = useMemo(() => (verdictOpen ? measuresUsed(config) : []), [verdictOpen, config]);
   const shareCode = useMemo(
     () => encodeShareCode(scenarioFromConfig("Run start", initialConfig)),
     [initialConfig],
@@ -174,7 +200,7 @@ export function RunVerdict({ stats: injectedStats }: RunVerdictProps = {}) {
         }}
         title="RUN VERDICT"
         subtitle="SHD after-action summary · statistics from the stored run record"
-        className="max-w-3xl"
+        className="max-w-4xl"
         footer={
           <>
             <Keycap label="Close">ESC</Keycap>
@@ -201,6 +227,135 @@ export function RunVerdict({ stats: injectedStats }: RunVerdictProps = {}) {
               </span>
               <p className="max-w-prose text-sm text-muted-foreground">{copy.line}</p>
             </div>
+
+            {ranking && (
+              <div data-testid="verdict-rank" className="flex flex-col gap-1">
+                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <span className="hud-title text-lg font-semibold">RANK {ranking.rank}</span>
+                  <span className="font-data text-xs tabular-nums text-muted-foreground">
+                    {ranking.score} / 100
+                  </span>
+                  <span className="text-sm text-muted-foreground">{verdictLine(ranking)}</span>
+                </div>
+                <div className="flex flex-wrap gap-x-4 gap-y-1 font-data text-xs uppercase tracking-widest text-muted-foreground">
+                  {ranking.dimensions.map((dimension) => (
+                    <span key={dimension.id}>
+                      {dimension.label}{" "}
+                      <span className="text-foreground tabular-nums">{dimension.score}</span>
+                    </span>
+                  ))}
+                </div>
+                <p className="max-w-prose text-sm text-muted-foreground">
+                  {nextRunSuggestion(ranking)}
+                </p>
+              </div>
+            )}
+
+            <section aria-label="Epidemic curve" className="flex flex-col gap-1">
+              <EpidemicCurve />
+            </section>
+
+            <section aria-label="Directives ledger" className="flex flex-col gap-1">
+              <SectionHeader title="DIRECTIVES LEDGER" />
+              {ledger.length === 0 ? (
+                <p className="hud-meta hud-meta-sub px-1">NO DIRECTIVES ISSUED</p>
+              ) : (
+                <DataList
+                  rows={ledger}
+                  columns={[
+                    { id: "day", label: "Day", render: (row) => `D${row.day}` },
+                    { id: "order", label: "Order", render: (row) => row.label },
+                    { id: "target", label: "Target", render: (row) => row.target },
+                    { id: "cost", label: "Cost", render: (row) => row.cost },
+                    {
+                      id: "outcome",
+                      label: "Outcome",
+                      align: "right",
+                      render: (row) => row.outcome,
+                    },
+                  ]}
+                  rowKey={(row) => row.key}
+                />
+              )}
+            </section>
+
+            {paid && (
+              <section aria-label="Who paid" className="flex flex-col gap-1">
+                <SectionHeader
+                  title="WHO PAID"
+                  actions={
+                    <span className="hud-meta hud-value tabular-nums">
+                      {formatCompact(paid.totalDeaths)} DEAD
+                    </span>
+                  }
+                />
+                {paid.places.length === 0 && paid.events.length === 0 ? (
+                  <p className="hud-meta hud-meta-sub px-1">NO NAMED LOSSES</p>
+                ) : (
+                  <div className="grid gap-3 px-1 sm:grid-cols-2">
+                    <div className="flex min-w-0 flex-col gap-1">
+                      <span className="hud-meta hud-meta-sub">PLACES</span>
+                      {paid.places.length === 0 ? (
+                        <span className="text-xs text-muted-foreground">NONE</span>
+                      ) : (
+                        <ul className="flex flex-col gap-0.5">
+                          {paid.places.map((place) => (
+                            <li
+                              key={place.id}
+                              className="flex items-baseline justify-between gap-2 text-sm"
+                            >
+                              <span className="min-w-0 truncate">{place.name}</span>
+                              <span className="font-data text-xs tabular-nums text-muted-foreground">
+                                {formatCompact(place.deaths)}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                    <div className="flex min-w-0 flex-col gap-1">
+                      <span className="hud-meta hud-meta-sub">TRANSMISSIONS</span>
+                      {paid.events.length === 0 ? (
+                        <span className="text-xs text-muted-foreground">NONE</span>
+                      ) : (
+                        <ul className="flex flex-col gap-0.5">
+                          {paid.events.map((entry) => (
+                            <li
+                              key={`${entry.day}-${entry.title}`}
+                              className="flex min-w-0 gap-2 text-sm"
+                            >
+                              <span className="shrink-0 font-data text-xs text-muted-foreground">
+                                D{entry.day}
+                              </span>
+                              <span className="min-w-0 truncate">{entry.title}</span>
+                              <span className="ml-auto shrink-0 font-data text-xs uppercase tracking-widest text-muted-foreground">
+                                {entry.place}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </section>
+            )}
+
+            <section aria-label="Measures used" className="flex flex-col gap-1">
+              <SectionHeader title="MEASURES USED" />
+              {measures.length === 0 ? (
+                <p className="hud-meta hud-meta-sub px-1">NO MEASURES ENACTED</p>
+              ) : (
+                <ul className="flex flex-wrap gap-x-4 gap-y-1 px-1 font-data text-xs uppercase tracking-widest text-muted-foreground">
+                  {measures.map((measure) => (
+                    <li key={`${measure.kind}-${measure.startDay}`}>
+                      <span className="text-foreground">{measure.label}</span> D{measure.startDay}
+                      {measure.endDay === undefined ? "+" : `-D${measure.endDay}`}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
 
             <section aria-label="Run statistics" className="flex flex-col gap-1">
               <SectionHeader
