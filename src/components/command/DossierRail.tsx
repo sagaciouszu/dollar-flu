@@ -192,86 +192,93 @@ export function DossierRail() {
 
   return (
     <aside aria-label="Dossier" className="flex min-h-0 flex-1 flex-col gap-2">
-      <TabStrip tabs={tabs} value={tab} onValueChange={(id) => setTab(id as RailTab)} />
+      <TabStrip
+        className="min-h-0 flex-1"
+        tabs={tabs}
+        value={tab}
+        onValueChange={(id) => setTab(id as RailTab)}
+      >
+        {arrivalQueue.length > 0 && (
+          <div className="flex items-center gap-2 border border-border/60 px-2 py-1 font-data text-xs uppercase tracking-widest">
+            <span aria-hidden="true" className="text-warning">
+              ▲
+            </span>
+            <span className="min-w-0 flex-1 truncate text-muted-foreground">
+              {arrivalQueue.length} TRANSMISSION{arrivalQueue.length === 1 ? "" : "S"} PENDING
+            </span>
+            <BracketButton size="sm" variant="bracket" onClick={revealNext}>
+              NEXT
+            </BracketButton>
+            <BracketButton size="sm" variant="ghost" onClick={dismissArrivals}>
+              DISMISS
+            </BracketButton>
+          </div>
+        )}
 
-      {arrivalQueue.length > 0 && (
-        <div className="flex items-center gap-2 border border-border/60 px-2 py-1 font-data text-xs uppercase tracking-widest">
-          <span aria-hidden="true" className="text-warning">
-            ▲
-          </span>
-          <span className="min-w-0 flex-1 truncate text-muted-foreground">
-            {arrivalQueue.length} TRANSMISSION{arrivalQueue.length === 1 ? "" : "S"} PENDING
-          </span>
-          <BracketButton size="sm" variant="bracket" onClick={revealNext}>
-            NEXT
-          </BracketButton>
-          <BracketButton size="sm" variant="ghost" onClick={dismissArrivals}>
-            DISMISS
-          </BracketButton>
-        </div>
-      )}
-
-      {tab === "dossier" && (
-        <div
-          key={`dossier-${dossierEvent ?? (latest ? eventKey(latest) : "empty")}`}
-          className="kit-anim-wipe min-h-0 flex-1 overflow-y-auto pb-1"
-        >
-          {selectedEvent ? (
-            <DossierBody event={selectedEvent} />
-          ) : latest ? (
-            <Dossier
-              title={latest.title}
-              meta={`D${latest.day} · ${latest.severity} · ${latest.patch ?? "aggregate"}`}
-              attribution={[latest.chapter, latest.topic].filter(Boolean).join(" · ") || undefined}
-            >
-              <p className="text-sm text-muted-foreground">{latest.body}</p>
-              <BracketButton
-                size="sm"
-                variant="bracket"
-                className="self-start"
-                onClick={() => openDossier(eventKey(latest))}
+        {tab === "dossier" && (
+          <div
+            key={`dossier-${dossierEvent ?? (latest ? eventKey(latest) : "empty")}`}
+            className="kit-anim-wipe min-h-0 flex-1 overflow-y-auto pb-1"
+          >
+            {selectedEvent ? (
+              <DossierBody event={selectedEvent} />
+            ) : latest ? (
+              <Dossier
+                title={latest.title}
+                meta={`D${latest.day} · ${latest.severity} · ${latest.patch ?? "aggregate"}`}
+                attribution={
+                  [latest.chapter, latest.topic].filter(Boolean).join(" · ") || undefined
+                }
               >
-                OPEN FULL DOSSIER
-              </BracketButton>
-            </Dossier>
-          ) : (
-            <EmptyState
-              title="No dossier on file"
-              body="No transmissions received."
-              action={
-                <div className="flex flex-wrap gap-2">
-                  <BracketButton size="sm" variant="bracket" onClick={stepPrimary}>
-                    ADVANCE DAY
-                  </BracketButton>
-                  <BracketButton size="sm" variant="ghost" onClick={openBriefing}>
-                    READ BRIEFING
-                  </BracketButton>
-                </div>
+                <p className="text-sm text-muted-foreground">{latest.body}</p>
+                <BracketButton
+                  size="sm"
+                  variant="bracket"
+                  className="self-start"
+                  onClick={() => openDossier(eventKey(latest))}
+                >
+                  OPEN FULL DOSSIER
+                </BracketButton>
+              </Dossier>
+            ) : (
+              <EmptyState
+                title="No dossier on file"
+                body="No transmissions received."
+                action={
+                  <div className="flex flex-wrap gap-2">
+                    <BracketButton size="sm" variant="bracket" onClick={stepPrimary}>
+                      ADVANCE DAY
+                    </BracketButton>
+                    <BracketButton size="sm" variant="ghost" onClick={openBriefing}>
+                      READ BRIEFING
+                    </BracketButton>
+                  </div>
+                }
+              />
+            )}
+          </div>
+        )}
+
+        {tab === "inbox" && (
+          <div key="inbox" className="kit-anim-wipe min-h-0 flex-1 overflow-y-auto pb-1">
+            <InboxPanel />
+          </div>
+        )}
+
+        {tab === "log" && (
+          <div key="log" className="kit-anim-wipe min-h-0 flex-1">
+            <LogBody
+              virtualize
+              className="min-h-0 flex-1"
+              emptyAction={
+                <BracketButton size="sm" variant="bracket" onClick={stepPrimary}>
+                  ADVANCE DAY
+                </BracketButton>
               }
             />
-          )}
-        </div>
-      )}
-
-      {tab === "inbox" && (
-        <div key="inbox" className="kit-anim-wipe min-h-0 flex-1 overflow-y-auto pb-1">
-          <InboxPanel />
-        </div>
-      )}
-
-      {tab === "log" && (
-        <div key="log" className="kit-anim-wipe min-h-0 flex-1">
-          <LogBody
-            virtualize
-            className="min-h-0 flex-1"
-            emptyAction={
-              <BracketButton size="sm" variant="bracket" onClick={stepPrimary}>
-                ADVANCE DAY
-              </BracketButton>
-            }
-          />
-        </div>
-      )}
+          </div>
+        )}
+      </TabStrip>
     </aside>
   );
 }

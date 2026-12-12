@@ -13,6 +13,8 @@ export interface TabStripProps {
   value: string;
   onValueChange: (id: string) => void;
   trailing?: ReactNode;
+  /** Panel content for the active tab, rendered inside the Base UI panel. */
+  children?: ReactNode;
   className?: string;
 }
 
@@ -22,10 +24,18 @@ export interface TabStripProps {
  * dark content, styled off Base UI's own data-active attribute - never a
  * JS-applied class. The Indicator is the single source of the active fill;
  * the Tab paints no background of its own and animates colour only.
- * Arrow keys move and activate (activateOnFocus); panels are the empty
- * anatomy the caller-facing strip carries, content lives elsewhere.
+ * Arrow keys move and activate (activateOnFocus). Children render inside the
+ * active panel, so tab content is associated with its tab for assistive
+ * technology instead of living as a sibling.
  */
-export function TabStrip({ tabs, value, onValueChange, trailing, className }: TabStripProps) {
+export function TabStrip({
+  tabs,
+  value,
+  onValueChange,
+  trailing,
+  children,
+  className,
+}: TabStripProps) {
   return (
     <Tabs.Root
       value={value}
@@ -61,7 +71,14 @@ export function TabStrip({ tabs, value, onValueChange, trailing, className }: Ta
         {trailing && <div className="ml-auto flex shrink-0 items-center gap-2">{trailing}</div>}
       </div>
       {tabs.map((tab) => (
-        <Tabs.Panel key={tab.id} value={tab.id} tabIndex={-1} />
+        <Tabs.Panel
+          key={tab.id}
+          value={tab.id}
+          tabIndex={-1}
+          className="flex min-h-0 min-w-0 flex-1 flex-col"
+        >
+          {tab.id === value ? children : null}
+        </Tabs.Panel>
       ))}
     </Tabs.Root>
   );
