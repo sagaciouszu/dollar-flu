@@ -63,11 +63,11 @@ Playtests with first-time players, and telemetry on where runs end. The sweep pr
 
 The partner approved the bundle. Canon now runs R0 3.5 (smallpox range 3.5-6), 10 initial infections and a 0.3 hospitalised fraction, and legitimacy drifts down daily with social strain (0.0015 at full strain) and with sustained hospital overload for public health.
 
-| Canon, 60 days | First 80% load | Peak load | Deaths |
-| --- | --- | --- | --- |
-| passive, before | D23 | 2374% | 2.48B |
-| passive, after | D29 | 528% | 880M |
-| balanced, after | D29 | 499% | 829M |
+| Canon, 60 days  | First 80% load | Peak load | Deaths |
+| --------------- | -------------- | --------- | ------ |
+| passive, before | D23            | 2374%     | 2.48B  |
+| passive, after  | D29            | 528%      | 880M   |
+| balanced, after | D29            | 499%      | 829M   |
 
 What moved: the first pressure day by six days, peak load by a factor of 4.5, deaths by two thirds, and balanced now leads passive by about 6% of deaths instead of 3%. What did not move: canon still saturates capacity and wipes out roughly a tenth of the population inside 60 days. That is the canon apocalypse working as designed, not a solved curve. Further flattening would need the incubation or the infectious period, both lore-backed, so the decision stops here.
 
