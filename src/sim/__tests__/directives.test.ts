@@ -33,6 +33,7 @@ it("maps each directive to its intervention kind", () => {
     "order-lockdown": "lockdown",
     "impose-curfew": "curfew",
     "quarantine-arrivals": "travelQuarantine",
+    "public-address": "reassurance",
   });
   expect(DIRECTIVES["bank-holiday"].intervention.days).toBe(14);
 });
@@ -49,6 +50,7 @@ it("prices every order at a quarter of its positive effect", () => {
     } else {
       expect(cost.trust).toBeGreaterThan(0);
     }
-    expect(cost.strain).toBeUndefined();
+    if (directive.strainDelta === undefined) expect(cost.strain).toBeUndefined();
+    else expect(cost.strain).toBe(directive.strainDelta);
   }
 });

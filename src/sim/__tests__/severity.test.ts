@@ -4,7 +4,7 @@ import { decodeShareCode, encodeShareCode } from "@/lib/scenario";
 import { TEST_CONFIG } from "@/sim/__tests__/helpers";
 import { OutbreakEngine } from "@/sim/engine";
 import { combinedModifier } from "@/sim/interventions";
-import { fatigueHalfLife, strainPerDay } from "@/sim/severity";
+import { fatigueHalfLife, STRAIN_DECAY_PER_DAY, strainPerDay } from "@/sim/severity";
 import { buildPatchTree } from "@/sim/tree";
 import type { Intervention, RunConfig } from "@/sim/types";
 
@@ -99,7 +99,8 @@ describe("strain accrual and detectors in the engine", () => {
     const perDay = strainPerDay(
       entry({ restriction: 3, enforcement: 1, legality: 0, coverage: 1 }),
     );
-    expect(engine.configRef.strain).toBeCloseTo(perDay * 10);
+    // Restrictions add strain; a quiet day lets it ease by the decay term.
+    expect(engine.configRef.strain).toBeCloseTo(perDay * 10 - STRAIN_DECAY_PER_DAY * 10);
   });
 
   it("accrues no strain without a severity profile", () => {
@@ -109,7 +110,8 @@ describe("strain accrual and detectors in the engine", () => {
   });
 
   it("fires a protest when strain is high and government trust is low, costing trust", () => {
-    const engine = makeEngine({ strain: 61, trustGovernment: 0.2 });
+    // Start clear of the 60 threshold: strain now decays 0.25/day.
+    const engine = makeEngine({ strain: 70, trustGovernment: 0.2 });
     engine.runTo(16);
     const protests = engine.events().filter((e) => e.id === "protest");
     expect(protests.length).toBeGreaterThanOrEqual(1);
@@ -188,7 +190,9 @@ describe("severity survives intervention edits through the store", () => {
 
     store.getState().advanceDays(5);
     expect(store.getState().config.strain).toBeGreaterThan(0);
-    expect(store.getState().config.strain).toBeCloseTo(strainPerDay(severityEntry) * 5);
+    expect(store.getState().config.strain).toBeCloseTo(
+      strainPerDay(severityEntry) * 5 - STRAIN_DECAY_PER_DAY * 5,
+    );
     expect(
       store.getState().config.interventions.find((i) => i.kind === "workplace")?.severity,
     ).toEqual(profile);
