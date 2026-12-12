@@ -62,7 +62,7 @@ function ShdMark() {
 }
 
 /** Run menu: the dialogs that used to live in the dashboard header. */
-function RunMenu() {
+export function RunMenu({ label }: { label?: string } = {}) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [debugOpen, setDebugOpen] = useState(false);
@@ -80,8 +80,16 @@ function RunMenu() {
         if (open) launchingRef.current = false;
       }}
     >
-      <DropdownMenuTrigger render={<Button size="icon" variant="ghost" aria-label="Run menu" />}>
-        <MoreHorizontal aria-hidden="true" />
+      <DropdownMenuTrigger
+        render={
+          label ? (
+            <BracketButton variant="ghost" size="sm" />
+          ) : (
+            <Button size="icon" variant="ghost" aria-label="Run menu" />
+          )
+        }
+      >
+        {label ?? <MoreHorizontal aria-hidden="true" />}
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align="end"

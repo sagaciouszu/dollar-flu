@@ -1,28 +1,22 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CollapseBanner } from "@/components/command/CollapseBanner";
 import { CommandBar } from "@/components/command/CommandBar";
 import { CommandShell } from "@/components/command/CommandShell";
+import { DossierRail } from "@/components/command/DossierRail";
+import { MapStage } from "@/components/command/MapStage";
+import { OperationsDeck } from "@/components/command/OperationsDeck";
 import { StatusRail } from "@/components/command/StatusRail";
 import { ArchiveOverlay } from "@/components/dashboard/ArchiveOverlay";
-import { EventDossier } from "@/components/dashboard/EventDossier";
-import { type MapMilestone, MapPanel } from "@/components/map/MapPanel";
 import { HudOverlay, isKitRoute, KeycapBar, KitGallery } from "@/components/shd/kit";
 import { Toaster } from "@/components/ui/sonner";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { appConfig } from "@/config/app";
-import { patchCentroids } from "@/data/geo";
-import { ABELS_DEPARTMENT_STORE } from "@/data/pois";
 import { eventKey } from "@/lib/event-key";
 import { PlaybackLoop } from "@/lib/playback";
 import { levelForRegion } from "@/lib/regions";
-import { roadFlowShares } from "@/lib/roads";
 import { decodeShareCode } from "@/lib/scenario";
-import { sumLeaves } from "@/sim/aggregate";
-import { surgedCapacityPer100k, surgeOf } from "@/sim/capacity";
-import { TRAVEL_SCALE } from "@/sim/engine";
-import { combinedModifier, HORIZON_DAYS } from "@/sim/interventions";
-import { buildTravelMatrix, HUB_BOOST, TRAVEL_CALIBRATION } from "@/sim/travel";
-import type { Level, PatchEpi, PatchId } from "@/sim/types";
+import { HORIZON_DAYS } from "@/sim/interventions";
+import type { Level } from "@/sim/types";
 import { PATCH_TREE, useSandbox } from "@/store/sandbox";
 
 const isLevel = (value: number): value is Level => value === 0 || value === 1 || value === 2;
@@ -79,6 +73,19 @@ function AppShell() {
     if (Number.isInteger(level) && isLevel(level)) useSandbox.getState().setLevel(level);
   }, []);
 
+  const level = useSandbox((s) => s.level);
+  const selected = useSandbox((s) => s.selectedPatch);
+
+  // Declared after the URL init effect on purpose: effects run in order, so a
+  // deep link is read before the app rewrites the query with the live view.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    url.searchParams.set("level", String(level));
+    if (selected) url.searchParams.set("region", selected);
+    else url.searchParams.delete("region");
+    window.history.replaceState(null, "", url);
+  }, [level, selected]);
+
   const [mapFocused, setMapFocused] = useState(false);
   const mapFocusedRef = useRef(false);
   mapFocusedRef.current = mapFocused;
@@ -118,116 +125,31 @@ function AppShell() {
         event.preventDefault();
         state.stepOnce();
       } else if (event.key >= "1" && event.key <= "4") {
-        state.setSpeed(speeds[Number(event.key) - 1]);
+        const digit = Number(event.key);
+        const dossier = state.dossierEvent
+          ? state.events.find((entry) => eventKey(entry) === state.dossierEvent)
+          : undefined;
+        const action = digit <= 3 ? dossier?.actions?.[digit - 1] : undefined;
+        // An open dossier with orders takes 1-3 for its orders; 4 and any
+        // dossier without orders keep the speed shortcuts.
+        if (dossier && action) {
+          event.preventDefault();
+          const issued = state.directives.some((entry) => entry.eventId === dossier.id);
+          if (state.day >= state.engine.day && !issued) {
+            state.issueDirective(action, {
+              eventId: dossier.id,
+              level: dossier.level,
+              patch: dossier.patch,
+            });
+          }
+          return;
+        }
+        state.setSpeed(speeds[digit - 1]);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
-
-  const engine = useSandbox((s) => s.engine);
-  const history = useSandbox((s) => s.history);
-  const day = useSandbox((s) => s.day);
-  const level = useSandbox((s) => s.level);
-  const params = useSandbox((s) => s.config.params);
-  const config = useSandbox((s) => s.config);
-  const seedLocation = useSandbox((s) => s.config.seedLocation);
-  const events = useSandbox((s) => s.events);
-  const focusedEvent = useSandbox((s) => s.focusedEvent);
-  const focusEvent = useSandbox((s) => s.focusEvent);
-  const selected = useSandbox((s) => s.selectedPatch);
-  const setLevel = useSandbox((s) => s.setLevel);
-  const selectPatch = useSandbox((s) => s.selectPatch);
-
-  useEffect(() => {
-    const url = new URL(window.location.href);
-    url.searchParams.set("level", String(level));
-    if (selected) url.searchParams.set("region", selected);
-    else url.searchParams.delete("region");
-    window.history.replaceState(null, "", url);
-  }, [level, selected]);
-
-  const snapshot = history.at(day);
-  const epiFor = useCallback(
-    (id: PatchId): PatchEpi => {
-      if (!snapshot) return engine.patchState(id);
-      const direct = snapshot.patches.get(id) ?? snapshot.aggregates.get(id);
-      if (direct) return direct;
-      return sumLeaves(PATCH_TREE, snapshot.patches, id);
-    },
-    [snapshot, engine],
-  );
-
-  const contactModifier = combinedModifier(config, day);
-  // The engine raises capacity under hospital surge; every readout gets the
-  // same effective parameters so "over capacity" means one thing.
-  const capacityPer100k = surgedCapacityPer100k(params, surgeOf(config, day));
-  const effectiveParams = useMemo(
-    () => (capacityPer100k === params.capacityPer100k ? params : { ...params, capacityPer100k }),
-    [params, capacityPer100k],
-  );
-
-  const milestones = useMemo<MapMilestone[]>(() => {
-    const pins: MapMilestone[] = events
-      .filter((event) => event.severity !== "info" && event.day <= day)
-      .slice(-8)
-      .flatMap((event) =>
-        event.patch
-          ? [
-              {
-                id: eventKey(event),
-                patch: event.patch,
-                label: event.title,
-                severity: event.severity,
-                level: event.level,
-                fresh: day >= event.day && day - event.day <= 2,
-              },
-            ]
-          : [],
-      );
-    return [
-      {
-        id: "patient-zero",
-        patch: seedLocation ?? "US-NY-NYC-MN",
-        label: "Patient zero",
-        severity: "danger",
-        level: levelForRegion(seedLocation ?? "US-NY-NYC-MN"),
-        // The Manhattan patch is the whole borough; the story starts in
-        // Abel's Department Store, so pin the exact store instead of the centroid.
-        point:
-          (seedLocation ?? "US-NY-NYC-MN") === "US-NY-NYC-MN" ? ABELS_DEPARTMENT_STORE : undefined,
-      },
-      ...pins,
-    ];
-  }, [events, seedLocation, day]);
-
-  const { travelLinks, roadFlow } = useMemo(() => {
-    if (level === 2) {
-      return {
-        travelLinks: [] as Array<{ from: [number, number]; to: [number, number]; weight: number }>,
-        roadFlow: new Map<PatchId, number>(),
-      };
-    }
-    const centroids = patchCentroids(PATCH_TREE);
-    const matrix = buildTravelMatrix(PATCH_TREE, level, centroids, {
-      totalDailyTravelers: TRAVEL_SCALE[level],
-      hubBoost: HUB_BOOST[level],
-      ...TRAVEL_CALIBRATION[level],
-    });
-    const links: Array<{ from: [number, number]; to: [number, number]; weight: number }> = [];
-    for (const [a, row] of matrix) {
-      for (const [b, flow] of row) {
-        if (a >= b) continue;
-        const ca = centroids.get(a);
-        const cb = centroids.get(b);
-        if (ca && cb) links.push({ from: ca, to: cb, weight: flow });
-      }
-    }
-    return {
-      travelLinks: links.sort((x, y) => y.weight - x.weight).slice(0, 36),
-      roadFlow: level === 1 ? roadFlowShares(matrix) : new Map<PatchId, number>(),
-    };
-  }, [level]);
 
   return (
     <TooltipProvider delay={0}>
@@ -242,35 +164,12 @@ function AppShell() {
         focused={mapFocused}
         bar={<CommandBar />}
         forecast={<CollapseBanner />}
-        dossier={<EventDossier />}
+        dossier={<DossierRail />}
         map={
-          <MapPanel
-            tree={PATCH_TREE}
-            level={level}
-            epiFor={epiFor}
-            params={effectiveParams}
-            contactModifier={contactModifier}
-            selected={selected}
-            onSelect={selectPatch}
-            onLevelChange={setLevel}
-            focused={mapFocused}
-            onToggleFocus={() => setMapFocused((value) => !value)}
-            links={travelLinks}
-            roadFlow={roadFlow}
-            milestones={milestones}
-            focusedMilestone={focusedEvent}
-            onMilestoneSelect={(id) => {
-              focusEvent(focusedEvent === id ? null : id);
-              const event = events.find((entry) => eventKey(entry) === id);
-              if (event?.patch) {
-                selectPatch(event.patch);
-                setLevel(levelForRegion(event.patch));
-              }
-            }}
-          />
+          <MapStage focused={mapFocused} onToggleFocus={() => setMapFocused((value) => !value)} />
         }
         status={<StatusRail />}
-        operations={<div />}
+        operations={<OperationsDeck />}
         keys={
           <KeycapBar
             className="mt-auto hidden shrink-0 sm:flex"
