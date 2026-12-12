@@ -139,3 +139,40 @@ function LiveConditionInstrument() {
   const { condition } = useSituationReadout();
   return <ConditionReadout condition={condition} />;
 }
+
+/**
+ * The compact condition readout for the command bar, shown below lg where
+ * the status rail is hidden: a chip from sm up and a plain condition line on
+ * the narrowest widths. Word and glyph always travel with the tone.
+ */
+export function ConditionChip({ condition }: { condition?: ConditionState }) {
+  if (condition) return <ConditionChipReadout condition={condition} />;
+  return <LiveConditionChip />;
+}
+
+function LiveConditionChip() {
+  const { condition } = useSituationReadout();
+  return <ConditionChipReadout condition={condition} />;
+}
+
+function ConditionChipReadout({ condition }: { condition: ConditionState }) {
+  return (
+    <span
+      role="note"
+      aria-label={`Condition: ${condition.label}`}
+      data-testid="condition-chip"
+      data-condition={condition.id}
+      data-tone={condition.tone}
+      className={cn(
+        "inline-flex min-w-0 items-center gap-1 font-data text-xs uppercase tracking-widest lg:hidden",
+        "sm:border sm:border-current sm:px-1.5 sm:py-0.5",
+        TONE_TEXT[condition.tone],
+      )}
+    >
+      <span aria-hidden="true" className="shrink-0">
+        {condition.glyph}
+      </span>
+      <span className="truncate">{condition.label}</span>
+    </span>
+  );
+}

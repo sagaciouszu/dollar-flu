@@ -45,3 +45,10 @@ it("switches the map level from the level tabs", async () => {
   await userEvent.click(screen.getByRole("tab", { name: "US" }));
   expect(useSandbox.getState().level).toBe(1);
 });
+
+it("shows the condition chip below lg", () => {
+  render(<CommandBar />);
+  const chip = screen.getByTestId("condition-chip");
+  expect(chip).toHaveTextContent(/STABLE/);
+  expect(chip).toHaveAccessibleName(/condition/i);
+});

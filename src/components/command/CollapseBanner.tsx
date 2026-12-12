@@ -1,5 +1,6 @@
 import type { ConditionState } from "@/lib/condition";
 import { cn } from "@/lib/utils";
+import { useSandbox } from "@/store/sandbox";
 import { useSituationReadout } from "./ConditionInstrument";
 
 const LEVERS = "SURGE BEDS, FLATTEN CONTACTS";
@@ -15,8 +16,11 @@ export function CollapseBanner({ condition }: { condition?: ConditionState }) {
 }
 
 function LiveCollapseBanner() {
+  const day = useSandbox((s) => s.day);
   const { condition } = useSituationReadout();
-  return <CollapseBannerContent condition={condition} />;
+  // Keying by day remounts the live region once per day, so role="status"
+  // announces the collapse state at most once a day instead of on every render.
+  return <CollapseBannerContent key={day} condition={condition} />;
 }
 
 function CollapseBannerContent({ condition }: { condition: ConditionState }) {
