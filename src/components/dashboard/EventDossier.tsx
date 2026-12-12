@@ -133,70 +133,89 @@ export function DossierBody({ event }: { event: EventRecord }) {
 
       {actions.length > 0 && (
         <div className="flex flex-col gap-2 border-t border-border/60 pt-2">
-          <div className="flex items-center justify-between gap-2">
-            <span className="hud-meta">Directives</span>
+          <div className="flex items-baseline justify-between gap-2 border-b border-border/60 pb-1">
+            <span className="hud-title text-sm font-semibold tracking-[0.2em] text-foreground uppercase">
+              Your move
+            </span>
             <span className="hud-meta hud-meta-sub">
-              {issued ? "ORDER ISSUED" : actions.length > 1 ? "SELECT ONE" : "SELECT TO ISSUE"}
+              {issued ? "ORDER ISSUED" : held ? "HELD" : actions.length + " OPTIONS"}
             </span>
           </div>
-          {actions.map((id, actionIndex) => {
-            const preview = previews[actionIndex];
-            const disabled = reviewing || issued !== undefined || preview.disabledReason !== null;
-            const issue = () =>
-              issueDirective(id, {
-                eventId: event.id,
-                level: event.level,
-                patch: event.patch,
-              });
-            return (
-              <div
-                key={id}
-                data-directive-id={id}
-                className="flex flex-col gap-1 border-l-2 border-border/60 py-1 pr-1 pl-2 transition-colors hover:border-primary/60 hover:bg-primary/5"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  {preview.permanent ? (
-                    <HoldButton
-                      variant="ghost"
-                      size="sm"
-                      className={controlClass}
-                      disabled={disabled}
-                      onConfirm={issue}
-                      reason="A standing order changes the run's rules for good and cannot be taken back. Hold to confirm."
+          {(issued !== undefined || held) && (
+            <div className="flex items-center gap-2 py-2">
+              <StatusTag status={issued ? "nominal" : "standby"}>
+                {issued ? "ISSUED" : "HELD"}
+              </StatusTag>
+              <span className="hud-title min-w-0 truncate text-sm">
+                {issued?.label ?? "No order"}
+              </span>
+            </div>
+          )}
+          {issued === undefined &&
+            !held &&
+            actions.map((id, actionIndex) => {
+              const preview = previews[actionIndex];
+              const disabled = reviewing || issued !== undefined || preview.disabledReason !== null;
+              const issue = () =>
+                issueDirective(id, {
+                  eventId: event.id,
+                  level: event.level,
+                  patch: event.patch,
+                });
+              return (
+                <div
+                  key={id}
+                  data-directive-id={id}
+                  className="flex min-h-11 flex-col gap-1 border-b border-border/40 py-2 transition-colors last:border-b-0 hover:bg-primary/5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      aria-hidden="true"
+                      className="flex size-5 shrink-0 items-center justify-center border border-primary/50 font-data text-xs text-primary"
                     >
-                      {preview.label}
-                    </HoldButton>
-                  ) : (
-                    <BracketButton
-                      variant="ghost"
-                      size="sm"
-                      className={controlClass}
-                      disabled={disabled}
-                      onClick={issue}
-                    >
-                      {preview.label}
-                    </BracketButton>
-                  )}
-                  <Keycap>{String(actionIndex + 1)}</Keycap>
-                </div>
-                <span className="flex flex-wrap gap-x-2 font-data text-xs uppercase tracking-widest">
-                  <span className="text-foreground">{preview.effect}</span>
-                  <span className="text-warning">{preview.cost}</span>
-                  <span className="text-muted-foreground">{preview.forecast}</span>
-                </span>
-                <span className="text-xs text-muted-foreground">
-                  {preview.permanent
-                    ? "Standing order - permanent for the run"
-                    : "Measure - temporary, can be renewed or lifted"}
-                </span>
-                {preview.disabledReason && (
-                  <span className="font-data text-xs uppercase tracking-widest text-warning">
-                    {preview.disabledReason}
+                      {actionIndex + 1}
+                    </span>
+                    {preview.permanent ? (
+                      <HoldButton
+                        variant="ghost"
+                        size="sm"
+                        className={controlClass}
+                        disabled={disabled}
+                        onConfirm={issue}
+                        reason="A standing order changes the run's rules for good and cannot be taken back. Hold to confirm."
+                      >
+                        {preview.label}
+                      </HoldButton>
+                    ) : (
+                      <BracketButton
+                        variant="ghost"
+                        size="sm"
+                        className={controlClass}
+                        disabled={disabled}
+                        onClick={issue}
+                      >
+                        {preview.label}
+                      </BracketButton>
+                    )}
+                  </div>
+                  <span className="flex flex-wrap gap-x-2 font-data text-xs uppercase tracking-widest">
+                    <span className="text-foreground">{preview.effect}</span>
+                    <span className="text-warning">{preview.cost}</span>
+                    <span className="text-muted-foreground">{preview.forecast}</span>
                   </span>
-                )}
-              </div>
-            );
-          })}
+                  <span className="text-xs text-muted-foreground">
+                    {preview.permanent
+                      ? "Standing order - permanent for the run"
+                      : "Measure - temporary, can be renewed or lifted"}
+                  </span>
+                  {preview.disabledReason && (
+                    <span className="font-data text-xs uppercase tracking-widest text-warning">
+                      {preview.disabledReason}
+                    </span>
+                  )}
+                </div>
+              );
+            })}
           {reviewing && (
             <p className="text-xs uppercase tracking-widest text-muted-foreground">
               Past day. Return to live to issue.
@@ -216,8 +235,8 @@ export function DossierBody({ event }: { event: EventRecord }) {
 
       {/* Doing nothing is only a choice when there is something else to
           choose. A read-only transmission is presented as the warning it is. */}
-      {actions.length > 0 && (
-        <div className="flex flex-col gap-1 border-l-2 border-border/60 py-1 pr-1 pl-2 transition-colors hover:border-primary/60 hover:bg-primary/5">
+      {actions.length > 0 && issued === undefined && !held && (
+        <div className="flex flex-col gap-1 border-t border-border/60 pt-1">
           <div className="flex items-center justify-between gap-2">
             <BracketButton
               variant="ghost"
@@ -298,6 +317,7 @@ export function DossierBody({ event }: { event: EventRecord }) {
       )}
 
       {/* One control bar, pinned to the bottom of the reading column. */}
+      <div aria-hidden="true" className="h-10 shrink-0" />
       <div className="sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t border-border/60 bg-background/95 px-2 py-1 backdrop-blur">
         <BracketButton
           size="sm"
