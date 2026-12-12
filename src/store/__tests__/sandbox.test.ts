@@ -279,14 +279,19 @@ it("auto-pauses autoplay when the condition is collapsing", () => {
   expect(store.getState().playing).toBe(false);
 });
 
-it("keeps autoplay running through a collapse when auto-pause is off", () => {
+it("pauses and opens the verdict on collapse even when auto-pause is off", () => {
   const store = createSandboxStore({ seed: () => 7 });
   store.getState().start({ ...PRESETS.canon, trust: 0, trustGovernment: 0, trustPublicHealth: 0 });
   store.getState().setAutoPause(false);
-  store.getState().advanceDays(4);
   store.getState().play();
   store.getState().advanceDays(1);
-  expect(store.getState().playing).toBe(true);
+  expect(store.getState().playing).toBe(false);
+  expect(store.getState().runEnd).toBe("collapsed");
+  expect(store.getState().verdictOpen).toBe(true);
+  // The collapse opens the verdict once; aftermath leaves it closed.
+  store.getState().continueAftermath();
+  store.getState().advanceDays(1);
+  expect(store.getState().verdictOpen).toBe(false);
 });
 
 it("reads the saved interruption budget when auto-pausing", () => {
