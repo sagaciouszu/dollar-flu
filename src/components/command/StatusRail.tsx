@@ -114,7 +114,7 @@ export function StatusRail() {
 
       <div className="flex flex-col gap-2 border-t border-border/60 pt-2">
         <span className="hud-meta hud-meta-sub">Resources</span>
-        <div className="grid grid-cols-2 gap-x-3 gap-y-2">
+        <div className="grid grid-cols-1 gap-y-2">
           <ResourceCell
             label="Beds"
             hint={HINTS.beds}

@@ -32,7 +32,7 @@ export function CommandShell({
   focused = false,
 }: CommandShellProps) {
   return (
-    <div className="flex min-h-dvh flex-col gap-2 p-2 board:h-dvh">
+    <div className="flex min-h-dvh flex-col gap-2 p-2">
       {bar}
       <div className="shrink-0">{forecast}</div>
       <main
@@ -40,7 +40,7 @@ export function CommandShell({
         className={
           focused
             ? "grid min-h-0 flex-1 grid-cols-1 grid-rows-1"
-            : "grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(240px,55%)_minmax(0,1fr)] board:grid-cols-[minmax(280px,360px)_minmax(0,1fr)_minmax(220px,280px)] board:grid-rows-1"
+            : "grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(240px,55%)_minmax(0,1fr)] board:min-h-[360px] board:grid-cols-[minmax(280px,360px)_minmax(0,1fr)_minmax(220px,280px)] board:grid-rows-1"
         }
       >
         {!focused && (
@@ -56,7 +56,10 @@ export function CommandShell({
           {map}
         </div>
         {!focused && (
-          <aside aria-label="Status" className="order-3 hidden min-h-0 flex-col board:flex">
+          <aside
+            aria-label="Status"
+            className="order-3 hidden min-h-0 flex-col board:flex board:border-l board:border-border/60 board:pl-3"
+          >
             {status}
           </aside>
         )}
