@@ -1135,7 +1135,7 @@ git commit -m "feat(dossier): stakes, cost and forecast on every choice"
 **Files:**
 
 - Modify: `src/sim/events.ts` (optional `act` field on `EventDef`/`EventRecord`)
-- Modify: `src/sim/types.ts` (optional `act?: 0 | 1 | 2 | 3 | 4 | 5`)
+- Modify: `src/sim/types.ts` (optional `act?: 0 | 1 | 2 | 3 | 4 | 5`; `voice?: "isac" | "analyst" | "human"`)
 - Modify: `src/sim/model/archive.ts` (link existing entries where missing)
 - Modify: `src/data/threads.ts` (branch follow-ups)
 - Create: `src/sim/__tests__/event-programme.test.ts`
@@ -1145,6 +1145,7 @@ git commit -m "feat(dossier): stakes, cost and forecast on every choice"
 
 - Produces: `EventRecord.act?: ActId`; `ACT_LABELS: Record<ActId, string>` in `src/sim/events.ts`. `ActId` is declared in `src/sim/types.ts` so the two modules do not cycle.
 - Produces: every branch in `BRANCHES` has at least one follow-up with `actions` or an archive id.
+- Produces: `EventRecord.voice?: "isac" | "analyst" | "human"`; an ISAC-voiced event body is at most two sentences and 20 words.
 
 - [ ] **Step 1: Write the failing test**
 
@@ -1160,6 +1161,11 @@ it("gives every branch follow-up a consequence", () => {
     for (const follow of branch.followUps)
       expect(Boolean(follow.actions?.length || follow.archiveId)).toBe(true);
 });
+it("keeps ISAC broadcasts clipped", () => {
+  for (const event of DEFAULT_EVENTS.filter((entry) => entry.voice === "isac")) {
+    expect(event.body.split(/[.!?]+/).filter(Boolean).length).toBeLessThanOrEqual(2);
+    expect(event.body.split(/\s+/).length).toBeLessThanOrEqual(20);
+});
 ```
 
 - [ ] **Step 2: Run to verify it fails**
@@ -1170,7 +1176,7 @@ Expected: FAIL - `act` undefined.
 - [ ] **Step 3: Implement**
 
 - Add `act?: ActId` to `EventDef` and `EventRecord` (optional; nothing serialises it into share codes).
-- Tag every `DEFAULT_EVENTS` entry by the act table in the spec (Emergence 0, Detection 1, First wave 2, Strain 3, Second wave 4, Endgame 5).
+- Tag every `DEFAULT_EVENTS` entry by the act table in the spec (Emergence 0, Detection 1, First wave 2, Strain 3, Second wave 4, Endgame 5), and set `voice` on each. Every ISAC-voiced body stays within two sentences and 20 words; anything longer is attributed to an analyst or a human document.
 - Every event with `archiveId` must resolve via `archiveById`; add a test.
 - Branch follow-ups: at least two per branch, each with a research-backed body sentence and either `actions` (a follow-up decision) or an `archiveId`. `requiresFlag` chains at least one follow-up so a path can persist for hundreds of days (e.g. schools closed -> household strain -> a later school-reopening decision only if the flag is still active).
 - Do not add new engine mechanics; only optional metadata and content.
@@ -1463,6 +1469,7 @@ git commit -m "feat(archive): persistent unlocks with sealed entries"
 - Create: `src/components/command/__tests__/command-a11y.test.tsx`
 - Modify: `src/index.css` (motion utilities only if missing)
 - Modify: any command component with a hover-only reveal.
+- Modify: `src/components/sandbox/ScenarioPanel.tsx` (reconcile copy: share, load and save all say start state).
 
 **Interfaces:**
 

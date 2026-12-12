@@ -300,6 +300,9 @@ per-patch state or change the share-code version.
   distance), attribution, orange action row, level, body, stats, related.
 - Three voices: ISAC for machine status (clipped, noun + state), human
   handlers for stakes and context, documents and archive entries for lore.
+- ISAC never broadcasts a paragraph: one idea, 2-8 words, two short sentences
+  at most. Longer copy is attributed to a human handler, an analyst or a
+  document.
 - Archive entries are the meta reward: their own overlay, grouped by chapter
   and subject, readable after the run.
 - Confidence is shown in fiction: canon reads SHD ARCHIVE, research reads
