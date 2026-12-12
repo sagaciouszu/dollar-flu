@@ -1,0 +1,149 @@
+import { PATCH_META, POPULATION_ROWS } from "@/data/populations";
+import { emptyEpi } from "@/sim/aggregate";
+import {
+  DEFAULT_EVENTS,
+  type EventContext,
+  type EventDef,
+  type EventMemory,
+  evaluateEvents,
+} from "@/sim/events";
+import { buildPatchTree } from "@/sim/tree";
+import type { Intervention, InterventionKind, PatchEpi } from "@/sim/types";
+
+const tree = buildPatchTree(POPULATION_ROWS, PATCH_META);
+
+const memory = (fired: string[] = []): EventMemory => ({
+  fired: new Set(fired),
+  lastDay: new Map(),
+  counts: new Map(),
+});
+
+const byId = new Map(DEFAULT_EVENTS.map((def) => [def.id, def]));
+const defById = (id: string): EventDef => {
+  const def = byId.get(id);
+  if (!def) throw new Error("missing event def " + id);
+  return def;
+};
+
+/** Earliest day a def can fire: its own floor plus every prerequisite's. */
+const effectiveEarliest = (id: string, seen: Set<string> = new Set()): number => {
+  if (seen.has(id)) throw new Error("prerequisite cycle at " + id);
+  const def = defById(id);
+  const next = new Set(seen).add(id);
+  const required = (def.requires ?? []).map((requiredId) => effectiveEarliest(requiredId, next));
+  return Math.max(def.minDay ?? 0, ...required);
+};
+
+const ALL_KINDS: InterventionKind[] = [
+  "isolation",
+  "ringVax",
+  "massVax",
+  "schoolClosure",
+  "workplace",
+  "masking",
+  "gatheringLimit",
+  "lockdown",
+  "curfew",
+  "travelDomestic",
+  "travelIntl",
+  "travelQuarantine",
+  "surge",
+  "bankHoliday",
+  "depositGuarantee",
+];
+
+const infected = (count: number): PatchEpi => ({
+  ...emptyEpi(),
+  e: [count, 0, 0],
+  i: [count, 0, 0],
+  h: count,
+  d: count,
+});
+
+/**
+ * A day-0 context built to satisfy every state condition it can: an enormous
+ * epidemic, no hospital capacity, every measure active (including a mass
+ * campaign and a legally vulnerable order), zero trust, maximum strain, a
+ * falling world trend and a travel measure that ended today.
+ */
+const hostileDayZero = (trust: number): EventContext => {
+  const entries: Intervention[] = [
+    {
+      kind: "massVax",
+      startDay: 0,
+      strength: 1,
+      severity: { restriction: 5, enforcement: 3, legality: 3, coverage: 1 },
+    },
+    {
+      kind: "lockdown",
+      startDay: 0,
+      strength: 1,
+      severity: { restriction: 5, enforcement: 3, legality: 3, coverage: 1 },
+    },
+    { kind: "travelIntl", startDay: 0, endDay: 0, strength: 1 },
+  ];
+  return {
+    day: 0,
+    tree,
+    aggregate: () => infected(1_000_000_000),
+    capacity: () => 0,
+    interventions: new Set(ALL_KINDS),
+    entries,
+    strain: 100,
+    trustGovernment: trust,
+    trustPublicHealth: trust,
+    vaccineReleased: true,
+    vaccineEfficacy: 0,
+    worldActiveDelta: -1,
+    worldActiveCasesFalling: true,
+    recentlyEndedEntries: [{ kind: "travelIntl", startDay: -10, endDay: 0, strength: 1 }],
+  };
+};
+
+describe("event timing floors", () => {
+  it("fires only the index cluster on day 0, even with every condition hostile", () => {
+    // Pretend every prerequisite has already fired (except the opening
+    // cluster itself), so only the day floors can hold the rest back.
+    const prerequisites = new Set(DEFAULT_EVENTS.flatMap((def) => def.requires ?? []));
+    prerequisites.delete("index-cluster");
+    for (const trust of [0, 0.1]) {
+      const fired = evaluateEvents(
+        DEFAULT_EVENTS,
+        hostileDayZero(trust),
+        memory([...prerequisites]),
+      );
+      expect(fired.map((event) => event.id)).toEqual(["index-cluster"]);
+    }
+  });
+
+  it("gives every non-opening event an effective earliest day after day 0", () => {
+    expect(effectiveEarliest("index-cluster")).toBe(0);
+    for (const def of DEFAULT_EVENTS) {
+      if (def.id === "index-cluster") continue;
+      expect(effectiveEarliest(def.id), def.id).toBeGreaterThan(0);
+    }
+  });
+
+  it("chains the WHO escalations behind their floors and prerequisites", () => {
+    expect(effectiveEarliest("pandemic-first-export")).toBeGreaterThanOrEqual(14);
+    expect(effectiveEarliest("pandemic-pheic")).toBeGreaterThanOrEqual(30);
+    expect(effectiveEarliest("pandemic-declared")).toBeGreaterThanOrEqual(45);
+    expect(defById("pandemic-first-export").requires).toContain("nyc-emergency");
+    expect(defById("pandemic-pheic").requires).toContain("pandemic-first-export");
+    expect(defById("pandemic-declared").requires).toContain("pandemic-pheic");
+  });
+
+  it("holds the pandemic declaration until its day and world-active gates", () => {
+    const worldCtx = (day: number, worldActive: number): EventContext => ({
+      day,
+      tree,
+      aggregate: (id) => (id === "WORLD" ? { ...emptyEpi(), i: [worldActive, 0, 0] } : emptyEpi()),
+      capacity: () => 1e9,
+      interventions: new Set(),
+    });
+    const def = defById("pandemic-declared");
+    expect(evaluateEvents([def], worldCtx(44, 20_000), memory(["pandemic-pheic"]))).toHaveLength(0);
+    expect(evaluateEvents([def], worldCtx(45, 5_000), memory(["pandemic-pheic"]))).toHaveLength(0);
+    expect(evaluateEvents([def], worldCtx(45, 20_000), memory(["pandemic-pheic"]))).toHaveLength(1);
+  });
+});

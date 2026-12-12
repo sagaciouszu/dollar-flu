@@ -147,6 +147,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
         "atm-shortage",
         "bank-failure",
         "deposit-guarantee",
+        "banker-memo",
       ],
     },
     related: ["GP-01-01", "GP-01-03"],
@@ -197,7 +198,9 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     register: "human",
     provenance: "inference",
     subject: { kind: "place", id: "new-york" },
-    unlocks: { eventIds: ["er-surge", "schools-closed", "nyc-hospitals-full"] },
+    unlocks: {
+      eventIds: ["er-surge", "schools-closed", "nyc-hospitals-full", "hospital-corridor"],
+    },
     related: ["GP-02-01", "GP-02-03"],
     sources: [
       DOSSIER +
@@ -318,7 +321,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     register: "human",
     provenance: "wiki",
     subject: { kind: "person", id: "rick-valassi" },
-    unlocks: { eventIds: ["pandemic-declared"] },
+    unlocks: { eventIds: ["pandemic-declared", "radio-call-in"] },
     related: ["GP-04-01", "GP-04-03"],
     sources: [
       DOSSIER +
@@ -395,7 +398,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     register: "analyst",
     provenance: "inference",
     subject: { kind: "agency", id: "public-health-authority" },
-    unlocks: { eventIds: ["misinformation-wave"] },
+    unlocks: { eventIds: ["misinformation-wave", "rumour-chain"] },
     related: ["GP-05-02", "GP-05-01"],
     sources: [
       DOSSIER + " section 6 (mass vaccination conducted under contested public messaging)",
@@ -507,7 +510,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     register: "analyst",
     provenance: "inference",
     subject: { kind: "agency", id: "shd" },
-    unlocks: { eventIds: ["court-invalidation"] },
+    unlocks: { eventIds: ["court-invalidation", "court-ruling"] },
     related: ["GP-03-01", "GP-06-02"],
     sources: [
       DOSSIER +
@@ -548,6 +551,107 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
       DOSSIER + " section 2 (canon: existing smallpox vaccines ineffective against the chimera)",
     ],
     body: "Analyst assessment: the confidence shock after the stockpile readout is larger than the readout itself. The recall notice - doses withdrawn from every site, lot numbers read aloud on the evening bulletins - lands in a population that queued for blocks. Rumours follow within days: that the vaccine caused the cases, that the trial was designed to fail, that the doses were never vaccine at all. Attendance at every medical intervention collapses, not just vaccination. Protests outside the sites turn into protests against the sites. Unknown: how much of the drop is the rumour and how much is the rational response to a product that did not work. Confidence: moderate. Recommendation: publish the null result in full, and do not ask this population to trust a second campaign on the strength of the same assurances.",
+  },
+
+  // Chapter II - additional ambient documents
+  {
+    id: "GP-02-05",
+    chapter: "02-seal",
+    title: "Television segment: outside the emergency room",
+    register: "human",
+    provenance: "inference",
+    subject: { kind: "place", id: "new-york" },
+    unlocks: { eventIds: ["tv-segment"] },
+    related: ["GP-02-02", "GP-02-03"],
+    sources: [
+      DOSSIER +
+        " section 4 (canon: symptoms emerged across NYC 1-5 December; hospitals overwhelmed within days)",
+      DOSSIER + " section 3 (canon: packed Black Friday crowds amplified initial spread)",
+    ],
+    body: "Television transcript, undated, local evening broadcast, speaker identified as a field reporter outside a Manhattan emergency department. \u201cThey will not let us inside, so I am describing the outside. There are more ambulances than curb. A man in a paper mask keeps telling the camera there is no reason to panic, and behind him the doors open and close like something is being loaded, not admitted. The hospital will not confirm a diagnosis. The city will not confirm a number. What I can confirm is the line of people waiting to be told which line to stand in. Back to you.\u201d",
+  },
+  {
+    id: "GP-02-06",
+    chapter: "02-seal",
+    title: "Cargo manifest, Port of Newark",
+    register: "human",
+    provenance: "inference",
+    subject: { kind: "place", id: "new-york" },
+    unlocks: { eventIds: ["shipping-manifest"] },
+    related: ["GP-02-03", "GP-01-02"],
+    sources: [
+      DOSSIER + " section 6 (canon: CERA ran field clinics, PPE and supply distribution)",
+      DOSSIER +
+        " section 3 (canon: bridges and tunnels barricaded, airspace closed, waterways blockaded)",
+    ],
+    body: "Cargo manifest, Port of Newark, page two of four. Entries for surgical masks, nitrile gloves, IV fluid and cold-chain crates are each marked delayed in the same block capitals. A handwritten margin note, initials illegible: \u201cClerk says the ship is anchored offshore. Clerk says the crew is not permitted ashore. Clerk says this is normal now. We are counting what arrived, not what was ordered, and what arrived is short by half.\u201d At the bottom, a reefer container is held pending inspection. No signature.",
+  },
+  // Chapter III - additional ambient document
+  {
+    id: "GP-03-04",
+    chapter: "03-dark-zone",
+    title: "Teacher's diary, week two",
+    register: "human",
+    provenance: "inference",
+    subject: { kind: "place", id: "new-york" },
+    unlocks: { eventIds: ["teacher-diary"] },
+    related: ["GP-02-02", "GP-06-02"],
+    sources: [
+      DOSSIER +
+        " section 4 (canon: symptoms and hospital pressure across NYC; clinical detail is wiki-grade)",
+      DOSSIER + " section 8 (wiki survivor texture; diary voice extrapolated)",
+    ],
+    body: "Diary page, undated, attributed to a Brooklyn schoolteacher, second week of the emergency. \u201cThe school is closed, so I teach from the kitchen table and grade what comes back through the door. Half my class has stopped answering. I keep the register open anyway, because attendance is the only roll call I know how to take and closing it feels like agreeing with the silence. One boy sends a photograph of his grandmother\u2019s mask hanging on a nail. He writes that she does not need it anymore. I do not know what to write back, so I write that I am glad he is safe, which is a sentence I cannot verify.\u201d",
+  },
+  // Chapter IV - additional ambient document
+  {
+    id: "GP-04-04",
+    chapter: "04-collapse",
+    title: "Court filing against the emergency",
+    register: "human",
+    provenance: "inference",
+    subject: { kind: "agency", id: "shd" },
+    unlocks: { eventIds: ["court-filing"] },
+    related: ["GP-06-03", "GP-03-01"],
+    sources: [
+      DOSSIER + " section 6 (canon: martial law and Directive 51 activation of the SHD)",
+      DOSSIER +
+        " section 7 (canon: Waller invoked Directive 51; the legal sequence beyond canon is inference)",
+    ],
+    body: "Complaint, Southern District of New York, caption and date redacted in this copy. The plaintiffs argue that the quarantine orders lack statutory authority, that no end date is stated, and that enforcement has been delegated to a force with no public accounting. The filing runs thirty pages of citations and attaches a single photograph: a checkpoint barrier with a hand-lettered sign. Paragraph forty-one concedes the emergency is real and argues that is precisely why the powers must be bounded. The government\u2019s response is not included. A clerk\u2019s stamp on the last page records receipt only.",
+  },
+  // Chapter V - additional ambient document
+  {
+    id: "GP-05-09",
+    chapter: "05-response",
+    title: "Vaccination site log, Queens",
+    register: "human",
+    provenance: "inference",
+    subject: { kind: "agency", id: "public-health-authority" },
+    unlocks: { eventIds: ["vaccination-queue"] },
+    related: ["GP-05-02", "GP-05-03"],
+    sources: [
+      DOSSIER +
+        " section 6 (canon: CERA mass vaccination with existing smallpox stockpiles did not work)",
+      DOSSIER + " section 2 (canon: existing smallpox vaccines ineffective against the chimera)",
+    ],
+    body: "Site log, CERA vaccination point, Queens, undated. The queue wraps two blocks and is mostly silent. Entries every fifteen minutes record the same counts: doses in cold chain, doses drawn, doses wasted when a vial is opened for too few arms. At the front a worker writes down questions verbatim. \u201cIf this is the one that works, why are there soldiers?\u201d \u201cDo I come back for the second one?\u201d \u201cIs it true about the money?\u201d The log answers none of them; it records that they were asked, and by how many people.",
+  },
+  // Chapter VI - additional ambient document
+  {
+    id: "GP-06-06",
+    chapter: "06-aftermath",
+    title: "CERA field memo: rumour control",
+    register: "human",
+    provenance: "inference",
+    subject: { kind: "agency", id: "public-health-authority" },
+    unlocks: { eventIds: ["cera-field-memo", "rumour-correction"] },
+    related: ["GP-03-03", "GP-05-04"],
+    sources: [
+      DOSSIER + " section 6 (canon: CERA field clinics and supply distribution under JTF command)",
+      DOSSIER + " section 8 (later canon: checkpoints became furniture; the long war continues)",
+    ],
+    body: "CERA field memorandum, Farley consolidation period, distribution to team leads. \u201cEffective immediately: answer questions with numbers where numbers exist and with the word unknown where they do not. Do not repeat a rumour in order to deny it. Do not promise a date you have not been given. Do not identify a body before the family has been notified, and do not use the word stable for a patient who is not. The population is keeping score. Every correction we make will be compared to what we said first, so say less and say it carefully.\u201d",
   },
 ];
 
