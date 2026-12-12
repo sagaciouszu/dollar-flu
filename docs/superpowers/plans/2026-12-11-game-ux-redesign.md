@@ -1408,36 +1408,34 @@ git commit -m "feat(verdict): end states, run statistics and csv export"
 
 ## Phase P5 - Meta and polish
 
-### Task 16: Archive unlocks that persist
+### Task 16: Archive entries scoped to the run
 
 **Files:**
 
-- Create: `src/lib/archive-unlocks.ts`
-- Create: `src/lib/__tests__/archive-unlocks.test.ts`
+- Create: `src/lib/archive-view.ts`
+- Create: `src/lib/__tests__/archive-view.test.ts`
 - Modify: `src/components/dashboard/ArchiveOverlay.tsx`
-- Modify: `src/components/shd/kit/ArchiveCard.tsx`
+- Modify: `src/components/shd/kit/ArchiveIndex.tsx`
+- Modify: `src/sim/model/archive.ts` (optional `timelineOrder`)
 - Modify: `src/store/sandbox.ts`
 - Modify: `src/components/command/RunVerdict.tsx`
-- Modify: `src/sim/model/archive.ts` (optional `timelineOrder`)
-- Modify: `src/components/shd/kit/ArchiveIndex.tsx`
 
 **Interfaces:**
 
-- Produces: `loadUnlocked(): Set<string>`, `unlock(id: string): Set<string>`, `isUnlocked(id: string, unlocked: Set<string>): boolean`, key `dollar-flu:archive-unlocked`.
-- Produces: `type ArchiveSort = "category" | "chronology"` and `sortArchive(entries: ArchiveEntry[], sort: ArchiveSort): ArchiveEntry[]`.
-- Consumes: `ARCHIVE_ENTRIES`, `archiveById`.
+- Produces: `type ArchiveSort = "category" | "chronology"`; `sortArchive(entries: ArchiveEntry[], sort: ArchiveSort): ArchiveEntry[]`; `visibleArchive(entries: ArchiveEntry[], activated: ReadonlySet<string>): ArchiveEntry[]`.
+- Produces in the store: `archiveActivated: ReadonlySet<string>`.
+- Consumes: `ARCHIVE_ENTRIES`, `archiveById`, `CHAPTERS`.
 
 - [ ] **Step 1: Write the failing test**
 
 ```ts
-it("persists an unlock", () => {
-  localStorage.clear();
-  unlock("GP-01-01");
-  expect(loadUnlocked().has("GP-01-01")).toBe(true);
-});
-it("falls back to an empty set on corrupt storage", () => {
-  localStorage.setItem("dollar-flu:archive-unlocked", "{oops");
-  expect(loadUnlocked().size).toBe(0);
+import { archiveById } from "@/sim/model/archive";
+import { sortArchive, visibleArchive } from "@/lib/archive-view";
+
+it("shows only entries activated in this run", () => {
+  const entries = [archiveById("GP-01-01")!, archiveById("GP-02-01")!];
+  expect(visibleArchive(entries, new Set(["GP-01-01"])).map((e) => e.id)).toEqual(["GP-01-01"]);
+  expect(visibleArchive(entries, new Set())).toHaveLength(0);
 });
 it("sorts by category or by chronology", () => {
   const a = { ...archiveById("GP-01-01")!, id: "A", timelineOrder: 20 };
@@ -1447,30 +1445,41 @@ it("sorts by category or by chronology", () => {
 });
 ```
 
+`src/store/__tests__/sandbox.test.ts` adds:
+
+```ts
+it("resets activated entries when a new scenario starts", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  store.setState({ archiveActivated: new Set(["GP-01-01"]) });
+  store.getState().applyPreset("canon");
+  expect(store.getState().archiveActivated.size).toBe(0);
+});
+```
+
 - [ ] **Step 2: Run to verify it fails**
 
-Run: `~/.bun/bin/bun run test -- src/lib/__tests__/archive-unlocks.test.ts`
-Expected: FAIL - cannot resolve module.
+Run: `~/.bun/bin/bun run test -- src/lib/__tests__/archive-view.test.ts src/store/__tests__/sandbox.test.ts`
+Expected: FAIL - cannot resolve `@/lib/archive-view`.
 
 - [ ] **Step 3: Implement**
 
-- `loadUnlocked` reads a JSON string array, validates it, returns a `Set`; `unlock` adds and writes.
-- When an event with `archiveId` arrives, `advanceOneDay` calls `unlock(archiveId)`.
-- `ArchiveOverlay` passes the set down; `ArchiveCard` renders a locked entry as `ENTRY SEALED // UNLOCK VIA FIELD EVENT` with the title and a redaction bar over the body (SHD redaction grammar), never hiding the entry entirely.
-- The verdict lists newly unlocked entries.
-- `ArchiveEntry.timelineOrder?: number` orders entries by the in-universe timeline when it differs from chapter order; entries without it fall back to registry order.
+- `archiveActivated` starts empty in `freshRun` and resets on every new run (`applyPreset`, `start`, `loadScenario`, `updateConfig`, `setParam`).
+- `advanceOneDay` adds each arrived event's `archiveId` to the set.
+- `ArchiveOverlay` renders `visibleArchive(entries, archiveActivated)` only; entries not activated in this run are not rendered at all. Empty state: `NO ENTRIES ACTIVATED IN THIS SCENARIO` with a `CONTINUE RUN` action.
 - `ArchiveIndex` gets one sort control, `SORT: CATEGORY | CHRONOLOGY` (a text `TabStrip`, not buttons). Category groups by `CHAPTERS` order then entry order; chronology sorts by `timelineOrder ?? registry index`. The selected entry survives a sort change.
+- `ArchiveEntry.timelineOrder?: number` orders entries by the in-universe timeline when it differs from chapter order.
+- The verdict lists the entries activated this run.
 
 - [ ] **Step 4: Run to verify it passes**
 
-Run: `~/.bun/bin/bun run test -- src/lib/__tests__/archive-unlocks.test.ts src/components/dashboard/__tests__/ArchiveOverlay.test.tsx`
+Run: `~/.bun/bin/bun run test -- src/lib/__tests__/archive-view.test.ts src/components/dashboard/__tests__/ArchiveOverlay.test.tsx src/store/__tests__/sandbox.test.ts`
 Expected: PASS.
 
 - [ ] **Step 5: Commit**
 
 ```bash
-git add src/lib/archive-unlocks.ts src/lib/__tests__/archive-unlocks.test.ts src/components/dashboard/ArchiveOverlay.tsx src/components/shd/kit/ArchiveCard.tsx src/sim/model/archive.ts src/components/shd/kit/ArchiveIndex.tsx src/store/sandbox.ts
-git commit -m "feat(archive): persistent unlocks with sealed entries"
+git add src/lib/archive-view.ts src/lib/__tests__/archive-view.test.ts src/components/dashboard/ArchiveOverlay.tsx src/components/shd/kit/ArchiveIndex.tsx src/sim/model/archive.ts src/store/sandbox.ts src/store/__tests__/sandbox.test.ts src/components/command/RunVerdict.tsx
+git commit -m "feat(archive): run-scoped entries with category or chronology sort"
 ```
 
 ### Task 17: Accessibility, motion and responsive pass

@@ -115,12 +115,12 @@ update the model -> read again
 Meta loop:
 
 ```text
-finish or abandon a run -> read the verdict -> unlock archive entries ->
+finish or abandon a run -> read the verdict ->
 choose a preset or parameter change -> begin again
 ```
 
-Bridges: the verdict feeds preset choice; archive entries feed lore interest;
-share codes and compare feed experimentation. A directive must change the next
+Bridges: the verdict feeds preset choice; the archive deepens the current run's
+story; share codes and compare feed experimentation. A directive must change the next
 day's state or it is decoration; the verdict must name decisions, not just
 scores.
 
@@ -306,9 +306,9 @@ per-patch state or change the share-code version.
 - Attribution is in-world and varied: a TV broadcast, a street rumour, a
   direct conversation quote, an analyst note, or a real-world parallel where
   it fits better. Long copy always has a named source; ISAC is never padded.
-- Archive entries are the meta reward: their own overlay, readable after
-  the run, sortable by category (chapter: Bank Notes, The Seal, ...) or in
-  chronological order.
+- Archive entries are the in-run codex: an entry is visible only once it has
+  been activated in the current scenario, and the overlay is sortable by
+  category (chapter: Bank Notes, The Seal, ...) or in chronological order.
 - Confidence is shown in fiction: canon reads SHD ARCHIVE, research reads
   ANALYST MODEL, placeholder reads AGENT NOTE.
 
@@ -414,7 +414,8 @@ When a run ends:
 - What you did: every directive, its day, its cost, its outcome.
 - Who paid: named people and places affected.
 - A verdict line and a rank, in ISAC/human voice.
-- Archive unlocks, the share code, and a next-run suggestion.
+- The archive entries activated this run, the share code, and a next-run
+  suggestion.
 
 This is where the story lands; it is not a stats page.
 
@@ -458,13 +459,14 @@ Follow the SHD contract exactly:
 - **P3 Events and dossier:** event programme, dossier anatomy, choices,
   archive.
 - **P4 Triage:** inbox, log, interruption settings, alerts.
-- **P5 Verdict:** run summary, archive unlocks, share code.
+- **P5 Verdict:** run summary, archive review, share code.
 - **P6 Polish:** accessibility, motion, performance, all widths, tests.
 
 ## Decisions made in review
 
-- Archive unlocks persist in localStorage; locked entries are shown redacted
-  (SHD redaction bars), not hidden.
+- Archive entries are scoped to the run: only entries activated in the current
+  scenario are visible, and a new run starts empty. This supersedes the earlier
+  persistence call.
 - Region selection contextualises agency-wide orders; it does not create
   per-region orders.
 - Trust readout shows both reservoirs; the condition ladder uses the lower.
