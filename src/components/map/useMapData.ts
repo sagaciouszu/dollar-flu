@@ -61,6 +61,8 @@ export interface MapPanelProps {
   params?: DiseaseParams;
   /** Contact modifier from active measures, so map Rt matches the KPI readout. */
   contactModifier?: number;
+  /** Government trust 0-1: the compliance lens's only input. */
+  trust?: number;
   selected: PatchId | null;
   onSelect: (id: PatchId) => void;
   onLevelChange: (level: Level) => void;

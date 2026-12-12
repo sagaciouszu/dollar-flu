@@ -1,6 +1,7 @@
 import { Map as MapIcon, Maximize, Minimize, Minus, Plus, Scan } from "lucide-react";
 import type { ReactNode, RefObject } from "react";
 import { SectionHeading } from "@/components/dashboard/SectionHeading";
+import { MAP_LENSES, type MapLens } from "@/components/map/lenses";
 import { MapLegend } from "@/components/map/MapLegend";
 import { LEVEL_LABELS, type MapData } from "@/components/map/useMapData";
 import { FrameHeader, FramePanel, Keycap, StatusTag, TabStrip } from "@/components/shd/kit";
@@ -14,6 +15,9 @@ import type { DiseaseParams, Level, PatchEpi, PatchId, PatchTree } from "@/sim/t
 export interface MapChromeProps {
   level: Level;
   onLevelChange: (level: Level) => void;
+  /** Active choropleth lens, one at a time. */
+  lens: MapLens;
+  onLensChange: (lens: MapLens) => void;
   data: MapData;
   view: { k: number };
   focused: boolean;
@@ -35,6 +39,8 @@ export interface MapChromeProps {
 export function MapChrome({
   level,
   onLevelChange,
+  lens,
+  onLensChange,
   data,
   view,
   focused,
@@ -85,6 +91,11 @@ export function MapChrome({
           ]}
           value={String(level)}
           onValueChange={(value) => onLevelChange(Number(value) as Level)}
+        />
+        <TabStrip
+          tabs={MAP_LENSES.map((entry) => ({ id: entry.id, label: entry.label }))}
+          value={lens}
+          onValueChange={(value) => onLensChange(value as MapLens)}
         />
         {features.features.length === 0 ? (
           <div className="flex h-80 items-center justify-center text-sm text-muted-foreground">
@@ -215,6 +226,7 @@ export function MapChrome({
             <div className="absolute right-2 bottom-2">
               <MapLegend
                 level={level}
+                lens={lens}
                 hidden={hiddenLayers}
                 onToggle={toggleLayer}
                 hasLinks={arcLinks.length > 0}

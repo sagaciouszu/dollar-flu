@@ -1,8 +1,6 @@
 // biome-ignore-all lint/a11y/useSemanticElements: interactive SVG map elements cannot be <button>
 import type { Feature, FeatureCollection } from "geojson";
 import { type MouseEvent, useMemo } from "react";
-import { prevalenceColor } from "@/components/map/colors";
-import { activeOf } from "@/sim/aggregate";
 import type { PatchEpi, PatchId, PatchTree } from "@/sim/types";
 
 interface ChoroplethLayerProps {
@@ -11,6 +9,8 @@ interface ChoroplethLayerProps {
   viewNodes: PatchId[];
   epiFor: (id: PatchId) => PatchEpi;
   pathFor: (feature: Feature) => string;
+  /** The active lens fill for one region. */
+  fillFor: (id: PatchId, state: PatchEpi, population: number) => string;
   selected: PatchId | null;
   onSelect: (id: PatchId) => void;
   onHover?: (id: PatchId | null, event?: MouseEvent) => void;
@@ -22,6 +22,7 @@ export function ChoroplethLayer({
   viewNodes,
   epiFor,
   pathFor,
+  fillFor,
   selected,
   onSelect,
   onHover,
@@ -54,13 +55,12 @@ export function ChoroplethLayer({
     <g className="choropleth">
       {regions.map((region) => {
         const state = epiFor(region.patchId);
-        const per100k = region.population > 0 ? (activeOf(state) / region.population) * 1e5 : 0;
         return (
           <g key={region.patchId}>
             <path
               d={region.path}
               className={`map-region${region.patchId === selected ? " selected" : ""}`}
-              fill={prevalenceColor(per100k)}
+              fill={fillFor(region.patchId, state, region.population)}
               tabIndex={0}
               role="button"
               aria-label={region.name}
