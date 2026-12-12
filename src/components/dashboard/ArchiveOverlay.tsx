@@ -51,7 +51,7 @@ export function ArchiveOverlay({
         <div className="flex flex-col items-start gap-2 py-4">
           <p className="hud-title text-sm font-semibold">NO ENTRIES ACTIVATED IN THIS SCENARIO</p>
           <p className="text-sm text-muted-foreground">
-            Archive entries are filed as events unfold. Continue the run and check back.
+            Entries file as events unfold. Continue the run.
           </p>
           <BracketButton size="sm" variant="solid" onClick={closeArchive}>
             CONTINUE RUN

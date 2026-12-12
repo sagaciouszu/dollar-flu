@@ -173,7 +173,7 @@ export function TransmissionFeed({
     return (
       <div className={cn("flex flex-col items-start gap-2 py-4", className)}>
         <p className="hud-title text-sm font-semibold">No transmissions logged</p>
-        <p className="text-sm text-muted-foreground">Nothing has come in on this channel yet.</p>
+        <p className="text-sm text-muted-foreground">Channel quiet. No traffic received.</p>
         {emptyAction}
       </div>
     );

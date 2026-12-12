@@ -198,7 +198,9 @@ export function StatusRail() {
           </span>
         </div>
         {active.length === 0 ? (
-          <span className="text-xs text-muted-foreground">None in force</span>
+          <span className="text-xs uppercase tracking-widest text-muted-foreground">
+            None in force
+          </span>
         ) : (
           <ul className="flex flex-col gap-1.5">
             {active.map((entry) => {

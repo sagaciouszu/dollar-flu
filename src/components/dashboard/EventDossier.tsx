@@ -197,7 +197,11 @@ export function DossierBody({ event }: { event: EventRecord }) {
               </div>
             );
           })}
-          {reviewing && <p className="text-xs text-muted-foreground">Return to live to issue.</p>}
+          {reviewing && (
+            <p className="text-xs uppercase tracking-widest text-muted-foreground">
+              Past day. Return to live to issue.
+            </p>
+          )}
         </div>
       )}
 
