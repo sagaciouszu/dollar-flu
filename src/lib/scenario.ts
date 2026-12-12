@@ -1,8 +1,26 @@
 import { z } from "zod";
+import { appConfig } from "@/config/app";
 import type { RunConfig } from "@/sim/types";
 
 export const SHARE_PREFIX = "DF1";
+export const CURRENT_VERSION = 1;
 const STORAGE_KEY = "dollar-flu.scenarios";
+
+type SharePayload = Record<string, unknown>;
+
+/** Brings a payload at version N to version N + 1. Add an entry when CURRENT_VERSION rises. */
+export const MIGRATIONS: Record<number, (payload: SharePayload) => SharePayload> = {};
+
+export class ShareCodeError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "ShareCodeError";
+  }
+}
+
+function supportedVersions(): string {
+  return Array.from({ length: CURRENT_VERSION }, (_, index) => index + 1).join(", ");
+}
 
 const ParamsSchema = z.object({
   r0: z.number(),
@@ -115,9 +133,10 @@ export const RunConfigSchema = z.object({
 /** A saved scenario is inputs only - never results. */
 export const ScenarioSchema = z
   .object({
-    v: z.literal(1),
+    v: z.literal(CURRENT_VERSION),
     name: z.string().min(1),
     createdAt: z.string(),
+    app: z.string().optional(),
     config: RunConfigSchema,
   })
   .strict();
@@ -140,25 +159,46 @@ function fromBase64Url(code: string): string {
 }
 
 export function encodeShareCode(scenario: Scenario): string {
-  return `${SHARE_PREFIX}.${toBase64Url(JSON.stringify(scenario))}`;
+  const payload = { ...scenario, v: CURRENT_VERSION, app: appConfig.version };
+  return `${SHARE_PREFIX}.${toBase64Url(JSON.stringify(payload))}`;
 }
 
 export function decodeShareCode(code: string): Scenario {
   const [prefix, payload] = code.trim().split(".");
   if (prefix !== SHARE_PREFIX || !payload) {
-    throw new Error("Invalid or corrupt share code");
+    throw new ShareCodeError("Invalid or corrupt share code");
   }
   let parsed: unknown;
   try {
     parsed = JSON.parse(fromBase64Url(payload));
   } catch {
-    throw new Error("Invalid or corrupt share code");
+    throw new ShareCodeError("Invalid or corrupt share code");
   }
-  const version = (parsed as { v?: unknown } | null)?.v;
-  if (version !== 1) {
-    throw new Error(`Unsupported share code version: ${String(version)}`);
+  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+    throw new ShareCodeError("Invalid or corrupt share code");
   }
-  return ScenarioSchema.parse(parsed);
+  const version = (parsed as { v?: unknown }).v;
+  if (typeof version !== "number" || !Number.isInteger(version) || version < 1) {
+    throw new ShareCodeError(
+      `Unsupported share code version: ${String(version)} (supported: ${supportedVersions()})`,
+    );
+  }
+  if (version > CURRENT_VERSION) {
+    throw new ShareCodeError(
+      `Unsupported share code version: ${version} (supported: ${supportedVersions()})`,
+    );
+  }
+  let migrated = parsed as SharePayload;
+  for (let from = version; from < CURRENT_VERSION; from += 1) {
+    const migrate = MIGRATIONS[from];
+    if (!migrate) {
+      throw new ShareCodeError(
+        `No migration from share code version ${from} (supported: ${supportedVersions()})`,
+      );
+    }
+    migrated = migrate(migrated);
+  }
+  return ScenarioSchema.parse({ ...migrated, v: CURRENT_VERSION });
 }
 
 function storageOrDefault(storage?: Storage): Storage {
@@ -191,7 +231,7 @@ export function loadScenario(name: string, storage?: Storage): Scenario | null {
 
 export function scenarioFromConfig(name: string, config: RunConfig): Scenario {
   return {
-    v: 1,
+    v: CURRENT_VERSION,
     name,
     createdAt: new Date().toISOString().slice(0, 10),
     config,

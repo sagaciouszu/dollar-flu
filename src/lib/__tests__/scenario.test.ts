@@ -1,9 +1,12 @@
+import { appConfig } from "@/config/app";
 import {
+  CURRENT_VERSION,
   decodeShareCode,
   encodeShareCode,
   listScenarios,
   loadScenario,
   type Scenario,
+  ShareCodeError,
   saveScenario,
   scenarioFromConfig,
 } from "@/lib/scenario";
@@ -33,13 +36,70 @@ const SCENARIO: Scenario = {
 };
 
 it("round-trips a scenario through a share code", () => {
-  expect(decodeShareCode(encodeShareCode(SCENARIO))).toEqual(SCENARIO);
+  const decoded = decodeShareCode(encodeShareCode(SCENARIO));
+  expect(decoded.config).toEqual(SCENARIO.config);
+  expect(decoded.name).toBe(SCENARIO.name);
+  expect(decoded.createdAt).toBe(SCENARIO.createdAt);
+  expect(decoded.v).toBe(CURRENT_VERSION);
+  expect(decoded.app).toBe(appConfig.version);
 });
 
 it("rejects corrupt and stale codes readably", () => {
   expect(() => decodeShareCode("DF1.not-base64!!")).toThrow(/invalid|corrupt/i);
   const stale = btoa(JSON.stringify({ v: 2, name: "x", createdAt: "2026-12-08", config: {} }));
   expect(() => decodeShareCode(`DF1.${stale}`)).toThrow(/version/i);
+});
+
+function shareCodeFor(payload: unknown): string {
+  return `DF1.${btoa(JSON.stringify(payload))}`;
+}
+
+function payloadOf(code: string): Record<string, unknown> {
+  const encoded = code.split(".")[1] ?? "";
+  const base64 = encoded.replace(/-/g, "+").replace(/_/g, "/");
+  const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4);
+  return JSON.parse(atob(padded));
+}
+
+it("decodes an existing v1 code that predates the app tag", () => {
+  const legacy = shareCodeFor({
+    v: 1,
+    name: "legacy",
+    createdAt: "2026-12-08",
+    config: PRESETS.extrapolated,
+  });
+  const decoded = decodeShareCode(legacy);
+  expect(decoded.v).toBe(1);
+  expect(decoded.name).toBe("legacy");
+  expect(decoded.config).toEqual(PRESETS.extrapolated);
+  expect(decoded.app).toBeUndefined();
+});
+
+it("encodes the schema version and the app version", () => {
+  const payload = payloadOf(encodeShareCode(SCENARIO));
+  expect(payload.v).toBe(CURRENT_VERSION);
+  expect(payload.app).toBe(appConfig.version);
+});
+
+it("rejects a future schema version with a typed, helpful error", () => {
+  const future = shareCodeFor({ v: 99, name: "future", createdAt: "2026-12-08", config: {} });
+  expect(() => decodeShareCode(future)).toThrow(ShareCodeError);
+  expect(() => decodeShareCode(future)).toThrow(/version/i);
+  expect(() => decodeShareCode(future)).toThrow(/99/);
+  expect(() => decodeShareCode(future)).toThrow(/supported.*1/i);
+});
+
+it("rejects corrupt payloads without crashing", () => {
+  for (const code of [
+    "DF1.",
+    "DF1.not-base64!!",
+    shareCodeFor(null),
+    shareCodeFor([]),
+    shareCodeFor("nope"),
+    shareCodeFor({ name: "missing version" }),
+  ]) {
+    expect(() => decodeShareCode(code), code).toThrow(ShareCodeError);
+  }
 });
 
 it("never persists results", () => {

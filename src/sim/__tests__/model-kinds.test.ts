@@ -90,7 +90,7 @@ describe("new measure kinds", () => {
       ],
     };
     const scenario = scenarioFromConfig("new-kinds", config);
-    expect(decodeShareCode(encodeShareCode(scenario))).toEqual(scenario);
+    expect(decodeShareCode(encodeShareCode(scenario))).toMatchObject(scenario);
   });
 
   it("maps each directive to its headline rung effect exactly", () => {
