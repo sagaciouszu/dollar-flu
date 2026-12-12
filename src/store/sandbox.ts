@@ -171,15 +171,20 @@ function freshRun(config: RunConfig): RunState {
   const engine = new OutbreakEngine(PATCH_TREE, config);
   const history = new History(PATCH_TREE.leaves, HORIZON_DAYS + 1);
   history.record(0, engine.snapshot());
+  const events = [...engine.events()];
   return {
     config,
     initialConfig: cloneConfig(config),
     engine,
     history,
     day: 0,
-    events: [...engine.events()],
+    events,
     directives: [],
-    archiveActivated: new Set<string>(),
+    // Day-0 events are already in the run, so their archive links are active
+    // from the start; advanceOneDay grows the set from later arrivals.
+    archiveActivated: new Set(
+      events.flatMap((event) => (event.archiveId ? [event.archiveId] : [])),
+    ),
     threads: EMPTY_THREADS,
     lastStep: null,
     runEnd: null,
