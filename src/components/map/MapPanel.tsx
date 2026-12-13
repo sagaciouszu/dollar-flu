@@ -1,14 +1,14 @@
-import { type MouseEvent, useEffect, useRef, useState } from "react";
-import { lensColor, lensValue, type MapLens } from "@/components/map/lenses";
+import { type MouseEvent, useEffect, useMemo, useRef, useState } from "react";
+import { lensFillFor } from "@/components/map/lens-fill";
+import type { MapLens } from "@/components/map/lenses";
 import { MapChrome } from "@/components/map/MapChrome";
 import { MapLayers } from "@/components/map/MapLayers";
 import type { MapPanelProps } from "@/components/map/useMapData";
 import { EMPTY_FLOW, HEIGHT, useMapData, WIDTH } from "@/components/map/useMapData";
 import { useMapZoom } from "@/components/map/useMapZoom";
 import { Frame } from "@/components/shd/kit";
-import { activeOf } from "@/sim/aggregate";
 import { epiTotal } from "@/sim/disease";
-import type { PatchEpi, PatchId } from "@/sim/types";
+import type { PatchId } from "@/sim/types";
 
 export type { LonLatLink, MapMilestone, MapPanelProps } from "@/components/map/useMapData";
 export function MapPanel({
@@ -73,20 +73,10 @@ export function MapPanel({
   const world = epiFor(tree.worldId);
   const recoveredShare = world.r / Math.max(1, epiTotal(world));
   const capacityPer100k = params?.capacityPer100k ?? 0;
-  const fillFor = (_id: PatchId, state: PatchEpi, population: number): string =>
-    lensColor(
-      lens,
-      lensValue(lens, {
-        active: activeOf(state),
-        hospitalized: state.h,
-        capacity: (capacityPer100k * population) / 1e5,
-        population,
-        trust,
-        recoveredShare,
-        strain,
-        militarized,
-      }),
-    );
+  const fillFor = useMemo(
+    () => lensFillFor({ lens, capacityPer100k, trust, recoveredShare, strain, militarized }),
+    [lens, capacityPer100k, trust, recoveredShare, strain, militarized],
+  );
   const data = useMapData({
     tree,
     level,

@@ -122,6 +122,27 @@ describe("drawPixiMarkers", () => {
     expect(container.children.length).toBe(2 + 8);
   });
 
+  it("hands a milestone tap to the milestone handler, not the patch selector", () => {
+    const onSelect = vi.fn();
+    const onMilestoneSelect = vi.fn();
+    const container = fakeContainer();
+    drawPixiMarkers({
+      container: container as unknown as Container,
+      data,
+      level: 1 as Level,
+      scale: 1,
+      selected: null,
+      onSelect,
+      onMilestoneSelect,
+    });
+    const milestoneGlyph = container.children[1] as {
+      children: Array<{ emit?: (event: string) => void }>;
+    };
+    milestoneGlyph.children[0].emit?.("pointertap");
+    expect(onMilestoneSelect).toHaveBeenCalledWith("m1");
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
   it("rings the cash vault only when money is hoarding or running", () => {
     const vaultChildren = (cash?: "normal" | "hoarding" | "run") => {
       const container = fakeContainer();

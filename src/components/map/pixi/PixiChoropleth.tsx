@@ -14,9 +14,11 @@ import { drawPixiBasemap } from "@/components/map/pixi/pixi-basemap";
 import { PixiLabels } from "@/components/map/pixi/pixi-labels";
 import { drawPixiMarkers } from "@/components/map/pixi/pixi-markers";
 import { drawPixiOverlays } from "@/components/map/pixi/pixi-overlays";
+import { pruneStale } from "@/components/map/pixi/pixi-registry";
 import type { ProjectedMap } from "@/components/map/projection";
 import type { MapData } from "@/components/map/useMapData";
 import type { MapZoom } from "@/components/map/useMapZoom";
+import { globeTurn } from "@/lib/motion";
 import { pixiDebug } from "@/lib/pixi-debug";
 import type { ZoomView } from "@/lib/zoom";
 import type { CashPressure } from "@/sim/money";
@@ -25,8 +27,8 @@ import type { Level, PatchEpi, PatchId, PatchTree } from "@/sim/types";
 /**
  * The Pixi map field. It draws the same projected regions the SVG layer draws,
  * with hover, selection and a screen-reader mirror of every region as a real
- * button. It is experimental and opt-in (?renderer=pixi), because WebGL is
- * unavailable in tests and some machines; MapLayers falls back to SVG.
+ * button. Pixi is the default wherever WebGL exists; MapLayers falls back to
+ * the SVG engine without it, and ?renderer=svg forces SVG.
  *
  * At world level it becomes a geoscape: an orthographic globe that turns on
  * its own and can be dragged, the way the XCOM world map invites survey.
@@ -40,6 +42,7 @@ export interface PixiChoroplethProps {
   fillFor: (id: PatchId, state: PatchEpi, population: number) => string;
   selected: PatchId | null;
   onSelect: (id: PatchId) => void;
+  onMilestoneSelect?: (id: string) => void;
   onHover?: (id: PatchId | null, point?: { clientX: number; clientY: number }) => void;
   width: number;
   height: number;
@@ -118,6 +121,11 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
       }
     }
     const current = propsRef.current;
+    // A level change swaps the region set: the old level's shapes and labels
+    // must leave with it, or two maps draw on top of each other.
+    const live = new Set(regions.map((region) => region.patchId));
+    pruneStale(graphicsRef.current, live);
+    pruneStale(textRef.current, live);
     const fitScale = Math.min(app.screen.width / width, app.screen.height / height);
     const fitX = (app.screen.width - width * fitScale) / 2;
     const fitY = (app.screen.height - height * fitScale) / 2;
@@ -165,6 +173,7 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
           scale,
           selected: current.selected,
           onSelect: current.onSelect,
+          onMilestoneSelect: current.onMilestoneSelect,
           cash: current.cash,
         });
       } else {
@@ -399,11 +408,21 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
         });
         // Idle survey turn, or an eased turn to a selected place: mechanical,
         // paused while the player drags. Easing runs faster than the idle turn.
+        // Reduced motion stops the idle turn and snaps a selected place instead.
         let frame = 0;
+        const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
         app.ticker.add(() => {
           frame += 1;
           if (!propsRef.current.globe || dragRef.current) return;
           const target = targetRef.current;
+          const turn = globeTurn(motionQuery.matches, target !== null);
+          if (turn === "still") return;
+          if (turn === "snap") {
+            if (target) rotationRef.current = target;
+            targetRef.current = null;
+            drawRef.current();
+            return;
+          }
           if (frame % (target ? 2 : 6) !== 0) return;
           if (target) {
             const { lon, lat } = rotationRef.current;
@@ -553,6 +572,13 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
           <li key={region.patchId}>
             <button type="button" onClick={() => props.onSelect(region.patchId)}>
               {region.name}
+            </button>
+          </li>
+        ))}
+        {(mapData?.visibleMilestones ?? []).map((milestone) => (
+          <li key={milestone.id}>
+            <button type="button" onClick={() => props.onMilestoneSelect?.(milestone.id)}>
+              Milestone: {milestone.label}
             </button>
           </li>
         ))}

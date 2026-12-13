@@ -20,6 +20,8 @@ export interface PixiMarkersInput {
   scale: number;
   selected: PatchId | null;
   onSelect?: (id: PatchId) => void;
+  /** Opens the milestone's event, the same action the SVG marker carries. */
+  onMilestoneSelect?: (id: string) => void;
   /** Money regime: hoarding or a run rings the cash vault. */
   cash?: CashPressure;
 }
@@ -160,10 +162,10 @@ function drawMilestones(input: PixiMarkersInput, inverse: number): void {
     const alpha = fresh ? 0.95 : focused ? 0.7 : 0.25;
     g.setStrokeStyle({ width, color: 0xffffff, alpha });
     g.stroke();
-    if (input.onSelect) {
+    if (input.onMilestoneSelect) {
       g.eventMode = "static";
       g.cursor = "pointer";
-      g.on("pointertap", () => input.onSelect?.(milestone.patch));
+      g.on("pointertap", () => input.onMilestoneSelect?.(milestone.id));
     }
     glyph.addChild(g);
     input.container.addChild(glyph);
@@ -182,9 +184,9 @@ function drawPois(input: PixiMarkersInput, inverse: number): void {
     if (poi.kind === "vault" && input.cash && input.cash !== "normal") {
       const run = input.cash === "run";
       const ring = new Graphics();
-      ring.circle(0, 0, 13 * inverse);
+      ring.circle(0, 0, 13);
       ring.setStrokeStyle({
-        width: 1.4 * inverse,
+        width: 1.4,
         color: hexToNumber(run ? SEVERITY_COLOR.danger : SEVERITY_COLOR.warning),
         alpha: 0.9,
       });

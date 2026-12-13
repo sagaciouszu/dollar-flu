@@ -101,6 +101,7 @@ export function MapLayers({
           fillFor={fillFor}
           selected={selected}
           onSelect={select}
+          onMilestoneSelect={onMilestoneSelect}
           onHover={(id, point) => handleHover(id, point as unknown as MouseEvent)}
           width={WIDTH}
           height={HEIGHT}
