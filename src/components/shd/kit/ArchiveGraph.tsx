@@ -84,7 +84,7 @@ export function ArchiveGraph({ entries, selectedId, onSelect }: ArchiveGraphProp
             className="hud-meta hud-meta-sub absolute top-0 truncate"
             style={{ left: column * COL_W, width: NODE_W }}
           >
-            {id.replace(/^\\d+-/, "").replace(/-/g, " ")}
+            {id.replace(/^\d+-/, "").replace(/-/g, " ")}
           </span>
         ))}
         {entries.map((entry) => {
