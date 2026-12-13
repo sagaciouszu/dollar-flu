@@ -1,3 +1,4 @@
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { cn } from "@/lib/utils";
 import { useSandbox } from "@/store/sandbox";
 
@@ -8,13 +9,14 @@ import { useSandbox } from "@/store/sandbox";
  */
 export function SystemCallout() {
   const callout = useSandbox((s) => s.lastCallout);
+  const reduced = useReducedMotion();
   if (!callout) return null;
   return (
     <div
       key={callout.day}
-      role="status"
       className={cn(
-        "kit-anim-flicker beat-callout flex min-w-0 items-center gap-2 border border-border/60 px-2 py-1 font-data text-xs uppercase tracking-[0.14em]",
+        "flex min-w-0 items-center gap-2 border border-border/60 px-2 py-1 font-data text-xs uppercase tracking-[0.14em]",
+        reduced ? null : "kit-anim-flicker beat-callout",
         callout.tone === "danger"
           ? "text-destructive"
           : callout.tone === "warning"

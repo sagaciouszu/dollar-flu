@@ -83,6 +83,12 @@ const CALLOUT: Record<string, string> = {
   collapsed: "System collapse.",
 };
 
+/** Why a day advanced, when a decision (an order or a hold) resolved it. */
+export interface StepCause {
+  kind: "order" | "hold";
+  label: string;
+}
+
 /** What one resolved day changed, read from the WORLD aggregate either side of the step. */
 export interface StepDelta {
   day: number;
@@ -93,6 +99,7 @@ export interface StepDelta {
   deaths: number;
   deathsDelta: number;
   newEvents: number;
+  cause?: StepCause;
 }
 
 /** One issued directive, kept as a run log entry. */
@@ -197,7 +204,7 @@ export interface SandboxState extends RunState {
   /** Hold the clock: stop autoplay and the post-decision step until released. */
   hold: () => void;
   /** Resolve exactly one day after a decision, when auto-advance is on and not held. */
-  resolveAfterDecision: () => void;
+  resolveAfterDecision: (cause: StepCause) => void;
   /** Step toward the horizon, stopping on the first interrupting arrival. */
   advanceToHorizon: (days: number) => void;
   stepOnce: () => void;
@@ -346,7 +353,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         get().setLevel(levelForRegion(event.patch));
       }
     };
-    const advanceOneDay = (): void => {
+    const advanceOneDay = (cause?: StepCause): void => {
       const { engine, history } = get();
       const conditionBefore = conditionOf(conditionInput());
       const knownEvents = new Set(get().events.map(eventKey));
@@ -457,6 +464,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
           deaths: worldAfter.d,
           deathsDelta: worldAfter.d - worldBefore.d,
           newEvents: arrived.length,
+          ...(cause === undefined ? {} : { cause }),
         },
       });
 
@@ -518,11 +526,13 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
       }
     };
 
-    const advance = (days: number): void => {
+    const advance = (days: number, cause?: StepCause): void => {
       const target = Math.min(get().engine.day + days, HORIZON_DAYS);
       const wasPlaying = get().playing;
+      let remaining = cause;
       while (get().engine.day < target) {
-        advanceOneDay();
+        advanceOneDay(remaining);
+        remaining = undefined;
         // Auto-pause stops the clock on the interrupting day, not at the end
         // of a multi-day autoplay chunk.
         if (wasPlaying && !get().playing) break;
@@ -626,12 +636,12 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         debugLog.debug("playback", "hold");
         set({ playing: false, held: true });
       },
-      resolveAfterDecision: () => {
+      resolveAfterDecision: (cause) => {
         const { autoAdvance, held, runEnd, day, engine } = get();
         if (!autoAdvance || held || runEnd !== null || day < engine.day) return;
         // Exactly one day: the decision resolves its beat, then the clock
         // waits for the next arrival instead of running on.
-        advance(1);
+        advance(1, cause);
       },
       advanceToHorizon: (days) => {
         const target = Math.min(get().engine.day + Math.max(0, Math.round(days)), HORIZON_DAYS);
@@ -841,7 +851,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         set({ config: priced, directives: [...directives, record] });
         const branch = branchFor(directiveId);
         if (branch) get().recordThread(branch, day, source.eventId);
-        get().resolveAfterDecision();
+        get().resolveAfterDecision({ kind: "order", label: directive.label });
         return true;
       },
       recordThread: (branch, day, sourceEventId) => {
@@ -899,7 +909,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
           heldEvents: held,
           config: { ...config, trustGovernment: trust, strain },
         });
-        get().resolveAfterDecision();
+        get().resolveAfterDecision({ kind: "hold", label: "NO ORDER" });
       },
       setCompare: (a, b) => {
         debugLog.info("compare", "runs set", { a: a.seed, b: b.seed });

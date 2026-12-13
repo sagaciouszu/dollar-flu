@@ -601,6 +601,10 @@ it("advances one day after an order when auto-advance is on", () => {
   expect(store.getState().autoAdvance).toBe(true);
   expect(store.getState().issueDirective("close-schools", { eventId: "e1", level: 2 })).toBe(true);
   expect(store.getState().day).toBe(1);
+  expect(store.getState().lastStep?.cause).toEqual({
+    kind: "order",
+    label: "Close schools and universities",
+  });
 });
 
 it("stays on the day after an order when auto-advance is off", () => {
@@ -618,6 +622,7 @@ it("advances one day after a hold", () => {
   const store = createSandboxStore({ seed: () => 7 });
   store.getState().holdEvent("e1");
   expect(store.getState().day).toBe(1);
+  expect(store.getState().lastStep?.cause).toEqual({ kind: "hold", label: "NO ORDER" });
 });
 
 it("holds the post-decision step until the clock is released", () => {
@@ -626,6 +631,7 @@ it("holds the post-decision step until the clock is released", () => {
   expect(store.getState().held).toBe(true);
   store.getState().issueDirective("close-schools", { eventId: "e1", level: 2 });
   expect(store.getState().day).toBe(0);
+  expect(store.getState().lastStep).toBeNull();
   store.getState().play();
   expect(store.getState().held).toBe(false);
   store.getState().issueDirective("mask-up", { eventId: "e2", level: 2 });

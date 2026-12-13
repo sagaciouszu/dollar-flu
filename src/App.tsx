@@ -3,7 +3,7 @@ import { BriefingDialog } from "@/components/command/BriefingDialog";
 import { CommandBar } from "@/components/command/CommandBar";
 import { CommandErrorBoundary } from "@/components/command/CommandErrorBoundary";
 import { CommandShell } from "@/components/command/CommandShell";
-import { DayReport } from "@/components/command/DayReport";
+import { DayBeat } from "@/components/command/DayReport";
 import { DossierRail } from "@/components/command/DossierRail";
 import { MapStage } from "@/components/command/MapStage";
 import { OperationsDeck } from "@/components/command/OperationsDeck";
@@ -12,9 +12,7 @@ import { ResolutionStrip } from "@/components/command/ResolutionStrip";
 import { RunVerdict } from "@/components/command/RunVerdict";
 import { StatusChipRow } from "@/components/command/StatusChipRow";
 import { StatusRail } from "@/components/command/StatusRail";
-import { SystemCallout } from "@/components/command/SystemCallout";
 import { TeamStrip } from "@/components/command/TeamStrip";
-import { TransmissionBanner } from "@/components/command/TransmissionBanner";
 import { useAudioEffects } from "@/components/command/useAudioEffects";
 import { ArchiveOverlay } from "@/components/dashboard/ArchiveOverlay";
 import { EventHero } from "@/components/dashboard/EventDossier";
@@ -29,6 +27,7 @@ import { keybindsFor } from "@/lib/keybinds";
 import { PlaybackLoop } from "@/lib/playback";
 import { levelForRegion } from "@/lib/regions";
 import { decodeShareCode } from "@/lib/scenario";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { HORIZON_DAYS } from "@/sim/interventions";
 import type { Level } from "@/sim/types";
 import { PATCH_TREE, useSandbox } from "@/store/sandbox";
@@ -37,6 +36,7 @@ const isLevel = (value: number): value is Level => value === 0 || value === 1 ||
 
 function AppShell() {
   useAudioEffects();
+  const reducedMotion = useReducedMotion();
   const playing = useSandbox((s) => s.playing);
   const loopRef = useRef<PlaybackLoop | null>(null);
   const urlInitRef = useRef(false);
@@ -215,10 +215,8 @@ function AppShell() {
         }
         forecast={
           <>
-            <TransmissionBanner />
-            <SystemCallout />
+            <DayBeat />
             <ResolutionStrip />
-            <DayReport />
           </>
         }
         dossier={<DossierRail />}
@@ -234,7 +232,7 @@ function AppShell() {
         map={
           <div className="relative flex min-h-0 flex-1 flex-col">
             <MapStage focused={mapFocused} onToggleFocus={() => setMapFocused((value) => !value)} />
-            <div key={day} className="day-sweep" aria-hidden="true" />
+            {reducedMotion ? null : <div key={day} className="day-sweep" aria-hidden="true" />}
           </div>
         }
         status={<StatusRail />}

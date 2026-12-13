@@ -31,7 +31,7 @@ it.each([
 ] as const)("stamps a %s arrival with its glyph and word", (severity, glyph, word) => {
   useSandbox.setState({ lastArrival: arrival({ severity }) });
   render(<TransmissionBanner />);
-  const beat = screen.getByRole("status");
+  const beat = screen.getByLabelText("Incoming transmission");
   expect(beat).toHaveTextContent("INCOMING");
   expect(beat).toHaveTextContent(word);
   expect(beat).toHaveTextContent(glyph);
@@ -42,9 +42,9 @@ it("does not linger: the beat clears itself", () => {
   vi.useFakeTimers();
   useSandbox.setState({ lastArrival: arrival() });
   render(<TransmissionBanner />);
-  expect(screen.getByRole("status")).toBeInTheDocument();
+  expect(screen.getByLabelText("Incoming transmission")).toBeInTheDocument();
   act(() => vi.advanceTimersByTime(ARRIVAL_BEAT_MS));
-  expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  expect(screen.queryByLabelText("Incoming transmission")).not.toBeInTheDocument();
   expect(useSandbox.getState().lastArrival).toBeNull();
 });
 

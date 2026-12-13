@@ -1,11 +1,13 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { beforeEach, expect, it } from "vitest";
 import { DayReport } from "@/components/command/DayReport";
 import { useSandbox } from "@/store/sandbox";
 
 beforeEach(() => {
   useSandbox.getState().applyPreset("canon");
   useSandbox.getState().setRailTab("dossier");
+  useSandbox.setState({ held: false, autoAdvance: true, lastStep: null, lastCallout: null });
 });
 
 it("shows deltas after a step and clears them when dismissed", async () => {
@@ -22,17 +24,18 @@ it("renders nothing before a step", () => {
   expect(screen.queryByRole("button", { name: /dismiss/i })).not.toBeInTheDocument();
 });
 
-it("announces politely and words every sign", () => {
-  useSandbox.getState().stepPrimary();
+it("words every sign, names the order and shows the next horizon", () => {
+  useSandbox.getState().issueDirective("close-schools", { eventId: "e1", level: 2 });
   render(<DayReport />);
   const step = useSandbox.getState().lastStep;
   expect(step).not.toBeNull();
-  expect(screen.getByRole("status")).toHaveAttribute("aria-live", "polite");
   expect(screen.getByText(`T+${step?.day}`)).toBeInTheDocument();
-  expect(screen.getByText(/HOSPITAL/i)).toBeInTheDocument();
-  expect(screen.getByText(/DEATHS/i)).toBeInTheDocument();
+  expect(screen.getByText("ORDER")).toBeInTheDocument();
+  expect(screen.getByText("Close schools and universities")).toBeInTheDocument();
   expect(screen.getAllByText(/^(UP|DOWN|FLAT)$/).length).toBeGreaterThan(0);
   expect(screen.getByText(/TRANSMISSIONS?$/)).toBeInTheDocument();
+  expect(screen.getByText("NEXT")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /dismiss/i })).toBeInTheDocument();
 });
 
 it("opens the inbox from the pending count", async () => {
