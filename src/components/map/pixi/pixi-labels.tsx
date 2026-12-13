@@ -1,5 +1,6 @@
 import { type JSX, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import type { ZoomView } from "@/lib/zoom";
 
 export interface PixiLabelsProps {
   labels: Array<{
@@ -11,6 +12,8 @@ export interface PixiLabelsProps {
   /** viewBox width/height the points were projected into. */
   width: number;
   height: number;
+  /** The shared map zoom, so DOM labels stay glued to their regions. */
+  view?: ZoomView;
   className?: string;
 }
 
@@ -29,7 +32,13 @@ const ANCHOR_SHIFT: Record<Anchor, string> = {
  * transform; keeping text in the DOM keeps it crisp and accessible. The canvas
  * already mirrors every region to screen readers, so the overlay is hidden.
  */
-export function PixiLabels({ labels, width, height, className }: PixiLabelsProps): JSX.Element {
+export function PixiLabels({
+  labels,
+  width,
+  height,
+  view,
+  className,
+}: PixiLabelsProps): JSX.Element {
   const hostRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
 
@@ -51,9 +60,14 @@ export function PixiLabels({ labels, width, height, className }: PixiLabelsProps
     return () => observer.disconnect();
   }, []);
 
-  const scale = width > 0 && height > 0 ? Math.min(size.width / width, size.height / height) : 0;
-  const originX = (size.width - width * scale) / 2;
-  const originY = (size.height - height * scale) / 2;
+  const fitScale = width > 0 && height > 0 ? Math.min(size.width / width, size.height / height) : 0;
+  // Same composition as the canvas: zoom about the frame centre, then fit.
+  const zoom = view ?? { k: 1, x: 0, y: 0 };
+  const scale = fitScale * zoom.k;
+  const originX =
+    (size.width - width * fitScale) / 2 + fitScale * ((1 - zoom.k) * (width / 2) + zoom.x);
+  const originY =
+    (size.height - height * fitScale) / 2 + fitScale * ((1 - zoom.k) * (height / 2) + zoom.y);
 
   return (
     <div

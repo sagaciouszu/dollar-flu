@@ -44,6 +44,8 @@ export interface MapLayersProps {
   dim: (kind: string) => string;
   clickSuppressed: () => boolean;
   view: MapZoom["view"];
+  onPanBy: (dx: number, dy: number) => void;
+  onZoomBy: (factor: number) => void;
   inverse: number;
   svgRef: RefObject<SVGSVGElement | null>;
   pointerHandlers: MapZoom["pointerHandlers"];
@@ -63,6 +65,8 @@ export function MapLayers({
   dim,
   clickSuppressed,
   view,
+  onPanBy,
+  onZoomBy,
   inverse,
   svgRef,
   pointerHandlers,
@@ -102,6 +106,9 @@ export function MapLayers({
           globe={level === 0}
           mapData={data}
           level={level}
+          view={view}
+          onPanBy={onPanBy}
+          onZoomBy={onZoomBy}
         />
       </Suspense>
     );

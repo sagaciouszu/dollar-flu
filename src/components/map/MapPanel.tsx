@@ -138,6 +138,8 @@ export function MapPanel({
           dim={dim}
           clickSuppressed={zoom.clickSuppressed}
           view={zoom.view}
+          onPanBy={zoom.panBy}
+          onZoomBy={zoom.zoomBy}
           inverse={zoom.inverse}
           svgRef={svgRef}
           pointerHandlers={zoom.pointerHandlers}

@@ -17,6 +17,8 @@ export interface MapZoom {
    */
   inverse: number;
   zoomBy: (factor: number) => void;
+  /** Shift the view by a delta in viewBox units; the canvas owns its drag math. */
+  panBy: (dx: number, dy: number) => void;
   reset: () => void;
   /** True for the click that ends a drag: callers must ignore it. */
   clickSuppressed: () => boolean;
@@ -91,10 +93,14 @@ export function useMapZoom({ level, svgRef, width, height }: UseMapZoomOptions):
   const zoomBy = (factor: number) =>
     setView((current) => clampPan(zoomAt(current, factor, [width / 2, height / 2], frame), frame));
 
+  const panBy = (dx: number, dy: number) =>
+    setView((current) => clampPan({ ...current, x: current.x + dx, y: current.y + dy }, frame));
+
   return {
     view,
     inverse,
     zoomBy,
+    panBy,
     reset: () => setView(IDENTITY_ZOOM),
     clickSuppressed: () => suppressClickRef.current,
     pointerHandlers: {

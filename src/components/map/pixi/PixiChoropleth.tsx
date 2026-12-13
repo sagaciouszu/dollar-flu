@@ -16,7 +16,9 @@ import { drawPixiMarkers } from "@/components/map/pixi/pixi-markers";
 import { drawPixiOverlays } from "@/components/map/pixi/pixi-overlays";
 import type { ProjectedMap } from "@/components/map/projection";
 import type { MapData } from "@/components/map/useMapData";
+import type { MapZoom } from "@/components/map/useMapZoom";
 import { pixiDebug } from "@/lib/pixi-debug";
+import type { ZoomView } from "@/lib/zoom";
 import type { Level, PatchEpi, PatchId, PatchTree } from "@/sim/types";
 
 /**
@@ -45,6 +47,11 @@ export interface PixiChoroplethProps {
   /** The full map data, for the context, marker and label layers. */
   mapData?: MapData;
   level?: Level;
+  /** Shared map zoom (buttons, drag); the canvas applies the same transform as the SVG. */
+  view?: ZoomView;
+  onPanBy?: (dx: number, dy: number) => void;
+  onZoomBy?: (factor: number) => void;
+  pointerHandlers?: MapZoom["pointerHandlers"];
 }
 
 interface Region {
@@ -75,6 +82,8 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
   const [ready, setReady] = useState(false);
   /** The WebGL context was lost (usually another app took it): stop drawing. */
   const lostRef = useRef(false);
+  /** A drag that ends over a region must not also select it. */
+  const suppressTapRef = useRef(false);
   const drawCountRef = useRef(0);
   const drawRef = useRef<() => void>(() => {});
 
@@ -107,14 +116,20 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
       }
     }
     const current = propsRef.current;
-    const scale = Math.min(app.screen.width / width, app.screen.height / height);
+    const fitScale = Math.min(app.screen.width / width, app.screen.height / height);
+    const fitX = (app.screen.width - width * fitScale) / 2;
+    const fitY = (app.screen.height - height * fitScale) / 2;
+    // The shared zoom view maps viewBox p to k(p - centre) + centre + offset.
+    // Compose it with the fit transform once, then hand it to every layer.
+    const zoomView = current.view ?? { k: 1, x: 0, y: 0 };
+    const scale = fitScale * zoomView.k;
+    const originX = fitX + fitScale * ((1 - zoomView.k) * (width / 2) + zoomView.x);
+    const originY = fitY + fitScale * ((1 - zoomView.k) * (height / 2) + zoomView.y);
     const globeProjection = current.globe
       ? geoOrthographic()
           .rotate([rotationRef.current.lon, rotationRef.current.lat])
           .fitSize([width, height], { type: "Sphere" })
       : null;
-    const originX = (app.screen.width - width * scale) / 2;
-    const originY = (app.screen.height - height * scale) / 2;
     layer.scale.set(scale);
     layer.position.set(originX, originY);
     const labels = labelsRef.current;
@@ -206,6 +221,7 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
         graphics.eventMode = "static";
         graphics.cursor = "pointer";
         graphics.on("pointertap", () => {
+          if (suppressTapRef.current) return;
           // Turn the selected place to the front: the geoscape answers a click.
           const [lon, lat] = geoCentroid(region.feature);
           targetRef.current = { lon: -lon, lat: -lat };
@@ -431,6 +447,55 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
     };
   }, []);
 
+  // Pan and zoom belong to the canvas on flat levels: the shared zoom view is
+  // the source of truth, and this only feeds it. The globe keeps drag-to-turn.
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host) return;
+    let drag: { x: number; y: number } | null = null;
+    const onPointerDown = (event: PointerEvent) => {
+      if (propsRef.current.globe || event.button !== 0) return;
+      drag = { x: event.clientX, y: event.clientY };
+    };
+    const onPointerMove = (event: PointerEvent) => {
+      if (!drag) return;
+      const dx = event.clientX - drag.x;
+      const dy = event.clientY - drag.y;
+      if (Math.abs(dx) + Math.abs(dy) < 1) return;
+      const rect = host.getBoundingClientRect();
+      const fit =
+        Math.min(rect.width / propsRef.current.width, rect.height / propsRef.current.height) || 1;
+      const scale = fit * (propsRef.current.view?.k ?? 1);
+      propsRef.current.onPanBy?.(dx / scale, dy / scale);
+      drag = { x: event.clientX, y: event.clientY };
+      if (Math.abs(dx) > 2 || Math.abs(dy) > 2) {
+        suppressTapRef.current = true;
+        setTimeout(() => {
+          suppressTapRef.current = false;
+        }, 0);
+      }
+    };
+    const onPointerUp = () => {
+      drag = null;
+    };
+    const onWheel = (event: WheelEvent) => {
+      event.preventDefault();
+      propsRef.current.onZoomBy?.(event.deltaY < 0 ? 1.2 : 0.8);
+    };
+    host.addEventListener("pointerdown", onPointerDown);
+    host.addEventListener("pointermove", onPointerMove);
+    host.addEventListener("pointerup", onPointerUp);
+    host.addEventListener("pointercancel", onPointerUp);
+    host.addEventListener("wheel", onWheel, { passive: false });
+    return () => {
+      host.removeEventListener("pointerdown", onPointerDown);
+      host.removeEventListener("pointermove", onPointerMove);
+      host.removeEventListener("pointerup", onPointerUp);
+      host.removeEventListener("pointercancel", onPointerUp);
+      host.removeEventListener("wheel", onWheel);
+    };
+  }, []);
+
   useEffect(() => {
     if (!ready) return;
     // Draw reads the latest props through a ref; these names make the redraw
@@ -438,8 +503,9 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
     void props.fillFor;
     void props.epiFor;
     void props.selected;
+    void props.view;
     draw();
-  }, [ready, draw, props.fillFor, props.epiFor, props.selected]);
+  }, [ready, draw, props.fillFor, props.epiFor, props.selected, props.view]);
 
   const mapData = props.mapData;
   const baseLabels = mapData
@@ -465,7 +531,7 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
         aria-hidden="true"
       />
       {!props.globe && baseLabels.length > 0 && (
-        <PixiLabels labels={baseLabels} width={width} height={height} />
+        <PixiLabels labels={baseLabels} width={width} height={height} view={props.view} />
       )}
       <ul className="sr-only">
         {regions.map((region) => (
