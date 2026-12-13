@@ -65,6 +65,19 @@ function payloadOf(code: string): Record<string, unknown> {
   return JSON.parse(atob(padded));
 }
 
+it("migrates a v1 code carrying an app tag to the current version", () => {
+  const tagged = shareCodeFor({
+    v: 1,
+    app: "0.9.0",
+    name: "tagged",
+    createdAt: "2026-12-12",
+    config: PRESETS.extrapolated,
+  });
+  const decoded = decodeShareCode(tagged);
+  expect(decoded.v).toBe(CURRENT_VERSION);
+  expect(decoded.config).toEqual(PRESETS.extrapolated);
+});
+
 it("decodes an existing v1 code that predates the app tag", () => {
   const legacy = shareCodeFor({
     v: 1,

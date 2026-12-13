@@ -172,7 +172,7 @@ describe("canon preset and share schema", () => {
     expect(PRESETS.extrapolated.params.vaccineEfficacy).toBeUndefined();
   });
 
-  it("round-trips the new params through a share code (version stays 1)", () => {
+  it("round-trips the new params through a share code", () => {
     const scenario = scenarioFromConfig("t", {
       ...TEST_CONFIG,
       params: {

@@ -3,14 +3,17 @@ import { appConfig } from "@/config/app";
 import type { RunConfig } from "@/sim/types";
 
 export const SHARE_PREFIX = "DF1";
-export const CURRENT_VERSION = 1;
+export const CURRENT_VERSION = 2;
 const STORAGE_KEY = "dollar-flu.scenarios";
 const MAX_SHARE_CODE_LENGTH = 1_000_000;
 
 type SharePayload = Record<string, unknown>;
 
 /** Brings a payload at version N to version N + 1. Add an entry when CURRENT_VERSION rises. */
-export const MIGRATIONS: Record<number, (payload: SharePayload) => SharePayload> = {};
+export const MIGRATIONS: Record<number, (payload: SharePayload) => SharePayload> = {
+  // v2 only adds the optional app tag: every v1 payload is already valid.
+  1: (payload) => payload,
+};
 
 export class ShareCodeError extends Error {
   constructor(message: string) {

@@ -141,13 +141,19 @@ it("hides the bar condition chip at the board breakpoint while the status rail i
 });
 
 it("puts the three-column board at the 1008px board breakpoint", () => {
+  // The breakpoint value only exists in the stylesheet; everything else is
+  // asserted on what renders.
   const css = readFileSync("src/index.css", "utf8");
   expect(css).toMatch(/--breakpoint-board:\s*1008px/);
-  const shell = readFileSync("src/components/command/CommandShell.tsx", "utf8");
-  expect(shell).toContain("board:grid-cols-");
-  expect(shell).toContain("board:flex");
+  render(shell());
+  const main = document.querySelector("main#main");
+  expect(main?.className).toContain("board:grid-cols-");
   // The board is the only shape that moves: the rest of the app keeps lg.
-  expect(shell).not.toMatch(/\blg:/);
-  // The board breakpoint belongs to the shell; the bar itself stays out of it.
-  expect(readFileSync("src/components/command/CommandBar.tsx", "utf8")).not.toMatch(/\bboard:/);
+  expect(main?.className).not.toMatch(/\blg:/);
+});
+
+it("keeps the command bar out of the board breakpoint", () => {
+  render(<CommandBar />);
+  const bar = document.querySelector("header");
+  expect(bar?.outerHTML ?? document.body.innerHTML).not.toMatch(/\bboard:/);
 });
