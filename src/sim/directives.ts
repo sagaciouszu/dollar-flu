@@ -360,8 +360,9 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
       "Agency-wide: name the threat against the nurse, post a guard at her door and say why. No direct contact effect. The crowd outside the hospital turns on the desk",
     scope: "agency",
     intervention: { kind: "reassurance", strength: 1 },
-    trustDelta: -0.03,
-    strainDelta: 2,
+    trustDelta: 0.02,
+    trustTarget: "publicHealth",
+    strainDelta: 4,
   },
   "name-the-nurse": {
     id: "name-the-nurse",
@@ -370,7 +371,8 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
       "Agency-wide: give the crowd the name it is asking for and let the review run its course. No direct contact effect. The street calms and one person carries it",
     scope: "agency",
     intervention: { kind: "reassurance", strength: 1 },
-    trustDelta: 0.04,
+    trustDelta: -0.1,
+    trustTarget: "publicHealth",
     strainDelta: -6,
   },
   "close-the-market": {
