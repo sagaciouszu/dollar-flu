@@ -38,14 +38,12 @@ export function MapPanel({
   const [hiddenLayers, setHiddenLayers] = useState<Set<string>>(() => new Set());
   const [lens, setLens] = useState<MapLens>("infection");
   const zoom = useMapZoom({ level, svgRef, width: WIDTH, height: HEIGHT });
-  const { view, inverse } = zoom;
   // A new level is a new map: a leftover zoom window would open it in a corner.
   useEffect(() => {
     // Referenced so the dependency is honest: the reset is triggered by `level`.
     void level;
     setHover(null);
   }, [level]);
-
   // Legend-driven layer switches: a hidden layer is dimmed to the background.
   const dim = (kind: string) =>
     `transition-opacity duration-200 motion-reduce:transition-none ${hiddenLayers.has(kind) ? "opacity-20" : ""}`;
@@ -99,8 +97,8 @@ export function MapPanel({
     roadFlow,
     milestones,
     focusedMilestone,
-    view,
-    inverse,
+    view: zoom.view,
+    inverse: zoom.inverse,
   });
   return (
     <Frame stacked dense className="min-h-0 flex-1">
