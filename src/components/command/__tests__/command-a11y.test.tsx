@@ -6,7 +6,10 @@ import { CommandBar } from "@/components/command/CommandBar";
 import { CommandShell } from "@/components/command/CommandShell";
 import { ConditionChip, ConditionInstrument } from "@/components/command/ConditionInstrument";
 import { MapStage } from "@/components/command/MapStage";
+import { EventHero } from "@/components/dashboard/EventDossier";
 import type { ConditionState } from "@/lib/condition";
+import { PRESETS } from "@/sim/presets";
+import type { EventRecord } from "@/sim/types";
 import { useSandbox } from "@/store/sandbox";
 
 function shell() {
@@ -111,6 +114,33 @@ it("uses no transition-all in the command layer", () => {
     .filter((file) => file.endsWith(".tsx"))
     .filter((file) => readFileSync(join(dir, file), "utf8").includes("transition-all"));
   expect(offenders).toEqual([]);
+});
+
+const ORDER_EVENT: EventRecord = {
+  id: "order-card-event",
+  day: 1,
+  level: 2,
+  patch: "US-NY-NYC-MN",
+  title: "ER overwhelmed",
+  body: "Beds are full.",
+  severity: "danger",
+  actions: ["surge-beds"],
+};
+
+it("wraps the order card instead of scrolling sideways", () => {
+  useSandbox.getState().start(PRESETS.canon);
+  render(<EventHero event={ORDER_EVENT} />);
+  const card = screen.getByTestId("order-card");
+  expect(card.className).toContain("min-w-0");
+  const order = screen.getByRole("button", { name: /surge hospital beds/i });
+  expect(order.className).toContain("whitespace-normal");
+  expect(order.className).not.toContain("whitespace-nowrap");
+});
+
+it("keeps the hold shortcut target in the order card", () => {
+  useSandbox.getState().start(PRESETS.canon);
+  render(<EventHero event={{ ...ORDER_EVENT, actions: ["order-lockdown"] }} />);
+  expect(document.querySelector('[data-hold-id="order-lockdown"]')).not.toBeNull();
 });
 
 it("announces the condition once per change", () => {

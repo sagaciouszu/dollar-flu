@@ -1,10 +1,8 @@
-import { useEffect, useRef } from "react";
+import type { ReactNode } from "react";
 import { ChevronLeft, ChevronRight, Play, X } from "@/components/shd/icons";
 import {
   BracketButton,
   Dossier,
-  Frame,
-  FramePanel,
   HoldButton,
   Keycap,
   StatLine,
@@ -43,25 +41,17 @@ const PIVOTAL_IDS = new Set([
 ]);
 
 /**
- * The dossier stack for one event: severity, previous/next navigation, lore,
- * archive links, stats, directives and related transmissions. It reads the
- * run from the store itself so the rail and the floating dossier share one
- * body - only the frame around it differs.
+ * The order card for one event: every option's effect, cost, forecast and
+ * exact Rt move, the hold rule for irreversible orders, the issued/held
+ * stamp and the explicit do-nothing consequence. It is one full-width block
+ * so the same anatomy serves the rail and the decision page hero.
  */
-export function DossierBody({ event }: { event: EventRecord }) {
-  const events = useSandbox((s) => s.events);
-  const openDossier = useSandbox((s) => s.openDossier);
-  const closeDossier = useSandbox((s) => s.closeDossier);
-  const openArchive = useSandbox((s) => s.openArchive);
-  const selectPatch = useSandbox((s) => s.selectPatch);
-  const setLevel = useSandbox((s) => s.setLevel);
-  const play = useSandbox((s) => s.play);
+export function OrderCard({ event }: { event: EventRecord }) {
   const issueDirective = useSandbox((s) => s.issueDirective);
   const directives = useSandbox((s) => s.directives);
   const heldEvents = useSandbox((s) => s.heldEvents);
   const holdEvent = useSandbox((s) => s.holdEvent);
   const config = useSandbox((s) => s.config);
-  const level = useSandbox((s) => s.level);
   const day = useSandbox((s) => s.day);
   const engine = useSandbox((s) => s.engine);
 
@@ -77,66 +67,18 @@ export function DossierBody({ event }: { event: EventRecord }) {
   const rtPreviews = actions.map((id) => rtPreview(id, config, engine.day, usState, usPopulation));
   const issued = directives.find((entry) => entry.eventId === event.id);
   const held = heldEvents.has(event.id);
+  const orderClass =
+    "h-auto min-h-7 min-w-0 shrink justify-start whitespace-normal px-0 py-1 text-left text-sm text-primary hover:text-primary";
 
-  const ordered = events
-    .filter((entry) => entry.level <= level && entry.day <= day)
-    .sort((a, b) => a.day - b.day);
-  const index = ordered.findIndex((entry) => eventKey(entry) === eventKey(event));
-  const previous = index > 0 ? ordered[index - 1] : undefined;
-  const next = index >= 0 && index < ordered.length - 1 ? ordered[index + 1] : undefined;
-
-  const open = (id: string): void => {
-    const target = events.find((entry) => eventKey(entry) === id);
-    openDossier(id);
-    if (target?.patch) {
-      selectPatch(target.patch);
-      setLevel(levelForRegion(target.patch));
-    }
-  };
-
-  const related = events
-    .filter(
-      (entry) =>
-        entry.day <= day &&
-        eventKey(entry) !== eventKey(event) &&
-        (entry.patch === event.patch || entry.severity === event.severity),
-    )
-    .slice(-4)
-    .reverse();
-
-  const breadcrumb = [event.chapter, event.topic].filter(Boolean).join(" · ");
-  // Turning points are marked in-world as priority traffic, not labelled as plot.
-  const pivotal = actions.length > 0 || PIVOTAL_IDS.has(event.id);
-  const meta =
-    "D" +
-    event.day +
-    " · " +
-    event.severity +
-    " · " +
-    (event.patch ?? "aggregate") +
-    (pivotal ? " · PRIORITY" : "");
-  const attribution = breadcrumb || event.attribution || undefined;
-  const archiveEntry = event.archiveId ? archiveById(event.archiveId) : undefined;
-  const controlClass = "min-w-0 justify-start px-0 text-sm text-primary hover:text-primary";
+  if (actions.length === 0 && !issued && !held && !reviewing) return null;
 
   return (
-    <Dossier
-      title={event.title}
-      meta={meta}
-      attribution={attribution}
-      className={pivotal ? "border-l-2 border-primary/70 pl-2" : undefined}
-      level={`LEVEL ${event.level} — ${LEVEL_LABEL[event.level] ?? "WORLD"}`}
+    <div
+      data-testid="order-card"
+      className="flex min-w-0 flex-col gap-2 border-t border-border/60 pt-2"
     >
-      {/* Pertinent read first: what happened, before any action or colour. */}
-      <p className="text-sm text-muted-foreground">{event.body}</p>
-
-      <p className="flex flex-wrap items-baseline gap-x-2 text-xs text-muted-foreground">
-        <span className="hud-meta text-foreground">Stakes</span>
-        <span>{ASSESSMENT[event.severity]}.</span>
-      </p>
-
       {actions.length > 0 && (
-        <div className="flex flex-col gap-2 border-t border-border/60 pt-2">
+        <div className="flex min-w-0 flex-col gap-2">
           <div className="flex items-baseline justify-between gap-2 border-b border-border/60 pb-1">
             <span className="hud-title text-sm font-semibold tracking-[0.2em] text-foreground uppercase">
               Your move
@@ -171,9 +113,9 @@ export function DossierBody({ event }: { event: EventRecord }) {
                 <div
                   key={id}
                   data-directive-id={id}
-                  className="flex min-h-11 flex-col gap-1 border-b border-border/40 py-2 transition-colors last:border-b-0 hover:bg-primary/5"
+                  className="flex min-w-0 flex-col gap-1 border-b border-border/40 py-2 transition-colors last:border-b-0 hover:bg-primary/5"
                 >
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex min-w-0 items-start justify-between gap-2">
                     <span
                       aria-hidden="true"
                       className="flex size-5 shrink-0 items-center justify-center border border-primary/50 font-data text-xs text-primary"
@@ -184,7 +126,8 @@ export function DossierBody({ event }: { event: EventRecord }) {
                       <HoldButton
                         variant="ghost"
                         size="sm"
-                        className={controlClass}
+                        className={orderClass}
+                        data-hold-id={id}
                         disabled={disabled}
                         onConfirm={issue}
                         reason="A standing order changes the run's rules and cannot be re-decided. Hold to confirm."
@@ -195,7 +138,7 @@ export function DossierBody({ event }: { event: EventRecord }) {
                       <BracketButton
                         variant="ghost"
                         size="sm"
-                        className={controlClass}
+                        className={orderClass}
                         disabled={disabled}
                         onClick={issue}
                       >
@@ -203,7 +146,7 @@ export function DossierBody({ event }: { event: EventRecord }) {
                       </BracketButton>
                     )}
                   </div>
-                  <span className="flex flex-wrap gap-x-2 font-data text-xs uppercase tracking-widest">
+                  <span className="flex min-w-0 flex-wrap gap-x-2 font-data text-xs uppercase tracking-widest">
                     <span className="text-foreground">{preview.effect}</span>
                     <span className="text-warning">{preview.cost}</span>
                     <span className="text-muted-foreground">{preview.forecast}</span>
@@ -249,12 +192,12 @@ export function DossierBody({ event }: { event: EventRecord }) {
       {/* Doing nothing is only a choice when there is something else to
           choose. A read-only transmission is presented as the warning it is. */}
       {actions.length > 0 && issued === undefined && !held && (
-        <div className="flex flex-col gap-1 border-t border-border/60 pt-1">
+        <div className="flex min-w-0 flex-col gap-1 border-t border-border/60 pt-1">
           <div className="flex items-center justify-between gap-2">
             <BracketButton
               variant="ghost"
               size="sm"
-              className="min-w-0 justify-start px-0 text-sm text-muted-foreground hover:text-foreground"
+              className="h-auto min-h-7 min-w-0 shrink justify-start whitespace-normal px-0 py-1 text-left text-sm text-muted-foreground hover:text-foreground"
               disabled={reviewing || issued !== undefined || held}
               onClick={() => holdEvent(event.id)}
             >
@@ -276,6 +219,92 @@ export function DossierBody({ event }: { event: EventRecord }) {
           </span>
         </div>
       )}
+    </div>
+  );
+}
+
+/**
+ * The dossier page for one event: severity, previous/next navigation, lore,
+ * archive links, stats, related transmissions and, unless the caller places
+ * the order card itself, the order block. It reads the run from the store so
+ * the rail and the decision page hero share one body.
+ */
+export function DossierBody({
+  event,
+  showOrders = true,
+  orderSlot,
+}: {
+  event: EventRecord;
+  showOrders?: boolean;
+  orderSlot?: ReactNode;
+}) {
+  const events = useSandbox((s) => s.events);
+  const openDossier = useSandbox((s) => s.openDossier);
+  const closeDossier = useSandbox((s) => s.closeDossier);
+  const openArchive = useSandbox((s) => s.openArchive);
+  const selectPatch = useSandbox((s) => s.selectPatch);
+  const setLevel = useSandbox((s) => s.setLevel);
+  const play = useSandbox((s) => s.play);
+  const level = useSandbox((s) => s.level);
+  const day = useSandbox((s) => s.day);
+
+  const ordered = events
+    .filter((entry) => entry.level <= level && entry.day <= day)
+    .sort((a, b) => a.day - b.day);
+  const index = ordered.findIndex((entry) => eventKey(entry) === eventKey(event));
+  const previous = index > 0 ? ordered[index - 1] : undefined;
+  const next = index >= 0 && index < ordered.length - 1 ? ordered[index + 1] : undefined;
+
+  const open = (id: string): void => {
+    const target = events.find((entry) => eventKey(entry) === id);
+    openDossier(id);
+    if (target?.patch) {
+      selectPatch(target.patch);
+      setLevel(levelForRegion(target.patch));
+    }
+  };
+
+  const related = events
+    .filter(
+      (entry) =>
+        entry.day <= day &&
+        eventKey(entry) !== eventKey(event) &&
+        (entry.patch === event.patch || entry.severity === event.severity),
+    )
+    .slice(-4)
+    .reverse();
+
+  const breadcrumb = [event.chapter, event.topic].filter(Boolean).join(" · ");
+  // Turning points are marked in-world as priority traffic, not labelled as plot.
+  const pivotal = (event.actions?.length ?? 0) > 0 || PIVOTAL_IDS.has(event.id);
+  const meta =
+    "D" +
+    event.day +
+    " · " +
+    event.severity +
+    " · " +
+    (event.patch ?? "aggregate") +
+    (pivotal ? " · PRIORITY" : "");
+  const attribution = breadcrumb || event.attribution || undefined;
+  const archiveEntry = event.archiveId ? archiveById(event.archiveId) : undefined;
+
+  return (
+    <Dossier
+      title={event.title}
+      meta={meta}
+      attribution={attribution}
+      className={pivotal ? "border-l-2 border-primary/70 pl-2" : undefined}
+      level={`LEVEL ${event.level} — ${LEVEL_LABEL[event.level] ?? "WORLD"}`}
+    >
+      {/* Pertinent read first: what happened, before any action or colour. */}
+      <p className="text-sm text-muted-foreground">{event.body}</p>
+
+      <p className="flex flex-wrap items-baseline gap-x-2 text-xs text-muted-foreground">
+        <span className="hud-meta text-foreground">Stakes</span>
+        <span>{ASSESSMENT[event.severity]}.</span>
+      </p>
+
+      {showOrders && <OrderCard event={event} />}
 
       {event.lore && (
         <div className="flex flex-col gap-1 border-t border-border/60 pt-2">
@@ -329,6 +358,8 @@ export function DossierBody({ event }: { event: EventRecord }) {
         </div>
       )}
 
+      {orderSlot}
+
       {/* One control bar, pinned to the bottom of the reading column. */}
       <div aria-hidden="true" className="h-10 shrink-0" />
       <div className="sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t border-border/60 bg-background/95 px-2 py-1 backdrop-blur">
@@ -378,51 +409,16 @@ export function DossierBody({ event }: { event: EventRecord }) {
     </Dossier>
   );
 }
-/** Expanded intel for one event, floating over the rail so the map stays visible. */
-export function EventDossier() {
-  const events = useSandbox((s) => s.events);
-  const dossierEvent = useSandbox((s) => s.dossierEvent);
-  const closeDossier = useSandbox((s) => s.closeDossier);
 
-  // The dossier floats over the rail: move focus into it when it opens and
-  // hand focus back to whatever opened it when it closes.
-  const panelRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!dossierEvent) return;
-    const previous = document.activeElement as HTMLElement | null;
-    panelRef.current?.focus();
-    return () => previous?.focus?.();
-  }, [dossierEvent]);
-
-  const event = events.find((entry) => eventKey(entry) === dossierEvent);
-  if (!event) return null;
-
+/**
+ * The open event's decision page: the full dossier readout with the order
+ * card at full width beneath it. The shell gives it the wide centre-left
+ * column; the map and status keep the context column.
+ */
+export function EventHero({ event }: { event: EventRecord }) {
   return (
-    <div className="fixed inset-3 z-30 bg-background lg:absolute lg:inset-0 lg:z-20">
-      <Frame
-        ref={panelRef}
-        stacked
-        dense
-        role="dialog"
-        aria-label="ISAC dossier"
-        tabIndex={-1}
-        className="h-full overflow-hidden bg-card outline-none"
-      >
-        <FramePanel className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
-          <div className="flex items-center justify-between gap-2">
-            <span className="hud-meta">ISAC Dossier</span>
-            <BracketButton
-              size="sm"
-              variant="ghost"
-              aria-label="Dismiss dossier"
-              onClick={closeDossier}
-            >
-              <X aria-hidden="true" />
-            </BracketButton>
-          </div>
-          <DossierBody event={event} />
-        </FramePanel>
-      </Frame>
+    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-1 pb-1">
+      <DossierBody event={event} showOrders={false} orderSlot={<OrderCard event={event} />} />
     </div>
   );
 }

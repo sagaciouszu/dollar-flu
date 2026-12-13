@@ -78,15 +78,18 @@ function useQueuedEvents(): EventRecord[] {
  * owner and deadline. The count is capped; an overdue promise is settled or
  * bought time for, never re-delivered as the same transmission.
  */
-function PromisePanel() {
+function PromisePanel({ idPrefix = "inbox" }: { idPrefix?: string }) {
   const promises = useSandbox((s) => s.threads.promises);
   const day = useSandbox((s) => s.day);
   const renegotiatePromise = useSandbox((s) => s.renegotiatePromise);
   const settlePromise = useSandbox((s) => s.settlePromise);
   if (promises.length === 0) return null;
   return (
-    <section aria-labelledby="promise-ledger" className="flex flex-col border-b border-border pb-2">
-      <h3 id="promise-ledger" className="hud-meta hud-meta-sub py-1">
+    <section
+      aria-labelledby={`${idPrefix}-promise-ledger`}
+      className="flex flex-col border-b border-border pb-2"
+    >
+      <h3 id={`${idPrefix}-promise-ledger`} className="hud-meta hud-meta-sub py-1">
         Promises{" "}
         <span className="hud-value tabular-nums">
           {promises.length}/{MAX_ACTIVE_PROMISES}
@@ -140,7 +143,7 @@ function PromisePanel() {
  * action that takes the player to the event's patch, level and dossier. An
  * empty inbox hands the player to the log instead.
  */
-export function InboxPanel() {
+export function InboxPanel({ idPrefix = "inbox" }: { idPrefix?: string } = {}) {
   const openDossier = useSandbox((s) => s.openDossier);
   const setRailTab = useSandbox((s) => s.setRailTab);
   const queued = useQueuedEvents();
@@ -166,15 +169,15 @@ export function InboxPanel() {
 
   return (
     <div className="flex flex-col">
-      <PromisePanel />
+      <PromisePanel idPrefix={idPrefix} />
       {groups.map((group) => (
         <section
           key={group.category}
-          aria-labelledby={`inbox-${group.category}`}
+          aria-labelledby={`${idPrefix}-${group.category}`}
           className="flex flex-col"
         >
           <h3
-            id={`inbox-${group.category}`}
+            id={`${idPrefix}-${group.category}`}
             className="hud-meta hud-meta-sub border-b border-border/60 py-1"
           >
             {CATEGORY_LABEL[group.category]}{" "}
@@ -308,7 +311,9 @@ export function DossierRail() {
             className="kit-anim-wipe min-h-0 flex-1 overflow-y-auto px-1 pt-2 pb-1"
           >
             {selectedEvent ? (
-              <DossierBody event={selectedEvent} />
+              // The open event's order card lives on the decision page; the
+              // rail keeps the dossier read-only for browsing.
+              <DossierBody event={selectedEvent} showOrders={false} />
             ) : latest ? (
               <Dossier
                 title={latest.title}

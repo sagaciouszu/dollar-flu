@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach } from "vitest";
 import { ArchiveOverlay } from "@/components/dashboard/ArchiveOverlay";
-import { EventDossier } from "@/components/dashboard/EventDossier";
+import { DossierBody } from "@/components/dashboard/EventDossier";
 import { CURRENT_VERSION, decodeShareCode, encodeShareCode } from "@/lib/scenario";
 import { ARCHIVE_ENTRIES } from "@/sim/model/archive";
 import { PRESETS } from "@/sim/presets";
@@ -86,7 +86,7 @@ it("opens the linked archive entry from an event", async () => {
     archiveId: "GP-01-02",
   };
   useSandbox.setState({ events: [event], dossierEvent: "e1", focusedEvent: "e1", day: 1 });
-  render(<EventDossier />);
+  render(<DossierBody event={event} />);
   await userEvent.click(screen.getByRole("button", { name: /GP-01-02.*archive/i }));
   expect(useSandbox.getState().archiveOpen).toBe(true);
   expect(useSandbox.getState().archiveEntry).toBe("GP-01-02");

@@ -4,7 +4,7 @@ import { CommandBar } from "@/components/command/CommandBar";
 import { CommandErrorBoundary } from "@/components/command/CommandErrorBoundary";
 import { CommandShell } from "@/components/command/CommandShell";
 import { DayReport } from "@/components/command/DayReport";
-import { DossierRail } from "@/components/command/DossierRail";
+import { DossierRail, InboxPanel } from "@/components/command/DossierRail";
 import { MapStage } from "@/components/command/MapStage";
 import { OperationsDeck } from "@/components/command/OperationsDeck";
 import { ResolutionStrip } from "@/components/command/ResolutionStrip";
@@ -15,6 +15,8 @@ import { SystemCallout } from "@/components/command/SystemCallout";
 import { TeamStrip } from "@/components/command/TeamStrip";
 import { useAudioEffects } from "@/components/command/useAudioEffects";
 import { ArchiveOverlay } from "@/components/dashboard/ArchiveOverlay";
+import { EventHero } from "@/components/dashboard/EventDossier";
+import { LogBody } from "@/components/dashboard/EventFeed";
 import { HudOverlay, isKitRoute, KeycapBar, KitGallery } from "@/components/shd/kit";
 import { Toaster } from "@/components/ui/sonner";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -90,10 +92,10 @@ function AppShell() {
   const dossierEventId = useSandbox((s) => s.dossierEvent);
   const runEvents = useSandbox((s) => s.events);
   // With a decision open, 1-3 are orders and 4 is the only speed key left.
-  const openOrders =
-    (dossierEventId
-      ? (runEvents.find((entry) => eventKey(entry) === dossierEventId)?.actions?.length ?? 0)
-      : 0) > 0;
+  const dossierRecord = dossierEventId
+    ? runEvents.find((entry) => eventKey(entry) === dossierEventId)
+    : undefined;
+  const openOrders = (dossierRecord?.actions?.length ?? 0) > 0;
 
   // Declared after the URL init effect on purpose: effects run in order, so a
   // deep link is read before the app rewrites the query with the live view.
@@ -217,6 +219,15 @@ function AppShell() {
           </>
         }
         dossier={<DossierRail />}
+        decision={dossierRecord ? <EventHero event={dossierRecord} /> : undefined}
+        queue={
+          dossierRecord ? (
+            <div className="max-h-40 min-h-0 overflow-y-auto board:max-h-48">
+              <InboxPanel idPrefix="decision-queue" />
+            </div>
+          ) : undefined
+        }
+        log={dossierRecord ? <LogBody virtualize className="min-h-0 flex-1" /> : undefined}
         map={
           <div className="relative flex min-h-0 flex-1 flex-col">
             <MapStage focused={mapFocused} onToggleFocus={() => setMapFocused((value) => !value)} />

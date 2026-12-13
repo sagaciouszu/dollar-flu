@@ -1,6 +1,15 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { beforeEach, vi } from "vitest";
 import App from "@/App";
+import { PRESETS } from "@/sim/presets";
+import type { EventRecord } from "@/sim/types";
 import { useSandbox } from "@/store/sandbox";
+
+beforeEach(() => {
+  // jsdom has no layout: the log calls scrollIntoView on the focused row.
+  Element.prototype.scrollIntoView = vi.fn();
+  useSandbox.getState().closeDossier();
+});
 
 it("renders the brand", () => {
   render(<App />);
@@ -13,6 +22,33 @@ it("links the build number to its commit", () => {
   const link = screen.getByRole("link", { name: /^v\d+\.\d+\.\d+$/ });
   expect(link).toHaveAttribute("href", expect.stringContaining("/commit/"));
   expect(link.getAttribute("href")).toContain("github.com/sagaciouszu/dollar-flu");
+});
+
+it("opens the event page in decision mode when a dossier opens", () => {
+  useSandbox.getState().start(PRESETS.canon);
+  const event: EventRecord = {
+    id: "decision-event",
+    day: 1,
+    level: 2,
+    patch: "US-NY-NYC-MN",
+    title: "ER overwhelmed",
+    body: "Beds are full.",
+    severity: "danger",
+    actions: ["surge-beds"],
+  };
+  useSandbox.setState({
+    events: [event],
+    dossierEvent: "decision-event",
+    focusedEvent: "decision-event",
+    day: 1,
+    railTab: "dossier",
+  });
+  render(<App />);
+  // The hero owns the order card; the rail keeps the read-only dossier.
+  expect(screen.getByTestId("order-card")).toBeInTheDocument();
+  // One log stream sits under the decision page.
+  expect(screen.getByRole("tab", { name: /^all/i })).toBeInTheDocument();
+  useSandbox.getState().closeDossier();
 });
 
 it("holds the clock with Space and resumes on the next press", () => {

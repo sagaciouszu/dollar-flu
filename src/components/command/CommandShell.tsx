@@ -4,6 +4,12 @@ export interface CommandShellProps {
   bar: ReactNode;
   forecast: ReactNode;
   dossier: ReactNode;
+  /** The open event's page. Its presence puts the board in decision mode. */
+  decision?: ReactNode;
+  /** The queue under the decision page. */
+  queue?: ReactNode;
+  /** The one log stream under the decision page. */
+  log?: ReactNode;
   map: ReactNode;
   status: ReactNode;
   operations: ReactNode;
@@ -16,54 +22,101 @@ export interface CommandShellProps {
  * The five-zone command board frame: bar and forecast across the top, the
  * dossier / map / status middle, then the operations deck and keycap footer.
  * It only places slots - every zone component owns its own data and chrome.
- * Below the board breakpoint the map leads and the dossier follows; the status rail is hidden
- * because its condition line lives in the command bar as a chip. While the
- * map is focused the dossier, status and operations slots are dropped and the
- * map takes the full middle area; the bar, forecast and keys stay.
+ *
+ * With no event open the map is the hero. When an event is open the board
+ * reflows into decision mode: the event page owns the wide centre-left
+ * column, the map and status move to the context column on the right, and
+ * the queue and log sit under the decision page. The left rail keeps its
+ * browsing tabs in both modes. Below the board breakpoint the decision page
+ * stacks above the map in one column; the status rail stays hidden because
+ * its condition line lives in the command bar as a chip. While the map is
+ * focused every other slot is dropped and the map takes the whole middle
+ * area; the bar, forecast and keys stay.
  */
 export function CommandShell({
   bar,
   forecast,
   dossier,
+  decision,
+  queue,
+  log,
   map,
   status,
   operations,
   keys,
   focused = false,
 }: CommandShellProps) {
+  const deciding = decision !== undefined;
+
   return (
     <div className="flex min-h-dvh flex-col gap-2 p-2">
       {bar}
       <div className="shrink-0">{forecast}</div>
-      <main
-        id="main"
-        className={
-          focused
-            ? "grid min-h-0 flex-1 grid-cols-1 grid-rows-1"
-            : "grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(240px,55%)_minmax(0,1fr)] board:min-h-[360px] board:grid-cols-[minmax(280px,360px)_minmax(0,1fr)_minmax(220px,280px)] board:grid-rows-1"
-        }
-      >
-        {!focused && (
-          <div className="relative order-2 flex min-h-0 flex-col board:order-1">{dossier}</div>
-        )}
-        <div
-          className={
-            focused
-              ? "order-1 flex min-h-0 flex-col"
-              : "order-1 flex min-h-0 flex-col board:order-2"
-          }
+      {focused ? (
+        <main id="main" className="grid min-h-0 flex-1 grid-cols-1 grid-rows-1">
+          <div className="order-1 flex min-h-0 flex-col">{map}</div>
+        </main>
+      ) : deciding ? (
+        <main
+          id="main"
+          className="grid min-h-0 flex-1 grid-cols-1 gap-2 board:min-h-[360px] board:grid-cols-[minmax(280px,340px)_minmax(0,1fr)_minmax(260px,320px)] board:grid-rows-[minmax(0,1.4fr)_auto_minmax(0,1fr)]"
         >
-          {map}
-        </div>
-        {!focused && (
+          <div
+            data-zone="decision"
+            className="order-1 flex min-h-0 flex-col board:order-2 board:col-start-2 board:row-start-1"
+          >
+            {decision}
+          </div>
+          <div
+            data-zone="context"
+            className="order-2 flex min-h-[260px] flex-col gap-2 board:order-3 board:col-start-3 board:row-start-1 board:min-h-0 board:border-l board:border-border/60 board:pl-3"
+          >
+            <div className="relative flex min-h-[240px] flex-1 flex-col board:min-h-0">{map}</div>
+            <aside
+              aria-label="Status"
+              className="hidden max-h-[45%] min-h-0 flex-col overflow-y-auto board:flex"
+            >
+              {status}
+            </aside>
+          </div>
+          {queue !== undefined && (
+            <div
+              data-zone="queue"
+              className="order-3 flex min-h-0 flex-col border-t border-border/60 pt-2 board:order-4 board:col-span-2 board:col-start-2 board:row-start-2"
+            >
+              {queue}
+            </div>
+          )}
+          {log !== undefined && (
+            <div
+              data-zone="log"
+              className="order-4 flex h-64 min-h-0 flex-col border-t border-border/60 pt-2 board:order-5 board:col-span-2 board:col-start-2 board:row-start-3 board:h-auto"
+            >
+              {log}
+            </div>
+          )}
+          <div
+            data-zone="dossier"
+            className="relative order-5 flex min-h-[360px] flex-col board:order-1 board:col-start-1 board:row-span-3 board:row-start-1 board:min-h-0"
+          >
+            {dossier}
+          </div>
+        </main>
+      ) : (
+        <main
+          id="main"
+          className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(240px,55%)_minmax(0,1fr)] board:min-h-[360px] board:grid-cols-[minmax(280px,360px)_minmax(0,1fr)_minmax(220px,280px)] board:grid-rows-1"
+        >
+          <div className="relative order-2 flex min-h-0 flex-col board:order-1">{dossier}</div>
+          <div className="order-1 flex min-h-0 flex-col board:order-2">{map}</div>
           <aside
             aria-label="Status"
             className="order-3 hidden min-h-0 flex-col board:flex board:border-l board:border-border/60 board:pl-3"
           >
             {status}
           </aside>
-        )}
-      </main>
+        </main>
+      )}
       {!focused && operations}
       {keys}
     </div>

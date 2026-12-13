@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, vi } from "vitest";
-import { EventFeed } from "@/components/dashboard/EventFeed";
+import { LogBody } from "@/components/dashboard/EventFeed";
 import { useSandbox } from "@/store/sandbox";
 
 beforeEach(() => {
@@ -18,7 +18,7 @@ beforeEach(() => {
 });
 
 it("renders the feed through the kit with text-tab filters", () => {
-  render(<EventFeed />);
+  render(<LogBody />);
   expect(screen.getByRole("tab", { name: /all/i })).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: /alerts/i })).not.toBeInTheDocument();
 });
@@ -40,7 +40,7 @@ it("switches level when the event's patch lives elsewhere", () => {
     focusedEvent: null,
     dossierEvent: null,
   });
-  render(<EventFeed />);
+  render(<LogBody />);
   fireEvent.click(screen.getByText("London cluster"));
   expect(useSandbox.getState().level).toBe(0);
 });
@@ -60,7 +60,7 @@ it("opens the dossier in one click", () => {
     focusedEvent: null,
     dossierEvent: null,
   });
-  render(<EventFeed />);
+  render(<LogBody />);
   fireEvent.click(screen.getByText("Emergency rooms overwhelmed"));
   expect(useSandbox.getState().dossierEvent).toBe("e1");
 });
@@ -81,7 +81,7 @@ it("renders an issued directive as its own row", () => {
     focusedEvent: null,
     dossierEvent: null,
   });
-  render(<EventFeed />);
+  render(<LogBody />);
   // The log row cites what the order took: trust and the strain it charged.
   expect(screen.getByText(/ORDER ISSUED.*STRAIN \+10/)).toBeInTheDocument();
   expect(screen.getByText("Guard deployed")).toBeInTheDocument();
@@ -115,7 +115,7 @@ it("does not open a dossier from a directive row", () => {
     focusedEvent: null,
     dossierEvent: null,
   });
-  render(<EventFeed />);
+  render(<LogBody />);
   fireEvent.click(screen.getByText("Masks mandatory"));
   expect(openDossier).not.toHaveBeenCalled();
   expect(useSandbox.getState().dossierEvent).toBeNull();
@@ -131,7 +131,7 @@ it("scrolls the focused event into view", () => {
     ],
     focusedEvent: "e2",
   });
-  render(<EventFeed />);
+  render(<LogBody />);
   expect(screen.getByText("Focused event").closest("li")).not.toBeNull();
   expect(vi.mocked(Element.prototype.scrollIntoView)).toHaveBeenCalledWith({ block: "nearest" });
 });
@@ -152,11 +152,11 @@ it("offers a topic filter only when there is more than one topic", () => {
     focusedEvent: null,
     dossierEvent: null,
   });
-  const { rerender } = render(<EventFeed />);
+  const { rerender } = render(<LogBody />);
   // One topic is not a choice: no filter box.
   expect(screen.queryByLabelText("Filter by topic")).not.toBeInTheDocument();
   useSandbox.setState({ events: [base, { ...base, id: "e2", topic: "Outbreak" }] });
-  rerender(<EventFeed />);
+  rerender(<LogBody />);
   expect(screen.getByLabelText("Filter by topic")).toBeInTheDocument();
 });
 
@@ -177,7 +177,7 @@ it("shows event stats in the transmission body", () => {
     focusedEvent: null,
     dossierEvent: null,
   });
-  render(<EventFeed />);
+  render(<LogBody />);
   expect(screen.getByText(/Cases 42/)).toBeInTheDocument();
   expect(screen.getByText("T000")).toBeInTheDocument();
 });

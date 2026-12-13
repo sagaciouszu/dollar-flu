@@ -38,6 +38,27 @@ it("is present with all three tabs", () => {
   expect(screen.getByRole("tab", { name: /log/i })).toBeInTheDocument();
 });
 
+it("keeps all three tabs for browsing while a dossier is open", () => {
+  useSandbox.setState({
+    events: [
+      {
+        id: "e1",
+        day: 1,
+        level: 2,
+        title: "ER overwhelmed",
+        body: "Beds are full.",
+        severity: "danger",
+      },
+    ],
+    dossierEvent: "e1",
+    day: 1,
+  });
+  render(<DossierRail />);
+  expect(screen.getByRole("tab", { name: /dossier/i })).toBeInTheDocument();
+  expect(screen.getByRole("tab", { name: /inbox/i })).toBeInTheDocument();
+  expect(screen.getByRole("tab", { name: /log/i })).toBeInTheDocument();
+});
+
 it("follows the rail tab set from the store", () => {
   render(<DossierRail />);
   act(() => useSandbox.getState().setRailTab("inbox"));

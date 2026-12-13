@@ -35,8 +35,8 @@ export interface LogBodyProps {
 
 /**
  * The transmission log body: merged feed, severity/level/topic filters and the
- * feed itself. Shared by the standalone dashboard feed and the command rail's
- * LOG tab so both read the same stream and the same filter semantics.
+ * feed itself. The command rail's LOG tab and the decision page's log both
+ * read the same stream with the same filter semantics.
  */
 export function LogBody({ virtualize = false, emptyAction, className }: LogBodyProps = {}) {
   const events = useSandbox((s) => s.events);
@@ -216,8 +216,4 @@ export function LogBody({ virtualize = false, emptyAction, className }: LogBodyP
       )}
     </div>
   );
-}
-
-export function EventFeed() {
-  return <LogBody />;
 }
