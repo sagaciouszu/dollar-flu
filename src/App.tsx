@@ -12,6 +12,7 @@ import { RunVerdict } from "@/components/command/RunVerdict";
 import { StatusChipRow } from "@/components/command/StatusChipRow";
 import { StatusRail } from "@/components/command/StatusRail";
 import { SystemCallout } from "@/components/command/SystemCallout";
+import { TeamStrip } from "@/components/command/TeamStrip";
 import { useAudioEffects } from "@/components/command/useAudioEffects";
 import { ArchiveOverlay } from "@/components/dashboard/ArchiveOverlay";
 import { HudOverlay, isKitRoute, KeycapBar, KitGallery } from "@/components/shd/kit";
@@ -222,7 +223,12 @@ function AppShell() {
           </div>
         }
         status={<StatusRail />}
-        operations={<OperationsDeck />}
+        operations={
+          <>
+            <TeamStrip />
+            <OperationsDeck />
+          </>
+        }
         keys={
           <KeycapBar
             className="mt-auto hidden shrink-0 sm:flex"
