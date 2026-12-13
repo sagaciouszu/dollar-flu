@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { ComparePanel } from "@/components/sandbox/ComparePanel";
 import { OutbreakPanel } from "@/components/sandbox/OutbreakPanel";
 import { ResponsePanel } from "@/components/sandbox/ResponsePanel";
 import { ScenarioPanel } from "@/components/sandbox/ScenarioPanel";
@@ -27,8 +26,6 @@ export function ControlTabs() {
       <div hidden={value !== "scenario"}>
         <div className="flex flex-col gap-4">
           <ScenarioPanel />
-          <div className="h-px bg-border" aria-hidden="true" />
-          <ComparePanel />
         </div>
       </div>
     </div>

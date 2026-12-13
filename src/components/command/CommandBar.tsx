@@ -2,10 +2,11 @@ import { useRef, useState } from "react";
 import { ConditionChip } from "@/components/command/ConditionInstrument";
 import { KeycapSheet } from "@/components/command/KeycapSheet";
 import { AboutDialog } from "@/components/sandbox/AboutDialog";
+import { ComparePanel } from "@/components/sandbox/ComparePanel";
 import { ControlsDialog } from "@/components/sandbox/ControlsDialog";
 import { DebugDialog } from "@/components/sandbox/DebugDialog";
 import { Archive, ArrowRight, MoreHorizontal, Pause, Play } from "@/components/shd/icons";
-import { BracketButton, CommandBar as KitCommandBar } from "@/components/shd/kit";
+import { BracketButton, CommandBar as KitCommandBar, TerminalDialog } from "@/components/shd/kit";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -53,6 +54,7 @@ export function RunMenu({ label }: { label?: string } = {}) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [debugOpen, setDebugOpen] = useState(false);
+  const [compareOpen, setCompareOpen] = useState(false);
   const launchingRef = useRef(false);
   const runEnd = useSandbox((s) => s.runEnd);
   const openVerdict = useSandbox((s) => s.openVerdict);
@@ -97,6 +99,9 @@ export function RunMenu({ label }: { label?: string } = {}) {
         )}
         <DropdownMenuItem onClick={() => launch(openBriefing)}>Field briefing</DropdownMenuItem>
         <DropdownMenuItem onClick={() => launch(() => openArchive())}>Dossier</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => launch(() => setCompareOpen(true))}>
+          Compare runs
+        </DropdownMenuItem>
         <DropdownMenuItem onClick={() => launch(() => setAboutOpen(true))}>
           About the model
         </DropdownMenuItem>
@@ -106,6 +111,15 @@ export function RunMenu({ label }: { label?: string } = {}) {
       </DropdownMenuContent>
       <AboutDialog open={aboutOpen} onOpenChange={setAboutOpen} />
       <DebugDialog open={debugOpen} onOpenChange={setDebugOpen} />
+      <TerminalDialog
+        open={compareOpen}
+        onOpenChange={setCompareOpen}
+        title="COMPARE RUNS"
+        subtitle="Two scenarios, one seed: what the response changed"
+        className="max-w-4xl"
+      >
+        <ComparePanel />
+      </TerminalDialog>
     </DropdownMenu>
   );
 }

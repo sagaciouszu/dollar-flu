@@ -60,6 +60,7 @@ it("opens the archive and keeps the run menu wired", async () => {
   await userEvent.keyboard("{Enter}");
   expect(screen.getByRole("menuitem", { name: /about the model/i })).toBeInTheDocument();
   expect(screen.getByRole("menuitem", { name: /debug log/i })).toBeInTheDocument();
+  expect(screen.getByRole("menuitem", { name: /compare runs/i })).toBeInTheDocument();
 });
 
 it("reopens the verdict from the run menu after the run ends", async () => {
