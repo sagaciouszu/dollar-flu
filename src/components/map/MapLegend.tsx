@@ -15,6 +15,8 @@ export interface MapLegendProps {
   level: Level;
   /** Which lens is painting the choropleth; the legend follows it. */
   lens?: MapLens;
+  /** A second lens held for comparison: the legend reads A against B. */
+  compareLens?: MapLens | null;
   /** Travel arcs are drawn for this view. */
   hasLinks: boolean;
   /** Event pins are drawn for this view. */
@@ -59,6 +61,7 @@ function HotspotSample({
 export function MapLegend({
   level,
   lens = "infection",
+  compareLens = null,
   hasLinks,
   hasMilestones,
   hidden,
@@ -67,9 +70,14 @@ export function MapLegend({
   hotspots,
 }: MapLegendProps) {
   const def = lensDef(lens);
+  // While a second lens is held the map paints B: the scale and title follow
+  // it, and the A/B block keeps both names in view.
+  const compareDef = compareLens ? lensDef(compareLens) : null;
+  const shownLens = compareLens ?? lens;
+  const shown = lensDef(shownLens);
   // Rendered from the same ramp the map paints with, so the legend cannot drift.
-  const ramp = def.stops.map((stop) => ({
-    color: lensColor(lens, stop.value),
+  const ramp = shown.stops.map((stop) => ({
+    color: lensColor(shownLens, stop.value),
     label: stop.label,
   }));
   // One encoding per grouped entry below: the ramp and the hotspot key are
@@ -111,8 +119,8 @@ export function MapLegend({
 
   return (
     <MapInstrument
-      title={def.title}
-      summary={`${encodings} encodings`}
+      title={shown.title}
+      summary={compareDef ? `A/B · ${encodings} encodings` : `${encodings} encodings`}
       className="max-w-[22rem] bg-background/70 backdrop-blur-sm"
     >
       <div className="flex max-h-72 flex-col gap-2 overflow-y-auto text-xs text-muted-foreground">
@@ -132,6 +140,19 @@ export function MapLegend({
             </BracketButton>
           )}
         </div>
+        {compareDef && (
+          <section
+            aria-label="Lens comparison"
+            className="flex flex-col gap-0.5 border border-border/60 px-1.5 py-1"
+          >
+            <span className="font-data text-xs uppercase tracking-widest">
+              A {"//"} {def.label}
+            </span>
+            <span className="font-data text-xs uppercase tracking-widest text-foreground">
+              B {"//"} {compareDef.label}
+            </span>
+          </section>
+        )}
         <div className="flex flex-col gap-1">
           <span className="hud-meta hud-meta-sub">Scale</span>
           <div className="flex">

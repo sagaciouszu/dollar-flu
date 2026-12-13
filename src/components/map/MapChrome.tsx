@@ -1,6 +1,8 @@
 import type { ReactNode, RefObject } from "react";
 import { useSituationReadout } from "@/components/command/ConditionInstrument";
 import { SectionHeading } from "@/components/dashboard/SectionHeading";
+import { LensStrip } from "@/components/map/LensStrip";
+import { lensCompareEnabled } from "@/components/map/lens-compare-flag";
 import { MAP_LENSES, type MapLens } from "@/components/map/lenses";
 import { MapLegend } from "@/components/map/MapLegend";
 import { RegionIndexStrip } from "@/components/map/RegionIndexStrip";
@@ -23,6 +25,9 @@ export interface MapChromeProps {
   /** Active choropleth lens, one at a time. */
   lens: MapLens;
   onLensChange: (lens: MapLens) => void;
+  /** A second lens held down for comparison, or null. */
+  compareLens?: MapLens | null;
+  onCompareLens?: (lens: MapLens | null) => void;
   data: MapData;
   view: { k: number };
   focused: boolean;
@@ -68,6 +73,8 @@ export function MapChrome({
   onLevelChange,
   lens,
   onLensChange,
+  compareLens = null,
+  onCompareLens,
   data,
   view,
   focused,
@@ -146,12 +153,22 @@ export function MapChrome({
             value={String(level)}
             onValueChange={(value) => onLevelChange(Number(value) as Level)}
           />
-          <TabStrip
-            className="min-w-0"
-            tabs={MAP_LENSES.map((entry) => ({ id: entry.id, label: entry.label }))}
-            value={lens}
-            onValueChange={(value) => onLensChange(value as MapLens)}
-          />
+          {lensCompareEnabled() && onCompareLens ? (
+            <LensStrip
+              className="min-w-0"
+              lens={lens}
+              onLensChange={onLensChange}
+              compareLens={compareLens}
+              onCompare={onCompareLens}
+            />
+          ) : (
+            <TabStrip
+              className="min-w-0"
+              tabs={MAP_LENSES.map((entry) => ({ id: entry.id, label: entry.label }))}
+              value={lens}
+              onValueChange={(value) => onLensChange(value as MapLens)}
+            />
+          )}
           {cashStamp && <StatusTag status={cashStamp.status}>{cashStamp.label}</StatusTag>}
         </div>
         {features.features.length === 0 ? (
@@ -284,6 +301,7 @@ export function MapChrome({
               <MapLegend
                 level={level}
                 lens={lens}
+                compareLens={compareLens}
                 hidden={hiddenLayers}
                 onToggle={toggleLayer}
                 onReset={onResetLayers}

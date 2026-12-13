@@ -42,6 +42,9 @@ export function MapPanel({
   const [highlighted, setHighlighted] = useState<PatchId | null>(null);
   const [hiddenLayers, setHiddenLayers] = useState<Set<string>>(() => new Set());
   const [lens, setLens] = useState<MapLens>("infection");
+  /** Prototype: a second lens held down repaints without losing the first. */
+  const [compareLens, setCompareLens] = useState<MapLens | null>(null);
+  const shownLens = compareLens ?? lens;
   const zoom = useMapZoom({ level, svgRef, width: WIDTH, height: HEIGHT });
   // A new level is a new map: a leftover zoom window would open it in a corner.
   useEffect(() => {
@@ -67,8 +70,9 @@ export function MapPanel({
   const recoveredShare = world.r / Math.max(1, epiTotal(world));
   const capacityPer100k = params?.capacityPer100k ?? 0;
   const fillFor = useMemo(
-    () => lensFillFor({ lens, capacityPer100k, trust, recoveredShare, strain, militarized }),
-    [lens, capacityPer100k, trust, recoveredShare, strain, militarized],
+    () =>
+      lensFillFor({ lens: shownLens, capacityPer100k, trust, recoveredShare, strain, militarized }),
+    [shownLens, capacityPer100k, trust, recoveredShare, strain, militarized],
   );
   const data = useMapData({
     tree,
@@ -92,6 +96,8 @@ export function MapPanel({
         onLevelChange={onLevelChange}
         lens={lens}
         onLensChange={setLens}
+        compareLens={compareLens}
+        onCompareLens={setCompareLens}
         data={data}
         view={zoom.view}
         focused={focused}

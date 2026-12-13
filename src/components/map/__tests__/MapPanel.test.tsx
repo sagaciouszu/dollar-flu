@@ -1,9 +1,16 @@
 import { readFileSync } from "node:fs";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { HOLD_MS } from "@/components/map/LensStrip";
+import { resetLensCompareCache } from "@/components/map/lens-compare-flag";
 import { MapPanel } from "@/components/map/MapPanel";
 import { PATCH_META, POPULATION_ROWS } from "@/data/populations";
 import { emptyEpi } from "@/sim/aggregate";
 import { buildPatchTree } from "@/sim/tree";
+
+afterEach(() => {
+  window.history.replaceState(null, "", "/");
+  resetLensCompareCache();
+});
 
 const tree = buildPatchTree(POPULATION_ROWS, PATCH_META);
 const props = {
@@ -13,6 +20,25 @@ const props = {
   onSelect: () => {},
   onLevelChange: () => {},
 };
+
+it("paints the held lens and returns to the active one", () => {
+  vi.useFakeTimers();
+  try {
+    window.history.replaceState(null, "", "/?lensCompare=1");
+    resetLensCompareCache();
+    render(<MapPanel {...props} level={2} />);
+    const chip = screen.getByRole("button", { name: "CAPACITY" });
+    fireEvent.pointerDown(chip);
+    act(() => vi.advanceTimersByTime(HOLD_MS));
+    expect(screen.getByText("Hospital load")).toBeInTheDocument();
+    fireEvent.pointerUp(chip);
+    expect(screen.getByText("Active per 100k")).toBeInTheDocument();
+  } finally {
+    vi.useRealTimers();
+    window.history.replaceState(null, "", "/");
+    resetLensCompareCache();
+  }
+});
 
 it("lists the top regions under the lens and points the map at them on hover", () => {
   const { container } = render(<MapPanel {...props} level={2} />);

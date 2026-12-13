@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MapLegend } from "@/components/map/MapLegend";
 
 it("expands the panel and toggles a layer", () => {
@@ -80,6 +80,25 @@ it("swaps title and scale with the active lens", () => {
   fireEvent.click(screen.getByRole("button", { name: /encodings/i }));
   expect(screen.getByText("Scale")).toBeInTheDocument();
   expect(screen.getByText("150%+")).toBeInTheDocument();
+});
+
+it("reads both lenses while comparing and paints with B", () => {
+  render(
+    <MapLegend
+      level={2}
+      lens="infection"
+      compareLens="capacity"
+      hasLinks={false}
+      hasMilestones={false}
+      hidden={new Set()}
+      onToggle={() => {}}
+    />,
+  );
+  fireEvent.click(screen.getByRole("button", { name: /encodings/i }));
+  const ab = screen.getByLabelText("Lens comparison");
+  expect(within(ab).getByText("A // INFECTION")).toBeInTheDocument();
+  expect(within(ab).getByText("B // CAPACITY")).toBeInTheDocument();
+  expect(screen.getByText("Hospital load")).toBeInTheDocument();
 });
 
 it("summarises the active layers and resets them in one tap", () => {
