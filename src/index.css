@@ -119,6 +119,27 @@
     --color-destructive-foreground: var(--destructive-foreground);
 }
 
+/* Text scale: the player's legibility setting multiplies every Tailwind type
+   size and the SHD type recipes. It scales type only - never spacing, icons or
+   the board's breakpoints - so the layout keeps its widths at every step, and
+   every factor is >= 1, which keeps the 12px meta floor and the 14px body
+   minimum intact. Values come from TEXT_SCALE_FACTOR in src/lib/settings.ts. */
+:root {
+  --text-scale: 1;
+  --text-xs: calc(0.75rem * var(--text-scale));
+  --text-sm: calc(0.875rem * var(--text-scale));
+  --text-base: calc(1rem * var(--text-scale));
+  --text-lg: calc(1.125rem * var(--text-scale));
+  --text-xl: calc(1.25rem * var(--text-scale));
+  --text-2xl: calc(1.5rem * var(--text-scale));
+}
+:root[data-text-scale="large"] {
+  --text-scale: 1.125;
+}
+:root[data-text-scale="larger"] {
+  --text-scale: 1.25;
+}
+
 /* The Division palette - dark-only product.
    Darkness #202226 - Division Orange #FF7F00 - Dark Orange #FF6A19 - Warm White #F4FFFF
    Hostile Red #FF3300 - Healing Green #8CC83C - Allies Teal #47E6DC - Manhunt Yellow #FFDB00
@@ -704,8 +725,8 @@
    calibration frame (corner brackets + edge ticks) from the Division reference. */
 .hud-meta {
   font-family: var(--font-display);
-  font-size: 0.75rem;
-  line-height: 1rem;
+  font-size: calc(0.75rem * var(--text-scale, 1));
+  line-height: calc(1rem * var(--text-scale, 1));
   text-transform: uppercase;
   letter-spacing: 0.14em;
   color: var(--foreground);

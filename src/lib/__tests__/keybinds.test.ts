@@ -11,9 +11,10 @@ describe("keybindsFor", () => {
     const without = keybindsFor({ mapFocused: false, selected: null, hasOrders: false });
     expect(without.map((item) => item.key)).toContain("1-4");
   });
-  it("labels Space as the hold key", () => {
-    const items = keybindsFor({ mapFocused: false, selected: null, hasOrders: false });
-    expect(items.find((item) => item.key === "SPACE")?.label).toBe("HOLD");
+  it("distinguishes holding the clock from holding an event", () => {
+    const items = keybindsFor({ mapFocused: false, selected: null, hasOrders: true });
+    expect(items.find((item) => item.key === "SPACE")?.label).toBe("HOLD CLOCK");
+    expect(items.find((item) => item.key === "0")?.label).toBe("HOLD EVENT");
   });
   it("names the escape action by context", () => {
     const focused = keybindsFor({ mapFocused: true, selected: "US-NY", hasOrders: false });

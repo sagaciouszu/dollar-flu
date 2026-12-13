@@ -100,9 +100,9 @@ export function RunMenu({ label }: { label?: string } = {}) {
           <DropdownMenuItem onClick={() => launch(openVerdict)}>Run verdict</DropdownMenuItem>
         )}
         <DropdownMenuItem onClick={() => launch(openBriefing)}>Field briefing</DropdownMenuItem>
-        <DropdownMenuItem onClick={() => launch(() => openArchive())}>Dossier</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => launch(() => openArchive())}>Archive</DropdownMenuItem>
         <DropdownMenuItem onClick={() => launch(() => setCompareOpen(true))}>
-          Compare runs
+          Compare scenarios
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => launch(() => setAboutOpen(true))}>
           About the model
@@ -234,11 +234,11 @@ export function CommandBar({ mapFocused = false }: { mapFocused?: boolean } = {}
             variant="ghost"
             size="sm"
             className="hidden md:inline-flex"
-            aria-label="Dossier"
+            aria-label="Archive"
             onClick={() => openArchive()}
           >
             <Archive aria-hidden="true" />
-            <span className="hidden md:inline">Dossier</span>
+            <span className="hidden md:inline">Archive</span>
           </BracketButton>
           <ControlsDialog />
           <KeycapSheet mapFocused={mapFocused} />

@@ -1,10 +1,15 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   AUTO_ADVANCE_KEY,
+  applyTextScale,
   loadAutoAdvance,
   loadInterruptBudget,
+  loadTextScale,
   saveAutoAdvance,
   saveInterruptBudget,
+  saveTextScale,
+  TEXT_SCALE_FACTOR,
+  TEXT_SCALE_KEY,
 } from "@/lib/settings";
 import { DEFAULT_INTERRUPT_BUDGET } from "@/lib/triage";
 
@@ -35,6 +40,34 @@ describe("interrupt budget settings", () => {
     const budget = { ...DEFAULT_INTERRUPT_BUDGET, travel: true };
     window.localStorage.setItem(KEY, JSON.stringify({ ...budget, futureCategory: true }));
     expect(loadInterruptBudget()).toEqual(budget);
+  });
+});
+
+describe("text scale settings", () => {
+  afterEach(() => {
+    document.documentElement.removeAttribute("data-text-scale");
+  });
+  it("defaults to the baseline scale when nothing is stored", () => {
+    expect(loadTextScale()).toBe("default");
+  });
+  it("round-trips every scale step", () => {
+    for (const scale of ["large", "larger", "default"] as const) {
+      saveTextScale(scale);
+      expect(loadTextScale()).toBe(scale);
+    }
+  });
+  it("treats an unrecognised stored value as the default", () => {
+    window.localStorage.setItem(TEXT_SCALE_KEY, "enormous");
+    expect(loadTextScale()).toBe("default");
+  });
+  it("applies the scale as a root attribute and clears it at the default", () => {
+    applyTextScale("larger");
+    expect(document.documentElement.getAttribute("data-text-scale")).toBe("larger");
+    applyTextScale("default");
+    expect(document.documentElement.hasAttribute("data-text-scale")).toBe(false);
+  });
+  it("never scales type below its floor", () => {
+    for (const factor of Object.values(TEXT_SCALE_FACTOR)) expect(factor).toBeGreaterThanOrEqual(1);
   });
 });
 

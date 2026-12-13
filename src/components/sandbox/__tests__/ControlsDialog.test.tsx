@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { ComparePanel } from "@/components/sandbox/ComparePanel";
 import { ControlsDialog } from "@/components/sandbox/ControlsDialog";
 import { OutbreakPanel } from "@/components/sandbox/OutbreakPanel";
-import { AUTO_ADVANCE_KEY } from "@/lib/settings";
+import { AUTO_ADVANCE_KEY, TEXT_SCALE_KEY } from "@/lib/settings";
 import { useSandbox } from "@/store/sandbox";
 
 // The compare panel constructs a real Worker on run; stub it so a test can
@@ -61,6 +61,18 @@ it("renders controls as settings rows", async () => {
   await user.click(screen.getByRole("button", { name: /controls/i }));
   expect(screen.getAllByRole("dialog").length).toBe(1);
   expect(screen.getByText(/adherence decay/i)).toBeInTheDocument();
+});
+
+it("persists and applies the text scale from the display row", async () => {
+  const user = userEvent.setup();
+  window.localStorage.clear();
+  document.documentElement.removeAttribute("data-text-scale");
+  render(<ControlsDialog />);
+  await user.click(screen.getByRole("button", { name: /controls/i }));
+  await user.click(screen.getByRole("button", { name: "125%" }));
+  expect(document.documentElement.getAttribute("data-text-scale")).toBe("larger");
+  expect(window.localStorage.getItem(TEXT_SCALE_KEY)).toBe("larger");
+  document.documentElement.removeAttribute("data-text-scale");
 });
 
 it("keeps the compare verdict line", () => {

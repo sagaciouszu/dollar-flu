@@ -86,3 +86,55 @@ export function saveMuted(muted: boolean): void {
     // Storage can be unavailable (private mode, quota); the choice just does not persist.
   }
 }
+
+/** The player's text scale: the legibility step applied to every type size. */
+export type TextScale = "default" | "large" | "larger";
+
+/** Multipliers for the text scale; every step is >= 1 so no size falls under the 12px floor. */
+export const TEXT_SCALE_FACTOR: Record<TextScale, number> = {
+  default: 1,
+  large: 1.125,
+  larger: 1.25,
+};
+
+const TEXT_SCALES = Object.keys(TEXT_SCALE_FACTOR) as TextScale[];
+
+/** The root attribute the CSS reads for the text scale. */
+export const TEXT_SCALE_ATTRIBUTE = "data-text-scale";
+
+/** localStorage key for the text scale preference. */
+export const TEXT_SCALE_KEY = "dollar-flu:text-scale";
+
+const isTextScale = (value: unknown): value is TextScale =>
+  typeof value === "string" && TEXT_SCALES.includes(value as TextScale);
+
+/** Read the text scale, falling back to the default when storage is empty or corrupt. */
+export function loadTextScale(): TextScale {
+  if (typeof window === "undefined") return "default";
+  try {
+    const raw = window.localStorage.getItem(TEXT_SCALE_KEY);
+    return isTextScale(raw) ? raw : "default";
+  } catch {
+    return "default";
+  }
+}
+
+/** Persist the text scale; storage failures leave the session's choice alone. */
+export function saveTextScale(scale: TextScale): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(TEXT_SCALE_KEY, scale);
+  } catch {
+    // Storage can be unavailable (private mode, quota); the choice just does not persist.
+  }
+}
+
+/** Apply the text scale to the document root, where the CSS type tokens read it. */
+export function applyTextScale(
+  scale: TextScale,
+  root: HTMLElement | null = typeof document === "undefined" ? null : document.documentElement,
+): void {
+  if (!root) return;
+  if (scale === "default") root.removeAttribute(TEXT_SCALE_ATTRIBUTE);
+  else root.setAttribute(TEXT_SCALE_ATTRIBUTE, scale);
+}

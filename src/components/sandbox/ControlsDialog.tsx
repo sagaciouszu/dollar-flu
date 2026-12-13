@@ -3,7 +3,16 @@ import { ControlTabs } from "@/components/sandbox/ControlTabs";
 import { SlidersHorizontal } from "@/components/shd/icons";
 import { BracketButton, SegmentedBool, SettingRow, TerminalDialog } from "@/components/shd/kit";
 import { setMuted } from "@/lib/audio";
-import { loadInterruptBudget, loadMuted, saveInterruptBudget, saveMuted } from "@/lib/settings";
+import {
+  applyTextScale,
+  loadInterruptBudget,
+  loadMuted,
+  loadTextScale,
+  saveInterruptBudget,
+  saveMuted,
+  saveTextScale,
+  type TextScale,
+} from "@/lib/settings";
 import type { InterruptBudget, TriageCategory } from "@/lib/triage";
 import { useSandbox } from "@/store/sandbox";
 
@@ -99,6 +108,51 @@ export function InterruptSettings() {
   );
 }
 
+const TEXT_SCALE_OPTIONS: Array<{ id: TextScale; label: string }> = [
+  { id: "default", label: "100%" },
+  { id: "large", label: "112.5%" },
+  { id: "larger", label: "125%" },
+];
+
+/**
+ * The legibility step: a persisted text scale applied to the document root.
+ * Only type grows - spacing, icons and the board breakpoints stay put - so the
+ * layout is the same at every step and the 12px floor only moves upward.
+ */
+export function DisplaySettings() {
+  const [scale, setScale] = useState<TextScale>(() => loadTextScale());
+  const choose = (next: TextScale): void => {
+    setScale(next);
+    saveTextScale(next);
+    applyTextScale(next);
+  };
+  return (
+    <div className="flex flex-col gap-2">
+      <span className="hud-meta">Display</span>
+      <SettingRow
+        label="Text scale"
+        hint="Enlarge every label and body size; the board keeps its widths"
+      >
+        <fieldset aria-label="Text scale" className="m-0 flex items-center gap-1 border-0 p-0">
+          {TEXT_SCALE_OPTIONS.map((option) => (
+            <BracketButton
+              key={option.id}
+              type="button"
+              size="sm"
+              variant={scale === option.id ? "bracket" : "ghost"}
+              aria-pressed={scale === option.id}
+              className={scale === option.id ? "text-primary" : "text-muted-foreground"}
+              onClick={() => choose(option.id)}
+            >
+              {option.label}
+            </BracketButton>
+          ))}
+        </fieldset>
+      </SettingRow>
+    </div>
+  );
+}
+
 export function ControlsDialog() {
   const [open, setOpen] = useState(false);
   return (
@@ -121,6 +175,8 @@ export function ControlsDialog() {
         <ControlTabs />
         <div className="h-px bg-border" aria-hidden="true" />
         <InterruptSettings />
+        <div className="h-px bg-border" aria-hidden="true" />
+        <DisplaySettings />
       </TerminalDialog>
     </>
   );

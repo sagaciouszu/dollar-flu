@@ -76,6 +76,30 @@ it("shows an empty state with a continue action when nothing is activated", asyn
   expect(useSandbox.getState().archiveOpen).toBe(false);
 });
 
+it("narrows the index by search and clears back to the full list", async () => {
+  const user = userEvent.setup();
+  useSandbox.getState().openArchive("GP-01-01");
+  render(<ArchiveOverlay />);
+  await user.type(screen.getByRole("searchbox", { name: /search archive/i }), "cash processing");
+  expect(document.querySelector('[data-entry-id="GP-01-02"]')).not.toBeNull();
+  expect(document.querySelector('[data-entry-id="GP-01-01"]')).toBeNull();
+  await user.click(screen.getByRole("button", { name: /^clear$/i }));
+  expect(document.querySelector('[data-entry-id="GP-01-01"]')).not.toBeNull();
+});
+
+it("shows a no-match state with a clear action", async () => {
+  const user = userEvent.setup();
+  useSandbox.getState().openArchive("GP-01-01");
+  render(<ArchiveOverlay />);
+  await user.type(
+    screen.getByRole("searchbox", { name: /search archive/i }),
+    "no-such-entry-anywhere",
+  );
+  expect(screen.getByText(/no entries match/i)).toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: /clear search/i }));
+  expect(document.querySelector('[data-entry-id="GP-01-01"]')).not.toBeNull();
+});
+
 it("opens the linked archive entry from an event", async () => {
   const event: EventRecord = {
     id: "e1",

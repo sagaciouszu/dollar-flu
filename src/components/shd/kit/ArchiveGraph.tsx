@@ -57,7 +57,7 @@ export function ArchiveGraph({ entries, selectedId, onSelect }: ArchiveGraphProp
   }
 
   return (
-    <div className="min-w-0 overflow-x-auto">
+    <div className="max-h-[min(60vh,28rem)] min-w-0 overflow-auto">
       <div className="relative" style={{ width, height }}>
         <svg
           width={width}

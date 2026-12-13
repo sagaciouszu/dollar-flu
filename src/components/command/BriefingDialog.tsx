@@ -16,8 +16,12 @@ const SECTIONS: Section[] = [
     body: "Hospitals: over capacity, more people die. Public trust: low trust loses compliance. Government trust governs closures; public-health trust governs vaccination and isolation. Social strain: restrictions breed protest, court challenges and ignored orders. Cash: this disease spreads on money; hoarding and bank runs move more of it.",
   },
   {
-    title: "How a day runs",
-    body: "Read the next-day strip. Open the dossier. Weigh each directive's effect, cost and delay. Issue one, or hold. Then advance the day. The clock is yours; nothing moves until you do.",
+    title: "The loop",
+    body: "A transmission arrives, stamped with its severity and source. Read the event page: the prose, the figures, the lore and the archive links. Decide: issue one order or hold. The day resolves. What you chose comes back later as a follow-up, or closes a door that will not reopen.",
+  },
+  {
+    title: "The clock",
+    body: "The clock is yours, but it no longer waits for you. After an order or a hold, one day resolves by itself. SPACE holds the clock, and SPACE resumes it; when nothing is near, JUMP skips to the next horizon.",
   },
   {
     title: "What cannot be undone",
@@ -28,8 +32,12 @@ const SECTIONS: Section[] = [
     body: "Contained: fourteen clear days. Protected: most of the population immune. Horizon: 720 days. Collapse: the verdict opens, and you may continue into the aftermath.",
   },
   {
-    title: "Reading the board",
-    body: "Map centre, three levels: WORLD, US, NYC and one lens at a time. Dossier left, with DOSSIER, INBOX and LOG. Status right: condition, beds, trust, strain, cash. Archive and this briefing live in the run menu.",
+    title: "The board",
+    body: "Map centre at WORLD, US and NYC, one lens at a time. The left rail browses DOSSIER, INBOX and LOG. When an event opens, the board reflows: the event page owns the centre-left, the map and status move right, and the queue and log sit beneath. Below board width the page stacks. The archive and this briefing live in the run menu.",
+  },
+  {
+    title: "Reading it",
+    body: "Text scale is in Controls (100%, 112.5%, 125%) and every screen follows it. State is always a glyph and a word, never colour alone. Shortcuts are in the keycap footer, or the ? sheet on a narrow screen. Reduced motion is honoured.",
   },
 ];
 
