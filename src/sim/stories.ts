@@ -12,6 +12,14 @@ export const STORIES: Record<StoryId, Story> = {
   canon: {
     id: "canon",
     label: "Canon",
+    suppress: [
+      "us-first-cases",
+      "pandemic-pheic",
+      "pandemic-declared",
+      "cash-pressure-run",
+      "pandemic-global-vaccine",
+      "nyc-hospitals-full",
+    ],
     beats: [
       {
         id: "canon-ward-limit",
@@ -135,6 +143,7 @@ export const STORIES: Record<StoryId, Story> = {
   containment: {
     id: "containment",
     label: "Containment",
+    suppress: ["ring-vax", "airports-closed", "second-wave", "pandemic-burnout"],
     beats: [
       {
         id: "containment-early-isolation",
@@ -269,7 +278,21 @@ export function mergeEventDefs(
 ): EventDef[] {
   const suppressed = new Set(story.suppress ?? []);
   const beats = script ? scriptToDefs(script) : story.beats;
-  return [...base.filter((def) => !suppressed.has(def.id)), ...beats];
+  const replacements = new Map<string, string>();
+  for (const id of suppressed) {
+    const archiveId = base.find((def) => def.id === id)?.archiveId;
+    const beat = archiveId
+      ? beats.find((candidate) => candidate.archiveId === archiveId)
+      : undefined;
+    if (beat) replacements.set(id, beat.id);
+  }
+  const rewire = (def: EventDef): EventDef => {
+    const requires = def.requires?.map((id) => replacements.get(id) ?? id);
+    if (!requires || requires.every((id, index) => id === def.requires?.[index])) return def;
+    return { ...def, requires };
+  };
+  const kept = base.filter((def) => !suppressed.has(def.id));
+  return [...kept.map(rewire), ...beats.map(rewire)];
 }
 
 export function eventDefsFor(config: RunConfig): EventDef[] {

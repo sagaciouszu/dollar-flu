@@ -52,7 +52,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
     register: "analyst",
     provenance: "inference",
     subject: { kind: "agency", id: "shd" },
-    unlocks: { eventIds: ["court-invalidation", "court-ruling", "gov-trust-recovers-35"] },
+    unlocks: { eventIds: ["court-invalidation", "gov-trust-recovers-35"] },
     related: ["GP-03-01", "GP-06-02"],
     sources: [
       src(

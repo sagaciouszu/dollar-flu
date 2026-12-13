@@ -16,6 +16,8 @@ import {
 const AMBIENT_LEGACY_EVENTS: EventDef[] = [
   {
     id: "inoculation-mandate",
+    topic: "Countermeasure",
+    chapter: "Chapter V: Response",
     minDay: 40,
     act: 3,
     voice: "analyst",
@@ -34,6 +36,8 @@ const AMBIENT_LEGACY_EVENTS: EventDef[] = [
   },
   {
     id: "protest",
+    topic: "Politics",
+    chapter: "Chapter VI: Aftermath",
     minDay: 15,
     act: 2,
     voice: "human",
@@ -57,6 +61,8 @@ const AMBIENT_LEGACY_EVENTS: EventDef[] = [
   },
   {
     id: "confidence-falters",
+    topic: "Politics",
+    chapter: "Chapter VI: Aftermath",
     minDay: 8,
     act: 2,
     voice: "analyst",
@@ -80,6 +86,8 @@ const AMBIENT_LEGACY_EVENTS: EventDef[] = [
   },
   {
     id: "civil-unrest",
+    topic: "Home Front",
+    chapter: "Chapter VI: Aftermath",
     minDay: 10,
     act: 2,
     voice: "human",
@@ -104,6 +112,8 @@ const AMBIENT_LEGACY_EVENTS: EventDef[] = [
   },
   {
     id: "occupied-city",
+    topic: "Home Front",
+    chapter: "Chapter III: The Dark Zone",
     minDay: 12,
     act: 2,
     voice: "human",
@@ -124,8 +134,10 @@ const AMBIENT_LEGACY_EVENTS: EventDef[] = [
   },
   {
     id: "protest-unrest",
+    topic: "Politics",
+    chapter: "Chapter VI: Aftermath",
     minDay: 20,
-    act: 4,
+    act: 3,
     voice: "human",
     attribution: "NYPD radio traffic, transcribed",
     archiveId: "GP-06-04",
@@ -159,8 +171,10 @@ const AMBIENT_LEGACY_EVENTS: EventDef[] = [
   },
   {
     id: "misinformation-wave",
+    topic: "Politics",
+    chapter: "Chapter V: Response",
     minDay: 14,
-    act: 3,
+    act: 2,
     voice: "analyst",
     attribution: "SHD analyst desk, information environment note",
     archiveId: "GP-05-04",
@@ -184,6 +198,8 @@ const AMBIENT_LEGACY_EVENTS: EventDef[] = [
   },
   {
     id: "vaccine-fallout",
+    topic: "Countermeasure",
+    chapter: "Chapter VI: Aftermath",
     minDay: 40,
     act: 4,
     voice: "analyst",
@@ -205,6 +221,8 @@ const AMBIENT_LEGACY_EVENTS: EventDef[] = [
   },
   {
     id: "vaccine-retrial-result",
+    topic: "Countermeasure",
+    chapter: "Chapter V: Response",
     minDay: 60,
     act: 5,
     voice: "analyst",
@@ -234,6 +252,8 @@ const AMBIENT_LEGACY_EVENTS: EventDef[] = [
   },
   {
     id: "vaccine-retrial-success",
+    topic: "Countermeasure",
+    chapter: "Chapter V: Response",
     minDay: 60,
     act: 5,
     voice: "analyst",
@@ -264,8 +284,10 @@ const AMBIENT_LEGACY_EVENTS: EventDef[] = [
   },
   {
     id: "travel-rebound",
+    topic: "Spread",
+    chapter: "Chapter II: The Seal",
     minDay: 8,
-    act: 3,
+    act: 2,
     voice: "analyst",
     attribution: "SHD analyst desk, border note",
     archiveId: "GP-02-04",
@@ -294,6 +316,8 @@ const AMBIENT_LEGACY_EVENTS: EventDef[] = [
   },
   {
     id: "radio-call-in",
+    topic: "Home Front",
+    chapter: "Chapter IV: Collapse",
     act: 2,
     voice: "human",
     attribution: "WABC radio, call-in segment",
@@ -313,6 +337,8 @@ const outbreakPresent = (ctx: EventContext): boolean => activeOf(ctx.aggregate("
 export const AMBIENT_TEXTURE_EVENTS: EventDef[] = [
   {
     id: "stairwell-note",
+    topic: "Home Front",
+    chapter: "Chapter II: The Seal",
     act: 1,
     voice: "human",
     attribution: "Note in a stairwell, Brooklyn",
@@ -326,6 +352,8 @@ export const AMBIENT_TEXTURE_EVENTS: EventDef[] = [
   },
   {
     id: "water-queue",
+    topic: "Home Front",
+    chapter: "Chapter II: The Seal",
     act: 1,
     voice: "isac",
     level: 1,
@@ -338,6 +366,8 @@ export const AMBIENT_TEXTURE_EVENTS: EventDef[] = [
   },
   {
     id: "night-handover",
+    topic: "Outbreak",
+    chapter: "Chapter II: The Seal",
     act: 2,
     voice: "human",
     attribution: "Handover note, night shift, Bellevue",
@@ -351,6 +381,8 @@ export const AMBIENT_TEXTURE_EVENTS: EventDef[] = [
   },
   {
     id: "volunteer-roster",
+    topic: "Home Front",
+    chapter: "Chapter IV: Collapse",
     act: 2,
     voice: "analyst",
     attribution: "SHD analyst desk, volunteer coordination note",
@@ -365,6 +397,8 @@ export const AMBIENT_TEXTURE_EVENTS: EventDef[] = [
   },
   {
     id: "ward-rumour",
+    topic: "Outbreak",
+    chapter: "Chapter IV: Collapse",
     act: 3,
     voice: "isac",
     level: 1,
@@ -377,6 +411,8 @@ export const AMBIENT_TEXTURE_EVENTS: EventDef[] = [
   },
   {
     id: "protest-chant",
+    topic: "Politics",
+    chapter: "Chapter VI: Aftermath",
     act: 3,
     voice: "human",
     attribution: "Borough stringer note, Lower Manhattan",
@@ -390,6 +426,8 @@ export const AMBIENT_TEXTURE_EVENTS: EventDef[] = [
   },
   {
     id: "court-queue",
+    topic: "Politics",
+    chapter: "Chapter IV: Collapse",
     act: 3,
     voice: "analyst",
     attribution: "SHD analyst desk, court liaison note",
@@ -403,6 +441,8 @@ export const AMBIENT_TEXTURE_EVENTS: EventDef[] = [
   },
   {
     id: "ration-line",
+    topic: "Home Front",
+    chapter: "Chapter VI: Aftermath",
     act: 4,
     voice: "human",
     attribution: "Distribution point log, Bronx",

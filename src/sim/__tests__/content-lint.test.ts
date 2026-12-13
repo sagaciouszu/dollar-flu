@@ -57,6 +57,8 @@ const lintEvents = (events: readonly EventDef[]): string[] => {
     if (event.body.trim().length === 0) errors.push("event " + event.id + ": empty body");
     if (event.archiveId !== undefined && !archiveById(event.archiveId))
       errors.push("event " + event.id + ": unknown archive " + event.archiveId);
+    if (!event.topic) errors.push("event " + event.id + ": missing topic");
+    if (!event.chapter) errors.push("event " + event.id + ": missing chapter");
     for (const related of event.related ?? [])
       if (!archiveById(related))
         errors.push("event " + event.id + ": unknown related archive " + related);
@@ -120,6 +122,32 @@ const lintMirror = (events: readonly EventDef[]): string[] => {
   return errors;
 };
 
+const lintDistinct = (events: readonly EventDef[]): string[] => {
+  const errors: string[] = [];
+  const normalise = (text: string) =>
+    text
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim();
+  const byTitle = new Map<string, string>();
+  for (const event of events) {
+    const key = normalise(event.title);
+    const owner = byTitle.get(key);
+    if (owner) errors.push("duplicate event title: " + owner + ", " + event.id);
+    else byTitle.set(key, event.id);
+  }
+  for (let i = 0; i < events.length; i += 1) {
+    for (let j = i + 1; j < events.length; j += 1) {
+      const a = events[i]!;
+      const b = events[j]!;
+      if (!a.archiveId || a.archiveId !== b.archiveId) continue;
+      if (normalise(a.body) === normalise(b.body))
+        errors.push("duplicate event body: " + a.id + ", " + b.id);
+    }
+  }
+  return errors;
+};
+
 const followUpDefinitions = (): FollowUp[] => {
   const all: FollowUp[] = [...BRANCHES.flatMap((branch) => branch.followUps)];
   for (const branch of BRANCHES)
@@ -152,6 +180,10 @@ describe("event registry", () => {
 
   it("passes the mirror lint", () => {
     expect(lintMirror(MIRROR_EVENTS)).toEqual([]);
+  });
+
+  it("keeps one event per idea", () => {
+    expect(lintDistinct(REGISTRY)).toEqual([]);
   });
 });
 
@@ -223,6 +255,21 @@ describe("content lint negative cases", () => {
     const errors = lintEvents([...REGISTRY, seeded({ actions: ["mask-up", "mask-up"] })]);
     expect(errors).toContain("event seeded-bad-event: duplicate action: mask-up");
     expect(choiceLint(["mask-up", "mask-up"])).not.toEqual([]);
+  });
+});
+
+describe("distinct lint negative cases", () => {
+  it("catches two events with the same title", () => {
+    expect(lintDistinct([...REGISTRY, seeded({ title: DEFAULT_EVENTS[0].title })])).toContain(
+      "duplicate event title: " + DEFAULT_EVENTS[0].id + ", seeded-bad-event",
+    );
+  });
+
+  it("catches two events with the same archive and body", () => {
+    const first = DEFAULT_EVENTS.find((event) => event.archiveId)!;
+    expect(
+      lintDistinct([...REGISTRY, seeded({ archiveId: first.archiveId, body: first.body })]),
+    ).toContain("duplicate event body: " + first.id + ", seeded-bad-event");
   });
 });
 

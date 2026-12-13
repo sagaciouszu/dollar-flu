@@ -27,7 +27,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
     register: "analyst",
     provenance: "canon",
     subject: { kind: "place", id: "dark-zone" },
-    unlocks: { eventIds: ["unrest"] },
+    unlocks: { eventIds: ["civil-unrest"] },
     related: ["GP-03-01", "GP-03-03"],
     sources: [
       src(

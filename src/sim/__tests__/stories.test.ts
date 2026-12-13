@@ -20,6 +20,41 @@ it("merges a track additively and honours suppress", () => {
   expect(merged).toContain(base[1].id);
 });
 
+it("suppresses the registry events each track retells", () => {
+  for (const story of Object.values(STORIES)) {
+    expect(story.suppress?.length ?? 0).toBeGreaterThan(0);
+    for (const id of story.suppress ?? []) {
+      const def = DEFAULT_EVENTS.find((event) => event.id === id);
+      expect(
+        story.beats.some((beat) => beat.archiveId === def?.archiveId),
+        id,
+      ).toBe(true);
+    }
+    const merged = eventDefsFor({ ...TEST_CONFIG, story: story.id });
+    const ids = new Set(merged.map((def) => def.id));
+    for (const id of story.suppress ?? []) expect(ids.has(id), id).toBe(false);
+    for (const def of merged) {
+      for (const required of def.requires ?? []) {
+        expect(ids.has(required), def.id + " requires " + required).toBe(true);
+      }
+    }
+  }
+});
+
+it("rewires a requirement onto the beat that replaces it", () => {
+  const suppressed = DEFAULT_EVENTS.find((def) => def.id === "us-first-cases")!;
+  const dependent = DEFAULT_EVENTS.find(
+    (def) => def.requires?.includes(suppressed.id) && !STORIES.canon.suppress?.includes(def.id),
+  )!;
+  const beat = STORIES.canon.beats.find(
+    (candidate) => candidate.archiveId === suppressed.archiveId,
+  )!;
+  const merged = mergeEventDefs(DEFAULT_EVENTS, STORIES.canon);
+  const rewired = merged.find((event) => event.id === dependent.id);
+  expect(rewired?.requires).toContain(beat.id);
+  expect(rewired?.requires).not.toContain(suppressed.id);
+});
+
 it("lets an authored script replace the track", () => {
   const script = [
     { id: "x", day: 2, level: 0 as const, title: "X", body: "Y", severity: "info" as const },

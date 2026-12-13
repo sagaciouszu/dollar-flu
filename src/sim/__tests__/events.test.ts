@@ -72,6 +72,7 @@ function makeCtx(input: {
   nycActive?: number;
   usActive?: number;
   usDeaths?: number;
+  trust?: number;
   interventions?: InterventionKind[];
 }): EventContext {
   const tree = buildPatchTree(POPULATION_ROWS, PATCH_META);
@@ -90,6 +91,7 @@ function makeCtx(input: {
           ? infected(input.usActive ?? 0, input.usDeaths ?? 0)
           : emptyEpi(),
     capacity: () => 1e9,
+    trustGovernment: input.trust,
     interventions: new Set(input.interventions ?? []),
   };
 }
@@ -146,29 +148,33 @@ it("lets a condition fire a scripted beat early", () => {
   expect(evaluateEvents([early], makeCtx({ day: 3 }), memory())).toHaveLength(1);
 });
 
-it("needs a real NYC epidemic before a bank run", () => {
+it("enters cash hoarding as the money strain builds", () => {
   const fired = ["cash-traceback"];
-  expect(idsFired(makeCtx({ day: 10, nycActive: 1_000 }), fired)).not.toContain("bank-run");
-  expect(idsFired(makeCtx({ day: 10, nycActive: 30_000 }), fired)).toContain("bank-run");
+  expect(idsFired(makeCtx({ usDeaths: 5_000 }), fired)).toContain("cash-pressure-hoarding");
+  expect(
+    idsFired(makeCtx({ usDeaths: 5_000, interventions: ["depositGuarantee"] }), fired),
+  ).not.toContain("cash-pressure-hoarding");
 });
 
-it("reports cash hoarding until deposits are guaranteed", () => {
-  const fired = ["us-first-cases"];
-  expect(idsFired(makeCtx({ usActive: 200_000 }), fired)).toContain("cash-hoarding");
-  expect(
-    idsFired(makeCtx({ usActive: 200_000, interventions: ["depositGuarantee"] }), fired),
-  ).not.toContain("cash-hoarding");
+it("escalates cash pressure to a run only at extreme strain", () => {
+  const fired = ["cash-traceback"];
+  expect(idsFired(makeCtx({ usDeaths: 5_000 }), fired)).not.toContain("cash-pressure-run");
+  expect(idsFired(makeCtx({ usDeaths: 50_000_000, trust: 0 }), fired)).toContain(
+    "cash-pressure-run",
+  );
 });
 
 it("escalates a bank run to failure only without a guarantee", () => {
-  expect(idsFired(makeCtx({ usDeaths: 6_000 }), ["bank-run"])).toContain("bank-failure");
+  expect(idsFired(makeCtx({ usDeaths: 6_000 }), ["cash-pressure-run"])).toContain("bank-failure");
   expect(
-    idsFired(makeCtx({ usDeaths: 6_000, interventions: ["depositGuarantee"] }), ["bank-run"]),
+    idsFired(makeCtx({ usDeaths: 6_000, interventions: ["depositGuarantee"] }), [
+      "cash-pressure-run",
+    ]),
   ).not.toContain("bank-failure");
 });
 
 it("fires the guarantee beat when the measure is enacted", () => {
-  const ids = idsFired(makeCtx({ interventions: ["depositGuarantee"] }), ["bank-run"]);
+  const ids = idsFired(makeCtx({ interventions: ["depositGuarantee"] }), ["cash-pressure-run"]);
   expect(ids).toContain("deposit-guarantee");
 });
 

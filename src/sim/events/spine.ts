@@ -3,6 +3,8 @@ import { type EventDef, measurePresent } from "./runtime";
 export const SPINE_EVENTS: EventDef[] = [
   {
     id: "intro-briefing",
+    topic: "Response",
+    chapter: "Chapter III: The Dark Zone",
     minDay: 0,
     act: 0,
     voice: "isac",
@@ -18,6 +20,8 @@ export const SPINE_EVENTS: EventDef[] = [
   },
   {
     id: "intake-note",
+    topic: "Outbreak",
+    chapter: "Chapter I: Bank Notes",
     minDay: 1,
     act: 0,
     voice: "human",
@@ -34,6 +38,8 @@ export const SPINE_EVENTS: EventDef[] = [
   },
   {
     id: "index-cluster",
+    topic: "Outbreak",
+    chapter: "Chapter I: Bank Notes",
     minDay: 2,
     act: 0,
     voice: "analyst",
@@ -56,6 +62,8 @@ export const SPINE_EVENTS: EventDef[] = [
   },
   {
     id: "er-first-surge",
+    topic: "Outbreak",
+    chapter: "Chapter II: The Seal",
     minDay: 3,
     act: 0,
     voice: "human",
@@ -72,6 +80,8 @@ export const SPINE_EVENTS: EventDef[] = [
   },
   {
     id: "first-measure",
+    topic: "Response",
+    chapter: "Chapter II: The Seal",
     minDay: 4,
     act: 0,
     voice: "analyst",
@@ -89,6 +99,8 @@ export const SPINE_EVENTS: EventDef[] = [
   },
   {
     id: "first-death",
+    topic: "Outbreak",
+    chapter: "Chapter IV: Collapse",
     minDay: 5,
     act: 0,
     voice: "human",
@@ -105,6 +117,8 @@ export const SPINE_EVENTS: EventDef[] = [
   },
   {
     id: "cash-traceback",
+    topic: "The Dollar",
+    chapter: "Chapter I: Bank Notes",
     minDay: 6,
     act: 0,
     voice: "analyst",
@@ -122,6 +136,8 @@ export const SPINE_EVENTS: EventDef[] = [
   },
   {
     id: "orthopox-id",
+    topic: "Outbreak",
+    chapter: "Chapter I: Bank Notes",
     minDay: 9,
     act: 1,
     voice: "isac",
@@ -138,6 +154,8 @@ export const SPINE_EVENTS: EventDef[] = [
   },
   {
     id: "hotline-log",
+    topic: "Home Front",
+    chapter: "Chapter II: The Seal",
     act: 0,
     voice: "human",
     attribution: "NYC 311 call log, excerpt",
@@ -154,6 +172,8 @@ export const SPINE_EVENTS: EventDef[] = [
   },
   {
     id: "oxygen-count",
+    topic: "Outbreak",
+    chapter: "Chapter II: The Seal",
     act: 0,
     voice: "human",
     attribution: "Elmhurst Hospital supply ledger",
@@ -171,6 +191,8 @@ export const SPINE_EVENTS: EventDef[] = [
   },
   {
     id: "nyc-emergency",
+    topic: "Politics",
+    chapter: "Chapter II: The Seal",
     minDay: 12,
     act: 1,
     voice: "human",
@@ -190,6 +212,8 @@ export const SPINE_EVENTS: EventDef[] = [
   },
   {
     id: "us-emergency",
+    topic: "Politics",
+    chapter: "Chapter III: The Dark Zone",
     minDay: 12,
     act: 1,
     voice: "human",
@@ -206,6 +230,8 @@ export const SPINE_EVENTS: EventDef[] = [
   },
   {
     id: "shd-activated",
+    topic: "Politics",
+    chapter: "Chapter III: The Dark Zone",
     minDay: 12,
     act: 1,
     voice: "isac",
@@ -223,6 +249,8 @@ export const SPINE_EVENTS: EventDef[] = [
   },
   {
     id: "vaccine-release",
+    topic: "Countermeasure",
+    chapter: "Chapter V: Response",
     minDay: 20,
     act: 2,
     voice: "isac",
@@ -238,6 +266,8 @@ export const SPINE_EVENTS: EventDef[] = [
   },
   {
     id: "pandemic-global-vaccine",
+    topic: "Countermeasure",
+    chapter: "Chapter V: Response",
     minDay: 90,
     act: 3,
     voice: "analyst",
@@ -253,6 +283,8 @@ export const SPINE_EVENTS: EventDef[] = [
   },
   {
     id: "atm-shortage",
+    topic: "The Dollar",
+    chapter: "Chapter I: Bank Notes",
     minDay: 13,
     act: 2,
     voice: "human",
@@ -263,7 +295,7 @@ export const SPINE_EVENTS: EventDef[] = [
     title: "ATMs run dry",
     body: 'Bank branch manager, Bronx: "The machines empty faster than the armoured carriers can refill them. Card payments are surging, and there is a queue outside every branch that is still open."',
     severity: "warning",
-    requires: ["bank-run"],
+    requires: ["cash-pressure-run"],
     when: (ctx) => ctx.day >= 13,
     stats: () => [
       { label: "ATM limit", value: "$1,000/day" },
@@ -273,6 +305,8 @@ export const SPINE_EVENTS: EventDef[] = [
   },
   {
     id: "subway-cut",
+    topic: "Home Front",
+    chapter: "Chapter II: The Seal",
     minDay: 8,
     act: 1,
     voice: "human",
@@ -289,6 +323,8 @@ export const SPINE_EVENTS: EventDef[] = [
   },
   {
     id: "guard-deployed",
+    topic: "Home Front",
+    chapter: "Chapter III: The Dark Zone",
     minDay: 30,
     act: 2,
     voice: "isac",
@@ -304,6 +340,8 @@ export const SPINE_EVENTS: EventDef[] = [
   },
   {
     id: "global-vaccine-race",
+    topic: "Countermeasure",
+    chapter: "Chapter V: Response",
     minDay: 120,
     act: 3,
     voice: "analyst",
@@ -318,6 +356,8 @@ export const SPINE_EVENTS: EventDef[] = [
   },
   {
     id: "vaccine-retrial-offer",
+    topic: "Countermeasure",
+    chapter: "Chapter V: Response",
     minDay: 40,
     act: 4,
     voice: "human",
@@ -335,6 +375,8 @@ export const SPINE_EVENTS: EventDef[] = [
   },
   {
     id: "tv-segment",
+    topic: "Home Front",
+    chapter: "Chapter II: The Seal",
     act: 0,
     voice: "human",
     attribution: "City Hall press briefing, WNBC-4",
@@ -352,6 +394,8 @@ export const SPINE_EVENTS: EventDef[] = [
   },
   {
     id: "hospital-corridor",
+    topic: "Outbreak",
+    chapter: "Chapter II: The Seal",
     act: 2,
     voice: "human",
     attribution: "Bellevue corridor, nurse's note",
@@ -368,6 +412,8 @@ export const SPINE_EVENTS: EventDef[] = [
   },
   {
     id: "building-list",
+    topic: "Home Front",
+    chapter: "Chapter II: The Seal",
     act: 0,
     voice: "human",
     attribution: "Superintendent's notice, apartment building, Queens",
@@ -384,6 +430,8 @@ export const SPINE_EVENTS: EventDef[] = [
   },
   {
     id: "exported-case",
+    topic: "Spread",
+    chapter: "Chapter II: The Seal",
     act: 0,
     voice: "analyst",
     attribution: "SHD watch desk assessment",
@@ -400,6 +448,8 @@ export const SPINE_EVENTS: EventDef[] = [
   },
   {
     id: "banker-memo",
+    topic: "The Dollar",
+    chapter: "Chapter I: Bank Notes",
     act: 2,
     voice: "human",
     attribution: "Internal memo, Manhattan clearing bank",
@@ -412,10 +462,12 @@ export const SPINE_EVENTS: EventDef[] = [
     title: "A banker's memo on the queues",
     body: 'Branch managers are told to keep the doors open and the teller drawers short. "Do not speculate on the cause of the withdrawals. Do not use the word run. Count the queue and report it hourly."',
     severity: "info",
-    requires: ["bank-run"],
+    requires: ["cash-pressure-run"],
   },
   {
     id: "teacher-diary",
+    topic: "Home Front",
+    chapter: "Chapter III: The Dark Zone",
     act: 2,
     voice: "human",
     attribution: "Teacher's diary, Brooklyn",
@@ -431,6 +483,8 @@ export const SPINE_EVENTS: EventDef[] = [
   },
   {
     id: "court-filing",
+    topic: "Politics",
+    chapter: "Chapter IV: Collapse",
     act: 4,
     voice: "human",
     attribution: "Complaint filed, Southern District of New York",
@@ -446,6 +500,8 @@ export const SPINE_EVENTS: EventDef[] = [
   },
   {
     id: "vaccination-queue",
+    topic: "Countermeasure",
+    chapter: "Chapter V: Response",
     act: 3,
     voice: "human",
     attribution: "CERA site log, Queens",
@@ -461,6 +517,8 @@ export const SPINE_EVENTS: EventDef[] = [
   },
   {
     id: "shipping-manifest",
+    topic: "Response",
+    chapter: "Chapter II: The Seal",
     act: 2,
     voice: "human",
     attribution: "Port of Newark, cargo manifest",
@@ -476,6 +534,8 @@ export const SPINE_EVENTS: EventDef[] = [
   },
   {
     id: "cera-field-memo",
+    topic: "Politics",
+    chapter: "Chapter VI: Aftermath",
     act: 3,
     voice: "human",
     attribution: "CERA field memo, Farley",
