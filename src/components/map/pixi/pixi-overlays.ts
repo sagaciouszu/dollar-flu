@@ -1,5 +1,5 @@
 import { type Container, Graphics, Text, TextStyle } from "pixi.js";
-import type { MapData } from "@/components/map/useMapData";
+import { HEIGHT, type MapData, WIDTH } from "@/components/map/useMapData";
 import {
   DARK_ZONE_SECTORS,
   DARK_ZONE_ZONE,
@@ -9,6 +9,7 @@ import {
 } from "@/data/division";
 import interstates from "@/data/interstates.json";
 import { groupLinesByState } from "@/lib/roads";
+import { activeOf } from "@/sim/aggregate";
 import type { Level, PatchId, PatchTree } from "@/sim/types";
 import { geoContext } from "./geo-context";
 
@@ -184,6 +185,63 @@ function drawReticle(target: Container, data: MapData, selected: PatchId, scale:
   target.addChild(graphics);
 }
 
+/**
+ * The infection front: the boundary of every infected patch, brighter with
+ * prevalence, plus outward chevrons on the growing hotspots. Four alpha bands
+ * keep it to four Graphics instead of one per region.
+ */
+function drawFrontline(target: Container, data: MapData, scale: number, tree: PatchTree): void {
+  const patchByGeo = new Map<string, PatchId>();
+  for (const node of tree.nodes.values()) {
+    if (node.geoKey) patchByGeo.set(node.geoKey, node.id);
+  }
+  const bands = [new Graphics(), new Graphics(), new Graphics(), new Graphics()];
+  const alphas = [0.18, 0.34, 0.52, 0.78];
+  const counts = [0, 0, 0, 0];
+  for (const feature of data.features.features) {
+    const geoKey = feature.id === undefined || feature.id === null ? "" : String(feature.id);
+    const patch = patchByGeo.get(geoKey);
+    if (!patch) continue;
+    const active = activeOf(data.epiFor(patch));
+    if (active <= 0) continue;
+    const population = Math.max(1, tree.nodes.get(patch)?.population ?? 1);
+    const share = active / population;
+    const band = share > 0.01 ? 3 : share > 0.002 ? 2 : share > 0.0002 ? 1 : 0;
+    const graphics = bands[band];
+    data.projection.contextPath(
+      geoContext({
+        beginPath: () => {},
+        moveTo: (x, y) => graphics.moveTo(x, y),
+        lineTo: (x, y) => graphics.lineTo(x, y),
+        closePath: () => graphics.closePath(),
+        arc: (x, y, radius) => graphics.circle(x, y, radius),
+      }),
+    )(feature);
+    counts[band] += 1;
+  }
+  for (const [band, graphics] of bands.entries()) {
+    if (counts[band] === 0) continue;
+    graphics.setStrokeStyle({ width: 0.7, color: 0xffb15c, alpha: alphas[band] });
+    graphics.stroke();
+    target.addChild(graphics);
+  }
+
+  for (const spot of data.hotspots.filter((entry) => entry.growing).slice(0, 6)) {
+    const [x, y] = spot.point;
+    const angle = Math.atan2(y - HEIGHT / 2, x - WIDTH / 2);
+    const size = 6 / scale;
+    const arrow = new Graphics();
+    arrow.moveTo(-size, -size * 0.6);
+    arrow.lineTo(size * 0.8, 0);
+    arrow.lineTo(-size, size * 0.6);
+    arrow.setStrokeStyle({ width: 1.2 / scale, color: 0xff5a28, alpha: 0.9 });
+    arrow.stroke();
+    arrow.position.set(x + Math.cos(angle) * (8 / scale), y + Math.sin(angle) * (8 / scale));
+    arrow.rotation = angle;
+    target.addChild(arrow);
+  }
+}
+
 /** The flat-map layers that used to be SVG-only: roads, arcs, zones, reticle. */
 export function drawPixiOverlays({
   container,
@@ -195,6 +253,7 @@ export function drawPixiOverlays({
 }: PixiOverlaysInput): void {
   if (level === 1) drawRoads(container, data, tree);
   drawArcs(container, data);
+  drawFrontline(container, data, scale, tree);
   if (level === 2) drawDivision(container, data, scale);
   if (selected) drawReticle(container, data, selected, scale);
 }
