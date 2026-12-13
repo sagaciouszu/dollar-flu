@@ -16,7 +16,7 @@ export interface CommandShellProps {
  * The five-zone command board frame: bar and forecast across the top, the
  * dossier / map / status middle, then the operations deck and keycap footer.
  * It only places slots - every zone component owns its own data and chrome.
- * Below lg the map leads and the dossier follows; the status rail is hidden
+ * Below the board breakpoint the map leads and the dossier follows; the status rail is hidden
  * because its condition line lives in the command bar as a chip. While the
  * map is focused the dossier, status and operations slots are dropped and the
  * map takes the full middle area; the bar, forecast and keys stay.

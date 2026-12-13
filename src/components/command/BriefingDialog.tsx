@@ -21,7 +21,7 @@ const SECTIONS: Section[] = [
   },
   {
     title: "What cannot be undone",
-    body: "Nothing rewinds. Temporary measures can be lifted later at a cost; standing orders are permanent for the run. Every order is written into the log and the verdict.",
+    body: "Nothing rewinds. Temporary measures can be lifted later at a cost; standing orders cannot be re-decided, and some can never be lifted at all. Every order is written into the log and the verdict.",
   },
   {
     title: "How a run ends",

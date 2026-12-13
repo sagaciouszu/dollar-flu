@@ -187,7 +187,7 @@ export function DossierBody({ event }: { event: EventRecord }) {
                         className={controlClass}
                         disabled={disabled}
                         onConfirm={issue}
-                        reason="A standing order changes the run's rules for good and cannot be taken back. Hold to confirm."
+                        reason="A standing order changes the run's rules and cannot be re-decided. Hold to confirm."
                       >
                         {preview.label}
                       </HoldButton>
@@ -218,7 +218,7 @@ export function DossierBody({ event }: { event: EventRecord }) {
                   </span>
                   <span className="text-xs text-muted-foreground">
                     {preview.permanent
-                      ? "Standing order - permanent for the run"
+                      ? "Standing order - cannot be re-decided"
                       : "Measure - temporary, can be renewed or lifted"}
                   </span>
                   {preview.disabledReason && (
@@ -263,7 +263,7 @@ export function DossierBody({ event }: { event: EventRecord }) {
             <Keycap>0</Keycap>
           </div>
           <span className="font-data text-xs uppercase tracking-widest text-muted-foreground">
-            No order {"//"} no trust spent {"//"} situation continues
+            No order {"//"} trust and strain still move {"//"} situation continues
           </span>
           <span className="text-xs text-muted-foreground">
             {"Consequence: trust -" +

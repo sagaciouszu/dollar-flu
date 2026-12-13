@@ -31,8 +31,9 @@ export interface ChoicePreview {
 
 /**
  * Standing orders are the rare declarations that change the rules of the run
- * and cannot be taken back. Today the only one is the legal-regime change of a
- * lockdown; every other directive is a measure that can be renewed or lifted.
+ * and cannot be re-decided. Irreversibility is separate and enforced by the
+ * store: a permanent kind cannot be lifted, while other standing orders can
+ * still be ended later.
  */
 export const STANDING_ORDERS: ReadonlySet<DirectiveId> = new Set([
   "order-lockdown",

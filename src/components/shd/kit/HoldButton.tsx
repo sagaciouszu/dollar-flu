@@ -24,7 +24,7 @@ const isHoldKey = (key: string): boolean => key === "Enter" || key === " " || ke
  */
 export function HoldButton({
   onConfirm,
-  reason = "This standing order is permanent for the run and cannot be taken back. Hold to confirm.",
+  reason = "This standing order changes the run's rules and cannot be re-decided. Hold to confirm.",
   holdMs = HOLD_TO_CONFIRM_MS,
   disabled,
   className,

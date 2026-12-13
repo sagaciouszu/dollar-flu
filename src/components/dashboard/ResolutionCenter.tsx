@@ -10,7 +10,7 @@ import { INTERVENTION_LABELS } from "@/lib/labels";
 import { trustBand } from "@/lib/trust";
 import { directiveById } from "@/sim/directives";
 import { resolveTrust } from "@/sim/resources";
-import { useSandbox } from "@/store/sandbox";
+import { PERMANENT_KINDS, useSandbox } from "@/store/sandbox";
 
 /**
  * The operations strip under the map: the event log first, the command deck
@@ -139,9 +139,19 @@ export function ResolutionCenter() {
                     D{entry.startDay}
                     {entry.endDay ? `-${entry.endDay}` : ""} · {Math.round(entry.strength * 100)}%
                   </span>
-                  <Button size="xs" variant="ghost" onClick={() => toggleIntervention(entry.kind)}>
-                    Revoke
-                  </Button>
+                  {PERMANENT_KINDS.has(entry.kind) ? (
+                    <span className="font-data text-xs uppercase tracking-widest text-warning">
+                      Permanent
+                    </span>
+                  ) : (
+                    <Button
+                      size="xs"
+                      variant="ghost"
+                      onClick={() => toggleIntervention(entry.kind)}
+                    >
+                      Revoke
+                    </Button>
+                  )}
                 </div>
               ))
             )}
