@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from "react";
 import { CollapseBanner } from "@/components/command/CollapseBanner";
+import { eventArcFor } from "@/components/map/event-arc";
 import { type MapMilestone, MapPanel } from "@/components/map/MapPanel";
 import { patchCentroids } from "@/data/geo";
 import { ABELS_DEPARTMENT_STORE } from "@/data/pois";
@@ -35,6 +36,7 @@ export function MapStage({ focused = false, onToggleFocus }: MapStageProps = {})
   const seedLocation = useSandbox((s) => s.config.seedLocation);
   const events = useSandbox((s) => s.events);
   const focusedEvent = useSandbox((s) => s.focusedEvent);
+  const dossierEvent = useSandbox((s) => s.dossierEvent);
   const lastArrival = useSandbox((s) => s.lastArrival);
   const focusEvent = useSandbox((s) => s.focusEvent);
   const selected = useSandbox((s) => s.selectedPatch);
@@ -121,6 +123,15 @@ export function MapStage({ focused = false, onToggleFocus }: MapStageProps = {})
     return [...zeroPin, ...arrivalPin, ...pins];
   }, [events, seedLocation, day, lastArrival]);
 
+  // The open dossier is the event the map traces: one arc from the outbreak's
+  // origin to its patch. Closed (resolved), the arc fades out in the renderer.
+  const openEvent = useMemo(
+    () =>
+      dossierEvent ? (events.find((event) => eventKey(event) === dossierEvent) ?? null) : null,
+    [events, dossierEvent],
+  );
+  const eventArc = eventArcFor(openEvent, seedLocation ?? "US-NY-NYC-MN");
+
   const { travelLinks, roadFlow } = useMemo(() => {
     if (level === 2) {
       return {
@@ -169,7 +180,10 @@ export function MapStage({ focused = false, onToggleFocus }: MapStageProps = {})
       roadFlow={roadFlow}
       milestones={milestones}
       focusedMilestone={focusedEvent}
-      pulseMilestone={lastArrival?.patch ? eventKey(lastArrival) : null}
+      eventArc={eventArc}
+      pulseMilestone={
+        lastArrival?.patch && eventKey(lastArrival) !== dossierEvent ? eventKey(lastArrival) : null
+      }
       onMilestoneSelect={(id) => {
         focusEvent(focusedEvent === id ? null : id);
         const event = events.find((entry) => eventKey(entry) === id);

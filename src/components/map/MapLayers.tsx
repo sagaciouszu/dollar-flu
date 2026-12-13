@@ -3,6 +3,7 @@ import { lazy, type MouseEvent, type RefObject, Suspense } from "react";
 import { useSituationReadout } from "@/components/command/ConditionInstrument";
 import { ChoroplethLayer } from "@/components/map/ChoroplethLayer";
 import { DivisionOverlay } from "@/components/map/DivisionOverlay";
+import { EventArcMark } from "@/components/map/EventArcMark";
 import { HotspotLayer } from "@/components/map/HotspotLayer";
 import {
   MarkerGlyph,
@@ -187,6 +188,9 @@ export function MapLayers({
         <g className={`pointer-events-none ${dim("travel")}`}>
           <TravelArcs links={arcLinks} />
         </g>
+        {data.eventArc && (
+          <EventArcMark from={data.eventArc.from} to={data.eventArc.to} inverse={inverse} />
+        )}
         <g className={dim("hotspots")}>
           <HotspotLayer
             hotspots={hotspots}

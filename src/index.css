@@ -265,6 +265,15 @@
   .travel-arc {
     animation: arc-dash 1.6s linear infinite;
   }
+  /* The open event's scan ring: one mechanical sweep on the patch. */
+  .event-scan {
+    animation: event-scan 2s ease-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .event-arc {
+    animation: arc-dash 1.6s linear infinite;
+  }
 }
 
 @keyframes hotspot-pulse {
@@ -285,9 +294,23 @@
   }
 }
 
+@keyframes event-scan {
+  0% {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hotspot-pulse,
-  .travel-arc {
+  .travel-arc,
+  .event-scan,
+  .event-arc {
     animation: none;
   }
   .map-region {

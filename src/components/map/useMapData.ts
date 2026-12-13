@@ -1,5 +1,6 @@
 import type { Feature, FeatureCollection, MultiLineString, MultiPolygon } from "geojson";
 import { type ReactNode, useMemo } from "react";
+import type { EventArc } from "@/components/map/event-arc";
 import type { HotspotMarker } from "@/components/map/HotspotLayer";
 import {
   nycProjection,
@@ -77,6 +78,8 @@ export interface MapPanelProps {
   roadFlow?: ReadonlyMap<PatchId, number>;
   milestones?: MapMilestone[];
   focusedMilestone?: string | null;
+  /** The open event's causal arc, already resolved to two patch ids. */
+  eventArc?: EventArc | null;
   /** Milestone that just arrived: ringed with one pulse, then released. */
   pulseMilestone?: string | null;
   onMilestoneSelect?: (id: string) => void;
@@ -134,8 +137,16 @@ export interface UseMapDataProps {
   roadFlow?: ReadonlyMap<PatchId, number>;
   milestones?: MapMilestone[];
   focusedMilestone?: string | null;
+  eventArc?: EventArc | null;
   view: ZoomView;
   inverse: number;
+}
+
+/** The open event's arc in viewBox coordinates, or null when nothing is open. */
+export interface ProjectedEventArc {
+  from: [number, number];
+  to: [number, number];
+  severity: EventSeverity;
 }
 
 export interface MapData {
@@ -156,6 +167,7 @@ export interface MapData {
   fontPx: number;
   arcLinks: ArcLink[];
   visibleMilestones: MapMilestone[];
+  eventArc: ProjectedEventArc | null;
   nodeStats: { id: PatchId; active: number; population: number }[];
 }
 
@@ -169,6 +181,7 @@ export function useMapData({
   roadFlow = EMPTY_FLOW,
   milestones = [],
   focusedMilestone = null,
+  eventArc = null,
   view,
   inverse,
 }: UseMapDataProps): MapData {
@@ -413,6 +426,18 @@ export function useMapData({
     [links, projection],
   );
 
+  // One causal arc for the open event: the origin patch and the event patch,
+  // projected like every other map mark. Both must resolve or nothing draws.
+  const projectedEventArc = useMemo<ProjectedEventArc | null>(() => {
+    if (!eventArc) return null;
+    const from = centroids.get(eventArc.from);
+    const to = centroids.get(eventArc.to);
+    if (!from || !to) return null;
+    const a = projection(from);
+    const b = projection(to);
+    return a && b ? { from: a, to: b, severity: eventArc.severity } : null;
+  }, [eventArc, centroids, projection]);
+
   return {
     epiFor,
     capacityPer100k: params?.capacityPer100k ?? 0,
@@ -431,6 +456,7 @@ export function useMapData({
     fontPx,
     arcLinks,
     visibleMilestones,
+    eventArc: projectedEventArc,
     nodeStats,
   };
 }

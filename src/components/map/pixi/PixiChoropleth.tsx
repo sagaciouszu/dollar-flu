@@ -11,6 +11,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { geoContext } from "@/components/map/pixi/geo-context";
 import { drawPixiBasemap } from "@/components/map/pixi/pixi-basemap";
+import { drawPixiEvent, eventFrame } from "@/components/map/pixi/pixi-event";
 import { PixiLabels } from "@/components/map/pixi/pixi-labels";
 import { drawPixiMarkers } from "@/components/map/pixi/pixi-markers";
 import { drawPixiOverlays } from "@/components/map/pixi/pixi-overlays";
@@ -78,6 +79,13 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
   const basemapRef = useRef<Container | null>(null);
   const markersRef = useRef<Container | null>(null);
   const overlaysRef = useRef<Container | null>(null);
+  /** The open event's arc and scan ring: its own layer so it can fade after resolve. */
+  const eventRef = useRef<Container | null>(null);
+  const eventRingRef = useRef<Graphics | null>(null);
+  const eventActiveRef = useRef(false);
+  const eventKeyRef = useRef<string | null>(null);
+  const eventAlphaRef = useRef(0);
+  const eventPhaseRef = useRef(0);
   const labelsRef = useRef<Container | null>(null);
   const textRef = useRef(new Map<PatchId, Text>());
   const rotationRef = useRef({ lon: 74, lat: -30 });
@@ -151,7 +159,12 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
       labels.scale.set(scale);
       labels.position.set(originX, originY);
     }
-    for (const extra of [basemapRef.current, markersRef.current, overlaysRef.current]) {
+    for (const extra of [
+      basemapRef.current,
+      markersRef.current,
+      overlaysRef.current,
+      eventRef.current,
+    ]) {
       if (!extra) continue;
       extra.scale.set(scale);
       extra.position.set(originX, originY);
@@ -202,6 +215,20 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
           selected: current.selected,
           tree: propsRef.current.tree,
         });
+      }
+    }
+    // The event mark is rebuilt only when the open event changes; between
+    // draws the ticker owns its pulse and its fade after resolve.
+    const eventLayer = eventRef.current;
+    if (eventLayer) {
+      const arc = mapData?.eventArc ?? null;
+      const key = arc
+        ? `${arc.from[0]},${arc.from[1]}>${arc.to[0]},${arc.to[1]}:${arc.severity}`
+        : null;
+      if (key !== eventKeyRef.current) {
+        eventKeyRef.current = key;
+        eventRingRef.current = arc ? drawPixiEvent({ container: eventLayer, arc, scale }) : null;
+        eventActiveRef.current = arc !== null;
       }
     }
 
@@ -380,12 +407,14 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
         const layer = new Container();
         const markers = new Container();
         const overlays = new Container();
+        const event = new Container();
         const labels = new Container();
-        app.stage.addChild(basemap, layer, markers, overlays, labels);
+        app.stage.addChild(basemap, layer, markers, overlays, event, labels);
         basemapRef.current = basemap;
         layerRef.current = layer;
         markersRef.current = markers;
         overlaysRef.current = overlays;
+        eventRef.current = event;
         labelsRef.current = labels;
         // Drag to turn the globe; the stage owns the gesture so regions keep
         // their own click handling.
@@ -421,6 +450,29 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
         const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
         app.ticker.add(() => {
           frame += 1;
+          const eventLayer = eventRef.current;
+          if (eventLayer) {
+            const next = eventFrame(
+              eventAlphaRef.current,
+              eventPhaseRef.current,
+              eventActiveRef.current,
+              motionQuery.matches,
+            );
+            eventAlphaRef.current = next.alpha;
+            eventPhaseRef.current = next.phase;
+            eventLayer.alpha = next.alpha;
+            if (eventRingRef.current) {
+              eventRingRef.current.scale.set(next.ringScale);
+              eventRingRef.current.alpha = next.ringAlpha;
+            }
+            if (next.clear) {
+              eventLayer.removeChildren().forEach((child) => {
+                child.destroy();
+              });
+              eventRingRef.current = null;
+              eventKeyRef.current = null;
+            }
+          }
           const pulses = pulseRef.current;
           if (pulses.length > 0) {
             if (motionQuery.matches) {
@@ -472,6 +524,8 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
       observer?.disconnect();
       appRef.current = null;
       layerRef.current = null;
+      eventRef.current = null;
+      eventRingRef.current = null;
       graphicsRef.current.clear();
       textRef.current.clear();
       // Destroy after init resolves (destroy throws before it) and release the

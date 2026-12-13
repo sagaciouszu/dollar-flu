@@ -29,6 +29,7 @@ export function MapPanel({
   milestones = [],
   focusedMilestone = null,
   pulseMilestone = null,
+  eventArc = null,
   onMilestoneSelect,
   focused = false,
   onToggleFocus,
@@ -88,6 +89,7 @@ export function MapPanel({
     roadFlow,
     milestones,
     focusedMilestone,
+    eventArc,
     view: zoom.view,
     inverse: zoom.inverse,
   });
