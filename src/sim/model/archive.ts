@@ -1104,6 +1104,34 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     ],
     body: '311 call log, one entry, quoted in full. "Caller reports a family on the third floor with a sick child, no answer at the door. Caller declines to give a name. Caller says the family is not refusing, the father works nights and the mother does not speak English. Caller says there is a list in the lobby of people who are alone and that she is on it. Caller asks for a doctor and not for a guard. Caller says the building has 62 people in it and the door has one key." Disposition: forwarded.',
   },
+  {
+    id: "GP-04-10",
+    chapter: "04-collapse",
+    title: "Volunteer intake, church basement",
+    register: "human",
+    provenance: "inference",
+    subject: { kind: "place", id: "new-york" },
+    unlocks: { eventIds: ["volunteer-roster"] },
+    related: ["GP-02-02", "GP-06-06"],
+    sources: [
+      DOSSIER + " section 6 (civic response and volunteer coordination; the scene is extrapolated)",
+    ],
+    body: 'Intake sheet, mutual-aid table, church basement, Brooklyn, taped to a folding chair. Columns for name, building, task and shift. The first page is full and the second page has four names. A note at the top in marker: "Do not send people to a cause. Send them to a building and give them a name to ask for." At the bottom, in a different hand: "Evening shift is short again. The ones who came on day one are not coming. Nobody is hurt. They are tired and they have jobs and the building that needed them still needs them. If you can only come once, come once." A third hand has written: "I can come once. I have a car."',
+  },
+  {
+    id: "GP-06-14",
+    chapter: "06-aftermath",
+    title: "Distribution log, Bronx",
+    register: "human",
+    provenance: "inference",
+    subject: { kind: "place", id: "new-york" },
+    unlocks: { eventIds: ["ration-line"] },
+    related: ["GP-02-10", "GP-06-13"],
+    sources: [
+      DOSSIER + " section 6 (civic response and supply; ration-point texture is extrapolated)",
+    ],
+    body: 'Distribution point log, Bronx, one page, pencil. "Truck late 40 minutes. Rice, no oil. 212 cards punched, 180 households, 61 turned away with the wrong borough on the card. The woman who said there were six and had four punches did not argue. The man from the other borough came back to the end of the line and waited anyway. Children under five get one extra ration, which is a rule I did not make and cannot explain. If you are reading this at the next point, the line starts at 149th and it starts early. Bring water. The people who need it most cannot stand that long."',
+  },
 ];
 
 export const CHAPTER_UNLOCK_ENTRY: Record<ChapterId, string> = {

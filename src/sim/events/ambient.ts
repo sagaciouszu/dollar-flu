@@ -1,6 +1,6 @@
 import { DEFAULT_TRUST } from "@/sim/resources";
 import type { InterventionKind } from "@/sim/types";
-import type { EventDef } from "./runtime";
+import type { EventContext, EventDef } from "./runtime";
 import {
   activeOf,
   compact,
@@ -13,7 +13,7 @@ import {
   worldCasesFalling,
 } from "./runtime";
 
-export const AMBIENT_EVENTS: EventDef[] = [
+const AMBIENT_LEGACY_EVENTS: EventDef[] = [
   {
     id: "inoculation-mandate",
     minDay: 40,
@@ -263,7 +263,7 @@ export const AMBIENT_EVENTS: EventDef[] = [
   },
   {
     id: "travel-rebound",
-    minDay: 7,
+    minDay: 8,
     act: 3,
     voice: "analyst",
     attribution: "SHD analyst desk, border note",
@@ -307,3 +307,112 @@ export const AMBIENT_EVENTS: EventDef[] = [
     repeat: { cooldownDays: 21, max: 3 },
   },
 ];
+const outbreakPresent = (ctx: EventContext): boolean => activeOf(ctx.aggregate("US-NY-NYC")) > 0;
+
+export const AMBIENT_TEXTURE_EVENTS: EventDef[] = [
+  {
+    id: "stairwell-note",
+    act: 1,
+    voice: "human",
+    attribution: "Note in a stairwell, Brooklyn",
+    level: 1,
+    minDay: 9,
+    title: "The stairwell note",
+    body: "Note taped inside the stairwell of a six-floor walk-up. 'Fourth floor, apartment C: the old man has not opened his door since Tuesday and I am not allowed to break it. I left food and it is still there. If you are a nurse or you know one, knock on apartment A. I work nights.' Under it, a second hand: 'I am a nurse. I knock when I get home. Do not break the door.' Under that, a third: 'The food is gone now.'",
+    severity: "info",
+    when: outbreakPresent,
+    repeat: { cooldownDays: 25, max: 3 },
+  },
+  {
+    id: "water-queue",
+    act: 1,
+    voice: "isac",
+    level: 1,
+    minDay: 10,
+    title: "The water queue",
+    body: "Queue at the 116th Street water point exceeds four hours. Throughput unchanged; no additional distribution point established.",
+    severity: "info",
+    when: outbreakPresent,
+    repeat: { cooldownDays: 20, max: 4 },
+  },
+  {
+    id: "night-handover",
+    act: 2,
+    voice: "human",
+    attribution: "Handover note, night shift, Bellevue",
+    level: 1,
+    minDay: 12,
+    title: "Night handover",
+    body: "Handover note, night shift, Bellevue, 04:10. Beds 34 to 41 are mine. Two are empty and the board says they are not. The woman in 38 asks for her son every hour and I have stopped correcting the hour. I am writing this standing up because the chair is where the linen goes. If you are the next shift, the gloves by the sink are washed and the ones in the drawer are gone.",
+    severity: "info",
+    when: outbreakPresent,
+    repeat: { cooldownDays: 30, max: 3 },
+  },
+  {
+    id: "volunteer-roster",
+    act: 2,
+    voice: "analyst",
+    attribution: "SHD analyst desk, volunteer coordination note",
+    archiveId: "GP-04-10",
+    level: 0,
+    minDay: 14,
+    title: "The volunteer roster",
+    body: "Analyst assessment: mutual-aid rosters have grown faster than the supplies they move. Four kitchens and two church basements report 300 volunteers on paper and 90 at the door, with the gap in the evening shifts. The ones who stay have a task and a name attached to it. Recommendation: assign people to a building, not to a cause, and expect the roster to shrink again in three weeks. Trade-off: the buildings that get help are the ones with someone who can ask for it.",
+    severity: "info",
+    when: outbreakPresent,
+    repeat: { cooldownDays: 35, max: 3 },
+  },
+  {
+    id: "ward-rumour",
+    act: 3,
+    voice: "isac",
+    level: 1,
+    minDay: 20,
+    title: "A rumour in the wards",
+    body: "Rumour detected: wards empty, count falsified. Source unattributed; correction not issued.",
+    severity: "warning",
+    when: outbreakPresent,
+    repeat: { cooldownDays: 21, max: 4 },
+  },
+  {
+    id: "protest-chant",
+    act: 3,
+    voice: "human",
+    attribution: "Borough stringer note, Lower Manhattan",
+    level: 2,
+    minDay: 25,
+    title: "The chant",
+    body: "Six deep at the barricade on Chambers, and the chant is the same four words. Whose city? Our city. A woman on the steps answers with a different one and the crowd takes it up because it scans better. Two men in the middle are not chanting. They are handing out water and watching the corners. The police line does not move. The chant changes again when the light goes.",
+    severity: "warning",
+    when: outbreakPresent,
+    repeat: { cooldownDays: 30, max: 3 },
+  },
+  {
+    id: "court-queue",
+    act: 3,
+    voice: "analyst",
+    attribution: "SHD analyst desk, court liaison note",
+    level: 1,
+    minDay: 28,
+    title: "The court queue",
+    body: "Court liaison report: the Southern District queue starts at the Pearl Street steps and runs longer than the docket. Of 60 filings waiting at 09:00, 14 challenge a quarantine order, 9 challenge a business closure, and 37 are applications for a hearing that will not be scheduled this month. The clerks are consistent and the wait is the punishment. Recommendation: attach a number to each order so a challenger can find their own case, and do not read the queue as consent. Trade-off: a faster docket invites more filings, and more filings is what the emergency cannot absorb.",
+    severity: "info",
+    when: outbreakPresent,
+    repeat: { cooldownDays: 40, max: 2 },
+  },
+  {
+    id: "ration-line",
+    act: 4,
+    voice: "human",
+    attribution: "Distribution point log, Bronx",
+    archiveId: "GP-06-14",
+    level: 2,
+    minDay: 40,
+    title: "The ration line",
+    body: "Distribution point, Bronx. The line starts at 149th and goes two blocks. The card is punched for four and the woman holding it says there are six, two of them children. The volunteer does the arithmetic out loud and gives her the four. Nobody in the line argues. A man near the front is turned away because his card is from another borough, and he walks to the end of the line. The truck has rice and no cooking oil. The line is told to come back tomorrow and most of it is already there.",
+    severity: "warning",
+    when: outbreakPresent,
+    repeat: { cooldownDays: 30, max: 4 },
+  },
+];
+export const AMBIENT_EVENTS: EventDef[] = [...AMBIENT_LEGACY_EVENTS, ...AMBIENT_TEXTURE_EVENTS];

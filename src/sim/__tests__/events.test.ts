@@ -51,9 +51,20 @@ it("never fires an event before its prerequisite", () => {
   }
 });
 
-it("never duplicates an event", () => {
-  const ids = runAndCollect(makeEngine(), 200).map((e) => e.id);
+it("never repeats an event that does not declare a repeat", () => {
+  const events = runAndCollect(makeEngine(), 200);
+  const repeatable = new Set(DEFAULT_EVENTS.filter((def) => def.repeat).map((def) => def.id));
+  const ids = events.map((event) => event.id).filter((id) => !repeatable.has(id));
   expect(new Set(ids).size).toBe(ids.length);
+});
+it("keeps repeat events within their cap", () => {
+  const events = runAndCollect(makeEngine(), 200);
+  const counts = new Map<string, number>();
+  for (const event of events) counts.set(event.id, (counts.get(event.id) ?? 0) + 1);
+  for (const def of DEFAULT_EVENTS) {
+    if (def.repeat?.max === undefined) continue;
+    expect(counts.get(def.id) ?? 0, def.id).toBeLessThanOrEqual(def.repeat.max);
+  }
 });
 
 function makeCtx(input: {
