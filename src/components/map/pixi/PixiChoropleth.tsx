@@ -86,6 +86,10 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
   const eventKeyRef = useRef<string | null>(null);
   const eventAlphaRef = useRef(0);
   const eventPhaseRef = useRef(0);
+  /** Clusters opened by tap; a zoom change is a fresh read of the same pins. */
+  const expandedClustersRef = useRef<Set<string>>(new Set());
+  const lastZoomRef = useRef<number | null>(null);
+  const lastLevelRef = useRef<number | null>(null);
   const labelsRef = useRef<Container | null>(null);
   const textRef = useRef(new Map<PatchId, Text>());
   const rotationRef = useRef({ lon: 74, lat: -30 });
@@ -133,6 +137,15 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
       }
     }
     const current = propsRef.current;
+    // A zoom or level change re-reads the pins: tapped-open clusters fold
+    // back, and the distance rule takes over from there.
+    const zoom = current.view?.k ?? 1;
+    const level = current.level ?? 2;
+    if (lastZoomRef.current !== zoom || lastLevelRef.current !== level) {
+      expandedClustersRef.current = new Set();
+      lastZoomRef.current = zoom;
+      lastLevelRef.current = level;
+    }
     // A level change swaps the region set: the old level's shapes and labels
     // must leave with it, or two maps draw on top of each other.
     const live = new Set(regions.map((region) => region.patchId));
@@ -193,6 +206,14 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
           onMilestoneSelect: current.onMilestoneSelect,
           pulseMilestone: current.pulseMilestone,
           cash: current.cash,
+          expandedClusters: expandedClustersRef.current,
+          onClusterTap: (id) => {
+            const next = new Set(expandedClustersRef.current);
+            if (next.has(id)) next.delete(id);
+            else next.add(id);
+            expandedClustersRef.current = next;
+            drawRef.current();
+          },
         });
         pulseRef.current = markersRef.current.getChildrenByLabel("arrival-pulse", true);
       } else {

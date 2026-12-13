@@ -1,4 +1,4 @@
-import { Container, Graphics } from "pixi.js";
+import { Container, Graphics, Text, TextStyle } from "pixi.js";
 import {
   type MarkerShape,
   POI_COLOR,
@@ -6,11 +6,17 @@ import {
   SEVERITY_COLOR,
   SEVERITY_SHAPE,
 } from "@/components/map/markers";
-import type { MapData } from "@/components/map/useMapData";
+import type { MapData, MapMilestone } from "@/components/map/useMapData";
 import { NYC_POIS } from "@/data/pois";
 import { type LoadStatusKind, statusOfLoad } from "@/lib/status";
 import type { CashPressure } from "@/sim/money";
 import type { Level, PatchId } from "@/sim/types";
+import {
+  type ClusterCandidate,
+  type ClusterGroup,
+  clusterMarkers,
+  markerPriority,
+} from "./pixi-clusters";
 
 export interface PixiMarkersInput {
   container: Container;
@@ -26,6 +32,10 @@ export interface PixiMarkersInput {
   pulseMilestone?: string | null;
   /** Money regime: hoarding or a run rings the cash vault. */
   cash?: CashPressure;
+  /** Clusters the player has opened by tapping them. */
+  expandedClusters?: ReadonlySet<string>;
+  /** A cluster was tapped: expand it, or fold it back. */
+  onClusterTap?: (id: string) => void;
 }
 
 /** Hex string ("#47e6dc") to the number Pixi's fill styles take. */
@@ -147,38 +157,111 @@ function drawHotspots(input: PixiMarkersInput, inverse: number): void {
     input.container.addChild(glyph);
   }
 }
+interface MilestoneCandidate extends ClusterCandidate {
+  milestone: MapMilestone;
+}
+
+function drawPin(
+  input: PixiMarkersInput,
+  milestone: MapMilestone,
+  at: [number, number],
+  inverse: number,
+): void {
+  const glyph = glyphAt(at, inverse);
+  const g = new Graphics();
+  const color = hexToNumber(SEVERITY_COLOR[milestone.severity]);
+  const fresh = milestone.fresh === true;
+  const focused = milestone.patch === input.selected;
+  trace(g, shapePoints(SEVERITY_SHAPE[milestone.severity], 10));
+  g.setFillStyle({ color, alpha: fresh || focused ? 1 : 0.85 });
+  g.fill();
+  const width = fresh || focused ? 1.4 : 0.8;
+  const alpha = fresh ? 0.95 : focused ? 0.7 : 0.25;
+  g.setStrokeStyle({ width, color: 0xffffff, alpha });
+  g.stroke();
+  if (milestone.id === input.pulseMilestone) {
+    const pulse = new Graphics();
+    pulse.label = "arrival-pulse";
+    pulse.circle(0, 0, 16);
+    pulse.setStrokeStyle({ width: 1.4, color, alpha: 0.9 });
+    pulse.stroke();
+    glyph.addChild(pulse);
+  }
+  if (input.onMilestoneSelect) {
+    g.eventMode = "static";
+    g.cursor = "pointer";
+    g.on("pointertap", () => input.onMilestoneSelect?.(milestone.id));
+  }
+  glyph.addChild(g);
+  input.container.addChild(glyph);
+}
+
+function drawCluster(
+  input: PixiMarkersInput,
+  group: ClusterGroup<MilestoneCandidate>,
+  inverse: number,
+): void {
+  const glyph = glyphAt(group.point, inverse);
+  const color = hexToNumber(SEVERITY_COLOR[group.severity]);
+  const ring = new Graphics();
+  ring.circle(0, 0, 13);
+  ring.setFillStyle({ color: 0x0d0f10, alpha: 0.82 });
+  ring.fill();
+  ring.circle(0, 0, 13);
+  ring.setStrokeStyle({ width: 1.4, color, alpha: 0.9 });
+  ring.stroke();
+  ring.moveTo(0, -17);
+  ring.lineTo(0, -11);
+  ring.stroke();
+  ring.eventMode = "static";
+  ring.cursor = "pointer";
+  ring.on("pointertap", () => input.onClusterTap?.(group.id));
+  glyph.addChild(ring);
+  const count = new Text({
+    text: String(group.members.length),
+    style: new TextStyle({
+      fontFamily: "Share Tech Mono, monospace",
+      fontSize: 12,
+      fill: 0xf4ffff,
+    }),
+  });
+  count.anchor.set(0.5);
+  glyph.addChild(count);
+  if (group.members.some((member) => member.milestone.id === input.pulseMilestone)) {
+    const pulse = new Graphics();
+    pulse.label = "arrival-pulse";
+    pulse.circle(0, 0, 17);
+    pulse.setStrokeStyle({ width: 1.4, color, alpha: 0.9 });
+    pulse.stroke();
+    glyph.addChild(pulse);
+  }
+  input.container.addChild(glyph);
+}
+
 function drawMilestones(input: PixiMarkersInput, inverse: number): void {
-  for (const milestone of input.data.visibleMilestones) {
+  const candidates = input.data.visibleMilestones.flatMap((milestone): MilestoneCandidate[] => {
     const point = milestone.point ?? input.data.centroids.get(milestone.patch);
     const at = point ? input.data.projection(point) : null;
-    if (!at) continue;
-    const glyph = glyphAt(at, inverse);
-    const g = new Graphics();
-    const color = hexToNumber(SEVERITY_COLOR[milestone.severity]);
-    const fresh = milestone.fresh === true;
-    const focused = milestone.patch === input.selected;
-    trace(g, shapePoints(SEVERITY_SHAPE[milestone.severity], 10));
-    g.setFillStyle({ color, alpha: fresh || focused ? 1 : 0.85 });
-    g.fill();
-    const width = fresh || focused ? 1.4 : 0.8;
-    const alpha = fresh ? 0.95 : focused ? 0.7 : 0.25;
-    g.setStrokeStyle({ width, color: 0xffffff, alpha });
-    g.stroke();
-    if (milestone.id === input.pulseMilestone) {
-      const pulse = new Graphics();
-      pulse.label = "arrival-pulse";
-      pulse.circle(0, 0, 16);
-      pulse.setStrokeStyle({ width: 1.4, color, alpha: 0.9 });
-      pulse.stroke();
-      glyph.addChild(pulse);
-    }
-    if (input.onMilestoneSelect) {
-      g.eventMode = "static";
-      g.cursor = "pointer";
-      g.on("pointertap", () => input.onMilestoneSelect?.(milestone.id));
-    }
-    glyph.addChild(g);
-    input.container.addChild(glyph);
+    if (!at) return [];
+    return [
+      {
+        id: milestone.id,
+        point: at,
+        severity: milestone.severity,
+        patch: milestone.patch,
+        priority: markerPriority(milestone.severity, milestone.fresh === true),
+        milestone,
+      },
+    ];
+  });
+  // Twenty screen pixels apart: pins that would sit on top of each other
+  // become one count. The radius is in viewBox units, so zooming in (a larger
+  // scale) opens them without a special case.
+  const radius = 20 / (input.scale > 0 ? input.scale : 1);
+  for (const group of clusterMarkers(candidates, radius, input.expandedClusters)) {
+    const first = group.members[0];
+    if (group.members.length === 1 && first) drawPin(input, first.milestone, group.point, inverse);
+    else drawCluster(input, group, inverse);
   }
 }
 function drawPois(input: PixiMarkersInput, inverse: number): void {

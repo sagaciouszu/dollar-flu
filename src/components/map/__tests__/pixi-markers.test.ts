@@ -1,5 +1,21 @@
 import type { Container } from "pixi.js";
 import { describe, expect, it, vi } from "vitest";
+
+// jsdom has no canvas, so Pixi's Text cannot measure: the cluster count only
+// needs to exist and carry its string for these tests.
+vi.mock("pixi.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("pixi.js")>();
+  class Text extends actual.Container {
+    options: { text: string };
+    anchor = { set: () => {} };
+    constructor(options: { text: string }) {
+      super();
+      this.options = options;
+    }
+  }
+  return { ...actual, Text };
+});
+
 import { SEVERITY_SHAPE } from "@/components/map/markers";
 import {
   arcPoints,
@@ -104,6 +120,29 @@ const data = {
   projection: project,
 } as unknown as MapData;
 
+const clustered = {
+  ...data,
+  visibleMilestones: [
+    {
+      id: "m1",
+      patch: "US-NY",
+      label: "Outbreak",
+      severity: "danger" as EventSeverity,
+      level: 1 as Level,
+      point: [10, 10] as [number, number],
+      fresh: true,
+    },
+    {
+      id: "m2",
+      patch: "US-NY",
+      label: "Shortage",
+      severity: "warning" as EventSeverity,
+      level: 1 as Level,
+      point: [12, 10] as [number, number],
+    },
+  ],
+} as unknown as MapData;
+
 describe("drawPixiMarkers", () => {
   it("draws into a container-shaped object without throwing", () => {
     const container = fakeContainer();
@@ -161,6 +200,41 @@ describe("drawPixiMarkers", () => {
     expect(vaultChildren("normal")).toBe(normal);
     expect(vaultChildren("hoarding")).toBe(normal + 1);
     expect(vaultChildren("run")).toBe(normal + 1);
+  });
+
+  it("collapses overlapping pins into one counted cluster", () => {
+    const container = fakeContainer();
+    const onClusterTap = vi.fn();
+    drawPixiMarkers({
+      container: container as unknown as Container,
+      data: clustered,
+      level: 1 as Level,
+      scale: 1,
+      selected: null,
+      onClusterTap,
+    });
+    // one hotspot plus one cluster: the danger pin represents both
+    expect(container.children.length).toBe(2);
+    const cluster = container.children[1] as {
+      children: Array<{ emit?: (event: string) => void; options?: { text: string } }>;
+    };
+    expect(cluster.children[1].options?.text).toBe("2");
+    cluster.children[0].emit?.("pointertap");
+    expect(onClusterTap).toHaveBeenCalledWith("m1");
+  });
+
+  it("opens a tapped cluster into its pins", () => {
+    const container = fakeContainer();
+    drawPixiMarkers({
+      container: container as unknown as Container,
+      data: clustered,
+      level: 1 as Level,
+      scale: 1,
+      selected: null,
+      expandedClusters: new Set(["m1"]),
+    });
+    // one hotspot plus the two pins
+    expect(container.children.length).toBe(3);
   });
 
   it("clears the previous frame before drawing", () => {
