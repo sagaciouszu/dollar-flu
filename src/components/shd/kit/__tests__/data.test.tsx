@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import type { ArchiveEntry, Chapter } from "@/sim/model/archive";
 import { ArchiveCard } from "../ArchiveCard";
+import { ArchiveGraph } from "../ArchiveGraph";
 import { ArchiveIndex } from "../ArchiveIndex";
 import { DataList } from "../DataList";
 
@@ -328,4 +329,22 @@ it("keeps the selected entry across a sort change", async () => {
   expect(screen.getByRole("heading", { name: "Perimeter reopening" })).toBeInTheDocument();
   await userEvent.click(screen.getByRole("tab", { name: /chronology/i }));
   expect(screen.getByRole("heading", { name: "Perimeter reopening" })).toBeInTheDocument();
+});
+
+it("draws the archive as a graph with one edge per related pair", async () => {
+  const onSelect = vi.fn();
+  render(
+    <ArchiveGraph
+      entries={[
+        entry({ id: "GP-01-01", related: ["GP-01-02"] }),
+        entry({ id: "GP-01-02", chapter: "02-seal", related: ["GP-01-01"] }),
+      ]}
+      onSelect={onSelect}
+    />,
+  );
+  expect(screen.getByRole("button", { name: /GP-01-01/ })).toBeInTheDocument();
+  // Both sides list the link; the graph draws it once.
+  expect(document.querySelectorAll("line")).toHaveLength(1);
+  await userEvent.click(screen.getByRole("button", { name: /GP-01-02/ }));
+  expect(onSelect).toHaveBeenCalledWith("GP-01-02");
 });

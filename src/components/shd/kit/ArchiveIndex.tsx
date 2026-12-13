@@ -3,6 +3,7 @@ import { type ArchiveSort, sortArchive } from "@/lib/archive-view";
 import { cn } from "@/lib/utils";
 import type { ArchiveEntry, Chapter } from "@/sim/model/archive";
 import { ArchiveCard } from "./ArchiveCard";
+import { ArchiveGraph } from "./ArchiveGraph";
 import { TabStrip } from "./TabStrip";
 
 export interface ArchiveIndexProps {
@@ -21,6 +22,11 @@ interface EntryButtonProps {
   onSelect: (id: string) => void;
   onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => void;
 }
+
+const VIEW_TABS = [
+  { id: "index", label: "INDEX" },
+  { id: "graph", label: "GRAPH" },
+];
 
 const SORT_TABS = [
   { id: "category", label: "CATEGORY" },
@@ -82,6 +88,7 @@ export function ArchiveIndex({
   className,
 }: ArchiveIndexProps) {
   const [sort, setSort] = useState<ArchiveSort>("category");
+  const [view, setView] = useState<"index" | "graph">("index");
   const listRef = useRef<HTMLDivElement>(null);
   const orderedChapters = [...chapters].sort((a, b) => a.order - b.order);
   const sorted = sortArchive(entries, sort);
@@ -140,76 +147,87 @@ export function ArchiveIndex({
           value={sort}
           onValueChange={(id) => setSort(id as ArchiveSort)}
         />
+        <span className="hud-meta hud-meta-sub">VIEW:</span>
+        <TabStrip
+          className="min-w-0"
+          tabs={VIEW_TABS}
+          value={view}
+          onValueChange={(id) => setView(id === "graph" ? "graph" : "index")}
+        />
       </div>
       <div className="grid min-w-0 gap-6 md:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]">
-        <div ref={listRef} className="flex min-w-0 flex-col gap-4">
-          {sort === "chronology" ? (
-            <ul aria-label="Chronology" className="flex flex-col">
-              {sorted.map((entry) => (
-                <EntryButton
-                  key={entry.id}
-                  entry={entry}
-                  marked={entry.id === selected?.id}
-                  onSelect={onSelect}
-                  onKeyDown={handleEntryKeyDown}
-                />
-              ))}
-            </ul>
-          ) : (
-            <>
-              {orderedChapters.map((chapter) => {
-                const chapterEntries = byChapter.get(chapter.id) ?? [];
-                return (
-                  <section
-                    key={chapter.id}
-                    aria-labelledby={`archive-chapter-${chapter.id}`}
-                    className="flex flex-col gap-1"
-                  >
-                    <h4
-                      id={`archive-chapter-${chapter.id}`}
-                      className="hud-title text-sm font-semibold"
+        {view === "graph" ? (
+          <ArchiveGraph entries={sorted} selectedId={selected?.id} onSelect={onSelect} />
+        ) : (
+          <div ref={listRef} className="flex min-w-0 flex-col gap-4">
+            {sort === "chronology" ? (
+              <ul aria-label="Chronology" className="flex flex-col">
+                {sorted.map((entry) => (
+                  <EntryButton
+                    key={entry.id}
+                    entry={entry}
+                    marked={entry.id === selected?.id}
+                    onSelect={onSelect}
+                    onKeyDown={handleEntryKeyDown}
+                  />
+                ))}
+              </ul>
+            ) : (
+              <>
+                {orderedChapters.map((chapter) => {
+                  const chapterEntries = byChapter.get(chapter.id) ?? [];
+                  return (
+                    <section
+                      key={chapter.id}
+                      aria-labelledby={`archive-chapter-${chapter.id}`}
+                      className="flex flex-col gap-1"
                     >
-                      {chapter.title}
-                    </h4>
-                    {chapter.summary && (
-                      <p className="text-xs text-muted-foreground">{chapter.summary}</p>
-                    )}
-                    {chapterEntries.length === 0 ? (
-                      <p className="text-xs text-muted-foreground">No entries</p>
-                    ) : (
-                      <ul className="flex flex-col">
-                        {chapterEntries.map((entry) => (
-                          <EntryButton
-                            key={entry.id}
-                            entry={entry}
-                            marked={entry.id === selected?.id}
-                            onSelect={onSelect}
-                            onKeyDown={handleEntryKeyDown}
-                          />
-                        ))}
-                      </ul>
-                    )}
+                      <h4
+                        id={`archive-chapter-${chapter.id}`}
+                        className="hud-title text-sm font-semibold"
+                      >
+                        {chapter.title}
+                      </h4>
+                      {chapter.summary && (
+                        <p className="text-xs text-muted-foreground">{chapter.summary}</p>
+                      )}
+                      {chapterEntries.length === 0 ? (
+                        <p className="text-xs text-muted-foreground">No entries</p>
+                      ) : (
+                        <ul className="flex flex-col">
+                          {chapterEntries.map((entry) => (
+                            <EntryButton
+                              key={entry.id}
+                              entry={entry}
+                              marked={entry.id === selected?.id}
+                              onSelect={onSelect}
+                              onKeyDown={handleEntryKeyDown}
+                            />
+                          ))}
+                        </ul>
+                      )}
+                    </section>
+                  );
+                })}
+                {orphanChapters.map((chapterId) => (
+                  <section key={chapterId} className="flex flex-col gap-1">
+                    <ul className="flex flex-col">
+                      {(byChapter.get(chapterId) ?? []).map((entry) => (
+                        <EntryButton
+                          key={entry.id}
+                          entry={entry}
+                          marked={entry.id === selected?.id}
+                          onSelect={onSelect}
+                          onKeyDown={handleEntryKeyDown}
+                        />
+                      ))}
+                    </ul>
                   </section>
-                );
-              })}
-              {orphanChapters.map((chapterId) => (
-                <section key={chapterId} className="flex flex-col gap-1">
-                  <ul className="flex flex-col">
-                    {(byChapter.get(chapterId) ?? []).map((entry) => (
-                      <EntryButton
-                        key={entry.id}
-                        entry={entry}
-                        marked={entry.id === selected?.id}
-                        onSelect={onSelect}
-                        onKeyDown={handleEntryKeyDown}
-                      />
-                    ))}
-                  </ul>
-                </section>
-              ))}
-            </>
-          )}
-        </div>
+                ))}
+              </>
+            )}
+          </div>
+        )}
         <div className="min-w-0">
           {selected && <ArchiveCard entry={selected} onOpen={onSelect} activated={activated} />}
         </div>

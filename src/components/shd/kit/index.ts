@@ -1,5 +1,6 @@
 export { ActionRow, type ActionRowAction, type ActionRowProps } from "./ActionRow";
 export { ArchiveCard, type ArchiveCardProps } from "./ArchiveCard";
+export { ArchiveGraph, type ArchiveGraphProps } from "./ArchiveGraph";
 export { ArchiveIndex, type ArchiveIndexProps } from "./ArchiveIndex";
 export { BracketButton, type BracketButtonProps, bracketButtonVariants } from "./BracketButton";
 export {
