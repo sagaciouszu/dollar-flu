@@ -71,10 +71,10 @@ it("renders an issued directive as its own row", () => {
     directives: [
       {
         key: "d1",
-        directiveId: "mask-up",
+        directiveId: "deploy-guard",
         day: 0,
         level: 2,
-        label: "Masks mandatory",
+        label: "Guard deployed",
         eventId: "e1",
       },
     ],
@@ -82,8 +82,9 @@ it("renders an issued directive as its own row", () => {
     dossierEvent: null,
   });
   render(<EventFeed />);
-  expect(screen.getByText("ORDER ISSUED")).toBeInTheDocument();
-  expect(screen.getByText("Masks mandatory")).toBeInTheDocument();
+  // The log row cites what the order took: trust and the strain it charged.
+  expect(screen.getByText(/ORDER ISSUED.*STRAIN \+10/)).toBeInTheDocument();
+  expect(screen.getByText("Guard deployed")).toBeInTheDocument();
 });
 
 it("does not open a dossier from a directive row", () => {

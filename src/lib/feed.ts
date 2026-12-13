@@ -1,5 +1,6 @@
 import { eventKey } from "@/lib/event-key";
-import type { EventRecord, Level } from "@/sim/types";
+import { directiveById, directiveCost } from "@/sim/directives";
+import type { DirectiveId, EventRecord, Level } from "@/sim/types";
 import type { DirectiveRecord } from "@/store/sandbox";
 
 /** One row in the event log: a fired event or an issued directive. */
@@ -12,6 +13,23 @@ export type FeedEntry = {
 };
 
 const KIND_ORDER: Record<FeedEntry["kind"], number> = { event: 0, directive: 1 };
+
+/**
+ * What an issued order took from the run, for the log row: trust from its
+ * reservoir and the strain it charged. Empty when the order was free.
+ */
+export function directiveCostLine(directiveId: DirectiveId): string {
+  const cost = directiveCost(directiveById(directiveId));
+  const parts: string[] = [];
+  if (cost.trust !== undefined) {
+    const target = (cost.trustTarget ?? "government").toUpperCase();
+    parts.push(
+      "TRUST " + (cost.trust > 0 ? "-" : "+") + Math.abs(cost.trust).toFixed(2) + " " + target,
+    );
+  }
+  if (cost.strain !== undefined) parts.push("STRAIN " + (cost.strain > 0 ? "+" : "") + cost.strain);
+  return parts.join(" // ");
+}
 
 /**
  * The event log as one stream, newest first. Events win ties against

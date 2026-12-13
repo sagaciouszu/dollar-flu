@@ -10,7 +10,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { eventKey } from "@/lib/event-key";
-import { filterFeed, mergeFeed } from "@/lib/feed";
+import { directiveCostLine, filterFeed, mergeFeed } from "@/lib/feed";
 import { levelForRegion } from "@/lib/regions";
 import { cn } from "@/lib/utils";
 import type { Level } from "@/sim/types";
@@ -110,7 +110,9 @@ export function LogBody({ virtualize = false, emptyAction, className }: LogBodyP
           day: entry.day,
           severity: "info" as const,
           title: entry.directive.label,
-          body: "ORDER ISSUED",
+          body: ["ORDER ISSUED", directiveCostLine(entry.directive.directiveId)]
+            .filter(Boolean)
+            .join(" // "),
           level: entry.directive.level,
           kind: "directive" as const,
         },
