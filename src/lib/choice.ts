@@ -1,8 +1,17 @@
+import { applyIntervention } from "@/lib/interventions";
 import { surgedCapacityPer100k } from "@/sim/capacity";
 import { type Directive, directiveById, directiveCost } from "@/sim/directives";
+import { combinedModifier } from "@/sim/interventions";
 import { MEASURES, MODIFIER_STRENGTHS } from "@/sim/model/measures";
+import { patchRt } from "@/sim/rt";
 import { travelScaleFor } from "@/sim/travel";
-import type { DirectiveId, DiseaseParams, InterventionKind, RunConfig } from "@/sim/types";
+import type {
+  DirectiveId,
+  DiseaseParams,
+  InterventionKind,
+  PatchEpi,
+  RunConfig,
+} from "@/sim/types";
 
 /**
  * What one order does before it is committed: its effect, its cost, when it
@@ -89,6 +98,34 @@ function forecastOf(kind: InterventionKind): string {
   if (TRAVEL_KINDS.has(kind) || measure.family === "finance") return "IMMEDIATE";
   if (!Number.isFinite(measure.fatigueHalfLifeDays)) return "IMMEDIATE";
   return `~${Math.round(measure.fatigueHalfLifeDays)} DAYS TO EFFECT`;
+}
+
+/**
+ * The exact immediate Rt move of one order: the engine's own modifier math on
+ * a hypothetical config, not a re-implementation. Null when the order carries
+ * no contact effect (travel, capacity, finance), where Rt is the wrong promise.
+ */
+export function rtPreview(
+  directiveId: DirectiveId,
+  config: RunConfig,
+  day: number,
+  state: PatchEpi,
+  population: number,
+): { before: number; after: number } | null {
+  const directive = directiveById(directiveId);
+  const { kind, strength, days } = directive.intervention;
+  if (MODIFIER_STRENGTHS[kind] <= 0) return null;
+  const before = patchRt(state, population, config.params, combinedModifier(config, day));
+  const next = applyIntervention(
+    config,
+    kind,
+    day,
+    strength,
+    days ? day + days : undefined,
+    directive.severity,
+  );
+  const after = patchRt(state, population, config.params, combinedModifier(next, day));
+  return { before, after };
 }
 
 export function previewDirective(directiveId: DirectiveId, config: RunConfig): ChoicePreview {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { choiceLint, previewDirective, STANDING_ORDERS } from "@/lib/choice";
+import { choiceLint, previewDirective, rtPreview, STANDING_ORDERS } from "@/lib/choice";
+import { emptyEpi } from "@/sim/aggregate";
 import { DEFAULT_EVENTS } from "@/sim/events";
 import { PRESETS } from "@/sim/presets";
 
@@ -14,6 +15,21 @@ it("previews effect, cost and forecast for a measure", () => {
 it("marks a standing order permanent", () => {
   expect(STANDING_ORDERS.has("order-lockdown")).toBe(true);
   expect(previewDirective("order-lockdown", PRESETS.canon).permanent).toBe(true);
+});
+
+describe("rtPreview", () => {
+  const state = { ...emptyEpi(), s: 900_000 };
+
+  it("projects the exact immediate Rt move of a contact order", () => {
+    const rt = rtPreview("close-schools", PRESETS.canon, 0, state, 1_000_000);
+    expect(rt).not.toBeNull();
+    expect(rt?.after).toBeLessThan(rt?.before ?? 0);
+  });
+
+  it("declines an Rt promise where the order carries no contact effect", () => {
+    expect(rtPreview("suspend-intl-travel", PRESETS.canon, 0, state, 1_000_000)).toBeNull();
+    expect(rtPreview("surge-beds", PRESETS.canon, 0, state, 1_000_000)).toBeNull();
+  });
 });
 
 it("rejects a time-wasting action", () => {

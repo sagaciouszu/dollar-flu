@@ -11,7 +11,7 @@ import {
   StatusTag,
   TextLink,
 } from "@/components/shd/kit";
-import { previewDirective } from "@/lib/choice";
+import { previewDirective, rtPreview } from "@/lib/choice";
 import { eventKey } from "@/lib/event-key";
 import { levelForRegion } from "@/lib/regions";
 import { statusOfSeverity } from "@/lib/status";
@@ -71,6 +71,10 @@ export function DossierBody({ event }: { event: EventRecord }) {
   const actions = event.actions ?? [];
   // Every action's anatomy is computed once: effect, cost, forecast, commitment.
   const previews = actions.map((id) => previewDirective(id, config));
+  // Exact immediate Rt move per option, on the live US aggregate.
+  const usState = engine.aggregate("US");
+  const usPopulation = engine.tree.nodes.get("US")?.population ?? 1;
+  const rtPreviews = actions.map((id) => rtPreview(id, config, engine.day, usState, usPopulation));
   const issued = directives.find((entry) => entry.eventId === event.id);
   const held = heldEvents.has(event.id);
 
@@ -155,6 +159,7 @@ export function DossierBody({ event }: { event: EventRecord }) {
             !held &&
             actions.map((id, actionIndex) => {
               const preview = previews[actionIndex];
+              const rt = rtPreviews[actionIndex];
               const disabled = reviewing || issued !== undefined || preview.disabledReason !== null;
               const issue = () =>
                 issueDirective(id, {
@@ -202,6 +207,14 @@ export function DossierBody({ event }: { event: EventRecord }) {
                     <span className="text-foreground">{preview.effect}</span>
                     <span className="text-warning">{preview.cost}</span>
                     <span className="text-muted-foreground">{preview.forecast}</span>
+                    {rt && (
+                      <span className="text-muted-foreground">
+                        RT {rt.before.toFixed(2)} {"→"}{" "}
+                        <span className={rt.after < rt.before ? "text-success" : "text-warning"}>
+                          {rt.after.toFixed(2)}
+                        </span>
+                      </span>
+                    )}
                   </span>
                   <span className="text-xs text-muted-foreground">
                     {preview.permanent

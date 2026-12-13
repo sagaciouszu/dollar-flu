@@ -30,6 +30,18 @@ it("shows lore and issues a directive", () => {
   expect(useSandbox.getState().config.interventions.some((i) => i.kind === "surge")).toBe(true);
 });
 
+it("shows the exact Rt move for a contact order and none for a capacity order", () => {
+  const contact: EventRecord = { ...event, id: "e2", actions: ["close-schools"] };
+  useSandbox.setState({ events: [contact], dossierEvent: "e2", focusedEvent: "e2", day: 1 });
+  const first = render(<EventDossier />);
+  expect(first.container.textContent).toMatch(/RT \d\.\d\d → \d\.\d\d/);
+  first.unmount();
+
+  useSandbox.setState({ events: [event], dossierEvent: "e1", focusedEvent: "e1", day: 1 });
+  const second = render(<EventDossier />);
+  expect(second.container.textContent).not.toMatch(/RT \d\.\d\d/);
+});
+
 it("always offers Do nothing with its consequence", () => {
   useSandbox.setState({ events: [event], dossierEvent: "e1", focusedEvent: "e1", day: 1 });
   render(<EventDossier />);
