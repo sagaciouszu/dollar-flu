@@ -1,3 +1,5 @@
+import { DIRECTIVES, directiveCost } from "@/sim/directives";
+import { DECISION_EVENTS } from "@/sim/events/decisions";
 import {
   ADHERENCE_FLOOR,
   BUNDLE_REDUCTION_CAP,
@@ -35,6 +37,13 @@ const PLACEHOLDER: EvidenceRef = {
   provenance: "placeholder",
   confidence: "low",
   source: "No research number in the corpus; calibrate before release",
+};
+
+const DECISION_EVIDENCE: EvidenceRef = {
+  provenance: "placeholder",
+  confidence: "low",
+  source:
+    "Decision-order values in src/sim/directives.ts; the corpus has no per-order split. Swept in docs/research/balance-2026-12-13.md",
 };
 
 /** Known anchors for preset parameters; everything else is a placeholder. */
@@ -330,6 +339,31 @@ export function balanceRows(): BalanceRow[] {
         source: "Report 05 meta-analysis rz 0.11 does not support a 2.33x span",
       },
     });
+  }
+  const decisionOrders = new Set(DECISION_EVENTS.flatMap((event) => event.actions ?? []));
+  for (const id of decisionOrders) {
+    const directive = DIRECTIVES[id];
+    const cost = directiveCost(directive);
+    rows.push(
+      {
+        id: `decision.${id}.contact`,
+        value: directive.intervention.strength,
+        unit: `strength of ${directive.intervention.kind}`,
+        evidence: DECISION_EVIDENCE,
+      },
+      {
+        id: `decision.${id}.trust`,
+        value: cost.trust ?? 0,
+        unit: "trust change on issue (positive is a gain)",
+        evidence: DECISION_EVIDENCE,
+      },
+      {
+        id: `decision.${id}.strain`,
+        value: cost.strain ?? 0,
+        unit: "strain change on issue",
+        evidence: DECISION_EVIDENCE,
+      },
+    );
   }
   return rows;
 }

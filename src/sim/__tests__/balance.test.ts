@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { DECISION_EVENTS } from "@/sim/events/decisions";
 import { balanceRows, placeholderRows } from "@/sim/model/balance";
 import { MEASURES } from "@/sim/model/measures";
 
@@ -9,6 +10,21 @@ describe("balance table", () => {
     for (const kind of Object.keys(MEASURES)) {
       expect(rows.some((row) => row.id === `measure.${kind}.contact`)).toBe(true);
       expect(rows.some((row) => row.id === `measure.${kind}.fatigue`)).toBe(true);
+    }
+  });
+
+  it("lists all 32 decision orders with strength, trust and strain", () => {
+    const listed = new Set(
+      balanceRows()
+        .filter((row) => row.id.startsWith("decision."))
+        .map((row) => row.id.split(".")[1]),
+    );
+    const orders = new Set(DECISION_EVENTS.flatMap((event) => event.actions ?? []));
+    expect(orders.size).toBe(32);
+    for (const id of orders) {
+      expect(listed.has(id)).toBe(true);
+      expect(balanceRows().some((row) => row.id === `decision.${id}.trust`)).toBe(true);
+      expect(balanceRows().some((row) => row.id === `decision.${id}.strain`)).toBe(true);
     }
   });
 
