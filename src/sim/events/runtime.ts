@@ -23,6 +23,7 @@ export interface EventContext {
   tree: PatchTree;
   aggregate: (id: PatchId) => PatchEpi;
   capacity: (id: PatchId) => number;
+  rt?: (id: PatchId) => number;
   interventions: ReadonlySet<InterventionKind>;
   strain?: number;
   trustGovernment?: number;

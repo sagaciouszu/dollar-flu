@@ -93,6 +93,27 @@ const lintOpening = (events: readonly EventDef[]): string[] => {
   return errors;
 };
 
+const lintMirror = (events: readonly EventDef[]): string[] => {
+  const errors: string[] = [];
+  for (const event of events) {
+    if (!event.archiveId) errors.push("mirror event without an archive link: " + event.id);
+    if (!event.topic) errors.push("mirror event without a topic: " + event.id);
+    if (!event.chapter) errors.push("mirror event without a chapter: " + event.id);
+    if (event.act === undefined) errors.push("mirror event without an act: " + event.id);
+    if (event.voice === undefined) errors.push("mirror event without a voice: " + event.id);
+    const responsive =
+      event.cashTransition !== undefined ||
+      event.instances !== undefined ||
+      event.effects?.measure !== undefined;
+    if (responsive) continue;
+    if (event.when !== undefined && (event.requires?.length ?? 0) === 0)
+      errors.push("mirror threshold without a cause: " + event.id);
+    if ((event.minDay ?? 0) <= ACT_ZERO_WINDOW.lastDay)
+      errors.push("mirror threshold inside the act-0 window: " + event.id);
+  }
+  return errors;
+};
+
 const followUpDefinitions = (): FollowUp[] => {
   const all: FollowUp[] = [...BRANCHES.flatMap((branch) => branch.followUps)];
   for (const branch of BRANCHES)
@@ -121,6 +142,10 @@ describe("event registry", () => {
 
   it("passes the opening lint", () => {
     expect(lintOpening(SPINE_EVENTS)).toEqual([]);
+  });
+
+  it("passes the mirror lint", () => {
+    expect(lintMirror(MIRROR_EVENTS)).toEqual([]);
   });
 });
 
@@ -192,6 +217,41 @@ describe("content lint negative cases", () => {
     const errors = lintEvents([...REGISTRY, seeded({ actions: ["mask-up", "mask-up"] })]);
     expect(errors).toContain("event seeded-bad-event: duplicate action: mask-up");
     expect(choiceLint(["mask-up", "mask-up"])).not.toEqual([]);
+  });
+});
+
+describe("mirror lint negative cases", () => {
+  it("catches a mirror event without a topic", () => {
+    const errors = lintMirror([seeded({ topic: undefined })]);
+    expect(errors).toContain("mirror event without a topic: seeded-bad-event");
+  });
+
+  it("catches a threshold with no cause", () => {
+    const errors = lintMirror([
+      seeded({ when: () => true, requires: undefined, minDay: 15, act: 2 }),
+    ]);
+    expect(errors).toContain("mirror threshold without a cause: seeded-bad-event");
+  });
+
+  it("catches a threshold inside the act-0 window", () => {
+    const errors = lintMirror([
+      seeded({ when: () => true, requires: ["index-cluster"], minDay: 4, act: 1 }),
+    ]);
+    expect(errors).toContain("mirror threshold inside the act-0 window: seeded-bad-event");
+  });
+
+  it("exempts a responsive beat from the window rule", () => {
+    const errors = lintMirror([
+      seeded({
+        when: () => true,
+        requires: undefined,
+        minDay: 4,
+        act: 1,
+        effects: { measure: { kind: "massVax", strength: 0, days: 14 } },
+      }),
+    ]);
+    expect(errors).not.toContain("mirror threshold inside the act-0 window: seeded-bad-event");
+    expect(errors).not.toContain("mirror threshold without a cause: seeded-bad-event");
   });
 });
 

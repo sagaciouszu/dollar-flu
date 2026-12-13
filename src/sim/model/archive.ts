@@ -193,7 +193,17 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     register: "analyst",
     provenance: "canon",
     subject: { kind: "strain", id: "green-poison" },
-    unlocks: { eventIds: ["us-first-cases", "pandemic-first-export", "exported-case"] },
+    unlocks: {
+      eventIds: [
+        "us-first-cases",
+        "pandemic-first-export",
+        "exported-case",
+        "world-active-5k",
+        "world-active-50k",
+        "us-active-500",
+        "us-active-5k",
+      ],
+    },
     related: ["GP-01-03", "GP-02-03"],
     sources: [
       DOSSIER +
@@ -219,6 +229,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
         "nyc-hospitals-full",
         "hospital-corridor",
         "oxygen-count",
+        "nyc-active-100",
       ],
     },
     related: ["GP-02-01", "GP-02-03"],
@@ -336,6 +347,20 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
         "us-hospitals-full",
         "pandemic-1m-deaths",
         "pandemic-10m-deaths",
+        "world-active-1m",
+        "world-active-10m",
+        "us-active-50k",
+        "us-active-250k",
+        "us-active-1m",
+        "nyc-active-100k",
+        "world-deaths-100",
+        "world-deaths-1k",
+        "world-deaths-10k",
+        "world-deaths-100k",
+        "us-deaths-1k",
+        "us-deaths-10k",
+        "us-deaths-250k",
+        "us-hospital-load-300",
       ],
     },
     related: ["GP-04-02", "GP-04-03", "GP-04-05"],
@@ -368,7 +393,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     register: "analyst",
     provenance: "canon",
     subject: { kind: "agency", id: "who" },
-    unlocks: { eventIds: ["pandemic-pheic"] },
+    unlocks: { eventIds: ["pandemic-pheic", "world-active-250k"] },
     related: ["GP-04-01", "GP-04-02"],
     sources: [
       DOSSIER + " section 1 (lore book p.11: WHO declared it a pandemic on about 11-14 December)",
@@ -398,7 +423,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     register: "analyst",
     provenance: "canon",
     subject: { kind: "strain", id: "green-poison" },
-    unlocks: { eventIds: ["vaccine-release", "ring-vax"] },
+    unlocks: { eventIds: ["vaccine-release", "ring-vax", "vaccine-protects"] },
     related: ["GP-05-01", "GP-01-03"],
     sources: [
       DOSSIER +
@@ -429,7 +454,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     register: "analyst",
     provenance: "inference",
     subject: { kind: "agency", id: "public-health-authority" },
-    unlocks: { eventIds: ["misinformation-wave", "rumour-chain"] },
+    unlocks: { eventIds: ["misinformation-wave", "rumour-chain", "ph-trust-low-30"] },
     related: ["GP-05-02", "GP-05-01"],
     sources: [
       DOSSIER + " section 6 (mass vaccination conducted under contested public messaging)",
@@ -509,7 +534,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     register: "analyst",
     provenance: "wiki",
     subject: { kind: "strain", id: "green-poison" },
-    unlocks: { eventIds: ["pandemic-burnout"] },
+    unlocks: { eventIds: ["pandemic-burnout", "rt-below-1", "rt-below-0-8", "rt-rebound-above-1"] },
     related: ["GP-06-02", "GP-05-01"],
     sources: [
       DOSSIER +
@@ -525,7 +550,17 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     register: "human",
     provenance: "inference",
     subject: { kind: "place", id: "new-york" },
-    unlocks: { eventIds: ["protest", "second-wave", "confidence-falters"] },
+    unlocks: {
+      eventIds: [
+        "protest",
+        "second-wave",
+        "confidence-falters",
+        "world-active-100m",
+        "us-active-10m",
+        "nyc-active-250k",
+        "nyc-active-500k",
+      ],
+    },
     related: ["GP-06-01", "GP-06-03"],
     sources: [
       DOSSIER + " section 8 (later canon: seasons, manhunts, a long war after the acute phase)",
@@ -540,7 +575,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     register: "analyst",
     provenance: "inference",
     subject: { kind: "agency", id: "shd" },
-    unlocks: { eventIds: ["court-invalidation", "court-ruling"] },
+    unlocks: { eventIds: ["court-invalidation", "court-ruling", "gov-trust-recovers-35"] },
     related: ["GP-03-01", "GP-06-02"],
     sources: [
       DOSSIER +
@@ -557,7 +592,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     register: "human",
     provenance: "inference",
     subject: { kind: "place", id: "new-york" },
-    unlocks: { eventIds: ["protest-unrest", "civil-unrest"] },
+    unlocks: { eventIds: ["protest-unrest", "civil-unrest", "unrest-calm-return"] },
     related: ["GP-06-02", "GP-06-03"],
     sources: [
       DOSSIER +
@@ -573,7 +608,9 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     register: "analyst",
     provenance: "inference",
     subject: { kind: "agency", id: "public-health-authority" },
-    unlocks: { eventIds: ["vaccine-fallout"] },
+    unlocks: {
+      eventIds: ["vaccine-fallout", "gov-trust-low-20", "gov-trust-low-12", "gov-trust-low-08"],
+    },
     related: ["GP-05-04", "GP-05-06"],
     sources: [
       DOSSIER +
@@ -622,7 +659,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     register: "human",
     provenance: "inference",
     subject: { kind: "place", id: "new-york" },
-    unlocks: { eventIds: ["building-list"] },
+    unlocks: { eventIds: ["building-list", "nyc-active-10k", "nyc-hospital-load-250"] },
     related: ["GP-02-02"],
     sources: [
       DOSSIER + " section 4 (canon: symptoms across NYC; community spread within days)",
@@ -637,7 +674,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     register: "human",
     provenance: "inference",
     subject: { kind: "place", id: "new-york" },
-    unlocks: { eventIds: ["hotline-log"] },
+    unlocks: { eventIds: ["hotline-log", "nyc-active-1k"] },
     related: ["GP-02-02", "GP-02-07"],
     sources: [
       DOSSIER + " section 4 (canon: symptoms across NYC; hospitals overwhelmed within days)",
@@ -684,7 +721,16 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     register: "human",
     provenance: "inference",
     subject: { kind: "place", id: "new-york" },
-    unlocks: { eventIds: ["first-death"] },
+    unlocks: {
+      eventIds: [
+        "first-death",
+        "us-deaths-100",
+        "nyc-deaths-10",
+        "nyc-deaths-100",
+        "nyc-deaths-1k",
+        "nyc-deaths-10k",
+      ],
+    },
     related: ["GP-04-01", "GP-02-02"],
     sources: [
       DOSSIER + " section 4 (canon: mortality by mid-December; hospital deaths before the count)",
@@ -715,7 +761,9 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     register: "human",
     provenance: "inference",
     subject: { kind: "agency", id: "public-health-authority" },
-    unlocks: { eventIds: ["cera-field-memo", "rumour-correction"] },
+    unlocks: {
+      eventIds: ["cera-field-memo", "rumour-correction", "ph-trust-low-20", "ph-trust-recovers-55"],
+    },
     related: ["GP-03-03", "GP-05-04"],
     sources: [
       DOSSIER + " section 6 (canon: CERA field clinics and supply distribution under JTF command)",
@@ -731,7 +779,14 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     register: "analyst",
     provenance: "inference",
     subject: { kind: "place", id: "new-york" },
-    unlocks: { eventIds: ["pacification-holds", "checkpoint-incident"] },
+    unlocks: {
+      eventIds: [
+        "pacification-holds",
+        "checkpoint-incident",
+        "unrest-guard-holds",
+        "unrest-curfew-holds",
+      ],
+    },
     related: ["GP-03-03", "GP-06-04"],
     sources: [
       DOSSIER +
@@ -764,7 +819,9 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     register: "analyst",
     provenance: "inference",
     subject: { kind: "place", id: "new-york" },
-    unlocks: { eventIds: ["civil-order-watch", "riot-band"] },
+    unlocks: {
+      eventIds: ["civil-order-watch", "riot-band", "unrest-protest-city", "unrest-riot-city"],
+    },
     related: ["GP-06-04", "GP-03-02"],
     sources: [
       DOSSIER + " section 3 (quarantine friction and unrest in the sealed city)",
@@ -787,6 +844,145 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
       DOSSIER + " section 2 (canon: a new vaccine was in early testing)",
     ],
     body: 'Diary page, undated, found in a Queens shelter. "I volunteered for the second campaign on a Tuesday. They took my name, my address, and a phone number I no longer have a phone for. The notice said the sites would open when the doses came. I walked past the school every day for two weeks. The nurses were there, the cold boxes were there, the chairs were stacked. Nobody opened the doors. My neighbour says the board never asked for us. I keep the notice folded in my pocket. It is the only proof I was willing."',
+  },
+  {
+    id: "GP-01-05",
+    chapter: "01-bank-notes",
+    title: "Currency in circulation, weekly",
+    register: "analyst",
+    provenance: "inference",
+    subject: { kind: "place", id: "us-treasury" },
+    unlocks: { eventIds: ["cash-bank-holiday", "cash-guarantee-holds"] },
+    related: ["GP-01-02", "GP-06-05"],
+    sources: [
+      DOSSIER + " section 1 (contaminated currency as the release route)",
+      DOSSIER + " section 3 (fomite transmission and cash handling)",
+    ],
+    body: "Analyst note on currency demand. Withdrawals run ahead of the outbreak by about a week: households pull cash when they lose confidence in deposits, not when they lose confidence in the banks' solvency. The note distinguishes two regimes. In hoarding, currency in circulation rises while card volume falls. In a run, the queues themselves become a transmission site, and the ATM limit becomes a public-health instrument. A guarantee ends the run by changing belief; a bank holiday ends it by changing opening hours. Both leave the notes in circulation, and the notes are a surface. Measured against the pre-outbreak weekly average, circulation is up eighty percent and still climbing. Recommendation: treat cash policy as outbreak policy.",
+  },
+  {
+    id: "GP-02-09",
+    chapter: "02-seal",
+    title: "Bed count, 04:00",
+    register: "human",
+    provenance: "inference",
+    subject: { kind: "place", id: "new-york" },
+    unlocks: {
+      eventIds: [
+        "us-hospitals-full",
+        "us-hospital-load-50",
+        "us-hospital-load-150",
+        "us-hospital-load-200",
+        "us-hospital-load-300",
+        "nyc-hospitals-full",
+        "nyc-hospital-load-80",
+        "nyc-hospital-load-150",
+        "nyc-hospital-load-250",
+      ],
+    },
+    related: ["GP-02-02", "GP-02-07", "GP-04-01"],
+    sources: [
+      DOSSIER + " section 4 (symptoms and course)",
+      DOSSIER + " section 6 (response and hospitals)",
+    ],
+    body: 'Bed count sheet, 04:00, Elmhurst. Medical: 214 staffed, 246 occupied. Surgical: 88 staffed, 91 occupied. ICU: 18 staffed, 31 occupied, 6 ventilated, 2 awaiting a ventilator. Corridor: 47. Boarding hours, longest: 19. Staff out sick: 62. Staff out because the schools closed and no one is home: 11. Oxygen pressure, west wing: low. The sheet is signed by the night charge nurse and countersigned by no one. A note in the margin: "The numbers are accurate at 04:00. They are wrong by 05:00."',
+  },
+  {
+    id: "GP-04-06",
+    chapter: "04-collapse",
+    title: "Excess mortality worksheet",
+    register: "analyst",
+    provenance: "inference",
+    subject: { kind: "agency", id: "vital-records" },
+    unlocks: {
+      eventIds: ["world-deaths-5m", "world-deaths-25m", "us-deaths-5m", "us-deaths-10m"],
+    },
+    related: ["GP-04-01", "GP-04-05"],
+    sources: [
+      DOSSIER + " section 5 (lethality)",
+      "Research: excess mortality estimation from weekly vital records",
+    ],
+    body: 'Excess mortality worksheet, week 31. Reported deaths: 412,000. Expected deaths from the five-year baseline: 148,000. Excess: 264,000. Reported cause attributed to the chimera: 171,000. Unattributed excess: 93,000. The gap is not a mystery. It is cardiac deaths that never reached a hospital, strokes without a bed, overdoses in the dark, and deaths at home recorded by a funeral director who cannot get a certificate signed. The worksheet carries three confidence bands and one instruction from the desk lead: "Use the excess, not the attribution, when you brief. The attribution flatters us."',
+  },
+  {
+    id: "GP-05-11",
+    chapter: "05-response",
+    title: "Dose accountability log",
+    register: "human",
+    provenance: "inference",
+    subject: { kind: "agency", id: "cera" },
+    unlocks: {
+      eventIds: [
+        "vaccine-in-hand",
+        "vaccine-first-million",
+        "vaccine-campaign-ends",
+        "vaccine-protects",
+      ],
+    },
+    related: ["GP-05-02", "GP-05-09", "GP-05-10"],
+    sources: [
+      DOSSIER + " section 6 (response and cure)",
+      DOSSIER + " section 2 (strain and virology)",
+    ],
+    body: 'Dose accountability log, Queens site, page nine. Received: 4,800. Administered: 3,912. Discarded, cold chain: 240. Discarded, no-shows: 96. Held for second dose: 552. The arithmetic does not close and the site lead has written why: "Two trays left the freezer during the power cut. I am counting them as discarded even though we used them." The county has asked for a formal explanation. The line for adverse events is blank. The line for people who came and were turned away is 611.',
+  },
+  {
+    id: "GP-06-09",
+    chapter: "06-aftermath",
+    title: "Reproduction number, annotated",
+    register: "analyst",
+    provenance: "inference",
+    subject: { kind: "strain", id: "green-poison" },
+    unlocks: {
+      eventIds: [
+        "rt-above-3",
+        "rt-below-2-5",
+        "rt-below-2",
+        "rt-below-1-5",
+        "rt-below-1",
+        "rt-below-0-8",
+        "rt-rebound-above-1",
+        "rt-rebound-above-1-5",
+      ],
+    },
+    related: ["GP-06-01", "GP-02-01"],
+    sources: [
+      DOSSIER + " section 3 (transmission)",
+      DOSSIER + " section 9 (the sim's canon preset)",
+    ],
+    body: "Analyst assessment: the reproduction number is a ratio, not a property. Rt is the average secondary infections per case at this moment, and it moves with the susceptible share, with behaviour, and with the measures in force. The same virus can read 3.0 in a crowded borough and 0.7 under a lockdown. Confidence in the estimate is moderate at best: the denominator is modelled, the reporting delay is nine days, and the serology prior is a month old. Recommendation: read the direction across three weeks, never a single day. The number is a compass, not a verdict.",
+  },
+  {
+    id: "GP-06-10",
+    chapter: "06-aftermath",
+    title: "Serology summary, borough sample",
+    register: "analyst",
+    provenance: "inference",
+    subject: { kind: "place", id: "new-york" },
+    unlocks: {
+      eventIds: ["us-recovered-6", "us-recovered-8", "us-recovered-10", "us-recovered-15"],
+    },
+    related: ["GP-06-01", "GP-05-02"],
+    sources: [
+      DOSSIER + " section 2 (strain and virology)",
+      "Research: seroprevalence sampling and adjustment",
+    ],
+    body: 'Serology summary, borough sample, week 30. Samples: 4,120. Seropositive: 9.8 percent, confidence interval 8.9 to 10.7. Vaccinated and excluded: 1,240. The sample is blood donors, who are healthier than the city and younger than its dead. The borough spread is threefold, from 4.1 percent in Staten Island to 12.6 in the Bronx. A note from the lab: "The sample over-represents people well enough to donate. The true figure is higher and we cannot say how much." Recommendation: use the borough ordering, not the level.',
+  },
+  {
+    id: "GP-06-11",
+    chapter: "06-aftermath",
+    title: "Strain ledger, night shift",
+    register: "human",
+    provenance: "inference",
+    subject: { kind: "agency", id: "shd" },
+    unlocks: { eventIds: ["strain-25", "strain-50", "strain-75", "strain-relief"] },
+    related: ["GP-06-05", "GP-03-04"],
+    sources: [
+      DOSSIER + " section 6 (response and cure)",
+      "Research: emergency staff burnout and overtime surveys",
+    ],
+    body: 'Strain ledger, night shift, week 12. Overtime hours: 1,940. Staff out: 88. Resignations: 14. Needlesticks: 3. Assaults: 2. The ledger is compiled by a nurse manager who has stopped signing her name. Under "other" she has written: "The curfew is the only thing keeping the waiting room half empty, and the waiting room is the only thing keeping people alive." The county compiles the same numbers as a workforce report. The workforce report has a chart. The ledger has the sentence.',
   },
 ];
 

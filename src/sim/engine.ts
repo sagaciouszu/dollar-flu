@@ -7,7 +7,7 @@ import { type EventContext, type EventDef, type EventMemory, evaluateEvents } fr
 import { activeInterventions, activeModifiers, combinedModifier } from "@/sim/interventions";
 import { cashPressureFactor, cashRelieved } from "@/sim/money";
 import { resolveTrust, type TrustTarget } from "@/sim/resources";
-import { type Attribution, attribution } from "@/sim/rt";
+import { type Attribution, attribution, patchRt } from "@/sim/rt";
 import { STRAIN_DECAY_PER_DAY, strainPerDay, TRUST_DRIFT_PER_DAY } from "@/sim/severity";
 import { eventDefsFor } from "@/sim/stories";
 import {
@@ -109,6 +109,13 @@ export class OutbreakEngine {
       aggregate: (id) => this.aggregate(id),
       capacity: (id) =>
         (this.config.params.capacityPer100k * (this.tree.nodes.get(id)?.population ?? 0)) / 1e5,
+      rt: (id) =>
+        patchRt(
+          this.aggregate(id),
+          this.tree.nodes.get(id)?.population ?? 1,
+          this.config.params,
+          combinedModifier(runConfig, day),
+        ),
       // Active entries only: an expired campaign must not count as present
       // for detectors (misinformation, vaccine shock, protest-unrest).
       interventions: new Set(entries.map((entry) => entry.kind)),

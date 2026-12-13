@@ -106,8 +106,12 @@ const EVENT_ORDER: readonly string[] = [
  * sentences, twenty words). ISAC bodies stay clipped; long copy belongs to a
  * handler, an analyst or a document.
  */
-export const DEFAULT_EVENTS: EventDef[] = EVENT_ORDER.map((id) => {
+const orderedIds = new Set(EVENT_ORDER);
+const ordered = EVENT_ORDER.map((id) => {
   const def = byId.get(id);
   if (!def) throw new Error("missing event definition: " + id);
   return def;
 });
+const appended = REGISTRY.filter((def) => !orderedIds.has(def.id));
+
+export const DEFAULT_EVENTS: EventDef[] = [...ordered, ...appended];
