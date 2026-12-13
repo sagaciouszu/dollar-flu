@@ -61,8 +61,8 @@ export const PERMANENT_KINDS: ReadonlySet<InterventionKind> = new Set([
   "mandatoryVax",
 ]);
 
-/** Which dossier-rail panel is showing. The log lives under the board, not here. */
-export type RailTab = "dossier" | "inbox";
+/** Which dossier-rail panel is showing. The log mounts here or on the board, never both. */
+export type RailTab = "dossier" | "inbox" | "log";
 
 export interface ScenarioLike {
   config: RunConfig;

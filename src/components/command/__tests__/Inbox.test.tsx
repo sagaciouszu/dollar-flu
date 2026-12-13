@@ -113,11 +113,11 @@ it("groups queued incidents by category with the newest first", () => {
   expect(rows[2]).toContain("Money incident");
 });
 
-it("offers the dossier from an empty inbox", async () => {
+it("offers the log from an empty inbox", async () => {
   render(<InboxPanel />);
   expect(screen.getByText(/no queued incidents/i)).toBeInTheDocument();
-  await userEvent.click(screen.getByRole("button", { name: /read dossier/i }));
-  expect(useSandbox.getState().railTab).toBe("dossier");
+  await userEvent.click(screen.getByRole("button", { name: /open log/i }));
+  expect(useSandbox.getState().railTab).toBe("log");
 });
 
 it("persists an interruption toggle", async () => {

@@ -52,19 +52,33 @@ it("opens the event page in decision mode when a dossier opens", () => {
   useSandbox.getState().closeDossier();
 });
 
-it("renders one feed source and keeps the rail to dossier and inbox", () => {
+const ONE_FEED_EVENT: EventRecord = {
+  id: "one-feed-event",
+  day: 1,
+  level: 2,
+  patch: "US-NY-NYC-MN",
+  title: "One feed",
+  body: "Only one stream renders.",
+  severity: "warning",
+};
+
+it("mounts the one feed in the rail when no decision is open", () => {
   useSandbox.getState().start(PRESETS.canon);
-  const event: EventRecord = {
-    id: "one-feed-event",
-    day: 1,
-    level: 2,
-    patch: "US-NY-NYC-MN",
-    title: "One feed",
-    body: "Only one stream renders.",
-    severity: "warning",
-  };
   useSandbox.setState({
-    events: [event],
+    events: [ONE_FEED_EVENT],
+    dossierEvent: null,
+    focusedEvent: null,
+    day: 1,
+    railTab: "log",
+  });
+  render(<App />);
+  expect(screen.getAllByRole("tablist", { name: /filter transmissions/i })).toHaveLength(1);
+});
+
+it("moves the one feed to the board when a decision is open", () => {
+  useSandbox.getState().start(PRESETS.canon);
+  useSandbox.setState({
+    events: [ONE_FEED_EVENT],
     dossierEvent: "one-feed-event",
     focusedEvent: "one-feed-event",
     day: 1,
@@ -72,9 +86,8 @@ it("renders one feed source and keeps the rail to dossier and inbox", () => {
   });
   render(<App />);
   expect(screen.getAllByRole("tablist", { name: /filter transmissions/i })).toHaveLength(1);
-  expect(screen.queryByRole("tab", { name: /^log/i })).not.toBeInTheDocument();
-  expect(screen.getByRole("tab", { name: /dossier/i })).toBeInTheDocument();
-  expect(screen.getByRole("tab", { name: /inbox/i })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("tab", { name: /^log/i }));
+  expect(screen.getAllByRole("tablist", { name: /filter transmissions/i })).toHaveLength(1);
   useSandbox.getState().closeDossier();
 });
 

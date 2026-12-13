@@ -31,14 +31,19 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-it("keeps the rail to dossier and inbox", () => {
+it("mounts the one feed in the rail while no decision is open", async () => {
+  useSandbox.setState({
+    events: [{ id: "e1", day: 0, level: 2, title: "Banks close", body: "", severity: "info" }],
+  });
   render(<DossierRail />);
   expect(screen.getByRole("tab", { name: /dossier/i })).toBeInTheDocument();
   expect(screen.getByRole("tab", { name: /inbox/i })).toBeInTheDocument();
-  expect(screen.queryByRole("tab", { name: /^log/i })).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole("tab", { name: /^log/i }));
+  expect(screen.getByRole("tablist", { name: /filter transmissions/i })).toBeInTheDocument();
+  expect(screen.getByText("Banks close")).toBeInTheDocument();
 });
 
-it("keeps both browsing tabs while a dossier is open", () => {
+it("leaves the feed on the board while a dossier is open", async () => {
   useSandbox.setState({
     events: [
       {
@@ -56,7 +61,9 @@ it("keeps both browsing tabs while a dossier is open", () => {
   render(<DossierRail />);
   expect(screen.getByRole("tab", { name: /dossier/i })).toBeInTheDocument();
   expect(screen.getByRole("tab", { name: /inbox/i })).toBeInTheDocument();
-  expect(screen.queryByRole("tab", { name: /^log/i })).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole("tab", { name: /^log/i }));
+  expect(screen.getByText(/log is on the board/i)).toBeInTheDocument();
+  expect(screen.queryByRole("tablist", { name: /filter transmissions/i })).not.toBeInTheDocument();
 });
 
 it("follows the rail tab set from the store", () => {
@@ -82,7 +89,7 @@ it("shows an empty state with an action in the inbox", async () => {
   render(<DossierRail />);
   await userEvent.click(screen.getByRole("tab", { name: /inbox/i }));
   expect(screen.getByText(/no queued incidents/i)).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: /read dossier/i })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /open log/i })).toBeInTheDocument();
 });
 
 it("shows the open event's full dossier", () => {
