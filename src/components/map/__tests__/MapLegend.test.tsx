@@ -82,6 +82,39 @@ it("swaps title and scale with the active lens", () => {
   expect(screen.getByText("150%+")).toBeInTheDocument();
 });
 
+it("summarises the active layers and resets them in one tap", () => {
+  const onReset = vi.fn();
+  render(
+    <MapLegend
+      level={2}
+      hasLinks
+      hasMilestones
+      hidden={new Set(["hotspots", "pois"])}
+      onToggle={() => {}}
+      onReset={onReset}
+    />,
+  );
+  fireEvent.click(screen.getByRole("button", { name: /encodings/i }));
+  expect(screen.getByText(/4 of 6 layers active/i)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: /reset layers/i }));
+  expect(onReset).toHaveBeenCalledTimes(1);
+});
+
+it("disables the layer reset when every layer is already on", () => {
+  render(
+    <MapLegend
+      level={2}
+      hasLinks
+      hasMilestones
+      hidden={new Set()}
+      onToggle={() => {}}
+      onReset={() => {}}
+    />,
+  );
+  fireEvent.click(screen.getByRole("button", { name: /encodings/i }));
+  expect(screen.getByRole("button", { name: /reset layers/i })).toBeDisabled();
+});
+
 it("collapses the legend to one summary line by default", () => {
   render(
     <MapLegend

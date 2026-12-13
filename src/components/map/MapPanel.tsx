@@ -106,6 +106,7 @@ export function MapPanel({
         contactModifier={contactModifier}
         hiddenLayers={hiddenLayers}
         toggleLayer={toggleLayer}
+        onResetLayers={() => setHiddenLayers(new Set())}
         trust={trust}
         strain={strain}
         militarized={militarized}

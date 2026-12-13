@@ -8,7 +8,7 @@ import {
   SEVERITY_COLOR,
   SEVERITY_SHAPE,
 } from "@/components/map/markers";
-import { MapInstrument } from "@/components/shd/kit";
+import { BracketButton, MapInstrument } from "@/components/shd/kit";
 import type { Level } from "@/sim/types";
 
 export interface MapLegendProps {
@@ -23,6 +23,8 @@ export interface MapLegendProps {
   hidden: ReadonlySet<string>;
   /** Switches one layer on or off. */
   onToggle: (kind: string) => void;
+  /** One tap puts every layer back on. */
+  onReset?: () => void;
   /** Live hotspot counts for the summary line. */
   hotspots?: { count: number; growing: number; over: number };
 }
@@ -61,6 +63,7 @@ export function MapLegend({
   hasMilestones,
   hidden,
   onToggle,
+  onReset,
   hotspots,
 }: MapLegendProps) {
   const def = lensDef(lens);
@@ -71,6 +74,16 @@ export function MapLegend({
   }));
   // One encoding per grouped entry below: the ramp and the hotspot key are
   // always drawn; the rest appear only when their layer is on this view.
+  // The switchable layers this view actually has. The summary counts these,
+  // not the encodings: a layer that is not drawn cannot be "off".
+  const layers = [
+    "hotspots",
+    ...(level === 1 || level === 2 ? ["roads"] : []),
+    ...(hasLinks ? ["travel"] : []),
+    ...(hasMilestones ? ["milestones"] : []),
+    ...(level === 2 ? ["pois", "division"] : []),
+  ];
+  const activeLayers = layers.filter((kind) => !hidden.has(kind)).length;
   const encodings =
     2 +
     (level === 1 ? 1 : 0) +
@@ -103,6 +116,22 @@ export function MapLegend({
       className="max-w-[22rem] bg-background/70 backdrop-blur-sm"
     >
       <div className="flex max-h-72 flex-col gap-2 overflow-y-auto text-xs text-muted-foreground">
+        <div className="flex items-center justify-between gap-2">
+          <span className="font-data text-xs uppercase tracking-widest">
+            {activeLayers} of {layers.length} layers active
+          </span>
+          {onReset && (
+            <BracketButton
+              size="sm"
+              variant="ghost"
+              aria-label="Reset layers"
+              disabled={hidden.size === 0}
+              onClick={onReset}
+            >
+              RESET
+            </BracketButton>
+          )}
+        </div>
         <div className="flex flex-col gap-1">
           <span className="hud-meta hud-meta-sub">Scale</span>
           <div className="flex">

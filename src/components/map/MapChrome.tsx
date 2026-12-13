@@ -37,6 +37,7 @@ export interface MapChromeProps {
   contactModifier?: number;
   hiddenLayers: ReadonlySet<string>;
   toggleLayer: (kind: string) => void;
+  onResetLayers?: () => void;
   /** Government trust 0-1: the compliance lens's only input. */
   trust?: number;
   /** Social strain 0-100+: one input of the civil-order lens. */
@@ -81,6 +82,7 @@ export function MapChrome({
   contactModifier = 1,
   hiddenLayers,
   toggleLayer,
+  onResetLayers,
   trust = 0.5,
   strain = 0,
   militarized = false,
@@ -284,6 +286,7 @@ export function MapChrome({
                 lens={lens}
                 hidden={hiddenLayers}
                 onToggle={toggleLayer}
+                onReset={onResetLayers}
                 hasLinks={arcLinks.length > 0}
                 hasMilestones={visibleMilestones.length > 0}
                 hotspots={{
