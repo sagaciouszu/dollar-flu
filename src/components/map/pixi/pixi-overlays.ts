@@ -160,7 +160,7 @@ function drawDivision(target: Container, data: MapData, scale: number): void {
     const coord = new Text({
       text: formatCoord(zone.label[0], zone.label[1]),
       style: new TextStyle({
-        fontFamily: "Borda, sans-serif",
+        fontFamily: "Share Tech Mono, monospace",
         fontSize: 9 / scale,
         letterSpacing: 0.8 / scale,
         fill: 0x9aa2a8,

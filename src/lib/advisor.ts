@@ -11,12 +11,12 @@ export interface Intro {
 export const INTROS: readonly Intro[] = [
   {
     id: "strain",
-    text: "Strain: the price of order. Enforcement adds it, reassurance eases it, and it decays slowly once measures lift.",
+    text: "Strain detected. Restrictions raise it. Reassurance lowers it.",
     tone: "warning",
   },
   {
     id: "cash",
-    text: "Cash regime: this disease travels on money. A bank holiday or a deposit guarantee calms it.",
+    text: "Cash regime shifted. Currency spreads infection. Bank holiday or deposit guarantee slows it.",
     tone: "info",
   },
 ] as const;

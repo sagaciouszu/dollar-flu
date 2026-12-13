@@ -156,7 +156,7 @@ export function StatusRail() {
             hint={HINTS.trust}
             detail={{
               term: "public-health trust",
-              hint: "The reservoir that pays for vaccination, isolation and hospital measures. Government trust pays for closures, curfews and enforcement.",
+              hint: "This trust pays for vaccination, isolation and hospital measures. Government trust pays for closures, curfews and enforcement.",
             }}
             value={percent(bindingTrust)}
             meter={bindingTrust}
@@ -167,7 +167,7 @@ export function StatusRail() {
             hint={HINTS.strain}
             detail={{
               term: "restrictions",
-              hint: "Enforcement orders (curfew, guard deployment, lockdown) add strain. Reassurance addresses and lifting measures ease it, slowly.",
+              hint: "Enforcement orders add strain: curfew, guard deployment, lockdown. Reassurance and lifting measures ease it, slowly.",
             }}
             value={`${Math.round(strain)} ${strainState.word}`}
             meter={strain / 100}

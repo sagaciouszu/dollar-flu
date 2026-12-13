@@ -33,7 +33,7 @@ it("introduces a system once, staged, and never repeats it", () => {
   store.getState().stepOnce();
   // It may speak again only if a rung changed; the intro itself is spent.
   if (store.getState().lastCallout !== spoken) {
-    expect(store.getState().lastCallout?.text).not.toMatch(/price of order/i);
+    expect(store.getState().lastCallout?.text).not.toMatch(/reassurance lowers it/i);
   }
 });
 

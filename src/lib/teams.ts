@@ -85,7 +85,7 @@ export function teamsOf(input: TeamsInput): TeamReadout[] {
     courier: {
       status: courier,
       metric: input.cash.toUpperCase(),
-      note: "Cash pressure drives the money route of the outbreak.",
+      note: "The regime grades how much infection travels on cash.",
     },
   };
 
