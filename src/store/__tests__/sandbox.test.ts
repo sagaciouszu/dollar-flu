@@ -20,6 +20,23 @@ it("starts, steps, and clamps seek", () => {
   expect(store.getState().history.at(0)).not.toBeNull();
 });
 
+it("introduces a system once, staged, and never repeats it", () => {
+  const store = createSandboxStore({ seed: () => 3 });
+  store.getState().start(PRESETS.canon);
+  // Strain just above zero: real enough to introduce, too small to change the rung.
+  store.getState().engine.setStrain(1);
+  store.getState().stepOnce();
+  expect(store.getState().introduced.has("strain")).toBe(true);
+  expect(store.getState().lastCallout?.text).toMatch(/strain/i);
+  const spoken = store.getState().lastCallout;
+  store.getState().engine.setStrain(2);
+  store.getState().stepOnce();
+  // It may speak again only if a rung changed; the intro itself is spent.
+  if (store.getState().lastCallout !== spoken) {
+    expect(store.getState().lastCallout?.text).not.toMatch(/price of order/i);
+  }
+});
+
 it("keeps the initial config fixed while the live config changes", () => {
   const store = createSandboxStore({ seed: () => 7 });
   store.getState().applyPreset("canon");

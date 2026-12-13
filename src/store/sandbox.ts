@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { PATCH_META, POPULATION_ROWS } from "@/data/populations";
 import { branchFor } from "@/data/threads";
+import { firstIntro } from "@/lib/advisor";
 import { mergeArchiveUnlocks } from "@/lib/archive-unlocks";
 import { autoResponseStep, isDetected } from "@/lib/auto-response";
 import { type ConditionInput, conditionOf } from "@/lib/condition";
@@ -116,6 +117,8 @@ interface RunState {
   arrivalQueue: EventRecord[];
   /** The last rung change, announced once in ISAC voice. */
   lastCallout: SystemCallout | null;
+  /** Systems the desk voice has already introduced this run. */
+  introduced: Set<string>;
   /** How the run ended, or null while it is still running. */
   runEnd: RunEndReason | null;
   /** The verdict dialog is showing. */
@@ -237,6 +240,7 @@ function freshRun(config: RunConfig): RunState {
     threads: EMPTY_THREADS,
     arrivalQueue: [],
     lastCallout: null,
+    introduced: new Set(),
     lastStep: null,
     runEnd: null,
     verdictOpen: false,
@@ -344,7 +348,18 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         });
         set({ config });
       }
-      const condition = conditionOf(conditionInput());
+      const input = conditionInput();
+      const condition = conditionOf(input);
+      // A rung change always speaks; otherwise the first appearance of a
+      // system gets one line, ever. Staged, so a new player meets each
+      // pressure when it is real rather than all at once.
+      const rungChanged =
+        condition.id !== conditionBefore.id &&
+        condition.id !== "imminent" &&
+        condition.id !== "collapsed";
+      const intro = rungChanged
+        ? null
+        : firstIntro({ strain: input.strain, cash: input.cash }, get().introduced);
       const active = activeOf(worldAfter);
       set({
         day: engine.day,
@@ -353,21 +368,21 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         archiveActivated,
         arrivalQueue: [...get().arrivalQueue, ...arrived],
         // A rung change is the one thing that always speaks, once.
-        lastCallout:
-          condition.id === conditionBefore.id ||
-          condition.id === "imminent" ||
-          condition.id === "collapsed"
-            ? get().lastCallout
-            : {
-                day: engine.day,
-                text: CALLOUT[condition.id] + (condition.cause ? ` ${condition.cause}.` : ""),
-                tone:
-                  condition.tone === "danger"
-                    ? "danger"
-                    : condition.tone === "warning"
-                      ? "warning"
-                      : "info",
-              },
+        lastCallout: rungChanged
+          ? {
+              day: engine.day,
+              text: CALLOUT[condition.id] + (condition.cause ? ` ${condition.cause}.` : ""),
+              tone:
+                condition.tone === "danger"
+                  ? "danger"
+                  : condition.tone === "warning"
+                    ? "warning"
+                    : "info",
+            }
+          : intro
+            ? { day: engine.day, text: intro.text, tone: intro.tone }
+            : get().lastCallout,
+        introduced: intro ? new Set([...get().introduced, intro.id]) : get().introduced,
         lastStep: {
           day: engine.day,
           active,
