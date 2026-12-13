@@ -1,4 +1,11 @@
-import type { DirectiveId, EventSeverity, Level, PatchId } from "@/sim/types";
+import type {
+  DirectiveId,
+  EventRecord,
+  EventSeverity,
+  EventStat,
+  Level,
+  PatchId,
+} from "@/sim/types";
 
 /**
  * The persistent consequences of a command decision: flags record what the
@@ -22,6 +29,12 @@ export interface ChoiceFlag {
   sourceEventId: string;
 }
 
+/** Who owes a follow-up's answer, and how long they have to give it. */
+export interface FollowUpExpectation {
+  owner: string;
+  deadlineDays: number;
+}
+
 /** A follow-up transmission the branch will deliver on its due day. */
 export interface ScheduledTransmission {
   id: string;
@@ -38,14 +51,40 @@ export interface ScheduledTransmission {
   requiresFlag?: string;
   /** Delivered only while this flag is NOT active. */
   excludesFlag?: string;
+  /** What the follow-up asks of the player, if it opens a promise. */
+  expects?: FollowUpExpectation;
+}
+
+/** One obligation a delivered follow-up opened, tracked until settled or renegotiated. */
+export interface PromiseRecord {
+  id: string;
+  followUpId: string;
+  flagId: string;
+  title: string;
+  owner: string;
+  openedDay: number;
+  deadlineDay: number;
+  renegotiations: number;
 }
 
 export interface ThreadState {
   flags: ChoiceFlag[];
   scheduled: ScheduledTransmission[];
+  /** Follow-up ids already delivered this run; a second day step cannot repeat one. */
+  delivered: string[];
+  /** Open obligations from delivered follow-ups; capped at MAX_ACTIVE_PROMISES. */
+  promises: PromiseRecord[];
 }
 
-export const EMPTY_THREADS: ThreadState = { flags: [], scheduled: [] };
+export const EMPTY_THREADS: ThreadState = {
+  flags: [],
+  scheduled: [],
+  delivered: [],
+  promises: [],
+};
+
+export const MAX_ACTIVE_PROMISES = 3;
+export const RENEGOTIATION_DAYS = 7;
 
 /**
  * A follow-up as a branch definition writes it: either an offset from the day
@@ -96,7 +135,7 @@ export function recordChoice(state: ThreadState, choice: ChoiceInput): ThreadSta
     if (index === -1) scheduled.push(next);
     else scheduled[index] = next;
   }
-  return { flags, scheduled };
+  return { flags, scheduled, delivered: state.delivered, promises: state.promises };
 }
 
 /** Flags still in force on `day`: permanent ones, and counted ones before expiry. */
@@ -119,6 +158,113 @@ export function dueTransmissions(state: ThreadState, day: number): ScheduledTran
     .filter((entry) => entry.requiresFlag === undefined || active.has(entry.requiresFlag))
     .filter((entry) => entry.excludesFlag === undefined || !active.has(entry.excludesFlag))
     .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+}
+
+/** One due follow-up as delivered, with the choice and promise it carries. */
+export interface DeliveredTransmission {
+  transmission: ScheduledTransmission;
+  flag?: ChoiceFlag;
+  promise?: PromiseRecord;
+}
+
+export interface DeliveryResult {
+  state: ThreadState;
+  delivered: DeliveredTransmission[];
+}
+
+/**
+ * Deliver every follow-up due on `day`: remove it from the pending list, record
+ * its id so a later step cannot deliver it again, and open a promise when it
+ * expects an answer and a slot is free. The cap is hard: an over-cap
+ * obligation still arrives as a transmission, but is not tracked twice.
+ */
+export function deliverDue(state: ThreadState, day: number): DeliveryResult {
+  const due = dueTransmissions(state, day).filter((entry) => !state.delivered.includes(entry.id));
+  if (due.length === 0) return { state, delivered: [] };
+  const dueIds = new Set(due.map((entry) => entry.id));
+  const flags = new Map(state.flags.map((flag) => [flag.id, flag]));
+  const promises = [...state.promises];
+  const delivered: DeliveredTransmission[] = [];
+  for (const transmission of due) {
+    let promise: PromiseRecord | undefined;
+    if (transmission.expects !== undefined && promises.length < MAX_ACTIVE_PROMISES) {
+      promise = {
+        id: transmission.id,
+        followUpId: transmission.id,
+        flagId: transmission.flagId,
+        title: transmission.title,
+        owner: transmission.expects.owner,
+        openedDay: day,
+        deadlineDay: day + transmission.expects.deadlineDays,
+        renegotiations: 0,
+      };
+      promises.push(promise);
+    }
+    delivered.push({ transmission, flag: flags.get(transmission.flagId), promise });
+  }
+  return {
+    state: {
+      flags: state.flags,
+      scheduled: state.scheduled.filter((entry) => !dueIds.has(entry.id)),
+      delivered: [...state.delivered, ...dueIds],
+      promises,
+    },
+    delivered,
+  };
+}
+
+/** Buy a promise more time: its deadline moves and the count of renegotiations rises. */
+export function renegotiatePromise(
+  state: ThreadState,
+  id: string,
+  days = RENEGOTIATION_DAYS,
+): ThreadState {
+  return {
+    ...state,
+    promises: state.promises.map((promise) =>
+      promise.id === id
+        ? {
+            ...promise,
+            deadlineDay: promise.deadlineDay + days,
+            renegotiations: promise.renegotiations + 1,
+          }
+        : promise,
+    ),
+  };
+}
+
+/** Close a promise: the obligation is answered or abandoned, freeing its slot. */
+export function settlePromise(state: ThreadState, id: string): ThreadState {
+  return { ...state, promises: state.promises.filter((promise) => promise.id !== id) };
+}
+
+/**
+ * A delivered follow-up as a run event: the same prose and severity the branch
+ * wrote, marked responsive, attributed to the choice that caused it, and
+ * carrying the promise's owner and deadline when one was opened.
+ */
+export function deliveredEvent(entry: DeliveredTransmission, day: number): EventRecord {
+  const { transmission, flag, promise } = entry;
+  const stats: EventStat[] = promise
+    ? [
+        { label: "OWNER", value: promise.owner },
+        { label: "DEADLINE", value: `D${promise.deadlineDay}` },
+      ]
+    : [];
+  return {
+    id: `thread-${transmission.id}`,
+    day,
+    level: transmission.level,
+    ...(transmission.patch === undefined ? {} : { patch: transmission.patch }),
+    title: transmission.title,
+    body: transmission.body,
+    severity: transmission.severity,
+    ...(transmission.archiveId === undefined ? {} : { archiveId: transmission.archiveId }),
+    ...(transmission.actions === undefined ? {} : { actions: transmission.actions }),
+    ...(stats.length === 0 ? {} : { stats }),
+    nature: "responsive",
+    attribution: flag === undefined ? undefined : `Because you chose: ${flag.label}`,
+  };
 }
 
 const FNV_OFFSET_BASIS = 0x811c9dc5;

@@ -35,6 +35,7 @@ const SCHOOLS_REOPENING: VariantFamily = {
       level: 2,
       requiresFlag: "schools-closed",
       archiveId: "GP-02-02",
+      expects: { owner: "Department of Education", deadlineDays: 14 },
     },
     {
       id: "schools-reopening-late",
@@ -45,6 +46,7 @@ const SCHOOLS_REOPENING: VariantFamily = {
       level: 2,
       requiresFlag: "schools-closed",
       archiveId: "GP-02-02",
+      expects: { owner: "Department of Education", deadlineDays: 14 },
     },
   ],
 };
@@ -65,6 +67,7 @@ const LOCKDOWN_LEGITIMACY: VariantFamily = {
       level: 2,
       requiresFlag: "lockdown-ordered",
       archiveId: "GP-06-03",
+      expects: { owner: "Mayor's office", deadlineDays: 10 },
     },
     {
       id: "lockdown-compliance",
@@ -184,6 +187,7 @@ export const BRANCHES: BranchDef[] = [
         level: 2,
         requiresFlag: "masks-mandated",
         archiveId: "GP-06-03",
+        expects: { owner: "Department of Health", deadlineDays: 12 },
       },
     ],
   },

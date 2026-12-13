@@ -115,7 +115,7 @@ export function DossierBody({ event }: { event: EventRecord }) {
     " · " +
     (event.patch ?? "aggregate") +
     (pivotal ? " · PRIORITY" : "");
-  const attribution = breadcrumb || undefined;
+  const attribution = breadcrumb || event.attribution || undefined;
   const archiveEntry = event.archiveId ? archiveById(event.archiveId) : undefined;
   const controlClass = "min-w-0 justify-start px-0 text-sm text-primary hover:text-primary";
 

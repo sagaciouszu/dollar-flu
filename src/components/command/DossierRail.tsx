@@ -7,6 +7,7 @@ import { SEVERITY_META } from "@/components/shd/kit/TransmissionFeed";
 import { eventKey } from "@/lib/event-key";
 import { mergeFeed } from "@/lib/feed";
 import { loadInterruptBudget } from "@/lib/settings";
+import { MAX_ACTIVE_PROMISES } from "@/lib/threads";
 import { categoryOf, type TriageCategory, tierOf } from "@/lib/triage";
 import type { EventRecord } from "@/sim/types";
 import { type RailTab, useSandbox } from "@/store/sandbox";
@@ -67,9 +68,70 @@ function useQueuedEvents(): EventRecord[] {
         event.day <= day &&
         event.level <= level &&
         !handled.has(event.id) &&
-        tierOf(event, condition, budget) === "queue",
+        (event.nature === "responsive" || tierOf(event, condition, budget) === "queue"),
     )
     .reverse();
+}
+
+/**
+ * The promise ledger: obligations a delivered follow-up opened, each with its
+ * owner and deadline. The count is capped; an overdue promise is settled or
+ * bought time for, never re-delivered as the same transmission.
+ */
+function PromisePanel() {
+  const promises = useSandbox((s) => s.threads.promises);
+  const day = useSandbox((s) => s.day);
+  const renegotiatePromise = useSandbox((s) => s.renegotiatePromise);
+  const settlePromise = useSandbox((s) => s.settlePromise);
+  if (promises.length === 0) return null;
+  return (
+    <section aria-labelledby="promise-ledger" className="flex flex-col border-b border-border pb-2">
+      <h3 id="promise-ledger" className="hud-meta hud-meta-sub py-1">
+        Promises{" "}
+        <span className="hud-value tabular-nums">
+          {promises.length}/{MAX_ACTIVE_PROMISES}
+        </span>
+      </h3>
+      <ul className="flex flex-col">
+        {promises.map((promise) => {
+          const overdue = promise.deadlineDay < day;
+          return (
+            <li
+              key={promise.id}
+              className="flex flex-col gap-1 border-b border-border/60 py-2 last:border-b-0"
+            >
+              <span className="hud-title text-sm font-semibold">{promise.title}</span>
+              <span className="font-data text-xs uppercase tracking-widest text-muted-foreground">
+                {promise.owner} {"//"} DUE D{promise.deadlineDay}
+                {promise.renegotiations > 0 ? ` // RENEGOTIATED ${promise.renegotiations}` : ""}
+              </span>
+              {overdue && (
+                <span className="font-data text-xs uppercase tracking-widest text-warning">
+                  ▲ OVERDUE
+                </span>
+              )}
+              <span className="flex flex-wrap gap-2">
+                <BracketButton
+                  size="sm"
+                  variant="bracket"
+                  onClick={() => settlePromise(promise.id)}
+                >
+                  SETTLE
+                </BracketButton>
+                <BracketButton
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => renegotiatePromise(promise.id)}
+                >
+                  RENEGOTIATE
+                </BracketButton>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
 }
 
 /**
@@ -82,12 +144,13 @@ export function InboxPanel() {
   const openDossier = useSandbox((s) => s.openDossier);
   const setRailTab = useSandbox((s) => s.setRailTab);
   const queued = useQueuedEvents();
+  const promiseCount = useSandbox((s) => s.threads.promises.length);
   const groups = CATEGORY_ORDER.map((category) => ({
     category,
     events: queued.filter((event) => categoryOf(event) === category),
   })).filter((group) => group.events.length > 0);
 
-  if (queued.length === 0) {
+  if (queued.length === 0 && promiseCount === 0) {
     return (
       <EmptyState
         title="No queued incidents"
@@ -103,6 +166,7 @@ export function InboxPanel() {
 
   return (
     <div className="flex flex-col">
+      <PromisePanel />
       {groups.map((group) => (
         <section
           key={group.category}
@@ -176,6 +240,7 @@ export function DossierRail() {
   const revealNext = useSandbox((s) => s.revealNext);
   const dismissArrivals = useSandbox((s) => s.dismissArrivals);
   const queued = useQueuedEvents();
+  const promiseCount = useSandbox((s) => s.threads.promises.length);
 
   // Opening a dossier from the map, the feed or the inbox brings the rail to it.
   useEffect(() => {
@@ -219,6 +284,20 @@ export function DossierRail() {
             </BracketButton>
             <BracketButton size="sm" variant="ghost" onClick={dismissArrivals}>
               DISMISS
+            </BracketButton>
+          </div>
+        )}
+
+        {promiseCount > 0 && (
+          <div className="flex items-center gap-2 border border-border/60 px-2 py-1 font-data text-xs uppercase tracking-widest">
+            <span aria-hidden="true" className="text-info">
+              ◈
+            </span>
+            <span className="min-w-0 flex-1 truncate text-muted-foreground">
+              {promiseCount} PROMISE{promiseCount === 1 ? "" : "S"} ACTIVE / {MAX_ACTIVE_PROMISES}
+            </span>
+            <BracketButton size="sm" variant="bracket" onClick={() => setTab("inbox")}>
+              REVIEW
             </BracketButton>
           </div>
         )}

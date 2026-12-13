@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, vi } from "vitest";
 import { DossierRail } from "@/components/command/DossierRail";
 import { saveInterruptBudget } from "@/lib/settings";
+import { EMPTY_THREADS, RENEGOTIATION_DAYS } from "@/lib/threads";
 import { DEFAULT_INTERRUPT_BUDGET } from "@/lib/triage";
 import { PRESETS } from "@/sim/presets";
 import { useSandbox } from "@/store/sandbox";
@@ -22,6 +23,7 @@ beforeEach(() => {
     level: 2,
     playing: false,
     railTab: "dossier",
+    threads: EMPTY_THREADS,
   });
 });
 
@@ -206,4 +208,53 @@ it("keeps the log bounded and virtualised past 100 rows", async () => {
   await userEvent.click(screen.getByRole("tab", { name: /log/i }));
   expect(screen.getAllByRole("listitem").length).toBeLessThan(150);
   expect(screen.getAllByRole("listitem").length).toBeGreaterThan(0);
+});
+
+it("shows a delivered follow-up in the inbox with the choice that caused it", async () => {
+  useSandbox.setState({
+    events: [
+      {
+        id: "thread-schools-reopening",
+        day: 1,
+        level: 2,
+        title: "Reopening pressure reaches the desk",
+        body: "The closure has outlasted its term.",
+        severity: "info",
+        nature: "responsive",
+        attribution: "Because you chose: Schools closed",
+      },
+    ],
+    day: 1,
+  });
+  render(<DossierRail />);
+  await userEvent.click(screen.getByRole("tab", { name: /inbox/i }));
+  expect(screen.getByText("Reopening pressure reaches the desk")).toBeInTheDocument();
+});
+
+it("shows the promise ledger with owner, deadline and a renegotiate control", async () => {
+  useSandbox.setState({
+    day: 10,
+    threads: {
+      ...EMPTY_THREADS,
+      promises: [
+        {
+          id: "promise-1",
+          followUpId: "promise-1",
+          flagId: "schools-closed",
+          title: "Reopening pressure",
+          owner: "Department of Education",
+          openedDay: 8,
+          deadlineDay: 12,
+          renegotiations: 0,
+        },
+      ],
+    },
+  });
+  render(<DossierRail />);
+  await userEvent.click(screen.getByRole("tab", { name: /inbox/i }));
+  expect(screen.getByText(/promises/i)).toBeInTheDocument();
+  expect(screen.getByText(/Department of Education/)).toBeInTheDocument();
+  expect(screen.getByText(/DUE D12/)).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: /renegotiate/i }));
+  expect(useSandbox.getState().threads.promises[0]?.deadlineDay).toBe(12 + RENEGOTIATION_DAYS);
 });

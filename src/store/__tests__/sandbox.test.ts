@@ -2,6 +2,7 @@ import { conditionOf } from "@/lib/condition";
 import { eventKey } from "@/lib/event-key";
 import { CURRENT_VERSION } from "@/lib/scenario";
 import { INTERRUPT_BUDGET_KEY } from "@/lib/settings";
+import { MAX_ACTIVE_PROMISES, RENEGOTIATION_DAYS, recordChoice } from "@/lib/threads";
 import { DEFAULT_INTERRUPT_BUDGET, shouldAutoPause } from "@/lib/triage";
 import { combinedModifier } from "@/sim/interventions";
 import { PRESETS } from "@/sim/presets";
@@ -654,4 +655,117 @@ it("jumps the whole way when nothing interrupts", () => {
   } finally {
     window.localStorage.removeItem(INTERRUPT_BUDGET_KEY);
   }
+});
+
+it("delivers a scheduled follow-up on its due day, names the choice, and never repeats it", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  store.getState().start(PRESETS.canon);
+  store.setState({
+    threads: recordChoice(store.getState().threads, {
+      flagId: "test-measure",
+      label: "Test measure",
+      day: 0,
+      duration: { kind: "days", days: 30 },
+      sourceEventId: "e-test",
+      followUps: [
+        {
+          id: "test-follow-up",
+          afterDays: 1,
+          title: "The measure comes back",
+          body: "The desk wants an answer.",
+          severity: "warning",
+          level: 2,
+        },
+      ],
+    }),
+  });
+  store.getState().advanceDays(1);
+  const delivered = store.getState().events.filter((entry) => entry.id === "thread-test-follow-up");
+  expect(delivered).toHaveLength(1);
+  expect(delivered[0]?.attribution).toMatch(/Test measure/);
+  expect(store.getState().arrivalQueue.some((entry) => entry.id === "thread-test-follow-up")).toBe(
+    true,
+  );
+  expect(store.getState().threads.scheduled).toHaveLength(0);
+  store.getState().advanceDays(1);
+  expect(
+    store.getState().events.filter((entry) => entry.id === "thread-test-follow-up"),
+  ).toHaveLength(1);
+});
+
+it("opens promises with owner and deadline, caps the count, and renegotiates", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  store.getState().start(PRESETS.canon);
+  for (let index = 0; index < MAX_ACTIVE_PROMISES + 1; index += 1) {
+    store.setState({
+      threads: recordChoice(store.getState().threads, {
+        flagId: `flag-${index}`,
+        label: `Measure ${index}`,
+        day: 0,
+        duration: { kind: "days", days: 30 },
+        sourceEventId: `e-${index}`,
+        followUps: [
+          {
+            id: `promise-${index}`,
+            afterDays: 1,
+            title: `Promise ${index}`,
+            body: "Answer due.",
+            severity: "warning",
+            level: 2,
+            expects: { owner: "Department of Health", deadlineDays: 5 },
+          },
+        ],
+      }),
+    });
+  }
+  store.getState().advanceDays(1);
+  const promises = store.getState().threads.promises;
+  expect(promises).toHaveLength(MAX_ACTIVE_PROMISES);
+  const oldest = promises[0];
+  expect(oldest?.owner).toBe("Department of Health");
+  expect(oldest?.deadlineDay).toBe(6);
+  const event = store
+    .getState()
+    .events.find((entry) => entry.id === `thread-${oldest?.followUpId}`);
+  expect(event?.stats).toEqual(
+    expect.arrayContaining([
+      { label: "OWNER", value: "Department of Health" },
+      { label: "DEADLINE", value: `D${oldest?.deadlineDay}` },
+    ]),
+  );
+  store.getState().renegotiatePromise(oldest!.id);
+  expect(store.getState().threads.promises[0]?.deadlineDay).toBe(6 + RENEGOTIATION_DAYS);
+  expect(store.getState().threads.promises[0]?.renegotiations).toBe(1);
+  store.getState().settlePromise(oldest!.id);
+  expect(store.getState().threads.promises).toHaveLength(MAX_ACTIVE_PROMISES - 1);
+});
+
+it("never auto-opens a delivered follow-up over an interrupting event", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  store.getState().start(PRESETS.canon);
+  store.setState({
+    threads: recordChoice(store.getState().threads, {
+      flagId: "test-decision",
+      label: "Test decision",
+      day: 0,
+      duration: { kind: "days", days: 30 },
+      sourceEventId: "e-decision",
+      followUps: [
+        {
+          id: "test-decision-follow-up",
+          afterDays: 1,
+          title: "The decision comes back",
+          body: "Answer the desk.",
+          severity: "danger",
+          level: 2,
+          actions: ["public-address"],
+        },
+      ],
+    }),
+  });
+  store.getState().advanceToHorizon(2);
+  expect(store.getState().dossierEvent).not.toBe("thread-test-decision-follow-up");
+  expect(
+    store.getState().arrivalQueue.some((entry) => entry.id === "thread-test-decision-follow-up"),
+  ).toBe(true);
 });

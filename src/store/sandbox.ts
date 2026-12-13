@@ -12,7 +12,16 @@ import { levelForRegion } from "@/lib/regions";
 import { cloneConfig, newSeed, withFreshSeed } from "@/lib/run-identity";
 import { kpis } from "@/lib/series";
 import { loadAutoAdvance, loadInterruptBudget, saveAutoAdvance } from "@/lib/settings";
-import { type BranchDef, EMPTY_THREADS, recordChoice, type ThreadState } from "@/lib/threads";
+import {
+  type BranchDef,
+  deliverDue,
+  deliveredEvent,
+  EMPTY_THREADS,
+  recordChoice,
+  renegotiatePromise as renegotiateThreadPromise,
+  settlePromise as settleThreadPromise,
+  type ThreadState,
+} from "@/lib/threads";
 import { tierOf } from "@/lib/triage";
 import { endReasonFor, PROTECTED_THRESHOLD, type RunEndReason } from "@/lib/verdict";
 import { activeOf, emptyEpi } from "@/sim/aggregate";
@@ -112,8 +121,10 @@ interface RunState {
   heldEvents: ReadonlySet<string>;
   /** Archive entries unlocked by events in this run; resets with the run. */
   archiveActivated: ReadonlySet<string>;
-  /** Choice flags and their scheduled follow-ups; resets with the run. */
+  /** Choice flags, scheduled follow-ups and open promises; resets with the run. */
   threads: ThreadState;
+  /** Follow-ups already delivered as events, merged after the engine's own. */
+  threadEvents: EventRecord[];
   /** The last resolved day's deltas for the post-step report; cleared by dismiss. */
   lastStep: StepDelta | null;
   /** New arrivals not yet read in the dossier, oldest first; the log keeps all. */
@@ -223,6 +234,10 @@ export interface SandboxState extends RunState {
   holdEvent: (eventId: string) => void;
   /** Record a branch's flag and schedule its follow-ups for this run. */
   recordThread: (branch: BranchDef, day: number, sourceEventId: string) => void;
+  /** Buy an open promise more time: its deadline moves, the count does not. */
+  renegotiatePromise: (id: string) => void;
+  /** Close an open promise and free its slot. */
+  settlePromise: (id: string) => void;
   setAutoResponse: (auto: AutoResponse) => void;
   loadScenario: (scenario: ScenarioLike) => void;
   setCompare: (a: RunConfig, b: RunConfig) => void;
@@ -252,6 +267,7 @@ function freshRun(config: RunConfig): RunState {
     // from the start; advanceOneDay grows the set from later arrivals.
     archiveActivated,
     threads: EMPTY_THREADS,
+    threadEvents: [],
     arrivalQueue: [],
     lastCallout: null,
     introduced: new Set(),
@@ -326,7 +342,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
     const advanceOneDay = (): void => {
       const { engine, history } = get();
       const conditionBefore = conditionOf(conditionInput());
-      const seenEvents = get().events.length;
+      const knownEvents = new Set(get().events.map(eventKey));
       // The report reads the world either side of the step; history already
       // holds the live day's snapshot, so no second snapshot is taken.
       const worldBefore =
@@ -350,7 +366,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
       history.record(engine.day, snapshot);
       const worldAfter = snapshot.aggregates.get("WORLD") ?? emptyEpi();
 
-      const arrived = engine.events().slice(seenEvents);
+      const arrived = engine.events().filter((event) => !knownEvents.has(eventKey(event)));
       const archiveActivated = new Set(get().archiveActivated);
       for (const event of arrived) {
         if (event.archiveId) archiveActivated.add(event.archiveId);
@@ -362,6 +378,10 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
           severity: event.severity,
         });
       }
+      // Branch follow-ups come due on the engine day: deliver each id once,
+      // drop it from the pending list, and queue it beside the day's arrivals.
+      const delivery = deliverDue(get().threads, engine.day);
+      const threadEvents = delivery.delivered.map((entry) => deliveredEvent(entry, engine.day));
       let detectedDay = get().detectedDay;
       if (detectedDay === null && isDetected(snapshot)) {
         detectedDay = engine.day;
@@ -393,10 +413,12 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
       const active = activeOf(worldAfter);
       set({
         day: engine.day,
-        events: [...engine.events()],
+        events: [...engine.events(), ...get().threadEvents, ...threadEvents],
+        threadEvents: [...get().threadEvents, ...threadEvents],
+        threads: delivery.state,
         detectedDay,
         archiveActivated,
-        arrivalQueue: [...get().arrivalQueue, ...arrived],
+        arrivalQueue: [...get().arrivalQueue, ...arrived, ...threadEvents],
         // A rung change is the one thing that always speaks, once.
         lastCallout: rungChanged
           ? {
@@ -602,9 +624,12 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         const target = Math.min(get().engine.day + Math.max(0, Math.round(days)), HORIZON_DAYS);
         get().pause();
         while (get().engine.day < target) {
-          const seen = get().events.length;
+          const seen = new Set(get().events.map(eventKey));
           advanceOneDay();
-          const arrived = get().events.slice(seen);
+          // A delivered follow-up never opens itself; only engine arrivals interrupt.
+          const arrived = get()
+            .events.filter((event) => !seen.has(eventKey(event)))
+            .filter((event) => event.nature !== "responsive");
           const condition = conditionOf(conditionInput());
           const interrupting = interruptingArrivals(arrived, condition);
           if (interrupting.length > 0 || get().runEnd !== null) {
@@ -815,6 +840,14 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
             followUps: seeded.followUps,
           }),
         });
+      },
+      renegotiatePromise: (id) => {
+        debugLog.info("response", "promise renegotiated", { id });
+        set({ threads: renegotiateThreadPromise(get().threads, id) });
+      },
+      settlePromise: (id) => {
+        debugLog.info("response", "promise settled", { id });
+        set({ threads: settleThreadPromise(get().threads, id) });
       },
       setAutoResponse: (autoResponse) => {
         debugLog.info("response", "auto-response mode", { autoResponse });
