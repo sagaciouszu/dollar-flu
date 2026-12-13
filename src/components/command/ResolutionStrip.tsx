@@ -146,7 +146,7 @@ export function ResolutionStrip() {
                 variant="ghost"
                 size="sm"
                 className="hud-meta shrink-0"
-                onClick={() => setRailTab("log")}
+                onClick={() => setRailTab("inbox")}
               >
                 {`+${hidden} MORE`}
               </BracketButton>

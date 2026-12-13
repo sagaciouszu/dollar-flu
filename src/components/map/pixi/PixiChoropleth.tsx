@@ -43,6 +43,8 @@ export interface PixiChoroplethProps {
   selected: PatchId | null;
   onSelect: (id: PatchId) => void;
   onMilestoneSelect?: (id: string) => void;
+  /** Milestone that just arrived: its pin carries one pulse ring. */
+  pulseMilestone?: string | null;
   onHover?: (id: PatchId | null, point?: { clientX: number; clientY: number }) => void;
   width: number;
   height: number;
@@ -91,6 +93,8 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
   const suppressTapRef = useRef(false);
   const drawCountRef = useRef(0);
   const drawRef = useRef<() => void>(() => {});
+  /** Pulse rings of the newest arrival, animated by the ticker between draws. */
+  const pulseRef = useRef<Container[]>([]);
 
   const regions = useMemo<Region[]>(() => {
     const byGeoKey = new Map<string, PatchId>();
@@ -174,12 +178,15 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
           selected: current.selected,
           onSelect: current.onSelect,
           onMilestoneSelect: current.onMilestoneSelect,
+          pulseMilestone: current.pulseMilestone,
           cash: current.cash,
         });
+        pulseRef.current = markersRef.current.getChildrenByLabel("arrival-pulse", true);
       } else {
         markersRef.current.removeChildren().forEach((child) => {
           child.destroy();
         });
+        pulseRef.current = [];
       }
     }
     if (overlaysRef.current) {
@@ -410,9 +417,25 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
         // paused while the player drags. Easing runs faster than the idle turn.
         // Reduced motion stops the idle turn and snaps a selected place instead.
         let frame = 0;
+        let pulsePhase = 0;
         const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
         app.ticker.add(() => {
           frame += 1;
+          const pulses = pulseRef.current;
+          if (pulses.length > 0) {
+            if (motionQuery.matches) {
+              for (const pulse of pulses) {
+                pulse.scale.set(1);
+                pulse.alpha = 0.9;
+              }
+            } else {
+              pulsePhase = (pulsePhase + 0.02) % 1;
+              for (const pulse of pulses) {
+                pulse.scale.set(1 + pulsePhase * 1.4);
+                pulse.alpha = 0.9 * (1 - pulsePhase);
+              }
+            }
+          }
           if (!propsRef.current.globe || dragRef.current) return;
           const target = targetRef.current;
           const turn = globeTurn(motionQuery.matches, target !== null);

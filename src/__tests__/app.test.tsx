@@ -9,6 +9,7 @@ beforeEach(() => {
   // jsdom has no layout: the log calls scrollIntoView on the focused row.
   Element.prototype.scrollIntoView = vi.fn();
   useSandbox.getState().closeDossier();
+  useSandbox.setState({ lastArrival: null });
 });
 
 it("renders the brand", () => {
@@ -48,6 +49,32 @@ it("opens the event page in decision mode when a dossier opens", () => {
   expect(screen.getByTestId("order-card")).toBeInTheDocument();
   // One log stream sits under the decision page.
   expect(screen.getByRole("tab", { name: /^all/i })).toBeInTheDocument();
+  useSandbox.getState().closeDossier();
+});
+
+it("renders one feed source and keeps the rail to dossier and inbox", () => {
+  useSandbox.getState().start(PRESETS.canon);
+  const event: EventRecord = {
+    id: "one-feed-event",
+    day: 1,
+    level: 2,
+    patch: "US-NY-NYC-MN",
+    title: "One feed",
+    body: "Only one stream renders.",
+    severity: "warning",
+  };
+  useSandbox.setState({
+    events: [event],
+    dossierEvent: "one-feed-event",
+    focusedEvent: "one-feed-event",
+    day: 1,
+    railTab: "dossier",
+  });
+  render(<App />);
+  expect(screen.getAllByRole("tablist", { name: /filter transmissions/i })).toHaveLength(1);
+  expect(screen.queryByRole("tab", { name: /^log/i })).not.toBeInTheDocument();
+  expect(screen.getByRole("tab", { name: /dossier/i })).toBeInTheDocument();
+  expect(screen.getByRole("tab", { name: /inbox/i })).toBeInTheDocument();
   useSandbox.getState().closeDossier();
 });
 

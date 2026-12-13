@@ -46,7 +46,7 @@ it("renders an all-clear state when nothing is queued", () => {
   expect(screen.getByText(/no queued resolutions/i)).toBeInTheDocument();
 });
 
-it("counts every queued item but lists at most five, then opens the log", async () => {
+it("counts every queued item but lists at most five, then opens the inbox", async () => {
   withMeasures(
     "travelIntl",
     "travelDomestic",
@@ -59,7 +59,7 @@ it("counts every queued item but lists at most five, then opens the log", async 
   expect(screen.getByText(/NEXT DAY \/\/ 6 QUEUED/)).toBeInTheDocument();
   expect(screen.getAllByRole("listitem")).toHaveLength(5);
   await userEvent.click(screen.getByRole("button", { name: /\+1 MORE/i }));
-  expect(useSandbox.getState().railTab).toBe("log");
+  expect(useSandbox.getState().railTab).toBe("inbox");
   expect(useSandbox.getState().archiveOpen).toBe(false);
 });
 

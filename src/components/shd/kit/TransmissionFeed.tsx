@@ -29,12 +29,15 @@ export interface TransmissionFeedProps {
   className?: string;
 }
 
-/** One severity language for the feed, the inbox and the dossier. */
-export const SEVERITY_META: Record<EventSeverity, { glyph: string; rail: string; text: string }> = {
-  info: { glyph: "●", rail: "bg-info", text: "text-info" },
-  warning: { glyph: "▲", rail: "bg-warning", text: "text-warning" },
-  danger: { glyph: "■", rail: "bg-destructive", text: "text-destructive" },
-  success: { glyph: "●", rail: "bg-success", text: "text-success" },
+/** One severity language for the feed, the inbox, the arrival beat and the dossier. */
+export const SEVERITY_META: Record<
+  EventSeverity,
+  { glyph: string; word: string; rail: string; text: string }
+> = {
+  info: { glyph: "●", word: "INFO", rail: "bg-info", text: "text-info" },
+  warning: { glyph: "▲", word: "WARNING", rail: "bg-warning", text: "text-warning" },
+  danger: { glyph: "■", word: "DANGER", rail: "bg-destructive", text: "text-destructive" },
+  success: { glyph: "●", word: "SUCCESS", rail: "bg-success", text: "text-success" },
 };
 
 /** Above this many rows the feed renders a measured window instead of the full list. */

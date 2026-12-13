@@ -4,15 +4,17 @@ import { CommandBar } from "@/components/command/CommandBar";
 import { CommandErrorBoundary } from "@/components/command/CommandErrorBoundary";
 import { CommandShell } from "@/components/command/CommandShell";
 import { DayReport } from "@/components/command/DayReport";
-import { DossierRail, InboxPanel } from "@/components/command/DossierRail";
+import { DossierRail } from "@/components/command/DossierRail";
 import { MapStage } from "@/components/command/MapStage";
 import { OperationsDeck } from "@/components/command/OperationsDeck";
+import { QueueStrip } from "@/components/command/QueueStrip";
 import { ResolutionStrip } from "@/components/command/ResolutionStrip";
 import { RunVerdict } from "@/components/command/RunVerdict";
 import { StatusChipRow } from "@/components/command/StatusChipRow";
 import { StatusRail } from "@/components/command/StatusRail";
 import { SystemCallout } from "@/components/command/SystemCallout";
 import { TeamStrip } from "@/components/command/TeamStrip";
+import { TransmissionBanner } from "@/components/command/TransmissionBanner";
 import { useAudioEffects } from "@/components/command/useAudioEffects";
 import { ArchiveOverlay } from "@/components/dashboard/ArchiveOverlay";
 import { EventHero } from "@/components/dashboard/EventDossier";
@@ -213,6 +215,7 @@ function AppShell() {
         }
         forecast={
           <>
+            <TransmissionBanner />
             <SystemCallout />
             <ResolutionStrip />
             <DayReport />
@@ -223,7 +226,7 @@ function AppShell() {
         queue={
           dossierRecord ? (
             <div className="max-h-40 min-h-0 overflow-y-auto board:max-h-48">
-              <InboxPanel idPrefix="decision-queue" />
+              <QueueStrip />
             </div>
           ) : undefined
         }

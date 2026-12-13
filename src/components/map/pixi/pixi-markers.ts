@@ -22,6 +22,8 @@ export interface PixiMarkersInput {
   onSelect?: (id: PatchId) => void;
   /** Opens the milestone's event, the same action the SVG marker carries. */
   onMilestoneSelect?: (id: string) => void;
+  /** Milestone that just arrived: its pin carries one pulse ring. */
+  pulseMilestone?: string | null;
   /** Money regime: hoarding or a run rings the cash vault. */
   cash?: CashPressure;
 }
@@ -162,6 +164,14 @@ function drawMilestones(input: PixiMarkersInput, inverse: number): void {
     const alpha = fresh ? 0.95 : focused ? 0.7 : 0.25;
     g.setStrokeStyle({ width, color: 0xffffff, alpha });
     g.stroke();
+    if (milestone.id === input.pulseMilestone) {
+      const pulse = new Graphics();
+      pulse.label = "arrival-pulse";
+      pulse.circle(0, 0, 16);
+      pulse.setStrokeStyle({ width: 1.4, color, alpha: 0.9 });
+      pulse.stroke();
+      glyph.addChild(pulse);
+    }
     if (input.onMilestoneSelect) {
       g.eventMode = "static";
       g.cursor = "pointer";

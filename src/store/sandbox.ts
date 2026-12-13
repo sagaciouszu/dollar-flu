@@ -61,8 +61,8 @@ export const PERMANENT_KINDS: ReadonlySet<InterventionKind> = new Set([
   "mandatoryVax",
 ]);
 
-/** Which dossier-rail panel is showing. UI-only, like the archive overlay. */
-export type RailTab = "dossier" | "inbox" | "log";
+/** Which dossier-rail panel is showing. The log lives under the board, not here. */
+export type RailTab = "dossier" | "inbox";
 
 export interface ScenarioLike {
   config: RunConfig;
@@ -129,6 +129,8 @@ interface RunState {
   lastStep: StepDelta | null;
   /** New arrivals not yet read in the dossier, oldest first; the log keeps all. */
   arrivalQueue: EventRecord[];
+  /** The newest arrival, announced once by the transmission beat and then cleared. */
+  lastArrival: EventRecord | null;
   /** The last rung change, announced once in ISAC voice. */
   lastCallout: SystemCallout | null;
   /** Systems the desk voice has already introduced this run. */
@@ -205,8 +207,12 @@ export interface SandboxState extends RunState {
   dismissStep: () => void;
   /** Open the oldest queued arrival and drop it from the queue. */
   revealNext: () => void;
+  /** Open one queued arrival by key and drop it from the queue. */
+  revealArrival: (key: string) => void;
   /** Drop the arrival queue; the log still holds every event. */
   dismissArrivals: () => void;
+  /** Clear the transmission beat once it has been read or has timed out. */
+  clearArrival: () => void;
   /** Close the run with a reason, pause the clock and open the verdict. */
   endRun: (reason: RunEndReason) => void;
   /** Close the run as abandoned and open the verdict. */
@@ -269,6 +275,7 @@ function freshRun(config: RunConfig): RunState {
     threads: EMPTY_THREADS,
     threadEvents: [],
     arrivalQueue: [],
+    lastArrival: null,
     lastCallout: null,
     introduced: new Set(),
     lastStep: null,
@@ -411,6 +418,8 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         ? null
         : firstIntro({ strain: input.strain, cash: input.cash }, get().introduced);
       const active = activeOf(worldAfter);
+      const freshArrivals = [...arrived, ...threadEvents];
+      const announced = freshArrivals[freshArrivals.length - 1] ?? null;
       set({
         day: engine.day,
         events: [...engine.events(), ...get().threadEvents, ...threadEvents],
@@ -418,7 +427,11 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         threads: delivery.state,
         detectedDay,
         archiveActivated,
-        arrivalQueue: [...get().arrivalQueue, ...arrived, ...threadEvents],
+        arrivalQueue: [...get().arrivalQueue, ...freshArrivals],
+        lastArrival: announced ?? get().lastArrival,
+        ...(announced?.patch && get().dossierEvent === null
+          ? { selectedPatch: announced.patch }
+          : {}),
         // A rung change is the one thing that always speaks, once.
         lastCallout: rungChanged
           ? {
@@ -646,12 +659,18 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
       },
       dismissStep: () => set({ lastStep: null }),
       revealNext: () => {
-        const [next, ...rest] = get().arrivalQueue;
+        const next = get().arrivalQueue[0];
         if (!next) return;
-        set({ arrivalQueue: rest });
-        get().openDossier(eventKey(next));
+        get().revealArrival(eventKey(next));
       },
-      dismissArrivals: () => set({ arrivalQueue: [] }),
+      revealArrival: (key) => {
+        const next = get().arrivalQueue.find((entry) => eventKey(entry) === key);
+        if (!next) return;
+        set({ arrivalQueue: get().arrivalQueue.filter((entry) => eventKey(entry) !== key) });
+        get().openDossier(key);
+      },
+      dismissArrivals: () => set({ arrivalQueue: [], lastArrival: null }),
+      clearArrival: () => set({ lastArrival: null }),
       endRun: (reason) => {
         debugLog.info("run", "ended", { reason });
         set({ runEnd: reason, verdictOpen: true, pendingEnd: null, playing: false });

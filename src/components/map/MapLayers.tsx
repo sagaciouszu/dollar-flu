@@ -36,6 +36,7 @@ export interface MapLayersProps {
   tree: PatchTree;
   selected: PatchId | null;
   focusedMilestone: string | null;
+  pulseMilestone?: string | null;
   onMilestoneSelect?: (id: string) => void;
   onSelect: (id: PatchId) => void;
   onHover: (id: PatchId | null, event?: MouseEvent) => void;
@@ -58,6 +59,7 @@ export function MapLayers({
   tree,
   selected,
   focusedMilestone,
+  pulseMilestone,
   onMilestoneSelect,
   onSelect: select,
   onHover: handleHover,
@@ -102,6 +104,7 @@ export function MapLayers({
           selected={selected}
           onSelect={select}
           onMilestoneSelect={onMilestoneSelect}
+          pulseMilestone={pulseMilestone}
           onHover={(id, point) => handleHover(id, point as unknown as MouseEvent)}
           width={WIDTH}
           height={HEIGHT}
@@ -230,6 +233,15 @@ export function MapLayers({
                 aria-label={`Milestone: ${milestone.label}`}
               >
                 {focused && <SelectionReticle point={[0, 0]} inverse={inverse} />}
+                {milestone.id === pulseMilestone && (
+                  <circle
+                    r={markerPx(view.k) * inverse * 1.7}
+                    className="hotspot-pulse"
+                    fill="none"
+                    stroke={SEVERITY_COLOR[milestone.severity]}
+                    strokeWidth={1.2 * inverse}
+                  />
+                )}
                 <MarkerGlyph
                   shape={SEVERITY_SHAPE[milestone.severity]}
                   color={SEVERITY_COLOR[milestone.severity]}

@@ -181,3 +181,22 @@ it("shows event stats in the transmission body", () => {
   expect(screen.getByText(/Cases 42/)).toBeInTheDocument();
   expect(screen.getByText("T000")).toBeInTheDocument();
 });
+
+it("keeps a long log bounded and virtualised", () => {
+  vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(600);
+  vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(320);
+  useSandbox.setState({
+    events: Array.from({ length: 150 }, (_, index) => ({
+      id: `e${index}`,
+      day: 0,
+      level: 2 as const,
+      title: `Transmission ${index}`,
+      body: "",
+      severity: "info" as const,
+    })),
+  });
+  render(<LogBody virtualize />);
+  expect(screen.getAllByRole("listitem").length).toBeLessThan(150);
+  expect(screen.getAllByRole("listitem").length).toBeGreaterThan(0);
+  vi.restoreAllMocks();
+});

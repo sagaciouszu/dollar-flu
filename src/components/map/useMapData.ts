@@ -77,6 +77,8 @@ export interface MapPanelProps {
   roadFlow?: ReadonlyMap<PatchId, number>;
   milestones?: MapMilestone[];
   focusedMilestone?: string | null;
+  /** Milestone that just arrived: ringed with one pulse, then released. */
+  pulseMilestone?: string | null;
   onMilestoneSelect?: (id: string) => void;
   /** Full-screen map state: hides the surrounding layout and shows the title stack. */
   focused?: boolean;

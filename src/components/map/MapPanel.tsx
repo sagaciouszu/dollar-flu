@@ -28,6 +28,7 @@ export function MapPanel({
   roadFlow = EMPTY_FLOW,
   milestones = [],
   focusedMilestone = null,
+  pulseMilestone = null,
   onMilestoneSelect,
   focused = false,
   onToggleFocus,
@@ -119,6 +120,7 @@ export function MapPanel({
           tree={tree}
           selected={selected}
           focusedMilestone={focusedMilestone}
+          pulseMilestone={pulseMilestone}
           onMilestoneSelect={onMilestoneSelect}
           onSelect={select}
           onHover={handleHover}

@@ -35,6 +35,7 @@ export function MapStage({ focused = false, onToggleFocus }: MapStageProps = {})
   const seedLocation = useSandbox((s) => s.config.seedLocation);
   const events = useSandbox((s) => s.events);
   const focusedEvent = useSandbox((s) => s.focusedEvent);
+  const lastArrival = useSandbox((s) => s.lastArrival);
   const focusEvent = useSandbox((s) => s.focusEvent);
   const selected = useSandbox((s) => s.selectedPatch);
   const setLevel = useSandbox((s) => s.setLevel);
@@ -101,8 +102,24 @@ export function MapStage({ focused = false, onToggleFocus }: MapStageProps = {})
           },
         ]
       : [];
-    return [...zeroPin, ...pins];
-  }, [events, seedLocation, day]);
+    // The newest arrival keeps its pin (and its pulse) even at info severity,
+    // which the standing event pins skip.
+    const arrivalPin: MapMilestone[] = [];
+    if (lastArrival?.patch) {
+      const id = eventKey(lastArrival);
+      if (!pins.some((pin) => pin.id === id)) {
+        arrivalPin.push({
+          id,
+          patch: lastArrival.patch,
+          label: lastArrival.title,
+          severity: lastArrival.severity,
+          level: lastArrival.level,
+          fresh: true,
+        });
+      }
+    }
+    return [...zeroPin, ...arrivalPin, ...pins];
+  }, [events, seedLocation, day, lastArrival]);
 
   const { travelLinks, roadFlow } = useMemo(() => {
     if (level === 2) {
@@ -152,6 +169,7 @@ export function MapStage({ focused = false, onToggleFocus }: MapStageProps = {})
       roadFlow={roadFlow}
       milestones={milestones}
       focusedMilestone={focusedEvent}
+      pulseMilestone={lastArrival?.patch ? eventKey(lastArrival) : null}
       onMilestoneSelect={(id) => {
         focusEvent(focusedEvent === id ? null : id);
         const event = events.find((entry) => eventKey(entry) === id);

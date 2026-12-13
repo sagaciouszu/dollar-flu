@@ -1,0 +1,57 @@
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, vi } from "vitest";
+import { ARRIVAL_BEAT_MS, TransmissionBanner } from "@/components/command/TransmissionBanner";
+import type { EventRecord } from "@/sim/types";
+import { useSandbox } from "@/store/sandbox";
+
+const arrival = (overrides: Partial<EventRecord> = {}): EventRecord => ({
+  id: "arrival-1",
+  day: 3,
+  level: 2,
+  patch: "US-NY-NYC-MN",
+  title: "ER overwhelmed",
+  body: "",
+  severity: "danger",
+  ...overrides,
+});
+
+beforeEach(() => {
+  useSandbox.setState({ lastArrival: null, dossierEvent: null });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+it.each([
+  ["info", "\u25cf", "INFO"],
+  ["warning", "\u25b2", "WARNING"],
+  ["danger", "\u25a0", "DANGER"],
+  ["success", "\u25cf", "SUCCESS"],
+] as const)("stamps a %s arrival with its glyph and word", (severity, glyph, word) => {
+  useSandbox.setState({ lastArrival: arrival({ severity }) });
+  render(<TransmissionBanner />);
+  const beat = screen.getByRole("status");
+  expect(beat).toHaveTextContent("INCOMING");
+  expect(beat).toHaveTextContent(word);
+  expect(beat).toHaveTextContent(glyph);
+  expect(beat).toHaveTextContent("ER overwhelmed");
+});
+
+it("does not linger: the beat clears itself", () => {
+  vi.useFakeTimers();
+  useSandbox.setState({ lastArrival: arrival() });
+  render(<TransmissionBanner />);
+  expect(screen.getByRole("status")).toBeInTheDocument();
+  act(() => vi.advanceTimersByTime(ARRIVAL_BEAT_MS));
+  expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  expect(useSandbox.getState().lastArrival).toBeNull();
+});
+
+it("opens the arrival and clears the beat", () => {
+  useSandbox.setState({ lastArrival: arrival() });
+  render(<TransmissionBanner />);
+  fireEvent.click(screen.getByRole("button", { name: /open/i }));
+  expect(useSandbox.getState().dossierEvent).toBe("arrival-1");
+  expect(useSandbox.getState().lastArrival).toBeNull();
+});

@@ -1,11 +1,9 @@
 import { type ReactNode, useEffect, useMemo } from "react";
 import { useSituationReadout } from "@/components/command/ConditionInstrument";
 import { DossierBody } from "@/components/dashboard/EventDossier";
-import { LogBody } from "@/components/dashboard/EventFeed";
 import { BracketButton, Dossier, TabStrip, type TabStripTab } from "@/components/shd/kit";
 import { SEVERITY_META } from "@/components/shd/kit/TransmissionFeed";
 import { eventKey } from "@/lib/event-key";
-import { mergeFeed } from "@/lib/feed";
 import { loadInterruptBudget } from "@/lib/settings";
 import { MAX_ACTIVE_PROMISES } from "@/lib/threads";
 import { categoryOf, type TriageCategory, tierOf } from "@/lib/triage";
@@ -141,7 +139,7 @@ function PromisePanel({ idPrefix = "inbox" }: { idPrefix?: string }) {
  * The inbox: queued incidents grouped by triage category, newest first inside
  * each group. Every row carries its severity glyph, title, day and a LOCATE
  * action that takes the player to the event's patch, level and dossier. An
- * empty inbox hands the player to the log instead.
+ * empty inbox hands the player back to the dossier.
  */
 export function InboxPanel({ idPrefix = "inbox" }: { idPrefix?: string } = {}) {
   const openDossier = useSandbox((s) => s.openDossier);
@@ -159,8 +157,8 @@ export function InboxPanel({ idPrefix = "inbox" }: { idPrefix?: string } = {}) {
         title="No queued incidents"
         body="All urgent traffic handled or logged."
         action={
-          <BracketButton size="sm" variant="bracket" onClick={() => setRailTab("log")}>
-            OPEN LOG
+          <BracketButton size="sm" variant="bracket" onClick={() => setRailTab("dossier")}>
+            READ DOSSIER
           </BracketButton>
         }
       />
@@ -222,21 +220,19 @@ export function InboxPanel({ idPrefix = "inbox" }: { idPrefix?: string } = {}) {
 }
 
 /**
- * The permanent left rail: one dossier at a time behind DOSSIER / INBOX / LOG
- * tabs. The rail itself never unmounts - below lg the shell moves it under the
- * map - and every panel's empty state carries the action that gets it going
- * again. Inbox counts are queued arrivals only; the log is the bounded,
- * virtualised feed.
+ * The permanent left rail: one dossier at a time behind DOSSIER / INBOX tabs.
+ * The rail itself never unmounts - below lg the shell moves it under the map -
+ * and every panel's empty state carries the action that gets it going again.
+ * Inbox counts are queued arrivals only; the one log stream lives under the
+ * board, not here.
  */
 export function DossierRail() {
   const events = useSandbox((s) => s.events);
-  const directives = useSandbox((s) => s.directives);
   const dossierEvent = useSandbox((s) => s.dossierEvent);
   const day = useSandbox((s) => s.day);
   const openDossier = useSandbox((s) => s.openDossier);
   const stepPrimary = useSandbox((s) => s.stepPrimary);
   const openBriefing = useSandbox((s) => s.openBriefing);
-  const level = useSandbox((s) => s.level);
   const tab = useSandbox((s) => s.railTab);
   const setTab = useSandbox((s) => s.setRailTab);
   const arrivalQueue = useSandbox((s) => s.arrivalQueue);
@@ -256,14 +252,6 @@ export function DossierRail() {
   const tabs: TabStripTab[] = [
     { id: "dossier", label: "DOSSIER" },
     { id: "inbox", label: `INBOX ${queued.length}` },
-    {
-      id: "log",
-      label:
-        "LOG " +
-        mergeFeed(events, directives).filter((entry) =>
-          entry.event ? entry.event.level <= level && entry.event.day <= day : true,
-        ).length,
-    },
   ];
 
   return (
@@ -354,20 +342,6 @@ export function DossierRail() {
         {tab === "inbox" && (
           <div key="inbox" className="kit-anim-wipe min-h-0 flex-1 overflow-y-auto pt-2 pb-1">
             <InboxPanel />
-          </div>
-        )}
-
-        {tab === "log" && (
-          <div key="log" className="kit-anim-wipe min-h-0 flex-1 pt-2">
-            <LogBody
-              virtualize
-              className="min-h-0 flex-1"
-              emptyAction={
-                <BracketButton size="sm" variant="bracket" onClick={stepPrimary}>
-                  ADVANCE DAY
-                </BracketButton>
-              }
-            />
           </div>
         )}
       </TabStrip>

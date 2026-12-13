@@ -31,14 +31,14 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-it("is present with all three tabs", () => {
+it("keeps the rail to dossier and inbox", () => {
   render(<DossierRail />);
   expect(screen.getByRole("tab", { name: /dossier/i })).toBeInTheDocument();
   expect(screen.getByRole("tab", { name: /inbox/i })).toBeInTheDocument();
-  expect(screen.getByRole("tab", { name: /log/i })).toBeInTheDocument();
+  expect(screen.queryByRole("tab", { name: /^log/i })).not.toBeInTheDocument();
 });
 
-it("keeps all three tabs for browsing while a dossier is open", () => {
+it("keeps both browsing tabs while a dossier is open", () => {
   useSandbox.setState({
     events: [
       {
@@ -56,7 +56,7 @@ it("keeps all three tabs for browsing while a dossier is open", () => {
   render(<DossierRail />);
   expect(screen.getByRole("tab", { name: /dossier/i })).toBeInTheDocument();
   expect(screen.getByRole("tab", { name: /inbox/i })).toBeInTheDocument();
-  expect(screen.getByRole("tab", { name: /log/i })).toBeInTheDocument();
+  expect(screen.queryByRole("tab", { name: /^log/i })).not.toBeInTheDocument();
 });
 
 it("follows the rail tab set from the store", () => {
@@ -82,7 +82,7 @@ it("shows an empty state with an action in the inbox", async () => {
   render(<DossierRail />);
   await userEvent.click(screen.getByRole("tab", { name: /inbox/i }));
   expect(screen.getByText(/no queued incidents/i)).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: /open log/i })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /read dossier/i })).toBeInTheDocument();
 });
 
 it("shows the open event's full dossier", () => {
@@ -155,20 +155,6 @@ it("locates a queued incident into the dossier", async () => {
   expect(screen.getByRole("heading", { name: /queued incident/i })).toBeInTheDocument();
 });
 
-it("filters the log with ALL / ALERTS / INFO counts", async () => {
-  useSandbox.setState({
-    events: [
-      { id: "e1", day: 0, level: 2, title: "Banks close", body: "", severity: "warning" },
-      { id: "e2", day: 0, level: 2, title: "Notice", body: "", severity: "info" },
-    ],
-  });
-  render(<DossierRail />);
-  await userEvent.click(screen.getByRole("tab", { name: /log/i }));
-  expect(screen.getByRole("tab", { name: /^all 2/i })).toBeInTheDocument();
-  expect(screen.getByRole("tab", { name: /^alerts 1/i })).toBeInTheDocument();
-  expect(screen.getByRole("tab", { name: /^info 1/i })).toBeInTheDocument();
-});
-
 it("queues by the saved interruption budget", async () => {
   saveInterruptBudget({ ...DEFAULT_INTERRUPT_BUDGET, money: true });
   useSandbox.setState({
@@ -189,46 +175,6 @@ it("queues by the saved interruption budget", async () => {
   await userEvent.click(screen.getByRole("tab", { name: /inbox/i }));
   // Money now interrupts, so the inbox has nothing left to queue.
   expect(screen.getByText(/no queued incidents/i)).toBeInTheDocument();
-});
-
-it("lists transmissions in the log and offers an action when empty", async () => {
-  useSandbox.setState({
-    events: [
-      {
-        id: "e1",
-        day: 0,
-        level: 2,
-        title: "Banks close",
-        body: "",
-        severity: "info",
-      },
-    ],
-  });
-  render(<DossierRail />);
-  await userEvent.click(screen.getByRole("tab", { name: /log/i }));
-  expect(screen.getByText("Banks close")).toBeInTheDocument();
-
-  useSandbox.setState({ events: [] });
-  await userEvent.click(screen.getByRole("tab", { name: /dossier/i }));
-  await userEvent.click(screen.getByRole("tab", { name: /log/i }));
-  expect(screen.getByRole("button", { name: /advance day/i })).toBeInTheDocument();
-});
-
-it("keeps the log bounded and virtualised past 100 rows", async () => {
-  useSandbox.setState({
-    events: Array.from({ length: 150 }, (_, index) => ({
-      id: `e${index}`,
-      day: 0,
-      level: 2 as const,
-      title: `Transmission ${index}`,
-      body: "",
-      severity: "info" as const,
-    })),
-  });
-  render(<DossierRail />);
-  await userEvent.click(screen.getByRole("tab", { name: /log/i }));
-  expect(screen.getAllByRole("listitem").length).toBeLessThan(150);
-  expect(screen.getAllByRole("listitem").length).toBeGreaterThan(0);
 });
 
 it("shows a delivered follow-up in the inbox with the choice that caused it", async () => {
