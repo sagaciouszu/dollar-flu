@@ -63,6 +63,7 @@ function effectOf(entry: ReturnType<typeof activeInterventions>[number]): string
 function ResourceCell({
   label,
   hint,
+  detail,
   value,
   meter,
   tone = "default",
@@ -70,6 +71,7 @@ function ResourceCell({
 }: {
   label: string;
   hint: string;
+  detail?: { term: string; hint: string };
   value: string;
   meter?: number;
   tone?: Tone;
@@ -77,7 +79,7 @@ function ResourceCell({
 }) {
   return (
     <div className="flex min-w-0 flex-col gap-1" data-resource={label.toLowerCase()}>
-      <InfoTip hint={hint} side="left">
+      <InfoTip hint={hint} detail={detail} side="left">
         <span className="hud-meta text-xs">{label}</span>
       </InfoTip>
       <span className="flex min-w-0 items-baseline gap-1 font-data text-sm tabular-nums text-foreground">
@@ -152,6 +154,10 @@ export function StatusRail() {
           <ResourceCell
             label="Trust"
             hint={HINTS.trust}
+            detail={{
+              term: "public-health trust",
+              hint: "The reservoir that pays for vaccination, isolation and hospital measures. Government trust pays for closures, curfews and enforcement.",
+            }}
             value={percent(bindingTrust)}
             meter={bindingTrust}
             tone={bindingTrust <= 0.25 ? "danger" : bindingTrust <= 0.4 ? "warning" : "default"}
@@ -159,6 +165,10 @@ export function StatusRail() {
           <ResourceCell
             label="Strain"
             hint={HINTS.strain}
+            detail={{
+              term: "restrictions",
+              hint: "Enforcement orders (curfew, guard deployment, lockdown) add strain. Reassurance addresses and lifting measures ease it, slowly.",
+            }}
             value={`${Math.round(strain)} ${strainState.word}`}
             meter={strain / 100}
             tone={strainState.tone}
