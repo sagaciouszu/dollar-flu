@@ -114,10 +114,11 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     id: "guarantee-deposits",
     label: "Guarantee bank deposits",
     description:
-      "Agency-wide: back every deposit - ends the bank run and draws hoarded cash back into circulation",
+      "Agency-wide: back every deposit - ends the bank run and draws hoarded cash back into circulation. The promise steadies the queue and leaves the desk holding the bill",
     scope: "agency",
     intervention: { kind: "depositGuarantee", strength: 1 },
     trustDelta: 0.05,
+    severity: { restriction: 1, enforcement: 0, legality: 1, coverage: 0.6 },
   },
   "address-city-major": {
     id: "address-city-major",
@@ -267,9 +268,9 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     id: "expedite-burials",
     label: "Expedite burials",
     description:
-      "Agency-wide: move the dead to Hart Island in sealed batches under isolation rules. Contacts fall about 10%. The families are told after the fact",
+      "Agency-wide: move the dead to Hart Island in sealed batches under isolation rules. Contacts fall about 19%. The families are told after the fact",
     scope: "agency",
-    intervention: { kind: "isolation", strength: 0.4 },
+    intervention: { kind: "isolation", strength: 0.8 },
     trustDelta: -0.07,
     strainDelta: 5,
   },
