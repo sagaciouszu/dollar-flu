@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { BRANCHES, branchFor } from "@/data/threads";
 import {
   activeFlags,
+  deliverDue,
+  deliveredEvent,
   dueTransmissions,
   EMPTY_THREADS,
   hasFlag,
@@ -76,6 +78,75 @@ it("honours requiresFlag and excludesFlag when a transmission comes due", () => 
   });
   expect(dueTransmissions(state, 5)).toHaveLength(0);
   expect(dueTransmissions(state, 6)).toHaveLength(1);
+});
+
+it("resolves a precluded transmission instead of leaving it pending", () => {
+  const state = recordChoice(EMPTY_THREADS, {
+    flagId: "lockdown",
+    label: "Lockdown ordered",
+    day: 1,
+    duration: { kind: "permanent" },
+    sourceEventId: "e",
+    followUps: [
+      {
+        id: "excluded",
+        dueDay: 5,
+        title: "A",
+        body: "",
+        severity: "warning",
+        level: 2,
+        excludesFlag: "lockdown",
+      },
+    ],
+  });
+  const result = deliverDue(state, 5);
+  expect(result.delivered).toHaveLength(0);
+  expect(result.state.scheduled).toHaveLength(0);
+  expect(result.state.precluded).toEqual(["excluded"]);
+});
+
+it("delivers an excluded variant once the excluding flag has lapsed", () => {
+  const state = recordChoice(EMPTY_THREADS, {
+    flagId: "masks",
+    label: "Masks mandated",
+    day: 1,
+    duration: { kind: "days", days: 5 },
+    sourceEventId: "e",
+    followUps: [
+      {
+        id: "after-lapse",
+        dueDay: 8,
+        title: "A",
+        body: "",
+        severity: "info",
+        level: 2,
+        excludesFlag: "masks",
+      },
+    ],
+  });
+  const result = deliverDue(state, 8);
+  expect(result.delivered.map((entry) => entry.transmission.id)).toEqual(["after-lapse"]);
+  expect(result.state.precluded).toEqual([]);
+});
+
+it("names the choice that caused a delivered follow-up", () => {
+  const branch = branchFor("close-schools");
+  expect(branch).toBeDefined();
+  const state = recordChoice(EMPTY_THREADS, {
+    flagId: branch!.flagId,
+    label: branch!.label,
+    day: 10,
+    duration: branch!.duration,
+    sourceEventId: "e",
+    followUps: branch!.followUps,
+  });
+  const followUp = branch!.followUps[0]!;
+  const day = 10 + followUp.afterDays;
+  const result = deliverDue(state, day);
+  const delivered = result.delivered.find((entry) => entry.transmission.id === followUp.id);
+  expect(delivered).toBeDefined();
+  const event = deliveredEvent(delivered!, day);
+  expect(event.attribution).toContain(branch!.label);
 });
 
 it("replaces an existing flag instead of duplicating it", () => {

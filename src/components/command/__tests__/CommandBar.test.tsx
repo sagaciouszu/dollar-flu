@@ -112,6 +112,7 @@ it("jumps to the next horizon when nothing is queued nearby", async () => {
           },
         ],
         delivered: [],
+        precluded: [],
         promises: [],
       },
     });

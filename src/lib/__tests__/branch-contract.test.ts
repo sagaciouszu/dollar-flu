@@ -5,6 +5,7 @@ import type { EventDef } from "@/sim/events";
 import { AMBIENT_EVENTS } from "@/sim/events/ambient";
 import { MIRROR_EVENTS } from "@/sim/events/mirror";
 import { SPINE_EVENTS } from "@/sim/events/spine";
+import { ARCHIVE_ENTRIES } from "@/sim/model/archive";
 import { STORIES } from "@/sim/stories";
 import type { DirectiveId } from "@/sim/types";
 
@@ -80,6 +81,97 @@ describe("branch contract", () => {
       }
     }
     expect(collisions).toEqual([]);
+  });
+
+  it("keeps two to four follow-ups in every branch", () => {
+    for (const branch of BRANCHES) {
+      expect(branch.followUps.length, branch.directiveId).toBeGreaterThanOrEqual(2);
+      expect(branch.followUps.length, branch.directiveId).toBeLessThanOrEqual(4);
+    }
+  });
+
+  it("gives every branch a gated variant and a precluded variant", () => {
+    for (const branch of BRANCHES) {
+      const resolved = SEEDS.flatMap(
+        (seed) => branchFor(branch.directiveId, seed)?.followUps ?? [],
+      );
+      expect(
+        resolved.some((entry) => entry.requiresFlag !== undefined),
+        `${branch.directiveId} has no gated variant`,
+      ).toBe(true);
+      expect(
+        resolved.some((entry) => entry.excludesFlag !== undefined),
+        `${branch.directiveId} has no precluded variant`,
+      ).toBe(true);
+    }
+  });
+
+  it("dates a follow-up gated on its own flag before that flag expires", () => {
+    const violations = new Set<string>();
+    for (const branch of BRANCHES) {
+      if (branch.duration.kind !== "days") continue;
+      for (const seed of [undefined, ...SEEDS]) {
+        const resolved =
+          seed === undefined ? branch : (branchFor(branch.directiveId, seed) ?? branch);
+        for (const followUp of resolved.followUps) {
+          if (followUp.requiresFlag !== branch.flagId) continue;
+          if (followUp.afterDays >= branch.duration.days)
+            violations.add(
+              `${branch.directiveId}:${followUp.id} is due day ${followUp.afterDays} but ${branch.flagId} lasts ${branch.duration.days}`,
+            );
+        }
+      }
+    }
+    expect([...violations]).toEqual([]);
+  });
+
+  it("never requires and excludes the same flag", () => {
+    const impossible = followUpDefinitions()
+      .filter(
+        (entry) => entry.requiresFlag !== undefined && entry.requiresFlag === entry.excludesFlag,
+      )
+      .map((entry) => entry.id);
+    expect(impossible).toEqual([]);
+  });
+
+  it("links every follow-up archive to an entry", () => {
+    const archive = new Set(ARCHIVE_ENTRIES.map((entry) => entry.id));
+    const missing = followUpDefinitions().flatMap((entry) =>
+      entry.archiveId !== undefined && !archive.has(entry.archiveId)
+        ? [`${entry.id} -> ${entry.archiveId}`]
+        : [],
+    );
+    expect(missing).toEqual([]);
+  });
+
+  it("gives every promised answer an owner and a deadline", () => {
+    for (const entry of followUpDefinitions()) {
+      if (entry.expects === undefined) continue;
+      expect(entry.expects.owner.length, entry.id).toBeGreaterThan(0);
+      expect(entry.expects.deadlineDays, entry.id).toBeGreaterThan(0);
+    }
+  });
+
+  it("chains at least one follow-up three deep through its actions", () => {
+    const byDirective = new Map(BRANCHES.map((branch) => [branch.directiveId, branch]));
+    const depth = (directiveId: DirectiveId, seen: Set<DirectiveId>): number => {
+      const branch = byDirective.get(directiveId);
+      if (branch === undefined || seen.has(directiveId)) return 0;
+      const next = new Set([...seen, directiveId]);
+      let deepest = 0;
+      for (const entry of branch.followUps) {
+        const nested = Math.max(
+          0,
+          ...(entry.actions ?? []).map((action) =>
+            byDirective.has(action) ? depth(action, next) : 0,
+          ),
+        );
+        deepest = Math.max(deepest, 1 + nested);
+      }
+      return deepest;
+    };
+    const deepest = Math.max(...BRANCHES.map((branch) => depth(branch.directiveId, new Set())));
+    expect(deepest).toBeGreaterThanOrEqual(3);
   });
 
   it("never gates a follow-up on a flag its branch could only set after the due day", () => {

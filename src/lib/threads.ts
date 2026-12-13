@@ -72,6 +72,8 @@ export interface ThreadState {
   scheduled: ScheduledTransmission[];
   /** Follow-up ids already delivered this run; a second day step cannot repeat one. */
   delivered: string[];
+  /** Follow-up ids resolved undelivered because a gate failed on their due day. */
+  precluded: string[];
   /** Open obligations from delivered follow-ups; capped at MAX_ACTIVE_PROMISES. */
   promises: PromiseRecord[];
 }
@@ -80,6 +82,7 @@ export const EMPTY_THREADS: ThreadState = {
   flags: [],
   scheduled: [],
   delivered: [],
+  precluded: [],
   promises: [],
 };
 
@@ -135,7 +138,13 @@ export function recordChoice(state: ThreadState, choice: ChoiceInput): ThreadSta
     if (index === -1) scheduled.push(next);
     else scheduled[index] = next;
   }
-  return { flags, scheduled, delivered: state.delivered, promises: state.promises };
+  return {
+    flags,
+    scheduled,
+    delivered: state.delivered,
+    precluded: state.precluded,
+    promises: state.promises,
+  };
 }
 
 /** Flags still in force on `day`: permanent ones, and counted ones before expiry. */
@@ -175,17 +184,25 @@ export interface DeliveryResult {
 /**
  * Deliver every follow-up due on `day`: remove it from the pending list, record
  * its id so a later step cannot deliver it again, and open a promise when it
- * expects an answer and a slot is free. The cap is hard: an over-cap
- * obligation still arrives as a transmission, but is not tracked twice.
+ * expects an answer and a slot is free. A due follow-up whose gates fail is
+ * recorded as precluded instead, so the pending list never promises an echo
+ * that cannot arrive. The promise cap is hard: an over-cap obligation still
+ * arrives as a transmission, but is not tracked twice.
  */
 export function deliverDue(state: ThreadState, day: number): DeliveryResult {
-  const due = dueTransmissions(state, day).filter((entry) => !state.delivered.includes(entry.id));
+  const resolved = new Set([...state.delivered, ...state.precluded]);
+  const due = state.scheduled.filter((entry) => entry.dueDay === day && !resolved.has(entry.id));
   if (due.length === 0) return { state, delivered: [] };
+  const deliverable = dueTransmissions(state, day).filter((entry) => !resolved.has(entry.id));
+  const deliverableIds = new Set(deliverable.map((entry) => entry.id));
+  const precluded = due
+    .filter((entry) => !deliverableIds.has(entry.id))
+    .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   const dueIds = new Set(due.map((entry) => entry.id));
   const flags = new Map(state.flags.map((flag) => [flag.id, flag]));
   const promises = [...state.promises];
   const delivered: DeliveredTransmission[] = [];
-  for (const transmission of due) {
+  for (const transmission of deliverable) {
     let promise: PromiseRecord | undefined;
     if (transmission.expects !== undefined && promises.length < MAX_ACTIVE_PROMISES) {
       promise = {
@@ -206,7 +223,8 @@ export function deliverDue(state: ThreadState, day: number): DeliveryResult {
     state: {
       flags: state.flags,
       scheduled: state.scheduled.filter((entry) => !dueIds.has(entry.id)),
-      delivered: [...state.delivered, ...dueIds],
+      delivered: [...state.delivered, ...deliverableIds],
+      precluded: [...state.precluded, ...precluded.map((entry) => entry.id)],
       promises,
     },
     delivered,
