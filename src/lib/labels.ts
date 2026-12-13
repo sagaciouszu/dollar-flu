@@ -11,10 +11,11 @@ export const INTERVENTION_LABELS: Record<InterventionKind, string> = Object.from
 export const INTERVENTION_HINTS: Record<InterventionKind, string> = {
   isolation: "Separate known cases and their contacts so they cannot pass the virus on.",
   ringVax:
-    "Vaccinate the contacts around each known case. Cutting the next generation of spread is the classic smallpox strategy.",
-  massVax: "Vaccinate the general population at scale, once doses allow.",
+    "Vaccinate the contacts around each known case, the classic smallpox strategy. Effect scales with vaccine efficacy.",
+  massVax:
+    "Vaccinate the general population at scale, once doses allow. Effect scales with vaccine efficacy.",
   mandatoryVax:
-    "Compulsory vaccination. It removes susceptibility by force, so trust and strain pay for it, and it cannot be lifted.",
+    "Compulsory vaccination. It cannot be lifted, and trust and strain pay for it. Effect scales with vaccine efficacy.",
   schoolClosure: "Close schools to reduce mixing among children and their families.",
   workplace: "Remote work and lower office density to reduce adult contacts.",
   masking: "Masks, hygiene and voluntary caution reduce transmission per contact.",

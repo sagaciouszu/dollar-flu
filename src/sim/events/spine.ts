@@ -1,4 +1,4 @@
-import type { EventDef } from "./runtime";
+import { type EventDef, measurePresent } from "./runtime";
 
 export const SPINE_EVENTS: EventDef[] = [
   {
@@ -181,11 +181,11 @@ export const SPINE_EVENTS: EventDef[] = [
     patch: "US-NY-NYC-MN",
     poi: "City Hall",
     title: "New York City declares an emergency",
-    body: "The city declares a public health emergency and announces quarantine zones across the five boroughs.",
+    body: "The city declares a public health emergency and orders city-wide quarantine measures.",
     severity: "danger",
     requires: ["orthopox-id"],
     when: () => true,
-    lore: "City Hall has moved: quarantine zones across the five boroughs, schools next, then the subways. The legal authority is theirs; the operational picture is ours. What we recommend in the next twenty-four hours decides how the city remembers this.",
+    lore: "City Hall has moved: city-wide quarantine, schools next, then the subways. The legal authority is theirs; the operational picture is ours. What we recommend in the next twenty-four hours decides how the city remembers this.",
     actions: ["close-schools", "ground-domestic-travel"],
   },
   {
@@ -199,7 +199,7 @@ export const SPINE_EVENTS: EventDef[] = [
     level: 1,
     patch: "US-DC",
     title: "Federal emergency declared",
-    body: "The President declares a national emergency and activates the Strategic National Stockpile.",
+    body: "White House statement: the President has declared a national emergency and directed the activation of the Strategic National Stockpile. Federal agencies operate under emergency authorities until the declaration is withdrawn.",
     severity: "danger",
     requires: ["us-first-cases"],
     when: () => true,
@@ -245,9 +245,10 @@ export const SPINE_EVENTS: EventDef[] = [
     related: ["GP-05-03"],
     level: 0,
     title: "Vaccine distributed internationally",
-    body: "COVAX-style distribution starts, but doses are scarce and the queue is long.",
+    body: "Analyst assessment: international distribution has started at a fraction of demand, and the allocation is a queue rather than a plan. Doses are counted when they leave the cold chain, so the published total is a floor, and the countries with the weakest registries are last in line. Unknown: the true dose count and how much is held back for ring use. Confidence: low on the total, high on the direction. Recommendation: treat the queue as a supply signal, not as coverage.",
     severity: "info",
-    requires: ["us-emergency"],
+    attribution: "SHD analyst desk, distribution note",
+    requires: ["vaccine-release"],
     when: (ctx) => ctx.day >= 90,
   },
   {
@@ -260,7 +261,7 @@ export const SPINE_EVENTS: EventDef[] = [
     level: 2,
     patch: "US-NY-NYC-MN",
     title: "ATMs run dry",
-    body: "Cash machines empty faster than armoured carriers can refill them. Card payments surge and queues form outside open branches.",
+    body: 'Bank branch manager, Bronx: "The machines empty faster than the armoured carriers can refill them. Card payments are surging, and there is a queue outside every branch that is still open."',
     severity: "warning",
     requires: ["bank-run"],
     when: (ctx) => ctx.day >= 13,
@@ -281,7 +282,7 @@ export const SPINE_EVENTS: EventDef[] = [
     patch: "US-NY-NYC-QN",
     poi: "Penn",
     title: "Subway service cut",
-    body: "The MTA cuts service to reduce crowding; essential workers lose their main way around the city.",
+    body: "MTA service notice: trains run on a reduced schedule to reduce crowding. Essential workers lose their main way around the city. Expect longer waits and packed cars at the stations that remain open.",
     severity: "info",
     requires: ["nyc-emergency"],
     when: (ctx) => ctx.day >= 8,
@@ -299,7 +300,7 @@ export const SPINE_EVENTS: EventDef[] = [
     body: "National Guard deployed. Quarantine checkpoints established in the Bronx and Queens.",
     severity: "info",
     requires: ["us-emergency"],
-    when: (ctx) => ctx.day >= 30,
+    when: (ctx) => ctx.day >= 30 && measurePresent(ctx, "guardDeployment"),
   },
   {
     id: "global-vaccine-race",

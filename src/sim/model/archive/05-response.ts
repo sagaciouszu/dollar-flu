@@ -37,7 +37,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       ),
       src("section 2 (existing smallpox vaccines ineffective against Variola chimera)"),
     ],
-    body: "Analyst assessment: the stockpile release is a failure with a paper trail, evidence high. The existing smallpox vaccine produced no measurable protection against the chimera: breakthrough cases appear in vaccinated cohorts, the ring protocol is suspended, and the mass campaign outcome is no effect. Antibody recognition failed and the drift is continuous. Severe adverse events forced a fourteen-day pause of the campaign, and the protection total is frozen where it stood when the sites went dark. Unknown: how much of the adverse-event signal is causal. Confidence: high on ineffectiveness, low on the adverse events. Recommendation: do not resume the campaign unchanged.",
+    body: "Analyst assessment: the stockpile release is a failure with a paper trail, evidence high. The existing smallpox vaccine produced no measurable protection against the chimera: breakthrough cases appear in vaccinated cohorts, the ring protocol is suspended, and the mass campaign outcome is no effect. Antibody recognition failed and the drift is continuous. Severe adverse events forced a fourteen-day suspension of the campaign, and the protection total is frozen where it stood when the sites went dark. Unknown: how much of the adverse-event signal is causal. Confidence: high on ineffectiveness, low on the adverse events. Recommendation: do not resume the campaign unchanged.",
   },
   {
     id: "GP-05-03",
@@ -439,7 +439,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: contested public messaging)"),
       "Research: trust in public health after vaccine setbacks",
     ],
-    body: "Trust is falling faster than the epidemic is rising, and the two feed each other. The stockpile readout, the pause and the rumour wave each cost something; whether the losses compound is a judgement, not a measurement. The survey that tracks trust lags the behaviour it describes. Nobody knows what would restore it, or whether a working vaccine would. The desk's position is that a population which hears only reassurance has already learned what silence means, so the failures should be published in the same voice as the successes.",
+    body: "Trust is falling faster than the epidemic is rising, and the two feed each other. The stockpile readout, the suspension and the rumour wave each cost something; whether the losses compound is a judgement, not a measurement. The survey that tracks trust lags the behaviour it describes. Nobody knows what would restore it, or whether a working vaccine would. The desk's position is that a population which hears only reassurance has already learned what silence means, so the failures should be published in the same voice as the successes.",
   },
   {
     id: "GP-05-29",

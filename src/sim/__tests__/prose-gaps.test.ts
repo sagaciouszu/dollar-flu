@@ -35,7 +35,7 @@ const context = (input: {
   aggregate: (id) =>
     id === "US-NY-NYC" || id.startsWith("US-NY-NYC-") ? epi(input.active ?? 0) : emptyEpi(),
   capacity: () => 1e9,
-  interventions: new Set(),
+  interventions: new Set((input.entries ?? []).map((entry) => entry.kind)),
   entries: input.entries ?? [],
   strain: input.strain ?? 0,
   trustGovernment: input.trust ?? 0.35,
@@ -153,6 +153,50 @@ describe("prose gaps", () => {
     for (const id of ["vaccine-safety-shock", "vaccine-retrial-offer"]) {
       const body = byId.get(id)?.body ?? "";
       for (const copy of metaCopy) expect(body.includes(copy), id).toBe(false);
+    }
+  });
+
+  it("gates the Guard deployment beat on the Guard measure", () => {
+    const deployed = firedIds(context({ day: 30, entries: [GUARD] }), memory("us-emergency"));
+    const notDeployed = firedIds(context({ day: 30 }), memory("us-emergency"));
+    expect(deployed).toContain("guard-deployed");
+    expect(notDeployed).not.toContain("guard-deployed");
+  });
+
+  it("keeps the settled contradictions out of the prose", () => {
+    const prose = (id: string): string => {
+      const event = byId.get(id);
+      return `${event?.title} ${event?.body} ${event?.lore ?? ""}`;
+    };
+    expect(prose("pandemic-first-export")).not.toMatch(/London/);
+    expect(byId.get("pandemic-first-export")?.patch).toBe("WORLD");
+    expect(prose("nyc-emergency")).not.toMatch(/five boroughs/i);
+    expect(prose("us-first-cases")).not.toMatch(/California|Illinois/);
+    expect(prose("us-1m-deaths")).not.toMatch(/Civil War|combined/i);
+    expect(prose("pandemic-10m-deaths")).not.toMatch(/beyond any pandemic|recorded history/i);
+    expect(prose("second-wave")).not.toMatch(/vaccinated cohort/i);
+  });
+
+  it("ends the campaign when the shock or the rumour wave suspends it", () => {
+    for (const id of ["vaccine-safety-shock", "misinformation-wave"]) {
+      expect(byId.get(id)?.body, id).not.toMatch(/\bpaused?\b/i);
+    }
+    expect(archiveById("GP-05-02")?.body).not.toMatch(/fourteen-day pause/i);
+  });
+
+  it("gives every human document a source", () => {
+    for (const event of DEFAULT_EVENTS) {
+      if (event.voice !== "human") continue;
+      expect(event.attribution, event.id).toBeDefined();
+    }
+  });
+
+  it("keeps ISAC free of human speech in the body as well as the lore", () => {
+    const contractions =
+      /\b(don't|can't|won't|isn't|aren't|it's|we're|they're|hasn't|haven't|doesn't|didn't|I'm|I've|we've|you're|you've)\b/i;
+    for (const event of DEFAULT_EVENTS) {
+      if (event.voice !== "isac") continue;
+      expect(event.body, event.id).not.toMatch(contractions);
     }
   });
 });
