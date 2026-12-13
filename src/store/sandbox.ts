@@ -373,6 +373,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
           trust: live.trust,
           trustGovernment: live.trustGovernment,
           trustPublicHealth: live.trustPublicHealth,
+          params: live.params,
           interventions: live.interventions,
         },
       });

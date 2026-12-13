@@ -155,6 +155,8 @@ export class OutbreakEngine {
           resolveTrust(this.config, "medical") + publicHealthDelta,
         );
       }
+      const params = record.effects?.params;
+      if (params) this.setParams(params);
       const measure = record.effects?.measure;
       if (measure) {
         // Enact the measure for its duration, replacing any active entry of
@@ -196,6 +198,10 @@ export class OutbreakEngine {
 
   setStrain(value: number): void {
     this.config = { ...this.config, strain: Math.max(0, value) };
+  }
+
+  setParams(params: Partial<DiseaseParams>): void {
+    this.config = { ...this.config, params: { ...this.config.params, ...params } };
   }
 
   private driftTrust(day: number): void {

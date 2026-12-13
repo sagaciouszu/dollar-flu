@@ -1,7 +1,11 @@
 import { PATCH_META, POPULATION_ROWS } from "@/data/populations";
+import { TEST_CONFIG, TEST_PARAMS } from "@/sim/__tests__/helpers";
 import { emptyEpi } from "@/sim/aggregate";
+import { OutbreakEngine } from "@/sim/engine";
 import { DEFAULT_EVENTS, type EventContext, type EventMemory, evaluateEvents } from "@/sim/events";
+import { combinedModifier } from "@/sim/interventions";
 import { archiveById } from "@/sim/model/archive";
+import { patchRt } from "@/sim/rt";
 import { buildPatchTree } from "@/sim/tree";
 import type { Intervention } from "@/sim/types";
 
@@ -16,10 +20,11 @@ const context = (opts: {
   entries?: Intervention[];
   trustPublicHealth?: number;
   vaccineEfficacy?: number;
+  deaths?: number;
 }): EventContext => ({
   day: opts.day,
   tree,
-  aggregate: () => emptyEpi(),
+  aggregate: () => ({ ...emptyEpi(), d: opts.deaths ?? 0 }),
   capacity: () => 1e9,
   interventions: new Set((opts.entries ?? []).map((entry) => entry.kind)),
   entries: opts.entries ?? [],
@@ -102,6 +107,62 @@ describe("vaccine arc behaviour", () => {
     expect(setback?.effects?.measure?.kind).toBe("massVax");
     expect(setback?.effects?.measure?.strength).toBe(0);
     expect(setback?.effects?.trustPublicHealth).toBeLessThan(0);
+  });
+
+  it("credits a real efficacy on retrial success and keeps it low on failure", () => {
+    const success = byId("vaccine-retrial-success");
+    const failure = byId("vaccine-retrial-result");
+    expect(success?.effects?.params?.vaccineEfficacy).toBe(0.45);
+    expect(failure?.effects?.params?.vaccineEfficacy).toBeUndefined();
+  });
+
+  it("makes mass vaccination move Rt once the retrial succeeds", () => {
+    const efficacy = byId("vaccine-retrial-success")?.effects?.params?.vaccineEfficacy ?? 0;
+    const config = {
+      ...TEST_CONFIG,
+      adherenceDecay: false,
+      interventions: [{ kind: "massVax" as const, startDay: 0, strength: 1 }],
+      params: { ...TEST_PARAMS, vaccineEfficacy: 0 },
+    };
+    const state = { ...emptyEpi(), s: 500_000, i: [1_000, 0, 0] };
+    const before = patchRt(state, 1_000_000, config.params, combinedModifier(config, 10));
+    const afterConfig = {
+      ...config,
+      params: { ...config.params, vaccineEfficacy: efficacy },
+    };
+    const after = patchRt(state, 1_000_000, afterConfig.params, combinedModifier(afterConfig, 10));
+    expect(after).toBeLessThan(before);
+    expect(after / before).toBeCloseTo(1 - 0.35 * efficacy, 10);
+  });
+
+  it("applies the retrial efficacy to a running campaign", () => {
+    const engine = new OutbreakEngine(tree, {
+      ...TEST_CONFIG,
+      params: { ...TEST_PARAMS, vaccineEfficacy: 0 },
+      interventions: [{ kind: "massVax", startDay: 0, strength: 1 }],
+      trustPublicHealth: 1,
+    });
+    engine.runTo(60);
+    expect(
+      engine.attribution().find((entry) => entry.kind === "massVax")?.deltaRt ?? 0,
+    ).toBeCloseTo(0, 10);
+    engine.runTo(110);
+    expect(engine.events().some((event) => event.id === "vaccine-retrial-success")).toBe(true);
+    expect(engine.configRef.params.vaccineEfficacy).toBe(0.45);
+    expect(
+      engine.attribution().find((entry) => entry.kind === "massVax")?.deltaRt ?? 0,
+    ).toBeLessThan(0);
+  });
+
+  it("offers the mandate only once the vaccine can protect someone", () => {
+    const campaign: Intervention = { kind: "massVax", startDay: 100, strength: 0.45 };
+    const at = (vaccineEfficacy: number) =>
+      fired(
+        context({ day: 120, entries: [campaign], vaccineEfficacy, deaths: 20_000 }),
+        memory(["vaccine-release"]),
+      );
+    expect(at(0)).not.toContain("inoculation-mandate");
+    expect(at(0.45)).toContain("inoculation-mandate");
   });
 
   it("caps the arc at two retrials across both outcome branches", () => {

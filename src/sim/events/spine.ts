@@ -327,10 +327,11 @@ export const SPINE_EVENTS: EventDef[] = [
     level: 1,
     patch: "US-MD",
     title: "Retrial authorised",
-    body: "The board authorises a second campaign on the candidate developed from the New York samples, and the board reads the trial from the campaign's start day. Enrolment is voluntary, the first result is printed on the consent page, and no site opens until its cold chain is certified. Doses are the constraint: the candidate is being produced in converted facilities at a fraction of the demand, and the campaign that follows will be a cohort, not a country. If the candidate protects, the record will show it. If it does not, the board will say so in the same forum it used for the first result.",
+    body: "The board authorises a second campaign on the candidate developed from the New York samples, and the board reads the trial from the campaign's start day. The stockpile product stays suspended. Enrolment is voluntary, the first result is printed on the consent page, and the sites open as each cold chain is certified. Doses are the constraint: the candidate is being produced in converted facilities at a fraction of the demand, and the campaign that follows will be a cohort, not a country. If the candidate protects, the record will show it. If it does not, the board will say so in the same forum it used for the first result.",
     severity: "info",
     requires: ["vaccine-trial-failure"],
     when: () => true,
+    effects: { measure: { kind: "massVax", strength: 0.2, days: 120 } },
   },
   {
     id: "tv-segment",

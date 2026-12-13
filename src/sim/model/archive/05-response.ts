@@ -18,7 +18,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       ),
       src("section 6 (wiki: doses vaulted under the White House; recovered at Tidal Basin)"),
     ],
-    body: "Analyst assessment: the countermeasure line runs through Dr. Jessica Kandel's vaccine research on New York samples, and vaccine is the accurate word. Evidence: secondary sources only for the research chain, canon for the failure of the stockpile product. The candidate is a new vaccine in early testing, not a broad-spectrum antiviral, and no document in this archive should promise protection the trials have not shown. The antiviral story circulates in parallel, usually as a rumour with a dose count attached. Unknown: production yield and who authorised the vaulting. Confidence: moderate on the chain, low on the outcome. Recommendation: brief the candidate as unproven, and the antiviral as unproven and unavailable.",
+    body: "Analyst assessment: the countermeasure line runs through Dr. Jessica Kandel's vaccine research on New York samples, and vaccine is the accurate word. Evidence: secondary sources only for the research chain, canon for the failure of the stockpile product. The candidate is a new vaccine in early testing, not a broad-spectrum antiviral, and no document in this archive should promise more protection than the latest readout has shown. The antiviral story circulates in parallel, usually as a rumour with a dose count attached. Unknown: production yield and who authorised the vaulting. Confidence: moderate on the chain, low on the outcome. Recommendation: brief the candidate at the value the latest readout supports, and the antiviral as unproven and unavailable.",
   },
   {
     id: "GP-05-02",
@@ -37,7 +37,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       ),
       src("section 2 (existing smallpox vaccines ineffective against Variola chimera)"),
     ],
-    body: "Analyst assessment: the stockpile release is a failure with a paper trail, evidence high. The existing smallpox vaccine produced no measurable protection against the chimera: breakthrough cases appear in vaccinated cohorts, the ring protocol is suspended, and the mass campaign outcome is no effect. Antibody recognition failed and the drift is continuous. Severe adverse events forced a fourteen-day suspension of the campaign, and the protection total is frozen where it stood when the sites went dark. Unknown: how much of the adverse-event signal is causal. Confidence: high on ineffectiveness, low on the adverse events. Recommendation: do not resume the campaign unchanged.",
+    body: "Analyst assessment: the stockpile release is a failure with a paper trail, evidence high. The existing smallpox vaccine produced no measurable protection against the chimera: breakthrough cases appear in vaccinated cohorts, the ring protocol is suspended, and the mass campaign outcome is no effect. Antibody recognition failed and the drift is continuous. Severe adverse events forced a fourteen-day suspension of the campaign. The stockpile product's protection is zero, not low: no campaign on it can raise the number. A candidate built from the New York samples is the only path to a non-zero value, and it starts at zero until a readout earns more. Unknown: how much of the adverse-event signal is causal. Confidence: high on ineffectiveness, low on the adverse events. Recommendation: do not resume the stockpile campaign.",
   },
   {
     id: "GP-05-03",
@@ -102,7 +102,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (wiki: Kandel's vaccine research fed the candidate vaccine)"),
       src("section 2 (canon: a new vaccine was in early testing)"),
     ],
-    body: "Retrial protocol, annex B, distributed to medical wing leads. The board authorises a second campaign using the candidate developed from the New York samples, on three conditions. First, enrolment is voluntary and written, with the failure of the stockpile product printed on the consent page in the same type size as the benefits. Second, every site reports adverse events weekly, and the board reads them before it reads efficacy. Third, the campaign does not begin until cold chain capacity for the full course is confirmed at each site. The board has been wrong about trucks before. If the candidate protects, the record will show it. If it does not, the board will say so in the same forum it used for the first result.",
+    body: "Retrial protocol, annex B, distributed to medical wing leads. The board authorises a second campaign using the candidate developed from the New York samples, on three conditions. First, enrolment is voluntary and written, with the failure of the stockpile product printed on the consent page in the same type size as the benefits. Second, every site reports adverse events weekly, and the board reads them before it reads efficacy. Third, each site opens only when cold chain capacity for the full course is confirmed there. The board has been wrong about trucks before. If the candidate protects, the record will show it. If it does not, the board will say so in the same forum it used for the first result.",
   },
   {
     id: "GP-05-08",
@@ -117,7 +117,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (wiki: the candidate developed from Kandel's research and NYC samples)"),
       src("section 6 (wiki: production limited by the perfusion bioreactor and cold chain)"),
     ],
-    body: "Analyst assessment: the second readout is ambiguous, and the board has treated it as good news. Hospital admissions among recipients separate from the comparison group, but the margin's confidence interval still includes zero; the death curve separates later and less cleanly. The campaign continues on a dose strength that no trial has shown to protect anyone. Evidence: low for protection, high for uncertainty. Unknown: durability, and whether the next drift outruns whatever this is. Recommendation: keep extending the trial and keep the null result beside the positive one. The archive does not get to keep only the flattering page.",
+    body: "Analyst assessment: the second readout is a signal, and the board has credited it as partial efficacy. Hospital admissions among recipients separate from the comparison group, but the margin's confidence interval still includes a small effect; the death curve separates later and less cleanly. The campaign continues at the credited value, well below the protection a working vaccine is expected to give, and the board has not briefed it as sterilising. Evidence: low for the size of protection, moderate for the direction in this cohort. Unknown: durability, and whether the next drift outruns it. Recommendation: keep the trial open, quote the interval, and keep the null result beside the positive one.",
   },
   {
     id: "GP-05-09",
@@ -150,7 +150,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (wiki: Kandel's vaccine research fed the candidate vaccine)"),
       src("section 2 (canon: a new vaccine was in early testing)"),
     ],
-    body: 'Diary page, undated, found in a Queens shelter. "I volunteered for the second campaign on a Tuesday. They took my name, my address, and a phone number I no longer have a phone for. The notice said the sites would open when the doses came. I walked past the school every day for two weeks. The nurses were there, the cold boxes were there, the chairs were stacked. Nobody opened the doors. My neighbour says the board never asked for us. I keep the notice folded in my pocket. It is the only proof I was willing."',
+    body: 'Diary page, undated, found in a Queens shelter. "I volunteered for the second campaign on a Tuesday. They took my name, my address, and a phone number I no longer have a phone for. The notice said the sites would open when the doses came. They opened for a while. Then the doors were closed again with the notice still taped to them, and the nurse said the board had stopped reading the cohort. My neighbour says it never counted. I keep the notice folded in my pocket. It is the only proof I was willing."',
   },
   {
     id: "GP-05-11",
@@ -200,7 +200,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: failed vaccine and later antiviral in the response chain)"),
       src("section 2 (canon: existing vaccines ineffective; drift)"),
     ],
-    body: "The desk keeps two countermeasure files and the briefs keep merging them. The vaccination file holds a failed stockpile product, a candidate vaccine in early testing, and no measured efficacy for the candidate. The antiviral file holds a rumour: a broad-spectrum drug, secondary sources only, no dose in this city and no trial this desk can read. Confidence is high on the failure, moderate on the candidate, low on the antiviral. If a briefing needs one sentence: the vaccine is the campaign, the antiviral is the story people tell about the campaign. Use the words accordingly.",
+    body: "The desk keeps two countermeasure files and the briefs keep merging them. The vaccination file holds a failed stockpile product, a candidate vaccine in early testing, and no measured efficacy for the candidate until a readout earns one. The antiviral file holds a rumour: a broad-spectrum drug, secondary sources only, no dose in this city and no trial this desk can read. Confidence is high on the failure, moderate on the candidate, low on the antiviral. If a briefing needs one sentence: the vaccine is the campaign, the antiviral is the story people tell about the campaign. Use the words accordingly.",
   },
   {
     id: "GP-05-14",
@@ -280,7 +280,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       src("section 2 (canon: efficacy and drift)"),
       src("section 9 (the sim's vaccine efficacy model)"),
     ],
-    body: "Analyst assessment: vaccine efficacy is a multiplier, and the multiplier here is zero. Evidence: high that the stockpile product shows no protection, moderate that the candidate's early signal is real. The arithmetic is unforgiving: a 40% efficacious vaccine given to 20% of the population removes eight points of transmission at most, and a 0% vaccine removes none no matter how many doses are administered. Unknown: whether the candidate will move the number. Confidence: high on the first, low on the second. Recommendation: stop counting doses as if they were protection, and report doses administered and infections prevented side by side.",
+    body: "Analyst assessment: vaccine efficacy is a multiplier, and the stockpile product's multiplier is zero. Evidence: high that the stockpile product shows no protection, moderate that the candidate's early signal is real. The arithmetic is unforgiving: a 40% efficacious vaccine given to 20% of the population removes eight points of transmission at most, and a 0% vaccine removes none no matter how many doses are administered. The candidate earns a partial value only when a readout supports it; until then the number stays zero. Unknown: how durable the candidate's value is. Confidence: high on the first, low on the second. Recommendation: stop counting doses as if they were protection, and report doses administered and infections prevented side by side.",
   },
   {
     id: "GP-05-19",
@@ -328,7 +328,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: mass vaccination and contested authority)"),
       src("section 9 (the sim's mandatory vaccination measure)"),
     ],
-    body: "Analyst assessment: a vaccination mandate is a legal instrument resting on a product with no measured efficacy, and that is the whole problem. Evidence: high that mandates raise uptake, high that this product does not protect, moderate that the mandate is lawful. The measure multiplies compliance by efficacy, so a mandate on a zero-efficacy product produces zero benefit and a measurable cost in trust. Unknown: whether the candidate changes the arithmetic. Confidence: high on the multiplication, moderate on the trust cost. Recommendation: do not mandate a product the trial board cannot defend, and if the order comes from above, put in writing who signed it.",
+    body: "Analyst assessment: a vaccination mandate is a legal instrument resting on whatever efficacy the product has actually shown, and that is the whole problem. Evidence: high that mandates raise uptake, high that the stockpile product does not protect, moderate that the candidate's partial value holds, moderate that the mandate is lawful. The measure multiplies compliance by efficacy, so a mandate on a zero-efficacy product produces zero benefit and a measurable cost in trust; a mandate on a partial product produces a partial benefit and the same cost. Unknown: whether the candidate's value survives the next drift. Confidence: high on the multiplication, moderate on the trust cost. Recommendation: do not mandate a product the trial board cannot defend, and if the order comes from above, put in writing who signed it.",
   },
   {
     id: "GP-05-22",

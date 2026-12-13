@@ -47,6 +47,15 @@ it("introduces a system once, staged, and never repeats it", () => {
   }
 });
 
+it("mirrors an event-driven parameter change into the live config", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  store.getState().applyPreset("canon");
+  store.getState().engine.setParams({ vaccineEfficacy: 0.45 });
+  store.getState().stepOnce();
+  expect(store.getState().config.params.vaccineEfficacy).toBe(0.45);
+  expect(store.getState().initialConfig.params.vaccineEfficacy).toBe(0);
+});
+
 it("keeps the initial config fixed while the live config changes", () => {
   const store = createSandboxStore({ seed: () => 7 });
   store.getState().applyPreset("canon");

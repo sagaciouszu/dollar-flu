@@ -750,7 +750,7 @@ export const MIRROR_EVENTS: EventDef[] = [
     related: ["GP-05-02", "GP-05-04"],
     level: 1,
     title: "Vaccine safety shock",
-    body: "Reports of severe adverse events following vaccination trigger a safety shock. Confidence in public-health authorities falls, and the mass vaccination campaign is suspended for fourteen days. The suspension ends the current campaign: no site reopens unless the desk orders a new one.",
+    body: "Reports of severe adverse events following vaccination trigger a safety shock. Confidence in public-health authorities falls, and the mass vaccination campaign stops. The sites stay dark through fourteen days of review, and the campaign does not reopen when the review ends: the remaining doses go to ring use and the queue is told to go home. The next campaign will be judged before it is read out.",
     severity: "danger",
     nature: "emergent",
     when: (ctx) => {
@@ -810,7 +810,7 @@ export const MIRROR_EVENTS: EventDef[] = [
     related: ["GP-05-07", "GP-05-08"],
     level: 1,
     title: "The retrial is never claimed",
-    body: "Analyst assessment: the board authorised a second campaign and no campaign is running. The enrolment sites are staffed, the cold chain is certified, and the doses are sitting. A held order is still a decision; this one is costing the only cohort that volunteered.",
+    body: "Analyst assessment: the board authorised a second campaign and no campaign is running. Whether it closed before the readout or after it, the cohort is not being dosed and the sites are dark. The cold chain is certified and the remaining doses are sitting. A closed trial is still a decision; this one is costing the only cohort that volunteered.",
     severity: "warning",
     requires: ["vaccine-retrial-offer"],
     when: (ctx) => !massVaxPresent(ctx),

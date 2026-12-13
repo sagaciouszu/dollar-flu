@@ -217,6 +217,7 @@ export interface EventEffects {
   trustGovernment?: number;
   trustPublicHealth?: number;
   measure?: EventMeasureEffect;
+  params?: Partial<DiseaseParams>;
 }
 
 export interface EventRecord {
