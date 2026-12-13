@@ -36,6 +36,8 @@ export interface MapLayersProps {
   level: Level;
   tree: PatchTree;
   selected: PatchId | null;
+  /** The region the index strip points at: a ring, not a selection. */
+  highlighted?: PatchId | null;
   focusedMilestone: string | null;
   pulseMilestone?: string | null;
   onMilestoneSelect?: (id: string) => void;
@@ -59,6 +61,7 @@ export function MapLayers({
   level,
   tree,
   selected,
+  highlighted = null,
   focusedMilestone,
   pulseMilestone,
   onMilestoneSelect,
@@ -103,6 +106,7 @@ export function MapLayers({
           projection={projection}
           fillFor={fillFor}
           selected={selected}
+          highlighted={highlighted}
           onSelect={select}
           onMilestoneSelect={onMilestoneSelect}
           pulseMilestone={pulseMilestone}
@@ -166,6 +170,7 @@ export function MapLayers({
           pathFor={projection.path}
           fillFor={fillFor}
           selected={selected}
+          highlighted={highlighted}
           onSelect={select}
           onHover={handleHover}
         />

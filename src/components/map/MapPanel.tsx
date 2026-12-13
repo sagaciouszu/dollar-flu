@@ -1,10 +1,11 @@
-import { type MouseEvent, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { lensFillFor } from "@/components/map/lens-fill";
 import type { MapLens } from "@/components/map/lenses";
 import { MapChrome } from "@/components/map/MapChrome";
 import { MapLayers } from "@/components/map/MapLayers";
 import type { MapPanelProps } from "@/components/map/useMapData";
 import { EMPTY_FLOW, HEIGHT, useMapData, WIDTH } from "@/components/map/useMapData";
+import { useMapHover } from "@/components/map/useMapHover";
 import { useMapZoom } from "@/components/map/useMapZoom";
 import { Frame } from "@/components/shd/kit";
 import { epiTotal } from "@/sim/disease";
@@ -36,7 +37,9 @@ export function MapPanel({
 }: MapPanelProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
-  const [hover, setHover] = useState<{ id: PatchId; x: number; y: number } | null>(null);
+  const { hover, handleHover, clearHover } = useMapHover(containerRef);
+  /** The region the index strip points at: a ring on the map, not a selection. */
+  const [highlighted, setHighlighted] = useState<PatchId | null>(null);
   const [hiddenLayers, setHiddenLayers] = useState<Set<string>>(() => new Set());
   const [lens, setLens] = useState<MapLens>("infection");
   const zoom = useMapZoom({ level, svgRef, width: WIDTH, height: HEIGHT });
@@ -44,8 +47,8 @@ export function MapPanel({
   useEffect(() => {
     // Referenced so the dependency is honest: the reset is triggered by `level`.
     void level;
-    setHover(null);
-  }, [level]);
+    clearHover();
+  }, [level, clearHover]);
   // Legend-driven layer switches: a hidden layer is dimmed to the background.
   const dim = (kind: string) =>
     `transition-opacity duration-200 motion-reduce:transition-none ${hiddenLayers.has(kind) ? "opacity-20" : ""}`;
@@ -56,18 +59,6 @@ export function MapPanel({
       else next.add(kind);
       return next;
     });
-  const handleHover = (id: PatchId | null, event?: MouseEvent) => {
-    if (!id) {
-      setHover(null);
-      return;
-    }
-    const rect = containerRef.current?.getBoundingClientRect();
-    setHover({
-      id,
-      x: event ? event.clientX - (rect?.left ?? 0) : 24,
-      y: event ? event.clientY - (rect?.top ?? 0) : 24,
-    });
-  };
   const select = (id: PatchId) => {
     if (!zoom.clickSuppressed()) onSelect(id);
   };
@@ -93,6 +84,7 @@ export function MapPanel({
     view: zoom.view,
     inverse: zoom.inverse,
   });
+
   return (
     <Frame stacked dense className="min-h-0 flex-1">
       <MapChrome
@@ -114,6 +106,12 @@ export function MapPanel({
         contactModifier={contactModifier}
         hiddenLayers={hiddenLayers}
         toggleLayer={toggleLayer}
+        trust={trust}
+        strain={strain}
+        militarized={militarized}
+        highlightedRegion={highlighted}
+        onRegionHover={setHighlighted}
+        onSelectRegion={select}
         alert={alert}
       >
         <MapLayers
@@ -121,6 +119,7 @@ export function MapPanel({
           level={level}
           tree={tree}
           selected={selected}
+          highlighted={highlighted}
           focusedMilestone={focusedMilestone}
           pulseMilestone={pulseMilestone}
           onMilestoneSelect={onMilestoneSelect}

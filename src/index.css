@@ -237,6 +237,11 @@
     stroke: #f4ffff;
     stroke-opacity: 0.6;
   }
+  .map-region.highlighted {
+    stroke: #f4ffff;
+    stroke-opacity: 0.85;
+    stroke-width: 1.2;
+  }
   .map-region.selected {
     stroke: #f4ffff;
     stroke-opacity: 1;

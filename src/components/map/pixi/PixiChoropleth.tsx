@@ -42,6 +42,8 @@ export interface PixiChoroplethProps {
   projection: ProjectedMap;
   fillFor: (id: PatchId, state: PatchEpi, population: number) => string;
   selected: PatchId | null;
+  /** The region the index strip points at: a brighter hairline, not a selection. */
+  highlighted?: PatchId | null;
   onSelect: (id: PatchId) => void;
   onMilestoneSelect?: (id: string) => void;
   /** Milestone that just arrived: its pin carries one pulse ring. */
@@ -315,11 +317,16 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
       if (globeProjection) geoPath(globeProjection, geoContext(surface))(region.feature);
       else current.projection.contextPath(geoContext(surface))(region.feature);
       const active = region.patchId === current.selected;
+      const pointed = region.patchId === current.highlighted;
       graphics.setFillStyle({
         color: current.fillFor(region.patchId, current.epiFor(region.patchId), region.population),
       });
       graphics.fill();
-      graphics.setStrokeStyle({ width: active ? 2 : 0.8, color: active ? 0xffffff : 0x9aa2a8 });
+      graphics.setStrokeStyle({
+        width: active ? 2 : pointed ? 1.2 : 0.8,
+        color: active || pointed ? 0xffffff : 0x9aa2a8,
+        alpha: pointed && !active ? 0.85 : 1,
+      });
       graphics.stroke();
     }
 
@@ -635,9 +642,10 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
     void props.fillFor;
     void props.epiFor;
     void props.selected;
+    void props.highlighted;
     void props.view;
     draw();
-  }, [ready, draw, props.fillFor, props.epiFor, props.selected, props.view]);
+  }, [ready, draw, props.fillFor, props.epiFor, props.selected, props.highlighted, props.view]);
 
   const mapData = props.mapData;
   const baseLabels = mapData

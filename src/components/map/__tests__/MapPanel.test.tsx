@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MapPanel } from "@/components/map/MapPanel";
 import { PATCH_META, POPULATION_ROWS } from "@/data/populations";
 import { emptyEpi } from "@/sim/aggregate";
@@ -13,6 +13,24 @@ const props = {
   onSelect: () => {},
   onLevelChange: () => {},
 };
+
+it("lists the top regions under the lens and points the map at them on hover", () => {
+  const { container } = render(<MapPanel {...props} level={2} />);
+  const chips = within(screen.getByLabelText("Region index")).getAllByRole("button");
+  expect(chips).toHaveLength(5);
+  expect(container.querySelectorAll("path.map-region.highlighted")).toHaveLength(0);
+  fireEvent.mouseEnter(chips[0]);
+  expect(container.querySelectorAll("path.map-region.highlighted")).toHaveLength(1);
+  fireEvent.mouseLeave(chips[0]);
+  expect(container.querySelectorAll("path.map-region.highlighted")).toHaveLength(0);
+});
+
+it("selects a region from the index strip", () => {
+  const onSelect = vi.fn();
+  render(<MapPanel {...props} level={2} onSelect={onSelect} />);
+  fireEvent.click(within(screen.getByLabelText("Region index")).getAllByRole("button")[0]);
+  expect(onSelect).toHaveBeenCalledTimes(1);
+});
 
 it("keeps MapPanel under 150 lines", async () => {
   const source = readFileSync("src/components/map/MapPanel.tsx", "utf8");

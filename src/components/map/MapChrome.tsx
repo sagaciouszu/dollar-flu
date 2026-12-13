@@ -3,6 +3,8 @@ import { useSituationReadout } from "@/components/command/ConditionInstrument";
 import { SectionHeading } from "@/components/dashboard/SectionHeading";
 import { MAP_LENSES, type MapLens } from "@/components/map/lenses";
 import { MapLegend } from "@/components/map/MapLegend";
+import { RegionIndexStrip } from "@/components/map/RegionIndexStrip";
+import { type RegionIndexEntry, topRegions } from "@/components/map/region-index";
 import { LEVEL_LABELS, type MapData } from "@/components/map/useMapData";
 import { Map as MapIcon, Maximize, Minimize, Minus, Plus, Scan } from "@/components/shd/icons";
 import { FrameHeader, FramePanel, Keycap, StatusTag, TabStrip } from "@/components/shd/kit";
@@ -10,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { formatCompact } from "@/lib/series";
 import { STATUS, statusOfLoad } from "@/lib/status";
 import { activeOf } from "@/sim/aggregate";
+import { epiTotal } from "@/sim/disease";
 import type { CashPressure } from "@/sim/money";
 import { patchRt } from "@/sim/rt";
 import type { DiseaseParams, Level, PatchEpi, PatchId, PatchTree } from "@/sim/types";
@@ -34,6 +37,15 @@ export interface MapChromeProps {
   contactModifier?: number;
   hiddenLayers: ReadonlySet<string>;
   toggleLayer: (kind: string) => void;
+  /** Government trust 0-1: the compliance lens's only input. */
+  trust?: number;
+  /** Social strain 0-100+: one input of the civil-order lens. */
+  strain?: number;
+  /** Guard deployment stands: suppresses the civil-order read while active. */
+  militarized?: boolean;
+  highlightedRegion?: PatchId | null;
+  onRegionHover?: (id: PatchId | null) => void;
+  onSelectRegion?: (id: PatchId) => void;
   alert?: ReactNode;
   children: ReactNode;
 }
@@ -69,6 +81,12 @@ export function MapChrome({
   contactModifier = 1,
   hiddenLayers,
   toggleLayer,
+  trust = 0.5,
+  strain = 0,
+  militarized = false,
+  highlightedRegion = null,
+  onRegionHover,
+  onSelectRegion,
   alert,
   children,
 }: MapChromeProps) {
@@ -82,6 +100,22 @@ export function MapChrome({
 
   const { cash } = useSituationReadout();
   const cashStamp = cashCue(cash);
+  // The board-width index ranks with the same lensValue the fill paints, so
+  // the strip and the map cannot disagree about what matters under a lens.
+  const world = epiFor(tree.worldId);
+  const regionIndex: RegionIndexEntry[] = onSelectRegion
+    ? topRegions({
+        nodes,
+        tree,
+        epiFor,
+        lens,
+        capacityPer100k: params?.capacityPer100k ?? 0,
+        trust,
+        recoveredShare: world.r / Math.max(1, epiTotal(world)),
+        strain,
+        militarized,
+      })
+    : [];
   const hovered = hover ? { node: tree.nodes.get(hover.id), state: epiFor(hover.id) } : null;
   const hoveredPopulation = hover ? Math.max(1, tree.nodes.get(hover.id)?.population ?? 1) : 1;
   const hoveredRt =
@@ -260,6 +294,14 @@ export function MapChrome({
               />
             </div>
           </div>
+        )}
+        {onSelectRegion && (
+          <RegionIndexStrip
+            entries={regionIndex}
+            highlighted={highlightedRegion}
+            onHover={onRegionHover}
+            onSelect={onSelectRegion}
+          />
         )}
       </FramePanel>
     </>

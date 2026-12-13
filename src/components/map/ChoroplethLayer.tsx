@@ -12,6 +12,8 @@ interface ChoroplethLayerProps {
   /** The active lens fill for one region. */
   fillFor: (id: PatchId, state: PatchEpi, population: number) => string;
   selected: PatchId | null;
+  /** The region the index strip points at: a ring, not a selection. */
+  highlighted?: PatchId | null;
   onSelect: (id: PatchId) => void;
   onHover?: (id: PatchId | null, event?: MouseEvent) => void;
 }
@@ -24,6 +26,7 @@ export function ChoroplethLayer({
   pathFor,
   fillFor,
   selected,
+  highlighted = null,
   onSelect,
   onHover,
 }: ChoroplethLayerProps) {
@@ -59,7 +62,7 @@ export function ChoroplethLayer({
           <g key={region.patchId}>
             <path
               d={region.path}
-              className={`map-region${region.patchId === selected ? " selected" : ""}`}
+              className={`map-region${region.patchId === selected ? " selected" : ""}${region.patchId === highlighted ? " highlighted" : ""}`}
               fill={fillFor(region.patchId, state, region.population)}
               tabIndex={0}
               role="button"
