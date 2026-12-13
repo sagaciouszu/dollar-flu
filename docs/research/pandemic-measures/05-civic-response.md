@@ -1,6 +1,6 @@
 # 05 - Civic response: compliance, trust, protest, misinformation and enforcement
 
-**Project:** Dollar Flu / Outbreak Sandbox (`/home/sredshaw/Work/doller-flu-uno`)
+**Project:** Dollar Flu / Outbreak Sandbox (`the project checkout`)
 **Task:** Pandemic Measures research plan, Task 5 - how people and institutions actually respond: adherence, trust, protest, misinformation, fines and arrests, and vaccine hesitancy.
 **Date:** 2026-12-10
 **Scope:** Research only. No `src/`, `scripts/`, `.research/` or `docs/superpowers/` file was modified. No raw data files were produced; every source is cited by URL.

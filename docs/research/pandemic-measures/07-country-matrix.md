@@ -1,6 +1,6 @@
 # 07 - Country severity matrix: stringency, duration, borders, enforcement and deaths
 
-**Project:** Dollar Flu / Outbreak Sandbox (`/home/sredshaw/Work/doller-flu-uno`)
+**Project:** Dollar Flu / Outbreak Sandbox (`the project checkout`)
 **Task:** Pandemic Measures research plan, Task 7 - the country severity matrix (OxCGRT peaks and duration, border policy, enforcement, deaths per 100k, plus non-COVID comparisons).
 **Date:** 2026-12-10
 **Scope:** Research only. No `src/`, `scripts/`, `.research/` (existing files) or `docs/superpowers/` file was modified. New raw downloads were written to the git-ignored `.research/pandemic-measures/` folder; only this markdown summary is in `docs/research/`.

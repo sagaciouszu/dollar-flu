@@ -1,6 +1,6 @@
 # 04 - Mobility and travel after restrictions
 
-**Project:** Dollar Flu / Outbreak Sandbox (`/home/sredshaw/Work/doller-flu-uno`)
+**Project:** Dollar Flu / Outbreak Sandbox (`the project checkout`)
 **Task:** Pandemic Measures research plan, Task 4 - movement after lockdowns, curfews, border closures, flight bans, visa bans and domestic travel limits.
 **Date:** 2026-12-10
 **Scope:** Research only. No `src/`, `scripts/`, `.research/` or `docs/superpowers/` file was modified. No raw data was downloaded; all sources are cited by URL.

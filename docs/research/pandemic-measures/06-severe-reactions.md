@@ -1,6 +1,6 @@
 # 06 - Severe state responses: hard lockdowns, curfews, seal-ins and abuses
 
-**Project:** Dollar Flu / Outbreak Sandbox (`/home/sredshaw/Work/doller-flu-uno`)
+**Project:** Dollar Flu / Outbreak Sandbox (`the project checkout`)
 **Task:** Pandemic Measures research plan, Task 6 - the harshest state responses (China, curfews and martial-law-like orders, India, Australia, Russia), documented abuses, and a severity scale the simulator can use.
 **Date:** 2026-12-10
 **Scope:** Research only. No `src/`, `scripts/`, `.research/` or `docs/superpowers/` file was modified. No raw data was downloaded; every source is cited by URL.
