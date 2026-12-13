@@ -27,6 +27,16 @@ it("nests a second explanation inside the first", async () => {
   expect(await screen.findByRole("button", { name: /restrictions/i })).toBeInTheDocument();
 });
 
+it("exposes the nested explanation to assistive tech", async () => {
+  renderTip();
+  await userEvent.hover(screen.getByRole("button", { name: /strain/i }));
+  // The nested trigger is a pointer affordance; the text itself must be
+  // announced to a keyboard or screen-reader user who cannot reach it.
+  expect(
+    await screen.findByText(/enforcement orders add strain/i, { selector: ".sr-only" }),
+  ).toBeInTheDocument();
+});
+
 it("shows the plain hint when there is no detail", async () => {
   render(
     <TooltipProvider>

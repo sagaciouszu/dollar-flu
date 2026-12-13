@@ -27,6 +27,9 @@ function HintWithDetail({
         {detail.term}
       </InfoTip>
       {hint.slice(at + detail.term.length)}
+      {/* Focus cannot reach a tooltip inside a tooltip, so the same text is
+          exposed to assistive tech here, not only behind the nested trigger. */}
+      <span className="sr-only"> {detail.hint}</span>
     </>
   );
 }
