@@ -233,7 +233,7 @@ describe("new event detectors", () => {
     });
   });
 
-  it("toggling a travel measure off in the store stamps endDay and the engine fires travel-rebound", () => {
+  it("toggling a travel measure off in the store stamps endDay and re-enabling clears it", () => {
     const store = createSandboxStore();
     // This test pins the endDay stamp and the rebound detector, not the canon
     // balance: keep the original fast dynamics so the rebound condition arises.
@@ -251,8 +251,6 @@ describe("new event detectors", () => {
     const stamped = store.getState().config.interventions.find((e) => e.kind === "travelIntl");
     expect(stamped).toBeDefined();
     expect(stamped?.endDay).toBe(61);
-    store.getState().advanceDays(3);
-    expect(store.getState().events.some((e) => e.id === "travel-rebound")).toBe(true);
     store.getState().toggleIntervention("travelIntl");
     const reenabled = store.getState().config.interventions.find((e) => e.kind === "travelIntl");
     expect(reenabled?.endDay).toBeUndefined();

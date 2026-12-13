@@ -134,7 +134,14 @@ export function stepPatch(
   const cashMultiplier = ctx.cashRouteMultiplier ?? 0;
   const pressureFactor = ctx.cashPressureFactor ?? 0;
   if (cashMultiplier > 0 && pressureFactor > 0) {
-    const pFomite = Math.min(1, CASH_FOMITE_K * cashMultiplier * pressureFactor);
+    // Currency is contaminated where people are sick: the route seeds from
+    // the release, then tracks local prevalence instead of the whole planet.
+    const activeCases =
+      next.e.reduce((acc, value) => acc + value, 0) +
+      next.i.reduce((acc, value) => acc + value, 0) +
+      next.h;
+    const prevalence = Math.min(1, activeCases / n);
+    const pFomite = Math.min(1, CASH_FOMITE_K * cashMultiplier * pressureFactor * prevalence);
     fomiteInfections = binomial(
       next.s,
       pFomite,

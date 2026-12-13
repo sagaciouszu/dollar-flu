@@ -35,6 +35,27 @@ describe("money pressure", () => {
     expect(cashRelieved(new Set(["lockdown"]))).toBe(false);
   });
 
+  it("infects through cash only where the outbreak already is", () => {
+    const state = { s: 1_000_000, e: [0, 0, 0], i: [0, 0, 0], h: 0, r: 0, d: 0 };
+    const ctx = {
+      seed: 1,
+      patch: "X",
+      day: 0,
+      contactModifier: 1,
+      cashRouteMultiplier: 100,
+      cashPressureFactor: 1,
+    };
+    const quiet = stepPatch(state, 1_000_000, { ...TEST_PARAMS, r0: 0 }, ctx);
+    expect(quiet.e.reduce((a, b) => a + b, 0)).toBe(0);
+    const active = stepPatch(
+      { ...state, i: [100_000, 0, 0] },
+      1_000_000,
+      { ...TEST_PARAMS, r0: 0 },
+      ctx,
+    );
+    expect(active.e.reduce((a, b) => a + b, 0)).toBeGreaterThan(0);
+  });
+
   it("scales the fomite factor with pressure", () => {
     const calm = cashPressureFactor({ usDeaths: 10, trust: 0.6, strain: 0 });
     const hoarding = cashPressureFactor({ usDeaths: 20_000, trust: 0.4, strain: 20 });
@@ -99,16 +120,18 @@ describe("fomite term in stepPatch", () => {
       ...extra,
     });
 
-  it("seeds infections through cash even with nobody infectious", () => {
+  it("carries no fomite infections without a local outbreak", () => {
+    // Cash was the origin, not a perpetual source: with nobody sick there is
+    // no contaminated currency left to speak of.
     const next = stepSmall(small, { cashRouteMultiplier: 100, cashPressureFactor: 1 });
-    expect(next.s).toBeLessThan(small.s);
-    expect(next.e.reduce((sum, value) => sum + value, 0)).toBeGreaterThan(0);
+    expect(next.s).toBe(small.s);
+    expect(next.e.reduce((sum, value) => sum + value, 0)).toBe(0);
     expect(Math.round(epiTotal(next))).toBe(10_000);
   });
 
   it("infects more as cash pressure rises", () => {
     const runFor = (factor: number): PatchEpi => {
-      let state = small;
+      let state: PatchEpi = { ...small, i: [500, 0, 0] };
       for (let day = 0; day < 20; day++) {
         state = stepSmall(state, { cashRouteMultiplier: 100, cashPressureFactor: factor }, day);
       }
@@ -170,14 +193,21 @@ describe("cash pressure events", () => {
 });
 
 describe("cash route in the engine", () => {
-  it("adds infections beyond contact spread when enabled", () => {
+  it("adds infections beyond contact spread once the outbreak is large", () => {
     const tree = buildPatchTree(POPULATION_ROWS, PATCH_META);
     const params = { ...TEST_PARAMS, r0: 0.5 };
-    const base = { ...TEST_CONFIG, params, trustGovernment: 0.1, strain: 80 };
+    // A substantial outbreak: cash tracks prevalence, so it must be present.
+    const base = {
+      ...TEST_CONFIG,
+      params,
+      trustGovernment: 0.1,
+      strain: 80,
+      initialInfections: 100_000,
+    };
     const off = new OutbreakEngine(tree, { ...base });
     const on = new OutbreakEngine(tree, { ...base, cashRouteMultiplier: 100 });
-    off.runTo(90);
-    on.runTo(90);
+    off.runTo(10);
+    on.runTo(10);
     const infected = (engine: OutbreakEngine): number => {
       const world = engine.aggregate("WORLD");
       return (
