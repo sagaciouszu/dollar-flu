@@ -1,4 +1,5 @@
 import { AMBIENT_EVENTS } from "./ambient";
+import { DECISION_EVENTS } from "./decisions";
 import { MIRROR_EVENTS } from "./mirror";
 import type { EventDef } from "./runtime";
 import { SPINE_EVENTS } from "./spine";
@@ -11,10 +12,31 @@ export {
   evaluateEvents,
 } from "./runtime";
 
-const REGISTRY: EventDef[] = [...SPINE_EVENTS, ...MIRROR_EVENTS, ...AMBIENT_EVENTS];
+const REGISTRY: EventDef[] = [
+  ...SPINE_EVENTS,
+  ...MIRROR_EVENTS,
+  ...AMBIENT_EVENTS,
+  ...DECISION_EVENTS,
+];
 const byId = new Map(REGISTRY.map((def) => [def.id, def]));
 
 const EVENT_ORDER: readonly string[] = [
+  "cordon-line",
+  "cordon-water",
+  "morgue-cold",
+  "morgue-families",
+  "school-term",
+  "school-memorial",
+  "transit-union",
+  "morgue-union",
+  "blame-nurse",
+  "blame-market",
+  "court-order",
+  "court-appeal",
+  "press-brief",
+  "press-embargo",
+  "neighbour-door",
+  "neighbour-block",
   "intro-briefing",
   "intake-note",
   "index-cluster",

@@ -3,6 +3,7 @@ import { BRANCHES, branchFor } from "@/data/threads";
 import type { BranchDef } from "@/lib/threads";
 import type { EventDef } from "@/sim/events";
 import { AMBIENT_EVENTS } from "@/sim/events/ambient";
+import { DECISION_EVENTS } from "@/sim/events/decisions";
 import { MIRROR_EVENTS } from "@/sim/events/mirror";
 import { SPINE_EVENTS } from "@/sim/events/spine";
 import { ARCHIVE_ENTRIES } from "@/sim/model/archive";
@@ -11,7 +12,12 @@ import type { DirectiveId } from "@/sim/types";
 
 type FollowUp = BranchDef["followUps"][number];
 
-const REGISTRY: EventDef[] = [...SPINE_EVENTS, ...MIRROR_EVENTS, ...AMBIENT_EVENTS];
+const REGISTRY: EventDef[] = [
+  ...SPINE_EVENTS,
+  ...MIRROR_EVENTS,
+  ...AMBIENT_EVENTS,
+  ...DECISION_EVENTS,
+];
 const EVENTS: EventDef[] = [...REGISTRY, ...Object.values(STORIES).flatMap((story) => story.beats)];
 const SEEDS = Array.from({ length: 64 }, (_, index) => index);
 

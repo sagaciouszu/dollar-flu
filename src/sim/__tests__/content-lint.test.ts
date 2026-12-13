@@ -4,13 +4,19 @@ import { ACT_ZERO_WINDOW } from "@/lib/pacing";
 import type { BranchDef } from "@/lib/threads";
 import { DEFAULT_EVENTS, type EventDef } from "@/sim/events";
 import { AMBIENT_EVENTS } from "@/sim/events/ambient";
+import { DECISION_EVENTS } from "@/sim/events/decisions";
 import { MIRROR_EVENTS } from "@/sim/events/mirror";
 import { SPINE_EVENTS } from "@/sim/events/spine";
 import { archiveById } from "@/sim/model/archive";
 
 type FollowUp = BranchDef["followUps"][number];
 
-const REGISTRY: EventDef[] = [...SPINE_EVENTS, ...MIRROR_EVENTS, ...AMBIENT_EVENTS];
+const REGISTRY: EventDef[] = [
+  ...SPINE_EVENTS,
+  ...MIRROR_EVENTS,
+  ...AMBIENT_EVENTS,
+  ...DECISION_EVENTS,
+];
 
 const findRequiresCycle = (events: readonly EventDef[]): string[] | undefined => {
   const byId = new Map(events.map((event) => [event.id, event]));
