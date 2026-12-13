@@ -450,6 +450,18 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
     };
   }, []);
 
+  // An alert or the dossier selects a place in the store: the globe turns to
+  // it with the same eased motion a click gives. Flat levels are handled by
+  // the reticle and the shared zoom view, not by moving the map under the player.
+  useEffect(() => {
+    if (!props.globe || !props.selected) return;
+    const region = regions.find((entry) => entry.patchId === props.selected);
+    if (!region) return;
+    const [lon, lat] = geoCentroid(region.feature);
+    targetRef.current = { lon: -lon, lat: -lat };
+    pixiDebug("globe:target", { patchId: props.selected, lon: -lon, lat: -lat });
+  }, [props.globe, props.selected, regions]);
+
   // Pan and zoom belong to the canvas on flat levels: the shared zoom view is
   // the source of truth, and this only feeds it. The globe keeps drag-to-turn.
   useEffect(() => {
