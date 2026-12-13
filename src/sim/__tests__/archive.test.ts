@@ -24,7 +24,7 @@ describe("archive registry", () => {
   it("has unique ids and at least three entries per chapter", () => {
     const ids = ARCHIVE_ENTRIES.map((entry) => entry.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ARCHIVE_ENTRIES.length).toBeGreaterThanOrEqual(18);
+    expect(ARCHIVE_ENTRIES.length).toBeGreaterThanOrEqual(150);
     for (const chapter of CHAPTERS) {
       expect(
         ARCHIVE_ENTRIES.filter((entry) => entry.chapter === chapter.id).length,
@@ -75,12 +75,38 @@ describe("archive registry", () => {
       for (const beat of story.beats) if (beat.lore) expect(beat.archiveId, beat.id).toBeDefined();
   });
 
-  it("makes every entry reachable", () => {
-    const linked = new Set<string>([
+  it("makes every entry reachable from an event link or a cross-link", () => {
+    const reachable = new Set<string>([
       ...DEFAULT_EVENTS.map((e) => e.archiveId).filter((id): id is string => Boolean(id)),
       ...Object.values(CHAPTER_UNLOCK_ENTRY),
     ]);
-    for (const entry of ARCHIVE_ENTRIES) expect(linked.has(entry.id), entry.id).toBe(true);
+    let added = true;
+    while (added) {
+      added = false;
+      for (const entry of ARCHIVE_ENTRIES) {
+        if (reachable.has(entry.id)) continue;
+        if ((entry.related ?? []).some((id) => reachable.has(id))) {
+          reachable.add(entry.id);
+          added = true;
+        }
+      }
+    }
+    for (const entry of ARCHIVE_ENTRIES) expect(reachable.has(entry.id), entry.id).toBe(true);
+  });
+
+  it("recurs named writers across chapters so documents form threads", () => {
+    const writers = ["amara-okafor", "walter-pryce", "rick-valassi", "marisol-vega"];
+    for (const writer of writers) {
+      const entries = ARCHIVE_ENTRIES.filter((entry) => entry.subject.id === writer);
+      expect(entries.length, writer).toBeGreaterThanOrEqual(2);
+      expect(new Set(entries.map((entry) => entry.chapter)).size, writer).toBeGreaterThanOrEqual(2);
+    }
+  });
+
+  it("keeps ISAC fragment style out of analyst entries", () => {
+    for (const entry of ARCHIVE_ENTRIES)
+      if (entry.register === "analyst")
+        expect(entry.body, entry.id).not.toMatch(/Analyst assessment\.\s/);
   });
 
   it("resolves every unlocks eventId to a default event", () => {
@@ -98,6 +124,13 @@ describe("archive registry", () => {
     ];
     for (const entry of ARCHIVE_ENTRIES)
       for (const note of editorNotes) expect(entry.body.includes(note), entry.id).toBe(false);
+  });
+
+  it("marks every entry that unlocks nothing as flavour", () => {
+    for (const entry of ARCHIVE_ENTRIES) {
+      const unlocks = Object.values(entry.unlocks).some((value) => (value?.length ?? 0) > 0);
+      if (!unlocks) expect(entry.flavour, entry.id).toBe(true);
+    }
   });
 
   it("guarantees one unlock entry per chapter, in that chapter", () => {

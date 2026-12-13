@@ -761,7 +761,7 @@ export const BRANCHES: BranchDef[] = [
         severity: "warning",
         level: 1,
         requiresFlag: "vaccination-mandated",
-        archiveId: "GP-05-05",
+        archiveId: "GP-05-02",
       },
       {
         id: "mandate-lapse",
