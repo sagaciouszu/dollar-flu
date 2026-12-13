@@ -20,6 +20,15 @@ it("starts, steps, and clamps seek", () => {
   expect(store.getState().history.at(0)).not.toBeNull();
 });
 
+it("cannot lift the inoculation mandate once ordered", () => {
+  const store = createSandboxStore({ seed: () => 5 });
+  store.getState().start(PRESETS.canon);
+  store.getState().issueDirective("order-mandatory-vax", { eventId: "evt-mandate", level: 1 });
+  expect(store.getState().config.interventions.some((i) => i.kind === "mandatoryVax")).toBe(true);
+  store.getState().toggleIntervention("mandatoryVax", 0);
+  expect(store.getState().config.interventions.some((i) => i.kind === "mandatoryVax")).toBe(true);
+});
+
 it("introduces a system once, staged, and never repeats it", () => {
   const store = createSandboxStore({ seed: () => 3 });
   store.getState().start(PRESETS.canon);

@@ -47,7 +47,10 @@ export const HOLD_TRUST_COST = 0.07;
 export const HOLD_STRAIN_COST = 3;
 
 /** Measures that can never be lifted once enacted: the run keeps their scars. */
-export const PERMANENT_KINDS: ReadonlySet<InterventionKind> = new Set(["guardDeployment"]);
+export const PERMANENT_KINDS: ReadonlySet<InterventionKind> = new Set([
+  "guardDeployment",
+  "mandatoryVax",
+]);
 
 /** Which dossier-rail panel is showing. UI-only, like the archive overlay. */
 export type RailTab = "dossier" | "inbox" | "log";

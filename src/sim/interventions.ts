@@ -60,6 +60,12 @@ export function activeModifiers(
   return out;
 }
 
+const VACCINE_KINDS: ReadonlySet<InterventionKind> = new Set([
+  "massVax",
+  "ringVax",
+  "mandatoryVax",
+]);
+
 export function combinedModifier(
   config: RunConfig,
   day: number,
@@ -69,10 +75,9 @@ export function combinedModifier(
   for (const entry of activeInterventions(config, day)) {
     if (entry.kind === exclude) continue;
     const rawStrength = Math.max(0, Math.min(1, entry.strength));
-    const vaccineScale =
-      entry.kind === "massVax" || entry.kind === "ringVax"
-        ? Math.max(0, Math.min(1, config.params.vaccineEfficacy ?? 1))
-        : 1;
+    const vaccineScale = VACCINE_KINDS.has(entry.kind)
+      ? Math.max(0, Math.min(1, config.params.vaccineEfficacy ?? 1))
+      : 1;
     const strength = rawStrength * vaccineScale;
     const decay =
       config.adherenceDecay === false

@@ -133,7 +133,10 @@ describe("presymptomaticInfectiousness", () => {
 });
 
 describe("vaccineEfficacy", () => {
-  const withVax = (kind: "massVax" | "ringVax", vaccineEfficacy?: number): RunConfig => ({
+  const withVax = (
+    kind: "massVax" | "ringVax" | "mandatoryVax",
+    vaccineEfficacy?: number,
+  ): RunConfig => ({
     ...TEST_CONFIG,
     adherenceDecay: false,
     interventions: [{ kind, startDay: 0, strength: 1 }],
@@ -146,6 +149,11 @@ describe("vaccineEfficacy", () => {
     expect(combinedModifier(withVax("massVax", 1), 10)).toBeCloseTo(1 - 0.35, 10);
     expect(combinedModifier(withVax("ringVax", 0), 10)).toBe(1);
     expect(combinedModifier(withVax("ringVax", 0.5), 10)).toBeCloseTo(1 - 0.15 * 0.5, 10);
+  });
+
+  it("scales the mandatory inoculation by efficacy too", () => {
+    expect(combinedModifier(withVax("mandatoryVax", 0), 10)).toBe(1);
+    expect(combinedModifier(withVax("mandatoryVax", 0.5), 10)).toBeCloseTo(1 - 0.3 * 0.5, 10);
   });
 
   it("defaults to full efficacy when absent", () => {

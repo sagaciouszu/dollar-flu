@@ -107,6 +107,7 @@ const InterventionSchema = z.object({
     "depositGuarantee",
     "reassurance",
     "guardDeployment",
+    "mandatoryVax",
   ]),
   startDay: z.number(),
   endDay: z.number().optional(),
@@ -131,6 +132,7 @@ const DirectiveIdSchema = z.enum([
   "public-address",
   "address-city-major",
   "deploy-guard",
+  "order-mandatory-vax",
 ]);
 
 const ScriptedBeatSchema = z.object({

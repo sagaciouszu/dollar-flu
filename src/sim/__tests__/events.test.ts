@@ -29,6 +29,16 @@ it("opens with the briefing on day 0", () => {
   expect(cluster?.day).toBe(1);
 });
 
+it("offers the inoculation mandate once mass vaccination is under way", () => {
+  const engine = makeEngine({
+    interventions: [{ kind: "massVax", startDay: 0, strength: 1 }],
+  });
+  engine.runTo(120);
+  const mandate = engine.events().find((event) => event.id === "inoculation-mandate");
+  expect(mandate).toBeDefined();
+  expect(mandate?.actions).toContain("order-mandatory-vax");
+});
+
 it("never fires an event before its prerequisite", () => {
   const events = runAndCollect(makeEngine(), 200);
   const dayOf = new Map(events.map((e) => [e.id, e.day]));

@@ -73,6 +73,19 @@ export const MEASURES: Record<InterventionKind, MeasureDef> = {
       note: "Vaccinate the general population at scale; one-off vaccination holds.",
     },
   },
+  mandatoryVax: {
+    kind: "mandatoryVax",
+    label: "Mandatory inoculation",
+    family: "treatment",
+    contactAtFull: 0.3,
+    fatigueHalfLifeDays: Number.POSITIVE_INFINITY,
+    evidence: {
+      provenance: "research",
+      confidence: "medium",
+      source: ".research/human-behaviour.md (NPI evidence)",
+      note: "Compulsory coverage removes susceptibility by force. Modelled under voluntary mass vaccination because refusal and evasion persist.",
+    },
+  },
   schoolClosure: {
     kind: "schoolClosure",
     label: "School closures",

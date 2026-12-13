@@ -358,7 +358,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     register: "analyst",
     provenance: "wiki",
     subject: { kind: "person", id: "jessica-kandel" },
-    unlocks: { eventIds: ["mass-vax", "pandemic-global-vaccine"] },
+    unlocks: { eventIds: ["mass-vax", "pandemic-global-vaccine", "inoculation-mandate"] },
     related: ["GP-05-02", "GP-05-03"],
     sources: [
       DOSSIER +

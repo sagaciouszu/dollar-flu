@@ -37,6 +37,7 @@ export interface ChoicePreview {
 export const STANDING_ORDERS: ReadonlySet<DirectiveId> = new Set([
   "order-lockdown",
   "deploy-guard",
+  "order-mandatory-vax",
 ]);
 
 const TRAVEL_KINDS: ReadonlySet<InterventionKind> = new Set([

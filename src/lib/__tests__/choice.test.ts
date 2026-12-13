@@ -17,6 +17,11 @@ it("marks a standing order permanent", () => {
   expect(previewDirective("order-lockdown", PRESETS.canon).permanent).toBe(true);
 });
 
+it("hold-to-confirms the inoculation mandate as a standing order", () => {
+  expect(STANDING_ORDERS.has("order-mandatory-vax")).toBe(true);
+  expect(previewDirective("order-mandatory-vax", PRESETS.canon).permanent).toBe(true);
+});
+
 describe("rtPreview", () => {
   const state = { ...emptyEpi(), s: 900_000 };
 

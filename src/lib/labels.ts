@@ -13,6 +13,8 @@ export const INTERVENTION_HINTS: Record<InterventionKind, string> = {
   ringVax:
     "Vaccinate the contacts around each known case. Cutting the next generation of spread is the classic smallpox strategy.",
   massVax: "Vaccinate the general population at scale, once doses allow.",
+  mandatoryVax:
+    "Compulsory vaccination. It removes susceptibility by force, so trust and strain pay for it, and it cannot be lifted.",
   schoolClosure: "Close schools to reduce mixing among children and their families.",
   workplace: "Remote work and lower office density to reduce adult contacts.",
   masking: "Masks, hygiene and voluntary caution reduce transmission per contact.",

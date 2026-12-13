@@ -140,6 +140,17 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     strainDelta: 10,
     severity: { restriction: 3, enforcement: 1, legality: 2, coverage: 0.6 },
   },
+  "order-mandatory-vax": {
+    id: "order-mandatory-vax",
+    label: "Mandate inoculation",
+    description:
+      "Agency-wide: compulsory vaccination - contacts down 30%; trust and strain paid for the rest of the run. Cannot be undone",
+    scope: "agency",
+    intervention: { kind: "mandatoryVax", strength: 1 },
+    trustDelta: -0.2,
+    strainDelta: 12,
+    severity: { restriction: 3, enforcement: 3, legality: 3, coverage: 0.9 },
+  },
   "public-address": {
     id: "public-address",
     label: "Address the city",

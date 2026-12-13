@@ -80,7 +80,8 @@ export type InterventionKind =
   | "bankHoliday"
   | "depositGuarantee"
   | "reassurance"
-  | "guardDeployment";
+  | "guardDeployment"
+  | "mandatoryVax";
 
 export type DirectiveId =
   | "suspend-intl-travel"
@@ -98,7 +99,8 @@ export type DirectiveId =
   | "quarantine-arrivals"
   | "public-address"
   | "address-city-major"
-  | "deploy-guard";
+  | "deploy-guard"
+  | "order-mandatory-vax";
 
 /**
  * How hard a measure presses on daily life, separate from its strength.
