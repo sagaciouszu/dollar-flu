@@ -171,13 +171,29 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     body: "Analyst assessment: the sequenced agent is a smallpox-based chimera carrying material from roughly a half-dozen other pathogens, evidence high. Amherst's stated design target was a 90% mortality rate, with the genome digitised and iterated in virtual space before synthesis. Two findings matter operationally. First, incubation was accelerated to seven days and the virus is assessed as infectious while still developing, unlike natural smallpox. Second, rapid genetic drift makes antibody recognition and drug targeting unreliable. Unknown: the exact passage list and the release quantity. Confidence: moderate on design intent, low on exposure scale.",
   },
   {
+    id: "GP-01-04",
+    chapter: "01-bank-notes",
+    title: "Triage note, Mount Sinai",
+    register: "human",
+    provenance: "inference",
+    subject: { kind: "place", id: "new-york" },
+    unlocks: { eventIds: ["intake-note"] },
+    related: ["GP-01-01", "GP-02-02"],
+    sources: [
+      DOSSIER +
+        " section 4 (canon: symptoms emerged across NYC 1-5 December; hospitals overwhelmed)",
+      DOSSIER + " section 1 (canon: seven-day incubation, banknote vector)",
+    ],
+    body: 'Intake note, Mount Sinai emergency department, first week of December, unsigned, hand-written on the triage sheet. "Three in one shift. Fever, rash, bleeding at the gums. One bank teller, one delivery driver, one student. They do not know each other. I asked twice. The resident wanted them in the waiting room and I said no. I have worked here eleven years and never argued with a resident. The rash does not blanch. I wrote that down before I wrote anything else." The bottom of the page is torn away. A second hand has added one word in the margin: "Isolate."',
+  },
+  {
     id: "GP-02-01",
     chapter: "02-seal",
     title: "Analyst assessment: exported cases",
     register: "analyst",
     provenance: "canon",
     subject: { kind: "strain", id: "green-poison" },
-    unlocks: { eventIds: ["us-first-cases", "pandemic-first-export"] },
+    unlocks: { eventIds: ["us-first-cases", "pandemic-first-export", "exported-case"] },
     related: ["GP-01-03", "GP-02-03"],
     sources: [
       DOSSIER +
@@ -195,7 +211,15 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     provenance: "inference",
     subject: { kind: "place", id: "new-york" },
     unlocks: {
-      eventIds: ["er-surge", "schools-closed", "nyc-hospitals-full", "hospital-corridor"],
+      eventIds: [
+        "er-surge",
+        "er-first-surge",
+        "first-measure",
+        "schools-closed",
+        "nyc-hospitals-full",
+        "hospital-corridor",
+        "oxygen-count",
+      ],
     },
     related: ["GP-02-01", "GP-02-03"],
     sources: [
@@ -314,7 +338,7 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
         "pandemic-10m-deaths",
       ],
     },
-    related: ["GP-04-02", "GP-04-03"],
+    related: ["GP-04-02", "GP-04-03", "GP-04-05"],
     sources: [
       DOSSIER +
         " section 4 (lore book: more than 200,000 Manhattan deaths by New Year; 100,000 figure medium confidence)",
@@ -592,6 +616,36 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
     body: 'Cargo manifest, Port of Newark, page two of four. Entries for surgical masks, nitrile gloves, IV fluid and cold-chain crates are each marked delayed in the same block capitals. A handwritten margin note, initials illegible: "Clerk says the ship is anchored offshore. Clerk says the crew is not permitted ashore. Clerk says this is normal now. We are counting what arrived, not what was ordered, and what arrived is short by half." At the bottom, a reefer container is held pending inspection. No signature.',
   },
   {
+    id: "GP-02-07",
+    chapter: "02-seal",
+    title: "List taped in the lobby",
+    register: "human",
+    provenance: "inference",
+    subject: { kind: "place", id: "new-york" },
+    unlocks: { eventIds: ["building-list"] },
+    related: ["GP-02-02"],
+    sources: [
+      DOSSIER + " section 4 (canon: symptoms across NYC; community spread within days)",
+      DOSSIER + " section 8 (wiki survivor texture; the notice is extrapolated)",
+    ],
+    body: 'Notice taped inside the lobby door of a Queens apartment building, ruled on the back of a delivery invoice. Nine apartments, each with a surname and one word: fever, fever, hospital, fever, gone, hospital, fever, no answer, fever. At the bottom, in block capitals: "If your name is on this list, call me before you use the elevator. If your name is not on this list and should be, call me anyway. Do not knock. I will come up." The superintendent signs with an initial and a phone number written over twice.',
+  },
+  {
+    id: "GP-02-08",
+    chapter: "02-seal",
+    title: "311 call log, hour six",
+    register: "human",
+    provenance: "inference",
+    subject: { kind: "place", id: "new-york" },
+    unlocks: { eventIds: ["hotline-log"] },
+    related: ["GP-02-02", "GP-02-07"],
+    sources: [
+      DOSSIER + " section 4 (canon: symptoms across NYC; hospitals overwhelmed within days)",
+      DOSSIER + " section 8 (wiki survivor texture; the log is extrapolated)",
+    ],
+    body: '311 call log, hour six, four entries copied from the screen. 06:12, caller reports fever and a rash, can the patient breathe, yes, advised to go to the nearest emergency department. 06:14, same caller, asks which one, operator reads the list, caller says the nearest one has a line around the block, call logged as advised. 06:31, caller asks whether it is in the water. Operator reads the script: no information at this time. 06:47, caller is a nurse off shift, asks for the number the hospital is supposed to answer. The operator gives her the same number. A supervisor has added one line at the bottom: "Do not promise a bed."',
+  },
+  {
     id: "GP-03-04",
     chapter: "03-dark-zone",
     title: "Teacher's diary, week two",
@@ -622,6 +676,21 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
         " section 7 (canon: Waller invoked Directive 51; the legal sequence beyond canon is inference)",
     ],
     body: "Complaint, Southern District of New York, caption and date redacted in this copy. The plaintiffs argue that the quarantine orders lack statutory authority, that no end date is stated, and that enforcement has been delegated to a force with no public accounting. The filing runs thirty pages of citations and attaches a single photograph: a checkpoint barrier with a hand-lettered sign. Paragraph forty-one concedes the emergency is real and argues that is precisely why the powers must be bounded. The government's response is not included. A clerk's stamp on the last page records receipt only.",
+  },
+  {
+    id: "GP-04-05",
+    chapter: "04-collapse",
+    title: "Morgue intake, first named death",
+    register: "human",
+    provenance: "inference",
+    subject: { kind: "place", id: "new-york" },
+    unlocks: { eventIds: ["first-death"] },
+    related: ["GP-04-01", "GP-02-02"],
+    sources: [
+      DOSSIER + " section 4 (canon: mortality by mid-December; hospital deaths before the count)",
+      DOSSIER + " section 8 (wiki survivor texture; the sheet is extrapolated)",
+    ],
+    body: 'Morgue intake sheet, Bellevue, one line filled in and the rest blank. Decedent: male, forties. Next of kin: none listed. Cause: pending. A second line is added by hand, not in the intake clerk\'s writing: "The resident says this is the first one from the ward. The resident also says not to use the word first." Below that, a third line, later, in pencil: "He had a name. It is in the other book. The other book is full."',
   },
   {
     id: "GP-05-09",

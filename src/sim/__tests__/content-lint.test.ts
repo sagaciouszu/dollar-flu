@@ -1,5 +1,6 @@
 import { BRANCHES, branchFor } from "@/data/threads";
 import { choiceLint } from "@/lib/choice";
+import { ACT_ZERO_WINDOW } from "@/lib/pacing";
 import type { BranchDef } from "@/lib/threads";
 import { DEFAULT_EVENTS, type EventDef } from "@/sim/events";
 import { AMBIENT_EVENTS } from "@/sim/events/ambient";
@@ -67,6 +68,31 @@ const lintEvents = (events: readonly EventDef[]): string[] => {
   return errors;
 };
 
+const lintOpening = (events: readonly EventDef[]): string[] => {
+  const errors: string[] = [];
+  const actZero = events.filter((event) => event.act === 0);
+  const dayOwner = new Map<number, string>();
+  for (const event of actZero) {
+    if (!event.archiveId) errors.push("act-0 event without an archive link: " + event.id);
+    if (event.when === undefined && event.atDay === undefined)
+      errors.push("act-0 event can never fire: " + event.id);
+    if (event.minDay === undefined || event.minDay > ACT_ZERO_WINDOW.lastDay) continue;
+    const owner = dayOwner.get(event.minDay);
+    if (owner)
+      errors.push("act-0 day " + event.minDay + " carries two beats: " + owner + ", " + event.id);
+    dayOwner.set(event.minDay, event.id);
+  }
+  const firstDecision = actZero
+    .filter((event) => (event.actions?.length ?? 0) > 0)
+    .sort((a, b) => (a.minDay ?? 0) - (b.minDay ?? 0))[0];
+  if (firstDecision) {
+    const day = firstDecision.minDay ?? 0;
+    if (day < 2 || day > 3)
+      errors.push("act-0 first decision is on day " + day + ": " + firstDecision.id);
+  }
+  return errors;
+};
+
 const followUpDefinitions = (): FollowUp[] => {
   const all: FollowUp[] = [...BRANCHES.flatMap((branch) => branch.followUps)];
   for (const branch of BRANCHES)
@@ -91,6 +117,10 @@ describe("event registry", () => {
 
   it("passes the content lint", () => {
     expect(lintEvents(REGISTRY)).toEqual([]);
+  });
+
+  it("passes the opening lint", () => {
+    expect(lintOpening(SPINE_EVENTS)).toEqual([]);
   });
 });
 
@@ -162,5 +192,45 @@ describe("content lint negative cases", () => {
     const errors = lintEvents([...REGISTRY, seeded({ actions: ["mask-up", "mask-up"] })]);
     expect(errors).toContain("event seeded-bad-event: duplicate action: mask-up");
     expect(choiceLint(["mask-up", "mask-up"])).not.toEqual([]);
+  });
+});
+
+describe("opening lint negative cases", () => {
+  it("catches two act-0 beats on one day", () => {
+    const errors = lintOpening([
+      ...SPINE_EVENTS,
+      seeded({ id: "seeded-opening", act: 0, minDay: 2, archiveId: "GP-01-01" }),
+    ]);
+    expect(errors).toContain("act-0 day 2 carries two beats: index-cluster, seeded-opening");
+  });
+
+  it("catches a decision before day 2", () => {
+    const errors = lintOpening([
+      ...SPINE_EVENTS,
+      seeded({
+        id: "seeded-early-decision",
+        act: 0,
+        minDay: 1,
+        archiveId: "GP-01-01",
+        actions: ["mask-up"],
+      }),
+    ]);
+    expect(errors).toContain("act-0 first decision is on day 1: seeded-early-decision");
+  });
+
+  it("catches an act-0 beat without an archive link", () => {
+    const errors = lintOpening([
+      ...SPINE_EVENTS,
+      seeded({ id: "seeded-unlinked", act: 0, minDay: 9, archiveId: undefined }),
+    ]);
+    expect(errors).toContain("act-0 event without an archive link: seeded-unlinked");
+  });
+
+  it("catches an act-0 beat that can never fire", () => {
+    const errors = lintOpening([
+      ...SPINE_EVENTS,
+      seeded({ id: "seeded-dormant", act: 0, minDay: 9, when: undefined }),
+    ]);
+    expect(errors).toContain("act-0 event can never fire: seeded-dormant");
   });
 });

@@ -24,9 +24,9 @@ it("opens with the briefing on day 0", () => {
   expect(day0).toContain("intro-briefing");
   // Patient zero arrives in the opening week, not on day zero.
   expect(day0).not.toContain("index-cluster");
-  engine.runTo(2);
+  engine.runTo(3);
   const cluster = engine.events().find((event) => event.id === "index-cluster");
-  expect(cluster?.day).toBe(1);
+  expect(cluster?.day).toBe(2);
 });
 
 it("offers the inoculation mandate once mass vaccination is under way", () => {

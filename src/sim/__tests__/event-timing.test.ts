@@ -1,5 +1,7 @@
 import { PATCH_META, POPULATION_ROWS } from "@/data/populations";
+import { ACT_ZERO_WINDOW } from "@/lib/pacing";
 import { emptyEpi } from "@/sim/aggregate";
+import { OutbreakEngine } from "@/sim/engine";
 import {
   DEFAULT_EVENTS,
   type EventContext,
@@ -7,6 +9,7 @@ import {
   type EventMemory,
   evaluateEvents,
 } from "@/sim/events";
+import { PRESETS } from "@/sim/presets";
 import { buildPatchTree } from "@/sim/tree";
 import type { Intervention, InterventionKind, PatchEpi } from "@/sim/types";
 
@@ -99,6 +102,58 @@ const hostileDayZero = (trust: number): EventContext => {
     recentlyEndedEntries: [{ kind: "travelIntl", startDay: -10, endDay: 0, strength: 1 }],
   };
 };
+
+describe("event budget", () => {
+  it("spends one authored beat a day when the budget is one", () => {
+    const first: EventDef = {
+      id: "budget-a",
+      level: 2,
+      title: "A",
+      body: "A.",
+      severity: "info",
+      when: () => true,
+    };
+    const second: EventDef = { ...first, id: "budget-b", title: "B", body: "B." };
+    const ctx: EventContext = {
+      day: 0,
+      tree,
+      aggregate: () => emptyEpi(),
+      capacity: () => 0,
+      interventions: new Set(),
+    };
+    const remembered = memory();
+    expect(evaluateEvents([first, second], ctx, remembered, 1).map((e) => e.id)).toEqual([
+      "budget-a",
+    ]);
+    expect(evaluateEvents([first, second], ctx, remembered, 1).map((e) => e.id)).toEqual([
+      "budget-b",
+    ]);
+    expect(evaluateEvents([first, second], ctx, remembered, 1)).toHaveLength(0);
+  });
+});
+
+describe("canon opening pacing", () => {
+  const opening = () => {
+    const engine = new OutbreakEngine(tree, PRESETS.canon);
+    engine.runTo(ACT_ZERO_WINDOW.lastDay + 1);
+    return [...engine.events()];
+  };
+
+  it("spends at most one authored beat a day through the act-0 window", () => {
+    const events = opening();
+    for (let day = ACT_ZERO_WINDOW.firstDay; day <= ACT_ZERO_WINDOW.lastDay; day += 1) {
+      expect(events.filter((event) => event.day === day).length, String(day)).toBeLessThanOrEqual(
+        ACT_ZERO_WINDOW.beatCap,
+      );
+    }
+  });
+
+  it("lands the first decision on day 2 or 3", () => {
+    const first = opening().find((event) => (event.actions?.length ?? 0) > 0);
+    expect(first).toBeDefined();
+    expect([2, 3]).toContain(first?.day);
+  });
+});
 
 describe("event timing floors", () => {
   it("fires only the SHD introduction on day 0, even with every condition hostile", () => {

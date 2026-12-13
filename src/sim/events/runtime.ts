@@ -112,15 +112,21 @@ export function evaluateEvents(
   defs: readonly EventDef[],
   ctx: EventContext,
   memory: EventMemory,
+  budget = Number.POSITIVE_INFINITY,
 ): EventRecord[] {
   const out: EventRecord[] = [];
   const regimeTracked = defs.some((def) => def.cashTransition !== undefined);
   const currentRegime = regimeTracked ? cashRegimeOf(ctx) : undefined;
   const previousRegime = memory.cashPressure ?? "normal";
+  let spent = 0;
+  let cashSeen = false;
   for (const def of defs) {
+    const exempt = def.instances !== undefined || def.effects?.measure !== undefined;
+    if (!exempt && spent >= budget) continue;
     if (def.minDay !== undefined && ctx.day < def.minDay) continue;
     if (def.cashTransition !== undefined) {
       if (def.requires?.some((id) => !memory.fired.has(id))) continue;
+      cashSeen = true;
       if (currentRegime !== def.cashTransition || previousRegime === currentRegime) continue;
       memory.fired.add(def.id);
       memory.lastDay.set(def.id, ctx.day);
@@ -149,6 +155,7 @@ export function evaluateEvents(
         voice: def.voice,
         attribution: def.attribution,
       });
+      spent += 1;
       continue;
     }
     if (def.repeat) {
@@ -207,6 +214,7 @@ export function evaluateEvents(
     memory.lastDay.set(def.id, ctx.day);
     const count = (memory.counts.get(def.id) ?? 0) + 1;
     memory.counts.set(def.id, count);
+    spent += 1;
     out.push({
       id: def.id,
       day: ctx.day,
@@ -231,7 +239,8 @@ export function evaluateEvents(
       attribution: def.attribution,
     });
   }
-  if (currentRegime !== undefined) memory.cashPressure = currentRegime;
+  if (currentRegime !== undefined && (cashSeen || spent < budget))
+    memory.cashPressure = currentRegime;
   return out;
 }
 

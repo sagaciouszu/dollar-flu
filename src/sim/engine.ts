@@ -1,4 +1,5 @@
 import { patchCentroids } from "@/data/geo";
+import { cadenceFor } from "@/lib/pacing";
 import { AGGREGATE_IDS, emptyEpi, sumLeaves } from "@/sim/aggregate";
 import { surgedCapacityPer100k, surgeOf } from "@/sim/capacity";
 import { stepPatch } from "@/sim/disease";
@@ -129,7 +130,12 @@ export class OutbreakEngine {
           day - entry.endDay <= 7,
       ),
     };
-    const records = evaluateEvents(this.eventDefs, ctx, this.eventMemory);
+    const records = evaluateEvents(
+      this.eventDefs,
+      ctx,
+      this.eventMemory,
+      cadenceFor(worldActive, day),
+    );
     for (const record of records) {
       const delta = record.effects?.trustGovernment;
       if (delta) {
