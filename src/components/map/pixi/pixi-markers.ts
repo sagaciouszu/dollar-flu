@@ -109,16 +109,28 @@ function glyphAt(at: [number, number], inverse: number): Container {
   return glyph;
 }
 
+/**
+ * How much a marker says at this scale. On the globe a country is a dot: the
+ * hospital gauge is a city-scale fact and would be noise at world distance.
+ * One level in, the full glyph returns.
+ */
+export function markerDetail(level: Level): "icon" | "full" {
+  return level === 0 ? "icon" : "full";
+}
+
 function drawHotspots(input: PixiMarkersInput, inverse: number): void {
+  const detail = markerDetail(input.level);
   for (const spot of input.data.hotspots) {
     const glyph = glyphAt(spot.point, inverse);
     const g = new Graphics();
     const core = hotspotRadius(spot.active);
     const ring = core + 4;
     const color = pressureColor(spot.pressure);
-    trace(g, arcPoints(ring, spot.pressure));
-    g.setStrokeStyle({ width: 1.6, color, alpha: 0.95 });
-    g.stroke();
+    if (detail === "full") {
+      trace(g, arcPoints(ring, spot.pressure));
+      g.setStrokeStyle({ width: 1.6, color, alpha: 0.95 });
+      g.stroke();
+    }
     if (spot.growing) {
       trace(g, shapePoints("triangle", 5), 0, -(ring + 4));
       g.setFillStyle({ color: hexToNumber(SEVERITY_COLOR.danger), alpha: 1 });

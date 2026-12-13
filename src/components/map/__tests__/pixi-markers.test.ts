@@ -5,6 +5,7 @@ import {
   arcPoints,
   drawPixiMarkers,
   hotspotRadius,
+  markerDetail,
   pressureColor,
   pressureStep,
   shapePoints,
@@ -24,6 +25,14 @@ describe("hotspotRadius", () => {
   it("stays positive and clamped", () => {
     expect(hotspotRadius(-5)).toBeGreaterThan(0);
     expect(hotspotRadius(1e9)).toBeLessThanOrEqual(13);
+  });
+});
+
+describe("markerDetail", () => {
+  it("keeps the globe to icons and shows the full glyph from the US board in", () => {
+    expect(markerDetail(0)).toBe("icon");
+    expect(markerDetail(1)).toBe("full");
+    expect(markerDetail(2)).toBe("full");
   });
 });
 
