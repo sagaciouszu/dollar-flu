@@ -595,3 +595,63 @@ it("records a branch thread and schedules its follow-ups when a directive is iss
   expect(threads.scheduled.every((entry) => entry.flagId === "schools-closed")).toBe(true);
   expect(threads.scheduled.some((entry) => entry.dueDay > store.getState().day)).toBe(true);
 });
+it("advances one day after an order when auto-advance is on", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  expect(store.getState().autoAdvance).toBe(true);
+  expect(store.getState().issueDirective("close-schools", { eventId: "e1", level: 2 })).toBe(true);
+  expect(store.getState().day).toBe(1);
+});
+
+it("stays on the day after an order when auto-advance is off", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  store.getState().setAutoAdvance(false);
+  try {
+    store.getState().issueDirective("close-schools", { eventId: "e1", level: 2 });
+    expect(store.getState().day).toBe(0);
+  } finally {
+    store.getState().setAutoAdvance(true);
+  }
+});
+
+it("advances one day after a hold", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  store.getState().holdEvent("e1");
+  expect(store.getState().day).toBe(1);
+});
+
+it("holds the post-decision step until the clock is released", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  store.getState().hold();
+  expect(store.getState().held).toBe(true);
+  store.getState().issueDirective("close-schools", { eventId: "e1", level: 2 });
+  expect(store.getState().day).toBe(0);
+  store.getState().play();
+  expect(store.getState().held).toBe(false);
+  store.getState().issueDirective("mask-up", { eventId: "e2", level: 2 });
+  expect(store.getState().day).toBe(1);
+});
+
+it("stops a horizon jump on an interrupting arrival and opens it", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  store.getState().start(PRESETS.canon);
+  store.getState().advanceToHorizon(30);
+  expect(store.getState().day).toBeLessThan(30);
+  expect(store.getState().dossierEvent).not.toBeNull();
+  expect(store.getState().arrivalQueue.length).toBeGreaterThan(0);
+});
+
+it("jumps the whole way when nothing interrupts", () => {
+  const silenced = Object.fromEntries(
+    Object.keys(DEFAULT_INTERRUPT_BUDGET).map((category) => [category, false]),
+  );
+  window.localStorage.setItem(INTERRUPT_BUDGET_KEY, JSON.stringify(silenced));
+  try {
+    const store = createSandboxStore({ seed: () => 7 });
+    store.getState().start(PRESETS.canon);
+    store.getState().advanceToHorizon(3);
+    expect(store.getState().day).toBe(3);
+    expect(store.getState().playing).toBe(false);
+  } finally {
+    window.localStorage.removeItem(INTERRUPT_BUDGET_KEY);
+  }
+});

@@ -1,9 +1,10 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { ComparePanel } from "@/components/sandbox/ComparePanel";
 import { ControlsDialog } from "@/components/sandbox/ControlsDialog";
 import { OutbreakPanel } from "@/components/sandbox/OutbreakPanel";
+import { AUTO_ADVANCE_KEY } from "@/lib/settings";
 import { useSandbox } from "@/store/sandbox";
 
 // The compare panel constructs a real Worker on run; stub it so a test can
@@ -170,4 +171,17 @@ it("keeps compare column headings naming the run that produced the shown result 
   expect(screen.getByRole("combobox", { name: "Run A" })).toHaveTextContent("Mild rehearsal");
   expect(screen.getByText(/A · No response/)).toBeInTheDocument();
   expect(screen.queryByText(/A · Mild rehearsal/)).toBeNull();
+});
+
+it("toggles auto-advance and persists it", async () => {
+  useSandbox.setState({ autoAdvance: true });
+  const user = userEvent.setup();
+  render(<ControlsDialog />);
+  await user.click(screen.getByRole("button", { name: /controls/i }));
+  const group = screen.getByRole("group", { name: "Auto-advance" });
+  await user.click(within(group).getByRole("button", { name: /off/i }));
+  expect(useSandbox.getState().autoAdvance).toBe(false);
+  expect(window.localStorage.getItem(AUTO_ADVANCE_KEY)).toBe("0");
+  useSandbox.setState({ autoAdvance: true });
+  window.localStorage.removeItem(AUTO_ADVANCE_KEY);
 });

@@ -33,6 +33,8 @@ const INTERRUPT_ROWS: InterruptRow[] = [
 export function InterruptSettings() {
   const autoPause = useSandbox((s) => s.autoPause);
   const setAutoPause = useSandbox((s) => s.setAutoPause);
+  const autoAdvance = useSandbox((s) => s.autoAdvance);
+  const setAutoAdvance = useSandbox((s) => s.setAutoAdvance);
   const [budget, setBudget] = useState<InterruptBudget>(() => loadInterruptBudget());
   const [soundOn, setSoundOn] = useState(() => !loadMuted());
 
@@ -57,6 +59,9 @@ export function InterruptSettings() {
           hint="Hold autoplay on an interrupt or a collapsing condition"
         >
           <SegmentedBool aria-label="Auto-pause" value={autoPause} onChange={setAutoPause} />
+        </SettingRow>
+        <SettingRow label="Auto-advance" hint="Resolve one day after an order or a hold">
+          <SegmentedBool aria-label="Auto-advance" value={autoAdvance} onChange={setAutoAdvance} />
         </SettingRow>
         <SettingRow label="Sound cues" hint="Short terminal tones for steps, alerts and orders">
           <SegmentedBool

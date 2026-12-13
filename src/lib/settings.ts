@@ -41,6 +41,29 @@ export function saveInterruptBudget(budget: InterruptBudget): void {
   }
 }
 
+/** localStorage key for the post-decision auto-advance preference. */
+export const AUTO_ADVANCE_KEY = "dollar-flu:auto-advance";
+
+/** One day resolves after an order or a hold unless the player held the clock. */
+export function loadAutoAdvance(): boolean {
+  if (typeof window === "undefined") return true;
+  try {
+    return window.localStorage.getItem(AUTO_ADVANCE_KEY) !== "0";
+  } catch {
+    return true;
+  }
+}
+
+/** Persist the auto-advance choice; storage failures leave the session choice alone. */
+export function saveAutoAdvance(autoAdvance: boolean): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(AUTO_ADVANCE_KEY, autoAdvance ? "1" : "0");
+  } catch {
+    // Storage can be unavailable (private mode, quota); the choice just does not persist.
+  }
+}
+
 /** localStorage key for the sound-cue preference. */
 export const MUTED_KEY = "dollar-flu:muted";
 

@@ -23,7 +23,7 @@ export function keybindsFor({ mapFocused, selected, hasOrders }: KeybindInput): 
       ]
     : [{ key: "1-4", label: "SPEED" }];
   return [
-    { key: "SPACE", label: "AUTOPLAY" },
+    { key: "SPACE", label: "HOLD" },
     { key: "→", label: "STEP DAY" },
     ...orderKeys,
     mapFocused

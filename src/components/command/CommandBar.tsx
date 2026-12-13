@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { ConditionChip } from "@/components/command/ConditionInstrument";
+import { ConditionChip, useSituationReadout } from "@/components/command/ConditionInstrument";
 import { KeycapSheet } from "@/components/command/KeycapSheet";
 import { AboutDialog } from "@/components/sandbox/AboutDialog";
 import { ComparePanel } from "@/components/sandbox/ComparePanel";
@@ -15,6 +15,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { appConfig } from "@/config/app";
+import { nextHorizon } from "@/lib/horizon";
+import { horizonJumpDays } from "@/lib/pacing";
 import { type Speed, useSandbox } from "@/store/sandbox";
 
 const SPEEDS: Speed[] = [1, 4, 16, 64];
@@ -133,7 +135,20 @@ export function CommandBar({ mapFocused = false }: { mapFocused?: boolean } = {}
   const pause = useSandbox((s) => s.pause);
   const setSpeed = useSandbox((s) => s.setSpeed);
   const stepPrimary = useSandbox((s) => s.stepPrimary);
+  const advanceToHorizon = useSandbox((s) => s.advanceToHorizon);
   const openArchive = useSandbox((s) => s.openArchive);
+  const arrivalQueue = useSandbox((s) => s.arrivalQueue);
+  const dossierEvent = useSandbox((s) => s.dossierEvent);
+  const scheduled = useSandbox((s) => s.threads.scheduled);
+  const interventions = useSandbox((s) => s.config.interventions);
+  const { condition } = useSituationReadout();
+  const next = nextHorizon({ day, interventions, scheduled, condition });
+  const jumpDays = playing
+    ? null
+    : horizonJumpDays({
+        queued: arrivalQueue.length + (dossierEvent === null ? 0 : 1),
+        nextDays: next?.days ?? null,
+      });
 
   return (
     <KitCommandBar
@@ -179,6 +194,17 @@ export function CommandBar({ mapFocused = false }: { mapFocused?: boolean } = {}
             <ArrowRight aria-hidden="true" />
             <span className="hidden sm:inline">ADVANCE DAY</span>
           </BracketButton>
+          {jumpDays !== null && (
+            <BracketButton
+              variant="ghost"
+              size="sm"
+              aria-label={`Jump to next horizon in ${jumpDays} days`}
+              onClick={() => advanceToHorizon(jumpDays)}
+            >
+              <span className="hidden sm:inline">JUMP</span>
+              <span className="tabular-nums">{jumpDays}D</span>
+            </BracketButton>
+          )}
           <BracketButton
             variant="ghost"
             size="sm"

@@ -11,7 +11,7 @@ import { applyIntervention, removeIntervention } from "@/lib/interventions";
 import { levelForRegion } from "@/lib/regions";
 import { cloneConfig, newSeed, withFreshSeed } from "@/lib/run-identity";
 import { kpis } from "@/lib/series";
-import { loadInterruptBudget } from "@/lib/settings";
+import { loadAutoAdvance, loadInterruptBudget, saveAutoAdvance } from "@/lib/settings";
 import { type BranchDef, EMPTY_THREADS, recordChoice, type ThreadState } from "@/lib/threads";
 import { tierOf } from "@/lib/triage";
 import { endReasonFor, PROTECTED_THRESHOLD, type RunEndReason } from "@/lib/verdict";
@@ -141,6 +141,10 @@ export interface SandboxState extends RunState {
   speed: Speed;
   /** Autoplay stops on an interrupt-tier arrival or a collapsing condition. */
   autoPause: boolean;
+  /** One day resolves after an order or a hold, unless the clock is held. */
+  autoAdvance: boolean;
+  /** The player held the clock: no autoplay and no post-decision step until released. */
+  held: boolean;
   level: Level;
   selectedPatch: PatchId | null;
   compare: { a: RunConfig; b: RunConfig } | null;
@@ -176,6 +180,13 @@ export interface SandboxState extends RunState {
   pause: () => void;
   setSpeed: (speed: Speed) => void;
   setAutoPause: (value: boolean) => void;
+  setAutoAdvance: (value: boolean) => void;
+  /** Hold the clock: stop autoplay and the post-decision step until released. */
+  hold: () => void;
+  /** Resolve exactly one day after a decision, when auto-advance is on and not held. */
+  resolveAfterDecision: () => void;
+  /** Step toward the horizon, stopping on the first interrupting arrival. */
+  advanceToHorizon: (days: number) => void;
   stepOnce: () => void;
   /** The primary clock action: hold autoplay and advance exactly one day. */
   stepPrimary: () => void;
@@ -295,6 +306,22 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         deathsYesterday: before?.deaths ?? 0,
         loadYesterday: before && before.capacity > 0 ? before.hospitalized / before.capacity : null,
       };
+    };
+    const interruptingArrivals = (
+      arrived: EventRecord[],
+      condition: ReturnType<typeof conditionOf>,
+    ): EventRecord[] => {
+      const budget = loadInterruptBudget();
+      return arrived.filter((event) => tierOf(event, condition, budget) === "interrupt");
+    };
+    const openInterrupt = (event: EventRecord): void => {
+      // Never yank an open dossier away from the player.
+      if (get().dossierEvent !== null) return;
+      set({ dossierEvent: eventKey(event), focusedEvent: eventKey(event) });
+      if (event.patch) {
+        get().selectPatch(event.patch);
+        get().setLevel(levelForRegion(event.patch));
+      }
     };
     const advanceOneDay = (): void => {
       const { engine, history } = get();
@@ -445,28 +472,13 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
       // already has a dossier open, which is never yanked away.
       if (get().playing && get().autoPause) {
         const collapsing = condition.id === "imminent" || condition.id === "collapsed";
-        const budget = loadInterruptBudget();
-        const interrupting = arrived.filter(
-          (event) => tierOf(event, condition, budget) === "interrupt",
-        );
+        const interrupting = interruptingArrivals(arrived, condition);
         if (collapsing || interrupting.length > 0) {
           // One arrival at a time: the oldest interrupting event opens, and
           // the rest wait in the queue so a day never dumps several cards at once.
+          set({ playing: false });
           const firstInterrupt = interrupting[0];
-          const alreadyOpen = get().dossierEvent !== null;
-          set({
-            playing: false,
-            ...(firstInterrupt && !alreadyOpen
-              ? {
-                  dossierEvent: eventKey(firstInterrupt),
-                  focusedEvent: eventKey(firstInterrupt),
-                }
-              : {}),
-          });
-          if (firstInterrupt?.patch) {
-            get().selectPatch(firstInterrupt.patch);
-            get().setLevel(levelForRegion(firstInterrupt.patch));
-          }
+          if (firstInterrupt) openInterrupt(firstInterrupt);
         }
       }
     };
@@ -487,6 +499,8 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
       playing: false,
       speed: 4,
       autoPause: true,
+      autoAdvance: loadAutoAdvance(),
+      held: false,
       level: 2,
       selectedPatch: "US-NY-NYC-MN",
       compare: null,
@@ -531,6 +545,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         set({
           ...freshRun(withFreshSeed(PRESETS[id], drawSeed())),
           playing: false,
+          held: false,
           detectedDay: null,
           presetId: id,
         });
@@ -542,14 +557,18 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
           interventions: config.interventions.length,
           initialInfections: config.initialInfections,
         });
-        set({ ...freshRun(config), playing: false, detectedDay: null });
+        set({ ...freshRun(config), playing: false, held: false, detectedDay: null });
       },
       play: () => {
         debugLog.debug("playback", "play");
         // Playing from a reviewed day means resuming live, not replaying from
         // the past: the engine only moves forward.
         const { day, engine } = get();
-        set(day < engine.day ? { playing: true, day: engine.day } : { playing: true });
+        set(
+          day < engine.day
+            ? { playing: true, held: false, day: engine.day }
+            : { playing: true, held: false },
+        );
       },
       pause: () => {
         debugLog.debug("playback", "pause");
@@ -562,6 +581,38 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
       setAutoPause: (autoPause) => {
         debugLog.debug("playback", "auto-pause", { autoPause });
         set({ autoPause });
+      },
+      setAutoAdvance: (autoAdvance) => {
+        debugLog.debug("playback", "auto-advance", { autoAdvance });
+        saveAutoAdvance(autoAdvance);
+        set({ autoAdvance });
+      },
+      hold: () => {
+        debugLog.debug("playback", "hold");
+        set({ playing: false, held: true });
+      },
+      resolveAfterDecision: () => {
+        const { autoAdvance, held, runEnd, day, engine } = get();
+        if (!autoAdvance || held || runEnd !== null || day < engine.day) return;
+        // Exactly one day: the decision resolves its beat, then the clock
+        // waits for the next arrival instead of running on.
+        advance(1);
+      },
+      advanceToHorizon: (days) => {
+        const target = Math.min(get().engine.day + Math.max(0, Math.round(days)), HORIZON_DAYS);
+        get().pause();
+        while (get().engine.day < target) {
+          const seen = get().events.length;
+          advanceOneDay();
+          const arrived = get().events.slice(seen);
+          const condition = conditionOf(conditionInput());
+          const interrupting = interruptingArrivals(arrived, condition);
+          if (interrupting.length > 0 || get().runEnd !== null) {
+            const first = interrupting[0];
+            if (first) openInterrupt(first);
+            break;
+          }
+        }
       },
       stepOnce: () => advance(1),
       stepPrimary: () => {
@@ -628,7 +679,13 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
             ? { ...partial, trustGovernment: partial.trust, trustPublicHealth: partial.trust }
             : partial;
         const config = { ...get().config, ...withTrust };
-        set({ ...freshRun(config), playing: false, detectedDay: null, presetId: null });
+        set({
+          ...freshRun(config),
+          playing: false,
+          held: false,
+          detectedDay: null,
+          presetId: null,
+        });
       },
       setInterventionStrength: (kind, strength) => {
         if (PERMANENT_KINDS.has(kind)) return;
@@ -660,7 +717,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
           ...config,
           params: { ...config.params, [key]: value },
         };
-        set({ ...freshRun(next), playing: false, detectedDay: null, presetId: null });
+        set({ ...freshRun(next), playing: false, held: false, detectedDay: null, presetId: null });
       },
       toggleIntervention: (kind, startDay) => {
         // A permanent measure is a one-way door: no toggle can undo it.
@@ -740,6 +797,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         set({ config: priced, directives: [...directives, record] });
         const branch = branchFor(directiveId);
         if (branch) get().recordThread(branch, day, source.eventId);
+        get().resolveAfterDecision();
         return true;
       },
       recordThread: (branch, day, sourceEventId) => {
@@ -764,7 +822,13 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
       },
       loadScenario: (scenario) => {
         debugLog.info("scenario", "loaded", { seed: scenario.config.seed });
-        set({ ...freshRun(scenario.config), playing: false, detectedDay: null, presetId: null });
+        set({
+          ...freshRun(scenario.config),
+          playing: false,
+          held: false,
+          detectedDay: null,
+          presetId: null,
+        });
       },
       holdEvent: (eventId) => {
         const held = new Set(get().heldEvents);
@@ -783,6 +847,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
           heldEvents: held,
           config: { ...config, trustGovernment: trust, strain },
         });
+        get().resolveAfterDecision();
       },
       setCompare: (a, b) => {
         debugLog.info("compare", "runs set", { a: a.seed, b: b.seed });

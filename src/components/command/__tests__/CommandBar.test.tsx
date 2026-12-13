@@ -2,6 +2,8 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach } from "vitest";
 import { CommandBar } from "@/components/command/CommandBar";
+import { INTERRUPT_BUDGET_KEY } from "@/lib/settings";
+import { DEFAULT_INTERRUPT_BUDGET } from "@/lib/triage";
 import { PRESETS } from "@/sim/presets";
 import { useSandbox } from "@/store/sandbox";
 
@@ -87,4 +89,43 @@ it("shows the condition chip below lg", () => {
   const chip = screen.getByTestId("condition-chip");
   expect(chip).toHaveTextContent(/STABLE/);
   expect(chip).toHaveAccessibleName(/condition/i);
+});
+it("jumps to the next horizon when nothing is queued nearby", async () => {
+  const silenced = Object.fromEntries(
+    Object.keys(DEFAULT_INTERRUPT_BUDGET).map((category) => [category, false]),
+  );
+  window.localStorage.setItem(INTERRUPT_BUDGET_KEY, JSON.stringify(silenced));
+  try {
+    useSandbox.getState().start(PRESETS.canon);
+    useSandbox.setState({
+      threads: {
+        flags: [],
+        scheduled: [
+          {
+            id: "t1",
+            dueDay: 3,
+            flagId: "f1",
+            title: "Follow-up",
+            body: "Body",
+            severity: "info",
+            level: 2,
+          },
+        ],
+      },
+    });
+    render(<CommandBar />);
+    await userEvent.click(screen.getByRole("button", { name: /jump to next horizon in 3 days/i }));
+    expect(useSandbox.getState().day).toBe(3);
+  } finally {
+    window.localStorage.removeItem(INTERRUPT_BUDGET_KEY);
+  }
+});
+
+it("does not offer a jump while an arrival is queued", () => {
+  useSandbox.getState().start(PRESETS.canon);
+  const arrival = useSandbox.getState().events[0];
+  useSandbox.setState({ arrivalQueue: [arrival] });
+  render(<CommandBar />);
+  expect(screen.queryByRole("button", { name: /jump to next horizon/i })).toBeNull();
+  useSandbox.setState({ arrivalQueue: [] });
 });

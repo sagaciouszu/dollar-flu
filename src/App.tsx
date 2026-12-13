@@ -138,7 +138,8 @@ function AppShell() {
       }
       if (event.key === " ") {
         event.preventDefault();
-        if (state.playing) state.pause();
+        // Space holds the clock, and the same key resumes it.
+        if (state.playing) state.hold();
         else state.play();
       } else if (event.key === "ArrowRight") {
         event.preventDefault();
