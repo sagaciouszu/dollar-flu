@@ -8,6 +8,7 @@ import {
   WEST_SIDE_PIER,
 } from "@/data/division";
 import interstates from "@/data/interstates.json";
+import { formatCoord } from "@/lib/coords";
 import { groupLinesByState } from "@/lib/roads";
 import { activeOf } from "@/sim/aggregate";
 import type { Level, PatchId, PatchTree } from "@/sim/types";
@@ -152,8 +153,22 @@ function drawDivision(target: Container, data: MapData, scale: number): void {
       }),
     });
     text.anchor.set(0.5);
-    text.position.set(point[0], point[1]);
+    text.position.set(point[0], point[1] - 5 / scale);
     target.addChild(text);
+    // The stamp under the name: the same place as a coordinate. Diegetic, and
+    // the one label a player can read back into a report.
+    const coord = new Text({
+      text: formatCoord(zone.label[0], zone.label[1]),
+      style: new TextStyle({
+        fontFamily: "Borda, sans-serif",
+        fontSize: 9 / scale,
+        letterSpacing: 0.8 / scale,
+        fill: 0x9aa2a8,
+      }),
+    });
+    coord.anchor.set(0.5);
+    coord.position.set(point[0], point[1] + 6 / scale);
+    target.addChild(coord);
   }
 }
 
