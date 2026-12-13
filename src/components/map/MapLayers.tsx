@@ -1,5 +1,6 @@
 // biome-ignore-all lint/a11y/useSemanticElements: interactive SVG map elements cannot be <button>
 import { lazy, type MouseEvent, type RefObject, Suspense } from "react";
+import { useSituationReadout } from "@/components/command/ConditionInstrument";
 import { ChoroplethLayer } from "@/components/map/ChoroplethLayer";
 import { DivisionOverlay } from "@/components/map/DivisionOverlay";
 import { HotspotLayer } from "@/components/map/HotspotLayer";
@@ -11,7 +12,6 @@ import {
   SEVERITY_SHAPE,
 } from "@/components/map/markers";
 import { pixiEnabled } from "@/components/map/pixi/pixi-flag";
-
 import { RegionLabels } from "@/components/map/RegionLabels";
 import { RoadsLayer } from "@/components/map/RoadsLayer";
 import { SelectionReticle } from "@/components/map/SelectionReticle";
@@ -71,6 +71,7 @@ export function MapLayers({
   svgRef,
   pointerHandlers,
 }: MapLayersProps) {
+  const { cash: cashRegime } = useSituationReadout();
   const {
     features,
     viewNodeIds: nodes,
@@ -109,6 +110,7 @@ export function MapLayers({
           view={view}
           onPanBy={onPanBy}
           onZoomBy={onZoomBy}
+          cash={cashRegime}
         />
       </Suspense>
     );

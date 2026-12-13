@@ -10,6 +10,7 @@ import {
   shapePoints,
 } from "@/components/map/pixi/pixi-markers";
 import type { MapData } from "@/components/map/useMapData";
+import { NYC_POIS } from "@/data/pois";
 import type { EventSeverity, Level, PatchId } from "@/sim/types";
 
 describe("hotspotRadius", () => {
@@ -110,6 +111,26 @@ describe("drawPixiMarkers", () => {
     ).not.toThrow();
     // one hotspot, one milestone, all eight NYC POIs
     expect(container.children.length).toBe(2 + 8);
+  });
+
+  it("rings the cash vault only when money is hoarding or running", () => {
+    const vaultChildren = (cash?: "normal" | "hoarding" | "run") => {
+      const container = fakeContainer();
+      drawPixiMarkers({
+        container: container as unknown as Container,
+        data,
+        level: 2 as Level,
+        scale: 1,
+        selected: null,
+        cash,
+      });
+      const vault = NYC_POIS.findIndex((poi) => poi.kind === "vault");
+      return (container.children[2 + vault] as { children: unknown[] }).children.length;
+    };
+    const normal = vaultChildren();
+    expect(vaultChildren("normal")).toBe(normal);
+    expect(vaultChildren("hoarding")).toBe(normal + 1);
+    expect(vaultChildren("run")).toBe(normal + 1);
   });
 
   it("clears the previous frame before drawing", () => {

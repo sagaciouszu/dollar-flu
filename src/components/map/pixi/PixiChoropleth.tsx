@@ -19,6 +19,7 @@ import type { MapData } from "@/components/map/useMapData";
 import type { MapZoom } from "@/components/map/useMapZoom";
 import { pixiDebug } from "@/lib/pixi-debug";
 import type { ZoomView } from "@/lib/zoom";
+import type { CashPressure } from "@/sim/money";
 import type { Level, PatchEpi, PatchId, PatchTree } from "@/sim/types";
 
 /**
@@ -52,6 +53,7 @@ export interface PixiChoroplethProps {
   onPanBy?: (dx: number, dy: number) => void;
   onZoomBy?: (factor: number) => void;
   pointerHandlers?: MapZoom["pointerHandlers"];
+  cash?: CashPressure;
 }
 
 interface Region {
@@ -163,6 +165,7 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
           scale,
           selected: current.selected,
           onSelect: current.onSelect,
+          cash: current.cash,
         });
       } else {
         markersRef.current.removeChildren().forEach((child) => {

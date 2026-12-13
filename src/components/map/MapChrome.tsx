@@ -1,4 +1,5 @@
 import type { ReactNode, RefObject } from "react";
+import { useSituationReadout } from "@/components/command/ConditionInstrument";
 import { SectionHeading } from "@/components/dashboard/SectionHeading";
 import { MAP_LENSES, type MapLens } from "@/components/map/lenses";
 import { MapLegend } from "@/components/map/MapLegend";
@@ -9,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { formatCompact } from "@/lib/series";
 import { STATUS, statusOfLoad } from "@/lib/status";
 import { activeOf } from "@/sim/aggregate";
+import type { CashPressure } from "@/sim/money";
 import { patchRt } from "@/sim/rt";
 import type { DiseaseParams, Level, PatchEpi, PatchId, PatchTree } from "@/sim/types";
 
@@ -34,6 +36,17 @@ export interface MapChromeProps {
   toggleLayer: (kind: string) => void;
   alert?: ReactNode;
   children: ReactNode;
+}
+
+export interface CashCue {
+  status: "alert" | "critical";
+  label: string;
+}
+
+/** The money regime as a map stamp; normal needs no cue. */
+export function cashCue(cash: CashPressure): CashCue | null {
+  if (cash === "normal") return null;
+  return { status: cash === "run" ? "critical" : "alert", label: "CASH: " + cash.toUpperCase() };
 }
 
 /** Map chrome only: header, level tabs, zoom controls, tooltip, legend and focus title. The SVG arrives as children. */
@@ -67,6 +80,8 @@ export function MapChrome({
     milestones: visibleMilestones,
   } = data;
 
+  const { cash } = useSituationReadout();
+  const cashStamp = cashCue(cash);
   const hovered = hover ? { node: tree.nodes.get(hover.id), state: epiFor(hover.id) } : null;
   const hoveredPopulation = hover ? Math.max(1, tree.nodes.get(hover.id)?.population ?? 1) : 1;
   const hoveredRt =
@@ -101,6 +116,7 @@ export function MapChrome({
             value={lens}
             onValueChange={(value) => onLensChange(value as MapLens)}
           />
+          {cashStamp && <StatusTag status={cashStamp.status}>{cashStamp.label}</StatusTag>}
         </div>
         {features.features.length === 0 ? (
           <div className="flex h-80 items-center justify-center text-sm text-muted-foreground">

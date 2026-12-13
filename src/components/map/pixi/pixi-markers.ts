@@ -9,6 +9,7 @@ import {
 import type { MapData } from "@/components/map/useMapData";
 import { NYC_POIS } from "@/data/pois";
 import { type LoadStatusKind, statusOfLoad } from "@/lib/status";
+import type { CashPressure } from "@/sim/money";
 import type { Level, PatchId } from "@/sim/types";
 
 export interface PixiMarkersInput {
@@ -19,6 +20,8 @@ export interface PixiMarkersInput {
   scale: number;
   selected: PatchId | null;
   onSelect?: (id: PatchId) => void;
+  /** Money regime: hoarding or a run rings the cash vault. */
+  cash?: CashPressure;
 }
 
 /** Hex string ("#47e6dc") to the number Pixi's fill styles take. */
@@ -164,6 +167,18 @@ function drawPois(input: PixiMarkersInput, inverse: number): void {
     g.setFillStyle({ color: hexToNumber(POI_COLOR[poi.kind]), alpha: 0.9 });
     g.fill();
     glyph.addChild(g);
+    if (poi.kind === "vault" && input.cash && input.cash !== "normal") {
+      const run = input.cash === "run";
+      const ring = new Graphics();
+      ring.circle(0, 0, 13 * inverse);
+      ring.setStrokeStyle({
+        width: 1.4 * inverse,
+        color: hexToNumber(run ? SEVERITY_COLOR.danger : SEVERITY_COLOR.warning),
+        alpha: 0.9,
+      });
+      ring.stroke();
+      glyph.addChild(ring);
+    }
     input.container.addChild(glyph);
   }
 }
