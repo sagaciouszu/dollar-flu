@@ -271,8 +271,13 @@ export function decodeShareCode(code: string): Scenario {
   return parseScenario(migrateSharePayload(parsed as SharePayload));
 }
 
-function storageOrDefault(storage?: Storage): Storage {
-  return storage ?? window.localStorage;
+function storageOrDefault(storage?: Storage): Storage | null {
+  if (storage) return storage;
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
 }
 
 export function listScenarios(storage?: Storage): Scenario[] {
@@ -290,9 +295,11 @@ export function listScenarios(storage?: Storage): Scenario[] {
 
 /** Raw stored entries, readable or not: a newer version's entry must survive a save. */
 function readEntries(storage?: Storage): unknown[] {
-  const raw = storageOrDefault(storage).getItem(STORAGE_KEY);
-  if (!raw) return [];
+  const store = storageOrDefault(storage);
+  if (!store) return [];
   try {
+    const raw = store.getItem(STORAGE_KEY);
+    if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed : [];
   } catch {
@@ -301,7 +308,13 @@ function readEntries(storage?: Storage): unknown[] {
 }
 
 function writeEntries(entries: unknown[], storage?: Storage): void {
-  storageOrDefault(storage).setItem(STORAGE_KEY, JSON.stringify(entries));
+  const store = storageOrDefault(storage);
+  if (!store) return;
+  try {
+    store.setItem(STORAGE_KEY, JSON.stringify(entries));
+  } catch {
+    return;
+  }
 }
 
 /** The name of a stored entry, if it has one, without trusting its shape. */
