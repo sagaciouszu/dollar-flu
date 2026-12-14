@@ -5,6 +5,7 @@ import {
   Dossier,
   HoldButton,
   Keycap,
+  Prose,
   StatLine,
   StatusTag,
   TextLink,
@@ -304,7 +305,9 @@ export function DossierBody({
     .slice(-4)
     .reverse();
 
-  const breadcrumb = [event.chapter, event.topic].filter(Boolean).join(" · ");
+  // Topic only: a chapter name would tell the player where they are in a story
+  // the run is not following.
+  const breadcrumb = event.topic;
   // Turning points are marked in-world as priority traffic, not labelled as plot.
   const pivotal = (event.actions?.length ?? 0) > 0 || PIVOTAL_IDS.has(event.id);
   const meta =
@@ -327,7 +330,7 @@ export function DossierBody({
       level={`LEVEL ${event.level}: ${LEVEL_LABEL[event.level] ?? "WORLD"}`}
     >
       {/* Pertinent read first: what happened, before any action or colour. */}
-      <p className="text-sm text-muted-foreground">{event.body}</p>
+      <Prose text={event.body} />
 
       <p className="flex flex-wrap items-baseline gap-x-2 text-xs text-muted-foreground">
         <span className="hud-meta text-foreground">Stakes</span>

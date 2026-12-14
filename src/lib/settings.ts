@@ -122,6 +122,9 @@ export const TEXT_SCALE_FACTOR: Record<TextScale, number> = {
 
 const TEXT_SCALES = Object.keys(TEXT_SCALE_FACTOR) as TextScale[];
 
+/** The project's default: 125% reads best overall. */
+export const DEFAULT_TEXT_SCALE: TextScale = "larger";
+
 /** The root attribute the CSS reads for the text scale. */
 export const TEXT_SCALE_ATTRIBUTE = "data-text-scale";
 
@@ -136,9 +139,9 @@ export function loadTextScale(): TextScale {
   if (typeof window === "undefined") return "default";
   try {
     const raw = window.localStorage.getItem(TEXT_SCALE_KEY);
-    return isTextScale(raw) ? raw : "default";
+    return isTextScale(raw) ? raw : DEFAULT_TEXT_SCALE;
   } catch {
-    return "default";
+    return DEFAULT_TEXT_SCALE;
   }
 }
 

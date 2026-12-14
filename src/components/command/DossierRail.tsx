@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useMemo } from "react";
 import { useSituationReadout } from "@/components/command/ConditionInstrument";
 import { LogBody } from "@/components/dashboard/LogBody";
-import { BracketButton, Dossier, TabStrip, type TabStripTab } from "@/components/shd/kit";
+import { BracketButton, Dossier, Prose, TabStrip, type TabStripTab } from "@/components/shd/kit";
 import { SEVERITY_META } from "@/components/shd/kit/TransmissionFeed";
 import { eventKey } from "@/lib/event-key";
 import { mergeFeed } from "@/lib/feed";
@@ -361,11 +361,9 @@ export function DossierRail() {
               <Dossier
                 title={latest.title}
                 meta={`D${latest.day} · ${latest.severity} · ${latest.patch ?? "aggregate"}`}
-                attribution={
-                  [latest.chapter, latest.topic].filter(Boolean).join(" · ") || undefined
-                }
+                attribution={latest.topic}
               >
-                <p className="text-sm text-muted-foreground">{latest.body}</p>
+                <Prose text={latest.body} />
                 <BracketButton
                   size="sm"
                   variant="bracket"
