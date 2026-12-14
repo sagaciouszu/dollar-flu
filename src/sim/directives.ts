@@ -628,7 +628,7 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
       "Agency-wide: publish beds, oxygen and deaths by ward every day. Confidence rises because the numbers can be checked. The numbers will also be read aloud by people who want the desk gone",
     scope: "agency",
     intervention: { kind: "reassurance", strength: 0.35 },
-    trustDelta: 0.07,
+    trustDelta: 0.05,
   },
 };
 
