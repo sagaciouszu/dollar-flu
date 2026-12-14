@@ -23,3 +23,17 @@ export function pruneStale<T extends { destroy: () => void }>(
     registry.delete(id);
   }
 }
+
+/**
+ * Zoom rounded to half steps. A cached texture is sharp only near the scale it
+ * was baked at, so static layers re-cache when the bucket changes, not on every
+ * wheel notch.
+ */
+export function zoomBucket(k: number): number {
+  return Math.max(1, Math.round(k * 2) / 2);
+}
+
+/** Cache texture resolution: enough for the bucket, capped for GPU memory. */
+export function cacheResolution(bucket: number): number {
+  return Math.min(2, Math.max(1, bucket));
+}

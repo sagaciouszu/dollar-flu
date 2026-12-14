@@ -15,7 +15,12 @@ import { drawPixiEvent, eventFrame } from "@/components/map/pixi/pixi-event";
 import { PixiLabels } from "@/components/map/pixi/pixi-labels";
 import { drawPixiMarkers } from "@/components/map/pixi/pixi-markers";
 import { drawPixiOverlays } from "@/components/map/pixi/pixi-overlays";
-import { drawableScale, pruneStale } from "@/components/map/pixi/pixi-registry";
+import {
+  cacheResolution,
+  drawableScale,
+  pruneStale,
+  zoomBucket,
+} from "@/components/map/pixi/pixi-registry";
 import type { ProjectedMap } from "@/components/map/projection";
 import type { MapData } from "@/components/map/useMapData";
 import { globeTurn } from "@/lib/motion";
@@ -76,6 +81,13 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
   const graphicsRef = useRef(new Map<PatchId, Graphics>());
   const gridRef = useRef<Graphics | null>(null);
   const basemapRef = useRef<Container | null>(null);
+  /** What the cached basemap was baked for: level, zoom bucket and frame size. */
+  const basemapKeyRef = useRef<string | null>(null);
+  /** Static region outlines, cached apart from the per-day fills. */
+  const outlineRef = useRef<Graphics | null>(null);
+  const outlineKeyRef = useRef<string | null>(null);
+  /** Selection and hover rings, redrawn on top of the cached outline. */
+  const selectionRef = useRef<Graphics | null>(null);
   const markersRef = useRef<Container | null>(null);
   const overlaysRef = useRef<Container | null>(null);
   /** The open event's arc and scan ring: its own layer so it can fade after resolve. */
@@ -196,10 +208,21 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
       // own rotating geometry, so they wait until the sphere settles flat.
       const mapData = current.mapData;
       if (!rotationOnly && basemapRef.current) {
+        const basemap = basemapRef.current;
         if (mapData && !globeProjection) {
-          drawPixiBasemap({ container: basemapRef.current, data: mapData, scale });
-        } else {
-          basemapRef.current.removeChildren().forEach((child) => {
+          const bucket = zoomBucket(zoomView.k);
+          const key = `${level}:${bucket}:${app.screen.width}x${app.screen.height}`;
+          if (basemapKeyRef.current !== key) {
+            basemapKeyRef.current = key;
+            drawPixiBasemap({ container: basemap, data: mapData, scale });
+            // Bake the static coast and water into one texture at the scale it
+            // is shown at; a bucket change re-bakes, so it stays sharp.
+            basemap.cacheAsTexture({ resolution: cacheResolution(bucket), antialias: true });
+          }
+        } else if (basemapKeyRef.current !== null) {
+          basemapKeyRef.current = null;
+          basemap.cacheAsTexture(false);
+          basemap.removeChildren().forEach((child) => {
             child.destroy();
           });
         }
@@ -332,12 +355,81 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
           color: current.fillFor(region.patchId, current.epiFor(region.patchId), region.population),
         });
         graphics.fill();
-        graphics.setStrokeStyle({
-          width: active ? 2 : pointed ? 1.2 : 0.8,
-          color: active || pointed ? 0xffffff : 0x9aa2a8,
-          alpha: pointed && !active ? 0.85 : 1,
-        });
-        graphics.stroke();
+        // The globe re-projects every turn, so its rings stay with the shape.
+        // Flat levels draw rings in the cached layers above the fills.
+        if (globeProjection) {
+          graphics.setStrokeStyle({
+            width: active ? 2 : pointed ? 1.2 : 0.8,
+            color: active || pointed ? 0xffffff : 0x9aa2a8,
+            alpha: pointed && !active ? 0.85 : 1,
+          });
+          graphics.stroke();
+        }
+      }
+
+      // Flat levels: one cached hairline per region, plus a small dynamic
+      // layer for the selection and hover rings that changes as the pointer
+      // moves. Both sit above every fill.
+      const outline = outlineRef.current;
+      const selection = selectionRef.current;
+      if (outline && selection && layer) {
+        if (rotationOnly) {
+          // Nothing static changed.
+        } else if (globeProjection) {
+          outline.visible = false;
+          selection.visible = false;
+          outlineKeyRef.current = null;
+        } else if (
+          outlineKeyRef.current !==
+          `${level}:${zoomBucket(zoomView.k)}:${app.screen.width}x${app.screen.height}`
+        ) {
+          const bucket = zoomBucket(zoomView.k);
+          outlineKeyRef.current = `${level}:${bucket}:${app.screen.width}x${app.screen.height}`;
+          outline.visible = true;
+          outline.clear();
+          for (const region of regions) {
+            current.projection.contextPath(
+              geoContext({
+                beginPath: () => {},
+                moveTo: (x, y) => outline.moveTo(x, y),
+                lineTo: (x, y) => outline.lineTo(x, y),
+                closePath: () => outline.closePath(),
+                arc: (x, y, radius) => outline.circle(x, y, radius),
+              }),
+            )(region.feature);
+            outline.setStrokeStyle({ width: 0.8, color: 0x9aa2a8, alpha: 1 });
+            outline.stroke();
+          }
+          outline.cacheAsTexture({ resolution: cacheResolution(bucket), antialias: true });
+        }
+        if (!globeProjection && !rotationOnly) {
+          selection.visible = true;
+          selection.clear();
+          for (const region of regions) {
+            const active = region.patchId === current.selected;
+            const pointed = region.patchId === current.highlighted;
+            if (!active && !pointed) continue;
+            current.projection.contextPath(
+              geoContext({
+                beginPath: () => {},
+                moveTo: (x, y) => selection.moveTo(x, y),
+                lineTo: (x, y) => selection.lineTo(x, y),
+                closePath: () => selection.closePath(),
+                arc: (x, y, radius) => selection.circle(x, y, radius),
+              }),
+            )(region.feature);
+            selection.setStrokeStyle({
+              width: active ? 2 : 1.2,
+              color: 0xffffff,
+              alpha: active ? 1 : 0.85,
+            });
+            selection.stroke();
+          }
+        }
+        if (layer.children[layer.children.length - 1] !== selection) {
+          layer.setChildIndex(outline, layer.children.length - 2);
+          layer.setChildIndex(selection, layer.children.length - 1);
+        }
       }
 
       // Labels travel with the globe and disappear over its horizon. The SVG
@@ -453,8 +545,13 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
         const event = new Container();
         const labels = new Container();
         app.stage.addChild(basemap, layer, markers, overlays, event, labels);
+        const outline = new Graphics();
+        const selection = new Graphics();
+        layer.addChild(outline, selection);
         basemapRef.current = basemap;
         layerRef.current = layer;
+        outlineRef.current = outline;
+        selectionRef.current = selection;
         markersRef.current = markers;
         overlaysRef.current = overlays;
         eventRef.current = event;
@@ -587,6 +684,8 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
       observer?.disconnect();
       appRef.current = null;
       layerRef.current = null;
+      outlineRef.current = null;
+      selectionRef.current = null;
       eventRef.current = null;
       eventRingRef.current = null;
       graphicsRef.current.clear();

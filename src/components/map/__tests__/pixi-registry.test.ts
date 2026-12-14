@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { drawableScale, pruneStale } from "@/components/map/pixi/pixi-registry";
+import {
+  cacheResolution,
+  drawableScale,
+  pruneStale,
+  zoomBucket,
+} from "@/components/map/pixi/pixi-registry";
 
 it("destroys and drops entries that are no longer live", () => {
   const destroyed: string[] = [];
@@ -12,6 +17,22 @@ it("destroys and drops entries that are no longer live", () => {
   pruneStale(registry, new Set(["b"]));
   expect([...registry.keys()]).toEqual(["b"]);
   expect(destroyed.sort()).toEqual(["a", "c"]);
+});
+
+describe("zoomBucket", () => {
+  it("rounds to half steps so a cached layer re-bakes rarely", () => {
+    expect(zoomBucket(1)).toBe(1);
+    expect(zoomBucket(1.2)).toBe(1);
+    expect(zoomBucket(1.3)).toBe(1.5);
+    expect(zoomBucket(2)).toBe(2);
+    expect(zoomBucket(0.4)).toBe(1);
+  });
+
+  it("caps the cache resolution for GPU memory", () => {
+    expect(cacheResolution(1)).toBe(1);
+    expect(cacheResolution(1.5)).toBe(1.5);
+    expect(cacheResolution(4)).toBe(2);
+  });
 });
 
 describe("drawableScale", () => {
