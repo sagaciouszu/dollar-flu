@@ -281,16 +281,84 @@ function drawMilestones(input: PixiMarkersInput, inverse: number): void {
     else drawCluster(input, group, inverse);
   }
 }
+/** POI names appear only once the map is close enough to hold them. */
+export const POI_LABEL_ZOOM = 3;
+/** The 12px type floor; POI names never go below it. */
+export const POI_LABEL_PX = 12;
+const POI_LABEL_GAP = 4;
+/** Share Tech Mono at 12px plus its letter spacing. */
+const POI_LABEL_CHAR = 7.4;
+
+export type PoiLabelSide = "right" | "left";
+
+/**
+ * Where each POI name fits at this zoom without touching one already placed:
+ * to the right of its icon when free, otherwise to the left, otherwise not at
+ * all. Boxes are measured in screen pixels: the glyph is inverse-scaled, so a
+ * name's local size is its screen size.
+ */
+export function labelledPois(
+  zoom: number,
+  items: Array<{ id: string; name: string; at: [number, number] }>,
+): Map<string, PoiLabelSide> {
+  const labelled = new Map<string, PoiLabelSide>();
+  if (zoom < POI_LABEL_ZOOM) return labelled;
+  const offset = markerPx(zoom) * 0.85 + POI_LABEL_GAP;
+  const boxes: Array<{ left: number; top: number; right: number; bottom: number }> = [];
+  const fits = (box: { left: number; top: number; right: number; bottom: number }) =>
+    !boxes.some(
+      (other) =>
+        box.left < other.right &&
+        box.right > other.left &&
+        box.top < other.bottom &&
+        box.bottom > other.top,
+    );
+  for (const item of items) {
+    const width = item.name.length * POI_LABEL_CHAR;
+    const top = item.at[1] - POI_LABEL_PX / 2;
+    const bottom = item.at[1] + POI_LABEL_PX / 2;
+    const right = { left: item.at[0] + offset, right: item.at[0] + offset + width, top, bottom };
+    const left = { left: item.at[0] - offset - width, right: item.at[0] - offset, top, bottom };
+    const side: PoiLabelSide | null = fits(right) ? "right" : fits(left) ? "left" : null;
+    if (!side) continue;
+    boxes.push(side === "right" ? right : left);
+    labelled.set(item.id, side);
+  }
+  return labelled;
+}
+
 function drawPois(input: PixiMarkersInput, inverse: number): void {
+  const zoom = input.zoom ?? 1;
+  const placed = NYC_POIS.flatMap((poi) => {
+    const at = input.data.projection([poi.lon, poi.lat]);
+    return at ? [{ id: poi.id, name: poi.name, at }] : [];
+  });
+  const labelled = labelledPois(zoom, placed);
   for (const poi of NYC_POIS) {
     const at = input.data.projection([poi.lon, poi.lat]);
     if (!at) continue;
     const glyph = glyphAt(at, inverse);
     const g = new Graphics();
-    trace(g, shapePoints(POI_SHAPE[poi.kind], markerPx(input.zoom ?? 1) * 0.85));
+    trace(g, shapePoints(POI_SHAPE[poi.kind], markerPx(zoom) * 0.85));
     g.setFillStyle({ color: hexToNumber(POI_COLOR[poi.kind]), alpha: 0.9 });
     g.fill();
     glyph.addChild(g);
+    const side = labelled.get(poi.id);
+    if (side) {
+      const label = new Text({
+        text: poi.name,
+        style: new TextStyle({
+          fontFamily: "Share Tech Mono, monospace",
+          fontSize: POI_LABEL_PX,
+          letterSpacing: 0.6,
+          fill: 0x9aa2a8,
+        }),
+      });
+      const offset = markerPx(zoom) * 0.85 + POI_LABEL_GAP;
+      label.anchor.set(side === "right" ? 0 : 1, 0.5);
+      label.position.set(side === "right" ? offset : -offset, 0);
+      glyph.addChild(label);
+    }
     if (poi.kind === "vault" && input.cash && input.cash !== "normal") {
       const run = input.cash === "run";
       const ring = new Graphics();

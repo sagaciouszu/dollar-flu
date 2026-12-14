@@ -22,7 +22,9 @@ import {
   arcPoints,
   drawPixiMarkers,
   hotspotRadius,
+  labelledPois,
   markerDetail,
+  POI_LABEL_ZOOM,
   pressureColor,
   pressureStep,
 } from "@/components/map/pixi/pixi-markers";
@@ -41,6 +43,30 @@ describe("hotspotRadius", () => {
   it("stays positive and clamped", () => {
     expect(hotspotRadius(-5)).toBeGreaterThan(0);
     expect(hotspotRadius(1e9)).toBeLessThanOrEqual(13);
+  });
+});
+
+describe("labelledPois", () => {
+  const item = (id: string, x: number) => ({
+    id,
+    name: "Times Sq",
+    at: [x, 100] as [number, number],
+  });
+
+  it("keeps the distance view icons only", () => {
+    expect(labelledPois(POI_LABEL_ZOOM - 0.5, [item("a", 100)]).size).toBe(0);
+    expect(labelledPois(POI_LABEL_ZOOM, [item("a", 100)]).get("a")).toBe("right");
+  });
+
+  it("moves a crowded name to the other side, then drops it", () => {
+    const close = labelledPois(8, [item("a", 100), item("b", 110)]);
+    expect(close.get("a")).toBe("right");
+    expect(close.get("b")).toBe("left");
+    const crowded = labelledPois(8, [item("a", 100), item("b", 110), item("c", 120)]);
+    expect(crowded.has("c")).toBe(false);
+    const far = labelledPois(8, [item("a", 100), item("b", 300)]);
+    expect(far.get("a")).toBe("right");
+    expect(far.get("b")).toBe("right");
   });
 });
 
