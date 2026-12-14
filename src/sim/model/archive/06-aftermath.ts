@@ -115,7 +115,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: CERA field clinics and supply distribution under JTF command)"),
       src("section 8 (later canon: checkpoints became furniture; the long war continues)"),
     ],
-    body: 'CERA field memorandum, Farley consolidation period, distributed to team leads. "Effective immediately: answer questions with numbers where numbers exist and with the word unknown where they do not. Do not repeat a rumour in order to deny it. Do not promise a date you have not been given. Do not identify a body before the family has been notified, and do not use the word stable for a patient who is not. The population is keeping score. Every correction we make will be compared to what we said first, so say less and say it carefully."',
+    body: 'CERA field memorandum, Farley consolidation period, distributed to team leads. "Effective immediately: answer questions with numbers where numbers exist and with the word unknown where they do not. Do not repeat a rumour to deny it. Do not promise a date you have not been given. Do not identify a body before the family has been notified, and do not use the word stable for a patient who is not. The population is keeping score. Every correction we make will be compared to what we said first, so say less and say it carefully."',
   },
   {
     id: "GP-06-07",

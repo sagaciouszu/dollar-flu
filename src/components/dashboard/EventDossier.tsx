@@ -294,7 +294,7 @@ export function DossierBody({
       meta={meta}
       attribution={attribution}
       className={pivotal ? "border-l-2 border-primary/70 pl-2" : undefined}
-      level={`LEVEL ${event.level} — ${LEVEL_LABEL[event.level] ?? "WORLD"}`}
+      level={`LEVEL ${event.level}: ${LEVEL_LABEL[event.level] ?? "WORLD"}`}
     >
       {/* Pertinent read first: what happened, before any action or colour. */}
       <p className="text-sm text-muted-foreground">{event.body}</p>

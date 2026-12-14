@@ -54,7 +54,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
       ),
       src("section 4 (wiki clinical staging; diary voice is extrapolated texture)"),
     ],
-    body: 'Diary page, undated, kept by Amara Okafor, borough hospital nurse, first week of December. "Day one it was fever and a rash that would not blanch. By day three they could not lift their heads. The doctors stopped saying the word they came in with. Influenza. It is not influenza when the ward smells like a pennies drawer. We ran out of clean linen on Tuesday and nobody apologised, we just stopped folding sheets. I tell the families the same sentence now. We are doing everything. It still sounds like a lie in my own mouth."',
+    body: 'Diary page, undated, kept by Amara Okafor, borough hospital nurse, first week of December. "Day one it was fever and a rash that would not blanch. By day three they could not lift their heads. The doctors stopped saying the word they came in with. Influenza. It is not influenza when the ward smells like a drawer of pennies. We ran out of clean linen on Tuesday and nobody apologised, we just stopped folding sheets. I tell the families the same sentence now. We are doing everything. It still sounds like a lie in my own mouth."',
   },
   {
     id: "GP-02-03",

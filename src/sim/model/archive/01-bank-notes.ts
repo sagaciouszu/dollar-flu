@@ -168,7 +168,7 @@ export const BANK_NOTES_ENTRIES: ArchiveEntry[] = [
       src("section 1 (canon: banknote vector through Manhattan retail)"),
       src("section 3 (canon: contaminated currency as the spread method)"),
     ],
-    body: 'Route sheet, bicycle courier, Friday afternoon, fourteen stops in midtown. The handwriting is rushed and the signatures are a scatter of initials. Stops two, five and nine are bank branches, stop seven is a check-cashing counter, stop eleven is a pharmacy with a envelope marked urgent. In the margin, in pencil: "the cash stops weighed more than the envelopes and I remember that because my bag tore at 42nd." The final line records the courier\'s own delivery, a package to a hospital on First Avenue, signed for by someone whose name is illegible.',
+    body: 'Route sheet, bicycle courier, Friday afternoon, fourteen stops in midtown. The handwriting is rushed and the signatures are a scatter of initials. Stops two, five and nine are bank branches, stop seven is a check-cashing counter, stop eleven is a pharmacy with an envelope marked urgent. In the margin, in pencil: "the cash stops weighed more than the envelopes and I remember that because my bag tore at 42nd." The final line records the courier\'s own delivery, a package to a hospital on First Avenue, signed for by someone whose name is illegible.',
   },
   {
     id: "GP-01-11",
