@@ -41,6 +41,14 @@ const follows = (first: Element | null, second: Element | null): boolean =>
   second !== null &&
   (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
 
+it("keeps the primary surface before the browsing rail in DOM order", () => {
+  // Ruled decision-first: the rail is drawn to the left at board width but is
+  // reached last, because the event or map is the work and the rail browses.
+  render(<CommandShell {...decisionSlots} />);
+  expect(follows(zone("decision"), zone("context"))).toBe(true);
+  expect(follows(zone("context"), zone("dossier"))).toBe(true);
+});
+
 it("keeps the map as the hero when no dossier is open", () => {
   render(<CommandShell {...slots} />);
   expect(screen.queryByText("decision")).not.toBeInTheDocument();
