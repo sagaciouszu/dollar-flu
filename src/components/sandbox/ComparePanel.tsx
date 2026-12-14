@@ -1,13 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Line, LineChart, XAxis } from "recharts";
 import { GitCompareArrows } from "@/components/shd/icons";
-import {
-  BracketButton,
-  ChoiceControl,
-  GraphFrame,
-  SettingRow,
-  StatLine,
-} from "@/components/shd/kit";
+import { BracketButton, ChoiceControl, GraphFrame, SettingRow } from "@/components/shd/kit";
 import {
   type ChartConfig,
   ChartContainer,
@@ -18,6 +12,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import type { CompareResult } from "@/lib/compare";
 import { PRESET_LABELS } from "@/lib/labels";
 import { formatCompact } from "@/lib/series";
+import { cn } from "@/lib/utils";
 import type { PresetId } from "@/sim/presets";
 
 export const OPTIONS: Array<{ id: PresetId; label: string }> = (
@@ -39,8 +34,103 @@ const chartConfig = {
   b: { label: "Run B", color: "var(--chart-2)" },
 } satisfies ChartConfig;
 
-function signed(value: number): string {
-  return `${value >= 0 ? "−" : "+"}${formatCompact(Math.abs(value))}`;
+function signedNumber(value: number, digits?: number): string {
+  const sign = value > 0 ? "+" : value < 0 ? "−" : "";
+  const abs = Math.abs(value);
+  return `${sign}${digits === undefined ? formatCompact(abs) : abs.toFixed(digits)}`;
+}
+
+const toneOfDelta = (value: number): string =>
+  value < 0 ? "text-success" : value > 0 ? "text-destructive" : "text-muted-foreground";
+
+/** One metric table for both runs: the metric once, then A, the change to B, and B. */
+export function CompareTable({
+  result,
+  aLabel,
+  bLabel,
+}: {
+  result: CompareResult;
+  aLabel: string;
+  bLabel: string;
+}) {
+  const rows = [
+    {
+      key: "peak",
+      label: "Peak hospitalized",
+      a: formatCompact(result.a.peakHospitalized),
+      delta: -result.deltas.peakReduction,
+      b: formatCompact(result.b.peakHospitalized),
+      digits: undefined,
+      unit: "",
+    },
+    {
+      key: "deaths",
+      label: "Deaths",
+      a: formatCompact(result.a.deaths),
+      delta: -result.deltas.deathsAverted,
+      b: formatCompact(result.b.deaths),
+      digits: undefined,
+      unit: "",
+    },
+    {
+      key: "attack",
+      label: "Attack rate",
+      a: `${(result.a.attackRate * 100).toFixed(1)}%`,
+      delta: -result.deltas.attackRateDelta * 100,
+      b: `${(result.b.attackRate * 100).toFixed(1)}%`,
+      digits: 1,
+      unit: " pts",
+    },
+  ];
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="overflow-x-auto">
+        <table className="w-full border-collapse font-data text-xs">
+          <caption className="sr-only">Scenario comparison: A, the change to B, and B</caption>
+          <thead>
+            <tr className="border-b border-border/60">
+              <th scope="col" className="hud-meta hud-meta-sub py-1 pr-2 text-left font-normal">
+                Metric
+              </th>
+              <th scope="col" className="hud-meta hud-meta-sub px-2 py-1 text-right font-normal">
+                A
+              </th>
+              <th scope="col" className="hud-meta hud-meta-sub px-2 py-1 text-right font-normal">
+                <abbr title="B minus A">Δ</abbr>
+              </th>
+              <th scope="col" className="hud-meta hud-meta-sub py-1 pl-2 text-right font-normal">
+                B
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.key} className="border-b border-border/30 last:border-b-0">
+                <th scope="row" className="py-1 pr-2 text-left font-normal text-muted-foreground">
+                  {row.label}
+                </th>
+                <td className="px-2 py-1 text-right tabular-nums">{row.a}</td>
+                <td className={cn("px-2 py-1 text-right tabular-nums", toneOfDelta(row.delta))}>
+                  {signedNumber(row.delta, row.digits)}
+                  {row.unit}
+                </td>
+                <td className="py-1 pl-2 text-right tabular-nums">{row.b}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-1 font-data text-xs uppercase tracking-widest text-muted-foreground">
+        <span className="flex items-center gap-1.5">
+          <span aria-hidden="true" className="h-px w-4 bg-[var(--chart-1)]" />A · SOLID · {aLabel}
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span aria-hidden="true" className="w-4 border-t border-dashed border-[var(--chart-2)]" />
+          B · DASHED · {bLabel}
+        </span>
+      </div>
+    </div>
+  );
 }
 
 export function ComparePanel() {
@@ -159,55 +249,11 @@ export function ComparePanel() {
               return `${pct}% ${result.deltas.deathsAverted >= 0 ? "fewer" : "more"} deaths`;
             })()}
           </p>
-          <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-2">
-            <div className="flex min-w-0 flex-col gap-2">
-              <span className="hud-meta truncate">A · {labelFor(resultIds?.aId ?? aId)}</span>
-              <StatLine
-                label="Peak hospitalized"
-                value={formatCompact(result.a.peakHospitalized)}
-              />
-              <StatLine label="Deaths" value={formatCompact(result.a.deaths)} />
-              <StatLine
-                label="Attack rate"
-                value={(result.a.attackRate * 100).toFixed(1)}
-                unit="%"
-              />
-            </div>
-            <div className="flex flex-col items-center gap-2 self-stretch border-x border-border/60 px-1.5">
-              <span aria-hidden="true" className="hud-meta text-primary">
-                →
-              </span>
-              <span className="flex h-5 items-center font-data text-xs tabular-nums">
-                <span className="sr-only">Peak reduction </span>
-                {signed(result.deltas.peakReduction)}
-              </span>
-              <span className="flex h-5 items-center font-data text-xs tabular-nums">
-                <span className="sr-only">
-                  {result.deltas.deathsAverted >= 0 ? "Deaths averted " : "Extra deaths "}
-                </span>
-                {signed(result.deltas.deathsAverted)}
-              </span>
-              <span className="flex h-5 items-center font-data text-xs tabular-nums">
-                <span className="sr-only">Attack rate delta </span>
-                {`${result.deltas.attackRateDelta >= 0 ? "+" : "−"}${Math.abs(result.deltas.attackRateDelta * 100).toFixed(1)} pts`}
-              </span>
-            </div>
-            <div className="flex min-w-0 flex-col gap-2">
-              <span className="hud-meta truncate text-right">
-                B · {labelFor(resultIds?.bId ?? bId)}
-              </span>
-              <StatLine
-                label="Peak hospitalized"
-                value={formatCompact(result.b.peakHospitalized)}
-              />
-              <StatLine label="Deaths" value={formatCompact(result.b.deaths)} />
-              <StatLine
-                label="Attack rate"
-                value={(result.b.attackRate * 100).toFixed(1)}
-                unit="%"
-              />
-            </div>
-          </div>
+          <CompareTable
+            result={result}
+            aLabel={labelFor(resultIds?.aId ?? aId)}
+            bLabel={labelFor(resultIds?.bId ?? bId)}
+          />
           <GraphFrame title="Hospitalized" meta="Run A vs Run B">
             <ChartContainer config={chartConfig} className="h-32 w-full">
               <LineChart
@@ -243,18 +289,6 @@ export function ComparePanel() {
                 />
               </LineChart>
             </ChartContainer>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-1 font-data text-xs uppercase tracking-widest text-muted-foreground">
-              <span className="flex items-center gap-1.5">
-                <span aria-hidden="true" className="h-px w-4 bg-[var(--chart-1)]" />A · SOLID
-              </span>
-              <span className="flex items-center gap-1.5">
-                <span
-                  aria-hidden="true"
-                  className="w-4 border-t border-dashed border-[var(--chart-2)]"
-                />
-                B · DASHED
-              </span>
-            </div>
           </GraphFrame>
         </>
       )}
