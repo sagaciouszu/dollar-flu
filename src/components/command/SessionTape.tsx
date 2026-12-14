@@ -45,9 +45,6 @@ const pipLabel = (pip: TapePip): string =>
   `Day ${pip.day}, ${KIND_WORD[pip.kind]}, ${stateWord(pip)}: ${pip.label}` +
   (pip.cause ? ` · ${pip.cause}` : "");
 
-const edgeAlign = (position: number): string =>
-  position <= 1 ? "translate-x-0" : position >= 99 ? "-translate-x-full" : "-translate-x-1/2";
-
 const arcPath = (from: number, to: number): string => {
   const bend = (from - to) * 0.32;
   return `M ${to} 8 C ${to + bend} 1, ${from - bend} 1, ${from} 8`;
@@ -75,7 +72,7 @@ function TapeLegend() {
   return (
     <ul
       aria-hidden="true"
-      className="hidden items-center gap-3 font-data text-xs tracking-widest text-muted-foreground uppercase min-[600px]:flex"
+      className="hidden items-center gap-3 font-data text-xs tracking-widest text-muted-foreground uppercase sm:flex"
     >
       {(["event", "decision", "echo"] as const).map((kind) => (
         <li key={kind} className="flex items-center gap-1">
@@ -175,13 +172,13 @@ export function SessionTape() {
       className="flex min-w-0 flex-col gap-1 border-t border-border/60 pt-1"
     >
       <div className="flex min-w-0 items-center gap-2">
-        <span className="hud-meta hud-value hidden shrink-0 min-[600px]:inline">SESSION TAPE</span>
-        <TickRule className="hidden min-w-2 flex-1 min-[600px]:block" />
+        <span className="hud-meta hud-value hidden shrink-0 sm:inline">SESSION TAPE</span>
+        <TickRule className="hidden min-w-2 flex-1 sm:block" />
         <p
           role="status"
           aria-live="polite"
           data-testid="tape-readout"
-          className="sr-only min-w-0 font-data text-xs tracking-widest text-muted-foreground uppercase min-[600px]:not-sr-only min-[600px]:truncate"
+          className="sr-only min-w-0 font-data text-xs tracking-widest text-muted-foreground uppercase sm:not-sr-only sm:truncate"
         >
           {readout ?? `${head.word} D${head.day} · ${head.label}`}
         </p>
@@ -191,7 +188,7 @@ export function SessionTape() {
         role="toolbar"
         aria-label="Tape marks"
         data-testid="tape-ruler"
-        className="relative hidden h-10 min-[600px]:block"
+        className="relative hidden h-10 sm:block"
         onKeyDown={(event) => moveAlong(event, "[data-tape-pip]")}
       >
         <svg
@@ -251,8 +248,7 @@ export function SessionTape() {
             onClick={() => activate(pip)}
             style={{ left: `${pip.position}%` }}
             className={cn(
-              "absolute top-1/2 z-[1] flex h-6 w-6 -translate-y-1/2 items-center justify-center outline-none transition-colors hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring",
-              edgeAlign(pip.position),
+              "absolute top-1/2 z-[1] flex h-6 w-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center outline-none transition-colors hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring",
               stateTone(pip),
             )}
           >
@@ -287,7 +283,7 @@ export function SessionTape() {
         role="toolbar"
         aria-label="Tape summary"
         data-testid="tape-line"
-        className="flex min-w-0 items-center gap-2 font-data text-xs tracking-wider text-muted-foreground uppercase min-[600px]:hidden"
+        className="flex min-w-0 items-center gap-2 font-data text-xs tracking-wider text-muted-foreground uppercase sm:hidden"
         onKeyDown={(event) => moveAlong(event, "[data-tape-control]")}
       >
         <button

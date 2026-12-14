@@ -67,7 +67,7 @@ it("marks one pip per event, decision and echo, in day order", () => {
           dueDay: 5,
           flagId: flag.id,
           title: "Ward relief",
-          body: "",
+          body: "The ward has beds again.",
           severity: "info",
           level: 2,
         },
@@ -103,7 +103,7 @@ it("arcs every echo back to the decision that opened it", () => {
           dueDay: 5,
           flagId: flag.id,
           title: "Ward relief",
-          body: "",
+          body: "The ward has beds again.",
           severity: "info",
           level: 2,
         },
@@ -168,7 +168,7 @@ it("strikes a precluded echo", () => {
 it("collapses to one line at 320: head, next, horizon and open echoes", () => {
   render(<SessionTape />);
   const line = screen.getByTestId("tape-line");
-  expect(line).toHaveClass("min-[600px]:hidden");
+  expect(line).toHaveClass("sm:hidden");
   expect(screen.getByTestId("tape-ruler")).toHaveClass("hidden");
   expect(within(line).getAllByRole("button")).toHaveLength(4);
   expect(line).toHaveTextContent(/head/i);
