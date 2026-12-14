@@ -70,17 +70,10 @@ it("gives the open event the centre-left and the map and status the context colu
   );
 });
 
-it("puts the queue and one log under the decision page", () => {
+it("orders the decision, the tape, the scope and then the tray", () => {
   render(<CommandShell {...decisionSlots} />);
-  const decision = zone("decision");
-  expect(follows(decision, zone("queue"))).toBe(true);
-  expect(follows(decision, zone("log"))).toBe(true);
-  expect(follows(zone("queue"), zone("log"))).toBe(true);
-});
-
-it("keeps the scope band between the decision page and the tray", () => {
-  render(<CommandShell {...decisionSlots} />);
-  expect(follows(zone("decision"), zone("context"))).toBe(true);
+  expect(follows(zone("decision"), zone("log"))).toBe(true);
+  expect(follows(zone("log"), zone("context"))).toBe(true);
   expect(follows(zone("context"), zone("queue"))).toBe(true);
   expect(zone("context")).toContainElement(screen.getByText("map"));
 });
@@ -103,11 +96,11 @@ it.each(WIDTH_CLASSES)("keeps the decision page above the map at $width", ({ boa
     expect(context?.className).toContain("board:col-start-3");
     expect(zone("dossier")?.className).toContain("board:row-span-3");
   } else {
-    // Mobile-first: one column, decision page first, the board breakpoint
-    // classes above only take over at 1008px.
+    // Mobile-first: one column, decision page first; the scope returns in the
+    // board's context column only, where it does not cost the decision height.
     expect(main?.className).toContain("grid-cols-1");
-    expect(decision?.className).toContain("order-1");
-    expect(context?.className).toContain("order-2");
+    expect(follows(decision, zone("log"))).toBe(true);
+    expect(context?.className).toContain("hidden");
   }
 });
 

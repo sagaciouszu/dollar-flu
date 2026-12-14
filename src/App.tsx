@@ -261,7 +261,7 @@ function AppShell() {
             </div>
           ) : undefined
         }
-        log={dossierRecord ? <LogBody virtualize className="min-h-0 flex-1" /> : undefined}
+        log={dossierRecord ? <LogBody virtualize compact className="min-h-0 flex-1" /> : undefined}
         map={
           <div className="relative flex min-h-0 flex-1 flex-col">
             <MapStage focused={mapFocused} onToggleFocus={() => setMapFocused((value) => !value)} />

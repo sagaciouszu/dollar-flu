@@ -67,17 +67,25 @@ export function CommandShell({
       ) : deciding ? (
         <main
           id="main"
-          className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)_auto_auto_auto] gap-2 overflow-hidden board:min-h-[360px] board:grid-cols-[minmax(280px,340px)_minmax(0,1fr)_minmax(260px,320px)] board:grid-rows-[minmax(0,1.4fr)_auto_minmax(0,1fr)]"
+          className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)_auto_auto] gap-2 overflow-hidden board:min-h-[360px] board:grid-cols-[minmax(280px,340px)_minmax(0,1fr)_minmax(260px,320px)] board:grid-rows-[minmax(0,1.4fr)_auto_minmax(0,1fr)]"
         >
           <div
             data-zone="decision"
-            className="relative order-1 flex min-h-0 flex-col overflow-y-auto board:order-2 board:col-start-2 board:row-start-1 board:overflow-visible"
+            className="relative flex min-h-0 flex-col overflow-y-auto board:col-start-2 board:row-start-1 board:overflow-visible"
           >
             {decision}
           </div>
+          {log !== undefined && (
+            <div
+              data-zone="log"
+              className="relative flex h-12 min-h-0 flex-col overflow-hidden border-t border-border/60 pt-2 min-[600px]:h-36 board:col-span-2 board:col-start-2 board:row-start-3 board:h-auto"
+            >
+              {log}
+            </div>
+          )}
           <div
             data-zone="context"
-            className="order-2 flex h-40 min-h-0 flex-col gap-2 board:order-3 board:col-start-3 board:row-start-1 board:h-auto board:border-l board:border-border/60 board:pl-3"
+            className="hidden min-h-0 flex-col gap-2 board:col-start-3 board:row-start-1 board:flex board:h-auto board:border-l board:border-border/60 board:pl-3"
           >
             <div className="relative flex min-h-0 flex-1 flex-col">{map}</div>
             <aside
@@ -90,22 +98,14 @@ export function CommandShell({
           {queue !== undefined && (
             <div
               data-zone="queue"
-              className="order-3 flex max-h-12 min-h-0 flex-col overflow-y-auto border-t border-border/60 pt-2 board:order-4 board:col-span-2 board:col-start-2 board:row-start-2 board:max-h-32"
+              className="flex h-12 min-h-0 flex-col overflow-y-auto border-t border-border/60 pt-2 board:col-span-2 board:col-start-2 board:row-start-2 board:h-auto board:max-h-32"
             >
               {queue}
             </div>
           )}
-          {log !== undefined && (
-            <div
-              data-zone="log"
-              className="relative order-4 flex max-h-28 min-h-0 flex-col overflow-hidden border-t border-border/60 pt-2 sm:max-h-32 board:order-5 board:col-span-2 board:col-start-2 board:row-start-3 board:h-auto board:max-h-none"
-            >
-              {log}
-            </div>
-          )}
           <div
             data-zone="dossier"
-            className="relative order-5 hidden min-h-0 flex-col board:order-1 board:col-start-1 board:row-span-3 board:row-start-1 board:flex"
+            className="relative hidden min-h-0 flex-col board:col-start-1 board:row-span-3 board:row-start-1 board:flex"
           >
             {dossier}
           </div>

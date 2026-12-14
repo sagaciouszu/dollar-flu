@@ -28,6 +28,11 @@ type SeverityFilter = "all" | "alerts" | "info";
 export interface LogBodyProps {
   /** Virtualise the list once it is long; the caller must bound the height. */
   virtualize?: boolean;
+  /**
+   * A tape collapsed to a line on the smallest width: the filter strip yields
+   * below sm so the feed keeps the height it has.
+   */
+  compact?: boolean;
   /** Action for the no-transmissions empty state; defaults to running the outbreak. */
   emptyAction?: ReactNode;
   className?: string;
@@ -38,7 +43,12 @@ export interface LogBodyProps {
  * feed itself. The command rail's LOG tab and the decision page's log both
  * read the same stream with the same filter semantics.
  */
-export function LogBody({ virtualize = false, emptyAction, className }: LogBodyProps = {}) {
+export function LogBody({
+  virtualize = false,
+  compact = false,
+  emptyAction,
+  className,
+}: LogBodyProps = {}) {
   const events = useSandbox((s) => s.events);
   const resolutions = useSandbox((s) => s.resolutions);
   const level = useSandbox((s) => s.level);
@@ -138,7 +148,12 @@ export function LogBody({ virtualize = false, emptyAction, className }: LogBodyP
 
   return (
     <div className={cn("flex min-h-0 flex-col gap-2", className)}>
-      <div className="flex min-w-0 items-center gap-2 overflow-x-auto">
+      <div
+        className={cn(
+          "flex min-w-0 items-center gap-2 overflow-x-auto",
+          compact && "max-[599px]:hidden",
+        )}
+      >
         <FeedFilter
           className="shrink-0"
           counts={{ all: visible.length, alerts, info: visible.length - alerts }}
