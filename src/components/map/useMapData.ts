@@ -1,6 +1,7 @@
 import type { Feature, FeatureCollection, MultiLineString, MultiPolygon } from "geojson";
 import { type ReactNode, useMemo } from "react";
 import type { EventArc } from "@/components/map/event-arc";
+import { simplifyPath } from "@/components/map/path";
 import {
   nycProjection,
   type ProjectedMap,
@@ -264,12 +265,14 @@ export function useMapData({
   const graticulePath = useMemo(() => projection.graticule(), [projection]);
   const basemap = useMemo(() => {
     if (level !== 2) return null;
+    // Projected first, then simplified at half a pixel: the tolerance is in
+    // screen units, and sub-pixel harbour islands are dropped.
     return {
-      land: BASEMAP.land.features.map((feature) => projection.path(feature)),
-      water: projection.path(BASEMAP.water),
-      countyBorders: projection.path(BASEMAP.countyBorders),
-      stateBorders: projection.path(BASEMAP.stateBorders),
-      roads: projection.path(BASEMAP.roads),
+      land: BASEMAP.land.features.map((feature) => simplifyPath(projection.path(feature), 0.5)),
+      water: simplifyPath(projection.path(BASEMAP.water), 0.5),
+      countyBorders: simplifyPath(projection.path(BASEMAP.countyBorders), 0.5),
+      stateBorders: simplifyPath(projection.path(BASEMAP.stateBorders), 0.5),
+      roads: simplifyPath(projection.path(BASEMAP.roads), 0.5),
       labels: BASEMAP.labels.flatMap((label) => {
         const point = projection([label.lon, label.lat]);
         return point ? [{ ...label, point }] : [];

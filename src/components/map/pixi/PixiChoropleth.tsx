@@ -9,6 +9,7 @@ import {
   TextStyle,
 } from "pixi.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type PathCommand, pathToCommands, simplifyCommands } from "@/components/map/path";
 import { geoContext } from "@/components/map/pixi/geo-context";
 import { drawPixiBasemap } from "@/components/map/pixi/pixi-basemap";
 import { drawPixiEvent, eventFrame } from "@/components/map/pixi/pixi-event";
@@ -73,12 +74,27 @@ interface Region {
   population: number;
 }
 
+/** Replays a parsed projected path into a Pixi graphics. */
+function traceCommands(graphics: Graphics, commands: PathCommand[]): void {
+  for (const command of commands) {
+    if (command.type === "M") graphics.moveTo(command.x ?? 0, command.y ?? 0);
+    else if (command.type === "L") graphics.lineTo(command.x ?? 0, command.y ?? 0);
+    else graphics.closePath();
+  }
+}
+
 export function PixiChoropleth(props: PixiChoroplethProps) {
   const { features, viewNodeIds, tree, width, height } = props;
   const hostRef = useRef<HTMLDivElement>(null);
   const appRef = useRef<Application | null>(null);
   const layerRef = useRef<Container | null>(null);
   const graphicsRef = useRef(new Map<PatchId, Graphics>());
+  /** Projected-then-simplified region paths, rebuilt only when the level's shapes change. */
+  const regionPathsRef = useRef<{
+    level: number;
+    regions: Region[];
+    paths: Map<PatchId, PathCommand[]>;
+  } | null>(null);
   const gridRef = useRef<Graphics | null>(null);
   const basemapRef = useRef<Container | null>(null);
   /** What the cached basemap was baked for: level, zoom bucket and frame size. */
@@ -185,6 +201,25 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
             .rotate([rotationRef.current.lon, rotationRef.current.lat])
             .fitSize([width, height], { type: "Sphere" })
         : null;
+      // Flat levels draw from paths projected once and simplified at a pixel
+      // tolerance: Douglas-Peucker at 0.35 px for world and US, untouched for
+      // the five borough rings.
+      let regionPaths: Map<PatchId, PathCommand[]> | null = null;
+      if (!globeProjection) {
+        const cached = regionPathsRef.current;
+        if (cached && cached.level === level && cached.regions === regions) {
+          regionPaths = cached.paths;
+        } else {
+          const epsilon = level === 2 ? 0 : 0.35;
+          const paths = new Map<PatchId, PathCommand[]>();
+          for (const region of regions) {
+            const commands = pathToCommands(current.projection.path(region.feature));
+            paths.set(region.patchId, epsilon > 0 ? simplifyCommands(commands, epsilon) : commands);
+          }
+          regionPathsRef.current = { level, regions, paths };
+          regionPaths = paths;
+        }
+      }
       if (!rotationOnly) {
         layer.scale.set(scale);
         layer.position.set(originX, originY);
@@ -341,14 +376,17 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
           layer.addChild(graphics);
         }
         graphics.clear();
-        const surface = {
-          moveTo: (x: number, y: number) => graphics?.moveTo(x, y),
-          lineTo: (x: number, y: number) => graphics?.lineTo(x, y),
-          closePath: () => graphics?.closePath(),
-          arc: (x: number, y: number, radius: number) => graphics?.circle(x, y, radius),
-        };
-        if (globeProjection) geoPath(globeProjection, geoContext(surface))(region.feature);
-        else current.projection.contextPath(geoContext(surface))(region.feature);
+        if (globeProjection) {
+          const surface = {
+            moveTo: (x: number, y: number) => graphics?.moveTo(x, y),
+            lineTo: (x: number, y: number) => graphics?.lineTo(x, y),
+            closePath: () => graphics?.closePath(),
+            arc: (x: number, y: number, radius: number) => graphics?.circle(x, y, radius),
+          };
+          geoPath(globeProjection, geoContext(surface))(region.feature);
+        } else {
+          traceCommands(graphics, regionPaths?.get(region.patchId) ?? []);
+        }
         const active = region.patchId === current.selected;
         const pointed = region.patchId === current.highlighted;
         graphics.setFillStyle({
@@ -388,15 +426,7 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
           outline.visible = true;
           outline.clear();
           for (const region of regions) {
-            current.projection.contextPath(
-              geoContext({
-                beginPath: () => {},
-                moveTo: (x, y) => outline.moveTo(x, y),
-                lineTo: (x, y) => outline.lineTo(x, y),
-                closePath: () => outline.closePath(),
-                arc: (x, y, radius) => outline.circle(x, y, radius),
-              }),
-            )(region.feature);
+            traceCommands(outline, regionPaths?.get(region.patchId) ?? []);
             outline.setStrokeStyle({ width: 0.8, color: 0x9aa2a8, alpha: 1 });
             outline.stroke();
           }
@@ -409,15 +439,7 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
             const active = region.patchId === current.selected;
             const pointed = region.patchId === current.highlighted;
             if (!active && !pointed) continue;
-            current.projection.contextPath(
-              geoContext({
-                beginPath: () => {},
-                moveTo: (x, y) => selection.moveTo(x, y),
-                lineTo: (x, y) => selection.lineTo(x, y),
-                closePath: () => selection.closePath(),
-                arc: (x, y, radius) => selection.circle(x, y, radius),
-              }),
-            )(region.feature);
+            traceCommands(selection, regionPaths?.get(region.patchId) ?? []);
             selection.setStrokeStyle({
               width: active ? 2 : 1.2,
               color: 0xffffff,
