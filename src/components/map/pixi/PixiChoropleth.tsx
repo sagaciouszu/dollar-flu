@@ -251,8 +251,19 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
             basemapKeyRef.current = key;
             drawPixiBasemap({ container: basemap, data: mapData, scale });
             // Bake the static coast and water into one texture at the scale it
-            // is shown at; a bucket change re-bakes, so it stays sharp.
-            basemap.cacheAsTexture({ resolution: cacheResolution(bucket), antialias: true });
+            // is shown at; a bucket change re-bakes, so it stays sharp. The
+            // resolution is capped by a GPU-byte budget, not a fixed factor.
+            const baked = basemap.getLocalBounds();
+            basemap.cacheAsTexture({
+              resolution: cacheResolution(
+                bucket,
+                fitScale,
+                baked.width,
+                baked.height,
+                app.renderer.resolution,
+              ),
+              antialias: true,
+            });
           }
         } else if (basemapKeyRef.current !== null) {
           basemapKeyRef.current = null;
@@ -430,7 +441,17 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
             outline.setStrokeStyle({ width: 0.8, color: 0x9aa2a8, alpha: 1 });
             outline.stroke();
           }
-          outline.cacheAsTexture({ resolution: cacheResolution(bucket), antialias: true });
+          const baked = outline.getLocalBounds();
+          outline.cacheAsTexture({
+            resolution: cacheResolution(
+              bucket,
+              fitScale,
+              baked.width,
+              baked.height,
+              app.renderer.resolution,
+            ),
+            antialias: true,
+          });
         }
         if (!globeProjection && !rotationOnly) {
           selection.visible = true;
