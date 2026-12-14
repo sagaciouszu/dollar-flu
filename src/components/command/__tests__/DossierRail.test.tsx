@@ -277,7 +277,6 @@ it("shows the promise ledger with owner, deadline and a renegotiate control", as
       promises: [
         {
           id: "promise-1",
-          followUpId: "promise-1",
           flagId: "schools-closed",
           title: "Reopening pressure",
           owner: "Department of Education",

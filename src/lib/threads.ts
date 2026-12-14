@@ -58,7 +58,6 @@ export interface ScheduledTransmission {
 /** One obligation a delivered follow-up opened, tracked until settled or renegotiated. */
 export interface PromiseRecord {
   id: string;
-  followUpId: string;
   flagId: string;
   title: string;
   owner: string;
@@ -232,7 +231,6 @@ export function deliverDue(state: ThreadState, day: number): DeliveryResult {
     if (transmission.expects !== undefined && promises.length < MAX_ACTIVE_PROMISES) {
       promise = {
         id: transmission.id,
-        followUpId: transmission.id,
         flagId: transmission.flagId,
         title: transmission.title,
         owner: transmission.expects.owner,

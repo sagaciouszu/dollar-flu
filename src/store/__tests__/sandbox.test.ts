@@ -951,9 +951,7 @@ it("opens promises with owner and deadline, caps the count, and renegotiates", (
   const oldest = promises[0];
   expect(oldest?.owner).toBe("Department of Health");
   expect(oldest?.deadlineDay).toBe(6);
-  const event = store
-    .getState()
-    .events.find((entry) => entry.id === `thread-${oldest?.followUpId}`);
+  const event = store.getState().events.find((entry) => entry.id === `thread-${oldest?.id}`);
   expect(event?.stats).toEqual(
     expect.arrayContaining([
       { label: "OWNER", value: "Department of Health" },
