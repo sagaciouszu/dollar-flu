@@ -264,10 +264,12 @@ export function DossierBody({
   event,
   showOrders = true,
   orderSlot,
+  titleId,
 }: {
   event: EventRecord;
   showOrders?: boolean;
   orderSlot?: ReactNode;
+  titleId?: string;
 }) {
   const events = useSandbox((s) => s.events);
   const openDossier = useSandbox((s) => s.openDossier);
@@ -324,6 +326,7 @@ export function DossierBody({
   return (
     <Dossier
       title={event.title}
+      titleId={titleId}
       meta={meta}
       attribution={attribution}
       className={pivotal ? "border-l-2 border-primary/70 pl-2" : undefined}
@@ -451,7 +454,12 @@ export function DossierBody({
 export function EventHero({ event }: { event: EventRecord }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-1 pb-1">
-      <DossierBody event={event} showOrders={false} orderSlot={<OrderCard event={event} />} />
+      <DossierBody
+        event={event}
+        showOrders={false}
+        orderSlot={<OrderCard event={event} />}
+        titleId="decision-title"
+      />
     </div>
   );
 }

@@ -3,6 +3,8 @@ import { cn } from "@/lib/utils";
 
 export interface DossierProps {
   title: string;
+  /** When set, the title is a focus target for a decision that just opened. */
+  titleId?: string;
   meta?: string;
   attribution?: string;
   level?: string;
@@ -19,6 +21,7 @@ export interface DossierProps {
  */
 export function Dossier({
   title,
+  titleId,
   meta,
   attribution,
   level,
@@ -29,7 +32,13 @@ export function Dossier({
   return (
     <section className={cn("flex min-w-0 flex-col gap-3", className)}>
       <div className="flex min-w-0 flex-col gap-1">
-        <h2 className="hud-title text-xl leading-tight font-semibold break-words">{title}</h2>
+        <h2
+          id={titleId}
+          tabIndex={titleId ? -1 : undefined}
+          className="hud-title text-xl leading-tight font-semibold break-words"
+        >
+          {title}
+        </h2>
         {meta && <p className="hud-meta hud-value">{meta}</p>}
         {attribution && <p className="hud-meta">{attribution}</p>}
       </div>

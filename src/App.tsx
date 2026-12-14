@@ -109,6 +109,21 @@ function AppShell() {
     useSandbox.getState().openBriefing();
   }, []);
 
+  // A decision takes focus when it opens and hands it back when it closes.
+  const previousFocus = useRef<HTMLElement | null>(null);
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    const open = dossierEventId !== null;
+    if (open && !wasOpen.current) {
+      previousFocus.current = document.activeElement as HTMLElement | null;
+      document.getElementById("decision-title")?.focus();
+    } else if (!open && wasOpen.current) {
+      const target = previousFocus.current;
+      if (target && target.isConnected) target.focus();
+    }
+    wasOpen.current = open;
+  }, [dossierEventId]);
+
   // Declared after the URL init effect on purpose: effects run in order, so a
   // deep link is read before the app rewrites the query with the live view.
   useEffect(() => {

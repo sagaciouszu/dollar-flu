@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, vi } from "vitest";
 import App from "@/App";
 import { BRIEFING_SEEN_KEY } from "@/lib/settings";
@@ -65,6 +65,21 @@ it("opens the event page in decision mode when a dossier opens", () => {
   // One log stream sits under the decision page.
   expect(screen.getByRole("tab", { name: /^all/i })).toBeInTheDocument();
   useSandbox.getState().closeDossier();
+});
+
+it("moves focus into the decision and back to its invoker", () => {
+  useSandbox.getState().start(PRESETS.canon);
+  const event: EventRecord = { ...ONE_FEED_EVENT, id: "focus-event", title: "Focus event" };
+  useSandbox.setState({ events: [event], dossierEvent: null, focusedEvent: null, day: 1 });
+  const opener = document.createElement("button");
+  document.body.appendChild(opener);
+  opener.focus();
+  render(<App />);
+  act(() => useSandbox.getState().openDossier("focus-event"));
+  expect(document.activeElement?.id).toBe("decision-title");
+  act(() => useSandbox.getState().closeDossier());
+  expect(document.activeElement).toBe(opener);
+  opener.remove();
 });
 
 const ONE_FEED_EVENT: EventRecord = {
