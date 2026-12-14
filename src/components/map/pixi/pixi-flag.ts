@@ -1,11 +1,9 @@
 /**
- * Which map renderer runs. Pixi is the default wherever WebGL exists; the
- * SVG engine stays as the fallback for machines and tests without it, and
- * ?renderer=svg forces it. ?renderer=pixi still works explicitly.
+ * Whether this terminal can draw the Pixi field. WebGL is the only capability
+ * the map needs; without it MapLayers shows the no-WebGL notice instead.
  *
- * The WebGL probe runs once: a per-render probe would create a detached
- * context each time and could evict the live map's context at the browser
- * limit. Only the query-string override is re-read per call.
+ * The probe runs once: a per-render probe would create a detached context each
+ * time and could evict the live map's context at the browser limit.
  */
 let webglSupported: boolean | null = null;
 
@@ -27,7 +25,5 @@ export function resetWebglCache(): void {
 
 export function pixiEnabled(): boolean {
   if (typeof window === "undefined") return false;
-  const choice = new URLSearchParams(window.location.search).get("renderer");
-  if (choice === "svg") return false;
   return hasWebgl();
 }

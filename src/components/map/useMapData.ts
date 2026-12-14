@@ -1,14 +1,12 @@
 import type { Feature, FeatureCollection, MultiLineString, MultiPolygon } from "geojson";
 import { type ReactNode, useMemo } from "react";
 import type { EventArc } from "@/components/map/event-arc";
-import type { HotspotMarker } from "@/components/map/HotspotLayer";
 import {
   nycProjection,
   type ProjectedMap,
   usProjection,
   worldProjection,
 } from "@/components/map/projection";
-import type { ArcLink } from "@/components/map/TravelArcs";
 import { DIVISION_ZONES } from "@/data/division";
 import { nycBoroughFeatures, patchCentroids, usStateFeatures, worldFeatures } from "@/data/geo";
 import nycBasemap from "@/data/nyc-basemap.json";
@@ -36,6 +34,25 @@ import type {
 
 export const WIDTH = 960;
 export const HEIGHT = 540;
+
+/** One projected hotspot: the marker's data, shared by the Pixi layer and the chrome. */
+export interface HotspotMarker {
+  id: PatchId;
+  name: string;
+  point: [number, number];
+  active: number;
+  /** Hospital load, 0..1+ of capacity. */
+  pressure: number;
+  /** Rt above 1: the outbreak is growing here. */
+  growing: boolean;
+}
+
+/** One projected travel route, for the arc overlay. */
+export interface ArcLink {
+  from: [number, number];
+  to: [number, number];
+  weight: number;
+}
 
 export interface LonLatLink {
   from: [number, number];

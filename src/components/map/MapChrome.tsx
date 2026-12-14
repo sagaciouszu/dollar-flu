@@ -67,7 +67,7 @@ export function cashCue(cash: CashPressure): CashCue | null {
   return { status: cash === "run" ? "critical" : "alert", label: "CASH: " + cash.toUpperCase() };
 }
 
-/** Map chrome only: header, level tabs, zoom controls, tooltip, legend and focus title. The SVG arrives as children. */
+/** Map chrome only: header, level tabs, zoom controls, tooltip, legend and focus title. The map field arrives as children. */
 export function MapChrome({
   level,
   onLevelChange,

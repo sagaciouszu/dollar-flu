@@ -36,7 +36,6 @@ export function MapPanel({
   onToggleFocus,
 }: MapPanelProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const svgRef = useRef<SVGSVGElement>(null);
   const { hover, handleHover } = useMapHover(containerRef);
   /** The region the index strip points at: a ring on the map, not a selection. */
   const [highlighted, setHighlighted] = useState<PatchId | null>(null);
@@ -45,10 +44,7 @@ export function MapPanel({
   /** Prototype: a second lens held down repaints without losing the first. */
   const [compareLens, setCompareLens] = useState<MapLens | null>(null);
   const shownLens = compareLens ?? lens;
-  const zoom = useMapZoom({ level, svgRef, width: WIDTH, height: HEIGHT });
-  // Legend-driven layer switches: a hidden layer is dimmed to the background.
-  const dim = (kind: string) =>
-    `transition-opacity duration-200 motion-reduce:transition-none ${hiddenLayers.has(kind) ? "opacity-20" : ""}`;
+  const zoom = useMapZoom({ level, width: WIDTH, height: HEIGHT });
   const toggleLayer = (kind: string) =>
     setHiddenLayers((current) => {
       const next = new Set(current);
@@ -56,9 +52,6 @@ export function MapPanel({
       else next.add(kind);
       return next;
     });
-  const select = (id: PatchId) => {
-    if (!zoom.clickSuppressed()) onSelect(id);
-  };
   // The vaccine lens reads the WORLD recovered share, not a per-region guess.
   const world = epiFor(tree.worldId);
   const recoveredShare = world.r / Math.max(1, epiTotal(world));
@@ -117,7 +110,7 @@ export function MapPanel({
         militarized={militarized}
         highlightedRegion={highlighted}
         onRegionHover={setHighlighted}
-        onSelectRegion={select}
+        onSelectRegion={onSelect}
         alert={alert}
       >
         <MapLayers
@@ -126,20 +119,14 @@ export function MapPanel({
           tree={tree}
           selected={selected}
           highlighted={highlighted}
-          focusedMilestone={focusedMilestone}
           pulseMilestone={pulseMilestone}
           onMilestoneSelect={onMilestoneSelect}
-          onSelect={select}
+          onSelect={onSelect}
           onHover={handleHover}
           fillFor={fillFor}
-          dim={dim}
-          clickSuppressed={zoom.clickSuppressed}
           view={zoom.view}
           onPanBy={zoom.panBy}
           onZoomBy={zoom.zoomBy}
-          inverse={zoom.inverse}
-          svgRef={svgRef}
-          pointerHandlers={zoom.pointerHandlers}
         />
       </MapChrome>
     </Frame>

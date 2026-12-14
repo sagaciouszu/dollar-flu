@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { CommandBar } from "@/components/command/CommandBar";
 import { CommandShell } from "@/components/command/CommandShell";
@@ -69,26 +69,23 @@ it("keeps the dossier present in the narrow layout", () => {
   expect(screen.getByRole("complementary", { name: /dossier/i })).toBeInTheDocument();
 });
 
-it("selects a map pin with the keyboard", async () => {
+it("selects a region from the map index with the keyboard", async () => {
   useSandbox.setState({ selectedPatch: null });
   render(<MapStage />);
-  const pin = screen.getAllByRole("button", { name: /pin|marker|region/i })[0];
-  expect(pin).toHaveAttribute("aria-label");
-  // Region name + status + trend travel in the name, never colour alone.
-  expect(pin.getAttribute("aria-label")).toMatch(/nominal|alert|critical/i);
-  expect(pin.getAttribute("aria-label")).toMatch(/rising|steady|falling/i);
-  pin.focus();
+  const chip = within(screen.getByLabelText("Region index")).getAllByRole("button")[0];
+  chip.focus();
   await userEvent.keyboard("{Enter}");
   expect(useSandbox.getState().selectedPatch).not.toBeNull();
 });
 
-it("shows the same map detail on focus as on hover", () => {
+it("points the index at a region on focus, like hover", () => {
   render(<MapStage />);
-  const pin = screen.getAllByRole("button", { name: /pin/i })[0];
-  fireEvent.focus(pin);
-  expect(screen.getByText("Active")).toBeInTheDocument();
-  fireEvent.blur(pin);
-  expect(screen.queryByText("Active")).not.toBeInTheDocument();
+  const chip = within(screen.getByLabelText("Region index")).getAllByRole("button")[0];
+  const classes = () => new Set(chip.className.split(/\s+/));
+  fireEvent.focus(chip);
+  expect(classes().has("border-foreground/40")).toBe(true);
+  fireEvent.blur(chip);
+  expect(classes().has("border-foreground/40")).toBe(false);
 });
 
 it("honours reduced motion", () => {
@@ -97,13 +94,7 @@ it("honours reduced motion", () => {
   const guarded = [...css.matchAll(/@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n\}/g)]
     .map((match) => match[1])
     .join("\n");
-  for (const animation of [
-    "hotspot-pulse",
-    "travel-arc",
-    "map-scanline",
-    "reticle-ring",
-    "kit-anim",
-  ]) {
+  for (const animation of ["map-scanline", "kit-anim"]) {
     expect(guarded).toContain(animation);
   }
 });

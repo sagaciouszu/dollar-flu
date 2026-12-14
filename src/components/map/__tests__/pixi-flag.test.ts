@@ -3,19 +3,21 @@ import { pixiEnabled, resetWebglCache } from "@/components/map/pixi/pixi-flag";
 
 beforeEach(() => {
   resetWebglCache();
-  window.history.replaceState(null, "", "/");
 });
 
-it("defaults to Pixi when WebGL exists, honours ?renderer=svg, and falls back without WebGL", () => {
+it("draws with WebGL and shows the notice without it", () => {
   const spy = vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({} as never);
-  expect(pixiEnabled()).toBe(true);
-  window.history.replaceState(null, "", "/?renderer=svg");
-  expect(pixiEnabled()).toBe(false);
-  window.history.replaceState(null, "", "/?renderer=pixi");
   expect(pixiEnabled()).toBe(true);
   spy.mockReturnValue(null);
   resetWebglCache();
-  window.history.replaceState(null, "", "/");
+  expect(pixiEnabled()).toBe(false);
+  spy.mockRestore();
+});
+
+it("treats a throwing context probe as no WebGL", () => {
+  const spy = vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(() => {
+    throw new Error("no context");
+  });
   expect(pixiEnabled()).toBe(false);
   spy.mockRestore();
 });

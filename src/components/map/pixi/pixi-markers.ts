@@ -1,16 +1,10 @@
 import { Container, Graphics, Text, TextStyle } from "pixi.js";
-import {
-  type MarkerShape,
-  POI_COLOR,
-  POI_SHAPE,
-  SEVERITY_COLOR,
-  SEVERITY_SHAPE,
-} from "@/components/map/markers";
 import type { MapData, MapMilestone } from "@/components/map/useMapData";
 import { NYC_POIS } from "@/data/pois";
 import { type LoadStatusKind, statusOfLoad } from "@/lib/status";
 import type { CashPressure } from "@/sim/money";
 import type { Level, PatchId } from "@/sim/types";
+import { POI_COLOR, POI_SHAPE, SEVERITY_COLOR, SEVERITY_SHAPE, shapePoints } from "./marker-shapes";
 import {
   type ClusterCandidate,
   type ClusterGroup,
@@ -67,44 +61,6 @@ export function arcPoints(radius: number, fraction: number, segments = 20): [num
     const angle = start + (span * i) / segments;
     return [Math.cos(angle) * radius, Math.sin(angle) * radius] as [number, number];
   });
-}
-
-function polygon(sides: number, radius: number, rotation = 0): [number, number][] {
-  return Array.from({ length: sides }, (_, i) => {
-    const angle = rotation + (Math.PI * 2 * i) / sides;
-    return [Math.cos(angle) * radius, Math.sin(angle) * radius] as [number, number];
-  });
-}
-
-/** Vertices for each marker shape, so state reads as shape as well as colour. */
-export function shapePoints(shape: MarkerShape, size: number): [number, number][] {
-  switch (shape) {
-    case "circle":
-      return polygon(12, size * 0.55);
-    case "square":
-      return polygon(4, size * 0.68, Math.PI / 4);
-    case "diamond":
-      return polygon(4, size * 0.72, -Math.PI / 2);
-    case "triangle":
-      return polygon(3, size * 0.65, -Math.PI / 2);
-    case "cross": {
-      const t = size * 0.18;
-      return [
-        [-t, -size * 0.55],
-        [t, -size * 0.55],
-        [t, -t],
-        [size * 0.55, -t],
-        [size * 0.55, t],
-        [t, t],
-        [t, size * 0.55],
-        [-t, size * 0.55],
-        [-t, t],
-        [-size * 0.55, t],
-        [-size * 0.55, -t],
-        [-t, -t],
-      ];
-    }
-  }
 }
 
 /** Trace a closed polygon into a graphics path. */

@@ -18,7 +18,6 @@ import { drawPixiOverlays } from "@/components/map/pixi/pixi-overlays";
 import { drawableScale, pruneStale } from "@/components/map/pixi/pixi-registry";
 import type { ProjectedMap } from "@/components/map/projection";
 import type { MapData } from "@/components/map/useMapData";
-import type { MapZoom } from "@/components/map/useMapZoom";
 import { globeTurn } from "@/lib/motion";
 import { pixiDebug } from "@/lib/pixi-debug";
 import type { ZoomView } from "@/lib/zoom";
@@ -26,10 +25,9 @@ import type { CashPressure } from "@/sim/money";
 import type { Level, PatchEpi, PatchId, PatchTree } from "@/sim/types";
 
 /**
- * The Pixi map field. It draws the same projected regions the SVG layer draws,
+ * The Pixi map field, the map's only renderer. It draws the projected regions
  * with hover, selection and a screen-reader mirror of every region as a real
- * button. Pixi is the default wherever WebGL exists; MapLayers falls back to
- * the SVG engine without it, and ?renderer=svg forces SVG.
+ * button. MapLayers shows a notice instead when this terminal has no WebGL.
  *
  * At world level it becomes a geoscape: an orthographic globe that turns on
  * its own and can be dragged, the way the XCOM world map invites survey.
@@ -60,7 +58,6 @@ export interface PixiChoroplethProps {
   view?: ZoomView;
   onPanBy?: (dx: number, dy: number) => void;
   onZoomBy?: (factor: number) => void;
-  pointerHandlers?: MapZoom["pointerHandlers"];
   cash?: CashPressure;
 }
 

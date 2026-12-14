@@ -16,7 +16,7 @@ vi.mock("pixi.js", async (importOriginal) => {
   return { ...actual, Text };
 });
 
-import { SEVERITY_SHAPE } from "@/components/map/markers";
+import { SEVERITY_SHAPE, shapePoints } from "@/components/map/pixi/marker-shapes";
 import {
   arcPoints,
   drawPixiMarkers,
@@ -24,7 +24,6 @@ import {
   markerDetail,
   pressureColor,
   pressureStep,
-  shapePoints,
 } from "@/components/map/pixi/pixi-markers";
 import type { MapData } from "@/components/map/useMapData";
 import { NYC_POIS } from "@/data/pois";

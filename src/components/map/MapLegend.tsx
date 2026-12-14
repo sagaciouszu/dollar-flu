@@ -1,13 +1,12 @@
 import type { ReactNode } from "react";
 import { lensColor, lensDef, type MapLens } from "@/components/map/lenses";
 import {
-  HotspotGlyph,
-  MarkerSwatch,
+  type MarkerShape,
   POI_COLOR,
   POI_SHAPE,
   SEVERITY_COLOR,
   SEVERITY_SHAPE,
-} from "@/components/map/markers";
+} from "@/components/map/pixi/marker-shapes";
 import { BracketButton, MapInstrument } from "@/components/shd/kit";
 import type { Level } from "@/sim/types";
 
@@ -31,21 +30,106 @@ export interface MapLegendProps {
   hotspots?: { count: number; growing: number; over: number };
 }
 
-/** One sample of the hotspot glyph at a given size and load. */
+/** One marker shape as a DOM/CSS swatch, so the legend needs no SVG. */
+function MarkerSwatch({
+  shape,
+  color,
+  label,
+}: {
+  shape: MarkerShape;
+  color: string;
+  label: string;
+}) {
+  return (
+    <span className="flex items-center gap-1">
+      <span className="flex size-2.5 items-center justify-center" aria-hidden="true">
+        <MarkerShapeCss shape={shape} color={color} />
+      </span>
+      {label}
+    </span>
+  );
+}
+
+function MarkerShapeCss({ shape, color }: { shape: MarkerShape; color: string }) {
+  switch (shape) {
+    case "circle":
+      return <span className="size-2 rounded-full" style={{ backgroundColor: color }} />;
+    case "square":
+      return <span className="size-2" style={{ backgroundColor: color }} />;
+    case "diamond":
+      return <span className="size-2 rotate-45" style={{ backgroundColor: color }} />;
+    case "triangle":
+      return (
+        <span
+          className="h-0 w-0 border-x-[4px] border-b-[7px] border-x-transparent"
+          style={{ borderBottomColor: color }}
+        />
+      );
+    case "cross":
+      return (
+        <span className="relative size-2.5">
+          <span
+            className="absolute top-0 left-1/2 h-full w-0.5 -translate-x-1/2"
+            style={{ backgroundColor: color }}
+          />
+          <span
+            className="absolute top-1/2 left-0 h-0.5 w-full -translate-y-1/2"
+            style={{ backgroundColor: color }}
+          />
+        </span>
+      );
+  }
+}
+
+/** One sample of the hotspot glyph at a given size and load, drawn in CSS. */
 function HotspotSample({
   active,
   pressure,
+  growing = false,
   label,
 }: {
   active: number;
   pressure: number;
+  growing?: boolean;
   label?: string;
 }) {
+  const color =
+    pressure > 1
+      ? SEVERITY_COLOR.danger
+      : pressure >= 0.8
+        ? SEVERITY_COLOR.warning
+        : SEVERITY_COLOR.success;
+  const core = 3 + Math.min(8, Math.log10(Math.max(0, active) + 1) * 2.4);
+  const ring = core + 5;
+  const arc = Math.min(1, Math.max(0.08, pressure)) * 360;
+  const mask =
+    "radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1.5px))";
   return (
     <span className="flex flex-col items-center gap-0.5">
-      <svg viewBox="-22 -24 44 46" width="18" height="18" aria-hidden="true">
-        <HotspotGlyph active={active} pressure={pressure} growing={false} />
-      </svg>
+      <span className="relative" style={{ width: ring * 2, height: ring * 2 }} aria-hidden="true">
+        <span
+          className="absolute inset-0 rounded-full border"
+          style={{ borderColor: color, opacity: 0.35 }}
+        />
+        <span
+          className="absolute inset-0 rounded-full"
+          style={{
+            background: `conic-gradient(from -90deg, ${color} 0deg ${arc}deg, transparent ${arc}deg 360deg)`,
+            mask,
+            WebkitMask: mask,
+          }}
+        />
+        {growing && (
+          <span
+            className="absolute top-0 left-1/2 h-0 w-0 -translate-x-1/2 -translate-y-full border-x-[3px] border-b-[5px] border-x-transparent"
+            style={{ borderBottomColor: SEVERITY_COLOR.danger }}
+          />
+        )}
+        <span
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#ff7f00] ring-1 ring-[#202226]"
+          style={{ width: core, height: core }}
+        />
+      </span>
       {label && <span className="font-data text-xs leading-none">{label}</span>}
     </span>
   );
@@ -174,9 +258,7 @@ export function MapLegend({
         <div className="grid grid-cols-2 items-center gap-x-2 gap-y-1.5">
           {row(
             "hotspots",
-            <svg viewBox="-22 -24 44 46" width="14" height="14" aria-hidden="true">
-              <HotspotGlyph active={100} pressure={0.5} growing />
-            </svg>,
+            <HotspotSample active={100} pressure={0.5} growing />,
             <span className="flex flex-col gap-1">
               <span>
                 hotspots - <span className="text-foreground">size</span> = active cases,{" "}
