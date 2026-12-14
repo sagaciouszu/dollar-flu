@@ -4,14 +4,14 @@ const src = (section: string): string => `${DOSSIER} ${section}`;
 
 export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
   {
-    id: "GP-03-01",
+    id: "DRK-ANL-001",
     chapter: "03-dark-zone",
     title: "Analyst assessment: Directive 51",
     register: "analyst",
     provenance: "canon",
     subject: { kind: "agency", id: "shd" },
     unlocks: { eventIds: ["us-emergency", "shd-activated"] },
-    related: ["GP-02-03", "GP-03-02"],
+    related: ["SEL-ANL-003", "DRK-ANL-002"],
     sources: [
       src(
         "section 6 (President Waller ordered the city sealed; later martial law and Directive 51 activated the SHD)",
@@ -21,14 +21,14 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
     body: "Analyst assessment: activation of the Strategic Homeland Division under Directive 51 followed martial law and the sealing of New York; evidence high. The JTF merged surviving police, fire, Guard, military and CERA elements under one command, which reads as unity but was mostly consolidation of whoever remained. Unknown: the exact decision sequence inside the executive, and whether the sleeper-agent activation was contingency executed as written or improvised under fire. Relevance: SHD authority descends from that order, and every later legitimacy dispute traces back to how thin the paperwork was.",
   },
   {
-    id: "GP-03-02",
+    id: "DRK-ANL-002",
     chapter: "03-dark-zone",
     title: "Midtown power status",
     register: "analyst",
     provenance: "canon",
     subject: { kind: "place", id: "dark-zone" },
     unlocks: { eventIds: ["civil-unrest", "bins-broadway"] },
-    related: ["GP-03-01", "GP-03-03"],
+    related: ["DRK-ANL-001", "DRK-DOC-003"],
     sources: [
       src(
         "section 6 (rolling blackout; JTF forced withdrawal to James Farley Post Office; sick zone became Dark Zone)",
@@ -37,14 +37,14 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
     body: "Analyst assessment: Midtown power is disrupted and the grid segment isolated, evidence high. The rolling blackout is now continuous on the west side, the main terminal is offline, and JTF positions have withdrawn to the James Farley Post Office. The sick zone designation has been superseded by Dark Zone status, which changes the rules: entry is unrestricted, law enforcement and medical presence are absent, and communications relay is degraded to proximity coverage only. Unknown: how many civilians remain inside and what the contamination levels are. Confidence: high on the withdrawal, low on the perimeter's actual permeability. Recommendation: no friendly units inside; monitor from the exterior and treat every extraction route as unconfirmed.",
   },
   {
-    id: "GP-03-03",
+    id: "DRK-DOC-003",
     chapter: "03-dark-zone",
     title: "CERA situation fragment: the burnings",
     register: "human",
     provenance: "wiki",
     subject: { kind: "faction", id: "cleaners" },
     unlocks: { eventIds: ["guard-deployed", "occupied-city"] },
-    related: ["GP-03-02", "GP-02-02"],
+    related: ["DRK-ANL-002", "SEL-DOC-002"],
     sources: [
       src(
         "section 6 (wiki: Cleaners led by Joe Ferro burned infected people and contaminated areas)",
@@ -54,14 +54,14 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
     body: 'CERA field memo, Farley consolidation period. "Personnel are reminded that unauthorised burning of structures and persons by unaffiliated groups identifying as Cleaners is not a sanitation measure and will be treated as arson where jurisdiction remains. Reports indicate infected individuals and contaminated sites have been burned on the stated belief that the sick are already dead. CERA clinics will continue regardless. Fuel requisitions are to be denied. Witness statements, however fragmented, should be forwarded. The agency does not adjudicate theology. It adjudicates exposure."',
   },
   {
-    id: "GP-03-04",
+    id: "DRK-DOC-004",
     chapter: "03-dark-zone",
     title: "Teacher's diary, week two",
     register: "human",
     provenance: "inference",
     subject: { kind: "person", id: "marisol-vega" },
     unlocks: { eventIds: ["teacher-diary"] },
-    related: ["GP-02-02", "GP-06-02"],
+    related: ["SEL-DOC-002", "AFT-DOC-002"],
     sources: [
       src(
         "section 4 (canon: symptoms and hospital pressure across NYC; clinical detail is wiki-grade)",
@@ -71,14 +71,14 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
     body: 'Diary page, undated, kept by Marisol Vega, Brooklyn schoolteacher, second week of the emergency. "The school is closed, so I teach from the kitchen table and grade what comes back through the door. Half my class has stopped answering. I keep the register open anyway, because attendance is the only roll call I know how to take and closing it feels like agreeing with the silence. One boy sends a photograph of his grandmother\'s mask hanging on a nail. He writes that she does not need it anymore. I do not know what to write back, so I write that I am glad he is safe, which is a sentence I cannot verify."',
   },
   {
-    id: "GP-03-05",
+    id: "DRK-ANL-005",
     chapter: "03-dark-zone",
     title: "Watch desk: the dormant directive",
     register: "analyst",
     provenance: "inference",
     subject: { kind: "agency", id: "shd" },
     unlocks: { eventIds: ["intro-briefing"] },
-    related: ["GP-03-01", "GP-03-04"],
+    related: ["DRK-ANL-001", "DRK-DOC-004"],
     sources: [
       "NSPD-51 / Directive 51, continuity of government policy (public record)",
       src("section 6 (SHD activated under Directive 51 after martial law)"),
@@ -86,7 +86,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
     body: "Analyst assessment: Directive 51 gives the Strategic Homeland Division a continuity mission, and this desk has watched that mission expand into curfews, Guard deployments and a mandatory vaccination order without a new legal instrument, evidence high. The distinction matters: a continuity mandate can justify keeping government running, not policing a city. Whether the expansion is lawful is unknown, and the answer differs by order. What is knowable is that each order was issued under the same emergency authority and none has been tested in a courtroom that could say no. Recommendation: keep the paper trail of every order, because the archive is the only record that will outlast the emergency.",
   },
   {
-    id: "GP-03-06",
+    id: "DRK-ANL-006",
     chapter: "03-dark-zone",
     timelineOrder: 11.5,
     title: "Pacification ledger",
@@ -101,7 +101,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
         "unrest-curfew-holds",
       ],
     },
-    related: ["GP-03-03", "GP-06-04"],
+    related: ["DRK-DOC-003", "AFT-DOC-004"],
     sources: [
       src(
         "section 8 (later canon: checkpoints became furniture; a long war after the acute phase)",
@@ -111,14 +111,14 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
     body: "Analyst assessment: the occupation is holding. Checkpoints at the bridges are manned, the curfew is enforced, and reported crime inside the sealed zone is down for the third week. The same ledger shows the cost. Arrests at the Queens line outnumber treatments at the field clinic, two supply convoys have been turned back by their own escorts, and the guard's requests for relief rotations go unanswered. Order is not consent. The streets are quieter because the street is outnumbered, not because it agrees. Sustainability: unknown. The force is not.",
   },
   {
-    id: "GP-03-07",
+    id: "DRK-DOC-007",
     chapter: "03-dark-zone",
     title: "The school on 138th",
     register: "human",
     provenance: "inference",
     subject: { kind: "place", id: "new-york" },
     unlocks: { eventIds: ["school-term", "school-memorial"] },
-    related: ["GP-03-04", "GP-02-02"],
+    related: ["DRK-DOC-004", "SEL-DOC-002"],
     sources: [
       src("section 6 (schools and children in the response)"),
       "Research: school closures, childcare burden and repurposed buildings",
@@ -126,7 +126,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
     body: 'Principal\'s letter, PS 92, dated and signed. "The building has been closed for eleven days. The district wants it back. The hospital has asked for the gym and the kitchen and I have been told to cooperate. I am cooperating. I am also writing this so that whoever reads it knows what was decided and who was in the rooms: 612 children, 38 teachers, and one nurse who stayed when the district said to close. If this becomes a ward, it will be a good ward. It will still not be a school. Please do not put that in a press release as if it were one."',
   },
   {
-    id: "GP-03-08",
+    id: "DRK-DOC-008",
     chapter: "03-dark-zone",
     title: "Directive 51, excerpt",
     register: "human",
@@ -134,7 +134,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
     subject: { kind: "agency", id: "shd" },
     unlocks: {},
     flavour: true,
-    related: ["GP-03-01", "GP-03-05"],
+    related: ["DRK-ANL-001", "DRK-ANL-005"],
     sources: [
       "NSPD-51 / Directive 51, continuity of government policy (public record)",
       src("section 6 (canon: SHD activated under Directive 51)"),
@@ -142,7 +142,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
     body: 'Directive 51, excerpt, national security presidential directive, public text. "The continuity of government policy maintains a comprehensive and effective plan for the survival of the United States leadership and the functioning of the government across a wide range of emergencies. The Strategic Homeland Division is established to maintain continuity of operations where the ordinary chain of command cannot answer. Nothing in this directive grants authority beyond that continuity function." A margin note in an unknown hand: "Nothing in this directive says who decides when the chain cannot answer."',
   },
   {
-    id: "GP-03-09",
+    id: "DRK-DOC-009",
     chapter: "03-dark-zone",
     title: "JTF withdrawal order",
     register: "human",
@@ -152,7 +152,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
       eventIds: ["demobilisation-order"],
     },
     flavour: true,
-    related: ["GP-03-02", "GP-03-06"],
+    related: ["DRK-ANL-002", "DRK-ANL-006"],
     sources: [
       src("section 6 (canon: JTF forced withdrawal to Farley; Dark Zone)"),
       src("section 3 (canon: the sealed zone and its perimeter)"),
@@ -160,7 +160,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
     body: 'Order, JTF command, to all units. "You will withdraw from the Midtown sector to the Farley line by 06:00. You will not engage to hold ground. You will remove all personnel and as much medical stock as can be carried. Civilians in the sector will be told to shelter. Units unable to reach the line will report position and await instruction. This is not a defeat. This is a consolidation of a line that can be held." A company commander has written below it: "The men are asking what happens to the ones who cannot reach the line."',
   },
   {
-    id: "GP-03-10",
+    id: "DRK-ANL-010",
     chapter: "03-dark-zone",
     title: "Analyst assessment: the Dark Zone designation",
     register: "analyst",
@@ -168,7 +168,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
     subject: { kind: "place", id: "dark-zone" },
     unlocks: {},
     flavour: true,
-    related: ["GP-03-02", "GP-03-23"],
+    related: ["DRK-ANL-002", "DRK-ANL-023"],
     sources: [
       src("section 6 (canon: sick zone became the Dark Zone after JTF withdrawal)"),
       src("section 3 (canon: quarantine and perimeter enforcement)"),
@@ -176,7 +176,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
     body: "Analyst assessment: the Dark Zone designation is a legal fiction with real consequences. Evidence: high that the area is contaminated, high that the JTF cannot police it, moderate that the designation clarifies anything. What it does is transfer the risk of entry from the state to whoever enters, and remove the state's obligation to rescue them. Unknown: how many people live inside the line, and how many of those are armed. Confidence: low on population, high on danger. Recommendation: treat the designation as an admission of failure, not a plan, and do not repeat the word as if it were one.",
   },
   {
-    id: "GP-03-11",
+    id: "DRK-DOC-011",
     chapter: "03-dark-zone",
     title: "Cleaner's affidavit",
     register: "human",
@@ -184,7 +184,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
     subject: { kind: "faction", id: "cleaners" },
     unlocks: {},
     flavour: true,
-    related: ["GP-03-03", "GP-03-17"],
+    related: ["DRK-DOC-003", "DRK-DOC-017"],
     sources: [
       src("section 6 (wiki: Cleaners burned infected people and contaminated areas)"),
       src("section 8 (wiki survivor texture; the affidavit is extrapolated)"),
@@ -192,7 +192,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
     body: 'Affidavit, sworn at a field clinic, name withheld by request. "We burned the block because the block was dying and the dead were lying in the street. I am not saying we were right. I am saying nobody else came. The trucks came for the hospital and the trucks came for the rich streets and nobody came here. So we made a decision with what we had, which was fire. If there is a court after this, I will answer to it. But I want the court to read the part where we waited four days."',
   },
   {
-    id: "GP-03-12",
+    id: "DRK-DOC-012",
     chapter: "03-dark-zone",
     title: "Checkpoint log, Queens line",
     register: "human",
@@ -202,7 +202,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
       eventIds: ["checkpoint-ledger"],
     },
     flavour: true,
-    related: ["GP-02-13", "GP-03-06"],
+    related: ["SEL-DOC-013", "DRK-ANL-006"],
     sources: [
       src("section 3 (canon: quarantine friction at checkpoints)"),
       src("section 6 (canon: National Guard lockdown of NYC)"),
@@ -210,14 +210,14 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
     body: 'Checkpoint log, Queens line, one page, hourly entries. "06:00, vehicles 41, turned 12. 07:00, vehicles 38, turned 19. 08:00, vehicles 22, turned 21. 09:00, no vehicles, one woman on foot, refused, sat down, removed. 10:00, no vehicles, one man on foot with a hospital letter, passed. 11:00, the crowd is at the barrier and the barrier is holding. Request relief rotation." The last entry is written by a different hand: "Relief denied. Hold the line."',
   },
   {
-    id: "GP-03-13",
+    id: "DRK-DOC-013",
     chapter: "03-dark-zone",
     title: "Curfew order",
     register: "human",
     provenance: "inference",
     subject: { kind: "agency", id: "jtf" },
     unlocks: { measureKinds: ["curfew"] },
-    related: ["GP-02-23", "GP-03-15"],
+    related: ["SEL-DOC-023", "DRK-ANL-015"],
     sources: [
       src("section 6 (canon: martial law and JTF command)"),
       src("section 3 (canon: quarantine enforcement)"),
@@ -225,7 +225,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
     body: 'Curfew order, sealed zone. "All persons are subject to a curfew from 18:00 to 07:00. Exceptions: medical personnel, essential workers with credentials, and persons seeking emergency care. Violators will be detained. Possession of a weapon during curfew hours is grounds for arrest. Checkpoints are authorized to search persons and vehicles. This order supersedes all prior guidance." A note clipped to the order from the JTF legal office: "We recommend you not use the word detained in the public version." The public version uses the word held.',
   },
   {
-    id: "GP-03-14",
+    id: "DRK-DOC-014",
     chapter: "03-dark-zone",
     title: "Teacher's diary, week three",
     register: "human",
@@ -233,7 +233,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
     subject: { kind: "person", id: "marisol-vega" },
     unlocks: {},
     flavour: true,
-    related: ["GP-03-04", "GP-03-07"],
+    related: ["DRK-DOC-004", "DRK-DOC-007"],
     sources: [
       src("section 6 (canon: schools repurposed in the response)"),
       src("section 8 (wiki survivor texture; the diary is extrapolated)"),
@@ -241,7 +241,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
     body: 'Teacher\'s diary, week three, Marisol Vega, Brooklyn. "The school is a hospital now. I went to the gym to ask if they needed help sorting supplies and a nurse handed me a clipboard without looking up. I taught third grade for nine years and now I am writing numbers in a column. Two of my students are on the ward list. I saw their names and I did not say anything to anyone. I am not sure what I would have said. The nurse asked me if I knew them. I said no."',
   },
   {
-    id: "GP-03-15",
+    id: "DRK-ANL-015",
     chapter: "03-dark-zone",
     title: "Analyst assessment: force and consent",
     register: "analyst",
@@ -249,7 +249,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
     subject: { kind: "place", id: "new-york" },
     unlocks: {},
     flavour: true,
-    related: ["GP-03-06", "GP-03-13"],
+    related: ["DRK-ANL-006", "DRK-DOC-013"],
     sources: [
       src("section 3 (canon: quarantine friction and unrest)"),
       src("section 8 (later canon: checkpoints became furniture)"),
@@ -257,7 +257,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
     body: "Analyst assessment: order in the sealed city is holding and consent is not. Evidence: high that the curfew is enforced, high that reported crime is down, moderate that the quiet means anything. The same ledger shows arrests at the Queens line outnumbering treatments at the field clinic, and supply convoys turned back by their own escorts. Order is what a checkpoint produces. Consent is what a clinic produces. The city has more checkpoints. Unknown: how long the balance lasts. Confidence: low. Recommendation: measure the difference between quiet and agreement before the index does it for us.",
   },
   {
-    id: "GP-03-16",
+    id: "DRK-DOC-016",
     chapter: "03-dark-zone",
     title: "Power authority work order",
     register: "human",
@@ -267,7 +267,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
       eventIds: ["water-main-145"],
     },
     flavour: true,
-    related: ["GP-03-02", "GP-03-20"],
+    related: ["DRK-ANL-002", "DRK-ANL-020"],
     sources: [
       src("section 6 (canon: rolling blackout in the Dark Zone)"),
       "Research: utility restoration and emergency access",
@@ -275,7 +275,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
     body: 'Work order, power authority, subcontract crew. "Location: substation 17, Midtown. Assignment: restore feeder 4. Status: refused. Crew reports armed men at the gate, no identification, no authority to enter. Second crew dispatched, same result. Customer count affected: 40,000. Critical loads: two hospitals on backup, one morgue on none. Supervisor note: we are not sending crews into an area the police will not enter. The order has been marked pending indefinitely and filed with the other pendings."',
   },
   {
-    id: "GP-03-17",
+    id: "DRK-DOC-017",
     chapter: "03-dark-zone",
     title: "ECHO fragment, the burning block",
     register: "human",
@@ -283,7 +283,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
     subject: { kind: "faction", id: "cleaners" },
     unlocks: {},
     flavour: true,
-    related: ["GP-03-03", "GP-03-11"],
+    related: ["DRK-DOC-003", "DRK-DOC-011"],
     sources: [
       src("section 6 (wiki: Cleaners burned contaminated areas and infected people)"),
       src("section 8 (wiki survivor texture; the fragment is extrapolated)"),
@@ -291,7 +291,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
     body: 'ECHO fragment, the burning block, night. "The fire is on the third floor and it is not stopping. They are wearing masks and carrying cans and they are telling people to come out, and some are coming out and some are not. A woman is at the window with a child and she is saying the child is sick not dead. The man below her is saying he knows. She is not coming down. The smoke is going sideways now, into the next building, and the next one has a family on the ground floor. Nobody is stopping."',
   },
   {
-    id: "GP-03-18",
+    id: "DRK-ANL-018",
     chapter: "03-dark-zone",
     title: "Watch desk log, night",
     register: "analyst",
@@ -299,7 +299,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
     subject: { kind: "agency", id: "shd" },
     unlocks: {},
     flavour: true,
-    related: ["GP-03-05", "GP-03-19"],
+    related: ["DRK-ANL-005", "DRK-DOC-019"],
     sources: [
       src("section 6 (canon: SHD and ISAC continuity operations)"),
       src("section 7 (canon: the division's watch and archive functions)"),
@@ -307,7 +307,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
     body: 'Analyst note on the watch desk log, night shift. "22:10, Farley reports perimeter contact, no breach. 23:40, JTF requests archive access to a pre-outbreak record, granted. 01:15, power authority reports crews refused, logged. 02:00, a call from a payphone inside the zone, caller would not give a name, asked whether the archive keeps messages from the dead. Watch officer said yes. Caller hung up. 03:20, no further calls. 06:00, shift change. Nothing resolved." The desk keeps the log because the desk is what remains when the city does not answer.',
   },
   {
-    id: "GP-03-19",
+    id: "DRK-DOC-019",
     chapter: "03-dark-zone",
     title: "Property claim, sealed zone",
     register: "human",
@@ -317,7 +317,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
       eventIds: ["hotel-beds"],
     },
     flavour: true,
-    related: ["GP-02-17", "GP-03-18"],
+    related: ["SEL-DOC-017", "DRK-ANL-018"],
     sources: [
       src("section 3 (canon: the sealed zone and evacuation)"),
       src("section 8 (wiki survivor texture; the form is extrapolated)"),
@@ -325,7 +325,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
     body: 'Property intake form, sealed zone, W. Pryce. "Claimant: Mrs. Halvorsen, 311 West 34th. Property claimed: one photograph album, one ring, one set of keys. Reason for claim: evacuation. Status: refused, zone inaccessible. The claimant asked whether someone could go in for her and I said there is no one to send. She asked what the form was for, then. I did not have an answer, so I wrote her address at the top of the page and filed it with the other ones. The stack is four inches deep."',
   },
   {
-    id: "GP-03-20",
+    id: "DRK-ANL-020",
     chapter: "03-dark-zone",
     title: "Analyst assessment: the blackout",
     register: "analyst",
@@ -333,7 +333,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
     subject: { kind: "place", id: "dark-zone" },
     unlocks: {},
     flavour: true,
-    related: ["GP-03-16", "GP-03-02"],
+    related: ["DRK-DOC-016", "DRK-ANL-002"],
     sources: [
       src("section 6 (canon: rolling blackout; JTF withdrawal)"),
       "Research: power loss and hospital surge capacity",
@@ -341,7 +341,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
     body: "Analyst assessment: the Midtown blackout is doing more to empty the streets than the quarantine order, evidence moderate. A dark block is a block with no elevators, no refrigeration, no pumps and no radio. Hospitals switch to backup and the backup has hours, not days. Unknown: the generator fuel burned inside the zone and the number of people who depend on powered medical equipment. Confidence: low on both. Recommendation: treat power restoration as a medical intervention with a security cost, and do not promise it to anyone in a briefing until a crew has actually entered.",
   },
   {
-    id: "GP-03-21",
+    id: "DRK-DOC-021",
     chapter: "03-dark-zone",
     title: "Clinic intake, Farley",
     register: "human",
@@ -351,7 +351,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
       eventIds: ["clinic-stays-open"],
     },
     flavour: true,
-    related: ["GP-02-24", "GP-03-06"],
+    related: ["SEL-DOC-024", "DRK-ANL-006"],
     sources: [
       src("section 6 (canon: CERA field clinics at Farley; JTF consolidation)"),
       src("section 4 (canon: hospital pressure)"),
@@ -359,7 +359,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
     body: 'Clinic intake, Farley field clinic, A. Okafor. "First hour: 41 patients. 14 with rash, 9 with fever only, 3 dead on arrival, 15 with something else entirely. We have two exam rooms and one working oxygen line. A woman came in with a sprained wrist and started to cry because she had waited nine hours behind people she thought were dying and she was right. I set the wrist. She asked if I was a doctor and I said no, and she said it did not matter. It goes in the record because it did not feel like a compliment."',
   },
   {
-    id: "GP-03-22",
+    id: "DRK-DOC-022",
     chapter: "03-dark-zone",
     title: "Guard rotation rota",
     register: "human",
@@ -369,7 +369,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
       eventIds: ["guard-relief"],
     },
     flavour: true,
-    related: ["GP-02-13", "GP-03-12"],
+    related: ["SEL-DOC-013", "DRK-DOC-012"],
     sources: [
       src("section 6 (canon: National Guard locked down NYC)"),
       src("section 3 (canon: quarantine friction)"),
@@ -377,7 +377,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
     body: 'Rotation rota, National Guard, checkpoint 4. "06-14: B squad. 14-22: C squad. 22-06: B squad again. Requested relief: none available. Sick: 6. Refused to return: 3. Under arrest: 1." Note from the platoon sergeant: "The men have been on post for eleven days. They are not combat troops and they are standing in front of a hospital and a crowd and they have orders that fit neither. If you have replacements, send them. If you do not, send food and a decision."',
   },
   {
-    id: "GP-03-23",
+    id: "DRK-ANL-023",
     chapter: "03-dark-zone",
     title: "Analyst assessment: the isolation of Midtown",
     register: "analyst",
@@ -385,7 +385,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
     subject: { kind: "place", id: "dark-zone" },
     unlocks: {},
     flavour: true,
-    related: ["GP-03-10", "GP-03-20"],
+    related: ["DRK-ANL-010", "DRK-ANL-020"],
     sources: [
       src("section 6 (canon: the Dark Zone after JTF withdrawal)"),
       src("section 3 (canon: quarantine and perimeter)"),
@@ -393,7 +393,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
     body: "Analyst assessment: Midtown is isolated by force and by necessity at the same time, and the two are hard to separate. Evidence: high that the zone is contaminated, high that the JTF cannot secure it, low that anyone inside is receiving care. The designation protects the outside and abandons the inside, which may be the only available trade and is still a trade. Unknown: how many residents remain, and how many would leave if the line opened. Confidence: low. Recommendation: keep the exterior line, and stop describing the zone as empty, because it is not.",
   },
   {
-    id: "GP-03-24",
+    id: "DRK-DOC-024",
     chapter: "03-dark-zone",
     title: "Letter home, from a guard",
     register: "human",
@@ -401,7 +401,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
     subject: { kind: "agency", id: "national-guard" },
     unlocks: {},
     flavour: true,
-    related: ["GP-03-22", "GP-03-12"],
+    related: ["DRK-DOC-022", "DRK-DOC-012"],
     sources: [
       src("section 6 (canon: National Guard lockdown)"),
       src("section 8 (wiki survivor texture; the letter is extrapolated)"),

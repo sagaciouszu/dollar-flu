@@ -230,13 +230,13 @@ describe("content lint negative cases", () => {
   });
 
   it("catches an unresolvable archive link", () => {
-    const errors = lintEvents([...REGISTRY, seeded({ archiveId: "GP-99-99" })]);
-    expect(errors).toContain("event seeded-bad-event: unknown archive GP-99-99");
+    const errors = lintEvents([...REGISTRY, seeded({ archiveId: "RSP-ANL-999" })]);
+    expect(errors).toContain("event seeded-bad-event: unknown archive RSP-ANL-999");
   });
 
   it("catches an unresolvable related id", () => {
-    const errors = lintEvents([...REGISTRY, seeded({ related: ["GP-98-98"] })]);
-    expect(errors).toContain("event seeded-bad-event: unknown related archive GP-98-98");
+    const errors = lintEvents([...REGISTRY, seeded({ related: ["RSP-DOC-998"] })]);
+    expect(errors).toContain("event seeded-bad-event: unknown related archive RSP-DOC-998");
   });
 
   it("catches a requirement that does not exist", () => {
@@ -318,7 +318,7 @@ describe("opening lint negative cases", () => {
   it("catches two act-0 beats on one day", () => {
     const errors = lintOpening([
       ...SPINE_EVENTS,
-      seeded({ id: "seeded-opening", act: 0, minDay: 2, archiveId: "GP-01-01" }),
+      seeded({ id: "seeded-opening", act: 0, minDay: 2, archiveId: "BNK-ANL-001" }),
     ]);
     expect(errors).toContain("act-0 day 2 carries two beats: index-cluster, seeded-opening");
   });
@@ -330,7 +330,7 @@ describe("opening lint negative cases", () => {
         id: "seeded-early-decision",
         act: 0,
         minDay: 1,
-        archiveId: "GP-01-01",
+        archiveId: "BNK-ANL-001",
         actions: ["mask-up"],
       }),
     ]);

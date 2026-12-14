@@ -4,7 +4,7 @@ const src = (section: string): string => `${DOSSIER} ${section}`;
 
 export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
   {
-    id: "GP-04-01",
+    id: "COL-ANL-001",
     chapter: "04-collapse",
     title: "Analyst assessment: death counts",
     register: "analyst",
@@ -34,7 +34,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
         "world-deaths-50m",
       ],
     },
-    related: ["GP-04-02", "GP-04-03", "GP-04-05"],
+    related: ["COL-DOC-002", "COL-ANL-003", "COL-DOC-005"],
     sources: [
       src(
         "section 4 (lore book: more than 200,000 Manhattan deaths by New Year; 100,000 figure medium confidence)",
@@ -44,14 +44,14 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     body: "Analyst assessment: the mortality ledger is the least reliable document in this archive, and still the most damning. The lore record places Manhattan deaths above 200,000 by New Year, with the 100,000 crossing reported around mid-December. Against an intended mortality band of 80-90%, these figures are consistent with near-total infection in the densest boroughs, not with a contained surge. Unknown: rural counts, unregistered deaths, and any figure produced by an agency with a reason to round. State the model plainly. The counts lag the dying by weeks, so every threshold in this archive was crossed before it was announced.",
   },
   {
-    id: "GP-04-02",
+    id: "COL-DOC-002",
     chapter: "04-collapse",
     title: "Pirate radio fragment",
     register: "human",
     provenance: "wiki",
     subject: { kind: "person", id: "rick-valassi" },
     unlocks: { eventIds: ["pandemic-declared", "radio-call-in"] },
-    related: ["GP-04-01", "GP-04-03"],
+    related: ["COL-ANL-001", "COL-ANL-003"],
     sources: [
       src(
         "section 4 (wiki, from New York Collapse: Valassi broadcast, 20 December, over 5,000,000 US deaths claimed)",
@@ -60,28 +60,28 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     body: 'Radio transcript fragment, pirate broadcast, late December, speaker identified in the source narrative as Rick Valassi. "Five million dead in America, and that is the ones somebody wrote down. Ten times that worldwide? That is the 1918 arithmetic, not a body count. Fifty million is what the shape looks like if it runs to the end, and I am telling you the shape so you stop waiting for a number that makes you feel better. The desk says ten million and the desk is counting countries that still answer the phone. The differential is whichever friend of yours still answers."',
   },
   {
-    id: "GP-04-03",
+    id: "COL-ANL-003",
     chapter: "04-collapse",
     title: "Pandemic classification",
     register: "analyst",
     provenance: "canon",
     subject: { kind: "agency", id: "who" },
     unlocks: { eventIds: ["pandemic-pheic", "world-active-250k"] },
-    related: ["GP-04-01", "GP-04-02"],
+    related: ["COL-ANL-001", "COL-DOC-002"],
     sources: [
       src("section 1 (lore book p.11: WHO declared it a pandemic on about 11-14 December)"),
     ],
     body: "Analyst assessment: the WHO declared a pandemic in mid-December, evidence high. The classification changes the vocabulary and not the virus: sustained transmission on multiple continents, no containment perimeter recognised, and member-state reporting of variable quality. The emergency committee's authority is advisory, and allocation of countermeasures remains contested between states and manufacturers. Unknown: the true global count, which is a floor assembled from national totals of unequal reliability. Confidence: high on the declaration, low on every number attached to it. Recommendation: keep using the declaration to justify resources, and keep saying out loud that it does not alter exposure.",
   },
   {
-    id: "GP-04-04",
+    id: "COL-DOC-004",
     chapter: "04-collapse",
     title: "Court filing against the emergency",
     register: "human",
     provenance: "inference",
     subject: { kind: "agency", id: "shd" },
     unlocks: { eventIds: ["court-filing"] },
-    related: ["GP-06-03", "GP-03-01"],
+    related: ["AFT-ANL-003", "DRK-ANL-001"],
     sources: [
       src("section 6 (canon: martial law and Directive 51 activation of the SHD)"),
       src(
@@ -91,7 +91,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     body: "Complaint, Southern District of New York, caption and date redacted in this copy. The plaintiffs argue that the quarantine orders lack statutory authority, that no end date is stated, and that enforcement has been delegated to a force with no public accounting. The filing runs thirty pages of citations and attaches a single photograph: a checkpoint barrier with a hand-lettered sign. Paragraph forty-one concedes the emergency is real and argues that is precisely why the powers must be bounded. The government's response is not included. A clerk's stamp on the last page records receipt only.",
   },
   {
-    id: "GP-04-05",
+    id: "COL-DOC-005",
     chapter: "04-collapse",
     title: "Morgue intake, first named death",
     register: "human",
@@ -107,7 +107,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
         "nyc-deaths-10k",
       ],
     },
-    related: ["GP-04-01", "GP-02-02"],
+    related: ["COL-ANL-001", "SEL-DOC-002"],
     sources: [
       src("section 4 (canon: mortality by mid-December; hospital deaths before the count)"),
       src("section 8 (wiki survivor texture; the sheet is extrapolated)"),
@@ -115,7 +115,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     body: 'Morgue intake sheet, Bellevue, one line filled in and the rest blank. Decedent: male, forties. Next of kin: none listed. Cause: pending. A second line is added by hand, not in the intake clerk\'s writing: "The resident says this is the first one from the ward. The resident also says not to use the word first." Below that, a third line, later, in pencil: "He had a name. It is in the other book. The other book is full."',
   },
   {
-    id: "GP-04-06",
+    id: "COL-ANL-006",
     chapter: "04-collapse",
     title: "Excess mortality worksheet",
     register: "analyst",
@@ -131,7 +131,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
         "nyc-active-1m",
       ],
     },
-    related: ["GP-04-01", "GP-04-05"],
+    related: ["COL-ANL-001", "COL-DOC-005"],
     sources: [
       src("section 5 (lethality)"),
       "Research: excess mortality estimation from weekly vital records",
@@ -139,14 +139,14 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     body: 'Excess mortality worksheet, week 31. Reported deaths: 412,000. Expected deaths from the five-year baseline: 148,000. Excess: 264,000. Reported cause attributed to the chimera: 171,000. Unattributed excess: 93,000. The gap is not a mystery. It is cardiac deaths that never reached a hospital, strokes without a bed, overdoses in the dark, and deaths at home recorded by a funeral director who cannot get a certificate signed. The worksheet carries three confidence bands and one instruction from the desk lead: "Use the excess, not the attribution, when you brief. The attribution flatters us."',
   },
   {
-    id: "GP-04-07",
+    id: "COL-DOC-007",
     chapter: "04-collapse",
     title: "Morgue night log",
     register: "human",
     provenance: "inference",
     subject: { kind: "agency", id: "public-health-authority" },
     unlocks: { eventIds: ["morgue-cold", "morgue-families"] },
-    related: ["GP-04-05", "GP-04-01"],
+    related: ["COL-DOC-005", "COL-ANL-001"],
     sources: [
       src("section 4 (mortality and hospital deaths before the count)"),
       "Research: mortuary surge capacity and mass fatality management",
@@ -154,14 +154,14 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     body: "Morgue night log, Bellevue, the trailer on First Avenue. 03:10, generator fuel 6 hours. 03:40, intake 12, bags 9. 04:05, family at the door, no appointment, turned away. 04:20, family at the door again, let in, no identification possible. 05:00, technician down, heat, revived. 05:30, the sheet count does not match the toe tag count. The log's last line, in a hand that is not the clerk's: \"I am not complaining about the work. I am telling you what it costs to do it.\"",
   },
   {
-    id: "GP-04-08",
+    id: "COL-DOC-008",
     chapter: "04-collapse",
     title: "Court order, midnight docket",
     register: "human",
     provenance: "inference",
     subject: { kind: "agency", id: "federal-court" },
     unlocks: { eventIds: ["court-order", "court-appeal"] },
-    related: ["GP-04-04", "GP-06-03"],
+    related: ["COL-DOC-004", "AFT-ANL-003"],
     sources: [
       src("section 7 (legal authority and emergency powers)"),
       "Research: judicial review of epidemic orders",
@@ -169,14 +169,14 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     body: 'Order, Southern District of New York, midnight docket, two pages and a handwritten addendum. "The agency\'s authority to hold the order in force is not the question before this court. The question is whether the order can be renewed without a hearing. It cannot." The addendum, in the judge\'s hand: "I have read the agency\'s assessment. I do not doubt it. I doubt the part where the emergency becomes the argument for itself." Counsel for the agency has written in the margin: "Comply and appeal, or keep and be cited." The margin note is not part of the order.',
   },
   {
-    id: "GP-04-09",
+    id: "COL-DOC-009",
     chapter: "04-collapse",
     title: "Newsroom note",
     register: "human",
     provenance: "inference",
     subject: { kind: "agency", id: "press" },
     unlocks: { eventIds: ["press-brief", "press-embargo"] },
-    related: ["GP-04-02", "GP-06-06"],
+    related: ["COL-DOC-002", "AFT-DOC-006"],
     sources: [
       src("section 6 (information and the response)"),
       "Research: newsroom embargo practice and official counts",
@@ -184,21 +184,21 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     body: 'Note from a night editor to the desk, pinned to a copy of the count. "The number is 40,000 and the morgue backlog is 3,100. We have it from two sources, one of them yours. We are holding it for the briefing because we agreed to, not because we have to. If you embargo it, we will keep the agreement and so will everyone who signed it, which is six outlets. The other thirty will run something. Make the briefing worth the six." Under it, in the desk\'s hand: "Publish and take the calls, or hold and take the leak."',
   },
   {
-    id: "GP-04-10",
+    id: "COL-DOC-010",
     chapter: "04-collapse",
     title: "Volunteer intake, church basement",
     register: "human",
     provenance: "inference",
     subject: { kind: "place", id: "new-york" },
     unlocks: { eventIds: ["volunteer-roster"] },
-    related: ["GP-02-02", "GP-06-06"],
+    related: ["SEL-DOC-002", "AFT-DOC-006"],
     sources: [
       src("section 6 (civic response and volunteer coordination; the scene is extrapolated)"),
     ],
     body: 'Intake sheet, mutual-aid table, church basement, Brooklyn, taped to a folding chair. Columns for name, building, task and shift. The first page is full and the second page has four names. A note at the top in marker: "Do not send people to a cause. Send them to a building and give them a name to ask for." At the bottom, in a different hand: "Evening shift is short again. The ones who came on day one are not coming. Nobody is hurt. They are tired and they have jobs and the building that needed them still needs them. If you can only come once, come once." A third hand has written: "I can come once. I have a car."',
   },
   {
-    id: "GP-04-11",
+    id: "COL-DOC-011",
     chapter: "04-collapse",
     title: "Valassi broadcast, Christmas",
     register: "human",
@@ -208,7 +208,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
       eventIds: ["radio-voice"],
     },
     flavour: true,
-    related: ["GP-04-02", "GP-04-28"],
+    related: ["COL-DOC-002", "COL-DOC-028"],
     sources: [
       src("section 8 (later canon: pirate radio and survivor networks)"),
       src("section 4 (canon: mortality and the collapsed city)"),
@@ -216,7 +216,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     body: 'Radio transcript, pirate broadcast, Christmas night, Rick Valassi. "Merry Christmas to the ten thousand of you still listening and the four hundred who called in to say your block is dark. I have no presents. I have a number that grows and a city that does not answer and a police scanner that plays the same three sentences all night. If you are with family, hold them. If you are alone, call the station and I will talk to you on air. I have nowhere to be. The transmitter is warm and the generator is louder than my voice."',
   },
   {
-    id: "GP-04-12",
+    id: "COL-DOC-012",
     chapter: "04-collapse",
     title: "Morgue log, second page",
     register: "human",
@@ -226,7 +226,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
       eventIds: ["morgue-night-shift"],
     },
     flavour: true,
-    related: ["GP-04-05", "GP-04-07"],
+    related: ["COL-DOC-005", "COL-DOC-007"],
     sources: [
       src("section 4 (canon: mortality before the count)"),
       "Research: mass fatality identification and family notification",
@@ -234,7 +234,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     body: 'Morgue log, second page, borough facility. "Intake 41. Identified 12. Unidentified 29. Refrigerated trailers 3, two at capacity. One trailer running on a generator that has been fuelled by a volunteer who does not give a name. The city has asked for a fourth trailer and the city has not sent a fourth trailer. A family came with a photograph and I found the man in eight minutes, which is a record for this desk and not a thing to be proud of. The rest of the page is numbers."',
   },
   {
-    id: "GP-04-13",
+    id: "COL-DOC-013",
     chapter: "04-collapse",
     title: "WHO technical note",
     register: "human",
@@ -244,7 +244,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
       eventIds: ["world-active-500m"],
     },
     flavour: true,
-    related: ["GP-04-03", "GP-05-02"],
+    related: ["COL-ANL-003", "RSP-ANL-002"],
     sources: [
       src("section 2 (canon: existing smallpox vaccines ineffective; drift)"),
       src("section 6 (canon: the response chain and countermeasures)"),
@@ -252,7 +252,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     body: 'WHO technical note, laboratory network. "The agent is a Variola chimera with rapid genetic drift. Existing smallpox vaccines show no neutralising activity against the chimera in the assays received. Antivirals under investigation have no clinical data. Laboratories are asked to submit sequences and to stop naming the agent after the city where it was first identified. Case definitions are attached. Reporting is voluntary and incomplete. The organization does not have the authority to inspect national stockpiles or to compel their release."',
   },
   {
-    id: "GP-04-14",
+    id: "COL-ANL-014",
     chapter: "04-collapse",
     title: "Analyst assessment: the count",
     register: "analyst",
@@ -262,7 +262,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
       eventIds: ["us-deaths-2m", "us-active-25m"],
     },
     flavour: true,
-    related: ["GP-04-01", "GP-04-24"],
+    related: ["COL-ANL-001", "COL-ANL-024"],
     sources: [
       src("section 4 (canon: mortality and the count)"),
       "Research: death reporting lag and undercount in epidemics",
@@ -270,7 +270,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     body: "Analyst assessment: every death count in this archive is a floor, and it is presented as a total. Evidence: high that reported deaths lag actual deaths by two to four weeks, high that some jurisdictions have stopped reporting, moderate that the excess-mortality estimate is the better number. The desk's rule is to brief the range and name the source of each end. Unknown: how much of the gap is uncounted deaths and how much is delayed paperwork. Confidence: moderate on the range, low on the cause split. Recommendation: never quote a single number without the word reported in front of it.",
   },
   {
-    id: "GP-04-15",
+    id: "COL-DOC-015",
     chapter: "04-collapse",
     title: "Court docket, day twelve",
     register: "human",
@@ -280,7 +280,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
       eventIds: ["docket-midnight", "emergency-docket", "court-queue"],
     },
     flavour: true,
-    related: ["GP-04-08", "GP-04-04"],
+    related: ["COL-DOC-008", "COL-DOC-004"],
     sources: [
       src("section 7 (legal authority and emergency powers)"),
       "Research: judicial review of quarantine and detention",
@@ -288,7 +288,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     body: "Court docket, Southern District, day twelve. \"09:00, emergency petition, quarantine authority, argued, taken under advisement. 10:30, habeas petition, detainees at the Queens line, government ordered to produce a count by 17:00. 13:00, application for a temporary restraining order on vaccination, denied without prejudice. 15:00, the government's count is 284 held, 61 without a hearing. 16:00, the court orders 61 hearings within seven days. 16:10, the government files notice of appeal. The clerk's stamp is the only part of the page that is not contested.\"",
   },
   {
-    id: "GP-04-16",
+    id: "COL-DOC-016",
     chapter: "04-collapse",
     title: "Press briefing transcript",
     register: "human",
@@ -296,7 +296,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     subject: { kind: "agency", id: "public-health-authority" },
     unlocks: {},
     flavour: true,
-    related: ["GP-04-09", "GP-05-04"],
+    related: ["COL-DOC-009", "RSP-ANL-004"],
     sources: [
       src("section 6 (canon: contested public messaging)"),
       "Research: press briefing practice during epidemics",
@@ -304,7 +304,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     body: 'Press briefing, transcript, health department. "Reporter: how many dead? Official: the number is on the dashboard. Reporter: the dashboard says forty thousand and the morgue says more. Official: the morgue number includes pending cases. Reporter: pending for how long? Official: next question. Reporter: is the vaccine working? Official: we are encouraged by the data. Reporter: the trial board says it is not. Official: I have not seen that document. Reporter: it is your document. Official: next question."',
   },
   {
-    id: "GP-04-17",
+    id: "COL-DOC-017",
     chapter: "04-collapse",
     title: "Vital records backlog",
     register: "human",
@@ -312,7 +312,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     subject: { kind: "person", id: "walter-pryce" },
     unlocks: {},
     flavour: true,
-    related: ["GP-02-28", "GP-04-05"],
+    related: ["SEL-DOC-028", "COL-DOC-005"],
     sources: [
       src("section 4 (canon: deaths before the count)"),
       "Research: death certification under emergency conditions",
@@ -320,7 +320,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     body: 'Vital records backlog, W. Pryce. "Death certificates pending: 11,400. Cause pending: 8,900. Filed without a physician signature: 2,100, accepted under emergency rule. The printer is out of the form and we are using the old form, which has a line for race and no line for the chimera. I have written it into the margin so the count can find it later. The count is what the city will be judged by and it is what the city is failing at. I am one clerk and I am not the failure."',
   },
   {
-    id: "GP-04-18",
+    id: "COL-ANL-018",
     chapter: "04-collapse",
     title: "Analyst assessment: hospital mortality",
     register: "analyst",
@@ -330,7 +330,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
       eventIds: ["nyc-hospital-load-200", "us-hospital-load-400"],
     },
     flavour: true,
-    related: ["GP-04-01", "GP-02-21"],
+    related: ["COL-ANL-001", "SEL-ANL-021"],
     sources: [
       src("section 5 (canon: lethality band)"),
       "Research: hospital case fatality and admission bias",
@@ -338,7 +338,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     body: "Analyst assessment: hospital mortality is the sharpest measure of the outbreak and the least generalisable. Evidence: high that the case fatality among admitted patients is above the lore figure, moderate that this reflects admission of the sickest rather than a deadlier strain. A hospital sees the cases that reach a door. The city's true lethality is lower and its true death count is higher, and both facts come from the same selection. Unknown: the share of infections that never present. Confidence: moderate. Recommendation: stop quoting hospital fatality as the outbreak's fatality, and fund the serology that could settle it.",
   },
   {
-    id: "GP-04-19",
+    id: "COL-DOC-019",
     chapter: "04-collapse",
     title: "ECHO fragment, funeral home",
     register: "human",
@@ -346,7 +346,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     subject: { kind: "place", id: "new-york" },
     unlocks: {},
     flavour: true,
-    related: ["GP-04-12", "GP-04-23"],
+    related: ["COL-DOC-012", "COL-DOC-023"],
     sources: [
       src("section 4 (canon: mass mortality)"),
       src("section 8 (wiki survivor texture; the fragment is extrapolated)"),
@@ -354,7 +354,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     body: 'ECHO fragment, funeral home, Queens. "We have fourteen in the back and room for six. The phone does not stop. Families are calling with the same question and I do not have a different answer for the fourteenth time. The crematorium is running and the gas bill is not being paid by anyone. A woman came in with her husband\'s suit and asked if I could dress him properly. I said yes. It took an hour. I am not going to tell her it was the best hour of my week, but it was the only hour that was not a number."',
   },
   {
-    id: "GP-04-20",
+    id: "COL-DOC-020",
     chapter: "04-collapse",
     title: "Jail memorandum",
     register: "human",
@@ -362,7 +362,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     subject: { kind: "agency", id: "corrections" },
     unlocks: {},
     flavour: true,
-    related: ["GP-04-15", "GP-03-13"],
+    related: ["COL-DOC-015", "DRK-DOC-013"],
     sources: [
       src("section 6 (canon: institutions under the emergency)"),
       "Research: carceral crowding and respiratory outbreaks",
@@ -370,7 +370,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     body: 'Memorandum, correctional facility, warden to the commissioner. "The facility holds 2,140. Suspected cases: 310. Confirmed: 41. Deaths: 9. We have no isolation unit and no medical staff for this. Officers are out sick at a rate of thirty percent. I am requesting release review for the non-violent population, not because I am merciful, but because a cell is a closed room and I cannot ventilate a closed room." The commissioner\'s response, in the margin: "Release is not politically possible at this time."',
   },
   {
-    id: "GP-04-21",
+    id: "COL-ANL-021",
     chapter: "04-collapse",
     title: "Analyst assessment: the 1918 comparison",
     register: "analyst",
@@ -378,7 +378,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     subject: { kind: "place", id: "world" },
     unlocks: {},
     flavour: true,
-    related: ["GP-04-02", "GP-04-14"],
+    related: ["COL-DOC-002", "COL-ANL-014"],
     sources: [
       "Research: 1918 influenza pandemic mortality estimates",
       src("section 5 (canon: lethality band)"),
@@ -386,7 +386,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     body: "Analyst note: the 1918 comparison is useful and it is being used badly. Influenza killed roughly fifty million people worldwide, and that figure is an estimate built from incomplete records, not a count. This outbreak has passed ten million reported deaths. Fifty million is what the 1918 shape projects, and a projection can still be argued down by measures in a way a count cannot. What the two outbreaks share is speed and a public that tires before the virus does. What they do not share is the vaccine, the hospitals or the radio. Recommendation: cite 1918 as a warning, cite the ledger as a floor, and never brief a projection as a body count.",
   },
   {
-    id: "GP-04-22",
+    id: "COL-DOC-022",
     chapter: "04-collapse",
     title: "Ward note, the first death",
     register: "human",
@@ -394,7 +394,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     subject: { kind: "person", id: "amara-okafor" },
     unlocks: {},
     flavour: true,
-    related: ["GP-04-05", "GP-02-16"],
+    related: ["COL-DOC-005", "SEL-DOC-016"],
     sources: [
       src("section 4 (canon: hospital deaths before the count)"),
       src("section 6 (canon: health workers in the response)"),
@@ -402,7 +402,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     body: 'Ward note, A. Okafor. "The first one died at 03:40 and I was there. Male, thirties, no name on the chart because the chart came up from the emergency room with a number. I held his hand because there was nobody else and I am not going to write that it helped. At 04:00 the administrator called to ask whether the death was attributable and I said yes. At 04:10 the morgue called to ask whether the body was ready and I said yes. At 04:20 I wrote this note because the two yeses were the only things anyone asked me for."',
   },
   {
-    id: "GP-04-23",
+    id: "COL-DOC-023",
     chapter: "04-collapse",
     title: "Mass fatality contract",
     register: "human",
@@ -412,7 +412,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
       eventIds: ["refrigerated-trucks"],
     },
     flavour: true,
-    related: ["GP-04-07", "GP-04-19"],
+    related: ["COL-DOC-007", "COL-DOC-019"],
     sources: [
       "Research: mass fatality management contracts",
       src("section 4 (canon: mortality scale)"),
@@ -420,14 +420,14 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     body: 'Contract, mass fatality management, city and a private vendor. "Scope: refrigerated storage, transport, interment coordination, family notification support. Term: 90 days, renewable. Capacity: 5,000. Compensation: per decedent. The vendor is asked to maintain dignity and to coordinate with the medical examiner." A handwritten note from a vendor employee at the bottom: "We are not the bad guys. We are the ones who answer the phone at 3 a.m. when the city runs out of trailers. If you want to be angry at somebody, be angry at the budget line. It is on page four."',
   },
   {
-    id: "GP-04-24",
+    id: "COL-ANL-024",
     chapter: "04-collapse",
     title: "Analyst assessment: reporting failure",
     register: "analyst",
     provenance: "inference",
     subject: { kind: "agency", id: "public-health-authority" },
     unlocks: { eventIds: ["ward-rumour"] },
-    related: ["GP-04-14", "GP-04-09"],
+    related: ["COL-ANL-014", "COL-DOC-009"],
     sources: [
       src("section 6 (canon: information and the response)"),
       "Research: epidemic surveillance failure modes",
@@ -435,7 +435,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     body: "Analyst assessment: the reporting system has failed in three stages. First, hospitals stopped filing individual cases because they were overwhelmed. Second, jurisdictions stopped publishing totals because the totals were embarrassing. Third, the federal dashboard kept publishing a number assembled from the second stage, which made it look like the first stage. Evidence: high on the sequence, moderate on the intent. Unknown: how much of the current count is stale. Confidence: low. Recommendation: rebuild the count from morgue intake and excess mortality, and label every number with the date it was last true.",
   },
   {
-    id: "GP-04-25",
+    id: "COL-DOC-025",
     chapter: "04-collapse",
     title: "Radio operator's log",
     register: "human",
@@ -443,7 +443,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     subject: { kind: "place", id: "new-york" },
     unlocks: {},
     flavour: true,
-    related: ["GP-04-02", "GP-04-11"],
+    related: ["COL-DOC-002", "COL-DOC-011"],
     sources: [
       src("section 6 (canon: communications degraded)"),
       src("section 8 (wiki survivor texture; the log is extrapolated)"),
@@ -451,7 +451,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     body: 'Radio operator\'s log, emergency band. "18:00, hospital requests medevac, no unit available, advised. 18:20, same hospital, requests body transport, advised. 19:00, a civilian on channel, reading names, asked to clear channel, continued reading, channel cleared by another station. 19:40, station WNYC off air. 20:00, pirate broadcast on the same frequency, strong signal, no identification. 22:00, the pirate is still broadcasting. 23:00, the band is quiet except for the pirate and one repeating distress call from a ferry."',
   },
   {
-    id: "GP-04-26",
+    id: "COL-DOC-026",
     chapter: "04-collapse",
     title: "Medical examiner's letter",
     register: "human",
@@ -459,7 +459,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     subject: { kind: "agency", id: "public-health-authority" },
     unlocks: {},
     flavour: true,
-    related: ["GP-04-17", "GP-04-12"],
+    related: ["COL-DOC-017", "COL-DOC-012"],
     sources: [
       src("section 4 (canon: mortality and the count)"),
       "Research: death certification and medical examiner capacity",
@@ -467,7 +467,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     body: 'Letter, chief medical examiner, to the mayor. "I am writing to say that my office can no longer certify deaths at the rate they occur. We have 34 examiners for a city of eight million and a backlog that grows by the hour. I have authorised certification by treating physician where one exists and by morgue intake where none does. The consequence is that the cause-of-death data will be incomplete and the count will be lower than the truth. I would rather be honest about that now than have it discovered later. The morgue needs trailers, not a new form."',
   },
   {
-    id: "GP-04-27",
+    id: "COL-ANL-027",
     chapter: "04-collapse",
     title: "Analyst assessment: excess mortality",
     register: "analyst",
@@ -475,12 +475,12 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     subject: { kind: "agency", id: "vital-records" },
     unlocks: {},
     flavour: true,
-    related: ["GP-04-06", "GP-04-24"],
+    related: ["COL-ANL-006", "COL-ANL-024"],
     sources: [src("section 5 (canon: lethality)"), "Research: excess mortality estimation"],
     body: "Analyst assessment: excess mortality is the only measure that does not depend on a test, a bed or a clerk. Evidence: high that weekly deaths above the five-year baseline capture the outbreak plus its side effects, moderate that the baseline is stable through the emergency. The worksheet shows reported deaths, expected deaths and the gap, and the gap is larger than the attributed count by a third. Unknown: how much of the gap is cardiac and stroke deaths and how much is violence. Confidence: moderate. Recommendation: brief the excess, name the gap, and do not let the attribution flatter the response.",
   },
   {
-    id: "GP-04-28",
+    id: "COL-DOC-028",
     chapter: "04-collapse",
     title: "Valassi broadcast, New Year's Eve",
     register: "human",
@@ -488,7 +488,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     subject: { kind: "person", id: "rick-valassi" },
     unlocks: {},
     flavour: true,
-    related: ["GP-04-11", "GP-06-16"],
+    related: ["COL-DOC-011", "AFT-DOC-016"],
     sources: [
       src("section 8 (later canon: pirate radio and the long war)"),
       src("section 4 (canon: mortality and the collapsed city)"),

@@ -140,4 +140,36 @@ describe("archive registry", () => {
       expect(unlock?.chapter).toBe(chapter.id);
     }
   });
+
+  it("uses CAT-MED-NNN ids that match the entry chapter and register", () => {
+    const chapterCode: Record<string, string> = {
+      "01-bank-notes": "BNK",
+      "02-seal": "SEL",
+      "03-dark-zone": "DRK",
+      "04-collapse": "COL",
+      "05-response": "RSP",
+      "06-aftermath": "AFT",
+    };
+    const registerCode: Record<string, string> = {
+      isac: "ISC",
+      analyst: "ANL",
+      human: "DOC",
+    };
+    const sequence = new Map<string, number[]>();
+    for (const entry of ARCHIVE_ENTRIES) {
+      expect(entry.id, entry.title).toMatch(/^(BNK|SEL|DRK|COL|RSP|AFT)-(ISC|ANL|DOC)-\d{3}$/);
+      const [chapter, register, number] = entry.id.split("-");
+      expect(chapter, entry.id).toBe(chapterCode[entry.chapter]);
+      expect(register, entry.id).toBe(registerCode[entry.register]);
+      const numbers = sequence.get(chapter) ?? [];
+      numbers.push(Number(number));
+      sequence.set(chapter, numbers);
+    }
+    for (const [chapter, numbers] of sequence) {
+      expect(
+        numbers.sort((a, b) => a - b),
+        chapter,
+      ).toEqual(numbers.map((_, index) => index + 1));
+    }
+  });
 });

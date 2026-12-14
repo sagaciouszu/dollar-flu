@@ -41,7 +41,7 @@ describe("categoryOf", () => {
     expect(categoryOf({ ...event, topic: "Border closure" })).toBe("travel");
   });
   it("files archive-linked and info events as lore", () => {
-    expect(categoryOf({ ...event, archiveId: "GP-01-02" })).toBe("lore");
+    expect(categoryOf({ ...event, archiveId: "BNK-DOC-002" })).toBe("lore");
     expect(categoryOf({ ...event, severity: "info" })).toBe("lore");
   });
   it("defaults to capacity", () => {

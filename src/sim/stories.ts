@@ -23,7 +23,7 @@ export const STORIES: Record<StoryId, Story> = {
     beats: [
       {
         id: "canon-ward-limit",
-        archiveId: "GP-02-02",
+        archiveId: "SEL-DOC-002",
         level: 2,
         patch: "US-NY-NYC-QN",
         poi: "Elmhurst Hospital",
@@ -38,7 +38,7 @@ export const STORIES: Record<StoryId, Story> = {
       },
       {
         id: "canon-shelter-order",
-        archiveId: "GP-02-03",
+        archiveId: "SEL-ANL-003",
         level: 2,
         patch: "US-NY-NYC-BX",
         poi: "Bronx armory shelter",
@@ -53,7 +53,7 @@ export const STORIES: Record<StoryId, Story> = {
       },
       {
         id: "canon-first-cases",
-        archiveId: "GP-02-01",
+        archiveId: "SEL-ANL-001",
         level: 1,
         patch: "US-CA",
         title: "First cases outside New York",
@@ -67,7 +67,7 @@ export const STORIES: Record<StoryId, Story> = {
       },
       {
         id: "canon-pheic",
-        archiveId: "GP-04-03",
+        archiveId: "COL-ANL-003",
         level: 0,
         patch: "WORLD",
         title: "WHO declares a PHEIC",
@@ -81,7 +81,7 @@ export const STORIES: Record<StoryId, Story> = {
       },
       {
         id: "canon-bank-run",
-        archiveId: "GP-01-02",
+        archiveId: "BNK-DOC-002",
         level: 2,
         patch: "US-NY-NYC-MN",
         poi: "Cash Processing Facility",
@@ -96,7 +96,7 @@ export const STORIES: Record<StoryId, Story> = {
       },
       {
         id: "canon-pandemic",
-        archiveId: "GP-04-02",
+        archiveId: "COL-DOC-002",
         level: 0,
         patch: "WORLD",
         title: "WHO declares a pandemic",
@@ -110,7 +110,7 @@ export const STORIES: Record<StoryId, Story> = {
       },
       {
         id: "canon-lockdown",
-        archiveId: "GP-03-02",
+        archiveId: "DRK-ANL-002",
         level: 2,
         patch: "US-NY-NYC-BX",
         poi: "Bronx quarantine checkpoint",
@@ -125,7 +125,7 @@ export const STORIES: Record<StoryId, Story> = {
       },
       {
         id: "canon-vaccine",
-        archiveId: "GP-05-01",
+        archiveId: "RSP-ANL-001",
         level: 0,
         patch: "WORLD",
         poi: "Global distribution hub",
@@ -140,7 +140,7 @@ export const STORIES: Record<StoryId, Story> = {
       },
       {
         id: "canon-beds-counted",
-        archiveId: "GP-02-09",
+        archiveId: "SEL-DOC-009",
         level: 2,
         patch: "US-NY-NYC-BX",
         poi: "Bellevue Hospital",
@@ -155,7 +155,7 @@ export const STORIES: Record<StoryId, Story> = {
       },
       {
         id: "canon-bread-price",
-        archiveId: "GP-01-05",
+        archiveId: "BNK-ANL-005",
         level: 1,
         patch: "US-NY-NYC-BK",
         title: "Bread priced in cash",
@@ -169,7 +169,7 @@ export const STORIES: Record<StoryId, Story> = {
       },
       {
         id: "canon-export-ledger",
-        archiveId: "GP-02-26",
+        archiveId: "SEL-ANL-026",
         level: 0,
         patch: "WORLD",
         title: "The export ledger closes",
@@ -183,7 +183,7 @@ export const STORIES: Record<StoryId, Story> = {
       },
       {
         id: "canon-first-dose",
-        archiveId: "GP-05-09",
+        archiveId: "RSP-DOC-008",
         level: 1,
         patch: "US-NY-NYC-QN",
         poi: "Queens vaccination site",
@@ -205,7 +205,7 @@ export const STORIES: Record<StoryId, Story> = {
     beats: [
       {
         id: "containment-early-isolation",
-        archiveId: "GP-02-02",
+        archiveId: "SEL-DOC-002",
         level: 2,
         patch: "US-NY-NYC-MN",
         poi: "Bellevue isolation ward",
@@ -220,7 +220,7 @@ export const STORIES: Record<StoryId, Story> = {
       },
       {
         id: "containment-ring-vax",
-        archiveId: "GP-05-02",
+        archiveId: "RSP-ANL-002",
         level: 1,
         patch: "US-NY",
         title: "Ring vaccination begins",
@@ -234,7 +234,7 @@ export const STORIES: Record<StoryId, Story> = {
       },
       {
         id: "containment-travel-ban",
-        archiveId: "GP-02-03",
+        archiveId: "SEL-ANL-003",
         level: 0,
         patch: "WORLD",
         title: "Travel restrictions land early",
@@ -248,7 +248,7 @@ export const STORIES: Record<StoryId, Story> = {
       },
       {
         id: "containment-contained",
-        archiveId: "GP-02-01",
+        archiveId: "SEL-ANL-001",
         level: 2,
         patch: "US-NY-NYC-QN",
         title: "Containment holds",
@@ -262,7 +262,7 @@ export const STORIES: Record<StoryId, Story> = {
       },
       {
         id: "containment-complacency",
-        archiveId: "GP-06-03",
+        archiveId: "AFT-ANL-003",
         level: 1,
         patch: "US-DC",
         title: "Pressure to reopen",
@@ -276,7 +276,7 @@ export const STORIES: Record<StoryId, Story> = {
       },
       {
         id: "containment-second-wave",
-        archiveId: "GP-06-02",
+        archiveId: "AFT-DOC-002",
         level: 1,
         patch: "US-CA",
         title: "Second wave breaks the ring",
@@ -290,7 +290,7 @@ export const STORIES: Record<StoryId, Story> = {
       },
       {
         id: "containment-exhaustion",
-        archiveId: "GP-02-02",
+        archiveId: "SEL-DOC-002",
         level: 2,
         patch: "US-NY-NYC-BX",
         title: "Staff exhaustion",
@@ -304,7 +304,7 @@ export const STORIES: Record<StoryId, Story> = {
       },
       {
         id: "containment-resolution",
-        archiveId: "GP-06-01",
+        archiveId: "AFT-ANL-001",
         level: 0,
         patch: "WORLD",
         title: "The line holds",
@@ -318,7 +318,7 @@ export const STORIES: Record<StoryId, Story> = {
       },
       {
         id: "containment-trace-gap",
-        archiveId: "GP-02-08",
+        archiveId: "SEL-DOC-008",
         level: 2,
         patch: "US-NY-NYC-MN",
         title: "The trace list has holes",
@@ -332,7 +332,7 @@ export const STORIES: Record<StoryId, Story> = {
       },
       {
         id: "containment-supply-truck",
-        archiveId: "GP-02-17",
+        archiveId: "SEL-DOC-017",
         level: 1,
         patch: "US-NJ",
         poi: "Port of Newark",
@@ -347,7 +347,7 @@ export const STORIES: Record<StoryId, Story> = {
       },
       {
         id: "containment-guard-line",
-        archiveId: "GP-03-12",
+        archiveId: "DRK-DOC-012",
         level: 2,
         patch: "US-NY-NYC-QN",
         poi: "Queens checkpoint",
@@ -362,7 +362,7 @@ export const STORIES: Record<StoryId, Story> = {
       },
       {
         id: "containment-after-action",
-        archiveId: "GP-06-29",
+        archiveId: "AFT-ANL-029",
         level: 0,
         patch: "WORLD",
         title: "The after-action starts",

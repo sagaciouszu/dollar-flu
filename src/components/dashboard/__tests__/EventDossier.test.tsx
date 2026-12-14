@@ -167,7 +167,7 @@ it("puts one full-width order card under the hero readout", () => {
   const full: EventRecord = {
     ...event,
     lore: "Analysts note the first ward closures.",
-    archiveId: "GP-01-02",
+    archiveId: "BNK-DOC-002",
     stats: [{ label: "Cases", value: "42" }],
   };
   useSandbox.setState({ events: [full], dossierEvent: "e1", focusedEvent: "e1", day: 1 });

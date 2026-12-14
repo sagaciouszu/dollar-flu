@@ -14,7 +14,7 @@ const NEW_EVENT_IDS = [
   "retrial-unclaimed",
 ] as const;
 
-const NEW_ARCHIVE_IDS = ["GP-03-06", "GP-06-07", "GP-06-08", "GP-05-10"] as const;
+const NEW_ARCHIVE_IDS = ["DRK-ANL-006", "AFT-DOC-007", "AFT-ANL-008", "RSP-DOC-009"] as const;
 
 const byId = new Map(DEFAULT_EVENTS.map((event) => [event.id, event]));
 
@@ -181,7 +181,7 @@ describe("prose gaps", () => {
     for (const id of ["vaccine-safety-shock", "misinformation-wave"]) {
       expect(byId.get(id)?.body, id).not.toMatch(/\bpaused?\b/i);
     }
-    expect(archiveById("GP-05-02")?.body).not.toMatch(/fourteen-day pause/i);
+    expect(archiveById("RSP-ANL-002")?.body).not.toMatch(/fourteen-day pause/i);
   });
 
   it("gives every human document a source", () => {

@@ -4,14 +4,14 @@ const src = (section: string): string => `${DOSSIER} ${section}`;
 
 export const RESPONSE_ENTRIES: ArchiveEntry[] = [
   {
-    id: "GP-05-01",
+    id: "RSP-ANL-001",
     chapter: "05-response",
     title: "Analyst assessment: the vaccine path",
     register: "analyst",
     provenance: "wiki",
     subject: { kind: "person", id: "jessica-kandel" },
     unlocks: { eventIds: ["mass-vax", "pandemic-global-vaccine", "inoculation-mandate"] },
-    related: ["GP-05-02", "GP-05-03"],
+    related: ["RSP-ANL-002", "RSP-DOC-003"],
     sources: [
       src(
         "section 6 (wiki: Kandel research; vaccine developed from NYC samples; first doses to Washington)",
@@ -21,7 +21,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     body: "Analyst assessment: the countermeasure line runs through Dr. Jessica Kandel's vaccine research on New York samples, and vaccine is the accurate word. Evidence: secondary sources only for the research chain, canon for the failure of the stockpile product. The candidate is a new vaccine in early testing, not a broad-spectrum antiviral, and no document in this archive should promise more protection than the latest readout has shown. The antiviral story circulates in parallel, usually as a rumour with a dose count attached. Unknown: production yield and who authorised the vaulting. Confidence: moderate on the chain, low on the outcome. Recommendation: brief the candidate at the value the latest readout supports, and the antiviral as unproven and unavailable.",
   },
   {
-    id: "GP-05-02",
+    id: "RSP-ANL-002",
     chapter: "05-response",
     title: "Stockpile efficacy log",
     register: "analyst",
@@ -30,7 +30,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     unlocks: {
       eventIds: ["vaccine-release", "ring-vax", "vaccine-protects", "vaccine-safety-shock"],
     },
-    related: ["GP-05-01", "GP-01-03"],
+    related: ["RSP-ANL-001", "BNK-ANL-003"],
     sources: [
       src(
         "section 6 (lore book p.11: CERA mass vaccination with existing smallpox stockpiles did not work)",
@@ -40,14 +40,14 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     body: "Analyst assessment: the stockpile release is a failure with a paper trail, evidence high. The existing smallpox vaccine produced no measurable protection against the chimera: breakthrough cases appear in vaccinated cohorts, the ring protocol is suspended, and the mass campaign outcome is no effect. Antibody recognition failed and the drift is continuous. Severe adverse events forced a fourteen-day suspension of the campaign. The stockpile product's protection is zero, not low: no campaign on it can raise the number. A candidate built from the New York samples is the only path to a non-zero value, and it starts at zero until a readout earns more. Unknown: how much of the adverse-event signal is causal. Confidence: high on ineffectiveness, low on the adverse events. Recommendation: do not resume the stockpile campaign.",
   },
   {
-    id: "GP-05-03",
+    id: "RSP-DOC-003",
     chapter: "05-response",
     title: "Perfusion bioreactor fragment",
     register: "human",
     provenance: "wiki",
     subject: { kind: "place", id: "pentagon" },
     unlocks: { eventIds: ["global-vaccine-race", "vaccine-sites", "vaccine-production-ramp"] },
-    related: ["GP-05-01", "GP-05-02"],
+    related: ["RSP-ANL-001", "RSP-ANL-002"],
     sources: [
       src(
         "section 6 (wiki: mass production needed a perfusion bioreactor, recovered from the Pentagon)",
@@ -56,14 +56,14 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     body: 'Fragment, unattributed, logistics chatter transcribed from a facilities log. "Everyone keeps saying the cure exists like that sentence waters itself. A cure in a vial is a rumour. A cure in a bioreactor is a schedule, and the schedule needs a perfusion unit we pulled out of the Pentagon while somebody else was shooting at the loading dock. Miss the seals on reassembly and you grow expensive soup. Miss the cold chain and you grow nothing at all. So yes, the vaccine exists. It exists exactly as far as the next truck that does not break down, and not one mile further."',
   },
   {
-    id: "GP-05-04",
+    id: "RSP-ANL-004",
     chapter: "05-response",
     title: "Analyst assessment: the rumour wave",
     register: "analyst",
     provenance: "inference",
     subject: { kind: "agency", id: "public-health-authority" },
     unlocks: { eventIds: ["misinformation-wave", "rumour-chain", "ph-trust-low-30"] },
-    related: ["GP-05-02", "GP-05-01"],
+    related: ["RSP-ANL-002", "RSP-ANL-001"],
     sources: [
       src("section 6 (mass vaccination conducted under contested public messaging)"),
       src(
@@ -73,14 +73,14 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     body: "Analyst assessment: a rumour wave is moving through the same networks that carry vaccination instructions, and it is travelling faster than the corrections. The claims are recycled adverse-event anecdotes and forged efficacy figures; evidence for the wave's volume is high, evidence for any single claim is low. Effect observed: attendance at mass sites falls, queues shorten for the wrong reason, and public-health trust drops faster than compliance can be rebuilt. Unknown: whether the wave is organised or emergent. Recommendation: answer with site-level data, not national reassurance, and expect adherence to stay depressed for weeks after the rumour peaks.",
   },
   {
-    id: "GP-05-06",
+    id: "RSP-DOC-005",
     chapter: "05-response",
     title: "Trial board memorandum, first readout",
     register: "human",
     provenance: "inference",
     subject: { kind: "strain", id: "green-poison" },
     unlocks: { eventIds: ["vaccine-trial-failure"] },
-    related: ["GP-05-02", "GP-05-07"],
+    related: ["RSP-ANL-002", "RSP-DOC-006"],
     sources: [
       src(
         "section 6 (canon: CERA mass vaccination with existing smallpox stockpiles did not work)",
@@ -90,14 +90,14 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     body: "CERA trial board memorandum, distribution annex, page four. The first readout covers fourteen thousand recipients across nine metropolitan sites and a matched comparison group of equal size. Attack rates between the two groups are not distinguishable by any measure the board recognises: neither crude incidence nor hospital admission nor death. The stockpile product was released under emergency authority, and the board does not re-litigate that decision here. It records instead that the campaign has delivered its entire available stock and produced no protection the data can see. Distribution is suspended pending review. Sites are instructed to keep cold chain intact and to say nothing to the press until the Administrator has spoken.",
   },
   {
-    id: "GP-05-07",
+    id: "RSP-DOC-006",
     chapter: "05-response",
     title: "Retrial protocol, annex B",
     register: "human",
     provenance: "inference",
     subject: { kind: "strain", id: "green-poison" },
     unlocks: { eventIds: ["vaccine-retrial-offer"] },
-    related: ["GP-05-06", "GP-05-08"],
+    related: ["RSP-DOC-005", "RSP-ANL-007"],
     sources: [
       src("section 6 (wiki: Kandel's vaccine research fed the candidate vaccine)"),
       src("section 2 (canon: a new vaccine was in early testing)"),
@@ -105,7 +105,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     body: "Retrial protocol, annex B, distributed to medical wing leads. The board authorises a second campaign using the candidate developed from the New York samples, on three conditions. First, enrolment is voluntary and written, with the failure of the stockpile product printed on the consent page in the same type size as the benefits. Second, every site reports adverse events weekly, and the board reads them before it reads efficacy. Third, each site opens only when cold chain capacity for the full course is confirmed there. The board has been wrong about trucks before. If the candidate protects, the record will show it. If it does not, the board will say so in the same forum it used for the first result.",
   },
   {
-    id: "GP-05-08",
+    id: "RSP-ANL-007",
     chapter: "05-response",
     title: "Analyst assessment: the second readout",
     register: "analyst",
@@ -114,7 +114,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     unlocks: {
       eventIds: ["vaccine-retrial-result", "vaccine-retrial-success", "vaccine-efficacy-high"],
     },
-    related: ["GP-05-07", "GP-05-01"],
+    related: ["RSP-DOC-006", "RSP-ANL-001"],
     sources: [
       src("section 6 (wiki: the candidate developed from Kandel's research and NYC samples)"),
       src("section 6 (wiki: production limited by the perfusion bioreactor and cold chain)"),
@@ -122,14 +122,14 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     body: "Analyst assessment: the second readout is a signal, and the board has credited it as partial efficacy. Hospital admissions among recipients separate from the comparison group, but the margin's confidence interval still includes a small effect; the death curve separates later and less cleanly. The campaign continues at the credited value, well below the protection a working vaccine is expected to give, and the board has not briefed it as sterilising. Evidence: low for the size of protection, moderate for the direction in this cohort. Unknown: durability, and whether the next drift outruns it. Recommendation: keep the trial open, quote the interval, and keep the null result beside the positive one.",
   },
   {
-    id: "GP-05-09",
+    id: "RSP-DOC-008",
     chapter: "05-response",
     title: "Vaccination site log, Queens",
     register: "human",
     provenance: "inference",
     subject: { kind: "agency", id: "public-health-authority" },
     unlocks: { eventIds: ["vaccination-queue", "pharmacy-counter"] },
-    related: ["GP-05-02", "GP-05-03"],
+    related: ["RSP-ANL-002", "RSP-DOC-003"],
     sources: [
       src(
         "section 6 (canon: CERA mass vaccination with existing smallpox stockpiles did not work)",
@@ -139,7 +139,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     body: 'Site log, CERA vaccination point, Queens, undated. The queue wraps two blocks and is mostly silent. Entries every fifteen minutes record the same counts: doses in cold chain, doses drawn, doses wasted when a vial is opened for too few arms. At the front a worker writes down questions verbatim. "If this is the one that works, why are there soldiers?" "Do I come back for the second one?" "Is it true about the money?" The log answers none of them; it records that they were asked, and by how many people.',
   },
   {
-    id: "GP-05-10",
+    id: "RSP-DOC-009",
     chapter: "05-response",
     timelineOrder: 23.5,
     title: "Diary page: the retrial that never opened",
@@ -147,7 +147,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     provenance: "inference",
     subject: { kind: "agency", id: "public-health-authority" },
     unlocks: { eventIds: ["retrial-unclaimed"] },
-    related: ["GP-05-07", "GP-05-08"],
+    related: ["RSP-DOC-006", "RSP-ANL-007"],
     sources: [
       src("section 6 (wiki: Kandel's vaccine research fed the candidate vaccine)"),
       src("section 2 (canon: a new vaccine was in early testing)"),
@@ -155,7 +155,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     body: 'Diary page, undated, found in a Queens shelter. "I volunteered for the second campaign on a Tuesday. They took my name, my address, and a phone number I no longer have a phone for. The notice said the sites would open when the doses came. They opened for a while. Then the doors were closed again with the notice still taped to them, and the nurse said the board had stopped reading the cohort. My neighbour says it never counted. I keep the notice folded in my pocket. It is the only proof I was willing."',
   },
   {
-    id: "GP-05-11",
+    id: "RSP-DOC-010",
     chapter: "05-response",
     title: "Dose accountability log",
     register: "human",
@@ -170,19 +170,19 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
         "dose-accounting",
       ],
     },
-    related: ["GP-05-02", "GP-05-09", "GP-05-10"],
+    related: ["RSP-ANL-002", "RSP-DOC-008", "RSP-DOC-009"],
     sources: [src("section 6 (response and cure)"), src("section 2 (strain and virology)")],
     body: 'Dose accountability log, Queens site, page nine. Received: 4,800. Administered: 3,912. Discarded, cold chain: 240. Discarded, no-shows: 96. Held for second dose: 552. The arithmetic does not close and the site lead has written why: "Two trays left the freezer during the power cut. I am counting them as discarded even though we used them." The county has asked for a formal explanation. The line for adverse events is blank. The line for people who came and were turned away is 611.',
   },
   {
-    id: "GP-05-12",
+    id: "RSP-ANL-011",
     chapter: "05-response",
     title: "Blame memo",
     register: "analyst",
     provenance: "inference",
     subject: { kind: "agency", id: "public-health-authority" },
     unlocks: { eventIds: ["blame-nurse", "blame-market"] },
-    related: ["GP-05-04", "GP-06-06"],
+    related: ["RSP-ANL-004", "AFT-DOC-006"],
     sources: [
       src("section 2 (origin and spread)"),
       "Research: epidemic scapegoating and rumour attribution",
@@ -190,7 +190,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     body: "Analyst assessment: the rumour has named a nurse and a market in six days, and both names are wrong. The nurse has no contact with the index cluster. The market's stalls were closed the week the outbreak turned. Confidence: high on the nurse, moderate on the market. The rumour is not about either of them. It is about the count, which nobody has explained. Recommendation: publish the index traceback with the names redacted and the reasoning intact. Trade-off: the traceback is also the map of where we are still guessing, and the press will read that part aloud.",
   },
   {
-    id: "GP-05-13",
+    id: "RSP-ANL-012",
     chapter: "05-response",
     title: "Analyst assessment: the countermeasure map",
     register: "analyst",
@@ -198,7 +198,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     subject: { kind: "agency", id: "public-health-authority" },
     unlocks: {},
     flavour: true,
-    related: ["GP-05-01", "GP-05-18"],
+    related: ["RSP-ANL-001", "RSP-ANL-017"],
     sources: [
       src("section 6 (canon: failed vaccine and later antiviral in the response chain)"),
       src("section 2 (canon: existing vaccines ineffective; drift)"),
@@ -206,7 +206,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     body: "The desk keeps two countermeasure files and the briefs keep merging them. The vaccination file holds a failed stockpile product, a candidate vaccine in early testing, and no measured efficacy for the candidate until a readout earns one. The antiviral file holds a rumour: a broad-spectrum drug, secondary sources only, no dose in this city and no trial this desk can read. Confidence is high on the failure, moderate on the candidate, low on the antiviral. If a briefing needs one sentence: the vaccine is the campaign, the antiviral is the story people tell about the campaign. Use the words accordingly.",
   },
   {
-    id: "GP-05-14",
+    id: "RSP-DOC-013",
     chapter: "05-response",
     title: "Lab notebook, Kandel",
     register: "human",
@@ -214,7 +214,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     subject: { kind: "person", id: "jessica-kandel" },
     unlocks: {},
     flavour: true,
-    related: ["GP-05-01", "GP-05-07"],
+    related: ["RSP-ANL-001", "RSP-DOC-006"],
     sources: [
       src("section 6 (wiki: Kandel's research on NYC samples)"),
       src("section 2 (canon: a new vaccine was in early testing)"),
@@ -222,7 +222,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     body: 'Lab notebook, Dr. Jessica Kandel, medical wing, page 14. "The chimera does not neutralise with the stockpile sera. I have run it four times. The drift is not a variant of smallpox, it is a different argument. We have a candidate grown from the New York samples and it binds in vitro, which is a sentence I have learned to distrust. In vitro is not a person. I am asking for the trial because I think it is the only path, not because I think it will work. If the board reads this as optimism, they are reading it wrong."',
   },
   {
-    id: "GP-05-15",
+    id: "RSP-DOC-014",
     chapter: "05-response",
     title: "Trial consent form",
     register: "human",
@@ -230,7 +230,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     subject: { kind: "strain", id: "green-poison" },
     unlocks: {},
     flavour: true,
-    related: ["GP-05-07", "GP-05-30"],
+    related: ["RSP-DOC-006", "RSP-DOC-029"],
     sources: [
       src("section 6 (canon: trial and candidate vaccine)"),
       "Research: informed consent for experimental vaccines",
@@ -238,7 +238,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     body: 'Consent form, candidate vaccine trial, CERA medical wing. "You are being asked to take part in a study of an experimental vaccine. The stockpile vaccine did not protect against this illness. The candidate has been tested in the laboratory and in animals, not in people. You may receive a dose or a saline injection. You will not be told which. Risks include fever, soreness, rash, and unknown effects. You may withdraw at any time. No payment is offered. Participation is voluntary." At the bottom, a line for a signature and a second line: "Witness signature: required."',
   },
   {
-    id: "GP-05-16",
+    id: "RSP-DOC-015",
     chapter: "05-response",
     title: "Site diary, Queens",
     register: "human",
@@ -246,7 +246,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     subject: { kind: "person", id: "amara-okafor" },
     unlocks: {},
     flavour: true,
-    related: ["GP-05-09", "GP-05-30"],
+    related: ["RSP-DOC-008", "RSP-DOC-029"],
     sources: [
       src("section 6 (canon: mass vaccination sites)"),
       src("section 4 (canon: the ward and the queue)"),
@@ -254,7 +254,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     body: 'Site diary, Queens vaccination point, A. Okafor. "Day one: 340 in line, 200 doses. Day two: 500 in line, 120 doses. Day four: 80 in line, 300 doses. The numbers matter because the line changed before the doses did. The people who came on day one were afraid. The people who came on day four were angry. The ones who did not come are the ones I think about. A man asked me if it would stop the rash and I said I did not know, and he said that is the first true thing anyone told me today."',
   },
   {
-    id: "GP-05-17",
+    id: "RSP-DOC-016",
     chapter: "05-response",
     title: "Cold chain inventory",
     register: "human",
@@ -264,7 +264,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       eventIds: ["vaccine-cold-chain"],
     },
     flavour: true,
-    related: ["GP-02-25", "GP-05-11"],
+    related: ["SEL-DOC-025", "RSP-DOC-010"],
     sources: [
       src("section 6 (canon: cold chain limits in the vaccine response)"),
       "Research: vaccine cold chain management",
@@ -272,7 +272,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     body: 'Cold chain inventory, Farley, W. Pryce. "Freezer 1: candidate vaccine, 1,200 doses, minus 70, generator backed. Freezer 2: stockpile, 8,000 doses, minus 20, generator backed. Freezer 3: no generator, 400 doses, temperature rising, 11 degrees and climbing. The list of who decides what gets the generator is a phone number and nobody answers it. I am moving the candidate to freezer 1 and the stockpile to the loading dock. If I am wrong about the temperature, the doses are water. If I am right, I have saved 400."',
   },
   {
-    id: "GP-05-18",
+    id: "RSP-ANL-017",
     chapter: "05-response",
     title: "Analyst assessment: efficacy arithmetic",
     register: "analyst",
@@ -280,7 +280,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     subject: { kind: "strain", id: "green-poison" },
     unlocks: {},
     flavour: true,
-    related: ["GP-05-02", "GP-05-13"],
+    related: ["RSP-ANL-002", "RSP-ANL-012"],
     sources: [
       src("section 2 (canon: efficacy and drift)"),
       src("section 9 (the sim's vaccine efficacy model)"),
@@ -288,7 +288,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     body: "Analyst assessment: vaccine efficacy is a multiplier, and the stockpile product's multiplier is zero. Evidence: high that the stockpile product shows no protection, moderate that the candidate's early signal is real. The arithmetic is unforgiving: a 40% efficacious vaccine given to 20% of the population removes eight points of transmission at most, and a 0% vaccine removes none no matter how many doses are administered. The candidate earns a partial value only when a readout supports it; until then the number stays zero. Unknown: how durable the candidate's value is. Confidence: high on the first, low on the second. Recommendation: stop counting doses as if they were protection, and report doses administered and infections prevented side by side.",
   },
   {
-    id: "GP-05-19",
+    id: "RSP-DOC-018",
     chapter: "05-response",
     title: "CERA press release, draft",
     register: "human",
@@ -296,7 +296,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     subject: { kind: "agency", id: "cera" },
     unlocks: {},
     flavour: true,
-    related: ["GP-05-06", "GP-05-28"],
+    related: ["RSP-DOC-005", "RSP-ANL-027"],
     sources: [
       src("section 6 (canon: contested public messaging)"),
       "Research: crisis communication and trial reporting",
@@ -304,7 +304,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     body: 'CERA press release, draft, marked not for distribution. "The agency is encouraged by early data from the candidate vaccine and reminds the public that the stockpile campaign was suspended as a precaution, not because of any confirmed safety concern. Vaccination remains the best protection against the outbreak. Sites will reopen when the review is complete." A handwritten line across the page from the communications director: "We cannot say best protection. The trial board says no protection. Rewrite or the board leaks it." Under that: "The board does not leak. The board publishes."',
   },
   {
-    id: "GP-05-20",
+    id: "RSP-DOC-019",
     chapter: "05-response",
     title: "Adverse event hearing",
     register: "human",
@@ -312,7 +312,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     subject: { kind: "agency", id: "public-health-authority" },
     unlocks: {},
     flavour: true,
-    related: ["GP-05-27", "GP-05-06"],
+    related: ["RSP-DOC-026", "RSP-DOC-005"],
     sources: [
       src("section 6 (canon: adverse-event reporting in the campaign)"),
       "Research: vaccine safety review",
@@ -320,7 +320,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     body: 'Hearing transcript, CERA safety board. "Chair: the report describes forty-one adverse events, seven severe, two deaths within fourteen days of vaccination. Investigator: two deaths is what we would expect in this population by chance. Chair: and seven severe? Investigator: more than chance, less than proof. Chair: what do we tell the public? Investigator: that we are reviewing. Chair: that is what we told them last time. Investigator: then tell them the truth, which is that we do not know yet." The transcript ends before the vote.',
   },
   {
-    id: "GP-05-21",
+    id: "RSP-ANL-020",
     chapter: "05-response",
     title: "Analyst assessment: the mandate",
     register: "analyst",
@@ -328,7 +328,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     subject: { kind: "strain", id: "green-poison" },
     unlocks: {},
     flavour: true,
-    related: ["GP-05-18", "GP-05-22"],
+    related: ["RSP-ANL-017", "RSP-DOC-021"],
     sources: [
       src("section 6 (canon: mass vaccination and contested authority)"),
       src("section 9 (the sim's mandatory vaccination measure)"),
@@ -336,14 +336,14 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     body: "Analyst assessment: a vaccination mandate is a legal instrument resting on whatever efficacy the product has actually shown, and that is the whole problem. Evidence: high that mandates raise uptake, high that the stockpile product does not protect, moderate that the candidate's partial value holds, moderate that the mandate is lawful. The measure multiplies compliance by efficacy, so a mandate on a zero-efficacy product produces zero benefit and a measurable cost in trust; a mandate on a partial product produces a partial benefit and the same cost. Unknown: whether the candidate's value survives the next drift. Confidence: high on the multiplication, moderate on the trust cost. Recommendation: do not mandate a product the trial board cannot defend, and if the order comes from above, put in writing who signed it.",
   },
   {
-    id: "GP-05-22",
+    id: "RSP-DOC-021",
     chapter: "05-response",
     title: "Court order, vaccination mandate",
     register: "human",
     provenance: "inference",
     subject: { kind: "agency", id: "federal-court" },
     unlocks: { eventIds: ["court-invalidation"] },
-    related: ["GP-05-21", "GP-04-08"],
+    related: ["RSP-ANL-020", "COL-DOC-008"],
     sources: [
       src("section 7 (legal authority and emergency powers)"),
       "Research: judicial review of vaccine mandates",
@@ -351,7 +351,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     body: "Order, Southern District, vaccination mandate. \"The court holds that the agency may require vaccination during an emergency where the vaccine is safe and effective. The record before the court establishes safety review and does not establish efficacy. The mandate is stayed as to the stockpile product. The agency may proceed with the candidate vaccine only for voluntary enrollees and only with informed consent. The court does not question the emergency. It questions the product.\" The clerk's stamp and the government's notice of appeal are stapled behind the order.",
   },
   {
-    id: "GP-05-23",
+    id: "RSP-DOC-022",
     chapter: "05-response",
     title: "Valassi broadcast, the cure rumour",
     register: "human",
@@ -359,7 +359,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     subject: { kind: "person", id: "rick-valassi" },
     unlocks: {},
     flavour: true,
-    related: ["GP-05-01", "GP-05-04"],
+    related: ["RSP-ANL-001", "RSP-ANL-004"],
     sources: [
       src("section 8 (later canon: pirate radio and survivor networks)"),
       src("section 6 (canon: the cure rumour chain)"),
@@ -367,7 +367,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     body: 'Radio transcript, pirate broadcast, Rick Valassi. "I have a cure for you. It is in a vault under a building you cannot enter, and it was made from the blood of a woman in a lab, and the government has it and the government is not giving it to you. Is it true? I do not know. I know somebody is flying doses somewhere and it is not here. I know the hospital is still full. I know a man called me tonight and said his sister got the shot and she still died. That is not a cure. That is a hope with a needle on it."',
   },
   {
-    id: "GP-05-24",
+    id: "RSP-DOC-023",
     chapter: "05-response",
     title: "Bioreactor shift log",
     register: "human",
@@ -375,7 +375,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     subject: { kind: "place", id: "pentagon" },
     unlocks: {},
     flavour: true,
-    related: ["GP-05-03", "GP-05-25"],
+    related: ["RSP-DOC-003", "RSP-ANL-024"],
     sources: [
       src("section 6 (wiki: perfusion bioreactor and production)"),
       "Research: bioprocess manufacturing",
@@ -383,7 +383,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     body: 'Bioreactor shift log, production facility. "Shift 3. Culture density within range. Perfusion pump reassembled by hand at 02:00, seals checked twice. Temperature excursion 02:40 to 02:55, logged, batch held for review. Yield: 4,100 doses, pending quality. Downstream filling line down for two hours, no parts." The operator\'s note: "Everyone keeps asking when the vaccine is ready. It is ready when the batch clears, the batch clears when the pump holds, and the pump holds because I tightened it. Ask me again in the morning."',
   },
   {
-    id: "GP-05-25",
+    id: "RSP-ANL-024",
     chapter: "05-response",
     title: "Analyst assessment: production",
     register: "analyst",
@@ -391,7 +391,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     subject: { kind: "place", id: "pentagon" },
     unlocks: {},
     flavour: true,
-    related: ["GP-05-24", "GP-05-03"],
+    related: ["RSP-DOC-023", "RSP-DOC-003"],
     sources: [
       src("section 6 (wiki: production limited by the bioreactor and cold chain)"),
       src("section 9 (the sim's vaccine production model)"),
@@ -399,7 +399,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     body: "Analyst assessment: production is a chain and the weakest link is not the science. Evidence: high that the bioreactor yield is real, high that filling, cold chain and distribution each cut it, low that any of them can scale to the population in the time the outbreak allows. The perfusion unit from the Pentagon is the bottleneck the logistics team names first. Unknown: the actual monthly yield once the line stabilises. Confidence: low. Recommendation: stop describing the cure as existing and describe the doses as a schedule, because the schedule is what can be defended and what can be attacked.",
   },
   {
-    id: "GP-05-26",
+    id: "RSP-DOC-025",
     chapter: "05-response",
     title: "Queue diary, second dose",
     register: "human",
@@ -407,7 +407,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     subject: { kind: "place", id: "new-york" },
     unlocks: {},
     flavour: true,
-    related: ["GP-05-09", "GP-05-16"],
+    related: ["RSP-DOC-008", "RSP-DOC-015"],
     sources: [
       src("section 6 (canon: two-dose campaigns and queues)"),
       src("section 8 (wiki survivor texture; the diary is extrapolated)"),
@@ -415,7 +415,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     body: 'Queue diary, second dose appointment, unnamed. "I came back because the first one did not hurt and I am not a coward. The line is shorter than last time and the nurses look worse. The one who gave me the shot recognised me. She said you came back. I said I said I would. She said most did not. I asked if that was because it did not work and she said she was not allowed to say. I asked if she would take it and she said she already had. That is the answer I am going to keep."',
   },
   {
-    id: "GP-05-27",
+    id: "RSP-DOC-026",
     chapter: "05-response",
     title: "Adverse event report",
     register: "human",
@@ -425,7 +425,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       eventIds: ["vaccine-efficacy-low"],
     },
     flavour: true,
-    related: ["GP-05-20", "GP-05-02"],
+    related: ["RSP-DOC-019", "RSP-ANL-002"],
     sources: [
       src("section 6 (canon: adverse-event reporting)"),
       "Research: pharmacovigilance reporting",
@@ -433,7 +433,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     body: 'Adverse event report, form 3, submitted by a clinic. "Patient: female, 34. Onset: six hours after administration. Symptoms: fever, rash at the injection site, swelling, shortness of breath. Outcome: admitted, recovered. Lot number: recorded." Reporter\'s comment: "The rash looks like the illness and the patient asked me if the vaccine gave her the illness. I told her I did not know. It goes here because the form has a box for causality and my honest answer is not in the boxes."',
   },
   {
-    id: "GP-05-28",
+    id: "RSP-ANL-027",
     chapter: "05-response",
     title: "Analyst assessment: trust",
     register: "analyst",
@@ -441,7 +441,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     subject: { kind: "agency", id: "public-health-authority" },
     unlocks: {},
     flavour: true,
-    related: ["GP-05-04", "GP-05-19"],
+    related: ["RSP-ANL-004", "RSP-DOC-018"],
     sources: [
       src("section 6 (canon: contested public messaging)"),
       "Research: trust in public health after vaccine setbacks",
@@ -449,7 +449,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     body: "Trust is falling faster than the epidemic is rising, and the two feed each other. The stockpile readout, the suspension and the rumour wave each cost something; whether the losses compound is a judgement, not a measurement. The survey that tracks trust lags the behaviour it describes. Nobody knows what would restore it, or whether a working vaccine would. The desk's position is that a population which hears only reassurance has already learned what silence means, so the failures should be published in the same voice as the successes.",
   },
   {
-    id: "GP-05-29",
+    id: "RSP-DOC-028",
     chapter: "05-response",
     title: "Dose allocation memorandum",
     register: "human",
@@ -459,7 +459,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       eventIds: ["next-vial"],
     },
     flavour: true,
-    related: ["GP-05-17", "GP-05-11"],
+    related: ["RSP-DOC-016", "RSP-DOC-010"],
     sources: [
       src("section 6 (canon: allocation and production limits)"),
       "Research: vaccine allocation ethics",
@@ -467,7 +467,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     body: 'Memorandum, dose allocation, CERA and health department. "Available: 40,000 doses, candidate. Proposed allocation: health workers 12,000, hospital patients and staff 8,000, first responders 6,000, remaining population 14,000 by borough. The equity officer objects that the borough allocation follows the map of whom we already reach. The operations lead objects that any other allocation is slower. The decision is deferred to the commissioner, who is not present." The memo is attached to the meeting minutes and the minutes record no vote.',
   },
   {
-    id: "GP-05-30",
+    id: "RSP-DOC-029",
     chapter: "05-response",
     title: "Letter to the trial board",
     register: "human",
@@ -475,7 +475,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     subject: { kind: "person", id: "amara-okafor" },
     unlocks: {},
     flavour: true,
-    related: ["GP-05-15", "GP-05-16"],
+    related: ["RSP-DOC-014", "RSP-DOC-015"],
     sources: [
       src("section 6 (canon: trial and health workers)"),
       src("section 8 (wiki survivor texture; the letter is extrapolated)"),
@@ -483,7 +483,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     body: 'Letter to the trial board, A. Okafor. "I am a nurse and I have enrolled in the candidate trial. I am writing because the consent form says I may withdraw and the site says the trial needs my arm. I want the board to know what the ward thinks: we are not afraid of the needle, we are afraid of another announcement. If this works, tell us with the numbers. If it does not, tell us before the press finds out. I have watched a campaign end in a press conference. I would rather watch one end in a memo."',
   },
   {
-    id: "GP-05-31",
+    id: "RSP-ANL-030",
     chapter: "05-response",
     title: "Analyst assessment: the second campaign",
     register: "analyst",
@@ -493,7 +493,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       eventIds: ["booster-question"],
     },
     flavour: true,
-    related: ["GP-05-08", "GP-05-07"],
+    related: ["RSP-ANL-007", "RSP-DOC-006"],
     sources: [
       src("section 6 (canon: the candidate vaccine in early testing)"),
       src("section 9 (the sim's efficacy model)"),
@@ -501,7 +501,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     body: "Analyst assessment: the second campaign is smaller, slower and more honest than the first, and that is the most that can be said. Evidence: moderate that the candidate reduces admissions, low that it reduces deaths, low that the supply covers anyone outside the priority groups. The cohort is selected, so the result will not generalise without argument. Unknown: durability and whether the next drift outruns it. Confidence: low. Recommendation: extend the trial, keep the null beside the positive, and do not call a small effect a cure. A small effect is still worth having if it is real.",
   },
   {
-    id: "GP-05-32",
+    id: "RSP-DOC-031",
     chapter: "05-response",
     title: "Volunteer consent, retrial",
     register: "human",
@@ -509,7 +509,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     subject: { kind: "strain", id: "green-poison" },
     unlocks: {},
     flavour: true,
-    related: ["GP-05-15", "GP-05-30"],
+    related: ["RSP-DOC-014", "RSP-DOC-029"],
     sources: [
       src("section 6 (canon: trial and consent)"),
       "Research: informed consent in emergency research",

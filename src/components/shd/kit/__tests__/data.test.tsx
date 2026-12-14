@@ -22,7 +22,7 @@ const COLUMNS = [
 
 function entry(overrides: Partial<ArchiveEntry> = {}): ArchiveEntry {
   return {
-    id: "GP-01-01",
+    id: "BNK-ANL-001",
     chapter: "01-bank-notes",
     title: "The bills",
     body: "Contaminated currency carried the virus through Manhattan retail.",
@@ -31,7 +31,7 @@ function entry(overrides: Partial<ArchiveEntry> = {}): ArchiveEntry {
     sources: ["docs/research/pandemic-measures/00-green-poison.md section 1"],
     subject: { kind: "strain", id: "green-poison" },
     unlocks: { eventIds: ["index-cluster"] },
-    related: ["GP-01-02"],
+    related: ["BNK-DOC-002"],
     ...overrides,
   };
 }
@@ -175,16 +175,16 @@ it("lists only activated related entries and opens them", async () => {
   const onOpen = vi.fn();
   const { rerender } = render(
     <ArchiveCard
-      entry={entry({ related: ["GP-01-02", "GP-01-03"] })}
-      activated={new Set(["GP-01-02"])}
+      entry={entry({ related: ["BNK-DOC-002", "BNK-ANL-003"] })}
+      activated={new Set(["BNK-DOC-002"])}
       onOpen={onOpen}
     />,
   );
-  await userEvent.click(screen.getByText("GP-01-02"));
-  expect(onOpen).toHaveBeenCalledWith("GP-01-02");
-  expect(screen.queryByText("GP-01-03")).not.toBeInTheDocument();
-  rerender(<ArchiveCard entry={entry({ related: ["GP-01-02"] })} activated={new Set()} />);
-  expect(screen.queryByText("GP-01-02")).not.toBeInTheDocument();
+  await userEvent.click(screen.getByText("BNK-DOC-002"));
+  expect(onOpen).toHaveBeenCalledWith("BNK-DOC-002");
+  expect(screen.queryByText("BNK-ANL-003")).not.toBeInTheDocument();
+  rerender(<ArchiveCard entry={entry({ related: ["BNK-DOC-002"] })} activated={new Set()} />);
+  expect(screen.queryByText("BNK-DOC-002")).not.toBeInTheDocument();
 });
 
 it("renders an archive card with title, body and subject", () => {
@@ -192,7 +192,7 @@ it("renders an archive card with title, body and subject", () => {
   expect(screen.getByRole("heading", { name: "The bills" })).toBeInTheDocument();
   expect(screen.getByText(/contaminated currency/i)).toBeInTheDocument();
   expect(screen.getAllByText(/green-poison/).length).toBeGreaterThan(0);
-  expect(screen.getByText(/GP-01-01/)).toBeInTheDocument();
+  expect(screen.getByText(/BNK-ANL-001/)).toBeInTheDocument();
 });
 
 it("stamps the in-world source, never the provenance", () => {
@@ -222,13 +222,13 @@ it("groups archive entries by chapter", () => {
 
 it("orders chapters by order, not insertion, and selects on click", async () => {
   const onSelect = vi.fn();
-  const seal = entry({ id: "GP-02-01", chapter: "02-seal", title: "Perimeter status" });
-  const bank = entry({ id: "GP-01-01", title: "Cluster pattern confirmed" });
+  const seal = entry({ id: "SEL-ANL-001", chapter: "02-seal", title: "Perimeter status" });
+  const bank = entry({ id: "BNK-ANL-001", title: "Cluster pattern confirmed" });
   const { container } = render(
     <ArchiveIndex
       entries={[seal, bank]}
       chapters={[...CHAPTERS].reverse()}
-      selectedId="GP-01-01"
+      selectedId="BNK-ANL-001"
       onSelect={onSelect}
     />,
   );
@@ -237,7 +237,7 @@ it("orders chapters by order, not insertion, and selects on click", async () => 
   // Detail shows the selected entry.
   expect(screen.getByRole("heading", { name: "Cluster pattern confirmed" })).toBeInTheDocument();
   await userEvent.click(screen.getByRole("button", { name: /perimeter status/i }));
-  expect(onSelect).toHaveBeenCalledWith("GP-02-01");
+  expect(onSelect).toHaveBeenCalledWith("SEL-ANL-001");
 });
 
 it("marks the selected archive entry", () => {
@@ -245,7 +245,7 @@ it("marks the selected archive entry", () => {
     <ArchiveIndex
       entries={[entry()]}
       chapters={CHAPTERS}
-      selectedId="GP-01-01"
+      selectedId="BNK-ANL-001"
       onSelect={() => {}}
     />,
   );
@@ -254,14 +254,14 @@ it("marks the selected archive entry", () => {
 });
 
 it("falls back to the first entry in chapter order for the detail", () => {
-  const seal = entry({ id: "GP-02-01", chapter: "02-seal", title: "Perimeter status" });
-  const bank = entry({ id: "GP-01-01", title: "Cluster pattern confirmed" });
+  const seal = entry({ id: "SEL-ANL-001", chapter: "02-seal", title: "Perimeter status" });
+  const bank = entry({ id: "BNK-ANL-001", title: "Cluster pattern confirmed" });
   render(<ArchiveIndex entries={[seal, bank]} chapters={CHAPTERS} onSelect={() => {}} />);
   expect(screen.getByRole("heading", { name: "Cluster pattern confirmed" })).toBeInTheDocument();
 });
 
 it("hides a chapter until an entry unlocks in it", () => {
-  const bank = entry({ id: "GP-01-01", title: "Cluster pattern confirmed" });
+  const bank = entry({ id: "BNK-ANL-001", title: "Cluster pattern confirmed" });
   render(<ArchiveIndex entries={[bank]} chapters={CHAPTERS} onSelect={() => {}} />);
   expect(screen.getByRole("heading", { name: "Bank Notes" })).toBeInTheDocument();
   expect(screen.queryByRole("heading", { name: "The Seal" })).toBeNull();
@@ -269,7 +269,7 @@ it("hides a chapter until an entry unlocks in it", () => {
 
 it("marks a selected orphan-chapter entry with the same cue as a known-chapter entry", () => {
   const orphan = entry({
-    id: "GP-99-01",
+    id: "RSP-ANL-901",
     chapter: "99-orphan" as ArchiveEntry["chapter"],
     title: "Orphan selected entry",
   });
@@ -277,7 +277,7 @@ it("marks a selected orphan-chapter entry with the same cue as a known-chapter e
     <ArchiveIndex
       entries={[orphan]}
       chapters={CHAPTERS}
-      selectedId="GP-99-01"
+      selectedId="RSP-ANL-901"
       onSelect={() => {}}
     />,
   );
@@ -299,9 +299,9 @@ it("shows an unknown register raw and omits a missing one", () => {
 });
 
 it("sorts archive entries by category or chronology from the tab strip", async () => {
-  const early = entry({ id: "GP-01-01", title: "Cluster pattern", timelineOrder: 50 });
+  const early = entry({ id: "BNK-ANL-001", title: "Cluster pattern", timelineOrder: 50 });
   const late = entry({
-    id: "GP-02-04",
+    id: "SEL-ANL-004",
     chapter: "02-seal",
     title: "Perimeter reopening",
     timelineOrder: 10,
@@ -316,9 +316,9 @@ it("sorts archive entries by category or chronology from the tab strip", async (
 });
 
 it("keeps the selected entry across a sort change", async () => {
-  const early = entry({ id: "GP-01-01", title: "Cluster pattern", timelineOrder: 50 });
+  const early = entry({ id: "BNK-ANL-001", title: "Cluster pattern", timelineOrder: 50 });
   const late = entry({
-    id: "GP-02-04",
+    id: "SEL-ANL-004",
     chapter: "02-seal",
     title: "Perimeter reopening",
     timelineOrder: 10,
@@ -327,7 +327,7 @@ it("keeps the selected entry across a sort change", async () => {
     <ArchiveIndex
       entries={[late, early]}
       chapters={CHAPTERS}
-      selectedId="GP-02-04"
+      selectedId="SEL-ANL-004"
       onSelect={() => {}}
     />,
   );
@@ -341,17 +341,17 @@ it("draws the archive as a graph with one edge per related pair", async () => {
   render(
     <ArchiveGraph
       entries={[
-        entry({ id: "GP-01-01", related: ["GP-01-02"] }),
-        entry({ id: "GP-01-02", chapter: "02-seal", related: ["GP-01-01"] }),
+        entry({ id: "BNK-ANL-001", related: ["BNK-DOC-002"] }),
+        entry({ id: "BNK-DOC-002", chapter: "02-seal", related: ["BNK-ANL-001"] }),
       ]}
       onSelect={onSelect}
     />,
   );
-  expect(screen.getByRole("button", { name: /GP-01-01/ })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /BNK-ANL-001/ })).toBeInTheDocument();
   // Both sides list the link; the graph draws it once.
   expect(document.querySelectorAll("line")).toHaveLength(1);
-  await userEvent.click(screen.getByRole("button", { name: /GP-01-02/ }));
-  expect(onSelect).toHaveBeenCalledWith("GP-01-02");
+  await userEvent.click(screen.getByRole("button", { name: /BNK-DOC-002/ }));
+  expect(onSelect).toHaveBeenCalledWith("BNK-DOC-002");
 });
 
 function setReducedMotion(matches: boolean) {
@@ -390,7 +390,7 @@ it("labels graph columns from the chapter registry, not the id slug", () => {
 it("zooms with the controls, the wheel and a drag, and keeps node text at the floor", () => {
   render(
     <ArchiveGraph
-      entries={[entry(), entry({ id: "GP-01-02", chapter: "02-seal" })]}
+      entries={[entry(), entry({ id: "BNK-DOC-002", chapter: "02-seal" })]}
       onSelect={() => {}}
     />,
   );

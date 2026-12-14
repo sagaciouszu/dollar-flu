@@ -615,9 +615,9 @@ it("activates archive entries as archive-linked events arrive", () => {
 
 it("resets activated entries when a new scenario starts", () => {
   const store = createSandboxStore({ seed: () => 7 });
-  store.setState({ archiveActivated: new Set(["GP-06-04"]) });
+  store.setState({ archiveActivated: new Set(["AFT-DOC-004"]) });
   store.getState().applyPreset("canon");
-  expect(store.getState().archiveActivated.has("GP-06-04")).toBe(false);
+  expect(store.getState().archiveActivated.has("AFT-DOC-004")).toBe(false);
 });
 
 it("activates archive entries as their events arrive", () => {
@@ -634,9 +634,9 @@ it("activates archive entries as their events arrive", () => {
 
 it("resets activated entries when the config restarts the run", () => {
   const store = createSandboxStore({ seed: () => 7 });
-  store.setState({ archiveActivated: new Set(["GP-06-04"]) });
+  store.setState({ archiveActivated: new Set(["AFT-DOC-004"]) });
   store.getState().updateConfig({ initialInfections: 12 });
-  expect(store.getState().archiveActivated.has("GP-06-04")).toBe(false);
+  expect(store.getState().archiveActivated.has("AFT-DOC-004")).toBe(false);
 });
 
 it("opens the newest interrupt-tier arrival in the dossier when autoplay pauses", () => {
@@ -799,13 +799,13 @@ it("unlocks the archive entry of a delivered follow-up", () => {
           body: "",
           severity: "info",
           level: 2,
-          archiveId: "GP-05-04",
+          archiveId: "RSP-ANL-004",
         },
       ],
     }),
   });
   store.getState().advanceDays(1);
-  expect(store.getState().archiveActivated.has("GP-05-04")).toBe(true);
+  expect(store.getState().archiveActivated.has("RSP-ANL-004")).toBe(true);
 });
 
 it("counts a delivered follow-up in the day report", () => {

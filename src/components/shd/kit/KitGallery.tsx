@@ -127,12 +127,12 @@ function DataListDemo() {
 }
 
 function ArchiveIndexDemo() {
-  const [selectedId, setSelectedId] = useState("GP-01-01");
+  const [selectedId, setSelectedId] = useState("BNK-ANL-001");
   return (
     <ArchiveIndex
       entries={[
         {
-          id: "GP-01-01",
+          id: "BNK-ANL-001",
           chapter: "01-bank-notes",
           title: "Cluster pattern confirmed",
           body: "Three severe cases. Common contact: none detected.",
@@ -141,10 +141,10 @@ function ArchiveIndexDemo() {
           sources: ["Archive source 1"],
           subject: { kind: "strain", id: "green-poison" },
           unlocks: { eventIds: [] },
-          related: ["GP-01-02"],
+          related: ["BNK-DOC-002"],
         },
         {
-          id: "GP-01-02",
+          id: "BNK-DOC-002",
           chapter: "01-bank-notes",
           title: "Cash handling trace",
           body: "Cash handling recorded at all three sites.",
@@ -569,7 +569,7 @@ export function KitGallery() {
         </h2>
         <ArchiveCard
           entry={{
-            id: "GP-01-01",
+            id: "BNK-ANL-001",
             chapter: "01-bank-notes",
             title: "Cluster pattern confirmed",
             body: "Three severe cases. Common contact: none detected.",
@@ -578,7 +578,7 @@ export function KitGallery() {
             sources: ["Archive source 1"],
             subject: { kind: "strain", id: "green-poison" },
             unlocks: { eventIds: [] },
-            related: ["GP-01-02"],
+            related: ["BNK-DOC-002"],
           }}
         />
         <p className="text-sm text-muted-foreground">

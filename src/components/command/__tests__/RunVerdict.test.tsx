@@ -98,10 +98,10 @@ it("continues in aftermath from a collapse verdict", async () => {
 });
 
 it("lists the archive entries activated by the run", () => {
-  useSandbox.setState({ archiveActivated: new Set(["GP-01-02"]) });
+  useSandbox.setState({ archiveActivated: new Set(["BNK-DOC-002"]) });
   openVerdict();
   render(<RunVerdict />);
-  expect(screen.getByText("GP-01-02")).toBeInTheDocument();
+  expect(screen.getByText("BNK-DOC-002")).toBeInTheDocument();
   expect(screen.getByText(/cash processing facility/i)).toBeInTheDocument();
 });
 

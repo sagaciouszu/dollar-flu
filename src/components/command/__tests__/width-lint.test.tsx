@@ -94,7 +94,7 @@ it("keeps every shell zone inside each supported width", () => {
 it("keeps the archive overlay inside a narrow viewport", () => {
   useSandbox.setState({
     archiveOpen: true,
-    archiveEntry: "GP-01-01",
+    archiveEntry: "BNK-ANL-001",
     archiveActivated: new Set(ARCHIVE_ENTRIES.map((entry) => entry.id)),
   });
   const { container } = render(<ArchiveOverlay />);

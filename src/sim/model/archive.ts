@@ -29,12 +29,12 @@ export const ARCHIVE_ENTRIES: ArchiveEntry[] = [
 ];
 
 export const CHAPTER_UNLOCK_ENTRY: Record<ChapterId, string> = {
-  "01-bank-notes": "GP-01-01",
-  "02-seal": "GP-02-01",
-  "03-dark-zone": "GP-03-01",
-  "04-collapse": "GP-04-01",
-  "05-response": "GP-05-01",
-  "06-aftermath": "GP-06-01",
+  "01-bank-notes": "BNK-ANL-001",
+  "02-seal": "SEL-ANL-001",
+  "03-dark-zone": "DRK-ANL-001",
+  "04-collapse": "COL-ANL-001",
+  "05-response": "RSP-ANL-001",
+  "06-aftermath": "AFT-ANL-001",
 };
 
 const BY_ID = new Map(ARCHIVE_ENTRIES.map((entry) => [entry.id, entry]));
