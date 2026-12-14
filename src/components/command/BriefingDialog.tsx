@@ -11,7 +11,7 @@ interface Section {
 const SECTIONS: Section[] = [
   {
     title: "Your post",
-    body: "You are the SHD analyst on the outbreak desk. You do not treat patients or drive trucks. You read what the day brings and decide what the agency does next.",
+    body: "You sit at the outbreak desk as the SHD analyst. You do not treat patients and you do not drive trucks. You read what the day sends and you decide what the agency does next.",
   },
   {
     title: "The four pressures",
@@ -19,11 +19,11 @@ const SECTIONS: Section[] = [
     items: [
       {
         label: "Hospitals",
-        text: "Over capacity means more people die. A surge buys time, not room.",
+        text: "Over capacity means more people die. A surge buys time, not beds.",
       },
       {
         label: "Trust",
-        text: "Government trust governs closures. Public-health trust governs vaccination and isolation. The lower one limits you.",
+        text: "Government trust decides whether closures hold. Public-health trust decides whether people show up to be vaccinated and isolated. The lower one limits you.",
       },
       {
         label: "Strain",
@@ -31,25 +31,25 @@ const SECTIONS: Section[] = [
       },
       {
         label: "Cash",
-        text: "Cash was the release route: the virus came through money. Now it spreads person to person, and a growing outbreak contaminates cash again. Hoarding and bank runs move more of it. A bank holiday or a deposit guarantee calms it.",
+        text: "Notes carried the virus into the city. It now spreads person to person, and a growing outbreak contaminates cash again. Hoarding and bank runs move more of it. A bank holiday or a deposit guarantee calms it.",
       },
     ],
   },
   {
     title: "The loop",
-    body: "A transmission arrives, stamped with its severity and source. Read it, then issue one order or hold. The day resolves. Later the choice comes back: as a follow-up, a promise with a deadline, or a door that stays closed.",
+    body: "A transmission arrives with its severity and source. Read it. Issue one order, or hold. The day resolves. The choice returns later as a follow-up, a promise with a deadline, or a door that stays closed.",
   },
   {
     title: "The clock",
-    body: "After an order or a hold, one day resolves on its own. Space holds the clock and resumes it. When nothing is near, Jump skips to the next horizon. The opening days move slowly on purpose.",
+    body: "After an order or a hold, one day resolves. Space holds the clock and resumes it. Jump skips to the next horizon when nothing is close. The opening days run slowly on purpose.",
   },
   {
     title: "The board",
-    body: "When an event is open, its page owns the centre-left, the map and status move right, and the queue and log sit beneath. With nothing open, the map is the centre. At WORLD, US and NYC, one lens at a time. Below board width, the page stacks above the map.",
+    body: "An open event takes the centre-left. The map and the status rail move right. The queue and the log sit below. With nothing open, the map is the centre. At WORLD, US and NYC you get one lens at a time. Below board width, the page stacks above the map.",
   },
   {
     title: "What cannot be undone",
-    body: "Nothing rewinds. Temporary measures can be lifted later at a cost. Standing orders are held to confirm, and some can never be lifted at all. Every order is written into the log and the verdict.",
+    body: "Nothing rewinds. A temporary measure can be lifted later at a cost. A standing order needs confirmation to hold, and some can never be lifted. Every order goes into the log and into the verdict.",
   },
   {
     title: "How a run ends",
@@ -86,7 +86,7 @@ export function BriefingDialog() {
         if (!value) dismiss();
       }}
       title="FIELD BRIEFING"
-      subtitle="Outbreak watch · read once, re-open any time"
+      subtitle="Read once · re-open from the command bar"
       footer={
         <>
           <Keycap label="Close">ESC</Keycap>
