@@ -35,6 +35,44 @@ export const SEVERITY_COLOR: Record<EventSeverity, string> = {
   success: "#8cc83c",
 };
 
+/** Hotspot glyph geometry, shared by the Pixi marker and the legend sample. */
+export const HOTSPOT = {
+  coreBase: 3,
+  coreGain: 3,
+  coreMax: 10,
+  ringGap: 4,
+  gaugeMin: 0.08,
+  gaugeSegments: 20,
+  gaugeWidth: 1.4,
+  baseRingWidth: 1,
+  baseRingAlpha: 0.35,
+  triangleHeight: 3.4,
+  triangleHalfWidth: 2.2,
+  triangleGap: 2,
+  labelGap: 3,
+  labelPx: 8,
+  hitRadius: 14,
+  basePx: 5,
+} as const;
+
+/** Core radius: log across four orders of magnitude. */
+export function hotspotCore(active: number): number {
+  return (
+    HOTSPOT.coreBase +
+    Math.min(HOTSPOT.coreMax, Math.log10(Math.max(0, active) + 1) * HOTSPOT.coreGain)
+  );
+}
+
+/** Ring radius around the core, where the gauge arc sits. */
+export function hotspotRing(core: number): number {
+  return core + HOTSPOT.ringGap;
+}
+
+/** Gauge span as a fraction of the circle, clamped to a visible minimum. */
+export function gaugeFraction(pressure: number): number {
+  return Math.min(1, Math.max(HOTSPOT.gaugeMin, pressure));
+}
+
 function polygon(sides: number, radius: number, rotation = 0): [number, number][] {
   return Array.from({ length: sides }, (_, i) => {
     const angle = rotation + (Math.PI * 2 * i) / sides;

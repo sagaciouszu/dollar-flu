@@ -1,10 +1,22 @@
-import { Container, Graphics, Text, TextStyle } from "pixi.js";
+import { Circle, Container, Graphics, Text, TextStyle } from "pixi.js";
 import type { MapData, MapMilestone } from "@/components/map/useMapData";
 import { NYC_POIS } from "@/data/pois";
+import { markerPx } from "@/lib/regions";
+import { formatCompact } from "@/lib/series";
 import { type LoadStatusKind, statusOfLoad } from "@/lib/status";
 import type { CashPressure } from "@/sim/money";
 import type { Level, PatchId } from "@/sim/types";
-import { POI_COLOR, POI_SHAPE, SEVERITY_COLOR, SEVERITY_SHAPE, shapePoints } from "./marker-shapes";
+import {
+  gaugeFraction,
+  HOTSPOT,
+  hotspotCore,
+  hotspotRing,
+  POI_COLOR,
+  POI_SHAPE,
+  SEVERITY_COLOR,
+  SEVERITY_SHAPE,
+  shapePoints,
+} from "./marker-shapes";
 import {
   type ClusterCandidate,
   type ClusterGroup,
@@ -18,6 +30,8 @@ export interface PixiMarkersInput {
   level: Level;
   /** viewBox-to-screen scale of the stage, for keeping glyphs a constant screen size. */
   scale: number;
+  /** Shared map zoom, so markers grow with detail like the legend's samples. */
+  zoom?: number;
   selected: PatchId | null;
   onSelect?: (id: PatchId) => void;
   /** Opens the milestone's event, the same action the SVG marker carries. */
@@ -39,7 +53,7 @@ export function hexToNumber(hex: string): number {
 
 /** Core radius: log across four orders of magnitude, like the SVG glyph. */
 export function hotspotRadius(active: number): number {
-  return 3 + Math.min(10, Math.log10(Math.max(0, active) + 1) * 3);
+  return hotspotCore(active);
 }
 
 export function pressureStep(pressure: number): LoadStatusKind {
@@ -54,8 +68,12 @@ export function pressureColor(pressure: number): number {
   return PRESSURE_COLOR[pressureStep(pressure)];
 }
 /** Gauge arc from 12 o'clock, clockwise, clamped to a visible minimum. */
-export function arcPoints(radius: number, fraction: number, segments = 20): [number, number][] {
-  const span = Math.PI * 2 * Math.min(1, Math.max(0.08, fraction));
+export function arcPoints(
+  radius: number,
+  fraction: number,
+  segments = HOTSPOT.gaugeSegments,
+): [number, number][] {
+  const span = Math.PI * 2 * gaugeFraction(fraction);
   const start = -Math.PI / 2;
   return Array.from({ length: segments + 1 }, (_, i) => {
     const angle = start + (span * i) / segments;
@@ -70,6 +88,14 @@ function trace(g: Graphics, points: [number, number][], dx = 0, dy = 0): void {
   g.moveTo(first[0] + dx, first[1] + dy);
   for (const [x, y] of rest) g.lineTo(x + dx, y + dy);
   g.closePath();
+}
+
+/** Trace an open polyline: no closePath, so an arc never gains a chord. */
+function traceOpen(g: Graphics, points: [number, number][], dx = 0, dy = 0): void {
+  const [first, ...rest] = points;
+  if (!first) return;
+  g.moveTo(first[0] + dx, first[1] + dy);
+  for (const [x, y] of rest) g.lineTo(x + dx, y + dy);
 }
 
 function glyphAt(at: [number, number], inverse: number): Container {
@@ -90,26 +116,69 @@ export function markerDetail(level: Level): "icon" | "full" {
 
 function drawHotspots(input: PixiMarkersInput, inverse: number): void {
   const detail = markerDetail(input.level);
+  // A marker's screen size grows with zoom up to a cap, like the legend key.
+  const growth = markerPx(input.zoom ?? 1) / HOTSPOT.basePx;
   for (const spot of input.data.hotspots) {
-    const glyph = glyphAt(spot.point, inverse);
+    if (spot.active <= 0) continue;
+    const glyph = glyphAt(spot.point, inverse * growth);
     const g = new Graphics();
     const core = hotspotRadius(spot.active);
-    const ring = core + 4;
+    const ring = hotspotRing(core);
     const color = pressureColor(spot.pressure);
     if (detail === "full") {
-      trace(g, arcPoints(ring, spot.pressure));
-      g.setStrokeStyle({ width: 1.6, color, alpha: 0.95 });
+      g.circle(0, 0, ring);
+      g.setStrokeStyle({ width: HOTSPOT.baseRingWidth, color, alpha: HOTSPOT.baseRingAlpha });
+      g.stroke();
+      traceOpen(g, arcPoints(ring, spot.pressure));
+      g.setStrokeStyle({
+        width: HOTSPOT.gaugeWidth,
+        color,
+        alpha: 1,
+        cap: "butt",
+        join: "round",
+      });
       g.stroke();
     }
     if (spot.growing) {
-      trace(g, shapePoints("triangle", 5), 0, -(ring + 4));
+      const base = ring + HOTSPOT.triangleGap;
+      g.moveTo(0, -(base + HOTSPOT.triangleHeight));
+      g.lineTo(-HOTSPOT.triangleHalfWidth, -base);
+      g.lineTo(HOTSPOT.triangleHalfWidth, -base);
+      g.closePath();
       g.setFillStyle({ color: hexToNumber(SEVERITY_COLOR.danger), alpha: 1 });
       g.fill();
+      if (detail === "full") {
+        const corona = new Graphics();
+        corona.label = "hotspot-corona";
+        corona.circle(0, 0, ring + 1.5);
+        corona.setStrokeStyle({ width: 1, color, alpha: 0.3 });
+        corona.stroke();
+        glyph.addChild(corona);
+      }
     }
     g.circle(0, 0, core);
     g.setFillStyle({ color: spot.id === input.selected ? 0xffffff : 0xff7f00, alpha: 0.95 });
     g.fill();
+    g.setStrokeStyle({ width: 0.8, color: 0x202226 });
+    g.stroke();
     glyph.addChild(g);
+    if (detail === "full") {
+      const label = new Text({
+        text: formatCompact(spot.active),
+        style: new TextStyle({
+          fontFamily: "Share Tech Mono, monospace",
+          fontSize: HOTSPOT.labelPx,
+          fill: 0xc8cfd4,
+        }),
+      });
+      label.anchor.set(0, 0.5);
+      label.position.set(ring + HOTSPOT.labelGap, 0);
+      glyph.addChild(label);
+    }
+    glyph.eventMode = "static";
+    glyph.cursor = "pointer";
+    glyph.hitArea = new Circle(0, 0, HOTSPOT.hitRadius);
+    glyph.on("pointertap", () => input.onSelect?.(spot.id));
     input.container.addChild(glyph);
   }
 }
@@ -128,7 +197,7 @@ function drawPin(
   const color = hexToNumber(SEVERITY_COLOR[milestone.severity]);
   const fresh = milestone.fresh === true;
   const focused = milestone.patch === input.selected;
-  trace(g, shapePoints(SEVERITY_SHAPE[milestone.severity], 10));
+  trace(g, shapePoints(SEVERITY_SHAPE[milestone.severity], markerPx(input.zoom ?? 1)));
   g.setFillStyle({ color, alpha: fresh || focused ? 1 : 0.85 });
   g.fill();
   const width = fresh || focused ? 1.4 : 0.8;
@@ -226,7 +295,7 @@ function drawPois(input: PixiMarkersInput, inverse: number): void {
     if (!at) continue;
     const glyph = glyphAt(at, inverse);
     const g = new Graphics();
-    trace(g, shapePoints(POI_SHAPE[poi.kind], 9));
+    trace(g, shapePoints(POI_SHAPE[poi.kind], markerPx(input.zoom ?? 1) * 0.85));
     g.setFillStyle({ color: hexToNumber(POI_COLOR[poi.kind]), alpha: 0.9 });
     g.fill();
     glyph.addChild(g);

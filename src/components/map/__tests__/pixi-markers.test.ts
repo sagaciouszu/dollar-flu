@@ -1,4 +1,5 @@
 import type { Container } from "pixi.js";
+import { Graphics } from "pixi.js";
 import { describe, expect, it, vi } from "vitest";
 
 // jsdom has no canvas, so Pixi's Text cannot measure: the cluster count only
@@ -234,6 +235,52 @@ describe("drawPixiMarkers", () => {
     });
     // one hotspot plus the two pins
     expect(container.children.length).toBe(3);
+  });
+
+  it("keeps the gauge open, drops inactive hotspots, labels the value and stays tappable", () => {
+    const onSelect = vi.fn();
+    const container = fakeContainer();
+    const ghost = {
+      id: "US-NY",
+      name: "New York",
+      point: [50, 50] as [number, number],
+      active: 0,
+      pressure: 0.4,
+      growing: false,
+    };
+    drawPixiMarkers({
+      container: container as unknown as Container,
+      data: { ...data, hotspots: [ghost, data.hotspots[0]] } as unknown as MapData,
+      level: 2 as Level,
+      scale: 1,
+      selected: null,
+      onSelect,
+    });
+    // The inactive hotspot is not drawn: one hotspot, one milestone, eight POIs.
+    expect(container.children.length).toBe(2 + 8);
+    const glyph = container.children[0] as Container;
+    type Instruction = {
+      action: string;
+      data: { path?: { instructions: { action: string }[] } };
+    };
+    const gauge = glyph.children
+      .filter((child): child is Graphics => child instanceof Graphics)
+      .flatMap((graphic) => graphic.context.instructions as unknown as Instruction[])
+      .find(
+        (instruction) =>
+          (instruction.data.path?.instructions.filter((entry) => entry.action === "lineTo")
+            .length ?? 0) > 5,
+      );
+    const actions = gauge?.data.path?.instructions.map((entry) => entry.action) ?? [];
+    expect(actions[0]).toBe("moveTo");
+    expect(actions).not.toContain("closePath");
+    expect(glyph.hitArea).toBeTruthy();
+    (glyph as unknown as { emit: (event: string) => void }).emit("pointertap");
+    expect(onSelect).toHaveBeenCalledWith("US-NY");
+    const label = glyph.children.find(
+      (child) => (child as unknown as { options?: { text?: string } }).options?.text === "120",
+    );
+    expect(label).toBeTruthy();
   });
 
   it("clears the previous frame before drawing", () => {

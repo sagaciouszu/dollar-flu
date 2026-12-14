@@ -1,6 +1,10 @@
 import type { ReactNode } from "react";
 import { lensColor, lensDef, type MapLens } from "@/components/map/lenses";
 import {
+  gaugeFraction,
+  HOTSPOT,
+  hotspotCore,
+  hotspotRing,
   type MarkerShape,
   POI_COLOR,
   POI_SHAPE,
@@ -99,9 +103,9 @@ function HotspotSample({
       : pressure >= 0.8
         ? SEVERITY_COLOR.warning
         : SEVERITY_COLOR.success;
-  const core = 3 + Math.min(8, Math.log10(Math.max(0, active) + 1) * 2.4);
-  const ring = core + 5;
-  const arc = Math.min(1, Math.max(0.08, pressure)) * 360;
+  const core = hotspotCore(active);
+  const ring = hotspotRing(core);
+  const arc = gaugeFraction(pressure) * 360;
   const mask =
     "radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1.5px))";
   return (
@@ -109,7 +113,7 @@ function HotspotSample({
       <span className="relative" style={{ width: ring * 2, height: ring * 2 }} aria-hidden="true">
         <span
           className="absolute inset-0 rounded-full border"
-          style={{ borderColor: color, opacity: 0.35 }}
+          style={{ borderColor: color, opacity: HOTSPOT.baseRingAlpha }}
         />
         <span
           className="absolute inset-0 rounded-full"
@@ -121,8 +125,13 @@ function HotspotSample({
         />
         {growing && (
           <span
-            className="absolute top-0 left-1/2 h-0 w-0 -translate-x-1/2 -translate-y-full border-x-[3px] border-b-[5px] border-x-transparent"
-            style={{ borderBottomColor: SEVERITY_COLOR.danger }}
+            className="absolute top-0 left-1/2 h-0 w-0 -translate-x-1/2 -translate-y-full border-x-transparent"
+            style={{
+              borderLeftWidth: HOTSPOT.triangleHalfWidth,
+              borderRightWidth: HOTSPOT.triangleHalfWidth,
+              borderBottomWidth: HOTSPOT.triangleHeight,
+              borderBottomColor: SEVERITY_COLOR.danger,
+            }}
           />
         )}
         <span

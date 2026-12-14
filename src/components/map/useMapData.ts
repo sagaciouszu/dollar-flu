@@ -18,7 +18,6 @@ import {
   type MapLabelKind,
   prioritizeLabelIds,
 } from "@/lib/regions";
-import { formatCompact } from "@/lib/series";
 import { viewToFrame, type ZoomView } from "@/lib/zoom";
 import { activeOf } from "@/sim/aggregate";
 import { patchRt } from "@/sim/rt";
@@ -368,21 +367,6 @@ export function useMapData({
       });
     }
 
-    if (view.k >= 2) {
-      for (const spot of hotspots.slice(0, 6)) {
-        const [x, y] = at(spot.point);
-        inputs.push({
-          id: spot.id,
-          kind: "hotspot",
-          x: x + 18 * u,
-          y,
-          text: formatCompact(spot.active),
-          fontPx: labelFont,
-          anchor: "start",
-        });
-      }
-    }
-
     if (level === 2) {
       for (const poi of [...NYC_POIS].sort(
         (a, b) => (POI_PRIORITY[a.kind] ?? 9) - (POI_PRIORITY[b.kind] ?? 9),
@@ -429,7 +413,6 @@ export function useMapData({
     inverse,
     visibleMilestones,
     focusedMilestone,
-    hotspots,
   ]);
 
   const arcLinks: ArcLink[] = useMemo(

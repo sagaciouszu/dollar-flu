@@ -209,6 +209,7 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
             data: mapData,
             level: current.level ?? 2,
             scale,
+            zoom: current.view?.k ?? 1,
             selected: current.selected,
             onSelect: current.onSelect,
             onMilestoneSelect: current.onMilestoneSelect,
@@ -223,7 +224,10 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
               drawRef.current();
             },
           });
-          pulseRef.current = markersRef.current.getChildrenByLabel("arrival-pulse", true);
+          pulseRef.current = [
+            ...markersRef.current.getChildrenByLabel("arrival-pulse", true),
+            ...markersRef.current.getChildrenByLabel("hotspot-corona", true),
+          ];
         } else {
           markersRef.current.removeChildren().forEach((child) => {
             child.destroy();
@@ -529,8 +533,9 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
             } else {
               pulsePhase = (pulsePhase + 0.02) % 1;
               for (const pulse of pulses) {
+                const peak = pulse.label === "hotspot-corona" ? 0.3 : 0.9;
                 pulse.scale.set(1 + pulsePhase * 1.4);
-                pulse.alpha = 0.9 * (1 - pulsePhase);
+                pulse.alpha = peak * (1 - pulsePhase);
               }
             }
           }
