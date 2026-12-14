@@ -10,6 +10,7 @@ import { OperationsDeck } from "@/components/command/OperationsDeck";
 import { QueueStrip } from "@/components/command/QueueStrip";
 import { ResolutionStrip } from "@/components/command/ResolutionStrip";
 import { RunVerdict } from "@/components/command/RunVerdict";
+import { SessionTape } from "@/components/command/SessionTape";
 import { StatusChipRow } from "@/components/command/StatusChipRow";
 import { StatusRail } from "@/components/command/StatusRail";
 import { TeamStrip } from "@/components/command/TeamStrip";
@@ -264,6 +265,7 @@ function AppShell() {
           ) : undefined
         }
         log={dossierRecord ? <LogBody virtualize compact className="min-h-0 flex-1" /> : undefined}
+        tape={<SessionTape />}
         map={
           <div className="relative flex min-h-0 flex-1 flex-col">
             <MapStage

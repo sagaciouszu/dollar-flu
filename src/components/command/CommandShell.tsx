@@ -10,6 +10,8 @@ export interface CommandShellProps {
   queue?: ReactNode;
   /** The one log stream under the decision page. */
   log?: ReactNode;
+  /** The session tape: the run's index, queue and ending under the board. */
+  tape?: ReactNode;
   map: ReactNode;
   status: ReactNode;
   operations: ReactNode;
@@ -40,6 +42,7 @@ export function CommandShell({
   decision,
   queue,
   log,
+  tape,
   map,
   status,
   operations,
@@ -125,6 +128,7 @@ export function CommandShell({
           </aside>
         </main>
       )}
+      {tape !== undefined && <div className="shrink-0">{tape}</div>}
       {!focused && operations}
       {keys}
     </div>
