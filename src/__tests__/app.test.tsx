@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, vi } from "vitest";
+import { axe } from "vitest-axe";
 import App from "@/App";
 import { BRIEFING_SEEN_KEY } from "@/lib/settings";
 import { PRESETS } from "@/sim/presets";
@@ -31,6 +32,11 @@ it("opens the field briefing once, on the first load", () => {
   first.unmount();
   render(<App />);
   expect(screen.queryByText("FIELD BRIEFING")).not.toBeInTheDocument();
+});
+
+it("has no detectable accessibility violations on the board", async () => {
+  const { container } = render(<App />);
+  expect(await axe(container)).toHaveNoViolations();
 });
 
 it("links the build number to its commit", () => {

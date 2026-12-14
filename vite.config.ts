@@ -28,6 +28,8 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: ["./src/test-setup.ts"],
     globals: true,
+    // The Playwright suite is not a vitest suite: it runs in a real browser.
+    exclude: ["e2e/**", "node_modules/**", "dist/**"],
     // Full-horizon engine runs (a 720-day seek, two 365-day compare runs) take
     // 20-30s on a loaded machine; 20s made the suite flaky, not faster.
     testTimeout: 60_000,
