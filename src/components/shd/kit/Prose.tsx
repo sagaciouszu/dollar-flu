@@ -9,8 +9,8 @@ export function Prose({ text, className }: { text: string; className?: string })
     .filter(Boolean);
   return (
     <div className={"flex flex-col gap-2 " + (className ?? "")}>
-      {paragraphs.map((paragraph, index) => (
-        <p key={index} className="text-sm text-muted-foreground">
+      {paragraphs.map((paragraph) => (
+        <p key={paragraph} className="text-sm text-muted-foreground">
           {paragraph}
         </p>
       ))}
