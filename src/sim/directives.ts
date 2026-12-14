@@ -563,6 +563,7 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     intervention: { kind: "reassurance", strength: 0.5 },
     trustDelta: 0.08,
     strainDelta: -10,
+    severity: { restriction: 2, enforcement: 1, legality: 1, coverage: 0.15 },
   },
   "amnesty-the-checkpoints": {
     id: "amnesty-the-checkpoints",
