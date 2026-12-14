@@ -94,7 +94,7 @@ export function DayReport() {
             </>
           )}
           <Separator />
-          <DeltaStat label="NEW CASES" delta={lastStep.activeDelta} total={lastStep.active} />
+          <DeltaStat label="ACTIVE (NET)" delta={lastStep.activeDelta} total={lastStep.active} />
           <Separator />
           <DeltaStat label="HOSPITAL" delta={lastStep.hospitalizedDelta} />
           <Separator />

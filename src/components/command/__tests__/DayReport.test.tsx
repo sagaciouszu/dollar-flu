@@ -13,15 +13,35 @@ beforeEach(() => {
 it("shows deltas after a step and clears them when dismissed", async () => {
   useSandbox.getState().stepPrimary();
   render(<DayReport />);
-  expect(screen.getByText(/NEW CASES/i)).toBeInTheDocument();
+  expect(screen.getByText(/ACTIVE \(NET\)/i)).toBeInTheDocument();
   await userEvent.click(screen.getByRole("button", { name: /dismiss/i }));
-  expect(screen.queryByText(/NEW CASES/i)).not.toBeInTheDocument();
+  expect(screen.queryByText(/ACTIVE \(NET\)/i)).not.toBeInTheDocument();
 });
 
 it("renders nothing before a step", () => {
   render(<DayReport />);
-  expect(screen.queryByText(/NEW CASES/i)).not.toBeInTheDocument();
+  expect(screen.queryByText(/ACTIVE \(NET\)/i)).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: /dismiss/i })).not.toBeInTheDocument();
+});
+
+it("labels the active headline as a net change and renders a negative honestly", () => {
+  useSandbox.setState({
+    lastStep: {
+      day: 3,
+      active: 5000,
+      activeDelta: -1234,
+      hospitalized: 10,
+      hospitalizedDelta: 0,
+      deaths: 2,
+      deathsDelta: 1,
+      newEvents: 0,
+    },
+  });
+  render(<DayReport />);
+  expect(screen.getByText(/ACTIVE \(NET\)/i)).toBeInTheDocument();
+  expect(screen.queryByText(/NEW CASES/i)).not.toBeInTheDocument();
+  expect(screen.getByText(/DOWN/)).toBeInTheDocument();
+  expect(screen.getByText(/-1\.2K/)).toBeInTheDocument();
 });
 
 it("words every sign, names the order and shows the next horizon", () => {
