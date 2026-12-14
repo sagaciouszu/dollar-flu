@@ -165,8 +165,8 @@ interface RunState {
   lastStep: StepDelta | null;
   /** New arrivals not yet read in the dossier, oldest first; the log keeps all. */
   arrivalQueue: EventRecord[];
-  /** The newest arrival, announced once by the transmission beat and then cleared. */
-  lastArrival: EventRecord | null;
+  /** Key of the newest arrival, announced once by the transmission beat and then cleared. */
+  lastArrivalKey: string | null;
   /** The last rung change, announced once in ISAC voice. */
   lastCallout: SystemCallout | null;
   /** Systems the desk voice has already introduced this run. */
@@ -307,7 +307,7 @@ function freshRun(config: RunConfig): RunState {
     resolutions: [],
     threads: EMPTY_THREADS,
     arrivalQueue: [],
-    lastArrival: null,
+    lastArrivalKey: null,
     lastCallout: null,
     introduced: new Set(),
     lastStep: null,
@@ -323,6 +323,15 @@ function freshRun(config: RunConfig): RunState {
 const clampDay = (day: number): number => Math.max(0, Math.min(HORIZON_DAYS, Math.round(day)));
 
 const archiveSets = new WeakMap<readonly EventRecord[], ReadonlySet<string>>();
+
+/** The newest arrival, read back from the event log by key. */
+export function selectLastArrival(state: {
+  events: readonly EventRecord[];
+  lastArrivalKey: string | null;
+}): EventRecord | null {
+  if (state.lastArrivalKey === null) return null;
+  return state.events.find((event) => eventKey(event) === state.lastArrivalKey) ?? null;
+}
 
 /** Archive entries the event log has activated, memoised per log snapshot. */
 export function selectArchiveActivated(events: readonly EventRecord[]): ReadonlySet<string> {
@@ -465,7 +474,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         threads: delivery.state,
         detectedDay,
         arrivalQueue: [...get().arrivalQueue, ...freshArrivals],
-        lastArrival: announced ?? get().lastArrival,
+        lastArrivalKey: announced ? eventKey(announced) : get().lastArrivalKey,
         ...(announced?.patch && get().dossierEvent === null
           ? { selectedPatch: announced.patch }
           : {}),
@@ -732,8 +741,8 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         set({ arrivalQueue: get().arrivalQueue.filter((entry) => eventKey(entry) !== key) });
         get().openDossier(key);
       },
-      dismissArrivals: () => set({ arrivalQueue: [], lastArrival: null }),
-      clearArrival: () => set({ lastArrival: null }),
+      dismissArrivals: () => set({ arrivalQueue: [], lastArrivalKey: null }),
+      clearArrival: () => set({ lastArrivalKey: null }),
       endRun: (reason) => {
         debugLog.info("run", "ended", { reason });
         set({ runEnd: reason, verdictOpen: true, pendingEnd: null, playing: false });
@@ -993,6 +1002,11 @@ export const useSandbox = createSandboxStore();
 /** The run's activated archive entries, derived from the one event log. */
 export function useArchiveActivated(): ReadonlySet<string> {
   return useSandbox((state) => selectArchiveActivated(state.events));
+}
+
+/** The newest arrival, derived from the one event log. */
+export function useLastArrival(): EventRecord | null {
+  return useSandbox(selectLastArrival);
 }
 
 /**

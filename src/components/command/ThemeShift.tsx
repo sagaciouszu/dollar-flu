@@ -10,7 +10,7 @@ import {
   shiftPalette,
 } from "@/lib/theme-shift";
 import { tierOf } from "@/lib/triage";
-import { useSandbox } from "@/store/sandbox";
+import { useLastArrival } from "@/store/sandbox";
 
 /**
  * The app's semantic tokens, painted from one shift palette. The palette has
@@ -70,7 +70,7 @@ export interface ThemeShiftProps {
  */
 export function ThemeShift({ reducedMotion = false }: ThemeShiftProps) {
   const { condition } = useSituationReadout();
-  const lastArrival = useSandbox((state) => state.lastArrival);
+  const lastArrival = useLastArrival();
   const t = conditionShift(condition.id);
   const bleed = shiftBleed(t);
   const glow = shiftGlow(t);

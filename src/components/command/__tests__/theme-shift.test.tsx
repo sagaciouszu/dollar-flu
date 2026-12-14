@@ -2,6 +2,7 @@ import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { ThemeShift } from "@/components/command/ThemeShift";
 import { BLACKOUT, COLD_FILE, shiftPalette } from "@/lib/theme-shift";
+import type { EventRecord } from "@/sim/types";
 import { useSandbox } from "@/store/sandbox";
 
 const root = document.documentElement;
@@ -18,13 +19,13 @@ function setTrust(trust: number) {
 
 beforeEach(() => {
   useSandbox.getState().applyPreset("canon");
-  useSandbox.setState({ lastArrival: null });
+  useSandbox.setState({ lastArrivalKey: null });
 });
 
 afterEach(() => {
   cleanup();
   useSandbox.getState().applyPreset("canon");
-  useSandbox.setState({ lastArrival: null });
+  useSandbox.setState({ lastArrivalKey: null });
 });
 
 describe("ThemeShift", () => {
@@ -77,16 +78,18 @@ describe("ThemeShift", () => {
     render(<ThemeShift />);
     expect(screen.queryByTestId("shift-pulse")).not.toBeInTheDocument();
     act(() => {
+      const arrival: EventRecord = {
+        id: "theme-test-arrival",
+        day: 0,
+        level: 2,
+        title: "Capacity warning",
+        body: "Beds are gone.",
+        severity: "danger",
+        actions: ["mask-up"],
+      };
       useSandbox.setState({
-        lastArrival: {
-          id: "theme-test-arrival",
-          day: 0,
-          level: 2,
-          title: "Capacity warning",
-          body: "Beds are gone.",
-          severity: "danger",
-          actions: ["mask-up"],
-        },
+        events: [...useSandbox.getState().events, arrival],
+        lastArrivalKey: arrival.id,
       });
     });
     expect(screen.getByTestId("shift-pulse")).toBeInTheDocument();

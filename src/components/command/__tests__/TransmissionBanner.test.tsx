@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, vi } from "vitest";
 import { ARRIVAL_BEAT_MS, TransmissionBanner } from "@/components/command/TransmissionBanner";
 import type { EventRecord } from "@/sim/types";
-import { useSandbox } from "@/store/sandbox";
+import { selectLastArrival, useSandbox } from "@/store/sandbox";
 
 const arrival = (overrides: Partial<EventRecord> = {}): EventRecord => ({
   id: "arrival-1",
@@ -15,8 +15,12 @@ const arrival = (overrides: Partial<EventRecord> = {}): EventRecord => ({
   ...overrides,
 });
 
+const setArrival = (event: EventRecord): void => {
+  useSandbox.setState({ events: [event], lastArrivalKey: event.id });
+};
+
 beforeEach(() => {
-  useSandbox.setState({ lastArrival: null, dossierEvent: null });
+  useSandbox.setState({ lastArrivalKey: null, dossierEvent: null });
 });
 
 afterEach(() => {
@@ -29,7 +33,7 @@ it.each([
   ["danger", "\u25a0", "DANGER"],
   ["success", "\u25cf", "SUCCESS"],
 ] as const)("stamps a %s arrival with its glyph and word", (severity, glyph, word) => {
-  useSandbox.setState({ lastArrival: arrival({ severity }) });
+  setArrival(arrival({ severity }));
   render(<TransmissionBanner />);
   const beat = screen.getByLabelText("Incoming transmission");
   expect(beat).toHaveTextContent("INCOMING");
@@ -40,17 +44,17 @@ it.each([
 
 it("does not linger: the beat clears itself", () => {
   vi.useFakeTimers();
-  useSandbox.setState({ lastArrival: arrival() });
+  setArrival(arrival());
   render(<TransmissionBanner />);
   expect(screen.getByLabelText("Incoming transmission")).toBeInTheDocument();
   act(() => vi.advanceTimersByTime(ARRIVAL_BEAT_MS));
   expect(screen.queryByLabelText("Incoming transmission")).not.toBeInTheDocument();
-  expect(useSandbox.getState().lastArrival).toBeNull();
+  expect(selectLastArrival(useSandbox.getState())).toBeNull();
 });
 
 it("holds the beat while focus is inside it", () => {
   vi.useFakeTimers();
-  useSandbox.setState({ lastArrival: arrival() });
+  setArrival(arrival());
   render(<TransmissionBanner />);
   const open = screen.getByRole("button", { name: /open/i });
   fireEvent.focus(open);
@@ -62,7 +66,7 @@ it("holds the beat while focus is inside it", () => {
 });
 
 it("restores focus to the next action when a focused beat is acknowledged", () => {
-  useSandbox.setState({ lastArrival: arrival() });
+  setArrival(arrival());
   render(
     <>
       <TransmissionBanner />
@@ -79,7 +83,7 @@ it("restores focus to the next action when a focused beat is acknowledged", () =
 });
 
 it("makes the main landmark focusable when it is the fallback", () => {
-  useSandbox.setState({ lastArrival: arrival() });
+  setArrival(arrival());
   render(
     <>
       <TransmissionBanner />
@@ -95,9 +99,9 @@ it("makes the main landmark focusable when it is the fallback", () => {
 });
 
 it("opens the arrival and clears the beat", () => {
-  useSandbox.setState({ lastArrival: arrival() });
+  setArrival(arrival());
   render(<TransmissionBanner />);
   fireEvent.click(screen.getByRole("button", { name: /open/i }));
   expect(useSandbox.getState().dossierEvent).toBe("arrival-1");
-  expect(useSandbox.getState().lastArrival).toBeNull();
+  expect(selectLastArrival(useSandbox.getState())).toBeNull();
 });

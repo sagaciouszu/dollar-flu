@@ -13,7 +13,7 @@ beforeEach(() => {
   window.localStorage.setItem(BRIEFING_SEEN_KEY, "1");
   useSandbox.getState().closeBriefing();
   useSandbox.getState().closeDossier();
-  useSandbox.setState({ lastArrival: null });
+  useSandbox.setState({ lastArrivalKey: null });
 });
 
 it("renders the brand", () => {

@@ -2,7 +2,7 @@ import { BracketButton } from "@/components/shd/kit";
 import { formatCompact } from "@/lib/series";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { cn } from "@/lib/utils";
-import { useSandbox } from "@/store/sandbox";
+import { useLastArrival, useSandbox } from "@/store/sandbox";
 import { SystemCallout } from "./SystemCallout";
 import { TransmissionBanner } from "./TransmissionBanner";
 
@@ -129,7 +129,7 @@ export function DayReport() {
  * not three. The map sweep is the beat's first frame and lives over the map.
  */
 export function DayBeat() {
-  const lastArrival = useSandbox((s) => s.lastArrival);
+  const lastArrival = useLastArrival();
   const lastCallout = useSandbox((s) => s.lastCallout);
   const lastStep = useSandbox((s) => s.lastStep);
   // Announce a summary, not the controls: a live region holding buttons

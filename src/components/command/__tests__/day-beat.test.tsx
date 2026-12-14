@@ -51,7 +51,7 @@ beforeEach(() => {
     autoAdvance: true,
     lastStep: null,
     lastCallout: null,
-    lastArrival: null,
+    lastArrivalKey: null,
   });
 });
 
@@ -112,7 +112,8 @@ it("resolves one decision once: a second order on the same event never steps aga
 
 it("announces the beat once, in order: arrival, callout, report", () => {
   useSandbox.setState({
-    lastArrival: ARRIVAL,
+    events: [...useSandbox.getState().events, ARRIVAL],
+    lastArrivalKey: ARRIVAL.id,
     lastCallout: { day: 3, text: "Condition strained.", tone: "warning" },
     lastStep: STEP,
   });
@@ -162,14 +163,18 @@ it("keeps controls out of the live region", () => {
   useSandbox.setState({
     lastStep: STEP,
     lastCallout: { day: 3, text: "Condition strained.", tone: "warning" },
-    lastArrival: {
-      id: "a1",
-      day: 3,
-      level: 2,
-      title: "A transmission",
-      body: "Body.",
-      severity: "warning",
-    },
+    events: [
+      ...useSandbox.getState().events,
+      {
+        id: "a1",
+        day: 3,
+        level: 2,
+        title: "A transmission",
+        body: "Body.",
+        severity: "warning",
+      },
+    ],
+    lastArrivalKey: "a1",
   });
   render(<DayBeat />);
   const live = document.querySelector('[role="status"]');

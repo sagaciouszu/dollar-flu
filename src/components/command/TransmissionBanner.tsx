@@ -4,7 +4,7 @@ import { SEVERITY_META } from "@/components/shd/kit/TransmissionFeed";
 import { eventKey } from "@/lib/event-key";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { cn } from "@/lib/utils";
-import { useSandbox } from "@/store/sandbox";
+import { useLastArrival, useSandbox } from "@/store/sandbox";
 
 /** How long one arrival beat holds before the desk clears it. */
 export const ARRIVAL_BEAT_MS = 6000;
@@ -17,7 +17,7 @@ export const ARRIVAL_BEAT_MS = 6000;
  * Severity always rides as a glyph and a word, never colour alone.
  */
 export function TransmissionBanner() {
-  const arrival = useSandbox((s) => s.lastArrival);
+  const arrival = useLastArrival();
   const clearArrival = useSandbox((s) => s.clearArrival);
   const openDossier = useSandbox((s) => s.openDossier);
   const reduced = useReducedMotion();

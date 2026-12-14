@@ -13,7 +13,7 @@ import { activeKinds, combinedModifier } from "@/sim/interventions";
 import { resolveTrust } from "@/sim/resources";
 import { buildTravelMatrix, HUB_BOOST, TRAVEL_CALIBRATION } from "@/sim/travel";
 import type { PatchEpi, PatchId } from "@/sim/types";
-import { PATCH_TREE, useCapacityPer100k, useSandbox } from "@/store/sandbox";
+import { PATCH_TREE, useCapacityPer100k, useLastArrival, useSandbox } from "@/store/sandbox";
 
 export interface MapStageProps {
   /** Map focus: the shell clears the board so the map owns the middle area. */
@@ -37,7 +37,7 @@ export function MapStage({ focused = false, onToggleFocus }: MapStageProps = {})
   const events = useSandbox((s) => s.events);
   const focusedEvent = useSandbox((s) => s.focusedEvent);
   const dossierEvent = useSandbox((s) => s.dossierEvent);
-  const lastArrival = useSandbox((s) => s.lastArrival);
+  const lastArrival = useLastArrival();
   const focusEvent = useSandbox((s) => s.focusEvent);
   const selected = useSandbox((s) => s.selectedPatch);
   const setLevel = useSandbox((s) => s.setLevel);
