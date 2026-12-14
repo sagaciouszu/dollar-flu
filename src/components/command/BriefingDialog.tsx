@@ -31,7 +31,7 @@ const SECTIONS: Section[] = [
       },
       {
         label: "Cash",
-        text: "The disease spreads on money. Hoarding and bank runs move more of it. A bank holiday or a deposit guarantee calms it.",
+        text: "Cash was the release route: the virus came through money. Now it spreads person to person, and a growing outbreak contaminates cash again. Hoarding and bank runs move more of it. A bank holiday or a deposit guarantee calms it.",
       },
     ],
   },
