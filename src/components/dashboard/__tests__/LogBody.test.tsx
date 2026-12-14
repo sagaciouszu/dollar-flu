@@ -45,6 +45,26 @@ it("switches level when the event's patch lives elsewhere", () => {
   expect(useSandbox.getState().level).toBe(0);
 });
 
+it("keeps the cause line on a log row", () => {
+  useSandbox.setState({
+    events: [
+      {
+        id: "e-attr",
+        day: 0,
+        level: 2,
+        title: "Reopening pressure",
+        body: "",
+        severity: "info",
+        attribution: "Because you chose: Schools closed",
+      },
+    ],
+    focusedEvent: null,
+    dossierEvent: null,
+  });
+  render(<LogBody />);
+  expect(screen.getByText("Because you chose: Schools closed")).toBeInTheDocument();
+});
+
 it("opens the dossier in one click", () => {
   useSandbox.setState({
     events: [

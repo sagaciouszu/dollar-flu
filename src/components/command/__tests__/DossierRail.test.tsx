@@ -203,6 +203,28 @@ it("shows a delivered follow-up in the inbox with the choice that caused it", as
   render(<DossierRail />);
   await userEvent.click(screen.getByRole("tab", { name: /inbox/i }));
   expect(screen.getByText("Reopening pressure reaches the desk")).toBeInTheDocument();
+  expect(screen.getByText("Because you chose: Schools closed")).toBeInTheDocument();
+});
+
+it("shows a closed follow-up with the choice that closed it", async () => {
+  useSandbox.setState({
+    threads: {
+      ...EMPTY_THREADS,
+      closures: [
+        {
+          id: "masks-lapse",
+          title: "The mask order lapses",
+          flagId: "masks-mandated",
+          cause: "Masks mandated",
+          day: 5,
+        },
+      ],
+    },
+  });
+  render(<DossierRail />);
+  await userEvent.click(screen.getByRole("tab", { name: /inbox/i }));
+  expect(screen.getByText(/CLOSED: The mask order lapses/)).toBeInTheDocument();
+  expect(screen.getByText(/because you chose Masks mandated/)).toBeInTheDocument();
 });
 
 it("shows the promise ledger with owner, deadline and a renegotiate control", async () => {

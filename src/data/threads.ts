@@ -205,7 +205,7 @@ export const BRANCHES: BranchDef[] = [
       },
       {
         id: "masks-lapse",
-        afterDays: 65,
+        afterDays: 60,
         title: "The mask order lapses",
         body: "Analyst assessment: the mandate expired with the outbreak still running. The 2023 Cochrane review found little or no difference from mask promotion in trials, and the Bangladesh trial found an 11% reduction in symptomatic seroprevalence with surgical masks, so the order's value depends on adherence and mask quality, evidence high for the trials and medium for the mandate. Recommendation: say what would bring the order back and who decides.",
         severity: "warning",
@@ -421,7 +421,7 @@ export const BRANCHES: BranchDef[] = [
       },
       {
         id: "surge-beds-stand-down",
-        afterDays: 70,
+        afterDays: 60,
         title: "The surge stands down",
         body: "Analyst assessment: the extra beds closed and the wards are back to their own capacity. ICU demand at 75-100% of peak carried an adjusted hazard ratio for death of 1.94, range 1.46-2.59, evidence medium, so the surge paid for itself in the wave and now costs money in the quiet. Recommendation: keep a reserve open and return the rest to the wards.",
         severity: "info",
@@ -463,7 +463,7 @@ export const BRANCHES: BranchDef[] = [
       },
       {
         id: "borders-reopen",
-        afterDays: 32,
+        afterDays: 30,
         title: "The border reopens",
         body: "Analyst assessment: the suspension lapsed and the ports are open. The Wuhan air ban delayed spread by 3-5 days in one model and 2.91 days in an observational analysis, evidence medium, so the delay was spent while the order was in force. Recommendation: put the testing and the beds where the next arrivals land.",
         severity: "info",
@@ -549,7 +549,7 @@ export const BRANCHES: BranchDef[] = [
       },
       {
         id: "deposits-guarantee-lapse",
-        afterDays: 190,
+        afterDays: 180,
         title: "The guarantee reaches its term",
         body: "Analyst assessment: the guarantee reached its term. Deposit insurance stopped the run in 1933, and uninsured deposits were 43% of domestic deposits at the end of 2022, evidence high for both, so the question is what replaces it before the next run. Recommendation: renew with supervision attached or say publicly what is no longer covered.",
         severity: "warning",
@@ -612,7 +612,7 @@ export const BRANCHES: BranchDef[] = [
     directiveId: "deploy-guard",
     flagId: "guard-deployed",
     label: "National Guard deployed",
-    duration: { kind: "days", days: 90 },
+    duration: { kind: "permanent" },
     followUps: [
       {
         id: "guard-legitimacy-cost",
@@ -680,7 +680,7 @@ export const BRANCHES: BranchDef[] = [
       },
       {
         id: "curfew-lapse",
-        afterDays: 35,
+        afterDays: 30,
         title: "The curfew ends quietly",
         body: "Analyst assessment: the curfew lapsed and the night returns to the street. It was a narrow cut, 8% of contacts at first and fading toward 3%, and the Netherlands riots drew more than 180 arrests in January 2021, evidence high for the count. Recommendation: publish what the curfew bought and what replaces it at night.",
         severity: "info",
@@ -741,7 +741,7 @@ export const BRANCHES: BranchDef[] = [
     directiveId: "order-mandatory-vax",
     flagId: "vaccination-mandated",
     label: "Inoculation mandated",
-    duration: { kind: "days", days: 120 },
+    duration: { kind: "permanent" },
     followUps: [
       {
         id: "mandate-hesitancy",
@@ -766,11 +766,12 @@ export const BRANCHES: BranchDef[] = [
       {
         id: "mandate-lapse",
         afterDays: 130,
-        title: "The mandate reaches its term",
-        body: "Analyst assessment: the mandate expired with the campaign unfinished. In December 2020, 27% of US adults were vaccine hesitant and 15% said definitely not, evidence high for stated intent, and a mandate that ends without a public exemption record hands the argument to the next mandate. Recommendation: publish coverage by borough and the exemption count before deciding a renewal.",
+        title: "The mandate has no sunset",
+        body: "Analyst assessment: this is a review, not a renewal. The order is standing, so the argument now lives in its exemptions. In December 2020, 27% of US adults were vaccine hesitant and 15% said definitely not, evidence high for stated intent. Recommendation: publish coverage by borough and the exemption count, and treat the next challenge as a test of the record rather than of the mandate.",
         severity: "warning",
         level: 2,
-        excludesFlag: "vaccination-mandated",
+        requiresFlag: "vaccination-mandated",
+        excludesFlag: "lockdown-ordered",
         archiveId: "GP-05-11",
         expects: { owner: "Department of Health", deadlineDays: 21 },
       },
@@ -808,7 +809,7 @@ export const BRANCHES: BranchDef[] = [
       },
       {
         id: "gatherings-lapse",
-        afterDays: 50,
+        afterDays: 45,
         title: "The cap lifts",
         body: "Analyst assessment: the gathering cap lapsed while contacts are still climbing. Limiting gatherings to 10 people or fewer cut Rt by 42%, range 17-60%, and a cap of 100 by 34%, evidence medium, so the first week back shows what the cap was holding. Recommendation: watch the indoor venues for seven days and keep the testing site open.",
         severity: "warning",
@@ -850,7 +851,7 @@ export const BRANCHES: BranchDef[] = [
     directiveId: "guard-the-cordon",
     flagId: "cordon-guarded",
     label: "The Guard on the line",
-    duration: { kind: "days", days: 180 },
+    duration: { kind: "permanent" },
     followUps: [
       {
         id: "cordon-guarded-checkpoint",
@@ -1242,7 +1243,7 @@ export const BRANCHES: BranchDef[] = [
     directiveId: "replace-the-morgue-staff",
     flagId: "morgue-replaced",
     label: "The morgue staff replaced",
-    duration: { kind: "days", days: 180 },
+    duration: { kind: "permanent" },
     followUps: [
       {
         id: "morgue-replaced-escort",
@@ -1354,7 +1355,7 @@ export const BRANCHES: BranchDef[] = [
     directiveId: "guard-the-market",
     flagId: "market-guarded",
     label: "The market guarded",
-    duration: { kind: "days", days: 180 },
+    duration: { kind: "permanent" },
     followUps: [
       {
         id: "market-guarded-stalls",
@@ -1690,7 +1691,7 @@ export const BRANCHES: BranchDef[] = [
     directiveId: "guard-the-block",
     flagId: "block-guarded",
     label: "The block guarded",
-    duration: { kind: "days", days: 180 },
+    duration: { kind: "permanent" },
     followUps: [
       {
         id: "block-guarded-checkpoint",

@@ -129,6 +129,7 @@ export function LogBody({ virtualize = false, emptyAction, className }: LogBodyP
         severity: event.severity,
         title: event.title,
         body,
+        ...(event.attribution === undefined ? {} : { attribution: event.attribution }),
         level: event.level,
         kind: "event" as const,
       },

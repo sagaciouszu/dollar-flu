@@ -10,6 +10,8 @@ export interface TransmissionFeedEntry {
   severity: EventSeverity;
   title: string;
   body: string;
+  /** The in-world source or the choice that caused this entry, on its own line. */
+  attribution?: string;
   level: Level;
   kind: "event" | "directive";
 }
@@ -89,6 +91,11 @@ function TransmissionRow({
           <span className={titleClass}>{entry.title}</span>
         )}
         {entry.body ? <span className="text-sm text-muted-foreground">{entry.body}</span> : null}
+        {entry.attribution ? (
+          <span className="font-data text-xs uppercase tracking-widest text-muted-foreground">
+            {entry.attribution}
+          </span>
+        ) : null}
       </span>
     </>
   );

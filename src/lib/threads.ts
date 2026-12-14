@@ -67,6 +67,16 @@ export interface PromiseRecord {
   renegotiations: number;
 }
 
+/** A follow-up that never arrived because its gate failed, kept so the player sees why. */
+export interface ClosedTransmission {
+  id: string;
+  title: string;
+  flagId: string;
+  /** The choice that closed it, as the player read it. */
+  cause: string;
+  day: number;
+}
+
 export interface ThreadState {
   flags: ChoiceFlag[];
   scheduled: ScheduledTransmission[];
@@ -74,6 +84,8 @@ export interface ThreadState {
   delivered: string[];
   /** Follow-up ids resolved undelivered because a gate failed on their due day. */
   precluded: string[];
+  /** The precluded follow-ups with the choice that closed each one. */
+  closures: ClosedTransmission[];
   /** Open obligations from delivered follow-ups; capped at MAX_ACTIVE_PROMISES. */
   promises: PromiseRecord[];
 }
@@ -83,11 +95,13 @@ export const EMPTY_THREADS: ThreadState = {
   scheduled: [],
   delivered: [],
   precluded: [],
+  closures: [],
   promises: [],
 };
 
 export const MAX_ACTIVE_PROMISES = 3;
 export const RENEGOTIATION_DAYS = 7;
+export const MAX_RENEGOTIATIONS = 2;
 
 /**
  * A follow-up as a branch definition writes it: either an offset from the day
@@ -143,6 +157,7 @@ export function recordChoice(state: ThreadState, choice: ChoiceInput): ThreadSta
     scheduled,
     delivered: state.delivered,
     precluded: state.precluded,
+    closures: state.closures,
     promises: state.promises,
   };
 }
@@ -157,16 +172,22 @@ export function hasFlag(state: ThreadState, day: number, flagId: string): boolea
 }
 
 /**
- * Transmissions due exactly on `day` whose gates hold, in id order so a day's
- * follow-ups read the same on every run.
+ * Transmissions due on or before `day` whose gates hold, in id order so a
+ * day's follow-ups read the same on every run. An overdue follow-up is still
+ * due: a skipped or reloaded day must not strand it forever.
  */
-export function dueTransmissions(state: ThreadState, day: number): ScheduledTransmission[] {
+function dueOnOrBefore(state: ThreadState, day: number): ScheduledTransmission[] {
   const active = new Set(activeFlags(state, day).map((flag) => flag.id));
   return state.scheduled
-    .filter((entry) => entry.dueDay === day)
+    .filter((entry) => entry.dueDay <= day)
     .filter((entry) => entry.requiresFlag === undefined || active.has(entry.requiresFlag))
     .filter((entry) => entry.excludesFlag === undefined || !active.has(entry.excludesFlag))
     .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+}
+
+/** Transmissions due exactly on `day` whose gates hold. */
+export function dueTransmissions(state: ThreadState, day: number): ScheduledTransmission[] {
+  return dueOnOrBefore(state, day).filter((entry) => entry.dueDay === day);
 }
 
 /** One due follow-up as delivered, with the choice and promise it carries. */
@@ -191,9 +212,11 @@ export interface DeliveryResult {
  */
 export function deliverDue(state: ThreadState, day: number): DeliveryResult {
   const resolved = new Set([...state.delivered, ...state.precluded]);
-  const due = state.scheduled.filter((entry) => entry.dueDay === day && !resolved.has(entry.id));
+  const due = state.scheduled
+    .filter((entry) => entry.dueDay <= day && !resolved.has(entry.id))
+    .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   if (due.length === 0) return { state, delivered: [] };
-  const deliverable = dueTransmissions(state, day).filter((entry) => !resolved.has(entry.id));
+  const deliverable = dueOnOrBefore(state, day).filter((entry) => !resolved.has(entry.id));
   const deliverableIds = new Set(deliverable.map((entry) => entry.id));
   const precluded = due
     .filter((entry) => !deliverableIds.has(entry.id))
@@ -225,13 +248,26 @@ export function deliverDue(state: ThreadState, day: number): DeliveryResult {
       scheduled: state.scheduled.filter((entry) => !dueIds.has(entry.id)),
       delivered: [...state.delivered, ...deliverableIds],
       precluded: [...state.precluded, ...precluded.map((entry) => entry.id)],
+      closures: [
+        ...state.closures,
+        ...precluded.map((entry) => ({
+          id: entry.id,
+          title: entry.title,
+          flagId: entry.flagId,
+          cause: flags.get(entry.flagId)?.label ?? entry.flagId,
+          day,
+        })),
+      ],
       promises,
     },
     delivered,
   };
 }
 
-/** Buy a promise more time: its deadline moves and the count of renegotiations rises. */
+/**
+ * Buy a promise more time: its deadline moves and the count of renegotiations
+ * rises, up to MAX_RENEGOTIATIONS. A promise cannot be deferred forever.
+ */
 export function renegotiatePromise(
   state: ThreadState,
   id: string,
@@ -240,7 +276,7 @@ export function renegotiatePromise(
   return {
     ...state,
     promises: state.promises.map((promise) =>
-      promise.id === id
+      promise.id === id && promise.renegotiations < MAX_RENEGOTIATIONS
         ? {
             ...promise,
             deadlineDay: promise.deadlineDay + days,

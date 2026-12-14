@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { BRANCHES, branchFor } from "@/data/threads";
 import type { BranchDef } from "@/lib/threads";
+import { directiveById } from "@/sim/directives";
 import type { EventDef } from "@/sim/events";
 import { AMBIENT_EVENTS } from "@/sim/events/ambient";
 import { DECISION_EVENTS } from "@/sim/events/decisions";
@@ -9,6 +10,7 @@ import { SPINE_EVENTS } from "@/sim/events/spine";
 import { ARCHIVE_ENTRIES } from "@/sim/model/archive";
 import { STORIES } from "@/sim/stories";
 import type { DirectiveId } from "@/sim/types";
+import { PERMANENT_KINDS } from "@/store/sandbox";
 
 type FollowUp = BranchDef["followUps"][number];
 
@@ -178,6 +180,32 @@ describe("branch contract", () => {
     };
     const deepest = Math.max(...BRANCHES.map((branch) => depth(branch.directiveId, new Set())));
     expect(deepest).toBeGreaterThanOrEqual(3);
+  });
+
+  it("keeps the flag of an irreversible order permanent", () => {
+    const temporary = BRANCHES.filter(
+      (branch) =>
+        PERMANENT_KINDS.has(directiveById(branch.directiveId).intervention.kind) &&
+        branch.duration.kind !== "permanent",
+    ).map((branch) => branch.directiveId);
+    expect(temporary).toEqual([]);
+  });
+
+  it("dates every exclusion before the excluded flag can expire", () => {
+    const durations = new Map(BRANCHES.map((branch) => [branch.flagId, branch.duration]));
+    const violations: string[] = [];
+    for (const branch of resolvedBranches()) {
+      for (const followUp of branch.followUps) {
+        if (followUp.excludesFlag === undefined) continue;
+        const duration = durations.get(followUp.excludesFlag);
+        if (duration?.kind !== "days") continue;
+        if (followUp.afterDays > duration.days)
+          violations.push(
+            `${branch.directiveId}:${followUp.id} is due day ${followUp.afterDays} but excludes ${followUp.excludesFlag}, which lasts ${duration.days}`,
+          );
+      }
+    }
+    expect(violations).toEqual([]);
   });
 
   it("never gates a follow-up on a flag its branch could only set after the due day", () => {

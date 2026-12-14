@@ -382,8 +382,12 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
       const worldAfter = snapshot.aggregates.get("WORLD") ?? emptyEpi();
 
       const arrived = engine.events().filter((event) => !knownEvents.has(eventKey(event)));
+      // Branch follow-ups come due on the engine day: deliver each id once,
+      // drop it from the pending list, and queue it beside the day's arrivals.
+      const delivery = deliverDue(get().threads, engine.day);
+      const threadEvents = delivery.delivered.map((entry) => deliveredEvent(entry, engine.day));
       const archiveActivated = new Set(get().archiveActivated);
-      for (const event of arrived) {
+      for (const event of [...arrived, ...threadEvents]) {
         if (event.archiveId) archiveActivated.add(event.archiveId);
       }
       mergeArchiveUnlocks(archiveActivated);
@@ -393,10 +397,6 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
           severity: event.severity,
         });
       }
-      // Branch follow-ups come due on the engine day: deliver each id once,
-      // drop it from the pending list, and queue it beside the day's arrivals.
-      const delivery = deliverDue(get().threads, engine.day);
-      const threadEvents = delivery.delivered.map((entry) => deliveredEvent(entry, engine.day));
       let detectedDay = get().detectedDay;
       if (detectedDay === null && isDetected(snapshot)) {
         detectedDay = engine.day;
@@ -464,7 +464,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
           hospitalizedDelta: worldAfter.h - worldBefore.h,
           deaths: worldAfter.d,
           deathsDelta: worldAfter.d - worldBefore.d,
-          newEvents: arrived.length,
+          newEvents: arrived.length + threadEvents.length,
           ...(cause === undefined ? {} : { cause }),
         },
       });
@@ -573,8 +573,14 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
           get().setLevel(levelForRegion(event.patch));
         }
         // Opening a dossier is also a navigation: the rail must show it,
-        // even when the player located it from the inbox.
-        set({ dossierEvent, focusedEvent: dossierEvent, railTab: "dossier" });
+        // even when the player located it from the inbox, and an arrival that
+        // has been opened stops queueing.
+        set({
+          dossierEvent,
+          focusedEvent: dossierEvent,
+          railTab: "dossier",
+          arrivalQueue: get().arrivalQueue.filter((entry) => eventKey(entry) !== dossierEvent),
+        });
       },
       closeDossier: () => set({ dossierEvent: null }),
       openArchive: (id) => {
@@ -894,6 +900,8 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         });
       },
       holdEvent: (eventId) => {
+        // A hold is recorded once: repeating it must not charge twice or step a second day.
+        if (get().heldEvents.has(eventId)) return;
         const held = new Set(get().heldEvents);
         held.add(eventId);
         const { engine, config } = get();

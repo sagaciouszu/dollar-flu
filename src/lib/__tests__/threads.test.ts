@@ -7,8 +7,11 @@ import {
   dueTransmissions,
   EMPTY_THREADS,
   hasFlag,
+  MAX_RENEGOTIATIONS,
   pickVariant,
+  RENEGOTIATION_DAYS,
   recordChoice,
+  renegotiatePromise,
 } from "@/lib/threads";
 
 it("schedules a branch follow-up deterministically", () => {
@@ -184,6 +187,82 @@ it("returns the due transmissions in id order", () => {
   expect(dueTransmissions(state, 4).map((entry) => entry.id)).toEqual(["a", "b"]);
 });
 
+it("delivers an overdue follow-up instead of stranding it", () => {
+  const state = recordChoice(EMPTY_THREADS, {
+    flagId: "schools",
+    label: "Schools closed",
+    day: 1,
+    duration: { kind: "days", days: 30 },
+    sourceEventId: "e",
+    followUps: [
+      { id: "late", dueDay: 5, title: "Late", body: "", severity: "info", level: 2 },
+      { id: "future", dueDay: 12, title: "Future", body: "", severity: "info", level: 2 },
+    ],
+  });
+  const result = deliverDue(state, 9);
+  expect(result.delivered.map((entry) => entry.transmission.id)).toEqual(["late"]);
+  expect(result.state.scheduled.map((entry) => entry.id)).toEqual(["future"]);
+});
+
+it("records a precluded follow-up with the choice that caused it", () => {
+  const state = recordChoice(EMPTY_THREADS, {
+    flagId: "lockdown",
+    label: "Lockdown ordered",
+    day: 1,
+    duration: { kind: "permanent" },
+    sourceEventId: "e",
+    followUps: [
+      {
+        id: "excluded",
+        dueDay: 5,
+        title: "The long tail",
+        body: "",
+        severity: "warning",
+        level: 2,
+        excludesFlag: "lockdown",
+      },
+    ],
+  });
+  const result = deliverDue(state, 5);
+  expect(result.state.closures).toEqual([
+    {
+      id: "excluded",
+      title: "The long tail",
+      flagId: "lockdown",
+      cause: "Lockdown ordered",
+      day: 5,
+    },
+  ]);
+});
+
+it("caps promise renegotiation", () => {
+  const scheduled = recordChoice(EMPTY_THREADS, {
+    flagId: "schools",
+    label: "Schools closed",
+    day: 1,
+    duration: { kind: "permanent" },
+    sourceEventId: "e",
+    followUps: [
+      {
+        id: "promise",
+        dueDay: 1,
+        title: "Answer due",
+        body: "",
+        severity: "warning",
+        level: 2,
+        expects: { owner: "Department of Education", deadlineDays: 5 },
+      },
+    ],
+  });
+  let state = deliverDue(scheduled, 1).state;
+  const id = state.promises[0]!.id;
+  for (let attempt = 0; attempt < MAX_RENEGOTIATIONS + 2; attempt += 1) {
+    state = renegotiatePromise(state, id);
+  }
+  expect(state.promises[0]?.renegotiations).toBe(MAX_RENEGOTIATIONS);
+  expect(state.promises[0]?.deadlineDay).toBe(6 + MAX_RENEGOTIATIONS * RENEGOTIATION_DAYS);
+});
+
 describe("BRANCHES", () => {
   it("ships the five command branches with follow-ups", () => {
     const ids = BRANCHES.map((branch) => branch.directiveId);
@@ -203,11 +282,8 @@ describe("BRANCHES", () => {
     }
   });
 
-  it("keeps only the lockdown branch permanent", () => {
-    for (const branch of BRANCHES) {
-      const permanent = branch.duration.kind === "permanent";
-      expect(permanent).toBe(branch.directiveId === "order-lockdown");
-    }
+  it("keeps the lockdown branch permanent", () => {
+    expect(branchFor("order-lockdown")?.duration).toEqual({ kind: "permanent" });
   });
 
   it("resolves optional families from the run seed", () => {

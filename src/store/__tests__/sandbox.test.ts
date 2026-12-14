@@ -708,6 +708,96 @@ it("delivers a scheduled follow-up on its due day, names the choice, and never r
   ).toHaveLength(1);
 });
 
+it("unlocks the archive entry of a delivered follow-up", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  store.getState().start(PRESETS.canon);
+  store.setState({ archiveActivated: new Set() });
+  store.setState({
+    threads: recordChoice(store.getState().threads, {
+      flagId: "archive-measure",
+      label: "Archive measure",
+      day: 0,
+      duration: { kind: "permanent" },
+      sourceEventId: "e-archive",
+      followUps: [
+        {
+          id: "archive-follow-up",
+          afterDays: 1,
+          title: "Filed later",
+          body: "",
+          severity: "info",
+          level: 2,
+          archiveId: "GP-05-04",
+        },
+      ],
+    }),
+  });
+  store.getState().advanceDays(1);
+  expect(store.getState().archiveActivated.has("GP-05-04")).toBe(true);
+});
+
+it("counts a delivered follow-up in the day report", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  store.getState().start(PRESETS.canon);
+  store.setState({
+    threads: recordChoice(store.getState().threads, {
+      flagId: "counted-measure",
+      label: "Counted measure",
+      day: 0,
+      duration: { kind: "permanent" },
+      sourceEventId: "e-count",
+      followUps: [
+        {
+          id: "counted-follow-up",
+          afterDays: 1,
+          title: "Counted",
+          body: "",
+          severity: "info",
+          level: 2,
+        },
+      ],
+    }),
+  });
+  const before = store.getState().events.length;
+  store.getState().advanceDays(1);
+  expect(store.getState().lastStep?.newEvents).toBe(store.getState().events.length - before);
+});
+
+it("drops an arrival from the queue when its event is opened", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  const arrival = {
+    id: "queued-event",
+    day: 0,
+    level: 2 as const,
+    title: "Queued",
+    body: "",
+    severity: "info" as const,
+  };
+  store.setState({ events: [arrival], arrivalQueue: [arrival] });
+  store.getState().openDossier("queued-event");
+  expect(store.getState().arrivalQueue).toHaveLength(0);
+});
+
+it("charges a hold once and advances one day even when repeated", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  const previous = store.getState().autoAdvance;
+  store.getState().setAutoAdvance(true);
+  try {
+    store.getState().holdEvent("e1");
+    const once = {
+      day: store.getState().day,
+      trust: store.getState().config.trustGovernment,
+      strain: store.getState().config.strain,
+    };
+    store.getState().holdEvent("e1");
+    expect(store.getState().day).toBe(once.day);
+    expect(store.getState().config.trustGovernment).toBe(once.trust);
+    expect(store.getState().config.strain).toBe(once.strain);
+  } finally {
+    store.getState().setAutoAdvance(previous);
+  }
+});
+
 it("opens promises with owner and deadline, caps the count, and renegotiates", () => {
   const store = createSandboxStore({ seed: () => 7 });
   store.getState().start(PRESETS.canon);

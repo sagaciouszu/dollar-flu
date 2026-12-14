@@ -7,7 +7,7 @@ import { SEVERITY_META } from "@/components/shd/kit/TransmissionFeed";
 import { eventKey } from "@/lib/event-key";
 import { mergeFeed } from "@/lib/feed";
 import { loadInterruptBudget } from "@/lib/settings";
-import { MAX_ACTIVE_PROMISES } from "@/lib/threads";
+import { MAX_ACTIVE_PROMISES, MAX_RENEGOTIATIONS } from "@/lib/threads";
 import { categoryOf, type TriageCategory, tierOf } from "@/lib/triage";
 import type { EventRecord } from "@/sim/types";
 import { type RailTab, useSandbox } from "@/store/sandbox";
@@ -80,21 +80,26 @@ function useQueuedEvents(): EventRecord[] {
  */
 function PromisePanel({ idPrefix = "inbox" }: { idPrefix?: string }) {
   const promises = useSandbox((s) => s.threads.promises);
+  const closures = useSandbox((s) => s.threads.closures);
   const day = useSandbox((s) => s.day);
   const renegotiatePromise = useSandbox((s) => s.renegotiatePromise);
   const settlePromise = useSandbox((s) => s.settlePromise);
-  if (promises.length === 0) return null;
+  if (promises.length === 0 && closures.length === 0) return null;
   return (
     <section
-      aria-labelledby={`${idPrefix}-promise-ledger`}
+      aria-labelledby={
+        promises.length > 0 ? `${idPrefix}-promise-ledger` : `${idPrefix}-closed-ledger`
+      }
       className="flex flex-col border-b border-border pb-2"
     >
-      <h3 id={`${idPrefix}-promise-ledger`} className="hud-meta hud-meta-sub py-1">
-        Promises{" "}
-        <span className="hud-value tabular-nums">
-          {promises.length}/{MAX_ACTIVE_PROMISES}
-        </span>
-      </h3>
+      {promises.length > 0 && (
+        <h3 id={`${idPrefix}-promise-ledger`} className="hud-meta hud-meta-sub py-1">
+          Promises{" "}
+          <span className="hud-value tabular-nums">
+            {promises.length}/{MAX_ACTIVE_PROMISES}
+          </span>
+        </h3>
+      )}
       <ul className="flex flex-col">
         {promises.map((promise) => {
           const overdue = promise.deadlineDay < day;
@@ -124,6 +129,7 @@ function PromisePanel({ idPrefix = "inbox" }: { idPrefix?: string }) {
                 <BracketButton
                   size="sm"
                   variant="ghost"
+                  disabled={promise.renegotiations >= MAX_RENEGOTIATIONS}
                   onClick={() => renegotiatePromise(promise.id)}
                 >
                   RENEGOTIATE
@@ -133,6 +139,28 @@ function PromisePanel({ idPrefix = "inbox" }: { idPrefix?: string }) {
           );
         })}
       </ul>
+      {closures.length > 0 && (
+        <>
+          <h3 id={`${idPrefix}-closed-ledger`} className="hud-meta hud-meta-sub py-1">
+            Closed <span className="hud-value tabular-nums">{closures.length}</span>
+          </h3>
+          <ul className="flex flex-col">
+            {closures.map((entry) => (
+              <li
+                key={`${entry.id}-${entry.day}`}
+                className="flex flex-col gap-0.5 border-b border-border/60 py-2 last:border-b-0"
+              >
+                <span className="font-data text-xs uppercase tracking-widest text-muted-foreground">
+                  CLOSED: {entry.title}
+                </span>
+                <span className="font-data text-xs uppercase tracking-widest text-muted-foreground">
+                  {"//"} because you chose {entry.cause}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </section>
   );
 }
@@ -148,12 +176,13 @@ export function InboxPanel({ idPrefix = "inbox" }: { idPrefix?: string } = {}) {
   const setRailTab = useSandbox((s) => s.setRailTab);
   const queued = useQueuedEvents();
   const promiseCount = useSandbox((s) => s.threads.promises.length);
+  const closureCount = useSandbox((s) => s.threads.closures.length);
   const groups = CATEGORY_ORDER.map((category) => ({
     category,
     events: queued.filter((event) => categoryOf(event) === category),
   })).filter((group) => group.events.length > 0);
 
-  if (queued.length === 0 && promiseCount === 0) {
+  if (queued.length === 0 && promiseCount === 0 && closureCount === 0) {
     return (
       <EmptyState
         title="No queued incidents"
@@ -202,6 +231,11 @@ export function InboxPanel({ idPrefix = "inbox" }: { idPrefix?: string } = {}) {
                     <span className="font-data text-xs uppercase tracking-widest text-muted-foreground">
                       DAY {event.day}
                     </span>
+                    {event.attribution && (
+                      <span className="font-data text-xs uppercase tracking-widest text-muted-foreground">
+                        {event.attribution}
+                      </span>
+                    )}
                   </span>
                   <BracketButton
                     size="sm"
