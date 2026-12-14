@@ -474,6 +474,7 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     intervention: { kind: "reassurance", strength: 1 },
     trustDelta: 0.03,
     strainDelta: 4,
+    severity: { restriction: 1, enforcement: 0, legality: 0, coverage: 0.3 },
   },
   "take-in-the-family": {
     id: "take-in-the-family",
