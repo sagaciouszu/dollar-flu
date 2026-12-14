@@ -110,7 +110,7 @@ export function eventFrame(
   return {
     alpha: nextAlpha,
     phase: nextPhase,
-    ringScale: 1 + nextPhase * 1.6,
+    ringScale: 1 + nextPhase * 1.2,
     ringAlpha: active ? 0.8 * (1 - nextPhase) : 0,
     clear: !active && nextAlpha < 0.02,
   };

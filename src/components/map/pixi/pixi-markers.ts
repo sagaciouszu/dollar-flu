@@ -147,14 +147,6 @@ function drawHotspots(input: PixiMarkersInput, inverse: number): void {
       g.closePath();
       g.setFillStyle({ color: hexToNumber(SEVERITY_COLOR.danger), alpha: 1 });
       g.fill();
-      if (detail === "full") {
-        const corona = new Graphics();
-        corona.label = "hotspot-corona";
-        corona.circle(0, 0, ring + 1.5);
-        corona.setStrokeStyle({ width: 1, color, alpha: 0.3 });
-        corona.stroke();
-        glyph.addChild(corona);
-      }
     }
     g.circle(0, 0, core);
     g.setFillStyle({ color: spot.id === input.selected ? 0xffffff : 0xff7f00, alpha: 0.95 });
@@ -207,8 +199,8 @@ function drawPin(
   if (milestone.id === input.pulseMilestone) {
     const pulse = new Graphics();
     pulse.label = "arrival-pulse";
-    pulse.circle(0, 0, 16);
-    pulse.setStrokeStyle({ width: 1.4, color, alpha: 0.9 });
+    pulse.circle(0, 0, markerPx(input.zoom ?? 1) * 1.7);
+    pulse.setStrokeStyle({ width: 1.2, color, alpha: 0.9 });
     pulse.stroke();
     glyph.addChild(pulse);
   }

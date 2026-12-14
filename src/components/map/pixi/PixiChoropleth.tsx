@@ -106,6 +106,8 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
   const drawRef = useRef<(rotationOnly?: boolean) => void>(() => {});
   /** Pulse rings of the newest arrival, animated by the ticker between draws. */
   const pulseRef = useRef<Container[]>([]);
+  /** Arrivals whose one-shot pulse has already played: a redraw must not replay it. */
+  const playedPulsesRef = useRef<Set<string>>(new Set());
 
   const regions = useMemo<Region[]>(() => {
     const byGeoKey = new Map<string, PatchId>();
@@ -213,7 +215,10 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
             selected: current.selected,
             onSelect: current.onSelect,
             onMilestoneSelect: current.onMilestoneSelect,
-            pulseMilestone: current.pulseMilestone,
+            pulseMilestone:
+              current.pulseMilestone && !playedPulsesRef.current.has(current.pulseMilestone)
+                ? current.pulseMilestone
+                : null,
             cash: current.cash,
             expandedClusters: expandedClustersRef.current,
             onClusterTap: (id) => {
@@ -224,10 +229,7 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
               drawRef.current();
             },
           });
-          pulseRef.current = [
-            ...markersRef.current.getChildrenByLabel("arrival-pulse", true),
-            ...markersRef.current.getChildrenByLabel("hotspot-corona", true),
-          ];
+          pulseRef.current = markersRef.current.getChildrenByLabel("arrival-pulse", true);
         } else {
           markersRef.current.removeChildren().forEach((child) => {
             child.destroy();
@@ -531,11 +533,20 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
                 pulse.alpha = 0.9;
               }
             } else {
-              pulsePhase = (pulsePhase + 0.02) % 1;
-              for (const pulse of pulses) {
-                const peak = pulse.label === "hotspot-corona" ? 0.3 : 0.9;
-                pulse.scale.set(1 + pulsePhase * 1.4);
-                pulse.alpha = peak * (1 - pulsePhase);
+              pulsePhase += 0.02;
+              if (pulsePhase >= 1) {
+                // One ring per arrival: after one expansion it is spent, and
+                // the redraw that follows must not start it again.
+                const id = propsRef.current.pulseMilestone;
+                if (id) playedPulsesRef.current.add(id);
+                for (const pulse of pulses) pulse.destroy();
+                pulseRef.current = [];
+                pulsePhase = 0;
+              } else {
+                for (const pulse of pulses) {
+                  pulse.scale.set(1 + pulsePhase * 1.4);
+                  pulse.alpha = 0.9 * (1 - pulsePhase);
+                }
               }
             }
           }

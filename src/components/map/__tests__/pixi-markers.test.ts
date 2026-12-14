@@ -281,6 +281,8 @@ describe("drawPixiMarkers", () => {
       (child) => (child as unknown as { options?: { text?: string } }).options?.text === "120",
     );
     expect(label).toBeTruthy();
+    // Growing keeps one static triangle: no expanding corona on the hotspot.
+    expect(glyph.children.some((child) => (child.label ?? "").includes("corona"))).toBe(false);
   });
 
   it("clears the previous frame before drawing", () => {
