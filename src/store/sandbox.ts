@@ -398,6 +398,43 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         get().setLevel(levelForRegion(event.patch));
       }
     };
+    // The store config is the React bridge; the engine owns the live copy of
+    // the simulation fields. Every write goes through here, so the two cannot
+    // drift: only what changed is pushed, and engine-owned drift is kept.
+    const commitConfig = (next: RunConfig): void => {
+      const previous = get().config;
+      const { engine } = get();
+      if (next.interventions !== previous.interventions) {
+        engine.setInterventions(next.interventions);
+      }
+      if (next.params !== previous.params) engine.setParams(next.params);
+      if ((next.strain ?? 0) !== (previous.strain ?? 0)) engine.setStrain(next.strain ?? 0);
+      const government = resolveTrust(next, "contact");
+      if (government !== resolveTrust(previous, "contact")) {
+        engine.setTrustReservoir("government", government);
+      }
+      const medical = resolveTrust(next, "medical");
+      if (medical !== resolveTrust(previous, "medical")) {
+        engine.setTrustReservoir("publicHealth", medical);
+      }
+      set({ config: next });
+    };
+    // The one read back from the engine after a step: live fields the player
+    // never set, such as accrued strain and drifted trust.
+    const syncConfigFromEngine = (): void => {
+      const live = get().engine.configRef;
+      set({
+        config: {
+          ...get().config,
+          strain: live.strain,
+          trust: live.trust,
+          trustGovernment: live.trustGovernment,
+          trustPublicHealth: live.trustPublicHealth,
+          params: live.params,
+          interventions: live.interventions,
+        },
+      });
+    };
     const advanceOneDay = (cause?: StepCause): void => {
       const { engine, history } = get();
       const conditionBefore = conditionOf(conditionInput());
@@ -410,18 +447,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
       // Strain (and any event-driven trust/invalidation) accrues in the
       // engine's run config; mirror just those live fields back so the store
       // config stays live without reverting store-only settings.
-      const live = engine.configRef;
-      set({
-        config: {
-          ...get().config,
-          strain: live.strain,
-          trust: live.trust,
-          trustGovernment: live.trustGovernment,
-          trustPublicHealth: live.trustPublicHealth,
-          params: live.params,
-          interventions: live.interventions,
-        },
-      });
+      syncConfigFromEngine();
       const snapshot = engine.snapshot();
       history.record(engine.day, snapshot);
       const worldAfter = snapshot.aggregates.get("WORLD") ?? emptyEpi();
@@ -445,13 +471,12 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
       const step = autoResponseStep(get().config, engine.day, snapshot, detectedDay);
       if (step) {
         const config = applyIntervention(get().config, step.kind, step.startDay, step.strength);
-        engine.setInterventions(config.interventions);
         debugLog.info("response", "auto-response enacted", {
           kind: step.kind,
           strength: step.strength,
           day: engine.day,
         });
-        set({ config });
+        commitConfig(config);
       }
       const input = conditionInput();
       const condition = conditionOf(input);
@@ -815,8 +840,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
           entry.endDay,
           entry.severity,
         );
-        get().engine.setInterventions(next.interventions);
-        set({ config: next });
+        commitConfig(next);
       },
       setLevel: (level) => {
         debugLog.debug("view", "level", { level });
@@ -856,8 +880,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         const next = live
           ? removeIntervention(config, kind, from)
           : applyIntervention(config, kind, from, 0.7, endDay, rememberedSeverity.get(kind));
-        get().engine.setInterventions(next.interventions);
-        set({ config: next });
+        commitConfig(next);
       },
       issueDirective: (directiveId, source) => {
         const { engine, config, resolutions } = get();
@@ -896,12 +919,9 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
             : trustTarget === "government"
               ? { ...next, trustGovernment: trust }
               : { ...next, trustPublicHealth: trust };
-        engine.setInterventions(withCost.interventions);
-        if (trust !== current) engine.setTrustReservoir(trustTarget, trust);
         // Some orders also move strain: reassurance eases it, enforcement adds it.
         const strainBefore = withCost.strain ?? 0;
         const strainAfter = Math.max(0, strainBefore + (cost.strain ?? 0));
-        if (strainAfter !== strainBefore) engine.setStrain(strainAfter);
         const priced =
           strainAfter === strainBefore ? withCost : { ...withCost, strain: strainAfter };
         debugLog.info("response", "directive issued", { directiveId, patch: source.patch });
@@ -916,7 +936,8 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
           eventId: source.eventId,
           trustTarget,
         };
-        set({ config: priced, resolutions: [...resolutions, record] });
+        commitConfig(priced);
+        set({ resolutions: [...resolutions, record] });
         const branch = branchFor(directiveId);
         if (branch) get().recordThread(branch, day, source.eventId);
         get().resolveAfterDecision({ kind: "order", label: directive.label });
@@ -948,7 +969,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
       },
       setAutoResponse: (autoResponse) => {
         debugLog.info("response", "auto-response mode", { autoResponse });
-        set({ config: { ...get().config, autoResponse } });
+        commitConfig({ ...get().config, autoResponse });
       },
       loadScenario: (scenario) => {
         debugLog.info("scenario", "loaded", { seed: scenario.config.seed });
@@ -970,8 +991,6 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         const current = resolveTrust(config, "contact");
         const trust = Math.max(0, current - HOLD_TRUST_COST);
         const strain = (config.strain ?? 0) + HOLD_STRAIN_COST;
-        if (trust !== current) engine.setTrustReservoir("government", trust);
-        engine.setStrain(strain);
         debugLog.info("response", "event held", { eventId, trust, strain });
         set({
           resolutions: [
@@ -984,8 +1003,8 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
               label: "NO ORDER",
             },
           ],
-          config: { ...config, trustGovernment: trust, strain },
         });
+        commitConfig({ ...config, trustGovernment: trust, strain });
         get().resolveAfterDecision({ kind: "hold", label: "NO ORDER" });
       },
       setCompare: (a, b) => {
