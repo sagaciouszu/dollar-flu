@@ -220,7 +220,7 @@ export const STORIES: Record<StoryId, Story> = {
       },
       {
         id: "containment-ring-vax",
-        archiveId: "RSP-ANL-002",
+        archiveId: "COL-DOC-013",
         level: 1,
         patch: "US-NY",
         title: "Ring vaccination begins",

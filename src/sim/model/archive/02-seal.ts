@@ -45,6 +45,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
         "hospital-corridor",
         "oxygen-count",
         "nyc-active-100",
+        "first-death",
       ],
     },
     related: ["SEL-ANL-001", "SEL-ANL-003"],
@@ -135,6 +136,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
         "nyc-hospital-load-250",
         "ward-list",
         "stairwell-note",
+        "neighbour-block",
       ],
     },
     related: ["SEL-DOC-002"],
@@ -151,7 +153,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
     register: "human",
     provenance: "inference",
     subject: { kind: "place", id: "new-york" },
-    unlocks: { eventIds: ["hotline-log", "nyc-active-1k"] },
+    unlocks: { eventIds: ["hotline-log", "nyc-active-1k", "neighbour-door"] },
     related: ["SEL-DOC-002", "SEL-DOC-007"],
     sources: [
       src("section 4 (canon: symptoms across NYC; hospitals overwhelmed within days)"),
@@ -222,7 +224,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
     register: "human",
     provenance: "inference",
     subject: { kind: "place", id: "new-york" },
-    unlocks: { measureKinds: ["gatheringLimit"] },
+    unlocks: { eventIds: ["transit-union", "union-notice"], measureKinds: ["gatheringLimit"] },
     related: ["SEL-ANL-003", "AFT-DOC-012"],
     sources: [
       src("section 3 (canon: transit suspended and bridges barricaded)"),
@@ -268,7 +270,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
     provenance: "inference",
     subject: { kind: "place", id: "new-york" },
     unlocks: {
-      eventIds: ["field-hospital"],
+      eventIds: ["field-hospital", "us-deaths-100"],
       measureKinds: ["surge"],
     },
     related: ["SEL-DOC-009", "COL-ANL-001"],
@@ -438,7 +440,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
     register: "human",
     provenance: "inference",
     subject: { kind: "person", id: "walter-pryce" },
-    unlocks: {},
+    unlocks: { eventIds: ["vaccine-in-hand"] },
     flavour: true,
     related: ["SEL-DOC-017", "RSP-DOC-016"],
     sources: [
@@ -454,7 +456,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
     register: "analyst",
     provenance: "inference",
     subject: { kind: "place", id: "world" },
-    unlocks: {},
+    unlocks: { eventIds: ["world-deaths-100"] },
     flavour: true,
     related: ["SEL-ANL-001", "COL-ANL-003"],
     sources: [

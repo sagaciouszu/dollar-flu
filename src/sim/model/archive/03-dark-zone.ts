@@ -99,6 +99,13 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
         "checkpoint-incident",
         "unrest-guard-holds",
         "unrest-curfew-holds",
+        "protest",
+        "civil-order-watch",
+        "civil-unrest",
+        "riot-band",
+        "protest-unrest",
+        "unrest-riot-city",
+        "unrest-protest-city",
       ],
     },
     related: ["DRK-DOC-003", "AFT-DOC-004"],
@@ -216,7 +223,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
     register: "human",
     provenance: "inference",
     subject: { kind: "agency", id: "jtf" },
-    unlocks: { measureKinds: ["curfew"] },
+    unlocks: { eventIds: ["protest"], measureKinds: ["curfew"] },
     related: ["SEL-DOC-023", "DRK-ANL-015"],
     sources: [
       src("section 6 (canon: martial law and JTF command)"),
@@ -247,7 +254,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
     register: "analyst",
     provenance: "inference",
     subject: { kind: "place", id: "new-york" },
-    unlocks: {},
+    unlocks: { eventIds: ["confidence-falters", "strain-25", "strain-50"] },
     flavour: true,
     related: ["DRK-ANL-006", "DRK-DOC-013"],
     sources: [
@@ -297,7 +304,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
     register: "analyst",
     provenance: "inference",
     subject: { kind: "agency", id: "shd" },
-    unlocks: {},
+    unlocks: { eventIds: ["unrest-unanswered"] },
     flavour: true,
     related: ["DRK-ANL-005", "DRK-DOC-019"],
     sources: [
@@ -314,7 +321,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
     provenance: "inference",
     subject: { kind: "person", id: "walter-pryce" },
     unlocks: {
-      eventIds: ["hotel-beds"],
+      eventIds: ["hotel-beds", "rent-comes-due"],
     },
     flavour: true,
     related: ["SEL-DOC-017", "DRK-ANL-018"],
@@ -348,7 +355,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
     provenance: "inference",
     subject: { kind: "person", id: "amara-okafor" },
     unlocks: {
-      eventIds: ["clinic-stays-open"],
+      eventIds: ["clinic-stays-open", "nyc-deaths-10", "pharmacy-shutter"],
     },
     flavour: true,
     related: ["SEL-DOC-024", "DRK-ANL-006"],

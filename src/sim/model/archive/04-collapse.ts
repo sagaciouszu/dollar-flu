@@ -160,7 +160,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     register: "human",
     provenance: "inference",
     subject: { kind: "agency", id: "federal-court" },
-    unlocks: { eventIds: ["court-order", "court-appeal"] },
+    unlocks: { eventIds: ["court-order", "court-appeal", "court-invalidation"] },
     related: ["COL-DOC-004", "AFT-ANL-003"],
     sources: [
       src("section 7 (legal authority and emergency powers)"),
@@ -223,7 +223,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     provenance: "inference",
     subject: { kind: "place", id: "new-york" },
     unlocks: {
-      eventIds: ["morgue-night-shift"],
+      eventIds: ["morgue-night-shift", "morgue-union"],
     },
     flavour: true,
     related: ["COL-DOC-005", "COL-DOC-007"],
@@ -241,7 +241,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     provenance: "inference",
     subject: { kind: "agency", id: "who" },
     unlocks: {
-      eventIds: ["world-active-500m"],
+      eventIds: ["world-active-500m", "vaccine-release", "ring-vax"],
     },
     flavour: true,
     related: ["COL-ANL-003", "RSP-ANL-002"],
@@ -294,7 +294,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     register: "human",
     provenance: "inference",
     subject: { kind: "agency", id: "public-health-authority" },
-    unlocks: {},
+    unlocks: { eventIds: ["misinformation-wave"] },
     flavour: true,
     related: ["COL-DOC-009", "RSP-ANL-004"],
     sources: [
@@ -426,7 +426,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     register: "analyst",
     provenance: "inference",
     subject: { kind: "agency", id: "public-health-authority" },
-    unlocks: { eventIds: ["ward-rumour"] },
+    unlocks: { eventIds: ["ward-rumour", "gov-trust-low-20", "ph-trust-low-30"] },
     related: ["COL-ANL-014", "COL-DOC-009"],
     sources: [
       src("section 6 (canon: information and the response)"),

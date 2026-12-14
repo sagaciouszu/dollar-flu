@@ -564,20 +564,4 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
     ],
     body: 'Diary page, last entry, A. Okafor. "I went back to the ward today as a visitor. The nurse who met me was one I trained, and she was tired in the way I remember being tired. She asked if I missed it and I said no, and she laughed, and then she asked me what I thought about the new vaccine and I said I thought about it more than I wanted to. On the way out I passed the wall of photographs. Somebody had taped mine up. I took it down. I am not dead yet."',
   },
-  {
-    id: "AFT-DOC-033",
-    chapter: "06-aftermath",
-    timelineOrder: 27.7,
-    title: "Stringer's notebook, Chambers Street",
-    register: "human",
-    provenance: "inference",
-    subject: { kind: "place", id: "new-york" },
-    unlocks: { eventIds: ["protest-chant"] },
-    related: ["AFT-ANL-008", "AFT-DOC-004"],
-    sources: [
-      src("section 3 (quarantine friction and unrest in the sealed city)"),
-      "Research: epidemic protest and civil-order reporting",
-    ],
-    body: "Stringer's notebook, Chambers Street, one page, two hands. \"18:40, six deep at the barricade, and the chant is the same four words until the light goes. Two men in the middle are not chanting. They are passing water down the line and watching the corners, and one of them tells me the police have not moved because nobody has told them what to do. 19:10, a woman on the steps starts a different chant and the crowd takes it up because it scans better. 19:25, the line shifts one pace. Nobody throws anything. The last line is not mine: 'Whose city. Our city. Ask again tomorrow.'\"",
-  },
 ];

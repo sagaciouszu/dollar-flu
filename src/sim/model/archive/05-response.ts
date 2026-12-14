@@ -28,7 +28,13 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     provenance: "canon",
     subject: { kind: "strain", id: "green-poison" },
     unlocks: {
-      eventIds: ["vaccine-release", "ring-vax", "vaccine-protects", "vaccine-safety-shock"],
+      eventIds: [
+        "vaccine-release",
+        "ring-vax",
+        "vaccine-protects",
+        "vaccine-safety-shock",
+        "us-recovered-6",
+      ],
     },
     related: ["RSP-ANL-001", "BNK-ANL-003"],
     sources: [
@@ -62,7 +68,9 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     register: "analyst",
     provenance: "inference",
     subject: { kind: "agency", id: "public-health-authority" },
-    unlocks: { eventIds: ["misinformation-wave", "rumour-chain", "ph-trust-low-30"] },
+    unlocks: {
+      eventIds: ["misinformation-wave", "rumour-chain", "ph-trust-low-30", "rumour-correction"],
+    },
     related: ["RSP-ANL-002", "RSP-ANL-001"],
     sources: [
       src("section 6 (mass vaccination conducted under contested public messaging)"),
@@ -294,7 +302,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     register: "human",
     provenance: "inference",
     subject: { kind: "agency", id: "cera" },
-    unlocks: {},
+    unlocks: { eventIds: ["cera-field-memo"] },
     flavour: true,
     related: ["RSP-DOC-005", "RSP-ANL-027"],
     sources: [
@@ -439,7 +447,9 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     register: "analyst",
     provenance: "inference",
     subject: { kind: "agency", id: "public-health-authority" },
-    unlocks: {},
+    unlocks: {
+      eventIds: ["strain-75", "gov-trust-low-12", "ph-trust-low-20", "ph-trust-recovers-55"],
+    },
     flavour: true,
     related: ["RSP-ANL-004", "RSP-DOC-018"],
     sources: [
@@ -515,5 +525,21 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       "Research: informed consent in emergency research",
     ],
     body: 'Consent, retrial, handwritten addendum by a volunteer. "I read the form. I understand the first campaign did not work. I understand this one may not. I am 61 and I have grandchildren and I am doing this for the reason the form does not have a line for, which is that I want the ones after me to have something that works. If you are reading this after I am gone, take the data anyway. It is the only thing I can leave that someone can use." Signed with a name and a date.',
+  },
+  {
+    id: "RSP-DOC-032",
+    chapter: "05-response",
+    timelineOrder: 27.7,
+    title: "Stringer's notebook, Chambers Street",
+    register: "human",
+    provenance: "inference",
+    subject: { kind: "place", id: "new-york" },
+    unlocks: { eventIds: ["protest-chant"] },
+    related: ["AFT-ANL-008", "AFT-DOC-004"],
+    sources: [
+      src("section 3 (quarantine friction and unrest in the sealed city)"),
+      "Research: epidemic protest and civil-order reporting",
+    ],
+    body: "Stringer's notebook, Chambers Street, one page, two hands. \"18:40, six deep at the barricade, and the chant is the same four words until the light goes. Two men in the middle are not chanting. They are passing water down the line and watching the corners, and one of them tells me the police have not moved because nobody has told them what to do. 19:10, a woman on the steps starts a different chant and the crowd takes it up because it scans better. 19:25, the line shifts one pace. Nobody throws anything. The last line is not mine: 'Whose city. Our city. Ask again tomorrow.'\"",
   },
 ];
