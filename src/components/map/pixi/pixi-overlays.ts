@@ -140,9 +140,17 @@ function drawDivision(target: Container, data: MapData, scale: number): void {
     graphics.stroke();
     target.addChild(graphics);
   }
-  for (const zone of DIVISION_ZONES) {
+  // The zone anchors sit ~0.001 deg apart, so at screen size their name and
+  // coordinate lines would land on top of each other. Blocks are stacked
+  // downward from the topmost zone by a fixed screen offset, so the gap
+  // between them survives whatever zoom the map is at.
+  const blockPx = 40;
+  const stamps = DIVISION_ZONES.flatMap((zone) => {
     const point = projection(zone.label);
-    if (!point) continue;
+    return point ? [{ zone, point }] : [];
+  }).sort((a, b) => a.point[1] - b.point[1]);
+  for (const [index, { zone, point }] of stamps.entries()) {
+    const dy = (index * blockPx) / scale;
     const text = new Text({
       text: zone.short,
       style: new TextStyle({
@@ -155,7 +163,7 @@ function drawDivision(target: Container, data: MapData, scale: number): void {
     });
     text.anchor.set(0.5);
     text.scale.set(1 / scale);
-    text.position.set(point[0], point[1] - 7 / scale);
+    text.position.set(point[0], point[1] - 7 / scale + dy);
     target.addChild(text);
     // The stamp under the name: the same place as a coordinate. Diegetic, and
     // the one label a player can read back into a report.
@@ -170,7 +178,7 @@ function drawDivision(target: Container, data: MapData, scale: number): void {
     });
     coord.anchor.set(0.5);
     coord.scale.set(1 / scale);
-    coord.position.set(point[0], point[1] + 8 / scale);
+    coord.position.set(point[0], point[1] + 8 / scale + dy);
     target.addChild(coord);
   }
 }
