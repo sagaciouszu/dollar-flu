@@ -7,6 +7,7 @@ import {
   patchBreadcrumb,
   patchTier,
   prioritizeLabelIds,
+  regionLabelOptions,
   regionRows,
 } from "@/lib/regions";
 import { emptyEpi } from "@/sim/aggregate";
@@ -23,6 +24,27 @@ const PARAMS: DiseaseParams = {
   hospDays: 10,
   capacityPer100k: 100,
 };
+
+describe("regionLabelOptions", () => {
+  it("labels every level and opens more slots when zoomed in", () => {
+    expect(regionLabelOptions(0, 1).cap).toBe(8);
+    expect(regionLabelOptions(1, 1).cap).toBe(12);
+    expect(regionLabelOptions(2, 1).cap).toBe(5);
+    expect(regionLabelOptions(2, 2).cap).toBe(10);
+    expect(regionLabelOptions(2, 1).origin).toBeUndefined();
+    expect(regionLabelOptions(0, 1).origin).toBe("US");
+    expect(regionLabelOptions(1, 1).origin).toBe("US-NY");
+  });
+
+  it("returns all five boroughs from the level-2 cap", () => {
+    const boroughs = ["BK", "MN", "QN", "BX", "SI"].map((id) => ({
+      id,
+      active: 0,
+      population: 1,
+    }));
+    expect(prioritizeLabelIds(boroughs, regionLabelOptions(2, 1))).toHaveLength(5);
+  });
+});
 
 describe("prioritizeLabelIds", () => {
   const candidates = [

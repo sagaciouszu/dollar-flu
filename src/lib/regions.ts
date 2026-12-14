@@ -15,6 +15,18 @@ export interface LabelOptions {
 }
 
 /**
+ * Label budget per map level. Every level names its regions - the globe and
+ * the US board cap the list, the five boroughs all fit - and a closer zoom is
+ * allowed more. The origin slot keeps the outbreak's start named.
+ */
+export function regionLabelOptions(level: Level, k: number): LabelOptions {
+  return {
+    cap: (level === 0 ? 8 : level === 1 ? 12 : 5) * (k >= 1.6 ? 2 : 1),
+    origin: level === 0 ? "US" : level === 1 ? "US-NY" : undefined,
+  };
+}
+
+/**
  * Chooses which regions carry a text label on the map.
  *
  * Active cases lead the ranking, population breaks ties and carries the whole

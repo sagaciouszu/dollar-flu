@@ -18,6 +18,7 @@ import {
   type MapLabel,
   type MapLabelKind,
   prioritizeLabelIds,
+  regionLabelOptions,
 } from "@/lib/regions";
 import { viewToFrame, type ZoomView } from "@/lib/zoom";
 import { activeOf } from "@/sim/aggregate";
@@ -283,13 +284,7 @@ export function useMapData({
   // Same labeling convention at every level: name what the view actually shows
   // - the busiest regions first, then the most populous - plus the origin.
   const labelIds: PatchId[] = useMemo(
-    () =>
-      level < 2
-        ? prioritizeLabelIds(nodeStats, {
-            cap: (level === 0 ? 8 : 12) * (view.k >= 1.6 ? 2 : 1),
-            origin: level === 0 ? "US" : "US-NY",
-          })
-        : [],
+    () => prioritizeLabelIds(nodeStats, regionLabelOptions(level, view.k)),
     [level, nodeStats, view.k],
   );
 
