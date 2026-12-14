@@ -176,7 +176,9 @@ function drawDivision(target: Container, data: MapData, scale: number): void {
 }
 
 function drawReticle(target: Container, data: MapData, selected: PatchId, scale: number): void {
-  const point = data.centroids.get(selected);
+  const centroid = data.centroids.get(selected);
+  if (!centroid) return;
+  const point = data.projection(centroid);
   if (!point) return;
   const r = 10 / scale;
   const tick = 4 / scale;

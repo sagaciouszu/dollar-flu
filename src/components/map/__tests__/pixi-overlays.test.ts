@@ -47,8 +47,14 @@ describe("drawPixiOverlays", () => {
   });
 
   it("draws the selection reticle on the selected region", () => {
+    // A non-identity projection: the centroid is lon/lat and must be projected.
+    const shifted = Object.assign(
+      (point: [number, number]) => [point[0] * 2, point[1] + 100] as [number, number],
+      { path: () => "", graticule: () => "", contextPath: () => () => {} },
+    );
     const selected = {
       ...data,
+      projection: shifted,
       centroids: new Map([["US-NY", [40, 50]]]),
     } as unknown as MapData;
     const container = fakeContainer();
@@ -62,8 +68,8 @@ describe("drawPixiOverlays", () => {
     });
     expect(container.children).toHaveLength(2);
     const reticle = container.children[1] as { position: { x: number; y: number } };
-    expect(reticle.position.x).toBe(40);
-    expect(reticle.position.y).toBe(50);
+    expect(reticle.position.x).toBe(80);
+    expect(reticle.position.y).toBe(150);
   });
 
   it("draws nothing at a zero scale", () => {
