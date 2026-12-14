@@ -582,7 +582,7 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     description:
       "Agency-wide: send the next allocation to the boroughs with the highest attack rate instead of the best sites. Coverage rises where the outbreak is. The sites that lose doses will say so",
     scope: "agency",
-    intervention: { kind: "massVax", strength: 0.5 },
+    intervention: { kind: "massVax", strength: 0.35 },
     trustDelta: 0.03,
   },
   "deputise-the-pharmacists": {
