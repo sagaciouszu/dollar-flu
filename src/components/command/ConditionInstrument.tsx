@@ -133,7 +133,7 @@ function ConditionReadout({ condition }: { condition: ConditionState }) {
         </span>
         {/* Static text: the day beat owns the announcement and the collapse
             banner owns imminent/collapsed, so the rail never re-announces. */}
-        <span className="hud-title min-w-0 text-lg leading-none font-semibold">
+        <span className="condition-word hud-title min-w-0 text-lg leading-none font-semibold">
           {condition.label}
         </span>
       </div>
@@ -211,7 +211,7 @@ function ConditionChipReadout({
       <span aria-hidden="true" className="shrink-0">
         {condition.glyph}
       </span>
-      <span className="truncate">{condition.label}</span>
+      <span className="condition-word truncate">{condition.label}</span>
     </span>
   );
 }

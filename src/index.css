@@ -216,12 +216,14 @@
   body {
     @apply bg-background text-foreground;
     font-weight: 500;
-    /* SHD shell: a faint tactical grid with a warm glow falling from the command bar. */
+    /* SHD shell: a faint tactical grid, a warm glow falling from the command
+       bar, and the condition's red bleed (0 at the ordinary watch). */
     background-image:
+      radial-gradient(ellipse 120% 90% at 50% 0%, rgb(255 59 59 / var(--shift-bleed, 0)) 0%, transparent 60%),
       radial-gradient(ellipse 90% 50% at 50% 0%, rgb(255 127 0 / 0.09), transparent 70%),
       linear-gradient(rgb(244 255 255 / 0.03) 1px, transparent 1px),
       linear-gradient(90deg, rgb(244 255 255 / 0.03) 1px, transparent 1px);
-    background-size: auto, 44px 44px, 44px 44px;
+    background-size: auto, auto, 44px 44px, 44px 44px;
     background-attachment: fixed;
     }
   html {
@@ -921,4 +923,68 @@ h3 {
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* ── Condition-driven theme shift ─────────────────────────────────────────
+   The ordinary watch is Cold File and collapse is Blackout; ThemeShift writes
+   the interpolated palette and the --shift-* scalars onto :root
+   (src/lib/theme-shift.ts). These rules only consume them: the red bleed sits
+   in the ground (body above), the condition word glows, the map softens, and
+   one attention pulse marks a worsening rung or an interrupt. */
+.shift-soften {
+  filter: blur(calc(0.6px * var(--shift-blur, 0)));
+}
+
+.condition-word {
+  text-shadow: 0 0 calc(14px * var(--shift-glow, 0)) rgb(255 59 59 / 0.55);
+}
+
+/* One shot per change: opacity and transform only, never a loop. */
+.shift-pulse {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 120% 80% at 50% 0%,
+      rgb(255 59 59 / calc(0.16 + 0.22 * var(--shift-glow, 0))),
+      transparent 62%
+    ),
+    radial-gradient(
+      ellipse 120% 70% at 50% 100%,
+      rgb(255 59 59 / calc(0.08 + 0.14 * var(--shift-glow, 0))),
+      transparent 65%
+    );
+  animation: shift-pulse 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: opacity, transform;
+}
+
+@keyframes shift-pulse {
+  0% {
+    opacity: 0;
+    transform: scale(1);
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.035);
+  }
+}
+
+/* Reduced motion: no pulse and no blur; the palette still swaps, instantly. */
+@media (prefers-reduced-motion: reduce) {
+  .shift-soften {
+    filter: none;
+  }
+  .shift-pulse {
+    display: none;
+    animation: none;
+  }
+}
+
+:root[data-shift-motion="reduced"] .shift-soften {
+  filter: none;
 }

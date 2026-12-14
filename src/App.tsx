@@ -13,6 +13,7 @@ import { RunVerdict } from "@/components/command/RunVerdict";
 import { StatusChipRow } from "@/components/command/StatusChipRow";
 import { StatusRail } from "@/components/command/StatusRail";
 import { TeamStrip } from "@/components/command/TeamStrip";
+import { ThemeShift } from "@/components/command/ThemeShift";
 import { useAudioEffects } from "@/components/command/useAudioEffects";
 import { ArchiveOverlay } from "@/components/dashboard/ArchiveOverlay";
 import { EventHero } from "@/components/dashboard/EventDossier";
@@ -214,6 +215,7 @@ function AppShell() {
 
   return (
     <TooltipProvider delay={0}>
+      <ThemeShift reducedMotion={reducedMotion} />
       <HudOverlay />
       <a
         href="#main"

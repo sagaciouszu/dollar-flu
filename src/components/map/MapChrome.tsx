@@ -178,7 +178,7 @@ export function MapChrome({
         ) : (
           <div
             ref={containerRef}
-            className="map-field relative min-h-0 flex-1 border border-border/40"
+            className="map-field shift-soften relative min-h-0 flex-1 border border-border/40"
           >
             <span className="shd-corner hud-map-corner shd-corner-tl" aria-hidden="true" />
             <span className="shd-corner hud-map-corner shd-corner-tr" aria-hidden="true" />
