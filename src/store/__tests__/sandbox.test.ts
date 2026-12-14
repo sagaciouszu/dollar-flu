@@ -780,6 +780,33 @@ it("delivers a scheduled follow-up on its due day, names the choice, and never r
   ).toHaveLength(1);
 });
 
+it("keeps the event log in arrival order across delivered follow-ups", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  store.getState().start(PRESETS.extrapolated);
+  store.setState({
+    threads: recordChoice(store.getState().threads, {
+      flagId: "ordered-measure",
+      label: "Ordered measure",
+      day: 0,
+      duration: { kind: "permanent" },
+      sourceEventId: "e-ordered",
+      followUps: [
+        {
+          id: "ordered-follow-up",
+          afterDays: 1,
+          title: "Filed on time",
+          body: "",
+          severity: "info",
+          level: 2,
+        },
+      ],
+    }),
+  });
+  store.getState().advanceDays(5);
+  const days = store.getState().events.map((entry) => entry.day);
+  expect(days).toEqual([...days].sort((a, b) => a - b));
+});
+
 it("unlocks the archive entry of a delivered follow-up", () => {
   const store = createSandboxStore({ seed: () => 7 });
   store.getState().start(PRESETS.canon);

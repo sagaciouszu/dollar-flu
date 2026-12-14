@@ -132,8 +132,6 @@ interface RunState {
   archiveActivated: ReadonlySet<string>;
   /** Choice flags, scheduled follow-ups and open promises; resets with the run. */
   threads: ThreadState;
-  /** Follow-ups already delivered as events, merged after the engine's own. */
-  threadEvents: EventRecord[];
   /** The last resolved day's deltas for the post-step report; cleared by dismiss. */
   lastStep: StepDelta | null;
   /** New arrivals not yet read in the dossier, oldest first; the log keeps all. */
@@ -288,7 +286,6 @@ function freshRun(config: RunConfig): RunState {
     // from the start; advanceOneDay grows the set from later arrivals.
     archiveActivated,
     threads: EMPTY_THREADS,
-    threadEvents: [],
     arrivalQueue: [],
     lastArrival: null,
     lastCallout: null,
@@ -393,9 +390,9 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
       // Branch follow-ups come due on the engine day: deliver each id once,
       // drop it from the pending list, and queue it beside the day's arrivals.
       const delivery = deliverDue(get().threads, engine.day);
-      const threadEvents = delivery.delivered.map((entry) => deliveredEvent(entry, engine.day));
+      const followUps = delivery.delivered.map((entry) => deliveredEvent(entry, engine.day));
       const archiveActivated = new Set(get().archiveActivated);
-      for (const event of [...arrived, ...threadEvents]) {
+      for (const event of [...arrived, ...followUps]) {
         if (event.archiveId) archiveActivated.add(event.archiveId);
       }
       mergeArchiveUnlocks(archiveActivated);
@@ -434,12 +431,11 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         ? null
         : firstIntro({ strain: input.strain, cash: input.cash }, get().introduced);
       const active = activeOf(worldAfter);
-      const freshArrivals = [...arrived, ...threadEvents];
+      const freshArrivals = [...arrived, ...followUps];
       const announced = freshArrivals[freshArrivals.length - 1] ?? null;
       set({
         day: engine.day,
-        events: [...engine.events(), ...get().threadEvents, ...threadEvents],
-        threadEvents: [...get().threadEvents, ...threadEvents],
+        events: [...get().events, ...arrived, ...followUps],
         threads: delivery.state,
         detectedDay,
         archiveActivated,
@@ -472,7 +468,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
           hospitalizedDelta: worldAfter.h - worldBefore.h,
           deaths: worldAfter.d,
           deathsDelta: worldAfter.d - worldBefore.d,
-          newEvents: arrived.length + threadEvents.length,
+          newEvents: arrived.length + followUps.length,
           ...(cause === undefined ? {} : { cause }),
         },
       });
