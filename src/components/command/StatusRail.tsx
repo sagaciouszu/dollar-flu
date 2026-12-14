@@ -122,7 +122,6 @@ export function StatusRail() {
   const trend = TREND[loadTrend];
   // Ties keep the ladder's own rule: public health is the lower reservoir.
   const governmentBinding = trustGovernment < trustPublicHealth;
-  const bindingTrust = Math.min(trustGovernment, trustPublicHealth);
   const strainState = strainMeta(strain);
   const cashState = CASH_META[cash];
   const config = useSandbox((s) => s.config);
@@ -147,20 +146,9 @@ export function StatusRail() {
           <ResourceCell
             label="Beds"
             hint={HINTS.beds}
-            value={`${percent(hospitalLoad)} ${trend.glyph}`}
+            value={percent(hospitalLoad)}
             meter={hospitalLoad}
             tone={LOAD_STATUS[loadStatus].tone}
-          />
-          <ResourceCell
-            label="Trust"
-            hint={HINTS.trust}
-            detail={{
-              term: "public-health trust",
-              hint: "This trust pays for vaccination, isolation and hospital measures. Government trust pays for closures, curfews and enforcement.",
-            }}
-            value={percent(bindingTrust)}
-            meter={bindingTrust}
-            tone={bindingTrust <= 0.25 ? "danger" : bindingTrust <= 0.4 ? "warning" : "default"}
           />
           <ResourceCell
             label="Strain"

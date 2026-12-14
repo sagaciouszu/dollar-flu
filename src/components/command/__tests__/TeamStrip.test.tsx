@@ -8,3 +8,11 @@ it("names the four SHD desks with a status word", () => {
   }
   expect(screen.getAllByText(/NOMINAL|STRAINED|CRITICAL|OFFLINE/).length).toBeGreaterThanOrEqual(4);
 });
+
+it("keeps the numeric metrics in the status rail, not the strip", () => {
+  render(<TeamStrip />);
+  // The rail already prints beds, trust, strain, cash and civil order.
+  expect(screen.queryByText(/% BEDS/)).not.toBeInTheDocument();
+  expect(screen.queryByText(/FILES/)).not.toBeInTheDocument();
+  expect(screen.queryByText(/^NORMAL$|^HOARD$|^RUN$/)).not.toBeInTheDocument();
+});

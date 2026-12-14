@@ -17,7 +17,8 @@ const GLYPH = { nominal: "●", strained: "▲", critical: "■", offline: "○"
  * The four SHD desks, each grading one pressure the run already carries:
  * intel from archive intake, medical from bed load, civil authority from
  * unrest, logistics from cash. A thin board-width strip above the operations
- * deck. Status is always a glyph plus a word.
+ * deck. Status is always a glyph plus a word; the numbers live in the status
+ * rail, so the strip never repeats them.
  */
 export function TeamStrip() {
   const { hospitalLoad, strain, trustGovernment, activeShare, cash, condition, militarized } =
@@ -45,10 +46,9 @@ export function TeamStrip() {
           <InfoTip hint={team.role + ". " + team.note} side="top">
             <span className="hud-title text-xs">{team.callsign}</span>
           </InfoTip>
-          <span className="min-w-0 flex-1 truncate font-data text-xs text-muted-foreground">
-            {team.metric}
-          </span>
-          <span className={"shrink-0 font-data text-xs tracking-widest " + TONE_TEXT[team.tone]}>
+          <span
+            className={"ml-auto shrink-0 font-data text-xs tracking-widest " + TONE_TEXT[team.tone]}
+          >
             {team.word}
           </span>
         </div>

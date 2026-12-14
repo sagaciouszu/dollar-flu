@@ -85,6 +85,19 @@ describe("StatusRail", () => {
     expect(screen.queryByText(/public.health.*lowest/i)).not.toBeInTheDocument();
   });
 
+  it("keeps one numeric home for each trust reservoir", () => {
+    render(<StatusRail />);
+    // Government 30% and public health 70% appear once each, in the detail block.
+    expect(screen.getAllByText("30%")).toHaveLength(1);
+    expect(screen.getAllByText("70%")).toHaveLength(1);
+  });
+
+  it("leaves the bed-load trend to the capacity block", () => {
+    const { container } = render(<StatusRail />);
+    const beds = container.querySelector('[data-resource="beds"]');
+    expect(beds?.textContent).not.toMatch(/[▲▼·]/);
+  });
+
   it("shows the condition and the resource summary", () => {
     render(<StatusRail />);
     // Trust is banded, not projected: the start is strained, not imminent.
