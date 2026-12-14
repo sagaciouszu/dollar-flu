@@ -31,6 +31,24 @@ it("cannot lift the inoculation mandate once ordered", () => {
   expect(store.getState().config.interventions.some((i) => i.kind === "mandatoryVax")).toBe(true);
 });
 
+it("lets the inoculation mandate act for its court window before it can be struck", () => {
+  const store = createSandboxStore({ seed: () => 5 });
+  store.getState().start(PRESETS.canon);
+  store.getState().issueDirective("order-mandatory-vax", { eventId: "evt-mandate", level: 1 });
+  const start = store
+    .getState()
+    .config.interventions.find((entry) => entry.kind === "mandatoryVax")?.startDay;
+  expect(start).toBeDefined();
+  const standing = () =>
+    store.getState().config.interventions.some((entry) => entry.kind === "mandatoryVax");
+  while (store.getState().day < (start ?? 0) + 14) store.getState().stepOnce();
+  expect(store.getState().day).toBe((start ?? 0) + 14);
+  expect(standing()).toBe(true);
+  store.getState().stepOnce();
+  expect(store.getState().day).toBe((start ?? 0) + 15);
+  expect(standing()).toBe(false);
+});
+
 it("introduces a system once, staged, and never repeats it", () => {
   const store = createSandboxStore({ seed: () => 3 });
   store.getState().start(PRESETS.canon);

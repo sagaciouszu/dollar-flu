@@ -129,6 +129,22 @@ describe("new event detectors", () => {
     expect(court[0]?.invalidatesInstance).toBe(true);
   });
 
+  it("gives a legality-3 measure a minimum run before the court strikes it", () => {
+    const mandate: Intervention = {
+      kind: "mandatoryVax",
+      startDay: 100,
+      strength: 1,
+      severity: { restriction: 3, enforcement: 3, legality: 3, coverage: 0.9 },
+    };
+    const courtAt = (day: number) =>
+      firedRecords(contextWith({ day, entries: [mandate] })).filter(
+        (event) => event.id === "court-invalidation",
+      );
+    expect(courtAt(100 + 14 - 1)).toHaveLength(0);
+    expect(courtAt(100 + 14)).toHaveLength(1);
+    expect(courtAt(100 + 14)[0]?.instanceKey).toBe("mandatoryVax:100");
+  });
+
   it("misinformation-wave cuts public-health trust and pauses mass-vax at strength 0 for 21 days", () => {
     const ctx = contextWith({
       trustGovernment: 0.9,

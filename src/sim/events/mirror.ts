@@ -1,6 +1,6 @@
 import { activeOf } from "@/sim/aggregate";
 import { DEFAULT_TRUST } from "@/sim/resources";
-import type { PatchId } from "@/sim/types";
+import type { Intervention, PatchId } from "@/sim/types";
 import type { EventContext, EventDef } from "./runtime";
 import {
   civilOrderOf,
@@ -14,6 +14,13 @@ import {
   publicHealthTrustOf,
   worldCasesFalling,
 } from "./runtime";
+
+export const COURT_MIN_MEASURE_DAYS = 14;
+
+const courtExposed = (ctx: EventContext, entry: Intervention): boolean =>
+  entry.severity?.legality === 3 &&
+  isActiveEntry(ctx, entry) &&
+  ctx.day - entry.startDay >= COURT_MIN_MEASURE_DAYS;
 
 const activeAt = (ctx: EventContext, id: PatchId, value: number): boolean =>
   activeOf(ctx.aggregate(id)) >= value;
@@ -660,14 +667,11 @@ export const MIRROR_EVENTS: EventDef[] = [
     instances: (ctx) => [
       ...new Set(
         (ctx.entries ?? [])
-          .filter((entry) => entry.severity?.legality === 3 && isActiveEntry(ctx, entry))
+          .filter((entry) => courtExposed(ctx, entry))
           .map((entry) => entry.kind + ":" + entry.startDay),
       ),
     ],
-    when: (ctx) =>
-      (ctx.entries ?? []).some(
-        (entry) => entry.severity?.legality === 3 && isActiveEntry(ctx, entry),
-      ),
+    when: (ctx) => (ctx.entries ?? []).some((entry) => courtExposed(ctx, entry)),
     effects: { trustGovernment: -0.05 },
     invalidatesInstance: true,
   },
