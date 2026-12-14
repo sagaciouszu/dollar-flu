@@ -13,6 +13,9 @@ const NODE_H = 24;
 const NODE_W = 174;
 const HEADER_H = 24;
 
+/** Most entries the graph draws at once; search narrows it past this. */
+export const GRAPH_ENTRY_LIMIT = 60;
+
 /**
  * The archive as an intel graph: chapters are columns, entries stack inside
  * them, and a related id draws an edge between two activated entries. Nodes
@@ -21,8 +24,9 @@ const HEADER_H = 24;
  * spoils a sealed entry.
  */
 export function ArchiveGraph({ entries, selectedId, onSelect }: ArchiveGraphProps) {
+  const shown = entries.slice(0, GRAPH_ENTRY_LIMIT);
   const columns = new Map<string, ArchiveEntry[]>();
-  for (const entry of entries) {
+  for (const entry of shown) {
     const column = columns.get(entry.chapter) ?? [];
     column.push(entry);
     columns.set(entry.chapter, column);
@@ -44,7 +48,7 @@ export function ArchiveGraph({ entries, selectedId, onSelect }: ArchiveGraphProp
     to: { x: number; y: number };
   }> = [];
   const seen = new Set<string>();
-  for (const entry of entries) {
+  for (const entry of shown) {
     for (const related of entry.related ?? []) {
       const to = position.get(related);
       const from = position.get(entry.id);
@@ -58,6 +62,11 @@ export function ArchiveGraph({ entries, selectedId, onSelect }: ArchiveGraphProp
 
   return (
     <div className="max-h-[min(60vh,28rem)] min-w-0 overflow-auto">
+      {entries.length > shown.length && (
+        <p className="hud-meta hud-meta-sub mb-1">
+          {shown.length} of {entries.length} entries drawn - search to narrow the graph.
+        </p>
+      )}
       <div className="relative" style={{ width, height }}>
         <svg
           width={width}
@@ -87,7 +96,7 @@ export function ArchiveGraph({ entries, selectedId, onSelect }: ArchiveGraphProp
             {id.replace(/^\d+-/, "").replace(/-/g, " ")}
           </span>
         ))}
-        {entries.map((entry) => {
+        {shown.map((entry) => {
           const at = position.get(entry.id);
           if (!at) return null;
           const selected = entry.id === selectedId;

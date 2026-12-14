@@ -1,8 +1,8 @@
+import { activeOf } from "@/sim/aggregate";
 import { DEFAULT_TRUST } from "@/sim/resources";
 import type { PatchId } from "@/sim/types";
 import type { EventContext, EventDef } from "./runtime";
 import {
-  activeOf,
   civilOrderOf,
   compact,
   countPatches,

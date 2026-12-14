@@ -8,6 +8,7 @@ import { type ConditionInput, conditionOf } from "@/lib/condition";
 import { debugLog } from "@/lib/debug-log";
 import { eventKey } from "@/lib/event-key";
 import { applyIntervention, removeIntervention } from "@/lib/interventions";
+import { inActZero } from "@/lib/pacing";
 import { levelForRegion } from "@/lib/regions";
 import { cloneConfig, newSeed, withFreshSeed } from "@/lib/run-identity";
 import { kpis } from "@/lib/series";
@@ -616,6 +617,11 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         // Playing from a reviewed day means resuming live, not replaying from
         // the past: the engine only moves forward.
         const { day, engine } = get();
+        // Act 0 is read one beat at a time: the continuous clock stays off.
+        if (inActZero(engine.day)) {
+          set({ playing: false, held: false });
+          return;
+        }
         set(
           day < engine.day
             ? { playing: true, held: false, day: engine.day }
@@ -646,6 +652,9 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
       resolveAfterDecision: (cause) => {
         const { autoAdvance, held, runEnd, day, engine } = get();
         if (!autoAdvance || held || runEnd !== null || day < engine.day) return;
+        // Act 0 never leaves the continuous clock on, even as the decision
+        // resolves its one day.
+        if (inActZero(day)) set({ playing: false });
         // Exactly one day: the decision resolves its beat, then the clock
         // waits for the next arrival instead of running on.
         advance(1, cause);

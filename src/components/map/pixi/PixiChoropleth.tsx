@@ -245,9 +245,7 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
     const eventLayer = eventRef.current;
     if (eventLayer) {
       const arc = mapData?.eventArc ?? null;
-      const key = arc
-        ? `${arc.from[0]},${arc.from[1]}>${arc.to[0]},${arc.to[1]}:${arc.severity}`
-        : null;
+      const key = arc ? `${arc.from[0]},${arc.from[1]}>${arc.to[0]},${arc.to[1]}` : null;
       if (key !== eventKeyRef.current) {
         eventKeyRef.current = key;
         eventRingRef.current = arc ? drawPixiEvent({ container: eventLayer, arc, scale }) : null;

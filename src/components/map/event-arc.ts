@@ -1,11 +1,10 @@
-import type { EventRecord, EventSeverity, PatchId } from "@/sim/types";
+import type { EventRecord, PatchId } from "@/sim/types";
 
 export interface EventArc {
   /** The patch the outbreak started in: the arc's source. */
   from: PatchId;
   /** The patch the open event sits on: the arc's target. */
   to: PatchId;
-  severity: EventSeverity;
 }
 
 /**
@@ -15,5 +14,5 @@ export interface EventArc {
  */
 export function eventArcFor(event: EventRecord | null, origin: PatchId): EventArc | null {
   if (!event?.patch) return null;
-  return { from: origin, to: event.patch, severity: event.severity };
+  return { from: origin, to: event.patch };
 }

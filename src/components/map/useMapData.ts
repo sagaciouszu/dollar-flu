@@ -146,7 +146,6 @@ export interface UseMapDataProps {
 export interface ProjectedEventArc {
   from: [number, number];
   to: [number, number];
-  severity: EventSeverity;
 }
 
 export interface MapData {
@@ -435,7 +434,7 @@ export function useMapData({
     if (!from || !to) return null;
     const a = projection(from);
     const b = projection(to);
-    return a && b ? { from: a, to: b, severity: eventArc.severity } : null;
+    return a && b ? { from: a, to: b } : null;
   }, [eventArc, centroids, projection]);
 
   return {

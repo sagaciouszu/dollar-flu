@@ -1,5 +1,6 @@
+import { activeOf } from "@/sim/aggregate";
 import type { EventDef } from "./runtime";
-import { activeOf, compact, governmentTrustOf, publicHealthTrustOf } from "./runtime";
+import { compact, governmentTrustOf, publicHealthTrustOf } from "./runtime";
 
 export const DECISION_EVENTS: EventDef[] = [
   {

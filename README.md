@@ -46,10 +46,17 @@ bun run dev        # http://localhost:5173
 A custom SHD interface kit (`src/components/shd/kit/`, on Base UI primitives) renders the
 command bar, map instruments, feed, dossier and archive as field-terminal instruments.
 
-- `Space` - play / pause
+- `Space` - hold the clock, or resume it (autoplay and the post-decision step)
 - `Right arrow` - step one day
 - `1`–`4` - speed (1 / 4 / 16 / 64 days per tick)
 - `Escape` - close archive, then dossier, then map focus, then clear selection
+
+Settings live in **Controls**:
+
+- **Auto-advance** - resolve one day after an order or a hold (on by default; `Space`
+  holds it, and act 0 reads one beat at a time).
+- **Auto-pause** - hold autoplay on an interrupt or a collapsing condition.
+- **Text scale** - 100%, 112.5% or 125%: type grows while the layout keeps its widths.
 
 Entertainment-grade model, not policy advice. Inspired by _Tom Clancy's The Division_; not
 affiliated with it.

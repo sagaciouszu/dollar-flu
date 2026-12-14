@@ -1,5 +1,6 @@
 import { conditionOf } from "@/lib/condition";
 import { eventKey } from "@/lib/event-key";
+import { ACT_ZERO_WINDOW } from "@/lib/pacing";
 import { CURRENT_VERSION } from "@/lib/scenario";
 import { INTERRUPT_BUDGET_KEY } from "@/lib/settings";
 import { MAX_ACTIVE_PROMISES, RENEGOTIATION_DAYS, recordChoice } from "@/lib/threads";
@@ -324,10 +325,30 @@ it("clears the post-step report when the player seeks to another day", () => {
 
 it("pauses autoplay when stepping a day", () => {
   const store = createSandboxStore({ seed: () => 7 });
+  store.getState().advanceDays(8);
   store.getState().play();
   store.getState().stepPrimary();
   expect(store.getState().playing).toBe(false);
+  expect(store.getState().day).toBe(9);
+});
+
+it("keeps continuous autoplay off through the act-0 window", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  store.getState().start(PRESETS.canon);
+  store.getState().play();
+  expect(store.getState().playing).toBe(false);
+  store.getState().advanceDays(ACT_ZERO_WINDOW.lastDay + 1);
+  store.getState().play();
+  expect(store.getState().playing).toBe(true);
+  store.getState().pause();
+});
+
+it("resolves the post-decision day without leaving autoplay on in act 0", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  store.setState({ playing: true });
+  store.getState().holdEvent("e1");
   expect(store.getState().day).toBe(1);
+  expect(store.getState().playing).toBe(false);
 });
 
 it("recognises a decision that must stop autoplay", () => {
@@ -363,8 +384,8 @@ it("defaults auto-pause on and lets the player turn it off", () => {
 it("auto-pauses autoplay when the condition is collapsing", () => {
   const store = createSandboxStore({ seed: () => 7 });
   store.getState().start({ ...PRESETS.canon, trust: 0, trustGovernment: 0, trustPublicHealth: 0 });
-  // Days 4-5 are quiet, so only the collapsing condition can stop the clock.
-  store.getState().advanceDays(4);
+  // Days after the opening are quiet, so only the collapsing condition can stop the clock.
+  store.getState().advanceDays(8);
   store.getState().play();
   store.getState().advanceDays(1);
   expect(store.getState().playing).toBe(false);
@@ -393,6 +414,7 @@ it("reads the saved interruption budget when auto-pausing", () => {
   try {
     const store = createSandboxStore({ seed: () => 7 });
     store.getState().start(PRESETS.canon);
+    store.getState().advanceDays(8);
     store.getState().play();
     store.getState().advanceDays(3);
     // Day 3 carries a decision and an archive-linked warning; with every
@@ -411,6 +433,7 @@ it("interrupts for a category the saved budget enables", () => {
   try {
     const store = createSandboxStore({ seed: () => 7 });
     store.getState().start(PRESETS.canon);
+    store.getState().advanceDays(8);
     store.getState().play();
     // No world-shaking event runs on day zero: walk to the first archive-linked
     // arrival, which is lore-tier. With decisions off, only the lore flag can
@@ -570,7 +593,7 @@ it("resets activated entries when the config restarts the run", () => {
 it("opens the newest interrupt-tier arrival in the dossier when autoplay pauses", () => {
   const store = createSandboxStore({ seed: () => 7 });
   store.getState().start(PRESETS.canon);
-  store.getState().play();
+  store.setState({ playing: true });
   store.getState().advanceDays(3);
   expect(store.getState().playing).toBe(false);
   const opened = store.getState().dossierEvent;
@@ -587,7 +610,7 @@ it("leaves an already-open dossier alone when an interrupt pauses autoplay", () 
   const first = store.getState().events[0];
   expect(first).toBeDefined();
   store.getState().openDossier(eventKey(first!));
-  store.getState().play();
+  store.setState({ playing: true });
   store.getState().advanceDays(3);
   expect(store.getState().playing).toBe(false);
   expect(store.getState().dossierEvent).toBe(eventKey(first!));

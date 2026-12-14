@@ -46,6 +46,7 @@ it("shows the date, day and speed controls", () => {
 });
 
 it("holds the speed controls until autoplay is on", async () => {
+  useSandbox.getState().advanceDays(8);
   render(<CommandBar />);
   expect(screen.getByRole("button", { name: /speed 4/i })).toBeDisabled();
   await userEvent.click(screen.getByRole("button", { name: /play autoplay/i }));

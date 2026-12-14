@@ -48,6 +48,36 @@ it("does not linger: the beat clears itself", () => {
   expect(useSandbox.getState().lastArrival).toBeNull();
 });
 
+it("holds the beat while focus is inside it", () => {
+  vi.useFakeTimers();
+  useSandbox.setState({ lastArrival: arrival() });
+  render(<TransmissionBanner />);
+  const open = screen.getByRole("button", { name: /open/i });
+  fireEvent.focus(open);
+  act(() => vi.advanceTimersByTime(ARRIVAL_BEAT_MS * 2));
+  expect(screen.getByLabelText("Incoming transmission")).toBeInTheDocument();
+  fireEvent.blur(open);
+  act(() => vi.advanceTimersByTime(ARRIVAL_BEAT_MS));
+  expect(screen.queryByLabelText("Incoming transmission")).not.toBeInTheDocument();
+});
+
+it("restores focus to the next action when a focused beat is acknowledged", () => {
+  useSandbox.setState({ lastArrival: arrival() });
+  render(
+    <>
+      <TransmissionBanner />
+      <button type="button" aria-label="Advance day">
+        Advance
+      </button>
+    </>,
+  );
+  const ack = screen.getByRole("button", { name: /ack/i });
+  act(() => ack.focus());
+  fireEvent.click(ack);
+  expect(screen.queryByLabelText("Incoming transmission")).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Advance day" })).toHaveFocus();
+});
+
 it("opens the arrival and clears the beat", () => {
   useSandbox.setState({ lastArrival: arrival() });
   render(<TransmissionBanner />);

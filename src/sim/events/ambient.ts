@@ -1,8 +1,8 @@
+import { activeOf } from "@/sim/aggregate";
 import { DEFAULT_TRUST } from "@/sim/resources";
 import type { InterventionKind } from "@/sim/types";
 import type { EventContext, EventDef } from "./runtime";
 import {
-  activeOf,
   compact,
   endedTravelRecently,
   governmentTrustOf,
@@ -48,7 +48,7 @@ const AMBIENT_LEGACY_EVENTS: EventDef[] = [
     title: "Protests against the restrictions",
     body: 'Street interview, Lower Manhattan: "Sustained restrictions and sinking confidence spill into the streets. The crowds demand the measures be lifted or softened."',
     severity: "warning",
-    repeat: { cooldownDays: 30 },
+    repeat: { cooldownDays: 30, max: 4 },
     when: (ctx) => (ctx.strain ?? 0) > 60 && (ctx.trustGovernment ?? DEFAULT_TRUST) < 0.3,
     effects: { trustGovernment: -0.02 },
     stats: (ctx) => [
@@ -148,7 +148,7 @@ const AMBIENT_LEGACY_EVENTS: EventDef[] = [
     severity: "danger",
     nature: "emergent",
     requires: ["protest"],
-    repeat: { cooldownDays: 45 },
+    repeat: { cooldownDays: 45, max: 2 },
     when: (ctx) => {
       const restrictive: InterventionKind[] = [
         "lockdown",

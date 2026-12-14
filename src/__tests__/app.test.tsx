@@ -92,6 +92,7 @@ it("moves the one feed to the board when a decision is open", () => {
 });
 
 it("holds the clock with Space and resumes on the next press", () => {
+  useSandbox.getState().advanceDays(8);
   useSandbox.setState({ playing: false, held: false });
   render(<App />);
   fireEvent.keyDown(window, { key: " " });

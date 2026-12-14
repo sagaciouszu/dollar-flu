@@ -259,50 +259,6 @@ export const BRANCHES: BranchDef[] = [
       },
     ],
   },
-  // Provenance: docs/research/pandemic-measures/04-mobility-travel.md sections 3 and
-  // 5 (travel bans buy days to weeks: Wuhan air ban delayed spread 3-5 days; SARS
-  // entry screening detected 0 cases among >35M arriving travellers) and
-  // 05-civic-response.md (Toronto SARS: >15,000 quarantined, 27 mandatory orders,
-  // 15.8% full compliance).
-  {
-    directiveId: "quarantine-arrivals",
-    flagId: "arrivals-quarantined",
-    label: "Arrivals quarantined",
-    duration: { kind: "days", days: 30 },
-    followUps: [
-      {
-        id: "arrivals-screening-yield",
-        afterDays: 7,
-        title: "Screening yield is near zero",
-        body: "Analyst assessment: arrival quarantine buys days to weeks, not containment. In the 2003 SARS record, entry screening detected zero cases among more than 35 million arriving travellers, and Wuhan's air ban delayed spread by only 3-5 days, evidence high for the counts and medium for the effect.",
-        severity: "info",
-        level: 1,
-        requiresFlag: "arrivals-quarantined",
-        archiveId: "GP-02-04",
-      },
-      {
-        id: "arrivals-compliance",
-        afterDays: 25,
-        title: "Quarantine compliance is partial",
-        body: "Analyst assessment: Toronto quarantined more than 15,000 people during SARS and needed only 27 mandatory orders, but full compliance with every quarantine rule was 15.8%, evidence medium for self-report. Recommendation: food, income and supplies buy more compliance than enforcement does.",
-        severity: "warning",
-        level: 1,
-        requiresFlag: "arrivals-quarantined",
-        archiveId: "GP-02-04",
-      },
-      {
-        id: "arrivals-alone",
-        afterDays: 12,
-        title: "The quarantine carries the border alone",
-        body: "Analyst assessment: the ports stayed open, so arrival quarantine is the only filter at the border. Entry screening found zero cases among more than 35 million arriving travellers in the SARS record, and quarantine is the part with a measurable effect, evidence medium. Recommendation: staff the quarantine line before the airport line.",
-        severity: "info",
-        level: 1,
-        requiresFlag: "arrivals-quarantined",
-        excludesFlag: "borders-suspended",
-        archiveId: "GP-02-04",
-      },
-    ],
-  },
   // Provenance: docs/research/pandemic-measures/02-npi-effectiveness.md section 5.5
   // (Ebola treatment-unit admission: 90% fewer secondary infections and about half
   // the mortality, Medium; quarantine models averted 44-96% of cases, Low) and

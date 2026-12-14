@@ -34,7 +34,6 @@ export function RegionIndexStrip({
               onMouseLeave={() => onHover?.(null)}
               onFocus={() => onHover?.(entry.id)}
               onBlur={() => onHover?.(null)}
-              aria-pressed={highlighted === entry.id}
               className={cn(
                 "flex min-w-0 items-baseline gap-1.5 border border-border/50 px-2 py-1 transition-colors hover:border-foreground/40 hover:text-foreground",
                 highlighted === entry.id && "border-foreground/40 text-foreground",

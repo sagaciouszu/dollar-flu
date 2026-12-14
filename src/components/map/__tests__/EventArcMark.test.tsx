@@ -4,6 +4,7 @@ import { EventArcMark } from "@/components/map/EventArcMark";
 it("draws one dashed arc from source to patch and the scan ring on the patch", () => {
   const { container } = render(<EventArcMark from={[10, 20]} to={[100, 80]} inverse={2} />);
   const path = container.querySelector("path.event-arc");
+  expect(path).toHaveClass("stroke-primary");
   expect(path?.getAttribute("d")).toContain("M 10 20");
   expect(path?.getAttribute("d")).toContain("100 80");
   const ring = container.querySelector("circle.event-scan");

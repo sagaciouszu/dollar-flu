@@ -97,6 +97,11 @@ describe("new event detectors", () => {
     expect(DEFAULT_EVENTS.filter((d) => d.id === "protest-unrest")).toHaveLength(1);
   });
 
+  it("caps the trust-draining protest repeats", () => {
+    expect(defById("protest").repeat?.max).toBe(4);
+    expect(defById("protest-unrest").repeat?.max).toBe(2);
+  });
+
   it("does not fire protest-unrest while strain is low", () => {
     const ctx = contextWith({
       trustGovernment: 0.2,

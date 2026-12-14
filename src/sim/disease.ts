@@ -126,10 +126,6 @@ export function stepPatch(
   const newInfections = binomial(next.s, 1 - Math.exp(-force), u());
   next.s -= newInfections;
 
-  // Optional cash/fomite route: contaminated currency infects susceptibles
-  // independent of the local infectious pool. Drawn under its own RNG key so
-  // the slot sequence above and below is untouched, and skipped entirely
-  // when the multiplier is 0 so existing runs stay byte-identical.
   let fomiteInfections = 0;
   const cashMultiplier = ctx.cashRouteMultiplier ?? 0;
   const pressureFactor = ctx.cashPressureFactor ?? 0;

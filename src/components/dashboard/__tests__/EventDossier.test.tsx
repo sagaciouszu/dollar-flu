@@ -30,6 +30,14 @@ it("shows lore and issues a directive", () => {
   expect(useSandbox.getState().config.interventions.some((i) => i.kind === "surge")).toBe(true);
 });
 
+it("closes the dossier after an order is issued and keeps the record", () => {
+  useSandbox.setState({ events: [event], dossierEvent: "e1", focusedEvent: "e1", day: 1 });
+  render(<DossierBody event={event} />);
+  fireEvent.click(screen.getByRole("button", { name: /surge hospital beds/i }));
+  expect(useSandbox.getState().dossierEvent).toBeNull();
+  expect(useSandbox.getState().directives).toHaveLength(1);
+});
+
 it("shows the exact Rt move for a contact order and none for a capacity order", () => {
   const contact: EventRecord = { ...event, id: "e2", actions: ["close-schools"] };
   useSandbox.setState({ events: [contact], dossierEvent: "e2", focusedEvent: "e2", day: 1 });

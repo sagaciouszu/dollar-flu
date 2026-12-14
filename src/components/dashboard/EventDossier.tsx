@@ -54,6 +54,7 @@ export function OrderCard({ event }: { event: EventRecord }) {
   const config = useSandbox((s) => s.config);
   const day = useSandbox((s) => s.day);
   const engine = useSandbox((s) => s.engine);
+  const closeDossier = useSandbox((s) => s.closeDossier);
 
   // A displayed day behind the live engine day is a review of the past: the
   // order would land at the wrong point in the run, so the store refuses it.
@@ -103,12 +104,16 @@ export function OrderCard({ event }: { event: EventRecord }) {
               const preview = previews[actionIndex];
               const rt = rtPreviews[actionIndex];
               const disabled = reviewing || issued !== undefined || preview.disabledReason !== null;
-              const issue = () =>
+              const issue = () => {
+                // Close first: the post-decision step may auto-open a new
+                // interrupt, which must not be closed with the old dossier.
+                closeDossier();
                 issueDirective(id, {
                   eventId: event.id,
                   level: event.level,
                   patch: event.patch,
                 });
+              };
               return (
                 <div
                   key={id}

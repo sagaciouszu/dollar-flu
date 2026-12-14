@@ -13,11 +13,10 @@ describe("new measure kinds", () => {
     }
   });
 
-  it("exposes one directive per kind", () => {
+  it("exposes a directive for each offered measure kind", () => {
     const kinds = Object.values(DIRECTIVES).map((d) => d.intervention.kind);
     for (const kind of ["gatheringLimit", "lockdown", "curfew"] as const)
       expect(kinds).toContain(kind);
-    expect(kinds).toContain("travelQuarantine");
   });
 
   it("reduces contacts when a lockdown is applied", () => {
@@ -80,12 +79,7 @@ describe("new measure kinds", () => {
           title: "T",
           body: "B",
           severity: "info" as const,
-          actions: [
-            "limit-gatherings",
-            "order-lockdown",
-            "impose-curfew",
-            "quarantine-arrivals",
-          ] as DirectiveId[],
+          actions: ["limit-gatherings", "order-lockdown", "impose-curfew"] as DirectiveId[],
         },
       ],
     };
@@ -98,7 +92,6 @@ describe("new measure kinds", () => {
       ["limit-gatherings", "gatheringLimit", 0.42],
       ["order-lockdown", "lockdown", 0.55],
       ["impose-curfew", "curfew", 0.08],
-      ["quarantine-arrivals", "travelQuarantine", 0.8],
     ];
     for (const [id, kind, effect] of headlines) {
       const directive = DIRECTIVES[id as keyof typeof DIRECTIVES];

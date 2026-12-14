@@ -264,16 +264,10 @@ it("caps promise renegotiation", () => {
 });
 
 describe("BRANCHES", () => {
-  it("ships the five command branches with follow-ups", () => {
+  it("ships the four command branches with follow-ups", () => {
     const ids = BRANCHES.map((branch) => branch.directiveId);
     expect(ids).toEqual(
-      expect.arrayContaining([
-        "close-schools",
-        "order-lockdown",
-        "mask-up",
-        "bank-holiday",
-        "quarantine-arrivals",
-      ]),
+      expect.arrayContaining(["close-schools", "order-lockdown", "mask-up", "bank-holiday"]),
     );
     for (const branch of BRANCHES) {
       expect(branch.flagId.length).toBeGreaterThan(0);

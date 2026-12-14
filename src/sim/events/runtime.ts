@@ -1,4 +1,5 @@
 import { unrestOf } from "@/lib/unrest";
+import { activeOf } from "@/sim/aggregate";
 import { type CashPressure, cashPressure, cashRelieved } from "@/sim/money";
 import { DEFAULT_TRUST } from "@/sim/resources";
 import type {
@@ -47,12 +48,6 @@ export interface EventDef {
   requires?: string[];
   when?: (ctx: EventContext) => boolean;
   atDay?: number;
-  /**
-   * Earliest day this event may fire, independent of state: a story floor for
-   * lab work, declarations and exports that take days even when the condition
-   * is already true. Metadata only; never serialised into a run config or
-   * share code.
-   */
   minDay?: number;
   stats?: (ctx: EventContext) => EventStat[];
   nature?: EventNature;
@@ -64,20 +59,9 @@ export interface EventDef {
   related?: string[];
   actions?: DirectiveId[];
   effects?: EventEffects;
-  /**
-   * Expands one def into one record per instance key (e.g. one per
-   * invalidated intervention, keyed by kind and start day). Each instance
-   * fires once, tracked by its full id in the event memory.
-   */
   instances?: (ctx: EventContext) => string[];
   invalidatesInstance?: boolean;
-  /**
-   * Cash-pressure regime this def detects: fires only on a transition into
-   * it (previous regime tracked in the event memory), and again if the
-   * regime leaves and later re-enters. Repeat/cooldown do not apply.
-   */
   cashTransition?: CashPressure;
-  /** Pacing act of the event programme (Emergence 0 ... Endgame 5); metadata only. */
   act?: ActId;
   voice?: EventVoice;
   attribution?: string;
@@ -122,7 +106,10 @@ export function evaluateEvents(
   let spent = 0;
   let cashSeen = false;
   for (const def of defs) {
-    const exempt = def.instances !== undefined || def.effects?.measure !== undefined;
+    const exempt =
+      def.instances !== undefined ||
+      def.cashTransition !== undefined ||
+      def.effects?.measure !== undefined;
     if (!exempt && spent >= budget) continue;
     if (def.minDay !== undefined && ctx.day < def.minDay) continue;
     if (def.cashTransition !== undefined) {
@@ -252,11 +239,6 @@ export const compact = (n: number): string => {
   return `${Math.round(n)}`;
 };
 
-export const activeOf = (state: PatchEpi): number =>
-  state.e.reduce((acc, value) => acc + value, 0) +
-  state.i.reduce((acc, value) => acc + value, 0) +
-  state.h;
-
 const populationOf = (ctx: EventContext, id: PatchId): number =>
   ctx.tree.nodes.get(id)?.population ?? 0;
 
@@ -276,12 +258,6 @@ export const publicHealthTrustOf = (ctx: EventContext): number =>
 export const isActiveEntry = (ctx: EventContext, entry: Intervention): boolean =>
   entry.startDay <= ctx.day && (entry.endDay === undefined || ctx.day < entry.endDay);
 
-/**
- * Measure presence. When entries are supplied they are authoritative: only
- * entries active on ctx.day count, so an expired campaign is not present
- * just because its entry is still listed. Without entries, fall back to
- * the interventions set (and, for massVax, the vaccineReleased flag).
- */
 export const measurePresent = (ctx: EventContext, kind: InterventionKind): boolean => {
   if (ctx.entries !== undefined) {
     return ctx.entries.some((entry) => entry.kind === kind && isActiveEntry(ctx, entry));

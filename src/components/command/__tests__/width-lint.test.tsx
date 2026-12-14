@@ -1,3 +1,9 @@
+/**
+ * Static width lint: reads the Tailwind class tokens in the rendered markup and
+ * fails on a fixed width wider than a supported viewport or type below the 12px
+ * floor. It is a class heuristic, not a layout check - the real four-width check
+ * is a browser probe at 320, 600, 1008 and 1280.
+ */
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it } from "vitest";
@@ -32,7 +38,7 @@ const pxOf = (value: string): number => {
   return match[2] === "rem" ? size * 16 : size;
 };
 
-const audit = (root: HTMLElement, width: number): void => {
+const lintWidths = (root: HTMLElement, width: number): void => {
   for (const element of [root, ...root.querySelectorAll<HTMLElement>("*")]) {
     for (const token of (element.getAttribute("class") ?? "").split(/\s+/)) {
       const [prefix, ...rest] = token.split(":");
@@ -80,7 +86,7 @@ it("keeps every shell zone inside each supported width", () => {
   };
   for (const width of WIDTHS) {
     const { container, unmount } = render(<CommandShell {...slots} />);
-    audit(container, width);
+    lintWidths(container, width);
     unmount();
   }
 });
@@ -95,14 +101,14 @@ it("keeps the archive overlay inside a narrow viewport", () => {
   const popup = screen.getByRole("dialog");
   expect(popup.className).toContain("w-[calc(100%-2rem)]");
   expect(popup.className).toMatch(/max-w-/);
-  audit(container, 320);
+  lintWidths(container, 320);
 });
 
 it("keeps the briefing inside a narrow viewport", () => {
   useSandbox.setState({ briefingOpen: true });
   const { container } = render(<BriefingDialog />);
   expect(screen.getByRole("dialog").className).toContain("w-[calc(100%-2rem)]");
-  audit(container, 320);
+  lintWidths(container, 320);
 });
 
 it("keeps the controls dialog inside a narrow viewport", async () => {
@@ -110,7 +116,7 @@ it("keeps the controls dialog inside a narrow viewport", async () => {
   const { container } = render(<ControlsDialog />);
   await user.click(screen.getByRole("button", { name: /controls/i }));
   expect(screen.getByRole("dialog").className).toContain("w-[calc(100%-2rem)]");
-  audit(container, 320);
+  lintWidths(container, 320);
 });
 
 it("keeps the keycap sheet inside a narrow viewport", async () => {
@@ -118,5 +124,5 @@ it("keeps the keycap sheet inside a narrow viewport", async () => {
   const { container } = render(<KeycapSheet mapFocused={false} />);
   await user.click(screen.getByRole("button", { name: /keyboard shortcuts/i }));
   expect(screen.getByRole("dialog").className).toContain("w-[calc(100%-2rem)]");
-  audit(container, 320);
+  lintWidths(container, 320);
 });

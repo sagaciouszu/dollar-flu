@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, vi } from "vitest";
-import { LogBody } from "@/components/dashboard/EventFeed";
+import { LogBody } from "@/components/dashboard/LogBody";
 import { useSandbox } from "@/store/sandbox";
 
 beforeEach(() => {

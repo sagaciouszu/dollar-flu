@@ -11,20 +11,6 @@ export interface ArchiveCardProps {
   className?: string;
 }
 
-/**
- * Diegetic provenance labels (lore-bible): in fiction the register/source
- * reads as an archive stamp, never as a doc tag. Canon is SHD ARCHIVE,
- * research ANALYST MODEL, placeholder AGENT NOTE. Wiki and inference keep
- * the split visible - they never borrow the archive stamp.
- */
-const PROVENANCE_LABELS: Record<string, string> = {
-  canon: "SHD ARCHIVE",
-  research: "ANALYST MODEL",
-  placeholder: "AGENT NOTE",
-  wiki: "WIKI COMPILATION",
-  inference: "ANALYST INFERENCE",
-};
-
 const REGISTER_LABELS: Record<string, string> = {
   isac: "ISAC",
   analyst: "SHD ANALYST",
@@ -32,17 +18,13 @@ const REGISTER_LABELS: Record<string, string> = {
 };
 
 /**
- * One archive entry: id and provenance stamp on the meta line, title,
+ * One archive entry: id and in-world source stamp on the meta line, title,
  * body in its register voice (ISAC is mono machine voice; human documents
  * are italic), then the subject, related ids and cited sources. Plain
  * text blocks separated by hairlines - no card, no fill, no pill badge.
  * Fields are read defensively so partial entries still render.
  */
 export function ArchiveCard({ entry, onOpen, activated, className }: ArchiveCardProps) {
-  const provenance = entry?.provenance as string | undefined;
-  // Unknown provenance must never borrow the canon stamp: show the raw
-  // value, and a neutral UNFILED stamp when provenance is missing.
-  const provenanceLabel = provenance ? (PROVENANCE_LABELS[provenance] ?? provenance) : "UNFILED";
   const register = entry?.register as string | undefined;
   const registerLabel = register ? (REGISTER_LABELS[register] ?? register) : undefined;
   const subject = entry?.subject;
@@ -52,16 +34,14 @@ export function ArchiveCard({ entry, onOpen, activated, className }: ArchiveCard
   const related = (entry?.related ?? []).filter((id) => !activated || activated.has(id));
 
   return (
-    <article className={cn("flex min-w-0 flex-col gap-2", className)} data-provenance={provenance}>
+    <article className={cn("flex min-w-0 flex-col gap-2", className)}>
       <div className="flex flex-wrap items-center gap-2">
         {entry?.id && <span className="hud-meta hud-value">{entry.id}</span>}
-        <span
-          data-provenance-tag={provenance ?? ""}
-          className="inline-flex items-center border border-border px-1.5 py-0.5 font-data text-xs tracking-widest text-foreground uppercase"
-        >
-          {provenanceLabel}
-        </span>
-        {registerLabel && <span className="hud-meta hud-meta-sub">{registerLabel}</span>}
+        {registerLabel && (
+          <span className="inline-flex items-center border border-border px-1.5 py-0.5 font-data text-xs tracking-widest text-foreground uppercase">
+            {registerLabel}
+          </span>
+        )}
       </div>
       {entry?.title && (
         <h3 className="hud-title text-base leading-tight font-semibold break-words">

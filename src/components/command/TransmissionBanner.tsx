@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { BracketButton } from "@/components/shd/kit";
 import { SEVERITY_META } from "@/components/shd/kit/TransmissionFeed";
 import { eventKey } from "@/lib/event-key";
@@ -21,12 +21,43 @@ export function TransmissionBanner() {
   const clearArrival = useSandbox((s) => s.clearArrival);
   const openDossier = useSandbox((s) => s.openDossier);
   const reduced = useReducedMotion();
+  const ref = useRef<HTMLElement>(null);
+  const remainingRef = useRef(ARRIVAL_BEAT_MS);
+  const startedRef = useRef(0);
+  const timedRef = useRef<string | null>(null);
+  const [hovering, setHovering] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const paused = hovering || focused;
+  const arrivalKey = arrival ? eventKey(arrival) : null;
+
+  // Focus restoration: a keyboard user inside a beat that clears itself would
+  // otherwise drop to the page body, so hand focus to the next action.
+  const dismiss = useCallback(() => {
+    const active = document.activeElement;
+    if (ref.current && active instanceof HTMLElement && ref.current.contains(active)) {
+      const next =
+        document.querySelector<HTMLElement>('[aria-label="Advance day"]') ??
+        document.getElementById("main") ??
+        document.body;
+      next.focus();
+    }
+    clearArrival();
+  }, [clearArrival]);
 
   useEffect(() => {
-    if (!arrival) return;
-    const timer = window.setTimeout(clearArrival, ARRIVAL_BEAT_MS);
-    return () => window.clearTimeout(timer);
-  }, [arrival, clearArrival]);
+    if (!arrival || paused) return;
+    // A new beat starts its full hold; a paused one keeps what it has left.
+    if (timedRef.current !== arrivalKey) {
+      timedRef.current = arrivalKey;
+      remainingRef.current = ARRIVAL_BEAT_MS;
+    }
+    startedRef.current = Date.now();
+    const timer = window.setTimeout(dismiss, remainingRef.current);
+    return () => {
+      window.clearTimeout(timer);
+      remainingRef.current = Math.max(0, remainingRef.current - (Date.now() - startedRef.current));
+    };
+  }, [arrival, arrivalKey, paused, dismiss]);
 
   if (!arrival) return null;
   const meta = SEVERITY_META[arrival.severity];
@@ -35,7 +66,14 @@ export function TransmissionBanner() {
   return (
     <section
       key={key}
+      ref={ref}
       aria-label="Incoming transmission"
+      onPointerEnter={() => setHovering(true)}
+      onPointerLeave={() => setHovering(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false);
+      }}
       className={cn(
         "flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 border border-border/60 px-2 py-1 font-data text-xs uppercase tracking-[0.14em]",
         reduced ? null : "kit-anim-flicker beat-callout",
@@ -63,13 +101,13 @@ export function TransmissionBanner() {
           size="sm"
           variant="bracket"
           onClick={() => {
-            clearArrival();
-            openDossier(key);
+            dismiss();
+            openDossier(eventKey(arrival));
           }}
         >
           OPEN
         </BracketButton>
-        <BracketButton size="sm" variant="ghost" onClick={clearArrival}>
+        <BracketButton size="sm" variant="ghost" onClick={dismiss}>
           ACK
         </BracketButton>
       </span>

@@ -130,6 +130,29 @@ describe("event budget", () => {
     ]);
     expect(evaluateEvents([first, second], ctx, remembered, 1)).toHaveLength(0);
   });
+
+  it("does not spend the daily budget on a cash transition", () => {
+    const cash: EventDef = {
+      id: "cash-transition",
+      level: 1,
+      title: "C",
+      body: "C.",
+      severity: "info",
+      cashTransition: "normal",
+    };
+    const ctx: EventContext = {
+      day: 0,
+      tree,
+      aggregate: () => emptyEpi(),
+      capacity: () => 0,
+      interventions: new Set(),
+    };
+    const remembered = memory();
+    remembered.cashPressure = "hoarding";
+    expect(evaluateEvents([cash], ctx, remembered, 0).map((event) => event.id)).toEqual([
+      "cash-transition",
+    ]);
+  });
 });
 
 describe("canon opening pacing", () => {

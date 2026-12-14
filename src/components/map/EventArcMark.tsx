@@ -27,9 +27,8 @@ export function EventArcMark({ from, to, inverse }: EventArcMarkProps) {
       {apart && (
         <path
           d={`M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}`}
-          className="event-arc"
+          className="event-arc stroke-primary"
           fill="none"
-          stroke="#ff7a00"
           strokeOpacity={0.55}
           strokeWidth={1.2 * inverse}
           strokeDasharray={`${4 * inverse} ${3 * inverse}`}
@@ -39,12 +38,11 @@ export function EventArcMark({ from, to, inverse }: EventArcMarkProps) {
         cx={x2}
         cy={y2}
         r={12 * inverse}
-        className="event-scan"
+        className="event-scan stroke-primary"
         fill="none"
-        stroke="#ff7a00"
         strokeWidth={1.4 * inverse}
       />
-      <circle cx={x2} cy={y2} r={4 * inverse} fill="#ff7a00" fillOpacity={0.9} />
+      <circle cx={x2} cy={y2} r={4 * inverse} className="fill-primary" fillOpacity={0.9} />
     </g>
   );
 }

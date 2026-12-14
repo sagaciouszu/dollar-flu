@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { lensFillFor } from "@/components/map/lens-fill";
 import type { MapLens } from "@/components/map/lenses";
 import { MapChrome } from "@/components/map/MapChrome";
@@ -37,7 +37,7 @@ export function MapPanel({
 }: MapPanelProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
-  const { hover, handleHover, clearHover } = useMapHover(containerRef);
+  const { hover, handleHover } = useMapHover(containerRef);
   /** The region the index strip points at: a ring on the map, not a selection. */
   const [highlighted, setHighlighted] = useState<PatchId | null>(null);
   const [hiddenLayers, setHiddenLayers] = useState<Set<string>>(() => new Set());
@@ -46,12 +46,6 @@ export function MapPanel({
   const [compareLens, setCompareLens] = useState<MapLens | null>(null);
   const shownLens = compareLens ?? lens;
   const zoom = useMapZoom({ level, svgRef, width: WIDTH, height: HEIGHT });
-  // A new level is a new map: a leftover zoom window would open it in a corner.
-  useEffect(() => {
-    // Referenced so the dependency is honest: the reset is triggered by `level`.
-    void level;
-    clearHover();
-  }, [level, clearHover]);
   // Legend-driven layer switches: a hidden layer is dimmed to the background.
   const dim = (kind: string) =>
     `transition-opacity duration-200 motion-reduce:transition-none ${hiddenLayers.has(kind) ? "opacity-20" : ""}`;

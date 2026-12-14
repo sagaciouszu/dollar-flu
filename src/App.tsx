@@ -16,7 +16,7 @@ import { TeamStrip } from "@/components/command/TeamStrip";
 import { useAudioEffects } from "@/components/command/useAudioEffects";
 import { ArchiveOverlay } from "@/components/dashboard/ArchiveOverlay";
 import { EventHero } from "@/components/dashboard/EventDossier";
-import { LogBody } from "@/components/dashboard/EventFeed";
+import { LogBody } from "@/components/dashboard/LogBody";
 import { HudOverlay, isKitRoute, KeycapBar, KitGallery } from "@/components/shd/kit";
 import { Toaster } from "@/components/ui/sonner";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";

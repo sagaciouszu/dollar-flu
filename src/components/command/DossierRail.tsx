@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useMemo } from "react";
 import { useSituationReadout } from "@/components/command/ConditionInstrument";
 import { DossierBody } from "@/components/dashboard/EventDossier";
-import { LogBody } from "@/components/dashboard/EventFeed";
+import { LogBody } from "@/components/dashboard/LogBody";
 import { BracketButton, Dossier, TabStrip, type TabStripTab } from "@/components/shd/kit";
 import { SEVERITY_META } from "@/components/shd/kit/TransmissionFeed";
 import { eventKey } from "@/lib/event-key";

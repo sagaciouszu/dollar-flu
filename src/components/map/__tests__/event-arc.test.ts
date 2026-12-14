@@ -25,7 +25,6 @@ describe("eventArcFor", () => {
     expect(eventArcFor(event("US-NY-NYC-BX", "danger"), "US-NY-NYC-MN")).toEqual({
       from: "US-NY-NYC-MN",
       to: "US-NY-NYC-BX",
-      severity: "danger",
     });
   });
 });

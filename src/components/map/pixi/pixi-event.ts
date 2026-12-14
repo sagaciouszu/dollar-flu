@@ -1,10 +1,8 @@
 import { type Container, Graphics } from "pixi.js";
-import type { EventSeverity } from "@/sim/types";
 
 export interface EventArcPoints {
   from: [number, number];
   to: [number, number];
-  severity: EventSeverity;
 }
 
 const ARC_COLOR = 0xff7a00;

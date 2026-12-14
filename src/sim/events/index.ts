@@ -116,14 +116,6 @@ const EVENT_ORDER: readonly string[] = [
   "cera-field-memo",
 ];
 
-/**
- * The ambient event programme. `act` places each beat in the run's six-act
- * pacing (Emergence 0, Detection 1, First wave 2, Strain 3, Second wave 4,
- * Endgame 5); `voice` names the register of the body, and `attribution` the
- * in-world source whenever the copy runs longer than an ISAC broadcast (two
- * sentences, twenty words). ISAC bodies stay clipped; long copy belongs to a
- * handler, an analyst or a document.
- */
 const orderedIds = new Set(EVENT_ORDER);
 const ordered = EVENT_ORDER.map((id) => {
   const def = byId.get(id);

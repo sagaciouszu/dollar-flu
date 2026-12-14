@@ -23,8 +23,9 @@ it("highlights a region on hover and clears it on leave", () => {
   expect(onHover).toHaveBeenLastCalledWith(null);
 });
 
-it("marks the highlighted chip pressed", () => {
+it("marks the highlighted chip without a pressed state", () => {
   render(<RegionIndexStrip entries={entries} highlighted="b" onSelect={() => {}} />);
-  expect(screen.getByRole("button", { name: /Bravo/ })).toHaveAttribute("aria-pressed", "true");
-  expect(screen.getByRole("button", { name: /Alpha/ })).toHaveAttribute("aria-pressed", "false");
+  expect(screen.getByRole("button", { name: /Bravo/ })).toHaveClass("text-foreground");
+  expect(screen.getByRole("button", { name: /Bravo/ })).not.toHaveAttribute("aria-pressed");
+  expect(screen.getByRole("button", { name: /Alpha/ })).not.toHaveAttribute("aria-pressed");
 });

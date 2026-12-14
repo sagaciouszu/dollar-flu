@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
 import type { ArchiveEntry, Chapter } from "@/sim/model/archive";
 import { ArchiveCard } from "../ArchiveCard";
-import { ArchiveGraph } from "../ArchiveGraph";
+import { ArchiveGraph, GRAPH_ENTRY_LIMIT } from "../ArchiveGraph";
 import { ArchiveIndex } from "../ArchiveIndex";
 import { DataList } from "../DataList";
 
@@ -195,18 +195,18 @@ it("renders an archive card with title, body and subject", () => {
   expect(screen.getByText(/GP-01-01/)).toBeInTheDocument();
 });
 
-it("labels provenance in fiction", () => {
-  const { rerender } = render(<ArchiveCard entry={entry({ provenance: "canon" })} />);
-  expect(screen.getByText("SHD ARCHIVE")).toBeInTheDocument();
-  rerender(<ArchiveCard entry={entry({ provenance: "research" })} />);
-  expect(screen.getByText("ANALYST MODEL")).toBeInTheDocument();
-  rerender(<ArchiveCard entry={entry({ provenance: "placeholder" })} />);
-  expect(screen.getByText("AGENT NOTE")).toBeInTheDocument();
-  rerender(<ArchiveCard entry={entry({ provenance: "wiki" })} />);
-  expect(screen.getByText(/wiki/i)).toBeInTheDocument();
-  expect(screen.queryByText("SHD ARCHIVE")).not.toBeInTheDocument();
-  rerender(<ArchiveCard entry={entry({ provenance: "inference" })} />);
-  expect(screen.getByText(/inference/i)).toBeInTheDocument();
+it("stamps the in-world source, never the provenance", () => {
+  const { rerender } = render(
+    <ArchiveCard entry={entry({ register: "isac", provenance: "canon" })} />,
+  );
+  expect(screen.getByText("ISAC")).toBeInTheDocument();
+  rerender(<ArchiveCard entry={entry({ register: "analyst", provenance: "research" })} />);
+  expect(screen.getByText("SHD ANALYST")).toBeInTheDocument();
+  rerender(<ArchiveCard entry={entry({ register: "human", provenance: "wiki" })} />);
+  expect(screen.getByText("FIELD DOCUMENT")).toBeInTheDocument();
+  rerender(<ArchiveCard entry={entry({ register: "human", provenance: "inference" })} />);
+  expect(screen.queryByText(/wiki/i)).not.toBeInTheDocument();
+  expect(screen.queryByText(/inference/i)).not.toBeInTheDocument();
 });
 
 it("groups archive entries by chapter", () => {
@@ -280,17 +280,15 @@ it("marks a selected orphan-chapter entry with the same cue as a known-chapter e
   expect(button.className).toContain("text-foreground");
 });
 
-it("never stamps unknown or missing provenance as canon", () => {
+it("shows an unknown register raw and omits a missing one", () => {
   const { rerender } = render(
-    <ArchiveCard entry={entry({ provenance: "mystery" } as unknown as Partial<ArchiveEntry>)} />,
+    <ArchiveCard entry={entry({ register: "mystery" } as unknown as Partial<ArchiveEntry>)} />,
   );
-  expect(screen.queryByText("SHD ARCHIVE")).not.toBeInTheDocument();
   expect(screen.getByText(/mystery/i)).toBeInTheDocument();
   rerender(
-    <ArchiveCard entry={entry({ provenance: undefined } as unknown as Partial<ArchiveEntry>)} />,
+    <ArchiveCard entry={entry({ register: undefined } as unknown as Partial<ArchiveEntry>)} />,
   );
-  expect(screen.queryByText("SHD ARCHIVE")).not.toBeInTheDocument();
-  expect(screen.getByText(/unfiled/i)).toBeInTheDocument();
+  expect(screen.queryByText(/mystery/i)).not.toBeInTheDocument();
 });
 
 it("sorts archive entries by category or chronology from the tab strip", async () => {
@@ -347,4 +345,15 @@ it("draws the archive as a graph with one edge per related pair", async () => {
   expect(document.querySelectorAll("line")).toHaveLength(1);
   await userEvent.click(screen.getByRole("button", { name: /GP-01-02/ }));
   expect(onSelect).toHaveBeenCalledWith("GP-01-02");
+});
+
+it("caps the graph at the entry limit and leaves the rest to search", () => {
+  const many = Array.from({ length: GRAPH_ENTRY_LIMIT + 20 }, (_, index) =>
+    entry({ id: "GP-99-" + String(index).padStart(2, "0"), related: [] }),
+  );
+  render(<ArchiveGraph entries={many} onSelect={() => {}} />);
+  expect(screen.getAllByRole("button")).toHaveLength(GRAPH_ENTRY_LIMIT);
+  expect(
+    screen.getByText(new RegExp(GRAPH_ENTRY_LIMIT + " of " + many.length + " entries drawn")),
+  ).toBeInTheDocument();
 });

@@ -186,14 +186,6 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     scope: "agency",
     intervention: { kind: "curfew", strength: 1 },
   },
-  "quarantine-arrivals": {
-    id: "quarantine-arrivals",
-    label: "Quarantine arrivals",
-    description:
-      "Agency-wide: hold arrivals in quarantine - travel held to 20% of normal; local contacts unchanged",
-    scope: "agency",
-    intervention: { kind: "travelQuarantine", strength: 1 },
-  },
   "hold-the-cordon": {
     id: "hold-the-cordon",
     label: "Hold the cordon",
