@@ -28,6 +28,7 @@ import { keybindsFor } from "@/lib/keybinds";
 import { PlaybackLoop } from "@/lib/playback";
 import { levelForRegion } from "@/lib/regions";
 import { decodeShareCode } from "@/lib/scenario";
+import { loadBriefingSeen } from "@/lib/settings";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { HORIZON_DAYS } from "@/sim/interventions";
 import type { Level } from "@/sim/types";
@@ -99,6 +100,13 @@ function AppShell() {
     ? runEvents.find((entry) => eventKey(entry) === dossierEventId)
     : undefined;
   const openOrders = (dossierRecord?.actions?.length ?? 0) > 0;
+
+  // The field briefing opens itself once, on the first load. Closing it files
+  // the fact, so a reload does not repeat it.
+  useEffect(() => {
+    if (loadBriefingSeen()) return;
+    useSandbox.getState().openBriefing();
+  }, []);
 
   // Declared after the URL init effect on purpose: effects run in order, so a
   // deep link is read before the app rewrites the query with the live view.

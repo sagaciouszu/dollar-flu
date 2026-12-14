@@ -13,6 +13,7 @@ import { groupLinesByState } from "@/lib/roads";
 import { activeOf } from "@/sim/aggregate";
 import type { Level, PatchId, PatchTree } from "@/sim/types";
 import { geoContext } from "./geo-context";
+import { drawableScale } from "./pixi-registry";
 
 const LINES = interstates as [number, number][][];
 
@@ -146,13 +147,14 @@ function drawDivision(target: Container, data: MapData, scale: number): void {
       text: zone.short,
       style: new TextStyle({
         fontFamily: "Borda, sans-serif",
-        fontSize: 12 / scale,
+        fontSize: 12,
         fontWeight: "600",
-        letterSpacing: 1.2 / scale,
+        letterSpacing: 1.2,
         fill: 0xd8dee2,
       }),
     });
     text.anchor.set(0.5);
+    text.scale.set(1 / scale);
     text.position.set(point[0], point[1] - 5 / scale);
     target.addChild(text);
     // The stamp under the name: the same place as a coordinate. Diegetic, and
@@ -161,12 +163,13 @@ function drawDivision(target: Container, data: MapData, scale: number): void {
       text: formatCoord(zone.label[0], zone.label[1]),
       style: new TextStyle({
         fontFamily: "Share Tech Mono, monospace",
-        fontSize: 9 / scale,
-        letterSpacing: 0.8 / scale,
+        fontSize: 9,
+        letterSpacing: 0.8,
         fill: 0x9aa2a8,
       }),
     });
     coord.anchor.set(0.5);
+    coord.scale.set(1 / scale);
     coord.position.set(point[0], point[1] + 6 / scale);
     target.addChild(coord);
   }
@@ -266,9 +269,11 @@ export function drawPixiOverlays({
   selected,
   tree,
 }: PixiOverlaysInput): void {
+  const drawScale = drawableScale(scale);
+  if (drawScale === 0) return;
   if (level === 1) drawRoads(container, data, tree);
   drawArcs(container, data);
-  drawFrontline(container, data, scale, tree);
-  if (level === 2) drawDivision(container, data, scale);
-  if (selected) drawReticle(container, data, selected, scale);
+  drawFrontline(container, data, drawScale, tree);
+  if (level === 2) drawDivision(container, data, drawScale);
+  if (selected) drawReticle(container, data, selected, drawScale);
 }

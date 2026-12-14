@@ -64,6 +64,29 @@ export function saveAutoAdvance(autoAdvance: boolean): void {
   }
 }
 
+/** localStorage key for the first-load briefing. */
+export const BRIEFING_SEEN_KEY = "dollar-flu:briefing-seen";
+
+/** The briefing opens itself once, on the first load. */
+export function loadBriefingSeen(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.localStorage.getItem(BRIEFING_SEEN_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+/** Persist that the briefing was seen; storage failures only repeat it. */
+export function saveBriefingSeen(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(BRIEFING_SEEN_KEY, "1");
+  } catch {
+    return;
+  }
+}
+
 /** localStorage key for the sound-cue preference. */
 export const MUTED_KEY = "dollar-flu:muted";
 

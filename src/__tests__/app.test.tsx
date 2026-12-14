@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, vi } from "vitest";
 import App from "@/App";
+import { BRIEFING_SEEN_KEY } from "@/lib/settings";
 import { PRESETS } from "@/sim/presets";
 import type { EventRecord } from "@/sim/types";
 import { useSandbox } from "@/store/sandbox";
@@ -8,6 +9,9 @@ import { useSandbox } from "@/store/sandbox";
 beforeEach(() => {
   // jsdom has no layout: the log calls scrollIntoView on the focused row.
   Element.prototype.scrollIntoView = vi.fn();
+  // The briefing opens on first load; tests other than that one start past it.
+  window.localStorage.setItem(BRIEFING_SEEN_KEY, "1");
+  useSandbox.getState().closeBriefing();
   useSandbox.getState().closeDossier();
   useSandbox.setState({ lastArrival: null });
 });
@@ -16,6 +20,17 @@ it("renders the brand", () => {
   render(<App />);
   expect(screen.getByText("Dollar Flu")).toBeInTheDocument();
   expect(screen.getByText(/Outbreak Simulation/)).toBeInTheDocument();
+});
+
+it("opens the field briefing once, on the first load", () => {
+  window.localStorage.removeItem(BRIEFING_SEEN_KEY);
+  const first = render(<App />);
+  expect(screen.getByText("FIELD BRIEFING")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: /close briefing/i }));
+  expect(screen.queryByText("FIELD BRIEFING")).not.toBeInTheDocument();
+  first.unmount();
+  render(<App />);
+  expect(screen.queryByText("FIELD BRIEFING")).not.toBeInTheDocument();
 });
 
 it("links the build number to its commit", () => {

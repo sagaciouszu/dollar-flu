@@ -15,7 +15,7 @@ import { drawPixiEvent, eventFrame } from "@/components/map/pixi/pixi-event";
 import { PixiLabels } from "@/components/map/pixi/pixi-labels";
 import { drawPixiMarkers } from "@/components/map/pixi/pixi-markers";
 import { drawPixiOverlays } from "@/components/map/pixi/pixi-overlays";
-import { pruneStale } from "@/components/map/pixi/pixi-registry";
+import { drawableScale, pruneStale } from "@/components/map/pixi/pixi-registry";
 import type { ProjectedMap } from "@/components/map/projection";
 import type { MapData } from "@/components/map/useMapData";
 import type { MapZoom } from "@/components/map/useMapZoom";
@@ -159,7 +159,8 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
     // The shared zoom view maps viewBox p to k(p - centre) + centre + offset.
     // Compose it with the fit transform once, then hand it to every layer.
     const zoomView = current.view ?? { k: 1, x: 0, y: 0 };
-    const scale = fitScale * zoomView.k;
+    const scale = drawableScale(fitScale * zoomView.k);
+    if (scale === 0) return;
     const originX = fitX + fitScale * ((1 - zoomView.k) * (width / 2) + zoomView.x);
     const originY = fitY + fitScale * ((1 - zoomView.k) * (height / 2) + zoomView.y);
     const globeProjection = current.globe
@@ -395,6 +396,8 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
         clearBeforeRender: true,
         resizeTo: host,
         antialias: true,
+        autoDensity: true,
+        resolution: window.devicePixelRatio || 1,
         preference: "webgl",
       })
       .then(() => {
