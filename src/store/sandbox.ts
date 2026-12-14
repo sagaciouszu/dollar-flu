@@ -177,12 +177,13 @@ interface RunState {
   verdictOpen: boolean;
   /** The run continues after a collapse; the verdict stays re-openable. */
   aftermath: boolean;
-  /** An early end (contained/protected) offered but not yet accepted. */
-  pendingEnd: RunEndReason | null;
+  /**
+   * An early end (contained/protected) offered but not yet accepted, or
+   * "dismissed" once the player declined it; null when no offer applies.
+   */
+  pendingEnd: RunEndReason | "dismissed" | null;
   /** First day WORLD active hit zero, or null while cases remain. */
   zeroActiveSince: number | null;
-  /** The player declined the pending offer; re-armed when the reason clears. */
-  pendingDismissed: boolean;
 }
 
 export interface SandboxState extends RunState {
@@ -316,7 +317,6 @@ function freshRun(config: RunConfig): RunState {
     aftermath: false,
     pendingEnd: null,
     zeroActiveSince: null,
-    pendingDismissed: false,
   };
 }
 
@@ -539,10 +539,9 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
           end.pendingEnd = null;
           end.playing = false;
         } else if (reason !== null) {
-          if (!get().pendingDismissed) end.pendingEnd = reason;
+          if (get().pendingEnd !== "dismissed") end.pendingEnd = reason;
         } else {
           end.pendingEnd = null;
-          end.pendingDismissed = false;
         }
       }
       set(end);
@@ -761,7 +760,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         set({ verdictOpen: false, aftermath: true });
       },
       dismissPendingEnd: () => {
-        set({ pendingEnd: null, pendingDismissed: true });
+        set({ pendingEnd: "dismissed" });
         // An offer can be up on the last day (the clock cannot advance), so
         // declining it must land the horizon verdict rather than silence.
         if (get().runEnd === null && get().day >= HORIZON_DAYS) get().endRun("horizon");

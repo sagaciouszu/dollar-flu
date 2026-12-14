@@ -545,7 +545,7 @@ it("offers contained after fourteen zero-active days without forcing the end", (
   // Declining the offer keeps the run going and does not re-offer every day.
   store.getState().dismissPendingEnd();
   store.getState().advanceDays(1);
-  expect(store.getState().pendingEnd).toBeNull();
+  expect(store.getState().pendingEnd).toBe("dismissed");
 });
 
 it("offers a protected end above the coverage threshold", () => {

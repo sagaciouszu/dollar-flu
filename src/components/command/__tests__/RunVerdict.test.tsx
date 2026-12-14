@@ -34,7 +34,7 @@ it("keeps the run going when the offer is declined", async () => {
   useSandbox.setState({ pendingEnd: "protected" });
   render(<RunVerdict />);
   await userEvent.click(screen.getByRole("button", { name: "CONTINUE" }));
-  expect(useSandbox.getState().pendingEnd).toBeNull();
+  expect(useSandbox.getState().pendingEnd).toBe("dismissed");
   expect(useSandbox.getState().runEnd).toBeNull();
 });
 

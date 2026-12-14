@@ -107,6 +107,7 @@ export function RunVerdict({ stats: injectedStats }: RunVerdictProps = {}) {
   const verdictOpen = useSandbox((s) => s.verdictOpen);
   const aftermath = useSandbox((s) => s.aftermath);
   const pendingEnd = useSandbox((s) => s.pendingEnd);
+  const pendingOffer = pendingEnd === "dismissed" ? null : pendingEnd;
   const history = useSandbox((s) => s.history);
   const config = useSandbox((s) => s.config);
   const initialConfig = useSandbox((s) => s.initialConfig);
@@ -184,21 +185,21 @@ export function RunVerdict({ stats: injectedStats }: RunVerdictProps = {}) {
 
   return (
     <>
-      {pendingEnd !== null && !verdictOpen && (
+      {pendingOffer !== null && !verdictOpen && (
         <div
           data-testid="end-offer"
           className={`mx-2 mt-2 flex min-w-0 flex-wrap items-center gap-2 border px-3 py-1.5 font-data text-xs uppercase tracking-[0.14em] ${
-            OFFER_TONE[pendingEnd] ?? "border-border text-foreground"
+            OFFER_TONE[pendingOffer] ?? "border-border text-foreground"
           }`}
         >
           <span aria-hidden="true" className="shrink-0 text-sm leading-none">
             ◈
           </span>
           <span className="min-w-0 truncate" role="status" aria-live="polite">
-            {`${REASON_COPY[pendingEnd].word} OFFER // END THE RUN EARLY?`}
+            {`${REASON_COPY[pendingOffer].word} OFFER // END THE RUN EARLY?`}
           </span>
           <div className="ml-auto flex shrink-0 items-center gap-2">
-            <BracketButton variant="solid" size="sm" onClick={() => endRun(pendingEnd)}>
+            <BracketButton variant="solid" size="sm" onClick={() => endRun(pendingOffer)}>
               END RUN
             </BracketButton>
             <BracketButton variant="ghost" size="sm" onClick={dismissPendingEnd}>
