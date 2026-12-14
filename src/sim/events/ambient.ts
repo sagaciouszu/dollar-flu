@@ -532,6 +532,7 @@ const outbreakPresent = (ctx: EventContext): boolean => activeOf(ctx.aggregate("
 export const AMBIENT_TEXTURE_EVENTS: EventDef[] = [
   {
     id: "stairwell-note",
+    archiveId: "GP-02-07",
     topic: "Home Front",
     chapter: "Chapter II: The Seal",
     act: 1,
@@ -547,6 +548,7 @@ export const AMBIENT_TEXTURE_EVENTS: EventDef[] = [
   },
   {
     id: "water-queue",
+    archiveId: "GP-02-10",
     topic: "Home Front",
     chapter: "Chapter II: The Seal",
     act: 1,
@@ -561,6 +563,7 @@ export const AMBIENT_TEXTURE_EVENTS: EventDef[] = [
   },
   {
     id: "night-handover",
+    archiveId: "GP-02-09",
     topic: "Outbreak",
     chapter: "Chapter II: The Seal",
     act: 2,
@@ -592,6 +595,7 @@ export const AMBIENT_TEXTURE_EVENTS: EventDef[] = [
   },
   {
     id: "ward-rumour",
+    archiveId: "GP-04-24",
     topic: "Outbreak",
     chapter: "Chapter IV: Collapse",
     act: 3,
@@ -606,6 +610,7 @@ export const AMBIENT_TEXTURE_EVENTS: EventDef[] = [
   },
   {
     id: "protest-chant",
+    archiveId: "GP-06-33",
     topic: "Politics",
     chapter: "Chapter VI: Aftermath",
     act: 3,
@@ -621,6 +626,7 @@ export const AMBIENT_TEXTURE_EVENTS: EventDef[] = [
   },
   {
     id: "court-queue",
+    archiveId: "GP-04-15",
     topic: "Politics",
     chapter: "Chapter IV: Collapse",
     act: 3,

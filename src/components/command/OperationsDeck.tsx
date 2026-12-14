@@ -1,5 +1,6 @@
 import { BracketButton, HoldButton, Keycap } from "@/components/shd/kit";
 import { previewDirective } from "@/lib/choice";
+import { responseWindow } from "@/lib/deadline";
 import { eventKey } from "@/lib/event-key";
 import { directiveById } from "@/sim/directives";
 import { PATCH_TREE, useSandbox } from "@/store/sandbox";
@@ -27,6 +28,8 @@ export function OperationsDeck() {
   const event = events.find((entry) => eventKey(entry) === dossierEvent);
   const actions = (event?.actions ?? []).slice(0, 3);
   const reviewing = day < engine.day;
+  const window = event ? responseWindow(event.day, event.deadlineDays, engine.day) : null;
+  const windowClosed = window?.closed ?? false;
   const issued = event ? directives.some((entry) => entry.eventId === event.id) : false;
   const regionName = selected ? (PATCH_TREE.nodes.get(selected)?.name ?? selected) : null;
   // The left block names whatever the deck is acting on: the selected region
@@ -39,11 +42,13 @@ export function OperationsDeck() {
   const move =
     arrivalQueue.length > 0
       ? { label: `READ ${arrivalQueue.length} PENDING`, key: "NEXT" }
-      : event && (event.actions?.length ?? 0) > 0 && !handled
-        ? { label: "ISSUE ONE ORDER OR HOLD", key: "1-3 / 0" }
-        : lastStep && lastStep.newEvents > 0
-          ? { label: "REVIEW THE DAY", key: "LOG" }
-          : { label: "ADVANCE THE DAY", key: "→" };
+      : event && windowClosed && !handled
+        ? { label: "RESPONSE WINDOW CLOSED", key: "0" }
+        : event && (event.actions?.length ?? 0) > 0 && !handled
+          ? { label: "ISSUE ONE ORDER OR HOLD", key: "1-3 / 0" }
+          : lastStep && lastStep.newEvents > 0
+            ? { label: "REVIEW THE DAY", key: "LOG" }
+            : { label: "ADVANCE THE DAY", key: "→" };
 
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 border-t border-border/60 px-1 py-1">
@@ -63,12 +68,14 @@ export function OperationsDeck() {
           actions.map((id, index) => {
             const directive = directiveById(id);
             const preview = previewDirective(id, config);
-            const disabled = reviewing || issued || preview.disabledReason !== null;
+            const disabled = reviewing || windowClosed || issued || preview.disabledReason !== null;
             const issue = () =>
               issueDirective(id, {
                 eventId: event.id,
                 level: event.level,
                 patch: event.patch,
+                day: event.day,
+                deadlineDays: event.deadlineDays,
               });
             const label = (
               <>

@@ -129,7 +129,13 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
     provenance: "inference",
     subject: { kind: "place", id: "new-york" },
     unlocks: {
-      eventIds: ["building-list", "nyc-active-10k", "nyc-hospital-load-250", "ward-list"],
+      eventIds: [
+        "building-list",
+        "nyc-active-10k",
+        "nyc-hospital-load-250",
+        "ward-list",
+        "stairwell-note",
+      ],
     },
     related: ["GP-02-02"],
     sources: [
@@ -171,6 +177,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
         "nyc-hospital-load-80",
         "nyc-hospital-load-150",
         "nyc-hospital-load-250",
+        "night-handover",
       ],
     },
     related: ["GP-02-02", "GP-02-07", "GP-04-01"],
@@ -184,7 +191,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
     register: "human",
     provenance: "inference",
     subject: { kind: "place", id: "new-york" },
-    unlocks: { eventIds: ["cordon-line", "cordon-water"] },
+    unlocks: { eventIds: ["cordon-line", "cordon-water", "water-queue"] },
     related: ["GP-02-03", "GP-06-04"],
     sources: [
       src("section 4 (containment and quarantine)"),

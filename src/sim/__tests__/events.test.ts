@@ -143,6 +143,12 @@ it("fires a scripted beat on its day regardless of state", () => {
   expect(evaluateEvents([beatDef], makeCtx({ day: 5 }), memory())[0]?.id).toBe("beat");
 });
 
+it("carries a response deadline onto the event record", () => {
+  const urgent = { ...beatDef, deadlineDays: 3 };
+  const [record] = evaluateEvents([urgent], makeCtx({ day: 5 }), memory());
+  expect(record?.deadlineDays).toBe(3);
+});
+
 it("lets a condition fire a scripted beat early", () => {
   const early = { ...beatDef, when: (ctx: EventContext) => ctx.day >= 3 };
   expect(evaluateEvents([early], makeCtx({ day: 3 }), memory())).toHaveLength(1);

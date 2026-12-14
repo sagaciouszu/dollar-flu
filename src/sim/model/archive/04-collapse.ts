@@ -277,7 +277,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     provenance: "inference",
     subject: { kind: "agency", id: "federal-court" },
     unlocks: {
-      eventIds: ["docket-midnight", "emergency-docket"],
+      eventIds: ["docket-midnight", "emergency-docket", "court-queue"],
     },
     flavour: true,
     related: ["GP-04-08", "GP-04-04"],
@@ -426,8 +426,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     register: "analyst",
     provenance: "inference",
     subject: { kind: "agency", id: "public-health-authority" },
-    unlocks: {},
-    flavour: true,
+    unlocks: { eventIds: ["ward-rumour"] },
     related: ["GP-04-14", "GP-04-09"],
     sources: [
       src("section 6 (canon: information and the response)"),

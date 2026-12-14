@@ -248,6 +248,7 @@ export interface EventRecord {
   topic?: string;
   chapter?: string;
   archiveId?: string;
+  deadlineDays?: number;
   related?: string[];
   actions?: DirectiveId[];
   effects?: EventEffects;

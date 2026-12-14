@@ -5,6 +5,7 @@ import { compact, governmentTrustOf, publicHealthTrustOf } from "./runtime";
 export const DECISION_EVENTS: EventDef[] = [
   {
     id: "cordon-line",
+    deadlineDays: 2,
     minDay: 10,
     when: (ctx) => ctx.day >= 10,
     act: 2,
@@ -54,6 +55,7 @@ export const DECISION_EVENTS: EventDef[] = [
   },
   {
     id: "morgue-cold",
+    deadlineDays: 2,
     minDay: 14,
     when: (ctx) => ctx.day >= 14,
     act: 2,
@@ -240,6 +242,7 @@ export const DECISION_EVENTS: EventDef[] = [
   },
   {
     id: "court-order",
+    deadlineDays: 3,
     minDay: 28,
     when: (ctx) => ctx.day >= 28,
     act: 3,
@@ -525,6 +528,7 @@ export const DECISION_EVENTS: EventDef[] = [
   },
   {
     id: "next-vial",
+    deadlineDays: 3,
     minDay: 38,
     when: (ctx) => ctx.day >= 38,
     act: 3,
@@ -573,6 +577,7 @@ export const DECISION_EVENTS: EventDef[] = [
   },
   {
     id: "water-main-145",
+    deadlineDays: 2,
     minDay: 50,
     when: (ctx) => ctx.day >= 50,
     act: 3,
@@ -622,6 +627,7 @@ export const DECISION_EVENTS: EventDef[] = [
   },
   {
     id: "guard-relief",
+    deadlineDays: 4,
     minDay: 65,
     when: (ctx) => ctx.day >= 65,
     act: 4,

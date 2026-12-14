@@ -173,6 +173,36 @@ it("refuses a directive while reviewing a past day", () => {
   expect(store.getState().directives).toHaveLength(0);
 });
 
+it("refuses a directive past its response window", () => {
+  const store = createSandboxStore();
+  store.getState().start(PRESETS.canon);
+  const today = store.getState().engine.day;
+  expect(
+    store.getState().issueDirective("mask-up", {
+      eventId: "e-late",
+      level: 2,
+      day: today - 3,
+      deadlineDays: 2,
+    }),
+  ).toBe(false);
+  expect(store.getState().directives).toHaveLength(0);
+});
+
+it("accepts a directive on the deadline day", () => {
+  const store = createSandboxStore();
+  store.getState().start(PRESETS.canon);
+  const today = store.getState().engine.day;
+  expect(
+    store.getState().issueDirective("mask-up", {
+      eventId: "e-edge",
+      level: 2,
+      day: today - 2,
+      deadlineDays: 2,
+    }),
+  ).toBe(true);
+  expect(store.getState().directives).toHaveLength(1);
+});
+
 it("clears the directive log when the run restarts", () => {
   const store = createSandboxStore();
   store.getState().start(PRESETS.canon);

@@ -22,6 +22,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { appConfig } from "@/config/app";
 import { previewDirective } from "@/lib/choice";
+import { responseWindow } from "@/lib/deadline";
 import { eventKey } from "@/lib/event-key";
 import { keybindsFor } from "@/lib/keybinds";
 import { PlaybackLoop } from "@/lib/playback";
@@ -159,7 +160,9 @@ function AppShell() {
         if (dossier && action) {
           event.preventDefault();
           const issued = state.directives.some((entry) => entry.eventId === dossier.id);
-          if (state.day >= state.engine.day && !issued) {
+          const windowClosed =
+            responseWindow(dossier.day, dossier.deadlineDays, state.engine.day)?.closed ?? false;
+          if (state.day >= state.engine.day && !issued && !windowClosed) {
             if (previewDirective(action, state.config).permanent) {
               // An irreversible order never commits from a single keypress:
               // the digit hands the gesture to the deck's hold control, which
@@ -173,6 +176,8 @@ function AppShell() {
                 eventId: dossier.id,
                 level: dossier.level,
                 patch: dossier.patch,
+                day: dossier.day,
+                deadlineDays: dossier.deadlineDays,
               });
             }
           }

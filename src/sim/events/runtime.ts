@@ -56,6 +56,7 @@ export interface EventDef {
   topic?: string;
   chapter?: string;
   archiveId?: string;
+  deadlineDays?: number;
   related?: string[];
   actions?: DirectiveId[];
   effects?: EventEffects;
@@ -136,6 +137,7 @@ export function evaluateEvents(
         topic: def.topic,
         chapter: def.chapter,
         archiveId: def.archiveId,
+        deadlineDays: def.deadlineDays,
         related: def.related,
         actions: def.actions,
         effects: def.effects,
@@ -182,6 +184,7 @@ export function evaluateEvents(
             topic: def.topic,
             chapter: def.chapter,
             archiveId: def.archiveId,
+            deadlineDays: def.deadlineDays,
             related: def.related,
             actions: def.actions,
             effects: def.effects,
@@ -219,6 +222,7 @@ export function evaluateEvents(
       topic: def.topic,
       chapter: def.chapter,
       archiveId: def.archiveId,
+      deadlineDays: def.deadlineDays,
       related: def.related,
       actions: def.actions,
       effects: def.effects,

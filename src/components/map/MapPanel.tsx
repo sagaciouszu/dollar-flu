@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { lensFillFor } from "@/components/map/lens-fill";
 import type { MapLens } from "@/components/map/lenses";
 import { MapChrome } from "@/components/map/MapChrome";
@@ -82,6 +82,11 @@ export function MapPanel({
     view: zoom.view,
     inverse: zoom.inverse,
   });
+  useEffect(() => {
+    const centroid = level === 0 || !selected ? undefined : data.centroids.get(selected);
+    const projected = centroid ? data.projection(centroid) : null;
+    if (projected) zoom.focus(projected);
+  }, [level, selected, data.centroids, data.projection, zoom.focus]);
 
   return (
     <Frame stacked dense className="min-h-0 flex-1">

@@ -9,6 +9,7 @@ import {
   type EventMemory,
   evaluateEvents,
 } from "@/sim/events";
+import { DECISION_EVENTS } from "@/sim/events/decisions";
 import { archiveById } from "@/sim/model/archive";
 import { buildPatchTree } from "@/sim/tree";
 import type { ActId } from "@/sim/types";
@@ -58,6 +59,20 @@ describe("event programme metadata", () => {
       expect(event.attribution, event.id).toBeDefined();
       expect(event.attribution?.trim().length, event.id).toBeGreaterThan(0);
     }
+  });
+
+  it("gives only the urgent decisions a response window", () => {
+    const withDeadline = DECISION_EVENTS.filter((event) => event.deadlineDays !== undefined);
+    expect(withDeadline.length).toBeGreaterThan(0);
+    expect(withDeadline.length).toBeLessThan(DECISION_EVENTS.length / 2);
+    for (const event of withDeadline) {
+      expect(event.deadlineDays, event.id).toBeGreaterThan(0);
+      expect(event.actions?.length ?? 0, event.id).toBeGreaterThan(0);
+    }
+    const byId = new Map(DECISION_EVENTS.map((event) => [event.id, event]));
+    expect(byId.get("cordon-line")?.deadlineDays).toBe(2);
+    expect(byId.get("morgue-cold")?.deadlineDays).toBe(2);
+    expect(byId.get("next-vial")?.deadlineDays).toBe(3);
   });
 
   it("carries act, voice and attribution onto the record", () => {

@@ -10,6 +10,7 @@ import {
   TextLink,
 } from "@/components/shd/kit";
 import { previewDirective, rtPreview } from "@/lib/choice";
+import { responseWindow } from "@/lib/deadline";
 import { eventKey } from "@/lib/event-key";
 import { levelForRegion } from "@/lib/regions";
 import { statusOfSeverity } from "@/lib/status";
@@ -68,6 +69,8 @@ export function OrderCard({ event }: { event: EventRecord }) {
   const rtPreviews = actions.map((id) => rtPreview(id, config, engine.day, usState, usPopulation));
   const issued = directives.find((entry) => entry.eventId === event.id);
   const held = heldEvents.has(event.id);
+  const window = responseWindow(event.day, event.deadlineDays, engine.day);
+  const windowClosed = window?.closed ?? false;
   const orderClass =
     "h-auto min-h-7 min-w-0 shrink justify-start whitespace-normal px-0 py-1 text-left text-sm text-primary hover:text-primary";
 
@@ -88,6 +91,22 @@ export function OrderCard({ event }: { event: EventRecord }) {
               {issued ? "ORDER ISSUED" : held ? "HELD" : actions.length + " OPTIONS"}
             </span>
           </div>
+          {window && (
+            <div className="flex flex-wrap items-center gap-2">
+              <StatusTag
+                status={windowClosed ? "critical" : window.remainingDays <= 1 ? "alert" : "standby"}
+              >
+                {windowClosed
+                  ? "WINDOW CLOSED"
+                  : `RESPONSE WINDOW // ${window.remainingDays}D LEFT`}
+              </StatusTag>
+              <span className="text-xs text-muted-foreground">
+                {windowClosed
+                  ? "Orders can no longer be issued. The hold remains available."
+                  : `Order by day ${window.deadlineDay}.`}
+              </span>
+            </div>
+          )}
           {(issued !== undefined || held) && (
             <div className="flex items-center gap-2 py-2">
               <StatusTag status={issued ? "nominal" : "standby"}>
@@ -103,7 +122,11 @@ export function OrderCard({ event }: { event: EventRecord }) {
             actions.map((id, actionIndex) => {
               const preview = previews[actionIndex];
               const rt = rtPreviews[actionIndex];
-              const disabled = reviewing || issued !== undefined || preview.disabledReason !== null;
+              const disabled =
+                reviewing ||
+                windowClosed ||
+                issued !== undefined ||
+                preview.disabledReason !== null;
               const issue = () => {
                 // Close first: the post-decision step may auto-open a new
                 // interrupt, which must not be closed with the old dossier.
@@ -112,6 +135,8 @@ export function OrderCard({ event }: { event: EventRecord }) {
                   eventId: event.id,
                   level: event.level,
                   patch: event.patch,
+                  day: event.day,
+                  deadlineDays: event.deadlineDays,
                 });
               };
               return (

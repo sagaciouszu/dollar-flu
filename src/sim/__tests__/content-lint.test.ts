@@ -55,6 +55,7 @@ const lintEvents = (events: readonly EventDef[]): string[] => {
   for (const event of events) {
     if (event.title.trim().length === 0) errors.push("event " + event.id + ": empty title");
     if (event.body.trim().length === 0) errors.push("event " + event.id + ": empty body");
+    if (!event.archiveId) errors.push("event " + event.id + ": missing archive link");
     if (event.archiveId !== undefined && !archiveById(event.archiveId))
       errors.push("event " + event.id + ": unknown archive " + event.archiveId);
     if (!event.topic) errors.push("event " + event.id + ": missing topic");
@@ -221,6 +222,11 @@ describe("content lint negative cases", () => {
     const errors = lintEvents([...REGISTRY, seeded({ title: " ", body: "" })]);
     expect(errors).toContain("event seeded-bad-event: empty title");
     expect(errors).toContain("event seeded-bad-event: empty body");
+  });
+
+  it("catches a registry event without an archive link", () => {
+    const errors = lintEvents([...REGISTRY, seeded({ archiveId: undefined })]);
+    expect(errors).toContain("event seeded-bad-event: missing archive link");
   });
 
   it("catches an unresolvable archive link", () => {

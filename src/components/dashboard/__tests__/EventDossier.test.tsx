@@ -66,6 +66,28 @@ it("disables directives while reviewing a past day", () => {
   expect(screen.getByRole("button", { name: /surge hospital beds/i })).toBeDisabled();
 });
 
+it("counts the days left in the response window", () => {
+  const urgent: EventRecord = { ...event, day: 1, deadlineDays: 2 };
+  useSandbox.getState().advanceDays(2);
+  useSandbox.setState({ events: [urgent], dossierEvent: "e1", focusedEvent: "e1" });
+  render(<DossierBody event={urgent} />);
+  expect(screen.getByText(/1D LEFT/)).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /surge hospital beds/i })).toBeEnabled();
+});
+
+it("closes the orders when the response window has passed but keeps the hold", () => {
+  const urgent: EventRecord = { ...event, day: 1, deadlineDays: 2 };
+  useSandbox.getState().advanceDays(4);
+  useSandbox.setState({ events: [urgent], dossierEvent: "e1", focusedEvent: "e1" });
+  render(<DossierBody event={urgent} />);
+  expect(screen.getByText(/WINDOW CLOSED/)).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /surge hospital beds/i })).toBeDisabled();
+  const hold = screen.getByRole("button", { name: /do nothing/i });
+  expect(hold).toBeEnabled();
+  fireEvent.click(hold);
+  expect(useSandbox.getState().heldEvents.has("e1")).toBe(true);
+});
+
 it("does not navigate into the future while reviewing a past day", () => {
   useSandbox.getState().advanceDays(10);
   useSandbox.setState({

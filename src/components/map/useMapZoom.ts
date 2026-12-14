@@ -1,6 +1,17 @@
-import { type PointerEvent, type RefObject, useEffect, useRef, useState } from "react";
-import { clampPan, IDENTITY_ZOOM, viewBoxPoint, type ZoomView, zoomAt } from "@/lib/zoom";
+import { type PointerEvent, type RefObject, useCallback, useEffect, useRef, useState } from "react";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
+import {
+  clampPan,
+  IDENTITY_ZOOM,
+  panToInclude,
+  viewBoxPoint,
+  type ZoomView,
+  zoomAt,
+} from "@/lib/zoom";
 import type { Level } from "@/sim/types";
+
+const FOCUS_MARGIN = 48;
+const FOCUS_MS = 240;
 
 interface UseMapZoomOptions {
   level: Level;
@@ -17,6 +28,8 @@ export interface MapZoom {
    */
   inverse: number;
   zoomBy: (factor: number) => void;
+  /** Bring a frame point into the window, easing unless motion is reduced. */
+  focus: (point: [number, number]) => void;
   /** Shift the view by a delta in viewBox units; the canvas owns its drag math. */
   panBy: (dx: number, dy: number) => void;
   reset: () => void;
@@ -41,12 +54,26 @@ export function useMapZoom({ level, svgRef, width, height }: UseMapZoomOptions):
   const [view, setView] = useState<ZoomView>(IDENTITY_ZOOM);
   const dragRef = useRef<{ x: number; y: number; moved: boolean } | null>(null);
   const suppressClickRef = useRef(false);
+  const animationRef = useRef<number | null>(null);
+  const viewRef = useRef(view);
+  viewRef.current = view;
+  const reducedMotion = useReducedMotion();
+
+  const stopFocusAnimation = useCallback(() => {
+    if (animationRef.current !== null) {
+      cancelAnimationFrame(animationRef.current);
+      animationRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => stopFocusAnimation, [stopFocusAnimation]);
 
   // A new level is a new map: a leftover zoom window would open it in a corner.
   useEffect(() => {
     void level;
+    stopFocusAnimation();
     setView(IDENTITY_ZOOM);
-  }, [level]);
+  }, [level, stopFocusAnimation]);
 
   // The SVG is fitted from its viewBox into the panel: markers must divide by
   // that fit scale too, not only by the zoom, to stay screen-sized.
@@ -96,10 +123,37 @@ export function useMapZoom({ level, svgRef, width, height }: UseMapZoomOptions):
   const panBy = (dx: number, dy: number) =>
     setView((current) => clampPan({ ...current, x: current.x + dx, y: current.y + dy }, frame));
 
+  const focus = useCallback(
+    (point: [number, number]) => {
+      const current = viewRef.current;
+      const target = panToInclude(current, point, [width, height], FOCUS_MARGIN);
+      if (target.x === current.x && target.y === current.y) return;
+      stopFocusAnimation();
+      if (reducedMotion || typeof requestAnimationFrame === "undefined") {
+        setView(target);
+        return;
+      }
+      const started = performance.now();
+      const step = (now: number) => {
+        const t = Math.min(1, (now - started) / FOCUS_MS);
+        const eased = 1 - (1 - t) ** 3;
+        setView({
+          k: current.k,
+          x: current.x + (target.x - current.x) * eased,
+          y: current.y + (target.y - current.y) * eased,
+        });
+        animationRef.current = t < 1 ? requestAnimationFrame(step) : null;
+      };
+      animationRef.current = requestAnimationFrame(step);
+    },
+    [reducedMotion, stopFocusAnimation, width, height],
+  );
+
   return {
     view,
     inverse,
     zoomBy,
+    focus,
     panBy,
     reset: () => setView(IDENTITY_ZOOM),
     clickSuppressed: () => suppressClickRef.current,
