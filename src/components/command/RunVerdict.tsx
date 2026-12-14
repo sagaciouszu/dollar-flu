@@ -25,7 +25,7 @@ import {
 } from "@/lib/verdict";
 import { archiveById } from "@/sim/model/archive";
 import type { Level } from "@/sim/types";
-import { PATCH_TREE, useSandbox } from "@/store/sandbox";
+import { PATCH_TREE, useArchiveActivated, useSandbox } from "@/store/sandbox";
 
 const REASON_COPY: Record<RunEndReason, { word: string; line: string }> = {
   horizon: {
@@ -107,7 +107,7 @@ export function RunVerdict({ stats: injectedStats }: RunVerdictProps = {}) {
   const directives = useSandbox((s) => s.directives);
   const heldEvents = useSandbox((s) => s.heldEvents);
   const events = useSandbox((s) => s.events);
-  const archiveActivated = useSandbox((s) => s.archiveActivated);
+  const archiveActivated = useArchiveActivated();
   const endRun = useSandbox((s) => s.endRun);
   const dismissPendingEnd = useSandbox((s) => s.dismissPendingEnd);
   const closeVerdict = useSandbox((s) => s.closeVerdict);

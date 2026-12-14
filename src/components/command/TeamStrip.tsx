@@ -1,7 +1,7 @@
 import { InfoTip } from "@/components/ui-hints/InfoTip";
 import { teamsOf } from "@/lib/teams";
 import { unrestOf } from "@/lib/unrest";
-import { useSandbox } from "@/store/sandbox";
+import { useArchiveActivated } from "@/store/sandbox";
 import { useSituationReadout } from "./ConditionInstrument";
 
 const TONE_TEXT = {
@@ -23,7 +23,7 @@ const GLYPH = { nominal: "●", strained: "▲", critical: "■", offline: "○"
 export function TeamStrip() {
   const { hospitalLoad, strain, trustGovernment, activeShare, cash, condition, militarized } =
     useSituationReadout();
-  const archiveCount = useSandbox((s) => s.archiveActivated.size);
+  const archiveCount = useArchiveActivated().size;
   const unrest = unrestOf({ strain, trustGovernment, activeShare, militarized });
   const teams = teamsOf({
     hospitalLoad,

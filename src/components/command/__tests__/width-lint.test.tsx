@@ -13,6 +13,7 @@ import { KeycapSheet } from "@/components/command/KeycapSheet";
 import { ArchiveOverlay } from "@/components/dashboard/ArchiveOverlay";
 import { ControlsDialog } from "@/components/sandbox/ControlsDialog";
 import { ARCHIVE_ENTRIES } from "@/sim/model/archive";
+import type { EventRecord } from "@/sim/types";
 import { useSandbox } from "@/store/sandbox";
 
 const WIDTHS = [320, 600, 1008, 1280];
@@ -92,10 +93,19 @@ it("keeps every shell zone inside each supported width", () => {
 });
 
 it("keeps the archive overlay inside a narrow viewport", () => {
+  const events: EventRecord[] = ARCHIVE_ENTRIES.map((entry) => ({
+    id: `archive-${entry.id}`,
+    day: 0,
+    level: 2,
+    title: entry.id,
+    body: "",
+    severity: "info",
+    archiveId: entry.id,
+  }));
   useSandbox.setState({
     archiveOpen: true,
     archiveEntry: "BNK-ANL-001",
-    archiveActivated: new Set(ARCHIVE_ENTRIES.map((entry) => entry.id)),
+    events,
   });
   const { container } = render(<ArchiveOverlay />);
   const popup = screen.getByRole("dialog");

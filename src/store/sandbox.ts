@@ -2,7 +2,6 @@ import { create } from "zustand";
 import { PATCH_META, POPULATION_ROWS } from "@/data/populations";
 import { branchFor } from "@/data/threads";
 import { firstIntro } from "@/lib/advisor";
-import { mergeArchiveUnlocks } from "@/lib/archive-unlocks";
 import { autoResponseStep, isDetected } from "@/lib/auto-response";
 import { type ConditionInput, conditionOf } from "@/lib/condition";
 import { responseWindow } from "@/lib/deadline";
@@ -128,8 +127,6 @@ interface RunState {
   directives: DirectiveRecord[];
   /** Events the player deliberately left unanswered; the inbox treats them as handled. */
   heldEvents: ReadonlySet<string>;
-  /** Archive entries unlocked by events in this run; resets with the run. */
-  archiveActivated: ReadonlySet<string>;
   /** Choice flags, scheduled follow-ups and open promises; resets with the run. */
   threads: ThreadState;
   /** The last resolved day's deltas for the post-step report; cleared by dismiss. */
@@ -268,11 +265,6 @@ function freshRun(config: RunConfig): RunState {
   const history = new History(PATCH_TREE.leaves, HORIZON_DAYS + 1);
   history.record(0, engine.snapshot());
   const events = [...engine.events()];
-  const archiveActivated = new Set(
-    events.flatMap((event) => (event.archiveId ? [event.archiveId] : [])),
-  );
-  // The codex is cross-run: file the opening entries too, so a later run keeps them.
-  mergeArchiveUnlocks(archiveActivated);
   return {
     config,
     initialConfig: cloneConfig(config),
@@ -282,9 +274,6 @@ function freshRun(config: RunConfig): RunState {
     events,
     directives: [],
     heldEvents: new Set<string>(),
-    // Day-0 events are already in the run, so their archive links are active
-    // from the start; advanceOneDay grows the set from later arrivals.
-    archiveActivated,
     threads: EMPTY_THREADS,
     arrivalQueue: [],
     lastArrival: null,
@@ -301,6 +290,17 @@ function freshRun(config: RunConfig): RunState {
 }
 
 const clampDay = (day: number): number => Math.max(0, Math.min(HORIZON_DAYS, Math.round(day)));
+
+const archiveSets = new WeakMap<readonly EventRecord[], ReadonlySet<string>>();
+
+/** Archive entries the event log has activated, memoised per log snapshot. */
+export function selectArchiveActivated(events: readonly EventRecord[]): ReadonlySet<string> {
+  const cached = archiveSets.get(events);
+  if (cached !== undefined) return cached;
+  const activated = new Set(events.flatMap((event) => (event.archiveId ? [event.archiveId] : [])));
+  archiveSets.set(events, activated);
+  return activated;
+}
 
 export const createSandboxStore = (options: { seed?: () => number } = {}) =>
   create<SandboxState>()((set, get) => {
@@ -391,11 +391,6 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
       // drop it from the pending list, and queue it beside the day's arrivals.
       const delivery = deliverDue(get().threads, engine.day);
       const followUps = delivery.delivered.map((entry) => deliveredEvent(entry, engine.day));
-      const archiveActivated = new Set(get().archiveActivated);
-      for (const event of [...arrived, ...followUps]) {
-        if (event.archiveId) archiveActivated.add(event.archiveId);
-      }
-      mergeArchiveUnlocks(archiveActivated);
       for (const event of arrived) {
         debugLog.info("event", `${event.id}: ${event.title}`, {
           day: event.day,
@@ -438,7 +433,6 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         events: [...get().events, ...arrived, ...followUps],
         threads: delivery.state,
         detectedDay,
-        archiveActivated,
         arrivalQueue: [...get().arrivalQueue, ...freshArrivals],
         lastArrival: announced ?? get().lastArrival,
         ...(announced?.patch && get().dossierEvent === null
@@ -956,6 +950,11 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
   });
 
 export const useSandbox = createSandboxStore();
+
+/** The run's activated archive entries, derived from the one event log. */
+export function useArchiveActivated(): ReadonlySet<string> {
+  return useSandbox((state) => selectArchiveActivated(state.events));
+}
 
 /**
  * Bed capacity per 100k after hospital-surge measures, straight from the store

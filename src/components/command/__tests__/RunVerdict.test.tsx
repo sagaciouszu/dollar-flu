@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { RunVerdict } from "@/components/command/RunVerdict";
 import { decodeShareCode } from "@/lib/scenario";
 import type { RunStats } from "@/lib/verdict";
+import type { EventRecord } from "@/sim/types";
 import { useSandbox } from "@/store/sandbox";
 
 beforeEach(() => {
@@ -98,7 +99,16 @@ it("continues in aftermath from a collapse verdict", async () => {
 });
 
 it("lists the archive entries activated by the run", () => {
-  useSandbox.setState({ archiveActivated: new Set(["BNK-DOC-002"]) });
+  const entry: EventRecord = {
+    id: "archive-test",
+    day: 0,
+    level: 2,
+    title: "Archive test",
+    body: "",
+    severity: "info",
+    archiveId: "BNK-DOC-002",
+  };
+  useSandbox.setState({ events: [...useSandbox.getState().events, entry] });
   openVerdict();
   render(<RunVerdict />);
   expect(screen.getByText("BNK-DOC-002")).toBeInTheDocument();

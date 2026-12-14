@@ -8,7 +8,18 @@ import { DEFAULT_INTERRUPT_BUDGET, shouldAutoPause } from "@/lib/triage";
 import { combinedModifier } from "@/sim/interventions";
 import { PRESETS } from "@/sim/presets";
 import { resolveTrust } from "@/sim/resources";
-import { createSandboxStore } from "@/store/sandbox";
+import type { EventRecord } from "@/sim/types";
+import { createSandboxStore, selectArchiveActivated } from "@/store/sandbox";
+
+const archiveEvent = (archiveId: string): EventRecord => ({
+  id: `archive-${archiveId}`,
+  day: 0,
+  level: 2,
+  title: archiveId,
+  body: "",
+  severity: "info",
+  archiveId,
+});
 
 it("starts, steps, and clamps seek", () => {
   const store = createSandboxStore();
@@ -600,43 +611,45 @@ it("opens the horizon verdict when an offer is declined at the horizon", () => {
 it("activates archive entries as archive-linked events arrive", () => {
   const store = createSandboxStore({ seed: () => 7 });
   // Day zero files only the briefing; more entries arrive with the outbreak.
-  const start = store.getState().archiveActivated.size;
+  const start = selectArchiveActivated(store.getState().events).size;
   let elapsed = 0;
-  while (elapsed < 10 && store.getState().archiveActivated.size === start) {
+  while (elapsed < 10 && selectArchiveActivated(store.getState().events).size === start) {
     store.getState().advanceDays(1);
     elapsed += 1;
   }
   const linked = store.getState().events.filter((event) => event.archiveId);
   expect(linked.length).toBeGreaterThan(0);
   for (const event of linked) {
-    expect(store.getState().archiveActivated.has(event.archiveId!)).toBe(true);
+    expect(selectArchiveActivated(store.getState().events).has(event.archiveId!)).toBe(true);
   }
 });
 
 it("resets activated entries when a new scenario starts", () => {
   const store = createSandboxStore({ seed: () => 7 });
-  store.setState({ archiveActivated: new Set(["AFT-DOC-004"]) });
+  store.setState({ events: [...store.getState().events, archiveEvent("AFT-DOC-004")] });
+  expect(selectArchiveActivated(store.getState().events).has("AFT-DOC-004")).toBe(true);
   store.getState().applyPreset("canon");
-  expect(store.getState().archiveActivated.has("AFT-DOC-004")).toBe(false);
+  expect(selectArchiveActivated(store.getState().events).has("AFT-DOC-004")).toBe(false);
 });
 
 it("activates archive entries as their events arrive", () => {
   const store = createSandboxStore({ seed: () => 7 });
   store.getState().start(PRESETS.canon);
-  const before = new Set(store.getState().archiveActivated);
+  const before = new Set(selectArchiveActivated(store.getState().events));
   store.getState().advanceDays(5);
   const linked = store
     .getState()
     .events.find((event) => event.day > 0 && event.archiveId && !before.has(event.archiveId));
   expect(linked).toBeDefined();
-  expect(store.getState().archiveActivated.has(linked!.archiveId!)).toBe(true);
+  expect(selectArchiveActivated(store.getState().events).has(linked!.archiveId!)).toBe(true);
 });
 
 it("resets activated entries when the config restarts the run", () => {
   const store = createSandboxStore({ seed: () => 7 });
-  store.setState({ archiveActivated: new Set(["AFT-DOC-004"]) });
+  store.setState({ events: [...store.getState().events, archiveEvent("AFT-DOC-004")] });
+  expect(selectArchiveActivated(store.getState().events).has("AFT-DOC-004")).toBe(true);
   store.getState().updateConfig({ initialInfections: 12 });
-  expect(store.getState().archiveActivated.has("AFT-DOC-004")).toBe(false);
+  expect(selectArchiveActivated(store.getState().events).has("AFT-DOC-004")).toBe(false);
 });
 
 it("opens the newest interrupt-tier arrival in the dossier when autoplay pauses", () => {
@@ -810,7 +823,7 @@ it("keeps the event log in arrival order across delivered follow-ups", () => {
 it("unlocks the archive entry of a delivered follow-up", () => {
   const store = createSandboxStore({ seed: () => 7 });
   store.getState().start(PRESETS.canon);
-  store.setState({ archiveActivated: new Set() });
+  const before = selectArchiveActivated(store.getState().events).size;
   store.setState({
     threads: recordChoice(store.getState().threads, {
       flagId: "archive-measure",
@@ -832,7 +845,9 @@ it("unlocks the archive entry of a delivered follow-up", () => {
     }),
   });
   store.getState().advanceDays(1);
-  expect(store.getState().archiveActivated.has("RSP-ANL-004")).toBe(true);
+  const activated = selectArchiveActivated(store.getState().events);
+  expect(activated.size).toBeGreaterThan(before);
+  expect(activated.has("RSP-ANL-004")).toBe(true);
 });
 
 it("counts a delivered follow-up in the day report", () => {

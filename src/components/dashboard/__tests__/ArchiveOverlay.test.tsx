@@ -9,6 +9,18 @@ import { PRESETS } from "@/sim/presets";
 import type { EventRecord } from "@/sim/types";
 import { useSandbox } from "@/store/sandbox";
 
+const archiveEvent = (archiveId: string): EventRecord => ({
+  id: `archive-${archiveId}`,
+  day: 0,
+  level: 2,
+  title: archiveId,
+  body: "",
+  severity: "info",
+  archiveId,
+});
+
+const archiveEvents = (ids: string[]): EventRecord[] => ids.map(archiveEvent);
+
 beforeEach(() => {
   // The cross-run codex lives in storage; each test starts with an empty one.
   localStorage.removeItem("dollar-flu:archive-unlocked");
@@ -17,7 +29,7 @@ beforeEach(() => {
     archiveOpen: false,
     archiveEntry: null,
     dossierEvent: null,
-    archiveActivated: new Set(ARCHIVE_ENTRIES.map((entry) => entry.id)),
+    events: archiveEvents(ARCHIVE_ENTRIES.map((entry) => entry.id)),
   });
 });
 
@@ -58,7 +70,7 @@ it("closes on escape", async () => {
 });
 
 it("renders only the entries activated in this run", () => {
-  useSandbox.setState({ archiveActivated: new Set(["BNK-ANL-001"]) });
+  useSandbox.setState({ events: archiveEvents(["BNK-ANL-001"]) });
   useSandbox.getState().openArchive("BNK-ANL-001");
   render(<ArchiveOverlay />);
   expect(screen.getByRole("heading", { name: "Cluster pattern confirmed" })).toBeInTheDocument();
@@ -66,8 +78,7 @@ it("renders only the entries activated in this run", () => {
 });
 
 it("shows an empty state with a continue action when nothing is activated", async () => {
-  useSandbox.setState({ archiveActivated: new Set() });
-  // start() above files the opening entries into the cross-run codex; empty it.
+  useSandbox.setState({ events: [] });
   localStorage.removeItem("dollar-flu:archive-unlocked");
   useSandbox.getState().openArchive();
   render(<ArchiveOverlay />);
