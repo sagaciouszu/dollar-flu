@@ -143,17 +143,16 @@ it("keeps the hold shortcut target in the order card", () => {
   expect(document.querySelector('[data-hold-id="order-lockdown"]')).not.toBeNull();
 });
 
-it("announces the condition once per change", () => {
+it("keeps the rail condition readout out of the live regions", () => {
   const { rerender } = render(<ConditionInstrument condition={CALM} />);
-  const live = screen.getByText("STABLE").closest("[aria-live]");
-  expect(live).toHaveAttribute("aria-live", "polite");
-  expect(live).toHaveAttribute("aria-atomic", "true");
-  // A re-render with the same condition keeps one live region and one word.
+  const word = screen.getByText("STABLE");
+  expect(word.closest("[aria-live]")).toBeNull();
+  // A re-render with the same condition keeps one word.
   rerender(<ConditionInstrument condition={CALM} />);
   expect(screen.getAllByText("STABLE")).toHaveLength(1);
-  // A change updates that same region in place instead of remounting it.
+  // A change updates that same node in place instead of remounting it.
   rerender(<ConditionInstrument condition={STRAINED} />);
-  expect(screen.getByText("STRAINED")).toBe(live);
+  expect(screen.getByText("STRAINED")).toBe(word);
 });
 
 it("keeps the bar condition readout visible while the map is focused", () => {
@@ -162,7 +161,8 @@ it("keeps the bar condition readout visible while the map is focused", () => {
   // Precise: no display-hiding utility, while overflow-hidden is allowed.
   expect(chip.className).not.toContain("min-[600px]:hidden");
   expect(chip.className).not.toContain("board:hidden");
-  expect(chip.querySelector("[aria-live='polite']")).not.toBeNull();
+  // The day beat owns announcements; the chip stays a static readout.
+  expect(chip.querySelector("[aria-live='polite']")).toBeNull();
 });
 
 it("hides the bar condition chip at the board breakpoint while the status rail is mounted", () => {

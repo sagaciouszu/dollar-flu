@@ -122,11 +122,11 @@ export function CompareTable({
       </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-1 font-data text-xs uppercase tracking-widest text-muted-foreground">
         <span className="flex items-center gap-1.5">
-          <span aria-hidden="true" className="h-px w-4 bg-[var(--chart-1)]" />A · SOLID · {aLabel}
+          <span aria-hidden="true" className="h-px w-4 bg-[var(--chart-1)]" />A · {aLabel} · SOLID
         </span>
         <span className="flex items-center gap-1.5">
           <span aria-hidden="true" className="w-4 border-t border-dashed border-[var(--chart-2)]" />
-          B · DASHED · {bLabel}
+          B · {bLabel} · DASHED
         </span>
       </div>
     </div>
