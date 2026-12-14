@@ -51,7 +51,15 @@ export function CommandShell({
   return (
     <div className="flex h-dvh flex-col gap-2 overflow-hidden p-2">
       {bar}
-      <div className="shrink-0">{forecast}</div>
+      <div
+        className={
+          deciding
+            ? "max-h-16 shrink-0 overflow-y-auto sm:max-h-20 board:max-h-none board:overflow-visible"
+            : "shrink-0"
+        }
+      >
+        {forecast}
+      </div>
       {focused ? (
         <main id="main" className="grid min-h-0 flex-1 grid-cols-1 grid-rows-1">
           <div className="order-1 flex min-h-0 flex-col">{map}</div>
@@ -63,15 +71,15 @@ export function CommandShell({
         >
           <div
             data-zone="decision"
-            className="order-1 flex min-h-0 flex-col overflow-y-auto board:order-2 board:col-start-2 board:row-start-1 board:overflow-visible"
+            className="relative order-1 flex min-h-0 flex-col overflow-y-auto board:order-2 board:col-start-2 board:row-start-1 board:overflow-visible"
           >
             {decision}
           </div>
           <div
             data-zone="context"
-            className="order-2 hidden h-56 min-h-0 flex-col gap-2 sm:flex board:order-3 board:col-start-3 board:row-start-1 board:h-auto board:border-l board:border-border/60 board:pl-3"
+            className="order-2 flex h-40 min-h-0 flex-col gap-2 board:order-3 board:col-start-3 board:row-start-1 board:h-auto board:border-l board:border-border/60 board:pl-3"
           >
-            <div className="relative flex min-h-[240px] flex-1 flex-col board:min-h-0">{map}</div>
+            <div className="relative flex min-h-0 flex-1 flex-col">{map}</div>
             <aside
               aria-label="Status"
               className="hidden max-h-[45%] min-h-0 flex-col overflow-y-auto board:flex"
@@ -82,7 +90,7 @@ export function CommandShell({
           {queue !== undefined && (
             <div
               data-zone="queue"
-              className="order-3 flex min-h-0 flex-col border-t border-border/60 pt-2 board:order-4 board:col-span-2 board:col-start-2 board:row-start-2"
+              className="order-3 flex max-h-12 min-h-0 flex-col overflow-y-auto border-t border-border/60 pt-2 board:order-4 board:col-span-2 board:col-start-2 board:row-start-2 board:max-h-32"
             >
               {queue}
             </div>
@@ -90,7 +98,7 @@ export function CommandShell({
           {log !== undefined && (
             <div
               data-zone="log"
-              className="order-4 flex max-h-40 min-h-0 flex-col border-t border-border/60 pt-2 board:order-5 board:col-span-2 board:col-start-2 board:row-start-3 board:max-h-none board:h-auto"
+              className="relative order-4 flex max-h-28 min-h-0 flex-col overflow-hidden border-t border-border/60 pt-2 sm:max-h-32 board:order-5 board:col-span-2 board:col-start-2 board:row-start-3 board:h-auto board:max-h-none"
             >
               {log}
             </div>

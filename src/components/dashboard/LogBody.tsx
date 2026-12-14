@@ -138,51 +138,54 @@ export function LogBody({ virtualize = false, emptyAction, className }: LogBodyP
 
   return (
     <div className={cn("flex min-h-0 flex-col gap-2", className)}>
-      <FeedFilter
-        counts={{ all: visible.length, alerts, info: visible.length - alerts }}
-        value={severity}
-        onChange={setSeverity}
-      />
+      <div className="flex min-w-0 items-center gap-2 overflow-x-auto">
+        <FeedFilter
+          className="shrink-0"
+          counts={{ all: visible.length, alerts, info: visible.length - alerts }}
+          value={severity}
+          onChange={setSeverity}
+        />
 
-      <div className="flex flex-wrap items-center font-data text-xs uppercase tracking-widest">
-        {LEVEL_FILTERS.map((entry, index) => (
-          <span key={entry.id} className="flex items-center">
-            {index > 0 && <span className="px-1 text-muted-foreground/60">/</span>}
-            <Button
-              size="xs"
-              variant="ghost"
-              aria-pressed={levelFilter === entry.id}
-              className={levelFilter === entry.id ? "text-primary" : "text-muted-foreground"}
-              onClick={() => setLevelFilter(entry.id)}
-            >
-              {entry.label}
-            </Button>
-          </span>
-        ))}
+        <div className="flex shrink-0 flex-wrap items-center font-data text-xs uppercase tracking-widest">
+          {LEVEL_FILTERS.map((entry, index) => (
+            <span key={entry.id} className="flex items-center">
+              {index > 0 && <span className="px-1 text-muted-foreground/60">/</span>}
+              <Button
+                size="xs"
+                variant="ghost"
+                aria-pressed={levelFilter === entry.id}
+                className={levelFilter === entry.id ? "text-primary" : "text-muted-foreground"}
+                onClick={() => setLevelFilter(entry.id)}
+              >
+                {entry.label}
+              </Button>
+            </span>
+          ))}
+        </div>
+
+        {topics.length > 1 && (
+          <Select
+            items={[
+              { value: "all", label: "All topics" },
+              ...topics.map((name) => ({ value: name, label: name })),
+            ]}
+            value={activeTopic}
+            onValueChange={(value) => setTopic((value as string) ?? "all")}
+          >
+            <SelectTrigger size="sm" aria-label="Filter by topic" className="shrink-0">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All topics</SelectItem>
+              {topics.map((name) => (
+                <SelectItem key={name} value={name}>
+                  {name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
       </div>
-
-      {topics.length > 1 && (
-        <Select
-          items={[
-            { value: "all", label: "All topics" },
-            ...topics.map((name) => ({ value: name, label: name })),
-          ]}
-          value={activeTopic}
-          onValueChange={(value) => setTopic((value as string) ?? "all")}
-        >
-          <SelectTrigger size="sm" aria-label="Filter by topic">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All topics</SelectItem>
-            {topics.map((name) => (
-              <SelectItem key={name} value={name}>
-                {name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      )}
 
       {shown.length === 0 ? (
         <div className="flex min-h-32 flex-1 flex-col items-center justify-center gap-2 text-center">

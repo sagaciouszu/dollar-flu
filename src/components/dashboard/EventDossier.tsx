@@ -453,13 +453,15 @@ export function DossierBody({
  */
 export function EventHero({ event }: { event: EventRecord }) {
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-1 pb-1">
-      <DossierBody
-        event={event}
-        showOrders={false}
-        orderSlot={<OrderCard event={event} />}
-        titleId="decision-title"
-      />
+    <div className="relative flex min-h-0 flex-1 flex-col overflow-y-auto px-1 pb-1">
+      <div data-measure="read" className="flex w-full max-w-[72ch] flex-col text-sm">
+        <DossierBody
+          event={event}
+          showOrders={false}
+          orderSlot={<OrderCard event={event} />}
+          titleId="decision-title"
+        />
+      </div>
     </div>
   );
 }

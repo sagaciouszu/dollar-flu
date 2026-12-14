@@ -181,6 +181,24 @@ it("puts one full-width order card under the hero readout", () => {
   expect(card).toContainElement(screen.getByRole("button", { name: /surge hospital beds/i }));
 });
 
+it("keeps the whole event page in one reading column", () => {
+  const twoParagraphs: EventRecord = {
+    ...event,
+    body: "Beds are full.\n\nA second paragraph follows.",
+  };
+  useSandbox.setState({ events: [twoParagraphs], dossierEvent: "e1", focusedEvent: "e1", day: 1 });
+  render(<EventHero event={twoParagraphs} />);
+  const first = screen.getByText("Beds are full.");
+  const second = screen.getByText("A second paragraph follows.");
+  const card = screen.getByTestId("order-card");
+  const measure = first.closest("[data-measure]");
+  expect(measure).not.toBeNull();
+  expect(second.closest("[data-measure]")).toBe(measure);
+  expect(card.closest("[data-measure]")).toBe(measure);
+  expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(1);
+  expect(screen.getAllByTestId("order-card")).toHaveLength(1);
+});
+
 it("renders event stats as stat lines", () => {
   const withStats: EventRecord = { ...event, stats: [{ label: "Cases", value: "42" }] };
   useSandbox.setState({

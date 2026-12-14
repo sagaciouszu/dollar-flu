@@ -256,7 +256,7 @@ function AppShell() {
         decision={dossierRecord ? <EventHero event={dossierRecord} /> : undefined}
         queue={
           dossierRecord ? (
-            <div className="max-h-40 min-h-0 overflow-y-auto board:max-h-48">
+            <div className="min-h-0">
               <QueueStrip />
             </div>
           ) : undefined

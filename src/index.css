@@ -272,6 +272,14 @@
   }
 }
 
+/* Visually hidden text is absolutely positioned; anchoring it to its
+   containing block keeps its static position from extending the page's
+   scrollable overflow (the page itself never scrolls). */
+.sr-only {
+  top: 0;
+  left: 0;
+}
+
 /* A scrollable instrument row keeps every tab reachable without a bar. */
 .scrollbar-none {
   scrollbar-width: none;

@@ -78,6 +78,13 @@ it("puts the queue and one log under the decision page", () => {
   expect(follows(zone("queue"), zone("log"))).toBe(true);
 });
 
+it("keeps the scope band between the decision page and the tray", () => {
+  render(<CommandShell {...decisionSlots} />);
+  expect(follows(zone("decision"), zone("context"))).toBe(true);
+  expect(follows(zone("context"), zone("queue"))).toBe(true);
+  expect(zone("context")).toContainElement(screen.getByText("map"));
+});
+
 const WIDTH_CLASSES = [
   { width: 320, board: false },
   { width: 600, board: false },
