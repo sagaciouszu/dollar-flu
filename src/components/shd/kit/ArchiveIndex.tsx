@@ -237,6 +237,9 @@ export function ArchiveIndex({
               <>
                 {orderedChapters.map((chapter) => {
                   const chapterEntries = byChapter.get(chapter.id) ?? [];
+                  // A chapter stays sealed until something in it unlocks: an
+                  // empty heading is a spoiler and a dead end.
+                  if (chapterEntries.length === 0) return null;
                   return (
                     <section
                       key={chapter.id}

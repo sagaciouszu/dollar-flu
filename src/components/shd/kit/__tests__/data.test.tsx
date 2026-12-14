@@ -260,6 +260,13 @@ it("falls back to the first entry in chapter order for the detail", () => {
   expect(screen.getByRole("heading", { name: "Cluster pattern confirmed" })).toBeInTheDocument();
 });
 
+it("hides a chapter until an entry unlocks in it", () => {
+  const bank = entry({ id: "GP-01-01", title: "Cluster pattern confirmed" });
+  render(<ArchiveIndex entries={[bank]} chapters={CHAPTERS} onSelect={() => {}} />);
+  expect(screen.getByRole("heading", { name: "Bank Notes" })).toBeInTheDocument();
+  expect(screen.queryByRole("heading", { name: "The Seal" })).toBeNull();
+});
+
 it("marks a selected orphan-chapter entry with the same cue as a known-chapter entry", () => {
   const orphan = entry({
     id: "GP-99-01",
