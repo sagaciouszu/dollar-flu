@@ -31,7 +31,7 @@ console.warn = () => {};
 
 type Store = ReturnType<typeof createSandboxStore>;
 
-const SEED = 42;
+const SEED = Number(process.env.SWEEP_SEED ?? 42);
 const HORIZON = 30;
 const PERMANENT_HORIZON = 45;
 
