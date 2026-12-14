@@ -8,7 +8,6 @@ import {
   usProjection,
   worldProjection,
 } from "@/components/map/projection";
-import { DIVISION_ZONES } from "@/data/division";
 import { nycBoroughFeatures, patchCentroids, usStateFeatures, worldFeatures } from "@/data/geo";
 import nycBasemap from "@/data/nyc-basemap.json";
 import { NYC_POIS, POI_KIND_LABEL } from "@/data/pois";
@@ -380,20 +379,6 @@ export function useMapData({
           text: `${poi.name} · ${POI_KIND_LABEL[poi.kind]}`,
           fontPx: labelFont,
           anchor: "start",
-        });
-      }
-      for (const zone of DIVISION_ZONES) {
-        const projected = projection(zone.label);
-        if (!projected) continue;
-        const [x, y] = at(projected);
-        inputs.push({
-          id: zone.id,
-          kind: "division",
-          x,
-          y,
-          text: zone.short,
-          fontPx: labelFont,
-          anchor: "middle",
         });
       }
     }
