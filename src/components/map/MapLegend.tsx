@@ -201,7 +201,7 @@ export function MapLegend({
         aria-pressed={!off}
         onClick={() => onToggle(kind)}
         className={`col-span-2 grid grid-cols-[auto_1fr] items-start gap-x-2 text-left transition-colors hover:text-foreground ${
-          off ? "opacity-40" : ""
+          off ? "text-muted-foreground line-through" : ""
         }`}
       >
         <span className="flex w-4 justify-center pt-0.5">{swatch}</span>

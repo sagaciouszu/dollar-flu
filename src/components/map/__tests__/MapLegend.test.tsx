@@ -36,9 +36,9 @@ it("marks a hidden layer as pressed-off", () => {
     />,
   );
   fireEvent.click(screen.getByRole("button", { name: /encodings/i }));
-  expect(screen.getByRole("button", { name: /hotspots/i }).getAttribute("aria-pressed")).toBe(
-    "false",
-  );
+  const hotspots = screen.getByRole("button", { name: /hotspots/i });
+  expect(hotspots.className).not.toContain("opacity-40");
+  expect(hotspots.getAttribute("aria-pressed")).toBe("false");
 });
 
 it("drops the POI key when the view has no POIs", () => {

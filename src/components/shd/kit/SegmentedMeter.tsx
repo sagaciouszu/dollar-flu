@@ -35,6 +35,7 @@ export function SegmentedMeter({
     // biome-ignore lint/a11y/useSemanticElements: the segmented spans are the visual; a native <meter> would collapse them
     <div
       role="meter"
+      aria-hidden="true"
       aria-valuemin={0}
       aria-valuemax={1}
       aria-valuenow={clamped}
