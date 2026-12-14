@@ -1,4 +1,4 @@
-import type { ReactNode, RefObject } from "react";
+import { type ReactNode, type RefObject, useLayoutEffect, useRef } from "react";
 import { useSituationReadout } from "@/components/command/ConditionInstrument";
 import { SectionHeading } from "@/components/dashboard/SectionHeading";
 import { LensStrip } from "@/components/map/LensStrip";
@@ -7,6 +7,7 @@ import { MAP_LENSES, type MapLens } from "@/components/map/lenses";
 import { MapLegend } from "@/components/map/MapLegend";
 import { RegionIndexStrip } from "@/components/map/RegionIndexStrip";
 import { type RegionIndexEntry, topRegions } from "@/components/map/region-index";
+import { tooltipPosition } from "@/components/map/tooltip-position";
 import { LEVEL_LABELS, type MapData } from "@/components/map/useMapData";
 import { Map as MapIcon, Maximize, Minimize, Minus, Plus, Scan } from "@/components/shd/icons";
 import { FrameHeader, FramePanel, Keycap, StatusTag, TabStrip } from "@/components/shd/kit";
@@ -133,6 +134,33 @@ export function MapChrome({
   // Hospital load state for the readout tag: glyph plus word, never colour alone.
   const hoveredStatus =
     hovered && hoveredCapacity > 0 ? statusOfLoad(hovered.state.h / hoveredCapacity) : null;
+  // The readout is clamped with its real size: the first paint uses the
+  // nominal box, then the layout effect measures the rendered tooltip.
+  const tooltipRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const element = tooltipRef.current;
+    if (!element || !hover) return;
+    const at = tooltipPosition(
+      hover,
+      {
+        width: containerRef.current?.clientWidth ?? 640,
+        height: containerRef.current?.clientHeight ?? 380,
+      },
+      { width: element.offsetWidth || 220, height: element.offsetHeight || 170 },
+    );
+    element.style.left = `${at.left}px`;
+    element.style.top = `${at.top}px`;
+  }, [hover, containerRef]);
+  const tooltipAt = hover
+    ? tooltipPosition(
+        hover,
+        {
+          width: containerRef.current?.clientWidth ?? 640,
+          height: containerRef.current?.clientHeight ?? 380,
+        },
+        { width: 220, height: 170 },
+      )
+    : { left: 0, top: 0 };
   return (
     <>
       <FrameHeader>
@@ -241,17 +269,9 @@ export function MapChrome({
 
             {hovered && hover && (
               <div
+                ref={tooltipRef}
                 className="pointer-events-none absolute z-10 w-52 border-l-2 border-primary bg-background/80 p-2 text-xs backdrop-blur-sm"
-                style={{
-                  left: Math.max(
-                    0,
-                    Math.min(hover.x + 12, (containerRef.current?.clientWidth ?? 640) - 220),
-                  ),
-                  top: Math.max(
-                    0,
-                    Math.min(hover.y + 12, (containerRef.current?.clientHeight ?? 380) - 170),
-                  ),
-                }}
+                style={{ left: tooltipAt.left, top: tooltipAt.top }}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="font-display text-sm font-semibold uppercase tracking-tight">
