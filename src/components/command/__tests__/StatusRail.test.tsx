@@ -1,7 +1,7 @@
 import { act, render, screen } from "@testing-library/react";
 import { beforeEach } from "vitest";
 import { CollapseBanner } from "@/components/command/CollapseBanner";
-import { ConditionInstrument } from "@/components/command/ConditionInstrument";
+import { ConditionChip, ConditionInstrument } from "@/components/command/ConditionInstrument";
 import { StatusChipRow } from "@/components/command/StatusChipRow";
 import { StatusRail } from "@/components/command/StatusRail";
 import { conditionOf } from "@/lib/condition";
@@ -96,6 +96,17 @@ describe("StatusRail", () => {
     const { container } = render(<StatusRail />);
     const beds = container.querySelector('[data-resource="beds"]');
     expect(beds?.textContent).not.toMatch(/[▲▼·]/);
+  });
+
+  it("leaves condition announcements to the day beat", () => {
+    const { container } = render(<StatusRail />);
+    expect(container.querySelectorAll("[aria-live]")).toHaveLength(0);
+  });
+
+  it("keeps the command-bar condition chip non-live", () => {
+    render(<ConditionChip condition={stable} />);
+    const chip = screen.getByTestId("condition-chip");
+    expect(chip.querySelector("[aria-live]")).toBeNull();
   });
 
   it("shows the condition and the resource summary", () => {
