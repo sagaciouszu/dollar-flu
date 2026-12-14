@@ -96,16 +96,16 @@ export function BriefingDialog() {
         </>
       }
     >
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-4">
         {SECTIONS.map((section) => (
-          <section key={section.title} className="flex flex-col gap-1">
+          <section key={section.title} className="flex flex-col gap-1.5">
             <h3 className="hud-meta text-foreground">{section.title}</h3>
             {section.body && <p className="text-sm text-muted-foreground">{section.body}</p>}
             {section.items && (
-              <dl className="flex flex-col gap-1">
+              <dl className="grid grid-cols-[5.5rem_1fr] items-baseline gap-x-3 gap-y-1">
                 {section.items.map((item) => (
-                  <div key={item.label} className="flex gap-2 text-sm">
-                    <dt className="hud-meta shrink-0 text-foreground">{item.label}</dt>
+                  <div key={item.label} className="contents text-sm">
+                    <dt className="hud-meta text-foreground">{item.label}</dt>
                     <dd className="text-muted-foreground">{item.text}</dd>
                   </div>
                 ))}

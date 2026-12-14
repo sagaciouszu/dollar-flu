@@ -733,6 +733,11 @@
   opacity: 0.92;
 }
 
+/* Subheadings read as headings: bold until the hierarchy gets a proper pass. */
+h3 {
+  font-weight: 700;
+}
+
 /* Secondary meta: subheadings, column headers and key strips sit under a group heading. */
 .hud-meta-sub {
   color: var(--muted-foreground);
