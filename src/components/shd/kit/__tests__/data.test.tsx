@@ -1,6 +1,6 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import type { ArchiveEntry, Chapter } from "@/sim/model/archive";
 import { ArchiveCard } from "../ArchiveCard";
 import { ArchiveGraph, GRAPH_ENTRY_LIMIT } from "../ArchiveGraph";
@@ -347,12 +347,86 @@ it("draws the archive as a graph with one edge per related pair", async () => {
   expect(onSelect).toHaveBeenCalledWith("GP-01-02");
 });
 
+function setReducedMotion(matches: boolean) {
+  Object.defineProperty(window, "matchMedia", {
+    configurable: true,
+    writable: true,
+    value: (query: string) => ({
+      matches: matches && query.includes("prefers-reduced-motion"),
+      media: query,
+      onchange: null,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      dispatchEvent: () => false,
+    }),
+  });
+}
+
+afterEach(() => {
+  Reflect.deleteProperty(window, "matchMedia");
+});
+
+it("labels graph columns from the chapter registry, not the id slug", () => {
+  render(
+    <ArchiveGraph
+      entries={[entry({ chapter: "01-bank-notes" })]}
+      chapters={[{ id: "01-bank-notes", order: 1, title: "The dollar", summary: "" }]}
+      onSelect={() => {}}
+    />,
+  );
+  expect(screen.getByText("The dollar")).toBeInTheDocument();
+  expect(screen.queryByText("bank notes")).not.toBeInTheDocument();
+});
+
+it("zooms with the controls, the wheel and a drag, and keeps node text at the floor", () => {
+  render(
+    <ArchiveGraph
+      entries={[entry(), entry({ id: "GP-01-02", chapter: "02-seal" })]}
+      onSelect={() => {}}
+    />,
+  );
+  const pane = screen.getByTestId("archive-graph-pane");
+  const plane = screen.getByTestId("archive-graph-plane");
+  const zoom = () => Number(plane.getAttribute("data-zoom"));
+  expect(zoom()).toBe(1);
+  fireEvent.click(screen.getByRole("button", { name: /zoom in/i }));
+  expect(zoom()).toBeGreaterThan(1);
+  fireEvent.wheel(pane, { deltaY: -100 });
+  const wheeled = zoom();
+  expect(wheeled).toBeGreaterThan(1);
+  fireEvent.pointerDown(pane, { button: 0, clientX: 10, clientY: 10, pointerId: 1 });
+  fireEvent.pointerMove(pane, { clientX: 60, clientY: 40, pointerId: 1 });
+  fireEvent.pointerUp(pane, { pointerId: 1 });
+  expect(plane.getAttribute("data-pan")).not.toBe("0,0");
+  fireEvent.click(screen.getByRole("button", { name: /fit graph/i }));
+  expect(zoom()).toBe(1);
+  for (const button of plane.querySelectorAll("button")) {
+    expect(button.className).toContain("text-xs");
+  }
+});
+
+it("skips the zoom transition under reduced motion", () => {
+  setReducedMotion(true);
+  render(<ArchiveGraph entries={[entry()]} onSelect={() => {}} />);
+  expect(screen.getByTestId("archive-graph-plane").className).not.toContain("transition-transform");
+});
+
+it("gives the graph the full pane, with the detail as a bounded strip or an xl rail", async () => {
+  render(<ArchiveIndex entries={[entry()]} chapters={CHAPTERS} onSelect={() => {}} />);
+  await userEvent.click(screen.getByRole("tab", { name: /graph/i }));
+  const layout = screen.getByTestId("archive-graph-layout");
+  expect(layout.className).toContain("xl:grid-cols");
+  expect(screen.getByTestId("archive-graph-detail").className).toContain("overflow-y-auto");
+});
+
 it("caps the graph at the entry limit and leaves the rest to search", () => {
   const many = Array.from({ length: GRAPH_ENTRY_LIMIT + 20 }, (_, index) =>
     entry({ id: "GP-99-" + String(index).padStart(2, "0"), related: [] }),
   );
   render(<ArchiveGraph entries={many} onSelect={() => {}} />);
-  expect(screen.getAllByRole("button")).toHaveLength(GRAPH_ENTRY_LIMIT);
+  expect(document.querySelectorAll("[data-entry-node]")).toHaveLength(GRAPH_ENTRY_LIMIT);
   expect(
     screen.getByText(new RegExp(GRAPH_ENTRY_LIMIT + " of " + many.length + " entries drawn")),
   ).toBeInTheDocument();
