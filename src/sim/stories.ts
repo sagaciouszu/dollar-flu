@@ -408,7 +408,8 @@ export function mergeEventDefs(
     return { ...def, requires };
   };
   const kept = base.filter((def) => !suppressed.has(def.id));
-  return [...kept.map(rewire), ...beats.map(rewire)];
+  const ordered = [...beats].sort((a, b) => (a.atDay ?? 0) - (b.atDay ?? 0));
+  return [...kept.map(rewire), ...ordered.map(rewire)];
 }
 
 export function eventDefsFor(config: RunConfig): EventDef[] {

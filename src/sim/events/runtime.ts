@@ -110,7 +110,8 @@ export function evaluateEvents(
     const exempt =
       def.instances !== undefined ||
       def.cashTransition !== undefined ||
-      def.effects?.measure !== undefined;
+      def.effects?.measure !== undefined ||
+      def.atDay !== undefined;
     if (!exempt && spent >= budget) continue;
     if (def.minDay !== undefined && ctx.day < def.minDay) continue;
     if (def.cashTransition !== undefined) {

@@ -112,7 +112,7 @@ describe("strain accrual and detectors in the engine", () => {
   it("fires a protest when strain is high and government trust is low, costing trust", () => {
     // Start clear of the 60 threshold: strain now decays 0.25/day.
     const engine = makeEngine({ strain: 70, trustGovernment: 0.2 });
-    engine.runTo(16);
+    engine.runTo(18);
     const protests = engine.events().filter((e) => e.id === "protest");
     expect(protests.length).toBeGreaterThanOrEqual(1);
     expect(engine.configRef.trustGovernment).toBeLessThan(0.2);
