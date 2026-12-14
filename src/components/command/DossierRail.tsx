@@ -154,7 +154,9 @@ function PromisePanel({ idPrefix = "inbox" }: { idPrefix?: string }) {
                   CLOSED: {entry.title}
                 </span>
                 <span className="font-data text-xs uppercase tracking-widest text-muted-foreground">
-                  {"//"} because you chose {entry.cause}
+                  {entry.cause
+                    ? `// because you chose ${entry.cause}`
+                    : "// closed by a later choice"}
                 </span>
               </li>
             ))}

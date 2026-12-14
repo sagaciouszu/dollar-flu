@@ -72,8 +72,8 @@ export interface ClosedTransmission {
   id: string;
   title: string;
   flagId: string;
-  /** The choice that closed it, as the player read it. */
-  cause: string;
+  /** The choice that closed it, as the player read it; absent when unresolved. */
+  cause?: string;
   day: number;
 }
 
@@ -223,6 +223,7 @@ export function deliverDue(state: ThreadState, day: number): DeliveryResult {
     .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   const dueIds = new Set(due.map((entry) => entry.id));
   const flags = new Map(state.flags.map((flag) => [flag.id, flag]));
+  const active = new Set(activeFlags(state, day).map((flag) => flag.id));
   const promises = [...state.promises];
   const delivered: DeliveredTransmission[] = [];
   for (const transmission of deliverable) {
@@ -250,13 +251,24 @@ export function deliverDue(state: ThreadState, day: number): DeliveryResult {
       precluded: [...state.precluded, ...precluded.map((entry) => entry.id)],
       closures: [
         ...state.closures,
-        ...precluded.map((entry) => ({
-          id: entry.id,
-          title: entry.title,
-          flagId: entry.flagId,
-          cause: flags.get(entry.flagId)?.label ?? entry.flagId,
-          day,
-        })),
+        ...precluded.map((entry) => {
+          // The closing flag is the one that failed the gate, not the branch
+          // that scheduled the follow-up: an active exclusion, else a missing
+          // requirement. Unresolved stays undefined and reads neutral.
+          const closing =
+            entry.excludesFlag !== undefined && active.has(entry.excludesFlag)
+              ? entry.excludesFlag
+              : entry.requiresFlag !== undefined && !active.has(entry.requiresFlag)
+                ? entry.requiresFlag
+                : undefined;
+          return {
+            id: entry.id,
+            title: entry.title,
+            flagId: entry.flagId,
+            cause: closing === undefined ? undefined : flags.get(closing)?.label,
+            day,
+          };
+        }),
       ],
       promises,
     },

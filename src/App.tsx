@@ -166,6 +166,9 @@ function AppShell() {
               // the player confirms by holding Enter or Space.
               document.querySelector<HTMLButtonElement>(`[data-hold-id="${action}"]`)?.focus();
             } else {
+              // Close first so a new interrupt from the post-decision step can
+              // open, exactly as a mouse order does.
+              state.closeDossier();
               state.issueDirective(action, {
                 eventId: dossier.id,
                 level: dossier.level,
@@ -187,6 +190,7 @@ function AppShell() {
           !state.directives.some((entry) => entry.eventId === dossier.id)
         ) {
           event.preventDefault();
+          state.closeDossier();
           state.holdEvent(dossier.id);
         }
       }

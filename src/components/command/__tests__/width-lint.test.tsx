@@ -1,8 +1,8 @@
 /**
  * Static width lint: reads the Tailwind class tokens in the rendered markup and
  * fails on a fixed width wider than a supported viewport or type below the 12px
- * floor. It is a class heuristic, not a layout check - the real four-width check
- * is a browser probe at 320, 600, 1008 and 1280.
+ * floor. It is a class heuristic, not a layout check: the real four-width check
+ * (320, 600, 1008, 1280) was a manual browser audit recorded under docs/research.
  */
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";

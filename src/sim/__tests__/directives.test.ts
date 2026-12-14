@@ -32,6 +32,7 @@ it("maps each directive to its intervention kind", () => {
     "limit-gatherings": "gatheringLimit",
     "order-lockdown": "lockdown",
     "impose-curfew": "curfew",
+    "quarantine-arrivals": "travelQuarantine",
     "public-address": "reassurance",
     "address-city-major": "reassurance",
     "deploy-guard": "guardDeployment",

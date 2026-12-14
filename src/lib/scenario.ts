@@ -131,6 +131,7 @@ const DirectiveIdSchema = z.enum([
   "limit-gatherings",
   "order-lockdown",
   "impose-curfew",
+  "quarantine-arrivals",
   "public-address",
   "address-city-major",
   "deploy-guard",

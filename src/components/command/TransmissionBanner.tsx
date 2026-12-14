@@ -35,11 +35,12 @@ export function TransmissionBanner() {
   const dismiss = useCallback(() => {
     const active = document.activeElement;
     if (ref.current && active instanceof HTMLElement && ref.current.contains(active)) {
-      const next =
-        document.querySelector<HTMLElement>('[aria-label="Advance day"]') ??
-        document.getElementById("main") ??
-        document.body;
-      next.focus();
+      const main = document.getElementById("main");
+      const next = document.querySelector<HTMLElement>('[aria-label="Advance day"]') ?? main;
+      // The main landmark is a region, not a control: make it focusable only
+      // for this hand-off so the keyboard path never falls to the body.
+      if (next === main && main) main.tabIndex = -1;
+      next?.focus();
     }
     clearArrival();
   }, [clearArrival]);

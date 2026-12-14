@@ -13,6 +13,7 @@ import {
   scenarioFromConfig,
 } from "@/lib/scenario";
 import { TEST_CONFIG } from "@/sim/__tests__/helpers";
+import { directiveById } from "@/sim/directives";
 import { PRESETS } from "@/sim/presets";
 import { createSandboxStore } from "@/store/sandbox";
 
@@ -44,6 +45,29 @@ it("round-trips a scenario through a share code", () => {
   expect(decoded.createdAt).toBe(SCENARIO.createdAt);
   expect(decoded.v).toBe(CURRENT_VERSION);
   expect(decoded.app).toBe(appConfig.version);
+});
+
+it("decodes a legacy code carrying the retired quarantine-arrivals directive", () => {
+  const legacy: Scenario = {
+    ...SCENARIO,
+    config: {
+      ...SCENARIO.config,
+      script: [
+        {
+          id: "legacy-beat",
+          day: 1,
+          level: 2,
+          title: "Arrivals held",
+          body: "The ports are quiet.",
+          severity: "info",
+          actions: ["quarantine-arrivals"],
+        },
+      ],
+    },
+  };
+  const decoded = decodeShareCode(encodeShareCode(legacy));
+  expect(decoded.config.script?.[0]?.actions).toEqual(["quarantine-arrivals"]);
+  expect(directiveById("quarantine-arrivals").intervention.kind).toBe("travelQuarantine");
 });
 
 it("rejects corrupt and stale codes readably", () => {

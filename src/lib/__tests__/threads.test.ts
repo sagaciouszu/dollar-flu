@@ -235,6 +235,67 @@ it("records a precluded follow-up with the choice that caused it", () => {
   ]);
 });
 
+it("attributes a cross-branch exclusion to the choice that closed it", () => {
+  let state = recordChoice(EMPTY_THREADS, {
+    flagId: "schools-closed",
+    label: "Schools closed",
+    day: 1,
+    duration: { kind: "permanent" },
+    sourceEventId: "e1",
+    followUps: [
+      {
+        id: "cross-excluded",
+        dueDay: 5,
+        title: "The long tail",
+        body: "",
+        severity: "warning",
+        level: 2,
+        excludesFlag: "lockdown",
+      },
+    ],
+  });
+  state = recordChoice(state, {
+    flagId: "lockdown",
+    label: "Lockdown ordered",
+    day: 2,
+    duration: { kind: "permanent" },
+    sourceEventId: "e2",
+  });
+  const result = deliverDue(state, 5);
+  expect(result.state.closures).toEqual([
+    {
+      id: "cross-excluded",
+      title: "The long tail",
+      flagId: "schools-closed",
+      cause: "Lockdown ordered",
+      day: 5,
+    },
+  ]);
+});
+
+it("leaves the cause open when the closing flag was never chosen", () => {
+  const state = recordChoice(EMPTY_THREADS, {
+    flagId: "schools-closed",
+    label: "Schools closed",
+    day: 1,
+    duration: { kind: "permanent" },
+    sourceEventId: "e1",
+    followUps: [
+      {
+        id: "blocked",
+        dueDay: 5,
+        title: "The long tail",
+        body: "",
+        severity: "warning",
+        level: 2,
+        requiresFlag: "never-chosen",
+      },
+    ],
+  });
+  const result = deliverDue(state, 5);
+  expect(result.state.closures[0]?.cause).toBeUndefined();
+});
+
 it("caps promise renegotiation", () => {
   const scheduled = recordChoice(EMPTY_THREADS, {
     flagId: "schools",

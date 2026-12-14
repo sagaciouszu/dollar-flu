@@ -617,9 +617,18 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         // Playing from a reviewed day means resuming live, not replaying from
         // the past: the engine only moves forward.
         const { day, engine } = get();
-        // Act 0 is read one beat at a time: the continuous clock stays off.
+        // Act 0 is read one beat at a time: the continuous clock stays off,
+        // and the key says so instead of doing nothing.
         if (inActZero(engine.day)) {
-          set({ playing: false, held: false });
+          set({
+            playing: false,
+            held: false,
+            lastCallout: {
+              day: engine.day,
+              text: "Continuous autoplay is held through the opening.",
+              tone: "info",
+            },
+          });
           return;
         }
         set(

@@ -91,6 +91,56 @@ it("moves the one feed to the board when a decision is open", () => {
   useSandbox.getState().closeDossier();
 });
 
+it("closes the dossier after a digit order and keeps the record", () => {
+  useSandbox.getState().start(PRESETS.canon);
+  const digitEvent: EventRecord = {
+    id: "digit-event",
+    day: 1,
+    level: 2,
+    patch: "US-NY-NYC-MN",
+    title: "ER overwhelmed",
+    body: "Beds are full.",
+    severity: "danger",
+    actions: ["surge-beds"],
+  };
+  useSandbox.setState({
+    events: [digitEvent],
+    dossierEvent: "digit-event",
+    focusedEvent: "digit-event",
+    day: 1,
+    railTab: "dossier",
+  });
+  render(<App />);
+  fireEvent.keyDown(window, { key: "1" });
+  expect(useSandbox.getState().dossierEvent).toBeNull();
+  expect(useSandbox.getState().directives).toHaveLength(1);
+});
+
+it("closes the dossier after a hold shortcut", () => {
+  useSandbox.getState().start(PRESETS.canon);
+  const digitEvent: EventRecord = {
+    id: "digit-event",
+    day: 1,
+    level: 2,
+    patch: "US-NY-NYC-MN",
+    title: "ER overwhelmed",
+    body: "Beds are full.",
+    severity: "danger",
+    actions: ["surge-beds"],
+  };
+  useSandbox.setState({
+    events: [digitEvent],
+    dossierEvent: "digit-event",
+    focusedEvent: "digit-event",
+    day: 1,
+    railTab: "dossier",
+  });
+  render(<App />);
+  fireEvent.keyDown(window, { key: "0" });
+  expect(useSandbox.getState().dossierEvent).toBeNull();
+  expect(useSandbox.getState().heldEvents.has("digit-event")).toBe(true);
+});
+
 it("holds the clock with Space and resumes on the next press", () => {
   useSandbox.getState().advanceDays(8);
   useSandbox.setState({ playing: false, held: false });

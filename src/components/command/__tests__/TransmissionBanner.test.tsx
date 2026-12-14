@@ -78,6 +78,22 @@ it("restores focus to the next action when a focused beat is acknowledged", () =
   expect(screen.getByRole("button", { name: "Advance day" })).toHaveFocus();
 });
 
+it("makes the main landmark focusable when it is the fallback", () => {
+  useSandbox.setState({ lastArrival: arrival() });
+  render(
+    <>
+      <TransmissionBanner />
+      <main id="main" />
+    </>,
+  );
+  const ack = screen.getByRole("button", { name: /ack/i });
+  act(() => ack.focus());
+  fireEvent.click(ack);
+  const main = document.getElementById("main");
+  expect(main).toHaveAttribute("tabindex", "-1");
+  expect(main).toHaveFocus();
+});
+
 it("opens the arrival and clears the beat", () => {
   useSandbox.setState({ lastArrival: arrival() });
   render(<TransmissionBanner />);

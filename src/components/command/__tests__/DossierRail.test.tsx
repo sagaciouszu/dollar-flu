@@ -227,6 +227,25 @@ it("shows a closed follow-up with the choice that closed it", async () => {
   expect(screen.getByText(/because you chose Masks mandated/)).toBeInTheDocument();
 });
 
+it("uses neutral wording when the closing choice is unresolved", async () => {
+  useSandbox.setState({
+    threads: {
+      ...EMPTY_THREADS,
+      closures: [
+        {
+          id: "unresolved",
+          title: "The long tail",
+          flagId: "schools-closed",
+          day: 5,
+        },
+      ],
+    },
+  });
+  render(<DossierRail />);
+  await userEvent.click(screen.getByRole("tab", { name: /inbox/i }));
+  expect(screen.getByText(/closed by a later choice/)).toBeInTheDocument();
+});
+
 it("shows the promise ledger with owner, deadline and a renegotiate control", async () => {
   useSandbox.setState({
     day: 10,

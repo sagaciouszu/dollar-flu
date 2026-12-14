@@ -337,6 +337,7 @@ it("keeps continuous autoplay off through the act-0 window", () => {
   store.getState().start(PRESETS.canon);
   store.getState().play();
   expect(store.getState().playing).toBe(false);
+  expect(store.getState().lastCallout?.text).toMatch(/autoplay is held through the opening/i);
   store.getState().advanceDays(ACT_ZERO_WINDOW.lastDay + 1);
   store.getState().play();
   expect(store.getState().playing).toBe(true);
