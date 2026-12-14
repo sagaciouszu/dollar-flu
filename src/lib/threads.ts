@@ -82,9 +82,7 @@ export interface ThreadState {
   scheduled: ScheduledTransmission[];
   /** Follow-up ids already delivered this run; a second day step cannot repeat one. */
   delivered: string[];
-  /** Follow-up ids resolved undelivered because a gate failed on their due day. */
-  precluded: string[];
-  /** The precluded follow-ups with the choice that closed each one. */
+  /** The follow-ups resolved undelivered, with the choice that closed each one. */
   closures: ClosedTransmission[];
   /** Open obligations from delivered follow-ups; capped at MAX_ACTIVE_PROMISES. */
   promises: PromiseRecord[];
@@ -94,7 +92,6 @@ export const EMPTY_THREADS: ThreadState = {
   flags: [],
   scheduled: [],
   delivered: [],
-  precluded: [],
   closures: [],
   promises: [],
 };
@@ -156,10 +153,14 @@ export function recordChoice(state: ThreadState, choice: ChoiceInput): ThreadSta
     flags,
     scheduled,
     delivered: state.delivered,
-    precluded: state.precluded,
     closures: state.closures,
     promises: state.promises,
   };
+}
+
+/** Follow-up ids resolved without delivery: the closures as an id set. */
+export function precludedIds(state: ThreadState): Set<string> {
+  return new Set(state.closures.map((entry) => entry.id));
 }
 
 /** Flags still in force on `day`: permanent ones, and counted ones before expiry. */
@@ -211,7 +212,7 @@ export interface DeliveryResult {
  * arrives as a transmission, but is not tracked twice.
  */
 export function deliverDue(state: ThreadState, day: number): DeliveryResult {
-  const resolved = new Set([...state.delivered, ...state.precluded]);
+  const resolved = new Set([...state.delivered, ...precludedIds(state)]);
   const due = state.scheduled
     .filter((entry) => entry.dueDay <= day && !resolved.has(entry.id))
     .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
@@ -248,7 +249,6 @@ export function deliverDue(state: ThreadState, day: number): DeliveryResult {
       flags: state.flags,
       scheduled: state.scheduled.filter((entry) => !dueIds.has(entry.id)),
       delivered: [...state.delivered, ...deliverableIds],
-      precluded: [...state.precluded, ...precluded.map((entry) => entry.id)],
       closures: [
         ...state.closures,
         ...precluded.map((entry) => {

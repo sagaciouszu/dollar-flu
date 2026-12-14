@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { PATCH_META, POPULATION_ROWS } from "@/data/populations";
 import { BRANCHES, branchFor } from "@/data/threads";
-import { deliverDue, EMPTY_THREADS, recordChoice, type ThreadState } from "@/lib/threads";
+import {
+  deliverDue,
+  EMPTY_THREADS,
+  precludedIds,
+  recordChoice,
+  type ThreadState,
+} from "@/lib/threads";
 import { emptyEpi } from "@/sim/aggregate";
 import { type EventContext, type EventMemory, evaluateEvents } from "@/sim/events";
 import { DECISION_EVENTS } from "@/sim/events/decisions";
@@ -85,6 +91,6 @@ describe("decision chains", () => {
     expect(later.delivered.map((entry) => entry.transmission.id)).not.toContain(
       "cordon-held-memorial",
     );
-    expect(later.state.precluded).toContain("cordon-held-memorial");
+    expect(precludedIds(later.state).has("cordon-held-memorial")).toBe(true);
   });
 });
