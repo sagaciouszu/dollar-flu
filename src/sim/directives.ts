@@ -610,7 +610,7 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
       "Agency-wide: convene the emergency docket in the boroughs and publish every ruling. Confidence rises because the orders can be contested. Some orders will be struck down",
     scope: "agency",
     intervention: { kind: "reassurance", strength: 0.6 },
-    trustDelta: 0.05,
+    trustDelta: 0.06,
   },
   "recall-the-guard": {
     id: "recall-the-guard",
