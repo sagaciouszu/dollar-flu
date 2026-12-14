@@ -67,7 +67,7 @@ export function CommandShell({
       ) : deciding ? (
         <main
           id="main"
-          className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)_auto_auto] gap-2 overflow-hidden board:min-h-[360px] board:grid-cols-[minmax(280px,340px)_minmax(0,1fr)_minmax(260px,320px)] board:grid-rows-[minmax(0,1.4fr)_auto_minmax(0,1fr)]"
+          className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)_auto_auto] gap-2 overflow-hidden board:min-h-[360px] board:grid-cols-[minmax(240px,300px)_minmax(0,1fr)_minmax(220px,280px)] board:grid-rows-[minmax(0,1.4fr)_auto_minmax(0,1fr)]"
         >
           <div
             data-zone="decision"

@@ -66,7 +66,7 @@ it("gives the open event the centre-left and the map and status the context colu
   expect(context).toContainElement(screen.getByText("status"));
   expect(follows(decision, context)).toBe(true);
   expect(document.querySelector("main#main")?.className).toContain(
-    "board:grid-cols-[minmax(280px,340px)_minmax(0,1fr)_minmax(260px,320px)]",
+    "board:grid-cols-[minmax(240px,300px)_minmax(0,1fr)_minmax(220px,280px)]",
   );
 });
 
