@@ -1,5 +1,4 @@
-import { BracketButton, HoldButton, Keycap } from "@/components/shd/kit";
-import { previewDirective } from "@/lib/choice";
+import { Keycap } from "@/components/shd/kit";
 import { responseWindow } from "@/lib/deadline";
 import { eventKey } from "@/lib/event-key";
 import { directiveById } from "@/sim/directives";
@@ -17,20 +16,15 @@ export function OperationsDeck() {
   const events = useSandbox((s) => s.events);
   const directives = useSandbox((s) => s.directives);
   const dossierEvent = useSandbox((s) => s.dossierEvent);
-  const day = useSandbox((s) => s.day);
   const engine = useSandbox((s) => s.engine);
-  const issueDirective = useSandbox((s) => s.issueDirective);
-  const config = useSandbox((s) => s.config);
   const arrivalQueue = useSandbox((s) => s.arrivalQueue);
   const lastStep = useSandbox((s) => s.lastStep);
   const heldEvents = useSandbox((s) => s.heldEvents);
 
   const event = events.find((entry) => eventKey(entry) === dossierEvent);
   const actions = (event?.actions ?? []).slice(0, 3);
-  const reviewing = day < engine.day;
   const window = event ? responseWindow(event.day, event.deadlineDays, engine.day) : null;
   const windowClosed = window?.closed ?? false;
-  const issued = event ? directives.some((entry) => entry.eventId === event.id) : false;
   const regionName = selected ? (PATCH_TREE.nodes.get(selected)?.name ?? selected) : null;
   // The left block names whatever the deck is acting on: the selected region
   // first, or the open transmission when the event carries no patch.
@@ -63,54 +57,14 @@ export function OperationsDeck() {
         )}
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-wrap items-center justify-center gap-x-3 gap-y-1">
+      <div className="flex min-w-0 flex-1 flex-wrap items-center justify-center gap-x-3 gap-y-1 font-data text-xs uppercase tracking-[0.14em] text-primary">
         {event &&
-          actions.map((id, index) => {
-            const directive = directiveById(id);
-            const preview = previewDirective(id, config);
-            const disabled = reviewing || windowClosed || issued || preview.disabledReason !== null;
-            const issue = () =>
-              issueDirective(id, {
-                eventId: event.id,
-                level: event.level,
-                patch: event.patch,
-                day: event.day,
-                deadlineDays: event.deadlineDays,
-              });
-            const label = (
-              <>
-                <Keycap>{String(index + 1)}</Keycap>
-                {directive.label}
-              </>
-            );
-            // A permanent order commits only through the hold control; the
-            // keycap still shows the shortcut that reaches it.
-            return preview.permanent ? (
-              <HoldButton
-                key={id}
-                variant="ghost"
-                size="sm"
-                className="text-primary"
-                data-hold-id={id}
-                disabled={disabled}
-                onConfirm={issue}
-                reason="A standing order changes the run's rules for good and cannot be taken back. Hold to confirm."
-              >
-                {label}
-              </HoldButton>
-            ) : (
-              <BracketButton
-                key={id}
-                variant="ghost"
-                size="sm"
-                className="text-primary"
-                disabled={disabled}
-                onClick={issue}
-              >
-                {label}
-              </BracketButton>
-            );
-          })}
+          actions.map((id, index) => (
+            <span key={id} className="flex items-center gap-1">
+              <Keycap>{String(index + 1)}</Keycap>
+              <span>{directiveById(id).label}</span>
+            </span>
+          ))}
       </div>
 
       <div className="ml-auto flex shrink-0 items-center gap-2">

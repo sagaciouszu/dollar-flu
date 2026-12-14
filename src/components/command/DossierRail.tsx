@@ -1,6 +1,5 @@
 import { type ReactNode, useEffect, useMemo } from "react";
 import { useSituationReadout } from "@/components/command/ConditionInstrument";
-import { DossierBody } from "@/components/dashboard/EventDossier";
 import { LogBody } from "@/components/dashboard/LogBody";
 import { BracketButton, Dossier, TabStrip, type TabStripTab } from "@/components/shd/kit";
 import { SEVERITY_META } from "@/components/shd/kit/TransmissionFeed";
@@ -312,7 +311,7 @@ export function DossierRail() {
         value={tab}
         onValueChange={(id) => setTab(id as RailTab)}
       >
-        {arrivalQueue.length > 0 && (
+        {arrivalQueue.length > 0 && !selectedEvent && (
           <div className="flex items-center gap-2 border border-border/60 px-2 py-1 font-data text-xs uppercase tracking-widest">
             <span aria-hidden="true" className="text-warning">
               ▲
@@ -349,9 +348,15 @@ export function DossierRail() {
             className="kit-anim-wipe min-h-0 flex-1 overflow-y-auto px-1 pt-2 pb-1"
           >
             {selectedEvent ? (
-              // The open event's order card lives on the decision page; the
-              // rail keeps the dossier read-only for browsing.
-              <DossierBody event={selectedEvent} showOrders={false} />
+              <EmptyState
+                title="Decision is on the board"
+                body="The open event page carries the full dossier and its orders."
+                action={
+                  <BracketButton size="sm" variant="bracket" onClick={closeDossier}>
+                    CLOSE DECISION
+                  </BracketButton>
+                }
+              />
             ) : latest ? (
               <Dossier
                 title={latest.title}

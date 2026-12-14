@@ -92,7 +92,29 @@ it("shows an empty state with an action in the inbox", async () => {
   expect(screen.getByRole("button", { name: /open log/i })).toBeInTheDocument();
 });
 
-it("shows the open event's full dossier", () => {
+it("leaves the arrival queue to the decision page while one is open", () => {
+  useSandbox.setState({
+    dossierEvent: "e1",
+    day: 1,
+    events: [{ id: "e1", day: 1, level: 2, title: "T", body: "B", severity: "warning" }],
+    arrivalQueue: [{ id: "e2", day: 1, level: 2, title: "Q", body: "B2", severity: "info" }],
+  });
+  render(<DossierRail />);
+  // The decision page mounts QueueStrip; the rail must not keep a second copy.
+  expect(screen.queryByRole("button", { name: /dismiss/i })).toBeNull();
+});
+
+it("offers the arrival queue when no decision is open", () => {
+  useSandbox.setState({
+    dossierEvent: null,
+    day: 1,
+    arrivalQueue: [{ id: "e2", day: 1, level: 2, title: "Q", body: "B2", severity: "info" }],
+  });
+  render(<DossierRail />);
+  expect(screen.getByRole("button", { name: /dismiss/i })).toBeInTheDocument();
+});
+
+it("points at the board instead of duplicating the open event's dossier", () => {
   useSandbox.setState({
     events: [
       {
@@ -108,8 +130,8 @@ it("shows the open event's full dossier", () => {
     day: 1,
   });
   render(<DossierRail />);
-  expect(screen.getByRole("heading", { name: /ER overwhelmed/i })).toBeInTheDocument();
-  expect(screen.getByText("Beds are full.")).toBeInTheDocument();
+  expect(screen.getByText(/decision is on the board/i)).toBeInTheDocument();
+  expect(screen.queryByText("Beds are full.")).not.toBeInTheDocument();
 });
 
 it("summarises the latest event and can open it in full", async () => {
@@ -159,7 +181,8 @@ it("locates a queued incident into the dossier", async () => {
   await userEvent.click(screen.getByRole("tab", { name: /inbox/i }));
   await userEvent.click(screen.getByRole("button", { name: /locate/i }));
   expect(useSandbox.getState().dossierEvent).toBe("q1");
-  expect(screen.getByRole("heading", { name: /queued incident/i })).toBeInTheDocument();
+  // The rail points at the board rather than rendering a second copy.
+  expect(screen.getByText(/decision is on the board/i)).toBeInTheDocument();
 });
 
 it("queues by the saved interruption budget", async () => {
