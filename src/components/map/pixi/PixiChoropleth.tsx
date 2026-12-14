@@ -9,7 +9,13 @@ import {
   TextStyle,
 } from "pixi.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { type PathCommand, pathToCommands, simplifyCommands } from "@/components/map/path";
+import {
+  commandsBounds,
+  type PathBounds,
+  type PathCommand,
+  pathToCommands,
+  simplifyCommands,
+} from "@/components/map/path";
 import { geoContext } from "@/components/map/pixi/geo-context";
 import { drawPixiBasemap } from "@/components/map/pixi/pixi-basemap";
 import { drawPixiEvent, eventFrame } from "@/components/map/pixi/pixi-event";
@@ -26,7 +32,7 @@ import type { ProjectedMap } from "@/components/map/projection";
 import type { MapData } from "@/components/map/useMapData";
 import { globeTurn } from "@/lib/motion";
 import { pixiDebug } from "@/lib/pixi-debug";
-import type { ZoomView } from "@/lib/zoom";
+import { visibleFrame, type ZoomView } from "@/lib/zoom";
 import type { CashPressure } from "@/sim/money";
 import type { Level, PatchEpi, PatchId, PatchTree } from "@/sim/types";
 
@@ -75,6 +81,9 @@ interface Region {
 }
 
 /** Replays a parsed projected path into a Pixi graphics. */
+/** From this zoom the frame shows a fraction of a level, so fills are culled. */
+const CULL_ZOOM = 3;
+
 function traceCommands(graphics: Graphics, commands: PathCommand[]): void {
   for (const command of commands) {
     if (command.type === "M") graphics.moveTo(command.x ?? 0, command.y ?? 0);
@@ -94,6 +103,7 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
     level: number;
     regions: Region[];
     paths: Map<PatchId, PathCommand[]>;
+    bounds: Map<PatchId, PathBounds>;
   } | null>(null);
   const gridRef = useRef<Graphics | null>(null);
   const basemapRef = useRef<Container | null>(null);
@@ -121,6 +131,8 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
   const textRef = useRef(new Map<PatchId, Text>());
   const rotationRef = useRef({ lon: 74, lat: -30 });
   const dragRef = useRef<{ x: number; y: number } | null>(null);
+  /** A flat-map pan is in flight: redraw only transforms until it is released. */
+  const panOnlyRef = useRef(false);
   /** Where the globe is easing to after a selection, or null for the idle turn. */
   const targetRef = useRef<{ lon: number; lat: number } | null>(null);
   const propsRef = useRef(props);
@@ -156,12 +168,20 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
     (rotationOnly = false) => {
       const app = appRef.current;
       const layer = layerRef.current;
+      // A pan in flight moves transforms only: geometry is rebuilt on release.
+      const transformOnly = rotationOnly || panOnlyRef.current;
+      const startedAt = import.meta.env.DEV ? performance.now() : 0;
       if (!app || !layer || !app.renderer || lostRef.current) return;
       if (import.meta.env.DEV) {
         drawCountRef.current += 1;
-        const w = window as Window & { __pixiDraws?: number; __pixiRotationDraws?: number };
+        const w = window as Window & {
+          __pixiDraws?: number;
+          __pixiRotationDraws?: number;
+          __pixiTransformDraws?: number;
+        };
         w.__pixiDraws = (w.__pixiDraws ?? 0) + 1;
         if (rotationOnly) w.__pixiRotationDraws = (w.__pixiRotationDraws ?? 0) + 1;
+        if (transformOnly) w.__pixiTransformDraws = (w.__pixiTransformDraws ?? 0) + 1;
         if (drawCountRef.current % 120 === 0) {
           pixiDebug("draw", {
             n: drawCountRef.current,
@@ -174,7 +194,7 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
       // back, and the distance rule takes over from there.
       const zoom = current.view?.k ?? 1;
       const level = current.level ?? 2;
-      if (!rotationOnly && (lastZoomRef.current !== zoom || lastLevelRef.current !== level)) {
+      if (!transformOnly && (lastZoomRef.current !== zoom || lastLevelRef.current !== level)) {
         expandedClustersRef.current = new Set();
         lastZoomRef.current = zoom;
         lastLevelRef.current = level;
@@ -182,7 +202,7 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
       // A level change swaps the region set: the old level's shapes and labels
       // must leave with it, or two maps draw on top of each other.
       const live = new Set(regions.map((region) => region.patchId));
-      if (!rotationOnly) {
+      if (!transformOnly) {
         pruneStale(graphicsRef.current, live);
         pruneStale(textRef.current, live);
       }
@@ -205,22 +225,29 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
       // tolerance: Douglas-Peucker at 0.35 px for world and US, untouched for
       // the five borough rings.
       let regionPaths: Map<PatchId, PathCommand[]> | null = null;
+      let regionBounds: Map<PatchId, PathBounds> | null = null;
       if (!globeProjection) {
         const cached = regionPathsRef.current;
         if (cached && cached.level === level && cached.regions === regions) {
           regionPaths = cached.paths;
+          regionBounds = cached.bounds;
         } else {
           const epsilon = level === 2 ? 0 : 0.35;
           const paths = new Map<PatchId, PathCommand[]>();
+          const bounds = new Map<PatchId, PathBounds>();
           for (const region of regions) {
             const commands = pathToCommands(current.projection.path(region.feature));
-            paths.set(region.patchId, epsilon > 0 ? simplifyCommands(commands, epsilon) : commands);
+            const kept = epsilon > 0 ? simplifyCommands(commands, epsilon) : commands;
+            paths.set(region.patchId, kept);
+            const box = commandsBounds(kept);
+            if (box) bounds.set(region.patchId, box);
           }
-          regionPathsRef.current = { level, regions, paths };
+          regionPathsRef.current = { level, regions, paths, bounds };
           regionPaths = paths;
+          regionBounds = bounds;
         }
       }
-      if (!rotationOnly) {
+      if (!transformOnly) {
         layer.scale.set(scale);
         layer.position.set(originX, originY);
         const labels = labelsRef.current;
@@ -242,7 +269,7 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
       // Context and markers are built on the flat projection; the globe has its
       // own rotating geometry, so they wait until the sphere settles flat.
       const mapData = current.mapData;
-      if (!rotationOnly && basemapRef.current) {
+      if (!transformOnly && basemapRef.current) {
         const basemap = basemapRef.current;
         if (mapData && !globeProjection) {
           const bucket = zoomBucket(zoomView.k);
@@ -273,7 +300,7 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
           });
         }
       }
-      if (!rotationOnly && markersRef.current) {
+      if (!transformOnly && markersRef.current) {
         if (mapData && !globeProjection) {
           drawPixiMarkers({
             container: markersRef.current,
@@ -306,7 +333,7 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
           pulseRef.current = [];
         }
       }
-      if (!rotationOnly && overlaysRef.current) {
+      if (!transformOnly && overlaysRef.current) {
         overlaysRef.current.removeChildren().forEach((child) => {
           child.destroy();
         });
@@ -323,7 +350,7 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
       }
       // The event mark is rebuilt only when the open event changes; between
       // draws the ticker owns its pulse and its fade after resolve.
-      const eventLayer = rotationOnly ? null : eventRef.current;
+      const eventLayer = transformOnly ? null : eventRef.current;
       if (eventLayer) {
         const arc = mapData?.eventArc ?? null;
         const key = arc ? `${arc.from[0]},${arc.from[1]}>${arc.to[0]},${arc.to[1]}` : null;
@@ -362,8 +389,28 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
         gridRef.current.clear();
       }
 
+      // At high zoom most of a level is outside the frame: skip the fills that
+      // cannot be seen instead of retracing them on every draw. The margin
+      // covers strokes and glyphs near the edge.
+      const shown =
+        !globeProjection && zoomView.k >= CULL_ZOOM
+          ? visibleFrame(zoomView, [width, height], 24)
+          : null;
+
       for (const region of regions) {
         let graphics = graphicsRef.current.get(region.patchId);
+        const box = regionBounds?.get(region.patchId);
+        const onScreen =
+          !shown ||
+          !box ||
+          (box.minX <= shown.maxX &&
+            box.maxX >= shown.minX &&
+            box.minY <= shown.maxY &&
+            box.maxY >= shown.minY);
+        if (!onScreen) {
+          if (graphics) graphics.visible = false;
+          continue;
+        }
         if (!graphics) {
           graphics = new Graphics();
           graphics.eventMode = "static";
@@ -386,6 +433,7 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
           graphicsRef.current.set(region.patchId, graphics);
           layer.addChild(graphics);
         }
+        graphics.visible = true;
         graphics.clear();
         if (globeProjection) {
           const surface = {
@@ -422,7 +470,7 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
       const outline = outlineRef.current;
       const selection = selectionRef.current;
       if (outline && selection && layer) {
-        if (rotationOnly) {
+        if (transformOnly) {
           // Nothing static changed.
         } else if (globeProjection) {
           outline.visible = false;
@@ -453,7 +501,7 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
             antialias: true,
           });
         }
-        if (!globeProjection && !rotationOnly) {
+        if (!globeProjection && !transformOnly) {
           selection.visible = true;
           selection.clear();
           for (const region of regions) {
@@ -513,6 +561,10 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
         const point = facing ? globeProjection([lon, lat]) : null;
         text.visible = Boolean(point);
         if (point) text.position.set(point[0], point[1]);
+      }
+      if (import.meta.env.DEV) {
+        const w = window as Window & { __pixiDrawMs?: number };
+        w.__pixiDrawMs = (w.__pixiDrawMs ?? 0) + performance.now() - startedAt;
       }
     },
     [regions, width, height],
@@ -796,6 +848,9 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
       const dx = event.clientX - drag.x;
       const dy = event.clientY - drag.y;
       if (Math.abs(dx) + Math.abs(dy) < 1) return;
+      // A drag moves the layers' transform only; the stack is rebuilt once,
+      // when the hand comes off, instead of on every pointer move.
+      panOnlyRef.current = true;
       pending = { dx: pending.dx + dx, dy: pending.dy + dy };
       drag = { x: event.clientX, y: event.clientY };
       queuePan();
@@ -806,28 +861,36 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
         }, 0);
       }
     };
-    const onPointerUp = () => {
+    const endPan = () => {
+      if (!drag) return;
       drag = null;
+      const wasPanning = panOnlyRef.current;
+      panOnlyRef.current = false;
       if (panRaf !== 0) {
         cancelAnimationFrame(panRaf);
+        // The committed view redraws through the props effect, once.
         flushPan();
+      } else if (wasPanning) {
+        drawRef.current();
       }
     };
     const onWheel = (event: WheelEvent) => {
       event.preventDefault();
+      endPan();
       propsRef.current.onZoomBy?.(event.deltaY < 0 ? 1.2 : 0.8);
     };
     host.addEventListener("pointerdown", onPointerDown);
     host.addEventListener("pointermove", onPointerMove);
-    host.addEventListener("pointerup", onPointerUp);
-    host.addEventListener("pointercancel", onPointerUp);
+    // On the window: a drag can end outside the map, and the pan must commit.
+    window.addEventListener("pointerup", endPan);
+    window.addEventListener("pointercancel", endPan);
     host.addEventListener("wheel", onWheel, { passive: false });
     return () => {
       cancelAnimationFrame(panRaf);
       host.removeEventListener("pointerdown", onPointerDown);
       host.removeEventListener("pointermove", onPointerMove);
-      host.removeEventListener("pointerup", onPointerUp);
-      host.removeEventListener("pointercancel", onPointerUp);
+      window.removeEventListener("pointerup", endPan);
+      window.removeEventListener("pointercancel", endPan);
       host.removeEventListener("wheel", onWheel);
     };
   }, []);

@@ -64,6 +64,23 @@ export function zoomTransform(view: ZoomView, frame: [number, number]): string {
   return `translate(${view.x} ${view.y}) translate(${cx} ${cy}) scale(${view.k}) translate(${-cx} ${-cy})`;
 }
 
+/** The viewBox rectangle the zoomed frame shows, grown by a margin. */
+export function visibleFrame(
+  view: ZoomView,
+  frame: [number, number],
+  margin = 0,
+): { minX: number; minY: number; maxX: number; maxY: number } {
+  const [cx, cy] = [frame[0] / 2, frame[1] / 2];
+  const unmapped = (shown: number, centre: number, offset: number) =>
+    (shown - centre - offset) / view.k + centre;
+  return {
+    minX: unmapped(0, cx, view.x) - margin,
+    maxX: unmapped(frame[0], cx, view.x) + margin,
+    minY: unmapped(0, cy, view.y) - margin,
+    maxY: unmapped(frame[1], cy, view.y) + margin,
+  };
+}
+
 /** The viewBox point a map point lands on after the zoom view is applied. */
 export function viewToFrame(
   view: ZoomView,

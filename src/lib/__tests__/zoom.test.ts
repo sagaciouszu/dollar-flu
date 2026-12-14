@@ -4,10 +4,22 @@ import {
   panToInclude,
   viewBoxPoint,
   viewToFrame,
+  visibleFrame,
   zoomAt,
 } from "@/lib/zoom";
 
 const FRAME: [number, number] = [960, 540];
+
+it("visibleFrame is the whole frame at rest and shrinks as it zooms", () => {
+  expect(visibleFrame(IDENTITY_ZOOM, FRAME)).toEqual({ minX: 0, minY: 0, maxX: 960, maxY: 540 });
+  expect(visibleFrame({ k: 2, x: 0, y: 0 }, FRAME)).toEqual({
+    minX: 240,
+    minY: 135,
+    maxX: 720,
+    maxY: 405,
+  });
+  expect(visibleFrame({ k: 2, x: 0, y: 0 }, FRAME, 10)).toMatchObject({ minX: 230, maxY: 415 });
+});
 
 it("zooming at the frame centre keeps the pan", () => {
   expect(zoomAt(IDENTITY_ZOOM, 2, [480, 270], FRAME)).toEqual({ k: 2, x: 0, y: 0 });

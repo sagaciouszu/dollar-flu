@@ -224,3 +224,29 @@ export function commandsToPath(commands: PathCommand[]): string {
 export function countPathPoints(commands: PathCommand[]): number {
   return commands.reduce((n, command) => n + (command.type === "Z" ? 0 : 1), 0);
 }
+
+export interface PathBounds {
+  minX: number;
+  minY: number;
+  maxX: number;
+  maxY: number;
+}
+
+/** The box a command list covers, so a zoomed-in draw can skip what is off screen. */
+export function commandsBounds(commands: PathCommand[]): PathBounds | null {
+  let bounds: PathBounds | null = null;
+  for (const command of commands) {
+    if (command.type === "Z") continue;
+    const x = command.x ?? 0;
+    const y = command.y ?? 0;
+    if (!bounds) {
+      bounds = { minX: x, minY: y, maxX: x, maxY: y };
+      continue;
+    }
+    bounds.minX = Math.min(bounds.minX, x);
+    bounds.minY = Math.min(bounds.minY, y);
+    bounds.maxX = Math.max(bounds.maxX, x);
+    bounds.maxY = Math.max(bounds.maxY, y);
+  }
+  return bounds;
+}

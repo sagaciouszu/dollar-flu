@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  commandsBounds,
   commandsToPath,
   countPathPoints,
   pathToCommands,
@@ -22,6 +23,18 @@ type Basemap = {
 };
 
 const points = (path: string): number => countPathPoints(pathToCommands(path));
+
+describe("commandsBounds", () => {
+  it("covers every drawn point and ignores the close", () => {
+    expect(commandsBounds(pathToCommands("M2,3L-1,7L4,0Z"))).toEqual({
+      minX: -1,
+      minY: 0,
+      maxX: 4,
+      maxY: 7,
+    });
+    expect(commandsBounds([])).toBeNull();
+  });
+});
 
 describe("simplifyPoints", () => {
   it("keeps the endpoints and drops a point within the tolerance", () => {
