@@ -146,6 +146,36 @@ it("closes the dossier after a digit order and keeps the record", () => {
   expect(useSandbox.getState().resolutions).toHaveLength(1);
 });
 
+it("does not issue an order or a hold at world level", () => {
+  window.history.replaceState({}, "", "/");
+  useSandbox.getState().start(PRESETS.canon);
+  const digitEvent: EventRecord = {
+    id: "digit-event",
+    day: 1,
+    level: 2,
+    patch: "US-NY-NYC-MN",
+    title: "ER overwhelmed",
+    body: "Beds are full.",
+    severity: "danger",
+    actions: ["surge-beds"],
+  };
+  useSandbox.setState({
+    level: 0,
+    events: [digitEvent],
+    dossierEvent: "digit-event",
+    focusedEvent: "digit-event",
+    day: 1,
+    railTab: "dossier",
+  });
+  render(<App />);
+  fireEvent.keyDown(window, { key: "1" });
+  fireEvent.keyDown(window, { key: "0" });
+  expect(useSandbox.getState().dossierEvent).not.toBeNull();
+  expect(useSandbox.getState().resolutions).toHaveLength(0);
+  useSandbox.setState({ level: 2, dossierEvent: null });
+  window.history.replaceState({}, "", "/");
+});
+
 it("closes the dossier after a hold shortcut", () => {
   useSandbox.getState().start(PRESETS.canon);
   const digitEvent: EventRecord = {

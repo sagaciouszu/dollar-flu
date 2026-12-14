@@ -211,3 +211,37 @@ it("renders event stats as stat lines", () => {
   expect(screen.getByText("Cases")).toBeInTheDocument();
   expect(screen.getByText("42")).toBeInTheDocument();
 });
+
+it("renders no order card and no order buttons for a world-level event", () => {
+  const worldEvent: EventRecord = {
+    ...event,
+    id: "world-1",
+    level: 0,
+    patch: undefined,
+    actions: ["surge-beds"],
+  };
+  useSandbox.setState({
+    level: 2,
+    events: [worldEvent],
+    dossierEvent: "world-1",
+    focusedEvent: "world-1",
+    day: 1,
+  });
+  render(<DossierBody event={worldEvent} />);
+  expect(screen.queryByTestId("order-card")).toBeNull();
+  expect(screen.queryByRole("button", { name: /surge hospital beds/i })).toBeNull();
+});
+
+it("shows the read-only note at world level and not at the board levels", () => {
+  useSandbox.setState({ events: [event], dossierEvent: "e1", focusedEvent: "e1", day: 1 });
+  useSandbox.setState({ level: 0 });
+  const world = render(<DossierBody event={event} />);
+  expect(screen.getByTestId("read-only-note")).toBeInTheDocument();
+  world.unmount();
+  for (const level of [1, 2] as const) {
+    useSandbox.setState({ level });
+    const board = render(<DossierBody event={event} />);
+    expect(screen.queryByTestId("read-only-note")).toBeNull();
+    board.unmount();
+  }
+});

@@ -21,7 +21,9 @@ export function OperationsDeck() {
   const lastStep = useSandbox((s) => s.lastStep);
 
   const event = events.find((entry) => eventKey(entry) === dossierEvent);
-  const actions = (event?.actions ?? []).slice(0, 3);
+  // The world level is intelligence only: the deck offers no orders there.
+  const world = level === 0 || event?.level === 0;
+  const actions = world ? [] : (event?.actions ?? []).slice(0, 3);
   const window = event ? responseWindow(event.day, event.deadlineDays, engine.day) : null;
   const windowClosed = window?.closed ?? false;
   const regionName = selected ? (PATCH_TREE.nodes.get(selected)?.name ?? selected) : null;
@@ -33,13 +35,15 @@ export function OperationsDeck() {
   const move =
     arrivalQueue.length > 0
       ? { label: `READ ${arrivalQueue.length} PENDING`, key: "NEXT" }
-      : event && windowClosed && !handled
-        ? { label: "RESPONSE WINDOW CLOSED", key: "0" }
-        : event && (event.actions?.length ?? 0) > 0 && !handled
-          ? { label: "ISSUE ONE ORDER OR HOLD", key: "1-3 / 0" }
-          : lastStep && lastStep.newEvents > 0
-            ? { label: "REVIEW THE DAY", key: "LOG" }
-            : { label: "ADVANCE THE DAY", key: "→" };
+      : world
+        ? { label: "INSPECT THE WORLD", key: "→" }
+        : event && windowClosed && !handled
+          ? { label: "RESPONSE WINDOW CLOSED", key: "0" }
+          : event && (event.actions?.length ?? 0) > 0 && !handled
+            ? { label: "ISSUE ONE ORDER OR HOLD", key: "1-3 / 0" }
+            : lastStep && lastStep.newEvents > 0
+              ? { label: "REVIEW THE DAY", key: "LOG" }
+              : { label: "ADVANCE THE DAY", key: "→" };
 
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 border-t border-border/60 px-1 py-1">

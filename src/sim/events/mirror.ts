@@ -308,7 +308,6 @@ export const MIRROR_EVENTS: EventDef[] = [
     requires: ["pandemic-first-export"],
     when: (ctx) => activeOf(ctx.aggregate("WORLD")) > 1_000,
     lore: "The emergency committee has declared a PHEIC. It unlocks reporting, funding and the right to be ignored. Make the next declaration arrive with better numbers attached.",
-    actions: ["suspend-intl-travel"],
   },
   {
     id: "pandemic-declared",
@@ -326,7 +325,6 @@ export const MIRROR_EVENTS: EventDef[] = [
     requires: ["pandemic-pheic"],
     when: (ctx) => activeOf(ctx.aggregate("WORLD")) > 10_000,
     lore: "Sustained transmission on four continents. The pandemic is declared. The window where this was a New York problem is closed. From here every decision is an allocation decision: beds, doses, cash, attention.",
-    actions: ["close-workplaces"],
   },
   {
     id: "pandemic-1m-deaths",

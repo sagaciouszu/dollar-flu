@@ -107,6 +107,7 @@ export function evaluateEvents(
   let spent = 0;
   let cashSeen = false;
   for (const def of defs) {
+    const actions = def.level === 0 ? undefined : def.actions;
     const exempt =
       def.instances !== undefined ||
       def.cashTransition !== undefined ||
@@ -140,7 +141,7 @@ export function evaluateEvents(
         archiveId: def.archiveId,
         deadlineDays: def.deadlineDays,
         related: def.related,
-        actions: def.actions,
+        actions,
         effects: def.effects,
         act: def.act,
         voice: def.voice,
@@ -187,7 +188,7 @@ export function evaluateEvents(
             archiveId: def.archiveId,
             deadlineDays: def.deadlineDays,
             related: def.related,
-            actions: def.actions,
+            actions,
             effects: def.effects,
             act: def.act,
             voice: def.voice,
@@ -225,7 +226,7 @@ export function evaluateEvents(
       archiveId: def.archiveId,
       deadlineDays: def.deadlineDays,
       related: def.related,
-      actions: def.actions,
+      actions,
       effects: def.effects,
       act: def.act,
       voice: def.voice,

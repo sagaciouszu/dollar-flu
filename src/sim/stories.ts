@@ -235,8 +235,8 @@ export const STORIES: Record<StoryId, Story> = {
       {
         id: "containment-travel-ban",
         archiveId: "SEL-ANL-003",
-        level: 0,
-        patch: "WORLD",
+        level: 1,
+        patch: "US-DC",
         title: "Travel restrictions land early",
         body: "Air and rail are cut before the first export is confirmed. The order is signed at 04:00 and the airports are told at 04:20, which is four hours before the first flight it grounds.\n\nIndustry is screaming and the allies are calling. The model says the ban bought something like three weeks.",
         severity: "warning",

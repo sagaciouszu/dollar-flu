@@ -25,3 +25,24 @@ it("shows order shortcuts as hints, not a second set of controls", () => {
   expect(screen.queryByRole("button", { name: /close schools/i })).toBeNull();
   expect(screen.getByText(/close schools/i)).toBeInTheDocument();
 });
+
+it("offers no order shortcuts at world level", () => {
+  useSandbox.setState({
+    level: 0,
+    dossierEvent: "e1",
+    day: 1,
+    events: [
+      {
+        id: "e1",
+        day: 1,
+        level: 2,
+        title: "ER overwhelmed",
+        body: "Beds are full.",
+        severity: "warning",
+        actions: ["close-schools"],
+      },
+    ],
+  });
+  render(<OperationsDeck />);
+  expect(screen.queryByText(/close schools/i)).toBeNull();
+});

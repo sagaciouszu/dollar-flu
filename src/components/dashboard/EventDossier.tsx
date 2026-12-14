@@ -56,11 +56,23 @@ export function OrderCard({ event }: { event: EventRecord }) {
   const day = useSandbox((s) => s.day);
   const engine = useSandbox((s) => s.engine);
   const closeDossier = useSandbox((s) => s.closeDossier);
+  const level = useSandbox((s) => s.level);
 
   // A displayed day behind the live engine day is a review of the past: the
   // order would land at the wrong point in the run, so the store refuses it.
   const reviewing = day < engine.day;
   const actions = event.actions ?? [];
+  // The world level is intelligence only: no order surface, just the note.
+  if (level === 0 || event.level === 0) {
+    return (
+      <p
+        data-testid="read-only-note"
+        className="border-t border-border/60 pt-2 font-data text-xs uppercase tracking-[0.14em] text-muted-foreground"
+      >
+        READ-ONLY {"//"} INTELLIGENCE
+      </p>
+    );
+  }
   // Every action's anatomy is computed once: effect, cost, forecast, commitment.
   const previews = actions.map((id) => previewDirective(id, config));
   // Exact immediate Rt move per option, on the live US aggregate.

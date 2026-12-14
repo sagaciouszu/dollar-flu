@@ -340,6 +340,14 @@ it("reveals queued arrivals one at a time", () => {
   store.getState().dismissArrivals();
   expect(store.getState().arrivalQueue).toHaveLength(0);
 });
+it("refuses an order for a world-level event", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  const before = store.getState().config.interventions.length;
+  const issued = store.getState().issueDirective("mask-up", { eventId: "world-1", level: 0 });
+  expect(issued).toBe(false);
+  expect(store.getState().resolutions).toHaveLength(0);
+  expect(store.getState().config.interventions).toHaveLength(before);
+});
 it("never lifts a guard deployment", () => {
   const store = createSandboxStore({ seed: () => 7 });
   const beforeTrust = store.getState().config.trustGovernment ?? 0.5;

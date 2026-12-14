@@ -884,6 +884,9 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
       },
       issueDirective: (directiveId, source) => {
         const { engine, config, resolutions } = get();
+        // The world level is intelligence only: a world-level event carries no
+        // order, and no order can be issued for it.
+        if (source.level === 0) return false;
         // Reviewing a past day: the live run has moved on, so the order would
         // land in the wrong place. Refuse and let the caller explain why.
         if (get().day < engine.day) return false;

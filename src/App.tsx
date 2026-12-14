@@ -181,7 +181,7 @@ function AppShell() {
         const action = digit <= 3 ? dossier?.actions?.[digit - 1] : undefined;
         // An open dossier with orders takes 1-3 for its orders; 4 and any
         // dossier without orders keep the speed shortcuts.
-        if (dossier && action) {
+        if (dossier && action && state.level > 0 && dossier.level > 0) {
           event.preventDefault();
           const resolved = state.resolutions.some((entry) => entry.eventId === dossier.id);
           const windowClosed =
@@ -214,6 +214,8 @@ function AppShell() {
           : undefined;
         if (
           dossier &&
+          state.level > 0 &&
+          dossier.level > 0 &&
           state.day >= state.engine.day &&
           !state.resolutions.some((entry) => entry.eventId === dossier.id)
         ) {
