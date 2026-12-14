@@ -34,6 +34,7 @@ export function MapPanel({
   onMilestoneSelect,
   focused = false,
   onToggleFocus,
+  compact = false,
 }: MapPanelProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const { hover, handleHover } = useMapHover(containerRef);
@@ -112,6 +113,7 @@ export function MapPanel({
         onRegionHover={setHighlighted}
         onSelectRegion={onSelect}
         alert={alert}
+        compact={compact}
       >
         <MapLayers
           data={data}

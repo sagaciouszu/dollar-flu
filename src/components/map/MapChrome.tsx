@@ -54,6 +54,8 @@ export interface MapChromeProps {
   onRegionHover?: (id: PatchId | null) => void;
   onSelectRegion?: (id: PatchId) => void;
   alert?: ReactNode;
+  /** Decision mode: the scope is a glance, so the chrome compacts to the field. */
+  compact?: boolean;
   children: ReactNode;
 }
 
@@ -98,6 +100,7 @@ export function MapChrome({
   onRegionHover,
   onSelectRegion,
   alert,
+  compact = false,
   children,
 }: MapChromeProps) {
   const {
@@ -163,14 +166,25 @@ export function MapChrome({
     : { left: 0, top: 0 };
   return (
     <>
-      <FrameHeader>
-        <div className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">
-          <SectionHeading icon={MapIcon} title="Outbreak Map" />
-          <div className="min-w-0 justify-self-center">{alert}</div>
-        </div>
-      </FrameHeader>
+      {compact ? (
+        alert ? (
+          <div className="px-2 pt-1">{alert}</div>
+        ) : null
+      ) : (
+        <FrameHeader>
+          <div className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">
+            <SectionHeading icon={MapIcon} title="Outbreak Map" />
+            <div className="min-w-0 justify-self-center">{alert}</div>
+          </div>
+        </FrameHeader>
+      )}
       <FramePanel className="flex min-h-0 flex-1 flex-col gap-3">
-        <div className="flex min-w-0 items-center justify-between gap-x-4 overflow-x-auto">
+        <div
+          className={
+            "flex min-w-0 items-center justify-between gap-x-4 overflow-x-auto" +
+            (compact ? " hidden" : "")
+          }
+        >
           <TabStrip
             className="min-w-0"
             tabs={[
@@ -336,7 +350,7 @@ export function MapChrome({
             </div>
           </div>
         )}
-        {onSelectRegion && (
+        {onSelectRegion && !compact && (
           <RegionIndexStrip
             entries={regionIndex}
             highlighted={highlightedRegion}

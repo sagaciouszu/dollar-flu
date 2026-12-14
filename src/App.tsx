@@ -264,7 +264,11 @@ function AppShell() {
         log={dossierRecord ? <LogBody virtualize compact className="min-h-0 flex-1" /> : undefined}
         map={
           <div className="relative flex min-h-0 flex-1 flex-col">
-            <MapStage focused={mapFocused} onToggleFocus={() => setMapFocused((value) => !value)} />
+            <MapStage
+              focused={mapFocused}
+              compact={dossierRecord !== undefined}
+              onToggleFocus={() => setMapFocused((value) => !value)}
+            />
             {reducedMotion ? null : <div key={day} className="day-sweep" aria-hidden="true" />}
           </div>
         }

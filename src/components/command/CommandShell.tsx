@@ -90,7 +90,7 @@ export function CommandShell({
             <div className="relative flex min-h-0 flex-1 flex-col">{map}</div>
             <aside
               aria-label="Status"
-              className="hidden max-h-[45%] min-h-0 flex-col overflow-y-auto board:flex"
+              className="hidden max-h-[16%] min-h-0 flex-col overflow-y-auto board:flex"
             >
               {status}
             </aside>

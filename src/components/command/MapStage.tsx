@@ -19,6 +19,8 @@ export interface MapStageProps {
   /** Map focus: the shell clears the board so the map owns the middle area. */
   focused?: boolean;
   onToggleFocus?: () => void;
+  /** Decision mode: the scope is a glance, so the map chrome compacts. */
+  compact?: boolean;
 }
 
 /**
@@ -26,7 +28,7 @@ export interface MapStageProps {
  * MapPanel wiring, extracted from App unchanged. It also keeps the URL in
  * step with the selected region and level, so a shared link reopens the view.
  */
-export function MapStage({ focused = false, onToggleFocus }: MapStageProps = {}) {
+export function MapStage({ focused = false, onToggleFocus, compact = false }: MapStageProps = {}) {
   const engine = useSandbox((s) => s.engine);
   const history = useSandbox((s) => s.history);
   const day = useSandbox((s) => s.day);
@@ -176,6 +178,7 @@ export function MapStage({ focused = false, onToggleFocus }: MapStageProps = {})
       onLevelChange={setLevel}
       focused={focused}
       onToggleFocus={onToggleFocus}
+      compact={compact}
       links={travelLinks}
       roadFlow={roadFlow}
       milestones={milestones}

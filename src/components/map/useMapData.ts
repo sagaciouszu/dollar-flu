@@ -103,6 +103,8 @@ export interface MapPanelProps {
   /** Full-screen map state: hides the surrounding layout and shows the title stack. */
   focused?: boolean;
   onToggleFocus?: () => void;
+  /** Decision mode: the scope is a glance, so the map chrome compacts. */
+  compact?: boolean;
 }
 
 export const LEVEL_LABELS: Record<Level, string> = {

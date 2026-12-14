@@ -61,6 +61,13 @@ it("shows the chrome and the no-WebGL notice instead of a map", () => {
   expect(container.querySelector("svg[role='group']")).toBeNull();
 });
 
+it("compacts the chrome to the field in decision mode", () => {
+  render(<MapPanel {...props} level={2} compact />);
+  expect(screen.queryByText("Outbreak Map")).not.toBeInTheDocument();
+  expect(screen.queryByLabelText("Region index")).not.toBeInTheDocument();
+  expect(screen.getByRole("note")).toHaveTextContent(/webgl/i);
+});
+
 it("switches the choropleth lens and its legend from the map chrome", () => {
   render(<MapPanel {...props} level={2} />);
   expect(screen.getByText("Active per 100k")).toBeInTheDocument();
