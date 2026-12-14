@@ -3,7 +3,7 @@ import { beforeEach, vi } from "vitest";
 import { DossierBody, EventHero } from "@/components/dashboard/EventDossier";
 import { PRESETS } from "@/sim/presets";
 import type { EventRecord } from "@/sim/types";
-import { useSandbox } from "@/store/sandbox";
+import { resolutionOf, useSandbox } from "@/store/sandbox";
 
 const event: EventRecord = {
   id: "e1",
@@ -35,7 +35,7 @@ it("closes the dossier after an order is issued and keeps the record", () => {
   render(<DossierBody event={event} />);
   fireEvent.click(screen.getByRole("button", { name: /surge hospital beds/i }));
   expect(useSandbox.getState().dossierEvent).toBeNull();
-  expect(useSandbox.getState().directives).toHaveLength(1);
+  expect(useSandbox.getState().resolutions).toHaveLength(1);
 });
 
 it("shows the exact Rt move for a contact order and none for a capacity order", () => {
@@ -55,7 +55,7 @@ it("always offers Do nothing with its consequence", () => {
   render(<DossierBody event={event} />);
   expect(screen.getByText(/consequence:/i)).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: /do nothing/i }));
-  expect(useSandbox.getState().heldEvents.has("e1")).toBe(true);
+  expect(resolutionOf(useSandbox.getState().resolutions, "e1")?.kind).toBe("hold");
 });
 
 it("disables directives while reviewing a past day", () => {
@@ -85,7 +85,7 @@ it("closes the orders when the response window has passed but keeps the hold", (
   const hold = screen.getByRole("button", { name: /do nothing/i });
   expect(hold).toBeEnabled();
   fireEvent.click(hold);
-  expect(useSandbox.getState().heldEvents.has("e1")).toBe(true);
+  expect(resolutionOf(useSandbox.getState().resolutions, "e1")?.kind).toBe("hold");
 });
 
 it("does not navigate into the future while reviewing a past day", () => {

@@ -116,6 +116,39 @@ export interface DirectiveRecord {
   trustTarget?: TrustTarget;
 }
 
+/** An order the player issued for an event. */
+export type OrderResolution = DirectiveRecord & { kind: "order" };
+
+/** A deliberate hold: no order, no measure, the event stops queueing. */
+export interface HoldResolution {
+  kind: "hold";
+  key: string;
+  eventId: string;
+  day: number;
+  label: string;
+}
+
+/** One event the player resolved, by an order or by a hold. */
+export type Resolution = OrderResolution | HoldResolution;
+
+/** Every event the player has resolved: the one handled set. */
+export function handledEventIds(resolutions: readonly Resolution[]): Set<string> {
+  return new Set(resolutions.map((entry) => entry.eventId));
+}
+
+/** Just the issued orders, in the shape the feed and the ledger read. */
+export function ordersOf(resolutions: readonly Resolution[]): OrderResolution[] {
+  return resolutions.filter((entry): entry is OrderResolution => entry.kind === "order");
+}
+
+/** The resolution recorded for an event, order or hold, if any. */
+export function resolutionOf(
+  resolutions: readonly Resolution[],
+  eventId: string,
+): Resolution | undefined {
+  return resolutions.find((entry) => entry.eventId === eventId);
+}
+
 interface RunState {
   config: RunConfig;
   /** The config the run started from; never mutated by the run. */
@@ -124,9 +157,8 @@ interface RunState {
   history: History;
   day: number;
   events: EventRecord[];
-  directives: DirectiveRecord[];
-  /** Events the player deliberately left unanswered; the inbox treats them as handled. */
-  heldEvents: ReadonlySet<string>;
+  /** Events the player resolved, by an order or a hold; the inbox treats them as handled. */
+  resolutions: Resolution[];
   /** Choice flags, scheduled follow-ups and open promises; resets with the run. */
   threads: ThreadState;
   /** The last resolved day's deltas for the post-step report; cleared by dismiss. */
@@ -272,8 +304,7 @@ function freshRun(config: RunConfig): RunState {
     history,
     day: 0,
     events,
-    directives: [],
-    heldEvents: new Set<string>(),
+    resolutions: [],
     threads: EMPTY_THREADS,
     arrivalQueue: [],
     lastArrival: null,
@@ -821,7 +852,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         set({ config: next });
       },
       issueDirective: (directiveId, source) => {
-        const { engine, config, directives } = get();
+        const { engine, config, resolutions } = get();
         // Reviewing a past day: the live run has moved on, so the order would
         // land in the wrong place. Refuse and let the caller explain why.
         if (get().day < engine.day) return false;
@@ -832,7 +863,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         )
           return false;
         // One decision per event: the choice is the game, so it cannot be redone.
-        if (directives.some((entry) => entry.eventId === source.eventId)) return false;
+        if (resolutions.some((entry) => entry.eventId === source.eventId)) return false;
         const day = engine.day;
         const directive = directiveById(directiveId);
         const { kind, strength, days } = directive.intervention;
@@ -866,8 +897,9 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         const priced =
           strainAfter === strainBefore ? withCost : { ...withCost, strain: strainAfter };
         debugLog.info("response", "directive issued", { directiveId, patch: source.patch });
-        const record: DirectiveRecord = {
-          key: `${directiveId}-${day}-${directives.length}`,
+        const record: OrderResolution = {
+          kind: "order",
+          key: `${directiveId}-${day}-${resolutions.length}`,
           directiveId,
           day,
           level: source.level,
@@ -876,7 +908,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
           eventId: source.eventId,
           trustTarget,
         };
-        set({ config: priced, directives: [...directives, record] });
+        set({ config: priced, resolutions: [...resolutions, record] });
         const branch = branchFor(directiveId);
         if (branch) get().recordThread(branch, day, source.eventId);
         get().resolveAfterDecision({ kind: "order", label: directive.label });
@@ -921,11 +953,9 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         });
       },
       holdEvent: (eventId) => {
-        // A hold is recorded once: repeating it must not charge twice or step a second day.
-        if (get().heldEvents.has(eventId)) return;
-        const held = new Set(get().heldEvents);
-        held.add(eventId);
-        const { engine, config } = get();
+        // One decision per event: a hold is recorded once and cannot follow an order.
+        if (resolutionOf(get().resolutions, eventId) !== undefined) return;
+        const { engine, config, resolutions } = get();
         // Holding is a decision with a price: doing nothing erodes the
         // government's standing and adds social strain, which is what later
         // turns into unrest. It is not a free skip.
@@ -936,7 +966,16 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         engine.setStrain(strain);
         debugLog.info("response", "event held", { eventId, trust, strain });
         set({
-          heldEvents: held,
+          resolutions: [
+            ...resolutions,
+            {
+              kind: "hold",
+              key: `hold-${eventId}-${resolutions.length}`,
+              eventId,
+              day: engine.day,
+              label: "NO ORDER",
+            },
+          ],
           config: { ...config, trustGovernment: trust, strain },
         });
         get().resolveAfterDecision({ kind: "hold", label: "NO ORDER" });

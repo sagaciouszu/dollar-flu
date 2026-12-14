@@ -14,7 +14,7 @@ import { directiveCostLine, filterFeed, mergeFeed } from "@/lib/feed";
 import { levelForRegion } from "@/lib/regions";
 import { cn } from "@/lib/utils";
 import type { Level } from "@/sim/types";
-import { useSandbox } from "@/store/sandbox";
+import { ordersOf, useSandbox } from "@/store/sandbox";
 
 const LEVEL_FILTERS: Array<{ id: Level | "all"; label: string }> = [
   { id: "all", label: "All" },
@@ -40,7 +40,7 @@ export interface LogBodyProps {
  */
 export function LogBody({ virtualize = false, emptyAction, className }: LogBodyProps = {}) {
   const events = useSandbox((s) => s.events);
-  const directives = useSandbox((s) => s.directives);
+  const resolutions = useSandbox((s) => s.resolutions);
   const level = useSandbox((s) => s.level);
   const day = useSandbox((s) => s.day);
   const playing = useSandbox((s) => s.playing);
@@ -56,7 +56,7 @@ export function LogBody({ virtualize = false, emptyAction, className }: LogBodyP
   const feedRef = useRef<HTMLDivElement>(null);
 
   // The feed shows what has happened by the displayed day, not the future.
-  const visible = mergeFeed(events, directives).filter((entry) => {
+  const visible = mergeFeed(events, ordersOf(resolutions)).filter((entry) => {
     const entryLevel = entry.event?.level ?? entry.directive?.level ?? 0;
     return entryLevel <= level && entry.day <= day;
   });

@@ -9,7 +9,7 @@ import { loadInterruptBudget } from "@/lib/settings";
 import { MAX_ACTIVE_PROMISES, MAX_RENEGOTIATIONS } from "@/lib/threads";
 import { categoryOf, type TriageCategory, tierOf } from "@/lib/triage";
 import type { EventRecord } from "@/sim/types";
-import { type RailTab, useSandbox } from "@/store/sandbox";
+import { handledEventIds, ordersOf, type RailTab, useSandbox } from "@/store/sandbox";
 
 /** Fixed inbox group order; collapse is a condition, never an event category. */
 const CATEGORY_ORDER: TriageCategory[] = [
@@ -49,7 +49,7 @@ function EmptyState({ title, body, action }: { title: string; body: string; acti
  */
 function useQueuedEvents(): EventRecord[] {
   const events = useSandbox((s) => s.events);
-  const directives = useSandbox((s) => s.directives);
+  const resolutions = useSandbox((s) => s.resolutions);
   const day = useSandbox((s) => s.day);
   const level = useSandbox((s) => s.level);
   const { condition } = useSituationReadout();
@@ -59,8 +59,7 @@ function useQueuedEvents(): EventRecord[] {
     void budgetRevision;
     return loadInterruptBudget();
   }, [budgetRevision]);
-  const heldEvents = useSandbox((s) => s.heldEvents);
-  const handled = new Set([...directives.map((entry) => entry.eventId), ...heldEvents]);
+  const handled = handledEventIds(resolutions);
   return events
     .filter(
       (event) =>
@@ -266,7 +265,7 @@ export function InboxPanel({ idPrefix = "inbox" }: { idPrefix?: string } = {}) {
  */
 export function DossierRail() {
   const events = useSandbox((s) => s.events);
-  const directives = useSandbox((s) => s.directives);
+  const resolutions = useSandbox((s) => s.resolutions);
   const dossierEvent = useSandbox((s) => s.dossierEvent);
   const day = useSandbox((s) => s.day);
   const openDossier = useSandbox((s) => s.openDossier);
@@ -297,7 +296,7 @@ export function DossierRail() {
       id: "log",
       label:
         "LOG " +
-        mergeFeed(events, directives).filter((entry) =>
+        mergeFeed(events, ordersOf(resolutions)).filter((entry) =>
           entry.event ? entry.event.level <= level && entry.event.day <= day : true,
         ).length,
     },

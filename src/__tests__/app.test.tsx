@@ -143,7 +143,7 @@ it("closes the dossier after a digit order and keeps the record", () => {
   render(<App />);
   fireEvent.keyDown(window, { key: "1" });
   expect(useSandbox.getState().dossierEvent).toBeNull();
-  expect(useSandbox.getState().directives).toHaveLength(1);
+  expect(useSandbox.getState().resolutions).toHaveLength(1);
 });
 
 it("closes the dossier after a hold shortcut", () => {
@@ -168,7 +168,11 @@ it("closes the dossier after a hold shortcut", () => {
   render(<App />);
   fireEvent.keyDown(window, { key: "0" });
   expect(useSandbox.getState().dossierEvent).toBeNull();
-  expect(useSandbox.getState().heldEvents.has("digit-event")).toBe(true);
+  expect(
+    useSandbox
+      .getState()
+      .resolutions.some((entry) => entry.eventId === "digit-event" && entry.kind === "hold"),
+  ).toBe(true);
 });
 
 it("holds the clock with Space and resumes on the next press", () => {

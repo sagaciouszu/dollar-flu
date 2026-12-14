@@ -11,7 +11,7 @@ beforeEach(() => {
   window.localStorage.clear();
   useSandbox.setState({
     events: [],
-    directives: [],
+    resolutions: [],
     dossierEvent: null,
     focusedEvent: null,
     day: 0,

@@ -14,12 +14,11 @@ export function OperationsDeck() {
   const selected = useSandbox((s) => s.selectedPatch);
   const level = useSandbox((s) => s.level);
   const events = useSandbox((s) => s.events);
-  const directives = useSandbox((s) => s.directives);
+  const resolutions = useSandbox((s) => s.resolutions);
   const dossierEvent = useSandbox((s) => s.dossierEvent);
   const engine = useSandbox((s) => s.engine);
   const arrivalQueue = useSandbox((s) => s.arrivalQueue);
   const lastStep = useSandbox((s) => s.lastStep);
-  const heldEvents = useSandbox((s) => s.heldEvents);
 
   const event = events.find((entry) => eventKey(entry) === dossierEvent);
   const actions = (event?.actions ?? []).slice(0, 3);
@@ -30,9 +29,7 @@ export function OperationsDeck() {
   // first, or the open transmission when the event carries no patch.
   const context = regionName ?? event?.title ?? null;
   // The one line that answers "what am I supposed to do now?".
-  const handled = event
-    ? directives.some((entry) => entry.eventId === event.id) || heldEvents.has(event.id)
-    : false;
+  const handled = event ? resolutions.some((entry) => entry.eventId === event.id) : false;
   const move =
     arrivalQueue.length > 0
       ? { label: `READ ${arrivalQueue.length} PENDING`, key: "NEXT" }

@@ -9,7 +9,15 @@ import { combinedModifier } from "@/sim/interventions";
 import { PRESETS } from "@/sim/presets";
 import { resolveTrust } from "@/sim/resources";
 import type { EventRecord } from "@/sim/types";
-import { createSandboxStore, selectArchiveActivated } from "@/store/sandbox";
+import {
+  createSandboxStore,
+  handledEventIds,
+  ordersOf,
+  type SandboxState,
+  selectArchiveActivated,
+} from "@/store/sandbox";
+
+const orders = (state: SandboxState) => ordersOf(state.resolutions);
 
 const archiveEvent = (archiveId: string): EventRecord => ({
   id: `archive-${archiveId}`,
@@ -189,8 +197,8 @@ it("issues a directive at the live day and logs it", () => {
   store.getState().start(PRESETS.canon);
   expect(store.getState().issueDirective("close-schools", { eventId: "e1", level: 2 })).toBe(true);
   expect(store.getState().config.interventions.some((i) => i.kind === "schoolClosure")).toBe(true);
-  expect(store.getState().directives).toHaveLength(1);
-  expect(store.getState().directives[0]?.eventId).toBe("e1");
+  expect(orders(store.getState())).toHaveLength(1);
+  expect(orders(store.getState())[0]?.eventId).toBe("e1");
 });
 
 it("refuses a directive while reviewing a past day", () => {
@@ -199,7 +207,7 @@ it("refuses a directive while reviewing a past day", () => {
   store.getState().advanceDays(5);
   store.getState().seek(2);
   expect(store.getState().issueDirective("mask-up", { eventId: "e2", level: 2 })).toBe(false);
-  expect(store.getState().directives).toHaveLength(0);
+  expect(orders(store.getState())).toHaveLength(0);
 });
 
 it("refuses a directive past its response window", () => {
@@ -214,7 +222,7 @@ it("refuses a directive past its response window", () => {
       deadlineDays: 2,
     }),
   ).toBe(false);
-  expect(store.getState().directives).toHaveLength(0);
+  expect(orders(store.getState())).toHaveLength(0);
 });
 
 it("accepts a directive on the deadline day", () => {
@@ -229,7 +237,7 @@ it("accepts a directive on the deadline day", () => {
       deadlineDays: 2,
     }),
   ).toBe(true);
-  expect(store.getState().directives).toHaveLength(1);
+  expect(orders(store.getState())).toHaveLength(1);
 });
 
 it("clears the directive log when the run restarts", () => {
@@ -237,7 +245,7 @@ it("clears the directive log when the run restarts", () => {
   store.getState().start(PRESETS.canon);
   store.getState().issueDirective("mask-up", { eventId: "e2", level: 2 });
   store.getState().start(PRESETS.canon);
-  expect(store.getState().directives).toHaveLength(0);
+  expect(orders(store.getState())).toHaveLength(0);
 });
 
 it("allows one directive per event", () => {
@@ -245,7 +253,7 @@ it("allows one directive per event", () => {
   store.getState().start(PRESETS.canon);
   expect(store.getState().issueDirective("close-schools", { eventId: "e1", level: 2 })).toBe(true);
   expect(store.getState().issueDirective("mask-up", { eventId: "e1", level: 2 })).toBe(false);
-  expect(store.getState().directives).toHaveLength(1);
+  expect(orders(store.getState())).toHaveLength(1);
   expect(store.getState().issueDirective("mask-up", { eventId: "e2", level: 2 })).toBe(true);
 });
 
@@ -255,7 +263,7 @@ it("pays a directive's cost in government trust", () => {
   const before = resolveTrust(store.getState().config, "contact");
   store.getState().issueDirective("close-schools", { eventId: "e1", level: 2 });
   expect(resolveTrust(store.getState().config, "contact")).toBeLessThan(before);
-  expect(store.getState().directives[0].trustTarget).toBe("government");
+  expect(orders(store.getState())[0].trustTarget).toBe("government");
 });
 
 it("lets a reassuring directive raise government trust", () => {
@@ -274,7 +282,7 @@ it("pays a medical directive's cost in public-health trust only", () => {
   store.getState().issueDirective("isolate-cases", { eventId: "e1", level: 2 });
   expect(resolveTrust(store.getState().config, "medical")).toBeLessThan(medBefore);
   expect(resolveTrust(store.getState().config, "contact")).toBe(govBefore);
-  expect(store.getState().directives[0].trustTarget).toBe("publicHealth");
+  expect(orders(store.getState())[0].trustTarget).toBe("publicHealth");
 });
 
 it("sets a trust reservoir on the engine, clamped", () => {
@@ -361,7 +369,7 @@ it("records a deliberate hold and charges it to trust and strain", () => {
   const store = createSandboxStore({ seed: () => 7 });
   const before = store.getState().config;
   store.getState().holdEvent("e1");
-  expect(store.getState().heldEvents.has("e1")).toBe(true);
+  expect(handledEventIds(store.getState().resolutions).has("e1")).toBe(true);
   expect(store.getState().config.trustGovernment).toBeLessThan(
     before.trustGovernment ?? before.trust ?? 0.5,
   );

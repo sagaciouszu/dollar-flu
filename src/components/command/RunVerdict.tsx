@@ -25,7 +25,13 @@ import {
 } from "@/lib/verdict";
 import { archiveById } from "@/sim/model/archive";
 import type { Level } from "@/sim/types";
-import { PATCH_TREE, useArchiveActivated, useSandbox } from "@/store/sandbox";
+import {
+  handledEventIds,
+  ordersOf,
+  PATCH_TREE,
+  useArchiveActivated,
+  useSandbox,
+} from "@/store/sandbox";
 
 const REASON_COPY: Record<RunEndReason, { word: string; line: string }> = {
   horizon: {
@@ -104,9 +110,9 @@ export function RunVerdict({ stats: injectedStats }: RunVerdictProps = {}) {
   const history = useSandbox((s) => s.history);
   const config = useSandbox((s) => s.config);
   const initialConfig = useSandbox((s) => s.initialConfig);
-  const directives = useSandbox((s) => s.directives);
-  const heldEvents = useSandbox((s) => s.heldEvents);
+  const resolutions = useSandbox((s) => s.resolutions);
   const events = useSandbox((s) => s.events);
+  const directives = useMemo(() => ordersOf(resolutions), [resolutions]);
   const archiveActivated = useArchiveActivated();
   const endRun = useSandbox((s) => s.endRun);
   const dismissPendingEnd = useSandbox((s) => s.dismissPendingEnd);
@@ -138,12 +144,12 @@ export function RunVerdict({ stats: injectedStats }: RunVerdictProps = {}) {
   // Unanswered decision traffic: what the run was warned about and let pass.
   const missed = useMemo(() => {
     if (!verdictOpen) return [];
-    const handled = new Set([...directives.map((entry) => entry.eventId), ...heldEvents]);
+    const handled = handledEventIds(resolutions);
     return events
       .filter((event) => (event.actions?.length ?? 0) > 0 && !handled.has(event.id))
       .sort((a, b) => a.day - b.day)
       .slice(0, 5);
-  }, [verdictOpen, events, directives, heldEvents]);
+  }, [verdictOpen, events, resolutions]);
   const measures = useMemo(() => (verdictOpen ? measuresUsed(config) : []), [verdictOpen, config]);
   const shareCode = useMemo(
     () => encodeShareCode(scenarioFromConfig("Run start", initialConfig)),

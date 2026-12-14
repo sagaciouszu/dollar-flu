@@ -17,7 +17,7 @@ import { levelForRegion } from "@/lib/regions";
 import { statusOfSeverity } from "@/lib/status";
 import { archiveById } from "@/sim/model/archive";
 import type { EventRecord, EventSeverity } from "@/sim/types";
-import { HOLD_STRAIN_COST, HOLD_TRUST_COST, useSandbox } from "@/store/sandbox";
+import { HOLD_STRAIN_COST, HOLD_TRUST_COST, resolutionOf, useSandbox } from "@/store/sandbox";
 
 const ASSESSMENT: Record<EventSeverity, string> = {
   info: "informational - no immediate action required",
@@ -50,8 +50,7 @@ const PIVOTAL_IDS = new Set([
  */
 export function OrderCard({ event }: { event: EventRecord }) {
   const issueDirective = useSandbox((s) => s.issueDirective);
-  const directives = useSandbox((s) => s.directives);
-  const heldEvents = useSandbox((s) => s.heldEvents);
+  const resolutions = useSandbox((s) => s.resolutions);
   const holdEvent = useSandbox((s) => s.holdEvent);
   const config = useSandbox((s) => s.config);
   const day = useSandbox((s) => s.day);
@@ -68,8 +67,9 @@ export function OrderCard({ event }: { event: EventRecord }) {
   const usState = engine.aggregate("US");
   const usPopulation = engine.tree.nodes.get("US")?.population ?? 1;
   const rtPreviews = actions.map((id) => rtPreview(id, config, engine.day, usState, usPopulation));
-  const issued = directives.find((entry) => entry.eventId === event.id);
-  const held = heldEvents.has(event.id);
+  const resolution = resolutionOf(resolutions, event.id);
+  const issued = resolution?.kind === "order" ? resolution : undefined;
+  const held = resolution?.kind === "hold";
   const window = responseWindow(event.day, event.deadlineDays, engine.day);
   const windowClosed = window?.closed ?? false;
   const orderClass =

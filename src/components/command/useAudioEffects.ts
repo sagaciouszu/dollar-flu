@@ -12,8 +12,9 @@ export function useAudioEffects(): void {
   const day = useSandbox((s) => s.day);
   const lastStep = useSandbox((s) => s.lastStep);
   const lastCallout = useSandbox((s) => s.lastCallout);
-  const directiveCount = useSandbox((s) => s.directives.length);
-  const heldCount = useSandbox((s) => s.heldEvents.size);
+  const resolutions = useSandbox((s) => s.resolutions);
+  const directiveCount = resolutions.filter((entry) => entry.kind === "order").length;
+  const heldCount = resolutions.length - directiveCount;
   const verdictOpen = useSandbox((s) => s.verdictOpen);
   const previous = useRef({
     day,

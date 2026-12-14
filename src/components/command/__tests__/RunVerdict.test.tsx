@@ -51,8 +51,9 @@ it("shows the reason word, the verdict line and the statistics", () => {
 
 it("lands the story: rank, coaching line, ledger, who paid and measures", () => {
   useSandbox.setState({
-    directives: [
+    resolutions: [
       {
+        kind: "order",
         key: "mask-up-1-0",
         directiveId: "mask-up",
         day: 1,

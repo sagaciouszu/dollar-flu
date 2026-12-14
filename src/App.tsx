@@ -183,10 +183,10 @@ function AppShell() {
         // dossier without orders keep the speed shortcuts.
         if (dossier && action) {
           event.preventDefault();
-          const issued = state.directives.some((entry) => entry.eventId === dossier.id);
+          const resolved = state.resolutions.some((entry) => entry.eventId === dossier.id);
           const windowClosed =
             responseWindow(dossier.day, dossier.deadlineDays, state.engine.day)?.closed ?? false;
-          if (state.day >= state.engine.day && !issued && !windowClosed) {
+          if (state.day >= state.engine.day && !resolved && !windowClosed) {
             if (previewDirective(action, state.config).permanent) {
               // An irreversible order never commits from a single keypress:
               // the digit hands the gesture to the deck's hold control, which
@@ -215,8 +215,7 @@ function AppShell() {
         if (
           dossier &&
           state.day >= state.engine.day &&
-          !state.heldEvents.has(dossier.id) &&
-          !state.directives.some((entry) => entry.eventId === dossier.id)
+          !state.resolutions.some((entry) => entry.eventId === dossier.id)
         ) {
           event.preventDefault();
           state.closeDossier();
