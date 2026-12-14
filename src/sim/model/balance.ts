@@ -5,6 +5,8 @@ import {
   BUNDLE_REDUCTION_CAP,
   TRUST_SCALE_MAX,
   TRUST_SCALE_MIN,
+  VACCINE_ARC_CEILING,
+  VACCINE_PROVISIONAL_EFFICACY,
 } from "@/sim/interventions";
 import type { EvidenceRef } from "@/sim/model/evidence";
 import { MEASURES } from "@/sim/model/measures";
@@ -125,6 +127,16 @@ for (const presetId of ["no-response", "aggressive", "voluntary", "cordon", "bor
 
 export function balanceRows(): BalanceRow[] {
   const rows: BalanceRow[] = [];
+  rows.push({
+    id: "vaccine.arc.ceiling",
+    value: VACCINE_ARC_CEILING,
+    unit: "efficacy credited by the retrial (fraction)",
+    evidence: {
+      provenance: "placeholder",
+      confidence: "low",
+      source: `Chosen ceiling, 2026-12-14: partial efficacy keeps the vaccine question open. ${VACCINE_ARC_CEILING} clears the protects gate without reaching the ${BUNDLE_REDUCTION_CAP} NPI bundle cap; the low-trust readout credits a provisional ${VACCINE_PROVISIONAL_EFFICACY}. Tune with playtest.`,
+    },
+  });
   for (const def of Object.values(MEASURES)) {
     rows.push({
       id: `measure.${def.kind}.contact`,

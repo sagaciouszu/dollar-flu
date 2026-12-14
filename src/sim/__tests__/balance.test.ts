@@ -54,6 +54,12 @@ describe("balance table", () => {
     expect(ids).toContain("cash.fomiteK");
   });
 
+  it("records the vaccine arc ceiling with its rationale", () => {
+    const row = balanceRows().find((entry) => entry.id === "vaccine.arc.ceiling");
+    expect(row?.value).toBe(0.45);
+    expect(row?.evidence.source).toMatch(/partial/i);
+  });
+
   it("reads the trust-scale bounds from the interventions export, not literals", async () => {
     const { TRUST_SCALE_MAX, TRUST_SCALE_MIN } = await import("@/sim/interventions");
     const rows = balanceRows();

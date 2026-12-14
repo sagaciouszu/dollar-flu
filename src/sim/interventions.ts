@@ -16,6 +16,10 @@ export const ADHERENCE_FLOOR = 0.4;
  */
 export const BUNDLE_REDUCTION_CAP = 0.78;
 
+export const VACCINE_ARC_CEILING = 0.45;
+
+export const VACCINE_PROVISIONAL_EFFICACY = 0.3;
+
 export { DEFAULT_TRUST };
 
 export const TRUST_SCALE_MIN = 0.6;

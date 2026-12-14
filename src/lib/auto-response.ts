@@ -37,7 +37,11 @@ export function autoResponseStep(
       ? Math.floor(config.responseLagDays / 2)
       : config.responseLagDays;
   if (day < detected + lag) return null;
-  const enacted = new Set(config.interventions.map((entry) => entry.kind));
+  const enacted = new Set(
+    config.interventions
+      .filter((entry) => entry.endDay === undefined || day < entry.endDay)
+      .map((entry) => entry.kind),
+  );
   const next = LADDER.find((kind) => !enacted.has(kind));
   if (!next) return null;
   return {

@@ -1,3 +1,4 @@
+import { VACCINE_ARC_CEILING } from "@/sim/interventions";
 import { type EventDef, measurePresent } from "./runtime";
 
 export const SPINE_EVENTS: EventDef[] = [
@@ -681,7 +682,7 @@ export const SPINE_EVENTS: EventDef[] = [
     patch: "WORLD",
     minDay: 95,
     title: "The second-dose question",
-    body: "Analyst assessment: protection in the first cohort is holding at 78% against symptomatic disease at 90 days, evidence moderate. The trial did not measure durability past 120 days, so the 78% is a photograph, not a curve.\n\nUnknown: whether a second dose adds protection or only spends supply. Recommendation: hold the second dose until the serology says it is needed, and say plainly that the hold is a bet.\n\nTrade-off: if the bet is wrong, the first cohort is the one that pays. They are also the cohort that volunteered when the queue was short.",
+    body: `Analyst assessment: protection in the first cohort is holding at ${Math.round(VACCINE_ARC_CEILING * 100)}% against symptomatic disease at 90 days, evidence moderate. The trial did not measure durability past 120 days, so the ${Math.round(VACCINE_ARC_CEILING * 100)}% is a photograph, not a curve.\n\nUnknown: whether a second dose adds protection or only spends supply. Recommendation: hold the second dose until the serology says it is needed, and say plainly that the hold is a bet.\n\nTrade-off: if the bet is wrong, the first cohort is the one that pays. They are also the cohort that volunteered when the queue was short.`,
     severity: "info",
     requires: ["vaccine-release"],
     when: (ctx) => ctx.day >= 95,

@@ -5,9 +5,11 @@ import { OutbreakEngine } from "@/sim/engine";
 import { DEFAULT_EVENTS, type EventContext, type EventMemory, evaluateEvents } from "@/sim/events";
 import { combinedModifier } from "@/sim/interventions";
 import { archiveById } from "@/sim/model/archive";
+import { PRESETS } from "@/sim/presets";
 import { patchRt } from "@/sim/rt";
 import { buildPatchTree } from "@/sim/tree";
 import type { Intervention } from "@/sim/types";
+import { createSandboxStore } from "@/store/sandbox";
 
 const tree = buildPatchTree(POPULATION_ROWS, PATCH_META);
 const memory = (fired: string[] = []): EventMemory => ({
@@ -20,6 +22,7 @@ const context = (opts: {
   entries?: Intervention[];
   trustPublicHealth?: number;
   vaccineEfficacy?: number;
+  vaccineReleased?: boolean;
   deaths?: number;
 }): EventContext => ({
   day: opts.day,
@@ -30,6 +33,7 @@ const context = (opts: {
   entries: opts.entries ?? [],
   trustPublicHealth: opts.trustPublicHealth,
   vaccineEfficacy: opts.vaccineEfficacy,
+  vaccineReleased: opts.vaccineReleased,
 });
 const fired = (ctx: EventContext, mem: EventMemory): string[] =>
   evaluateEvents(DEFAULT_EVENTS, ctx, mem).map((event) => event.id);
@@ -107,13 +111,48 @@ describe("vaccine arc behaviour", () => {
     expect(setback?.effects?.measure?.kind).toBe("massVax");
     expect(setback?.effects?.measure?.strength).toBe(0);
     expect(setback?.effects?.trustPublicHealth).toBeLessThan(0);
+    expect(setback?.effects?.params?.vaccineEfficacy).toBe(0.3);
   });
+
+  it("credits the arc ceiling to the efficacy readouts and gates nothing above it", () => {
+    const campaign: Intervention = { kind: "massVax", startDay: 0, strength: 0.45 };
+    const at = (vaccineEfficacy: number) =>
+      fired(
+        context({ day: 45, entries: [campaign], vaccineEfficacy, vaccineReleased: true }),
+        memory(["vaccine-in-hand"]),
+      );
+    expect(at(0.45)).toContain("vaccine-protects");
+    expect(at(0.45)).toContain("vaccine-efficacy-high");
+    expect(at(0.24)).not.toContain("vaccine-protects");
+  });
+
+  it("caps the misinformation wave so it cannot keep suspending the retrial", () => {
+    expect(byId("misinformation-wave")?.repeat?.max).toBe(1);
+  });
+
+  it("quotes the arc ceiling in the booster question, not the bundle cap", () => {
+    const body = byId("booster-question")?.body ?? "";
+    expect(body).not.toContain("78%");
+    expect(body).toContain("45%");
+  });
+
+  it("reaches a credited efficacy on a 720-day canon run", () => {
+    const store = createSandboxStore({ seed: () => 42 });
+    store.getState().start(PRESETS.canon);
+    for (let day = 0; day < 720; day++) store.getState().stepOnce();
+    const efficacy = store.getState().config.params.vaccineEfficacy ?? 0;
+    expect(efficacy).toBeGreaterThan(0);
+    expect(efficacy).toBeLessThanOrEqual(0.45);
+    const ids = new Set(store.getState().events.map((event) => event.id));
+    expect(ids.has("vaccine-retrial-offer")).toBe(true);
+    expect(ids.has("vaccine-retrial-result") || ids.has("vaccine-retrial-success")).toBe(true);
+  }, 120000);
 
   it("credits a real efficacy on retrial success and keeps it low on failure", () => {
     const success = byId("vaccine-retrial-success");
     const failure = byId("vaccine-retrial-result");
     expect(success?.effects?.params?.vaccineEfficacy).toBe(0.45);
-    expect(failure?.effects?.params?.vaccineEfficacy).toBeUndefined();
+    expect(failure?.effects?.params?.vaccineEfficacy).toBe(0.3);
   });
 
   it("makes mass vaccination move Rt once the retrial succeeds", () => {

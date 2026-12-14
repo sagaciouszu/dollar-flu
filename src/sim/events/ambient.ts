@@ -1,4 +1,5 @@
 import { activeOf } from "@/sim/aggregate";
+import { VACCINE_ARC_CEILING, VACCINE_PROVISIONAL_EFFICACY } from "@/sim/interventions";
 import { DEFAULT_TRUST } from "@/sim/resources";
 import type { InterventionKind } from "@/sim/types";
 import type { EventContext, EventDef } from "./runtime";
@@ -184,7 +185,7 @@ const AMBIENT_LEGACY_EVENTS: EventDef[] = [
     body: "A coordinated rumour wave about the vaccine campaign sweeps the networks. Confidence in public-health authorities falls and attendance at the sites collapses. The campaign is suspended for three weeks, and it does not resume on its own: the desk has to order it again.",
     severity: "warning",
     nature: "emergent",
-    repeat: { cooldownDays: 60 },
+    repeat: { cooldownDays: 60, max: 1 },
     when: (ctx) =>
       massVaxPresent(ctx) && (publicHealthTrustOf(ctx) < 0.5 || governmentTrustOf(ctx) < 0.35),
     effects: {
@@ -231,7 +232,7 @@ const AMBIENT_LEGACY_EVENTS: EventDef[] = [
     related: ["GP-05-07", "GP-05-01"],
     level: 1,
     title: "Retrial readout",
-    body: "Sixty days into the second campaign the readout arrives and the confidence is not there to receive it. The admissions curve separates from the comparison group, but the interval is wide and the public has heard a promise before. Attendance at the sites falls; the board suspends the campaign for three weeks pending a messaging review. The trial did not fail. The argument around it did, and the suspension is paid for in doses that will not be administered.",
+    body: `Sixty days into the second campaign the readout arrives and the confidence is not there to receive it. The admissions curve separates from the comparison group, but the interval is wide and the public has heard a promise before. Attendance at the sites falls; the board suspends the campaign for three weeks pending a messaging review. The trial did not fail. The argument around it did, and the suspension is paid for in doses that will not be administered. The board enters a provisional ${Math.round(VACCINE_PROVISIONAL_EFFICACY * 100)}% while the review runs, below the ceiling it will credit if the argument recovers.`,
     severity: "warning",
     nature: "emergent",
     requires: ["vaccine-retrial-offer"],
@@ -247,6 +248,7 @@ const AMBIENT_LEGACY_EVENTS: EventDef[] = [
       ),
     effects: {
       trustPublicHealth: -0.05,
+      params: { vaccineEfficacy: VACCINE_PROVISIONAL_EFFICACY },
       measure: { kind: "massVax", strength: 0, days: 21 },
     },
   },
@@ -278,8 +280,8 @@ const AMBIENT_LEGACY_EVENTS: EventDef[] = [
       ),
     effects: {
       trustPublicHealth: 0.05,
-      params: { vaccineEfficacy: 0.45 },
-      measure: { kind: "massVax", strength: 0.45, days: 120 },
+      params: { vaccineEfficacy: VACCINE_ARC_CEILING },
+      measure: { kind: "massVax", strength: VACCINE_ARC_CEILING, days: 120 },
     },
   },
   {

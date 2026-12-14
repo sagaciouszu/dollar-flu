@@ -22,6 +22,20 @@ it("walks the ladder without repeating steps", () => {
   expect(autoResponseStep(withRing, 40, hot, 10)?.kind).toBe("massVax");
 });
 
+it("counts only active measures as enacted, so an ended campaign can restart", () => {
+  const hot = snapWithHospitalized("US", 40);
+  const base = applyIntervention(
+    applyIntervention(PRESETS.extrapolated, "isolation", 1, 0.7),
+    "ringVax",
+    2,
+    0.7,
+  );
+  const ended = applyIntervention(base, "massVax", 3, 0.9, 10);
+  expect(autoResponseStep(ended, 30, hot, 10)?.kind).toBe("massVax");
+  const paused = applyIntervention(base, "massVax", 25, 0, 40);
+  expect(autoResponseStep(paused, 30, hot, 10)?.kind).toBe("travelIntl");
+});
+
 it("responds faster when aggressive", () => {
   const hot = snapWithHospitalized("US", 40);
   const standard = {

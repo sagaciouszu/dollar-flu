@@ -1,4 +1,5 @@
 import { activeOf } from "@/sim/aggregate";
+import { VACCINE_ARC_CEILING, VACCINE_PROVISIONAL_EFFICACY } from "@/sim/interventions";
 import { DEFAULT_TRUST } from "@/sim/resources";
 import type { Intervention, PatchId } from "@/sim/types";
 import type { EventContext, EventDef } from "./runtime";
@@ -2130,11 +2131,12 @@ export const MIRROR_EVENTS: EventDef[] = [
     related: ["GP-05-11", "GP-05-09"],
     level: 1,
     patch: "US",
-    title: "Field efficacy above fifty percent",
-    body: "Analyst assessment: field efficacy above fifty percent. The vaccinated cohorts show a third of the hospital admissions of the unvaccinated at the same exposure. Confidence: moderate; the cohorts differ in age and in who volunteered. Recommendation: expand the campaign, and keep the mask order for the unvaccinated.",
+    title: "Field efficacy above thirty percent",
+    body: `Analyst assessment: field efficacy is at or above ${Math.round(VACCINE_PROVISIONAL_EFFICACY * 100)}%. The vaccinated cohorts show fewer hospital admissions than the unvaccinated at the same exposure. Confidence: moderate; the cohorts differ in age and in who volunteered. Recommendation: expand the campaign, and keep the mask order for the unvaccinated.`,
     severity: "success",
     requires: ["vaccine-in-hand"],
-    when: (ctx) => massVaxPresent(ctx) && (ctx.vaccineEfficacy ?? 1) >= 0.5,
+    when: (ctx) =>
+      massVaxPresent(ctx) && (ctx.vaccineEfficacy ?? 1) >= VACCINE_PROVISIONAL_EFFICACY,
   },
   {
     id: "world-active-500m",
@@ -2436,11 +2438,12 @@ export const MIRROR_EVENTS: EventDef[] = [
     related: ["GP-05-02"],
     level: 1,
     patch: "US",
-    title: "Field efficacy above eighty percent",
-    body: "Analyst assessment: field efficacy is above eighty percent in the vaccinated cohort, evidence moderate. That is better than the trial readout and better than the model expected, which is a reason to check the cohort rather than celebrate. Unknown: how much is the healthy-vaccinee effect. Recommendation: publish the raw and adjusted numbers together.",
+    title: "Field efficacy at the trial ceiling",
+    body: `Analyst assessment: field efficacy has reached the trial ceiling of ${Math.round(VACCINE_ARC_CEILING * 100)}% in the vaccinated cohort, evidence moderate. That is the credited partial value, not full protection, and the interval still includes a small effect. Unknown: durability, and whether the next drift outruns it. Recommendation: quote the interval and keep the null result beside this one.`,
     severity: "success",
     requires: ["vaccine-in-hand"],
-    when: (ctx) => ctx.vaccineReleased === true && (ctx.vaccineEfficacy ?? 1) >= 0.8,
+    when: (ctx) =>
+      ctx.vaccineReleased === true && (ctx.vaccineEfficacy ?? 1) >= VACCINE_ARC_CEILING,
   },
   {
     id: "world-cases-falling",
