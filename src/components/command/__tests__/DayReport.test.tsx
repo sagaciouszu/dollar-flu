@@ -34,7 +34,8 @@ it("words every sign, names the order and shows the next horizon", () => {
   expect(screen.getByText("Close schools and universities")).toBeInTheDocument();
   expect(screen.getAllByText(/^(UP|DOWN|FLAT)$/).length).toBeGreaterThan(0);
   expect(screen.getByText(/TRANSMISSIONS?$/)).toBeInTheDocument();
-  expect(screen.getByText("NEXT")).toBeInTheDocument();
+  // The horizon readout lives in the status surface, not the day report.
+  expect(screen.queryByText("NEXT")).not.toBeInTheDocument();
   expect(screen.getByRole("button", { name: /dismiss/i })).toBeInTheDocument();
 });
 

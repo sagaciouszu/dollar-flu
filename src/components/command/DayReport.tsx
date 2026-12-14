@@ -1,10 +1,8 @@
 import { BracketButton } from "@/components/shd/kit";
-import { nextHorizon } from "@/lib/horizon";
 import { formatCompact } from "@/lib/series";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { cn } from "@/lib/utils";
 import { useSandbox } from "@/store/sandbox";
-import { useSituationReadout } from "./ConditionInstrument";
 import { SystemCallout } from "./SystemCallout";
 import { TransmissionBanner } from "./TransmissionBanner";
 
@@ -58,22 +56,19 @@ function Separator() {
  * The post-step resolution report: one hairline line under the forecast with
  * what the resolved day changed - the order or hold that advanced it, active
  * cases (delta then running total), hospitalised and dead deltas, the
- * transmissions that arrived, the next horizon and a dismiss action. The beat
+ * transmissions that arrived and a dismiss action. The beat
  * wrapper owns the single polite live region; this report is never a modal and
  * never over the map.
  */
 export function DayReport() {
   const lastStep = useSandbox((s) => s.lastStep);
   const day = useSandbox((s) => s.day);
-  const interventions = useSandbox((s) => s.config.interventions);
   const scheduled = useSandbox((s) => s.threads.scheduled);
   const dismissStep = useSandbox((s) => s.dismissStep);
   const setRailTab = useSandbox((s) => s.setRailTab);
   const reduced = useReducedMotion();
-  const { condition } = useSituationReadout();
   // Scheduled effects still ahead of the run: the inbox owns their details.
   const pending = scheduled.filter((entry) => entry.dueDay > day).length;
-  const horizon = nextHorizon({ day, interventions, scheduled, condition });
 
   return (
     <>
@@ -109,13 +104,6 @@ export function DayReport() {
             <span className="tabular-nums text-foreground">{lastStep.newEvents}</span>
             <span className="hud-meta hud-meta-sub">
               {lastStep.newEvents === 1 ? "TRANSMISSION" : "TRANSMISSIONS"}
-            </span>
-          </span>
-          <Separator />
-          <span className="flex min-w-0 items-center gap-1">
-            <span className="hud-meta hud-meta-sub">NEXT</span>
-            <span className="min-w-0 truncate text-foreground">
-              {horizon ? `${horizon.label} ${horizon.days}D` : "NO SCHEDULED EVENT"}
             </span>
           </span>
           {pending > 0 && (

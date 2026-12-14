@@ -41,13 +41,16 @@ it("declares a collapse once it has happened", () => {
 });
 
 describe("StatusChipRow", () => {
-  it("carries the condition and four resources between sm and the board", () => {
+  it("carries the condition, four resources and one horizon readout between sm and the board", () => {
     render(<StatusChipRow />);
     const row = screen.getByTestId("status-chip-row");
     expect(row.className).toContain("status-chip-row");
     for (const label of [/BEDS/, /TRUST/, /STRAIN/, /CASH/]) {
       expect(screen.getAllByText(label).length).toBeGreaterThan(0);
     }
+    // The horizon instrument is the one next-horizon readout; no second NEXT chip.
+    expect(screen.getByTestId("horizon")).toBeInTheDocument();
+    expect(screen.queryByText("NEXT")).not.toBeInTheDocument();
   });
 });
 
