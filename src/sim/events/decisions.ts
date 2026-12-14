@@ -18,7 +18,7 @@ export const DECISION_EVENTS: EventDef[] = [
     level: 2,
     patch: "US-NY-NYC-BX",
     title: "The line on 116th",
-    body: "The cordon went up at dawn around four blocks of the Bronx after eleven cases in one building. There are 6,200 people inside it. The water point is at the avenue and the queue is four hours. CERA has asked the desk for a ruling by nightfall: keep the line with public-health staff, or put the Guard on it. The block has been told neither.",
+    body: "Analyst assessment: the cordon went up at dawn around four blocks of the Bronx after eleven cases in one building. There are 6,200 people inside it. The water point is at the avenue and the queue is four hours, measured at noon by a CERA volunteer with a phone and no shade.\n\nCERA has asked the desk for a ruling by nightfall: keep the line with public-health staff, or put the Guard on it. The block has been told neither. What it has been told is that the line is temporary, and the person who told them has not come back.\n\nRecommendation: decide before the queue is the story. Trade-off: public-health staff can test and refer and cannot hold a door; the Guard can hold a door and cannot test.",
     severity: "danger",
     requires: ["nyc-emergency"],
     stats: (ctx) => [
@@ -26,7 +26,7 @@ export const DECISION_EVENTS: EventDef[] = [
       { label: "Inside", value: "6,200" },
       { label: "Gov trust", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
     ],
-    lore: "A cordon is decided once and lived in daily. The desk chooses who stands at the line, and the line outlasts the choice.",
+    lore: "A cordon is decided once and lived in daily. The desk chooses who stands at the line, and the people inside learn the choice from the uniforms.",
     actions: ["hold-the-cordon", "guard-the-cordon"],
   },
   {
@@ -43,7 +43,7 @@ export const DECISION_EVENTS: EventDef[] = [
     level: 2,
     patch: "US-NY-NYC-BX",
     title: "The water point",
-    body: "The queue at the water point broke into a fight and a public-health worker was hurt. Two hundred people were waiting and the truck came late. The block committee has sent a list of demands: a second water point, a written release date, and a loudspeaker. The desk can widen the line or pull it down. The Guard has asked for orders and has none.",
+    body: "Block committee letter, 116th Street, transcribed by the SHD desk.\n\nThe queue at the water point broke into a fight and a public-health worker was hurt. Two hundred people were waiting and the truck came late again. The committee writes that the queue starts before the truck arrives now, which means the wait is no longer the truck's fault.\n\nThe demands are a second water point, a written release date and a loudspeaker. The desk can widen the line or pull it down. The Guard has asked for orders and has none.",
     severity: "danger",
     requires: ["cordon-line"],
     stats: (ctx) => [
@@ -68,7 +68,7 @@ export const DECISION_EVENTS: EventDef[] = [
     level: 2,
     patch: "US-NY-NYC-MN",
     title: "The morgue is full",
-    body: "Bellevue's morgue holds 240 and has taken 410. The overflow is in a refrigerated trailer on First Avenue with one generator and a fuel contract that expires tomorrow. The mortuary staff have asked for agency cover or a chaplain, in that order. The families are outside. The desk can requisition the morgue or seal it.",
+    body: "Bellevue morgue intake log, quoted by the SHD desk.\n\nThe morgue holds 240 and has taken 410. The overflow is in a refrigerated trailer on First Avenue with one generator and a fuel contract that expires tomorrow. The generator is the only thing between the trailer and the street.\n\nThe mortuary staff have asked for agency cover or a chaplain, in that order. The families are outside. The desk can requisition the morgue or seal it.",
     severity: "danger",
     stats: (ctx) => [
       { label: "Deaths", value: compact(ctx.aggregate("US").d) },
@@ -91,7 +91,7 @@ export const DECISION_EVENTS: EventDef[] = [
     level: 2,
     patch: "US-NY-NYC-MN",
     title: "The families on First Avenue",
-    body: "Two hundred and forty people are waiting outside the morgue for an identification. The average wait is five hours and the desk has admitted none of them. The city's count is now a picture on the evening news: a queue, a trailer, a generator. The morgue can be opened to next of kin, or the dead can be moved to Hart Island in sealed batches and the families told by letter.",
+    body: "Analyst assessment: 240 people are waiting outside the morgue for an identification. The average wait is five hours and the desk has admitted none of them. The city's count is now a picture on the evening news: a queue, a trailer, a generator.\n\nTwo paths are open. Open the morgue to next of kin, which means staff, security and a room where a name is said out loud. Or move the dead to Hart Island in sealed batches and tell the families by letter, which is faster and cheaper and will be the only part of this decision that a family remembers.\n\nConfidence: high that the queue grows. Unknown: how many of the 240 are waiting for someone who is in the trailer. Recommendation: open it, and staff it. Trade-off: the staff come from the wards.",
     severity: "warning",
     requires: ["morgue-cold"],
     stats: (ctx) => [
@@ -99,7 +99,7 @@ export const DECISION_EVENTS: EventDef[] = [
       { label: "Avg wait", value: "5 h" },
       { label: "PH trust", value: Math.round(publicHealthTrustOf(ctx) * 100) + "%" },
     ],
-    lore: "An identification is a service the living do for the dead. Costing it is the same as pricing grief.",
+    lore: "An identification is a service the living do for the dead. Costing it is the same as pricing grief, and the invoice is a queue of 240 people in the cold.",
     actions: ["open-the-morgue", "expedite-burials"],
   },
   {
@@ -116,7 +116,7 @@ export const DECISION_EVENTS: EventDef[] = [
     level: 2,
     patch: "US-NY-NYC-MN",
     title: "The school on 138th",
-    body: "PS 92 has been closed since the first week and the building has 40 beds' worth of space, a kitchen and a gym. The district wants it back for the children. The hospital wants it for the wards. The principal has written one line to the desk: 'Do not call it a school if it is a ward.' The desk can turn the schools into wards or close them for the term.",
+    body: 'Letter from the principal of PS 92, read at the SHD desk.\n\nThe building has been closed since the first week. It has 40 beds\' worth of space, a kitchen and a gym. The district wants it back for the children. The hospital wants it for the wards.\n\nThe principal has written one line to the desk: "Do not call it a school if it is a ward." The desk can turn the schools into wards or close them for the term.',
     severity: "warning",
     requires: ["nyc-emergency"],
     stats: (ctx) => [
@@ -140,7 +140,7 @@ export const DECISION_EVENTS: EventDef[] = [
     level: 1,
     patch: "US-NY-NYC-MN",
     title: "The memorial and the gym",
-    body: "The district has scheduled a memorial for the 19 children and teachers lost this month, in the school gym. The hospital has asked for the same gym and its beds are full. The families have not been told the two requests are on one desk. The desk can hold the memorial or requisition the gym.",
+    body: "District memorial notice, read at the SHD desk.\n\nThe district has scheduled a memorial for the 19 children and teachers lost this month, in the school gym. The hospital has asked for the same gym and its beds are full.\n\nThe families have not been told the two requests are on one desk. The notice is one page and the hospital's request is one line. The desk can hold the memorial or requisition the gym.",
     severity: "warning",
     requires: ["school-term"],
     stats: () => [
@@ -163,7 +163,7 @@ export const DECISION_EVENTS: EventDef[] = [
     level: 2,
     patch: "US-NY-NYC-BK",
     title: "Local 100 at the door",
-    body: "The transit local has brought a list to the desk: masks per shift, a testing site at each depot, and a seat at the table. The subway is running at 60% and the operators are the reason. The alternative is to put the workforce under agency order and run essential routes with whoever reports. The local has been told neither.",
+    body: "Transit local resolution, read at the SHD desk.\n\nThe local has brought a list: masks per shift, a testing site at each depot, and a seat at the table. The subway is running at 60% and the operators are the reason.\n\nThe alternative is to put the workforce under agency order and run essential routes with whoever reports. The local has been told neither.",
     severity: "warning",
     stats: (ctx) => [
       { label: "Gov trust", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
@@ -186,7 +186,7 @@ export const DECISION_EVENTS: EventDef[] = [
     level: 2,
     patch: "US-NY-NYC-MN",
     title: "The morgue crews",
-    body: "Fourteen mortuary technicians are working twelve-hour shifts in a trailer with one generator. They have asked for hazard pay and a chaplain. The desk can pay them, or put the Guard on the doors and work them under escort. The bill for the first is $2.1M a week. The bill for the second has not been calculated.",
+    body: "Mortuary technicians' petition, delivered to the SHD desk.\n\nFourteen technicians are working twelve-hour shifts in a trailer with one generator. They have asked for hazard pay and a chaplain. The petition is signed by all fourteen and the last signature is shaky.\n\nThe desk can pay them, or put the Guard on the doors and work them under escort. The bill for the first is $2.1M a week. The bill for the second has not been calculated.",
     severity: "danger",
     requires: ["morgue-cold"],
     stats: (ctx) => [
@@ -209,7 +209,7 @@ export const DECISION_EVENTS: EventDef[] = [
     level: 2,
     patch: "US-NY-NYC-MN",
     title: "The nurse on the news",
-    body: "A nurse at Mount Sinai has been named on the networks as the source of the outbreak. There is no evidence for it. There is a photo, a hospital badge and two hundred people outside her ward. The desk can protect her and take the crowd's anger, or give the crowd her name and let the review run. She has asked the desk to do neither.",
+    body: "Hospital security log and network transcripts, compiled by the SHD desk.\n\nA nurse at Mount Sinai has been named on the networks as the source of the outbreak. There is no evidence for it. There is a photo, a hospital badge and two hundred people outside her ward.\n\nThe desk can protect her and take the crowd's anger, or give the crowd her name and let the review run. She has asked the desk to do neither.",
     severity: "danger",
     stats: (ctx) => [
       { label: "Crowd", value: "200" },
@@ -232,7 +232,7 @@ export const DECISION_EVENTS: EventDef[] = [
     level: 2,
     patch: "US-NY-NYC-MN",
     title: "The market on 116th",
-    body: "The rumour has moved from the hospital to the market, and two stalls have been damaged. The vendors are mostly the same families who have queued for cash since the bank run. The desk can close the market and pay the vendors from the relief fund, or keep it open behind a Guard line. The traders have asked for neither.",
+    body: "Vendors' association note, 116th Street market, transcribed.\n\nThe rumour has moved from the hospital to the market, and two stalls have been damaged. The vendors are mostly the same families who have queued for cash since the bank run. They have been asked to prove they are not the source and have been given no way to do it.\n\nThe desk can close the market and pay the vendors from the relief fund, or keep it open behind a Guard line. The traders have asked for neither.",
     severity: "warning",
     stats: () => [
       { label: "Stalls", value: "84" },
@@ -255,7 +255,7 @@ export const DECISION_EVENTS: EventDef[] = [
     level: 2,
     patch: "US-NY-NYC-MN",
     title: "The court on Foley Square",
-    body: "The Southern District has struck down a measure on legal-authority grounds and the order is effective at midnight. The opinion says the agency has the outbreak for a reason and not a blank cheque. The legal team can comply and let the order lapse, or keep it in force under emergency powers and take the contempt. The outbreak will not wait for either.",
+    body: "Southern District of New York, order and opinion, quoted.\n\nThe court has struck down a measure on legal-authority grounds and the order is effective at midnight. The opinion says the agency has the outbreak for a reason and not a blank cheque.\n\nThe legal team can comply and let the order lapse, or keep it in force under emergency powers and take the contempt. The outbreak will not wait for either. The judge's clerk has called twice to ask which it will be.",
     severity: "warning",
     stats: (ctx) => [
       { label: "Gov trust", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
@@ -277,7 +277,7 @@ export const DECISION_EVENTS: EventDef[] = [
     related: ["GP-04-04", "GP-06-03"],
     level: 1,
     title: "The appeal window",
-    body: "The appeal is drafted and the order it names is still suspended. The hearing is six to ten weeks out. The desk can appeal and wait, or let the appeal run and keep the checkpoints quietly in place. The plaintiffs' lawyers have asked, in writing, which it will be. No one has answered them.",
+    body: "Analyst assessment: the appeal is drafted and the order it names is still suspended. The hearing is six to ten weeks out. The plaintiffs' lawyers have asked, in writing, whether the checkpoints will stay up while the appeal runs. No one has answered them.\n\nThe desk can appeal and wait, or let the appeal run and keep the checkpoints quietly in place. The first is slower and cleaner. The second keeps the line staffed and gives the other side its next filing.\n\nConfidence: high that the checkpoints are the issue. Unknown: whether a court that has already said no will treat a quiet checkpoint as compliance or contempt. Recommendation: answer the letter before the lawyers read the silence as an answer.",
     severity: "warning",
     requires: ["court-order"],
     stats: () => [{ label: "Hearing", value: "6-10 wk" }],
@@ -297,7 +297,7 @@ export const DECISION_EVENTS: EventDef[] = [
     level: 2,
     patch: "US-NY-NYC-MN",
     title: "The briefing room",
-    body: "Forty outlets are outside the briefing room and the desk has answered three questions in ten days. The morgue backlog is the story they can taste. The desk can open the briefing and read the count in full, or credential a pool and hold the rest at the line. The press has been told neither and has printed both.",
+    body: "City Hall press room, credential list and transcript.\n\nForty outlets are outside the briefing room and the desk has answered three questions in ten days. The morgue backlog is the story they can taste.\n\nThe desk can open the briefing and read the count in full, or credential a pool and hold the rest at the line. The press has been told neither and has printed both.",
     severity: "warning",
     stats: (ctx) => [
       { label: "Outlets", value: "40" },
@@ -319,7 +319,7 @@ export const DECISION_EVENTS: EventDef[] = [
     related: ["GP-04-02", "GP-06-06"],
     level: 1,
     title: "The count and the headline",
-    body: "The daily count is ready and the morgue backlog is in it. Publishing will put a number on every front page and the testing sites are already overrun. Holding it for seventy-two hours and releasing a range will keep the panic down and hand the gap to whoever leaks it next. The press has the number. The desk has the decision.",
+    body: "Analyst assessment: the daily count is ready and the morgue backlog is in it. Publishing will put a number on every front page and the testing sites are already overrun. Holding it for seventy-two hours and releasing a range will keep the panic down and hand the gap to whoever leaks it next.\n\nThe press has the number. The desk has the decision. Confidence: high that the number leaks inside a day, moderate that the leak is worse than the release.\n\nRecommendation: publish the count with the backlog separated and labelled. Trade-off: the headline will be the total, not the label.",
     severity: "warning",
     requires: ["press-brief"],
     stats: (ctx) => [
@@ -342,7 +342,7 @@ export const DECISION_EVENTS: EventDef[] = [
     level: 2,
     patch: "US-NY-NYC-QN",
     title: "The family next door",
-    body: "A family on the third floor has a sick child and has not answered the tracing team. The neighbours know. One of them called the line and asked not to be named. The desk can take the family into isolation housing and trace their contacts, or seal the building entrance with all 62 residents inside. The family has asked for neither. It has asked for a doctor.",
+    body: "311 call log and building register, compiled by the SHD desk.\n\nA family on the third floor has a sick child and has not answered the tracing team. The neighbours know. One of them called the line and asked not to be named.\n\nThe desk can take the family into isolation housing and trace their contacts, or seal the building entrance with all 62 residents inside. The family has asked for neither. It has asked for a doctor.",
     severity: "danger",
     stats: () => [
       { label: "Residents", value: "62" },
@@ -365,7 +365,7 @@ export const DECISION_EVENTS: EventDef[] = [
     level: 1,
     patch: "US-NY-NYC-QN",
     title: "The block after",
-    body: "The block has 19 positive tests from the first round and two buildings with no testing at all. The residents have organised a food delivery and a list of who is alone. The Guard is at the corner and has no orders. The desk can test the block and pay the lost shifts, or set a checkpoint at both ends and hold it. The residents have asked for the first in writing.",
+    body: "Analyst assessment: the block has 19 positive tests from the first round and two buildings with no testing at all. The residents have organised a food delivery and a list of who is alone. The Guard is at the corner and has no orders.\n\nTwo paths. Test the block and pay the lost shifts, which means the people who stand in line are not choosing between a test and a day's pay. Or set a checkpoint at both ends and hold it, which is cheaper and answers the same question with a different instrument.\n\nConfidence: high that the two untested buildings are the ones that matter. Recommendation: test, and pay. Trade-off: the money comes from the ward surge, and the ward will ask for it by name.",
     severity: "warning",
     requires: ["neighbour-door"],
     stats: (ctx) => [
@@ -389,7 +389,7 @@ export const DECISION_EVENTS: EventDef[] = [
     patch: "US-NY-NYC-MN",
     poi: "Midtown hotel block",
     title: "Hotel keys for ward beds",
-    body: "The city has taken four hotels near Penn Station: 1,400 rooms with working plumbing and no medical gas. The owners agreed under protest and will bill at the pre-outbreak rate. The hospitals can staff 600 of the rooms this week, and the rest will be storage unless the desk finds nurses. Two of the hotels already house the families of hospital staff, who will have to move.",
+    body: "City Hall requisition order, Midtown hotels.\n\nThe city has taken four hotels near Penn Station: 1,400 rooms with working plumbing and no medical gas. The owners agreed under protest and will bill at the pre-outbreak rate.\n\nThe hospitals can staff 600 of the rooms this week, and the rest will be storage unless the desk finds nurses. Two of the hotels already house the families of hospital staff, who will have to move. The order calls the rooms available. The families call them home.",
     severity: "warning",
     requires: ["nyc-emergency"],
     stats: (ctx) => [
@@ -414,7 +414,7 @@ export const DECISION_EVENTS: EventDef[] = [
     level: 2,
     patch: "US-NY-NYC-BK",
     title: "The clinic that stayed open",
-    body: "Fourteen community clinics have stayed open through the outbreak and are asking for oxygen, two nurses each and the money to pay them. They are seeing 900 patients a day, most of them people who will not go to a hospital until they cannot walk. The desk can fund them or route their patients into the hospital surge, which has beds this week and no beds next week.",
+    body: "Community clinic directors, joint letter.\n\nFourteen clinics have stayed open through the outbreak. They are asking for oxygen, two nurses each and the money to pay them. They are seeing 900 patients a day, most of them people who will not go to a hospital until they cannot walk.\n\nThe desk can fund them or route their patients into the hospital surge, which has beds this week and no beds next week. The letter is signed by all fourteen directors, and the last page is a list of the staff who have not been paid.",
     severity: "warning",
     requires: ["nyc-emergency"],
     stats: (ctx) => [
@@ -440,7 +440,7 @@ export const DECISION_EVENTS: EventDef[] = [
     patch: "US-NY-NYC-MN",
     poi: "Bowery shelter",
     title: "The shelter under the overpass",
-    body: "The outreach team counts 180 people sleeping under the overpass and 40 cots left at the armory. Three of the people they tested are positive and two have refused the test. The team can move people into the armory with a locked door and a nurse, or it can isolate the positives where they are and leave the rest outside. The night is 34 degrees and falling.",
+    body: "Outreach team note, Bowery.\n\nThe team counts 180 people sleeping under the overpass and 40 cots left at the armory. Three of the people they tested are positive and two have refused the test.\n\nThe team can move people into the armory with a locked door and a nurse, or it can isolate the positives where they are and leave the rest outside. The night is 34 degrees and falling.",
     severity: "danger",
     requires: ["cordon-line"],
     stats: () => [
@@ -465,14 +465,14 @@ export const DECISION_EVENTS: EventDef[] = [
     level: 1,
     patch: "US-NY-NYC-MN",
     title: "The press and the plate",
-    body: "Analyst assessment: currency in circulation is down 18% in three weeks and the clearing houses are settling on a two-day lag, evidence high. Two options are on the desk. Put a federal guarantee behind the deposits and the run slows while the notes are believed. Print and distribute cash through the Reserve facility and the run slows while the trucks move. Unknown: which the public will believe longer. Recommendation: pick one and say which it is.",
+    body: "Analyst assessment: currency in circulation is down 18% in three weeks and the clearing houses are settling on a two-day lag, evidence high. The two numbers describe the same fear. People are holding cash because a card is a promise and a note is a thing.\n\nTwo options are on the desk. Put a federal guarantee behind the deposits: the run slows while the notes are believed. Print and distribute cash through the Reserve facility: the run slows while the trucks move. Unknown: which the public will believe longer. The guarantee is faster and the trucks are visible.\n\nRecommendation: pick one and say which it is. Doing both at once is how a currency loses the argument.",
     severity: "warning",
     requires: ["cash-traceback"],
     stats: () => [
       { label: "Cash in circulation", value: "-18%" },
       { label: "Settlement lag", value: "2 days" },
     ],
-    lore: "Money is a promise with a printing press behind it. The desk can strengthen the promise or the press. Doing both at once is how a currency loses the argument.",
+    lore: "Money is a promise with a printing press behind it. The desk can strengthen the promise or the press. The public will believe the one it can see.",
     actions: ["press-the-mint", "guarantee-deposits"],
   },
   {
@@ -489,7 +489,7 @@ export const DECISION_EVENTS: EventDef[] = [
     level: 2,
     patch: "US-NY-NYC-BX",
     title: "Rent comes due",
-    body: "The tenants' association has sent a list: 214 households in the cordon, 61 with no income since the line went up, 19 facing eviction papers filed after the emergency order. The landlords have lawyers and the moratorium has a loophole for nuisance claims. The desk can suspend rent and mortgages for ninety days, or answer the street through the existing relief office, which has three staff and no power to stop an eviction.",
+    body: "Tenants' association, 116th Street.\n\nThe list: 214 households in the cordon, 61 with no income since the line went up, 19 facing eviction papers filed after the emergency order. The landlords have lawyers and the moratorium has a loophole for nuisance claims.\n\nThe desk can suspend rent and mortgages for ninety days, or answer the street through the existing relief office, which has three staff and no power to stop an eviction. The association has asked for an answer in writing. The relief office has run out of forms.",
     severity: "danger",
     requires: ["cordon-line"],
     stats: () => [
@@ -515,7 +515,7 @@ export const DECISION_EVENTS: EventDef[] = [
     patch: "US-NY-NYC-QN",
     poi: "Queens checkpoint",
     title: "The checkpoint ledger",
-    body: "The Queens line has logged 4,100 stops in a week and 38 refusals. Eleven people were held more than six hours without a charge. The Guard commander has asked for written rules and has been given none. The desk can lift the curfew and the stops for seven days as an amnesty, or keep the line and issue the rules, which will be read as legalising what the ledger already shows.",
+    body: 'Checkpoint ledger, Queens line.\n\nThe line has logged 4,100 stops in a week and 38 refusals. Eleven people were held more than six hours without a charge. The Guard commander has asked for written rules and has been given none.\n\nThe desk can lift the curfew and the stops for seven days as an amnesty, or keep the line and issue the rules, which will be read as legalising what the ledger already shows. The commander has written in the margin: "I can hold the line. I cannot explain it."',
     severity: "warning",
     requires: ["guard-deployed"],
     stats: (ctx) => [
@@ -541,7 +541,7 @@ export const DECISION_EVENTS: EventDef[] = [
     level: 1,
     patch: "US",
     title: "Who gets the next vial",
-    body: "Analyst assessment: 200,000 doses are available for allocation and three proposals are on the desk, evidence moderate. Send them to the highest attack-rate boroughs, which have the fewest vaccination sites. Keep them at the best-run sites, which will use every vial today. Or make inoculation compulsory and let the courts decide, which will spend trust the campaign cannot earn back. Unknown: how much the allocation changes uptake. Recommendation: choose on the outbreak, not the queue.",
+    body: "Analyst assessment: 200,000 doses are available for allocation and three proposals are on the desk, evidence moderate. Send them to the highest attack-rate boroughs, which have the fewest vaccination sites. Keep them at the best-run sites, which will use every vial today. Or make inoculation compulsory and let the courts decide, which will spend trust the campaign cannot earn back.\n\nUnknown: how much the allocation changes uptake. A dose in a borough with no sites is a dose that waits, and a dose that waits is counted as spoiled.\n\nRecommendation: choose on the outbreak, not the queue. Trade-off: the borough with the fewest sites will take longest to use the doses, and the doses will be read as wasted if they are not in arms by Friday.",
     severity: "warning",
     requires: ["vaccine-release"],
     stats: (ctx) => [
@@ -565,7 +565,7 @@ export const DECISION_EVENTS: EventDef[] = [
     level: 1,
     patch: "US-NY-NYC-QN",
     title: "The pharmacist's counter",
-    body: "The pharmacy board has asked for standing orders so 300 pharmacies can draw and give the vaccine. Each pharmacy has a pharmacist, a fridge and a queue of people who already trust it. The board cannot say who will audit the doses or how an adverse event will be reported. The hospital sites can absorb the supply instead, at four sites and a two-hour wait.",
+    body: "Pharmacy board, standing-order request.\n\nThe board has asked for standing orders so 300 pharmacies can draw and give the vaccine. Each pharmacy has a pharmacist, a fridge and a queue of people who already trust it.\n\nThe board cannot say who will audit the doses or how an adverse event will be reported. The hospital sites can absorb the supply instead, at four sites and a two-hour wait. The board's letter says the queue is already at the counter. It does not say the counter is ready.",
     severity: "info",
     requires: ["vaccine-release"],
     stats: () => [
@@ -590,7 +590,7 @@ export const DECISION_EVENTS: EventDef[] = [
     level: 2,
     patch: "US-NY-NYC-MN",
     title: "The water main on 145th",
-    body: "A main broke on 145th and four buildings are without water. Two of them are being used as overflow wards, and one is a morgue annex. The utility can fix it in six days with a crew it has, or in two days with a crew it would have to pull from the pump stations serving 40,000 people. The hospital has asked for the two-day repair. The pump station has no representative in the room.",
+    body: "Utility crew work order, 145th Street.\n\nA main broke on 145th and four buildings are without water. Two of them are being used as overflow wards, and one is a morgue annex.\n\nThe utility can fix it in six days with a crew it has, or in two days with a crew it would have to pull from the pump stations serving 40,000 people. The hospital has asked for the two-day repair. The pump station has no representative in the room. The work order has a box for the decision and the box is empty.",
     severity: "danger",
     requires: ["nyc-emergency"],
     stats: () => [
@@ -615,7 +615,7 @@ export const DECISION_EVENTS: EventDef[] = [
     level: 1,
     patch: "US-NY-NYC-MN",
     title: "The emergency docket",
-    body: "The court has 61 petitions against the agency's orders and one judge on the night docket. The judge can hear them in the boroughs if the agency provides space and a lawyer for the petitioners, or the agency can keep the current schedule and comply with the rulings one at a time. The judge has said in open court that the second path is legal and slow, and that people are being held while it is slow.",
+    body: "Emergency docket, Southern District of New York.\n\nThe court has 61 petitions against the agency's orders and one judge on the night docket. The judge can hear them in the boroughs if the agency provides space and a lawyer for the petitioners, or the agency can keep the current schedule and comply with the rulings one at a time.\n\nThe judge has said in open court that the second path is legal and slow, and that people are being held while it is slow. The clerk has asked the agency for an answer by Friday.",
     severity: "info",
     requires: ["court-order"],
     stats: () => [
@@ -640,7 +640,7 @@ export const DECISION_EVENTS: EventDef[] = [
     level: 2,
     patch: "US-NY-NYC-QN",
     title: "The Guard asks for relief",
-    body: "The Guard rota shows 31 days on the line for most of the unit and 9 days off in that time. Two soldiers have been arrested for refusing a shift and a third has filed a medical complaint. The commander has asked for relief or for a written mission that outlasts the rotation. The desk can recall the Guard and thin the checkpoints, or keep them and write the mission down.",
+    body: "Guard rotation rota, Queens line.\n\nThe rota shows 31 days on the line for most of the unit and 9 days off in that time. Two soldiers have been arrested for refusing a shift and a third has filed a medical complaint.\n\nThe commander has asked for relief or for a written mission that outlasts the rotation. The desk can recall the Guard and thin the checkpoints, or keep them and write the mission down. The rota has a column for days off and every row in it is the same number.",
     severity: "warning",
     requires: ["guard-deployed"],
     stats: (ctx) => [
@@ -665,7 +665,7 @@ export const DECISION_EVENTS: EventDef[] = [
     level: 1,
     patch: "US-NY-NYC-MN",
     title: "The ward list on the wall",
-    body: "Analyst assessment: a list of beds, oxygen and deaths by ward has been taped to a hospital lobby by staff, and it is more accurate than the daily brief, evidence high. Publishing it would end the argument about which numbers are real and start an argument about every one of them. Withholding it keeps the brief coherent for another week and makes the agency the last to know what the lobby knows. Recommendation: publish, with the estimate labelled.",
+    body: "Analyst assessment: a list of beds, oxygen and deaths by ward has been taped to a hospital lobby by staff, and it is more accurate than the daily brief, evidence high. The staff update it every shift. The brief updates once a day and has been late twice this week.\n\nPublishing it would end the argument about which numbers are real and start an argument about every one of them. Withholding it keeps the brief coherent for another week and makes the agency the last to know what the lobby knows.\n\nRecommendation: publish, with the estimate labelled. Trade-off: the lobby list has no confidence interval and the press will read it as a census.",
     severity: "info",
     requires: ["hospital-corridor"],
     stats: (ctx) => [
