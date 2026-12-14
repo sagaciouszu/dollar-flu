@@ -13,14 +13,14 @@ describe("balance table", () => {
     }
   });
 
-  it("lists all 32 decision orders with strength, trust and strain", () => {
+  it("lists every decision order with strength, trust and strain", () => {
     const listed = new Set(
       balanceRows()
         .filter((row) => row.id.startsWith("decision."))
         .map((row) => row.id.split(".")[1]),
     );
     const orders = new Set(DECISION_EVENTS.flatMap((event) => event.actions ?? []));
-    expect(orders.size).toBe(32);
+    expect(orders.size).toBe(51);
     for (const id of orders) {
       expect(listed.has(id)).toBe(true);
       expect(balanceRows().some((row) => row.id === `decision.${id}.trust`)).toBe(true);

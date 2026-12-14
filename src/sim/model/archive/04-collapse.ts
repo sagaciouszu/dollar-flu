@@ -31,6 +31,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
         "us-deaths-10k",
         "us-deaths-250k",
         "us-hospital-load-300",
+        "world-deaths-50m",
       ],
     },
     related: ["GP-04-02", "GP-04-03", "GP-04-05"],
@@ -121,7 +122,14 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     provenance: "inference",
     subject: { kind: "agency", id: "vital-records" },
     unlocks: {
-      eventIds: ["world-deaths-5m", "world-deaths-25m", "us-deaths-5m", "us-deaths-10m"],
+      eventIds: [
+        "world-deaths-5m",
+        "world-deaths-25m",
+        "us-deaths-5m",
+        "us-deaths-10m",
+        "us-deaths-750k",
+        "nyc-active-1m",
+      ],
     },
     related: ["GP-04-01", "GP-04-05"],
     sources: [
@@ -196,7 +204,9 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     register: "human",
     provenance: "inference",
     subject: { kind: "person", id: "rick-valassi" },
-    unlocks: {},
+    unlocks: {
+      eventIds: ["radio-voice"],
+    },
     flavour: true,
     related: ["GP-04-02", "GP-04-28"],
     sources: [
@@ -212,7 +222,9 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     register: "human",
     provenance: "inference",
     subject: { kind: "place", id: "new-york" },
-    unlocks: {},
+    unlocks: {
+      eventIds: ["morgue-night-shift"],
+    },
     flavour: true,
     related: ["GP-04-05", "GP-04-07"],
     sources: [
@@ -228,7 +240,9 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     register: "human",
     provenance: "inference",
     subject: { kind: "agency", id: "who" },
-    unlocks: {},
+    unlocks: {
+      eventIds: ["world-active-500m"],
+    },
     flavour: true,
     related: ["GP-04-03", "GP-05-02"],
     sources: [
@@ -244,7 +258,9 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     register: "analyst",
     provenance: "inference",
     subject: { kind: "place", id: "world" },
-    unlocks: {},
+    unlocks: {
+      eventIds: ["us-deaths-2m", "us-active-25m"],
+    },
     flavour: true,
     related: ["GP-04-01", "GP-04-24"],
     sources: [
@@ -260,7 +276,9 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     register: "human",
     provenance: "inference",
     subject: { kind: "agency", id: "federal-court" },
-    unlocks: {},
+    unlocks: {
+      eventIds: ["docket-midnight", "emergency-docket"],
+    },
     flavour: true,
     related: ["GP-04-08", "GP-04-04"],
     sources: [
@@ -308,7 +326,9 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     register: "analyst",
     provenance: "inference",
     subject: { kind: "place", id: "new-york" },
-    unlocks: {},
+    unlocks: {
+      eventIds: ["nyc-hospital-load-200", "us-hospital-load-400"],
+    },
     flavour: true,
     related: ["GP-04-01", "GP-02-21"],
     sources: [
@@ -388,7 +408,9 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     register: "human",
     provenance: "inference",
     subject: { kind: "agency", id: "public-health-authority" },
-    unlocks: {},
+    unlocks: {
+      eventIds: ["refrigerated-trucks"],
+    },
     flavour: true,
     related: ["GP-04-07", "GP-04-19"],
     sources: [

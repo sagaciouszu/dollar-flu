@@ -111,7 +111,9 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     register: "analyst",
     provenance: "inference",
     subject: { kind: "strain", id: "green-poison" },
-    unlocks: { eventIds: ["vaccine-retrial-result", "vaccine-retrial-success"] },
+    unlocks: {
+      eventIds: ["vaccine-retrial-result", "vaccine-retrial-success", "vaccine-efficacy-high"],
+    },
     related: ["GP-05-07", "GP-05-01"],
     sources: [
       src("section 6 (wiki: the candidate developed from Kandel's research and NYC samples)"),
@@ -126,7 +128,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     register: "human",
     provenance: "inference",
     subject: { kind: "agency", id: "public-health-authority" },
-    unlocks: { eventIds: ["vaccination-queue"] },
+    unlocks: { eventIds: ["vaccination-queue", "pharmacy-counter"] },
     related: ["GP-05-02", "GP-05-03"],
     sources: [
       src(
@@ -165,6 +167,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
         "vaccine-first-million",
         "vaccine-campaign-ends",
         "vaccine-protects",
+        "dose-accounting",
       ],
     },
     related: ["GP-05-02", "GP-05-09", "GP-05-10"],
@@ -257,7 +260,9 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     register: "human",
     provenance: "inference",
     subject: { kind: "person", id: "walter-pryce" },
-    unlocks: {},
+    unlocks: {
+      eventIds: ["vaccine-cold-chain"],
+    },
     flavour: true,
     related: ["GP-02-25", "GP-05-11"],
     sources: [
@@ -416,7 +421,9 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     register: "human",
     provenance: "inference",
     subject: { kind: "agency", id: "public-health-authority" },
-    unlocks: {},
+    unlocks: {
+      eventIds: ["vaccine-efficacy-low"],
+    },
     flavour: true,
     related: ["GP-05-20", "GP-05-02"],
     sources: [
@@ -448,7 +455,9 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     register: "human",
     provenance: "inference",
     subject: { kind: "agency", id: "public-health-authority" },
-    unlocks: {},
+    unlocks: {
+      eventIds: ["next-vial"],
+    },
     flavour: true,
     related: ["GP-05-17", "GP-05-11"],
     sources: [
@@ -480,7 +489,9 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     register: "analyst",
     provenance: "inference",
     subject: { kind: "strain", id: "green-poison" },
-    unlocks: {},
+    unlocks: {
+      eventIds: ["booster-question"],
+    },
     flavour: true,
     related: ["GP-05-08", "GP-05-07"],
     sources: [

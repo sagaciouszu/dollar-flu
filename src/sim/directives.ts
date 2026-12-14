@@ -515,6 +515,121 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     trustDelta: -0.09,
     strainDelta: 6,
   },
+  "open-hotel-wards": {
+    id: "open-hotel-wards",
+    label: "Requisition hotel rooms",
+    description:
+      "Agency-wide: convert 1,400 hotel rooms into step-down wards and staff them from the hospital pool. Capacity rises about 55%. The owners will send a bill and the neighbours will notice",
+    scope: "agency",
+    intervention: { kind: "surge", strength: 0.55 },
+    trustDelta: -0.04,
+    strainDelta: -3,
+  },
+  "fund-the-clinics": {
+    id: "fund-the-clinics",
+    label: "Fund the community clinics",
+    description:
+      "Agency-wide: pay the clinics that stayed open to take overflow, with oxygen and staff. Capacity rises about 40%. The money is fast and the oversight is not",
+    scope: "agency",
+    intervention: { kind: "surge", strength: 0.4 },
+    trustDelta: 0.05,
+    strainDelta: -6,
+  },
+  "shelter-the-unsheltered": {
+    id: "shelter-the-unsheltered",
+    label: "Shelter the unsheltered",
+    description:
+      "Agency-wide: move the street population into armories and hotels with a door that locks. Contacts fall about 50% for the people housed. It is popular with no one for long",
+    scope: "agency",
+    intervention: { kind: "isolation", strength: 0.5 },
+    trustDelta: 0.03,
+    strainDelta: -4,
+  },
+  "press-the-mint": {
+    id: "press-the-mint",
+    label: "Press the mint",
+    description:
+      "Agency-wide: put cash into the system through a guaranteed facility. The run slows while people believe the notes are backed. Confidence rises, and so does the bill",
+    scope: "agency",
+    intervention: { kind: "depositGuarantee", strength: 0.5 },
+    trustDelta: 0.06,
+  },
+  "suspend-the-rent": {
+    id: "suspend-the-rent",
+    label: "Suspend the rent",
+    description:
+      "Agency-wide: suspend rent and mortgage payments for ninety days. Strain falls sharply and the landlords become an opposition with lawyers",
+    scope: "agency",
+    intervention: { kind: "reassurance", strength: 0.5 },
+    trustDelta: 0.08,
+    strainDelta: -10,
+  },
+  "amnesty-the-checkpoints": {
+    id: "amnesty-the-checkpoints",
+    label: "Amnesty the checkpoints",
+    description:
+      "Agency-wide: lift the curfew and the checkpoint stops for seven days. Strain falls and the ring gets a hole in it",
+    scope: "agency",
+    intervention: { kind: "reassurance", strength: 0.4 },
+    trustDelta: 0.06,
+    strainDelta: -8,
+  },
+  "share-the-doses": {
+    id: "share-the-doses",
+    label: "Share the doses",
+    description:
+      "Agency-wide: send the next allocation to the boroughs with the highest attack rate instead of the best sites. Coverage rises where the outbreak is. The sites that lose doses will say so",
+    scope: "agency",
+    intervention: { kind: "massVax", strength: 0.5 },
+    trustDelta: 0.03,
+  },
+  "deputise-the-pharmacists": {
+    id: "deputise-the-pharmacists",
+    label: "Deputise the pharmacists",
+    description:
+      "Agency-wide: allow pharmacies to draw and give the vaccine under standing orders. Sites multiply and each one is harder to audit",
+    scope: "agency",
+    intervention: { kind: "massVax", strength: 0.3 },
+    trustDelta: 0.02,
+  },
+  "restore-the-water": {
+    id: "restore-the-water",
+    label: "Restore the water",
+    description:
+      "Agency-wide: put the utility crews on the broken mains and the pump stations. Capacity rises about 30% as the wards stop losing beds to closures. The repair is slow and visible",
+    scope: "agency",
+    intervention: { kind: "surge", strength: 0.3 },
+    trustDelta: 0.04,
+    strainDelta: -5,
+  },
+  "open-the-emergency-courts": {
+    id: "open-the-emergency-courts",
+    label: "Open the emergency courts",
+    description:
+      "Agency-wide: convene the emergency docket in the boroughs and publish every ruling. Confidence rises because the orders can be contested. Some orders will be struck down",
+    scope: "agency",
+    intervention: { kind: "reassurance", strength: 0.6 },
+    trustDelta: 0.05,
+  },
+  "recall-the-guard": {
+    id: "recall-the-guard",
+    label: "Recall the Guard",
+    description:
+      "Agency-wide: pull the Guard off the checkpoints and put the police back under civilian review. Strain falls sharply. The line is thinner",
+    scope: "agency",
+    intervention: { kind: "reassurance", strength: 0.5 },
+    trustDelta: 0.08,
+    strainDelta: -7,
+  },
+  "publish-the-ward-list": {
+    id: "publish-the-ward-list",
+    label: "Publish the ward list",
+    description:
+      "Agency-wide: publish beds, oxygen and deaths by ward every day. Confidence rises because the numbers can be checked. The numbers will also be read aloud by people who want the desk gone",
+    scope: "agency",
+    intervention: { kind: "reassurance", strength: 0.35 },
+    trustDelta: 0.07,
+  },
 };
 
 export function directiveById(id: DirectiveId): Directive {

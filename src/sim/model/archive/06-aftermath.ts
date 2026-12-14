@@ -10,7 +10,15 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
     register: "analyst",
     provenance: "wiki",
     subject: { kind: "strain", id: "green-poison" },
-    unlocks: { eventIds: ["pandemic-burnout", "rt-below-1", "rt-below-0-8", "rt-rebound-above-1"] },
+    unlocks: {
+      eventIds: [
+        "pandemic-burnout",
+        "rt-below-1",
+        "rt-below-0-8",
+        "rt-rebound-above-1",
+        "world-cases-falling",
+      ],
+    },
     related: ["GP-06-02", "GP-05-01"],
     sources: [
       src(
@@ -52,7 +60,14 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
     register: "analyst",
     provenance: "inference",
     subject: { kind: "agency", id: "shd" },
-    unlocks: { eventIds: ["court-invalidation", "gov-trust-recovers-35"] },
+    unlocks: {
+      eventIds: [
+        "court-invalidation",
+        "gov-trust-recovers-35",
+        "ph-trust-recovers-80",
+        "gov-trust-recovers-60",
+      ],
+    },
     related: ["GP-03-01", "GP-06-02"],
     sources: [
       src(
@@ -89,7 +104,14 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
     provenance: "inference",
     subject: { kind: "agency", id: "public-health-authority" },
     unlocks: {
-      eventIds: ["vaccine-fallout", "gov-trust-low-20", "gov-trust-low-12", "gov-trust-low-08"],
+      eventIds: [
+        "vaccine-fallout",
+        "gov-trust-low-20",
+        "gov-trust-low-12",
+        "gov-trust-low-08",
+        "gov-trust-low-05",
+        "ph-trust-low-10",
+      ],
     },
     related: ["GP-05-04", "GP-05-06"],
     sources: [
@@ -168,6 +190,8 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
         "rt-below-0-8",
         "rt-rebound-above-1",
         "rt-rebound-above-1-5",
+        "rt-above-4",
+        "rt-rebound-above-2",
       ],
     },
     related: ["GP-06-01", "GP-02-01"],
@@ -182,7 +206,13 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
     provenance: "inference",
     subject: { kind: "place", id: "new-york" },
     unlocks: {
-      eventIds: ["us-recovered-6", "us-recovered-8", "us-recovered-10", "us-recovered-15"],
+      eventIds: [
+        "us-recovered-6",
+        "us-recovered-8",
+        "us-recovered-10",
+        "us-recovered-15",
+        "us-recovered-25",
+      ],
     },
     related: ["GP-06-01", "GP-05-02"],
     sources: [
@@ -213,7 +243,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
     register: "human",
     provenance: "inference",
     subject: { kind: "faction", id: "transit-workers" },
-    unlocks: { eventIds: ["transit-union", "morgue-union"] },
+    unlocks: { eventIds: ["transit-union", "morgue-union", "union-notice"] },
     related: ["GP-06-03", "GP-06-02"],
     sources: [
       src("section 6 (essential workers and the response)"),
@@ -228,7 +258,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
     register: "human",
     provenance: "inference",
     subject: { kind: "place", id: "new-york" },
-    unlocks: { eventIds: ["neighbour-door", "neighbour-block"] },
+    unlocks: { eventIds: ["neighbour-door", "neighbour-block", "rent-comes-due"] },
     related: ["GP-06-02", "GP-03-03"],
     sources: [
       src("section 4 (isolation and contact tracing)"),
@@ -243,7 +273,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
     register: "human",
     provenance: "inference",
     subject: { kind: "place", id: "new-york" },
-    unlocks: { eventIds: ["ration-line"] },
+    unlocks: { eventIds: ["ration-line", "pharmacy-shutter"] },
     related: ["GP-02-10", "GP-06-13"],
     sources: [src("section 6 (civic response and supply; ration-point texture is extrapolated)")],
     body: 'Distribution point log, Bronx, one page, pencil. "Truck late 40 minutes. Rice, no oil. 212 cards punched, 180 households, 61 turned away with the wrong borough on the card. The woman who said there were six and had four punches did not argue. The man from the other borough came back to the end of the line and waited anyway. Children under five get one extra ration, which is a rule I did not make and cannot explain. If you are reading this at the next point, the line starts at 149th and it starts early. Bring water. The people who need it most cannot stand that long."',
@@ -255,7 +285,9 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
     register: "analyst",
     provenance: "inference",
     subject: { kind: "agency", id: "public-health-authority" },
-    unlocks: {},
+    unlocks: {
+      eventIds: ["strain-90"],
+    },
     flavour: true,
     related: ["GP-06-11", "GP-06-20"],
     sources: [
@@ -351,7 +383,9 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
     register: "human",
     provenance: "inference",
     subject: { kind: "person", id: "walter-pryce" },
-    unlocks: {},
+    unlocks: {
+      eventIds: ["records-disposition"],
+    },
     flavour: true,
     related: ["GP-04-17", "GP-06-30"],
     sources: ["Research: public records retention", src("section 6 (canon: SHD archive function)")],
@@ -364,7 +398,9 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
     register: "human",
     provenance: "inference",
     subject: { kind: "agency", id: "federal-court" },
-    unlocks: {},
+    unlocks: {
+      eventIds: ["court-docket-long"],
+    },
     flavour: true,
     related: ["GP-06-03", "GP-04-08"],
     sources: [
@@ -396,7 +432,9 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
     register: "human",
     provenance: "inference",
     subject: { kind: "person", id: "marisol-vega" },
-    unlocks: {},
+    unlocks: {
+      eventIds: ["school-register-spring"],
+    },
     flavour: true,
     related: ["GP-03-14", "GP-06-02"],
     sources: [
@@ -441,7 +479,9 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
     register: "human",
     provenance: "inference",
     subject: { kind: "place", id: "new-york" },
-    unlocks: {},
+    unlocks: {
+      eventIds: ["last-broadcast"],
+    },
     flavour: true,
     related: ["GP-06-16", "GP-04-25"],
     sources: [

@@ -132,7 +132,19 @@ export type DirectiveId =
   | "take-in-the-family"
   | "seal-the-building"
   | "test-the-block"
-  | "guard-the-block";
+  | "guard-the-block"
+  | "open-hotel-wards"
+  | "fund-the-clinics"
+  | "shelter-the-unsheltered"
+  | "press-the-mint"
+  | "suspend-the-rent"
+  | "amnesty-the-checkpoints"
+  | "share-the-doses"
+  | "deputise-the-pharmacists"
+  | "restore-the-water"
+  | "open-the-emergency-courts"
+  | "recall-the-guard"
+  | "publish-the-ward-list";
 
 /**
  * How hard a measure presses on daily life, separate from its strength.

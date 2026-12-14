@@ -83,7 +83,7 @@ export const BANK_NOTES_ENTRIES: ArchiveEntry[] = [
     register: "analyst",
     provenance: "inference",
     subject: { kind: "place", id: "us-treasury" },
-    unlocks: { eventIds: ["cash-bank-holiday", "cash-guarantee-holds"] },
+    unlocks: { eventIds: ["cash-bank-holiday", "cash-guarantee-holds", "the-plate-and-the-press"] },
     related: ["GP-01-02", "GP-06-05"],
     sources: [
       src("section 1 (contaminated currency as the release route)"),
@@ -113,7 +113,9 @@ export const BANK_NOTES_ENTRIES: ArchiveEntry[] = [
     register: "human",
     provenance: "inference",
     subject: { kind: "agency", id: "public-health-lab" },
-    unlocks: {},
+    unlocks: {
+      eventIds: ["serology-baseline"],
+    },
     flavour: true,
     related: ["GP-01-03", "GP-01-01"],
     sources: [

@@ -27,7 +27,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
     register: "analyst",
     provenance: "canon",
     subject: { kind: "place", id: "dark-zone" },
-    unlocks: { eventIds: ["civil-unrest"] },
+    unlocks: { eventIds: ["civil-unrest", "bins-broadway"] },
     related: ["GP-03-01", "GP-03-03"],
     sources: [
       src(
@@ -148,7 +148,9 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
     register: "human",
     provenance: "inference",
     subject: { kind: "agency", id: "jtf" },
-    unlocks: {},
+    unlocks: {
+      eventIds: ["demobilisation-order"],
+    },
     flavour: true,
     related: ["GP-03-02", "GP-03-06"],
     sources: [
@@ -196,7 +198,9 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
     register: "human",
     provenance: "inference",
     subject: { kind: "place", id: "new-york" },
-    unlocks: {},
+    unlocks: {
+      eventIds: ["checkpoint-ledger"],
+    },
     flavour: true,
     related: ["GP-02-13", "GP-03-06"],
     sources: [
@@ -259,7 +263,9 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
     register: "human",
     provenance: "inference",
     subject: { kind: "place", id: "dark-zone" },
-    unlocks: {},
+    unlocks: {
+      eventIds: ["water-main-145"],
+    },
     flavour: true,
     related: ["GP-03-02", "GP-03-20"],
     sources: [
@@ -307,7 +313,9 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
     register: "human",
     provenance: "inference",
     subject: { kind: "person", id: "walter-pryce" },
-    unlocks: {},
+    unlocks: {
+      eventIds: ["hotel-beds"],
+    },
     flavour: true,
     related: ["GP-02-17", "GP-03-18"],
     sources: [
@@ -339,7 +347,9 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
     register: "human",
     provenance: "inference",
     subject: { kind: "person", id: "amara-okafor" },
-    unlocks: {},
+    unlocks: {
+      eventIds: ["clinic-stays-open"],
+    },
     flavour: true,
     related: ["GP-02-24", "GP-03-06"],
     sources: [
@@ -355,7 +365,9 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
     register: "human",
     provenance: "inference",
     subject: { kind: "agency", id: "national-guard" },
-    unlocks: {},
+    unlocks: {
+      eventIds: ["guard-relief"],
+    },
     flavour: true,
     related: ["GP-02-13", "GP-03-12"],
     sources: [

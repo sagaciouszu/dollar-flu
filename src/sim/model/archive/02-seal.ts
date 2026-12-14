@@ -128,7 +128,9 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
     register: "human",
     provenance: "inference",
     subject: { kind: "place", id: "new-york" },
-    unlocks: { eventIds: ["building-list", "nyc-active-10k", "nyc-hospital-load-250"] },
+    unlocks: {
+      eventIds: ["building-list", "nyc-active-10k", "nyc-hospital-load-250", "ward-list"],
+    },
     related: ["GP-02-02"],
     sources: [
       src("section 4 (canon: symptoms across NYC; community spread within days)"),
@@ -258,7 +260,10 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
     register: "human",
     provenance: "inference",
     subject: { kind: "place", id: "new-york" },
-    unlocks: { measureKinds: ["surge"] },
+    unlocks: {
+      eventIds: ["field-hospital"],
+      measureKinds: ["surge"],
+    },
     related: ["GP-02-09", "GP-04-01"],
     sources: [
       src("section 4 (canon: hospitals overwhelmed within days)"),
@@ -289,7 +294,9 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
     register: "human",
     provenance: "inference",
     subject: { kind: "person", id: "walter-pryce" },
-    unlocks: {},
+    unlocks: {
+      eventIds: ["oxygen-run", "oxygen-manifest"],
+    },
     flavour: true,
     related: ["GP-02-06", "GP-03-19"],
     sources: [
@@ -336,7 +343,10 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
     register: "human",
     provenance: "inference",
     subject: { kind: "agency", id: "public-health-authority" },
-    unlocks: { measureKinds: ["schoolClosure"] },
+    unlocks: {
+      eventIds: ["school-meal-line"],
+      measureKinds: ["schoolClosure"],
+    },
     related: ["GP-01-11", "GP-03-14"],
     sources: [
       src("section 6 (canon: schools closed in the response)"),
@@ -351,7 +361,9 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
     register: "analyst",
     provenance: "inference",
     subject: { kind: "place", id: "new-york" },
-    unlocks: {},
+    unlocks: {
+      eventIds: ["nyc-hospital-load-100"],
+    },
     flavour: true,
     related: ["GP-02-09", "GP-02-15"],
     sources: [
@@ -383,7 +395,10 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
     register: "human",
     provenance: "inference",
     subject: { kind: "agency", id: "new-york" },
-    unlocks: { measureKinds: ["lockdown", "gatheringLimit"] },
+    unlocks: {
+      eventIds: ["shelter-cot", "shelter-under-overpass"],
+      measureKinds: ["lockdown", "gatheringLimit"],
+    },
     related: ["GP-02-14", "GP-03-13"],
     sources: [
       src("section 6 (canon: the city sealed and placed under emergency powers)"),
@@ -398,7 +413,9 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
     register: "human",
     provenance: "inference",
     subject: { kind: "person", id: "amara-okafor" },
-    unlocks: {},
+    unlocks: {
+      eventIds: ["nurse-page"],
+    },
     flavour: true,
     related: ["GP-02-16", "GP-02-09"],
     sources: [
