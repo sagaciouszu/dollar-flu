@@ -117,7 +117,7 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
       "Agency-wide: back every deposit. The guarantee ends the bank run and draws hoarded cash back into circulation. The promise steadies the queue and leaves the desk holding the bill",
     scope: "agency",
     intervention: { kind: "depositGuarantee", strength: 1 },
-    trustDelta: 0.05,
+    trustDelta: 0.09,
     severity: { restriction: 1, enforcement: 0, legality: 1, coverage: 0.6 },
   },
   "address-city-major": {
