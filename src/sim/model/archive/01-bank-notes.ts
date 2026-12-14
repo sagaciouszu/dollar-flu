@@ -16,7 +16,7 @@ export const BANK_NOTES_ENTRIES: ArchiveEntry[] = [
       src("section 1 (lore book p.11: banknote vector, seven-day incubation)"),
       src("section 3 (contaminated currency as definitive method)"),
     ],
-    body: "Analyst assessment: three severe cases across two Manhattan hospitals within forty-eight hours, with no contact, address or flight linking any of them, evidence moderate. The one exposure all three share is cash handling, recorded at every site, which fits the banknote material better than a respiratory chain. Confidence in the vector is moderate, because cash touches everyone in this city and the sample is three. Unknown: the index case, the release point, and whether the notes were coated before or after they entered circulation. Recommendation: trace note lots through the three sites, hold the public announcement, and keep respiratory precautions in force while the vector work continues.",
+    body: "Three severe cases across two Manhattan hospitals within forty-eight hours, with no contact, address or flight linking any of them, evidence moderate. The one exposure all three share is cash handling, recorded at every site, which fits the banknote material better than a respiratory chain. The desk is moderately confident of the vector, because cash touches everyone in this city and the sample is three. No data on the index case, the release point, and whether the notes were coated before or after they entered circulation. Trace note lots through the three sites, hold the public announcement, and keep respiratory precautions in force while the vector work continues.",
   },
   {
     id: "BNK-DOC-002",
@@ -47,7 +47,7 @@ export const BANK_NOTES_ENTRIES: ArchiveEntry[] = [
   {
     id: "BNK-ANL-003",
     chapter: "01-bank-notes",
-    title: "Analyst assessment: the chimera",
+    title: "The chimera",
     register: "analyst",
     provenance: "canon",
     subject: { kind: "strain", id: "green-poison" },
@@ -59,7 +59,7 @@ export const BANK_NOTES_ENTRIES: ArchiveEntry[] = [
       ),
       src("section 5 (Amherst stated goal: 90% mortality)"),
     ],
-    body: "Analyst assessment: the sequenced agent is a smallpox-based chimera carrying material from roughly a half-dozen other pathogens, evidence high. Amherst's stated design target was a 90% mortality rate, with the genome digitised and iterated in virtual space before synthesis. Two findings matter operationally. First, incubation was accelerated to seven days and the virus is assessed as infectious while still developing, unlike natural smallpox. Second, rapid genetic drift makes antibody recognition and drug targeting unreliable. Unknown: the exact passage list and the release quantity. Confidence: moderate on design intent, low on exposure scale.",
+    body: "The sequenced agent is a smallpox-based chimera carrying material from roughly a half-dozen other pathogens, evidence high. Amherst's stated design target was a 90% mortality rate, with the genome digitised and iterated in virtual space before synthesis. Two findings matter operationally. First, incubation was accelerated to seven days and the virus is assessed as infectious while still developing, unlike natural smallpox. Second, rapid genetic drift makes antibody recognition and drug targeting unreliable. No data on the exact passage list and the release quantity. The desk is moderately sure of design intent and unsure of exposure scale.",
   },
   {
     id: "BNK-DOC-004",
@@ -89,7 +89,7 @@ export const BANK_NOTES_ENTRIES: ArchiveEntry[] = [
       src("section 1 (contaminated currency as the release route)"),
       src("section 3 (fomite transmission and cash handling)"),
     ],
-    body: "Analyst note on currency demand. Withdrawals run ahead of the outbreak by about a week: households pull cash when they lose confidence in deposits, not when they lose confidence in the banks' solvency. The note distinguishes two regimes. In hoarding, currency in circulation rises while card volume falls. In a run, the queues themselves become a transmission site, and the ATM limit becomes a public-health instrument. A guarantee ends the run by changing belief; a bank holiday ends it by changing opening hours. Both leave the notes in circulation, and the notes are a surface. Measured against the pre-outbreak weekly average, circulation is up eighty percent and still climbing. Recommendation: treat cash policy as outbreak policy.",
+    body: "Analyst note on currency demand. Withdrawals run ahead of the outbreak by about a week: households pull cash when they lose confidence in deposits, not when they lose confidence in the banks' solvency. The note distinguishes two regimes. In hoarding, currency in circulation rises while card volume falls. In a run, the queues themselves become a transmission site, and the ATM limit becomes a public-health instrument. A guarantee ends the run by changing belief; a bank holiday ends it by changing opening hours. Both leave the notes in circulation, and the notes are a surface. Measured against the pre-outbreak weekly average, circulation is up eighty percent and still climbing. Treat cash policy as outbreak policy.",
   },
   {
     id: "BNK-DOC-006",
@@ -127,7 +127,7 @@ export const BANK_NOTES_ENTRIES: ArchiveEntry[] = [
   {
     id: "BNK-ANL-008",
     chapter: "01-bank-notes",
-    title: "Analyst assessment: the release window",
+    title: "The release window",
     register: "analyst",
     provenance: "inference",
     subject: { kind: "strain", id: "green-poison" },
@@ -190,7 +190,7 @@ export const BANK_NOTES_ENTRIES: ArchiveEntry[] = [
   {
     id: "BNK-ANL-012",
     chapter: "01-bank-notes",
-    title: "Analyst assessment: origin hypotheses",
+    title: "Origin hypotheses",
     register: "analyst",
     provenance: "inference",
     subject: { kind: "strain", id: "green-poison" },
@@ -201,7 +201,7 @@ export const BANK_NOTES_ENTRIES: ArchiveEntry[] = [
       src("section 2 (canon: engineered chimera, Amherst as designer)"),
       src("section 5 (canon: stated 90% target)"),
     ],
-    body: "Analyst assessment: three origin accounts circulate and none is closed. The first is deliberate release of an engineered agent, which the sequence supports and which names Amherst. The second is a laboratory accident, which the sequence also supports and which no record corroborates. The third is natural mutation, which the drift data cannot rule out and which the construction makes unlikely. Confidence: high that the agent is engineered, moderate that the release was intentional, low on every name. Unknown: when the design became a weapon and who carried it. This desk does not resolve the question, and any document that claims to has stopped being a document.",
+    body: "Three origin accounts circulate and none is closed. The first is deliberate release of an engineered agent, which the sequence supports and which names Amherst. The second is a laboratory accident, which the sequence also supports and which no record corroborates. The third is natural mutation, which the drift data cannot rule out and which the construction makes unlikely. The desk is confident that the agent is engineered, moderately sure that the release was intentional and unsure of every name. No data on when the design became a weapon and who carried it. This desk does not resolve the question, and any document that claims to has stopped being a document.",
   },
   {
     id: "BNK-DOC-013",
@@ -238,7 +238,7 @@ export const BANK_NOTES_ENTRIES: ArchiveEntry[] = [
   {
     id: "BNK-ANL-015",
     chapter: "01-bank-notes",
-    title: "Analyst assessment: cash as a surface",
+    title: "Cash as a surface",
     register: "analyst",
     provenance: "research",
     subject: { kind: "strain", id: "green-poison" },
@@ -248,7 +248,7 @@ export const BANK_NOTES_ENTRIES: ArchiveEntry[] = [
       src("section 1 (canon: banknote vector)"),
       "Research: fomite survival of enveloped viruses on paper and polymer",
     ],
-    body: "Analyst assessment: paper money is a surface that travels, and this agent survives on surfaces long enough for the trip. A note handled at a till on Friday can be handled at a bank on Monday and at a pharmacy on Wednesday, which makes cash a slower but wider vector than breath. Confidence: high on the mechanism, low on the share of cases it explains. Unknown: how much of the current curve is cash and how much is droplets. Recommendation: the two controls that change behaviour fastest are a deposit guarantee, which stops the run, and a bank holiday, which stops the queue. Neither cleans a note.",
+    body: "Paper money is a surface that travels, and this agent survives on surfaces long enough for the trip. A note handled at a till on Friday can be handled at a bank on Monday and at a pharmacy on Wednesday, which makes cash a slower but wider vector than breath. The desk is confident of the mechanism and unsure of the share of cases it explains. No data on how much of the current curve is cash and how much is droplets. The two controls that change behaviour fastest are a deposit guarantee, which stops the run, and a bank holiday, which stops the queue. Neither cleans a note.",
   },
   {
     id: "BNK-DOC-016",

@@ -6,7 +6,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
   {
     id: "DRK-ANL-001",
     chapter: "03-dark-zone",
-    title: "Analyst assessment: Directive 51",
+    title: "Directive 51",
     register: "analyst",
     provenance: "canon",
     subject: { kind: "agency", id: "shd" },
@@ -18,7 +18,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
       ),
       src("section 7 (Waller entry, lore book p.11)"),
     ],
-    body: "Analyst assessment: activation of the Strategic Homeland Division under Directive 51 followed martial law and the sealing of New York; evidence high. The JTF merged surviving police, fire, Guard, military and CERA elements under one command, which reads as unity but was mostly consolidation of whoever remained. Unknown: the exact decision sequence inside the executive, and whether the sleeper-agent activation was contingency executed as written or improvised under fire. Relevance: SHD authority descends from that order, and every later legitimacy dispute traces back to how thin the paperwork was.",
+    body: "Activation of the Strategic Homeland Division under Directive 51 followed martial law and the sealing of New York; evidence high. The JTF merged surviving police, fire, Guard, military and CERA elements under one command, which reads as unity but was mostly consolidation of whoever remained. No data on the exact decision sequence inside the executive, and whether the sleeper-agent activation was contingency executed as written or improvised under fire. Relevance: SHD authority descends from that order, and every later legitimacy dispute traces back to how thin the paperwork was.",
   },
   {
     id: "DRK-ANL-002",
@@ -34,7 +34,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
         "section 6 (rolling blackout; JTF forced withdrawal to James Farley Post Office; sick zone became Dark Zone)",
       ),
     ],
-    body: "Analyst assessment: Midtown power is disrupted and the grid segment isolated, evidence high. The rolling blackout is now continuous on the west side, the main terminal is offline, and JTF positions have withdrawn to the James Farley Post Office. The sick zone designation has been superseded by Dark Zone status, which changes the rules: entry is unrestricted, law enforcement and medical presence are absent, and communications relay is degraded to proximity coverage only. Unknown: how many civilians remain inside and what the contamination levels are. Confidence: high on the withdrawal, low on the perimeter's actual permeability. Recommendation: no friendly units inside; monitor from the exterior and treat every extraction route as unconfirmed.",
+    body: "Midtown power is disrupted and the grid segment isolated, evidence high. The rolling blackout is now continuous on the west side, the main terminal is offline, and JTF positions have withdrawn to the James Farley Post Office. The sick zone designation has been superseded by Dark Zone status, which changes the rules: entry is unrestricted, law enforcement and medical presence are absent, and communications relay is degraded to proximity coverage only. No data on how many civilians remain inside and what the contamination levels are. The desk is confident of the withdrawal and unsure of the perimeter's actual permeability. No friendly units inside; monitor from the exterior and treat every extraction route as unconfirmed.",
   },
   {
     id: "DRK-DOC-003",
@@ -83,7 +83,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
       "NSPD-51 / Directive 51, continuity of government policy (public record)",
       src("section 6 (SHD activated under Directive 51 after martial law)"),
     ],
-    body: "Analyst assessment: Directive 51 gives the Strategic Homeland Division a continuity mission, and this desk has watched that mission expand into curfews, Guard deployments and a mandatory vaccination order without a new legal instrument, evidence high. The distinction matters: a continuity mandate can justify keeping government running, not policing a city. Whether the expansion is lawful is unknown, and the answer differs by order. What is knowable is that each order was issued under the same emergency authority and none has been tested in a courtroom that could say no. Recommendation: keep the paper trail of every order, because the archive is the only record that will outlast the emergency.",
+    body: "Directive 51 gives the Strategic Homeland Division a continuity mission, and this desk has watched that mission expand into curfews, Guard deployments and a mandatory vaccination order without a new legal instrument, evidence high. The distinction matters: a continuity mandate can justify keeping government running, not policing a city. Whether the expansion is lawful is unknown, and the answer differs by order. What is knowable is that each order was issued under the same emergency authority and none has been tested in a courtroom that could say no. Keep the paper trail of every order, because the archive is the only record that will outlast the emergency.",
   },
   {
     id: "DRK-ANL-006",
@@ -115,7 +115,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
       ),
       src("section 3 (quarantine friction at borough checkpoints)"),
     ],
-    body: "Analyst assessment: the occupation is holding. Checkpoints at the bridges are manned, the curfew is enforced, and reported crime inside the sealed zone is down for the third week. The same ledger shows the cost. Arrests at the Queens line outnumber treatments at the field clinic, two supply convoys have been turned back by their own escorts, and the guard's requests for relief rotations go unanswered. Order is not consent. The streets are quieter because the street is outnumbered, not because it agrees. Sustainability: unknown. The force is not.",
+    body: "The occupation is holding. Checkpoints at the bridges are manned, the curfew is enforced, and reported crime inside the sealed zone is down for the third week. The same ledger shows the cost. Arrests at the Queens line outnumber treatments at the field clinic, two supply convoys have been turned back by their own escorts, and the guard's requests for relief rotations go unanswered. Order is not consent. The streets are quieter because the street is outnumbered, not because it agrees. Sustainability: unknown. The force is not.",
   },
   {
     id: "DRK-DOC-007",
@@ -169,7 +169,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
   {
     id: "DRK-ANL-010",
     chapter: "03-dark-zone",
-    title: "Analyst assessment: the Dark Zone designation",
+    title: "The Dark Zone designation",
     register: "analyst",
     provenance: "inference",
     subject: { kind: "place", id: "dark-zone" },
@@ -180,7 +180,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: sick zone became the Dark Zone after JTF withdrawal)"),
       src("section 3 (canon: quarantine and perimeter enforcement)"),
     ],
-    body: "Analyst assessment: the Dark Zone designation is a legal fiction with real consequences. Evidence: high that the area is contaminated, high that the JTF cannot police it, moderate that the designation clarifies anything. What it does is transfer the risk of entry from the state to whoever enters, and remove the state's obligation to rescue them. Unknown: how many people live inside the line, and how many of those are armed. Confidence: low on population, high on danger. Recommendation: treat the designation as an admission of failure, not a plan, and do not repeat the word as if it were one.",
+    body: "The Dark Zone designation is a legal fiction with real consequences. Evidence: high that the area is contaminated, high that the JTF cannot police it, moderate that the designation clarifies anything. What it does is transfer the risk of entry from the state to whoever enters, and remove the state's obligation to rescue them. No data on how many people live inside the line, and how many of those are armed. The desk is unsure of population and confident of danger. Treat the designation as an admission of failure, not a plan, and do not repeat the word as if it were one.",
   },
   {
     id: "DRK-DOC-011",
@@ -250,7 +250,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
   {
     id: "DRK-ANL-015",
     chapter: "03-dark-zone",
-    title: "Analyst assessment: force and consent",
+    title: "Force and consent",
     register: "analyst",
     provenance: "inference",
     subject: { kind: "place", id: "new-york" },
@@ -261,7 +261,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
       src("section 3 (canon: quarantine friction and unrest)"),
       src("section 8 (later canon: checkpoints became furniture)"),
     ],
-    body: "Analyst assessment: order in the sealed city is holding and consent is not. Evidence: high that the curfew is enforced, high that reported crime is down, moderate that the quiet means anything. The same ledger shows arrests at the Queens line outnumbering treatments at the field clinic, and supply convoys turned back by their own escorts. Order is what a checkpoint produces. Consent is what a clinic produces. The city has more checkpoints. Unknown: how long the balance lasts. Confidence: low. Recommendation: measure the difference between quiet and agreement before the index does it for us.",
+    body: "Order in the sealed city is holding and consent is not. Evidence: high that the curfew is enforced, high that reported crime is down, moderate that the quiet means anything. The same ledger shows arrests at the Queens line outnumbering treatments at the field clinic, and supply convoys turned back by their own escorts. Order is what a checkpoint produces. Consent is what a clinic produces. The city has more checkpoints. No data on how long the balance lasts. The desk is not confident. Measure the difference between quiet and agreement before the index does it for us.",
   },
   {
     id: "DRK-DOC-016",
@@ -334,7 +334,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
   {
     id: "DRK-ANL-020",
     chapter: "03-dark-zone",
-    title: "Analyst assessment: the blackout",
+    title: "The blackout",
     register: "analyst",
     provenance: "inference",
     subject: { kind: "place", id: "dark-zone" },
@@ -345,7 +345,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: rolling blackout; JTF withdrawal)"),
       "Research: power loss and hospital surge capacity",
     ],
-    body: "Analyst assessment: the Midtown blackout is doing more to empty the streets than the quarantine order, evidence moderate. A dark block is a block with no elevators, no refrigeration, no pumps and no radio. Hospitals switch to backup and the backup has hours, not days. Unknown: the generator fuel burned inside the zone and the number of people who depend on powered medical equipment. Confidence: low on both. Recommendation: treat power restoration as a medical intervention with a security cost, and do not promise it to anyone in a briefing until a crew has actually entered.",
+    body: "The Midtown blackout is doing more to empty the streets than the quarantine order, evidence moderate. A dark block is a block with no elevators, no refrigeration, no pumps and no radio. Hospitals switch to backup and the backup has hours, not days. No data on the generator fuel burned inside the zone and the number of people who depend on powered medical equipment. The desk is unsure of both. Treat power restoration as a medical intervention with a security cost, and do not promise it to anyone in a briefing until a crew has actually entered.",
   },
   {
     id: "DRK-DOC-021",
@@ -386,7 +386,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
   {
     id: "DRK-ANL-023",
     chapter: "03-dark-zone",
-    title: "Analyst assessment: the isolation of Midtown",
+    title: "The isolation of Midtown",
     register: "analyst",
     provenance: "inference",
     subject: { kind: "place", id: "dark-zone" },
@@ -397,7 +397,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: the Dark Zone after JTF withdrawal)"),
       src("section 3 (canon: quarantine and perimeter)"),
     ],
-    body: "Analyst assessment: Midtown is isolated by force and by necessity at the same time, and the two are hard to separate. Evidence: high that the zone is contaminated, high that the JTF cannot secure it, low that anyone inside is receiving care. The designation protects the outside and abandons the inside, which may be the only available trade and is still a trade. Unknown: how many residents remain, and how many would leave if the line opened. Confidence: low. Recommendation: keep the exterior line, and stop describing the zone as empty, because it is not.",
+    body: "Midtown is isolated by force and by necessity at the same time, and the two are hard to separate. Evidence: high that the zone is contaminated, high that the JTF cannot secure it, low that anyone inside is receiving care. The designation protects the outside and abandons the inside, which may be the only available trade and is still a trade. No data on how many residents remain, and how many would leave if the line opened. The desk is not confident. Keep the exterior line, and stop describing the zone as empty, because it is not.",
   },
   {
     id: "DRK-DOC-024",

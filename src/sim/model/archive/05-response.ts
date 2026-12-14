@@ -6,7 +6,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
   {
     id: "RSP-ANL-001",
     chapter: "05-response",
-    title: "Analyst assessment: the vaccine path",
+    title: "The vaccine path",
     register: "analyst",
     provenance: "wiki",
     subject: { kind: "person", id: "jessica-kandel" },
@@ -18,7 +18,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       ),
       src("section 6 (wiki: doses vaulted under the White House; recovered at Tidal Basin)"),
     ],
-    body: "Analyst assessment: the countermeasure line runs through Dr. Jessica Kandel's vaccine research on New York samples, and vaccine is the accurate word. Evidence: secondary sources only for the research chain, canon for the failure of the stockpile product. The candidate is a new vaccine in early testing, not a broad-spectrum antiviral, and no document in this archive should promise more protection than the latest readout has shown. The antiviral story circulates in parallel, usually as a rumour with a dose count attached. Unknown: production yield and who authorised the vaulting. Confidence: moderate on the chain, low on the outcome. Recommendation: brief the candidate at the value the latest readout supports, and the antiviral as unproven and unavailable.",
+    body: "The countermeasure line runs through Dr. Jessica Kandel's vaccine research on New York samples, and vaccine is the accurate word. Evidence: secondary sources only for the research chain, canon for the failure of the stockpile product. The candidate is a new vaccine in early testing, not a broad-spectrum antiviral, and no document in this archive should promise more protection than the latest readout has shown. The antiviral story circulates in parallel, usually as a rumour with a dose count attached. No data on production yield and who authorised the vaulting. The desk is moderately sure of the chain and unsure of the outcome. Brief the candidate at the value the latest readout supports, and the antiviral as unproven and unavailable.",
   },
   {
     id: "RSP-ANL-002",
@@ -43,7 +43,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       ),
       src("section 2 (existing smallpox vaccines ineffective against Variola chimera)"),
     ],
-    body: "Analyst assessment: the stockpile release is a failure with a paper trail, evidence high. The existing smallpox vaccine produced no measurable protection against the chimera: breakthrough cases appear in vaccinated cohorts, the ring protocol is suspended, and the mass campaign outcome is no effect. Antibody recognition failed and the drift is continuous. Severe adverse events forced a fourteen-day suspension of the campaign. The stockpile product's protection is zero, not low: no campaign on it can raise the number. A candidate built from the New York samples is the only path to a non-zero value, and it starts at zero until a readout earns more. Unknown: how much of the adverse-event signal is causal. Confidence: high on ineffectiveness, low on the adverse events. Recommendation: do not resume the stockpile campaign.",
+    body: "The stockpile release is a failure with a paper trail, evidence high. The existing smallpox vaccine produced no measurable protection against the chimera: breakthrough cases appear in vaccinated cohorts, the ring protocol is suspended, and the mass campaign outcome is no effect. Antibody recognition failed and the drift is continuous. Severe adverse events forced a fourteen-day suspension of the campaign. The stockpile product's protection is zero, not low: no campaign on it can raise the number. A candidate built from the New York samples is the only path to a non-zero value, and it starts at zero until a readout earns more. No data on how much of the adverse-event signal is causal. The desk is confident of ineffectiveness and unsure of the adverse events. Do not resume the stockpile campaign.",
   },
   {
     id: "RSP-DOC-003",
@@ -64,7 +64,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
   {
     id: "RSP-ANL-004",
     chapter: "05-response",
-    title: "Analyst assessment: the rumour wave",
+    title: "The rumour wave",
     register: "analyst",
     provenance: "inference",
     subject: { kind: "agency", id: "public-health-authority" },
@@ -78,7 +78,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
         "section 2 (efficacy claims for the stockpile vaccine did not survive contact with data)",
       ),
     ],
-    body: "Analyst assessment: a rumour wave is moving through the same networks that carry vaccination instructions, and it is travelling faster than the corrections. The claims are recycled adverse-event anecdotes and forged efficacy figures; evidence for the wave's volume is high, evidence for any single claim is low. Effect observed: attendance at mass sites falls, queues shorten for the wrong reason, and public-health trust drops faster than compliance can be rebuilt. Unknown: whether the wave is organised or emergent. Recommendation: answer with site-level data, not national reassurance, and expect adherence to stay depressed for weeks after the rumour peaks.",
+    body: "A rumour wave is moving through the same networks that carry vaccination instructions, and it is travelling faster than the corrections. The claims are recycled adverse-event anecdotes and forged efficacy figures; evidence for the wave's volume is high, evidence for any single claim is low. Effect observed: attendance at mass sites falls, queues shorten for the wrong reason, and public-health trust drops faster than compliance can be rebuilt. No data on whether the wave is organised or emergent. Answer with site-level data, not national reassurance, and expect adherence to stay depressed for weeks after the rumour peaks.",
   },
   {
     id: "RSP-DOC-005",
@@ -115,7 +115,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
   {
     id: "RSP-ANL-007",
     chapter: "05-response",
-    title: "Analyst assessment: the second readout",
+    title: "The second readout",
     register: "analyst",
     provenance: "inference",
     subject: { kind: "strain", id: "green-poison" },
@@ -127,7 +127,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (wiki: the candidate developed from Kandel's research and NYC samples)"),
       src("section 6 (wiki: production limited by the perfusion bioreactor and cold chain)"),
     ],
-    body: "Analyst assessment: the second readout is a signal, and the board has credited it as partial efficacy. Hospital admissions among recipients separate from the comparison group, but the margin's confidence interval still includes a small effect; the death curve separates later and less cleanly. The campaign continues at the credited value, well below the protection a working vaccine is expected to give, and the board has not briefed it as sterilising. Evidence: low for the size of protection, moderate for the direction in this cohort. Unknown: durability, and whether the next drift outruns it. Recommendation: keep the trial open, quote the interval, and keep the null result beside the positive one.",
+    body: "The second readout is a signal, and the board has credited it as partial efficacy. Hospital admissions among recipients separate from the comparison group, but the margin's confidence interval still includes a small effect; the death curve separates later and less cleanly. The campaign continues at the credited value, well below the protection a working vaccine is expected to give, and the board has not briefed it as sterilising. Evidence: low for the size of protection, moderate for the direction in this cohort. No data on durability, and whether the next drift outruns it. Keep the trial open, quote the interval, and keep the null result beside the positive one.",
   },
   {
     id: "RSP-DOC-008",
@@ -195,12 +195,12 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       src("section 2 (origin and spread)"),
       "Research: epidemic scapegoating and rumour attribution",
     ],
-    body: "Analyst assessment: the rumour has named a nurse and a market in six days, and both names are wrong. The nurse has no contact with the index cluster. The market's stalls were closed the week the outbreak turned. Confidence: high on the nurse, moderate on the market. The rumour is not about either of them. It is about the count, which nobody has explained. Recommendation: publish the index traceback with the names redacted and the reasoning intact. Trade-off: the traceback is also the map of where we are still guessing, and the press will read that part aloud.",
+    body: "The rumour has named a nurse and a market in six days, and both names are wrong. The nurse has no contact with the index cluster. The market's stalls were closed the week the outbreak turned. The desk is confident of the nurse and moderately sure of the market. The rumour is not about either of them. It is about the count, which nobody has explained. Publish the index traceback with the names redacted and the reasoning intact. The traceback is also the map of where we are still guessing, and the press will read that part aloud.",
   },
   {
     id: "RSP-ANL-012",
     chapter: "05-response",
-    title: "Analyst assessment: the countermeasure map",
+    title: "The countermeasure map",
     register: "analyst",
     provenance: "inference",
     subject: { kind: "agency", id: "public-health-authority" },
@@ -211,7 +211,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: failed vaccine and later antiviral in the response chain)"),
       src("section 2 (canon: existing vaccines ineffective; drift)"),
     ],
-    body: "The desk keeps two countermeasure files and the briefs keep merging them. The vaccination file holds a failed stockpile product, a candidate vaccine in early testing, and no measured efficacy for the candidate until a readout earns one. The antiviral file holds a rumour: a broad-spectrum drug, secondary sources only, no dose in this city and no trial this desk can read. Confidence is high on the failure, moderate on the candidate, low on the antiviral. If a briefing needs one sentence: the vaccine is the campaign, the antiviral is the story people tell about the campaign. Use the words accordingly.",
+    body: "The desk keeps two countermeasure files and the briefs keep merging them. The vaccination file holds a failed stockpile product, a candidate vaccine in early testing, and no measured efficacy for the candidate until a readout earns one. The antiviral file holds a rumour: a broad-spectrum drug, secondary sources only, no dose in this city and no trial this desk can read. The desk is confident of the failure, moderately sure of the candidate and unsure of the antiviral. If a briefing needs one sentence: the vaccine is the campaign, the antiviral is the story people tell about the campaign. Use the words accordingly.",
   },
   {
     id: "RSP-DOC-013",
@@ -282,7 +282,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
   {
     id: "RSP-ANL-017",
     chapter: "05-response",
-    title: "Analyst assessment: efficacy arithmetic",
+    title: "Efficacy arithmetic",
     register: "analyst",
     provenance: "inference",
     subject: { kind: "strain", id: "green-poison" },
@@ -293,7 +293,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       src("section 2 (canon: efficacy and drift)"),
       src("section 9 (the sim's vaccine efficacy model)"),
     ],
-    body: "Analyst assessment: vaccine efficacy is a multiplier, and the stockpile product's multiplier is zero. Evidence: high that the stockpile product shows no protection, moderate that the candidate's early signal is real. The arithmetic is unforgiving: a 40% efficacious vaccine given to 20% of the population removes eight points of transmission at most, and a 0% vaccine removes none no matter how many doses are administered. The candidate earns a partial value only when a readout supports it; until then the number stays zero. Unknown: how durable the candidate's value is. Confidence: high on the first, low on the second. Recommendation: stop counting doses as if they were protection, and report doses administered and infections prevented side by side.",
+    body: "Vaccine efficacy is a multiplier, and the stockpile product's multiplier is zero. Evidence: high that the stockpile product shows no protection, moderate that the candidate's early signal is real. The arithmetic is unforgiving: a 40% efficacious vaccine given to 20% of the population removes eight points of transmission at most, and a 0% vaccine removes none no matter how many doses are administered. The candidate earns a partial value only when a readout supports it; until then the number stays zero. No data on how durable the candidate's value is. The desk is confident of the first and unsure of the second. Stop counting doses as if they were protection, and report doses administered and infections prevented side by side.",
   },
   {
     id: "RSP-DOC-018",
@@ -330,7 +330,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
   {
     id: "RSP-ANL-020",
     chapter: "05-response",
-    title: "Analyst assessment: the mandate",
+    title: "The mandate",
     register: "analyst",
     provenance: "inference",
     subject: { kind: "strain", id: "green-poison" },
@@ -341,7 +341,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: mass vaccination and contested authority)"),
       src("section 9 (the sim's mandatory vaccination measure)"),
     ],
-    body: "Analyst assessment: a vaccination mandate is a legal instrument resting on whatever efficacy the product has actually shown, and that is the whole problem. Evidence: high that mandates raise uptake, high that the stockpile product does not protect, moderate that the candidate's partial value holds, moderate that the mandate is lawful. The measure multiplies compliance by efficacy, so a mandate on a zero-efficacy product produces zero benefit and a measurable cost in trust; a mandate on a partial product produces a partial benefit and the same cost. Unknown: whether the candidate's value survives the next drift. Confidence: high on the multiplication, moderate on the trust cost. Recommendation: do not mandate a product the trial board cannot defend, and if the order comes from above, put in writing who signed it.",
+    body: "A vaccination mandate is a legal instrument resting on whatever efficacy the product has actually shown, and that is the whole problem. Evidence: high that mandates raise uptake, high that the stockpile product does not protect, moderate that the candidate's partial value holds, moderate that the mandate is lawful. The measure multiplies compliance by efficacy, so a mandate on a zero-efficacy product produces zero benefit and a measurable cost in trust; a mandate on a partial product produces a partial benefit and the same cost. No data on whether the candidate's value survives the next drift. The desk is confident of the multiplication and moderately sure of the trust cost. Do not mandate a product the trial board cannot defend, and if the order comes from above, put in writing who signed it.",
   },
   {
     id: "RSP-DOC-021",
@@ -393,7 +393,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
   {
     id: "RSP-ANL-024",
     chapter: "05-response",
-    title: "Analyst assessment: production",
+    title: "Production",
     register: "analyst",
     provenance: "inference",
     subject: { kind: "place", id: "pentagon" },
@@ -404,7 +404,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (wiki: production limited by the bioreactor and cold chain)"),
       src("section 9 (the sim's vaccine production model)"),
     ],
-    body: "Analyst assessment: production is a chain and the weakest link is not the science. Evidence: high that the bioreactor yield is real, high that filling, cold chain and distribution each cut it, low that any of them can scale to the population in the time the outbreak allows. The perfusion unit from the Pentagon is the bottleneck the logistics team names first. Unknown: the actual monthly yield once the line stabilises. Confidence: low. Recommendation: stop describing the cure as existing and describe the doses as a schedule, because the schedule is what can be defended and what can be attacked.",
+    body: "Production is a chain and the weakest link is not the science. Evidence: high that the bioreactor yield is real, high that filling, cold chain and distribution each cut it, low that any of them can scale to the population in the time the outbreak allows. The perfusion unit from the Pentagon is the bottleneck the logistics team names first. No data on the actual monthly yield once the line stabilises. The desk is not confident. Stop describing the cure as existing and describe the doses as a schedule, because the schedule is what can be defended and what can be attacked.",
   },
   {
     id: "RSP-DOC-025",
@@ -443,7 +443,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
   {
     id: "RSP-ANL-027",
     chapter: "05-response",
-    title: "Analyst assessment: trust",
+    title: "Trust",
     register: "analyst",
     provenance: "inference",
     subject: { kind: "agency", id: "public-health-authority" },
@@ -495,7 +495,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
   {
     id: "RSP-ANL-030",
     chapter: "05-response",
-    title: "Analyst assessment: the second campaign",
+    title: "The second campaign",
     register: "analyst",
     provenance: "inference",
     subject: { kind: "strain", id: "green-poison" },
@@ -508,7 +508,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: the candidate vaccine in early testing)"),
       src("section 9 (the sim's efficacy model)"),
     ],
-    body: "Analyst assessment: the second campaign is smaller, slower and more honest than the first, and that is the most that can be said. Evidence: moderate that the candidate reduces admissions, low that it reduces deaths, low that the supply covers anyone outside the priority groups. The cohort is selected, so the result will not generalise without argument. Unknown: durability and whether the next drift outruns it. Confidence: low. Recommendation: extend the trial, keep the null beside the positive, and do not call a small effect a cure. A small effect is still worth having if it is real.",
+    body: "The second campaign is smaller, slower and more honest than the first, and that is the most that can be said. Evidence: moderate that the candidate reduces admissions, low that it reduces deaths, low that the supply covers anyone outside the priority groups. The cohort is selected, so the result will not generalise without argument. No data on durability and whether the next drift outruns it. The desk is not confident. Extend the trial, keep the null beside the positive, and do not call a small effect a cure. A small effect is still worth having if it is real.",
   },
   {
     id: "RSP-DOC-031",

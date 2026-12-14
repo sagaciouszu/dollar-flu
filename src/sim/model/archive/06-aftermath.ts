@@ -26,7 +26,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       ),
       src("section 8 (canon: by Division 2 the virus has mostly burned out)"),
     ],
-    body: "Analyst assessment: active transmission is declining across most regions, evidence moderate. New detections are below the replacement threshold in most of the reporting world, and the city's curve has fallen for four weeks. Two explanations fit the data. Susceptible depletion is the strong one: serology and the death toll both describe a population that has already met the virus. Programmed burnout is the weak one: the lore suggests Amherst designed a fade, but no sequence or record proves a timer. Unknown: whether the decline is eradication or a trough, and what survives in animal or surface reservoirs. Confidence: moderate on the direction, low on the cause. Recommendation: certify neither, and keep sampling.",
+    body: "Active transmission is declining across most regions, evidence moderate. New detections are below the replacement threshold in most of the reporting world, and the city's curve has fallen for four weeks. Two explanations fit the data. Susceptible depletion is the strong one: serology and the death toll both describe a population that has already met the virus. Programmed burnout is the weak one: the lore suggests Amherst designed a fade, but no sequence or record proves a timer. No data on whether the decline is eradication or a trough, and what survives in animal or surface reservoirs. The desk is moderately sure of the direction and unsure of the cause. Certify neither, and keep sampling.",
   },
   {
     id: "AFT-DOC-002",
@@ -56,7 +56,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
   {
     id: "AFT-ANL-003",
     chapter: "06-aftermath",
-    title: "Analyst assessment: legitimacy",
+    title: "Legitimacy",
     register: "analyst",
     provenance: "inference",
     subject: { kind: "agency", id: "shd" },
@@ -77,7 +77,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
         "section 6 (canon: Directive 51 activation of the SHD; legal sequence beyond canon is inference)",
       ),
     ],
-    body: "Analyst assessment: every authority operating after the acute phase inherits a Directive 51-shaped hole in its paperwork. The documented record is thin and must stay thin: President Waller ordered the seal, invoked the directive, and died in January, officially cardiac arrest, rumoured viral. What followed is reconstruction, not record: succession, judicial tolerance, the boundary between emergency order and statute. This assessment therefore hedges where the archive usually cannot: legality here is a decay function, not a verdict. Unknown: which orders a court would still recognise. Confidence: low, and falling with every year the emergency powers remain unretired.",
+    body: "Every authority operating after the acute phase inherits a Directive 51-shaped hole in its paperwork. The documented record is thin and must stay thin: President Waller ordered the seal, invoked the directive, and died in January, officially cardiac arrest, rumoured viral. What followed is reconstruction, not record: succession, judicial tolerance, the boundary between emergency order and statute. This assessment therefore hedges where the archive usually cannot: legality here is a decay function, not a verdict. No data on which orders a court would still recognise. The desk is not confident, and less so with every year the emergency powers remain unretired.",
   },
   {
     id: "AFT-DOC-004",
@@ -99,7 +99,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
   {
     id: "AFT-ANL-005",
     chapter: "06-aftermath",
-    title: "Analyst assessment: the confidence collapse",
+    title: "The confidence collapse",
     register: "analyst",
     provenance: "inference",
     subject: { kind: "agency", id: "public-health-authority" },
@@ -120,7 +120,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       ),
       src("section 2 (canon: existing smallpox vaccines ineffective against the chimera)"),
     ],
-    body: "Analyst assessment: the confidence shock after the stockpile readout is larger than the readout itself. The recall notice lands in a population that queued for blocks: doses withdrawn from every site, lot numbers read aloud on the evening bulletins. Rumours follow within days: that the vaccine caused the cases, that the trial was designed to fail, that the doses were never vaccine at all. Attendance at every medical intervention collapses, vaccination included. Protests outside the sites turn into protests against the sites. Unknown: how much of the drop is the rumour and how much is the rational response to a product that did not work. Confidence: moderate. Recommendation: publish the null result in full, and do not ask this population to trust a second campaign on the strength of the same assurances.",
+    body: "The confidence shock after the stockpile readout is larger than the readout itself. The recall notice lands in a population that queued for blocks: doses withdrawn from every site, lot numbers read aloud on the evening bulletins. Rumours follow within days: that the vaccine caused the cases, that the trial was designed to fail, that the doses were never vaccine at all. Attendance at every medical intervention collapses, vaccination included. Protests outside the sites turn into protests against the sites. No data on how much of the drop is the rumour and how much is the rational response to a product that did not work. The desk is moderately confident. Publish the null result in full, and do not ask this population to trust a second campaign on the strength of the same assurances.",
   },
   {
     id: "AFT-DOC-006",
@@ -159,7 +159,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
     id: "AFT-ANL-008",
     chapter: "06-aftermath",
     timelineOrder: 27.6,
-    title: "Analyst assessment: the civil-order index",
+    title: "The civil-order index",
     register: "analyst",
     provenance: "inference",
     subject: { kind: "place", id: "new-york" },
@@ -171,7 +171,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 3 (quarantine friction and unrest in the sealed city)"),
       src("section 8 (later canon: checkpoints became furniture; the long war continues)"),
     ],
-    body: "Analyst assessment: civil order is reported as one index, not a mood. Four bands: calm, watch, protest, riot. The index weights accumulated strain and distrust of government most heavily, adds case density, and subtracts for troops on the street. That last term is the one to read carefully. A deployment lowers the index without lowering the cause; the strain and distrust it creates return through the other terms, usually after the troops are thanked. Band edges are administrative, not natural. A city does not become a riot at a number. The number is how we agree to see it.",
+    body: "Civil order is reported as one index, not a mood. Four bands: calm, watch, protest, riot. The index weights accumulated strain and distrust of government most heavily, adds case density, and subtracts for troops on the street. That last term is the one to read carefully. A deployment lowers the index without lowering the cause; the strain and distrust it creates return through the other terms, usually after the troops are thanked. Band edges are administrative, not natural. A city does not become a riot at a number. The number is how we agree to see it.",
   },
   {
     id: "AFT-ANL-009",
@@ -196,7 +196,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
     },
     related: ["AFT-ANL-001", "SEL-ANL-001"],
     sources: [src("section 3 (transmission)"), src("section 9 (the sim's canon preset)")],
-    body: "Analyst assessment: the reproduction number is a ratio, not a property. Rt is the average secondary infections per case at this moment, and it moves with the susceptible share, with behaviour, and with the measures in force. The same virus can read 3.0 in a crowded borough and 0.7 under a lockdown. Confidence in the estimate is moderate at best: the denominator is modelled, the reporting delay is nine days, and the serology prior is a month old. Recommendation: read the direction across three weeks, never a single day. The number is a compass, not a verdict.",
+    body: "The reproduction number is a ratio, not a property. Rt is the average secondary infections per case at this moment, and it moves with the susceptible share, with behaviour, and with the measures in force. The same virus can read 3.0 in a crowded borough and 0.7 under a lockdown. The desk is at best moderately confident of the estimate: the denominator is modelled, the reporting delay is nine days, and the serology prior is a month old. Read the direction across three weeks, never a single day. The number is a compass, not a verdict.",
   },
   {
     id: "AFT-ANL-010",
@@ -219,7 +219,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 2 (strain and virology)"),
       "Research: seroprevalence sampling and adjustment",
     ],
-    body: 'Serology summary, borough sample, week 30. Samples: 4,120. Seropositive: 9.8 percent, confidence interval 8.9 to 10.7. Vaccinated and excluded: 1,240. The sample is blood donors, who are healthier than the city and younger than its dead. The borough spread is threefold, from 4.1 percent in Staten Island to 12.6 in the Bronx. A note from the lab: "The sample over-represents people well enough to donate. The true figure is higher and we cannot say how much." Recommendation: use the borough ordering, not the level.',
+    body: 'Serology summary, borough sample, week 30. Samples: 4,120. Seropositive: 9.8 percent, confidence interval 8.9 to 10.7. Vaccinated and excluded: 1,240. The sample is blood donors, who are healthier than the city and younger than its dead. The borough spread is threefold, from 4.1 percent in Staten Island to 12.6 in the Bronx. A note from the lab: "The sample over-represents people well enough to donate. The true figure is higher and we cannot say how much." Use the borough ordering, not the level.',
   },
   {
     id: "AFT-DOC-011",
@@ -281,7 +281,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
   {
     id: "AFT-ANL-015",
     chapter: "06-aftermath",
-    title: "Analyst assessment: the burnout curve",
+    title: "The burnout curve",
     register: "analyst",
     provenance: "inference",
     subject: { kind: "agency", id: "public-health-authority" },
@@ -294,7 +294,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       "Research: emergency staff burnout and attrition",
       src("section 6 (canon: health workers and the response)"),
     ],
-    body: "Analyst assessment: the burnout curve is not a mystery and it is being treated as one. Evidence: high that staff illness, overtime and deaths per shift predict attrition, moderate that the current vacancy rate is worse than the survey says. Hospitals report vacancies in licensed staff. They do not report the people who stayed and stopped sleeping. Unknown: how many will come back when this ends, and whether the system will notice the ones who do not. Confidence: moderate. Recommendation: measure absences and resignations weekly, and stop asking the staff who remain to describe their own exhaustion in a wellness survey.",
+    body: "The burnout curve is not a mystery and it is being treated as one. Evidence: high that staff illness, overtime and deaths per shift predict attrition, moderate that the current vacancy rate is worse than the survey says. Hospitals report vacancies in licensed staff. They do not report the people who stayed and stopped sleeping. No data on how many will come back when this ends, and whether the system will notice the ones who do not. The desk is moderately confident. Measure absences and resignations weekly, and stop asking the staff who remain to describe their own exhaustion in a wellness survey.",
   },
   {
     id: "AFT-DOC-016",
@@ -331,7 +331,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
   {
     id: "AFT-ANL-018",
     chapter: "06-aftermath",
-    title: "Analyst assessment: reinfection",
+    title: "Reinfection",
     register: "analyst",
     provenance: "inference",
     subject: { kind: "strain", id: "green-poison" },
@@ -412,7 +412,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
   {
     id: "AFT-ANL-023",
     chapter: "06-aftermath",
-    title: "Analyst assessment: the files",
+    title: "The files",
     register: "analyst",
     provenance: "inference",
     subject: { kind: "agency", id: "shd" },
@@ -423,7 +423,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: SHD archive and ISAC)"),
       src("section 7 (canon: Directive 51 and its records)"),
     ],
-    body: "Analyst assessment: the archive is now large enough to mislead by its own completeness. Evidence: high that the documents have gaps, high that the gaps cluster around the release and the countermeasure decisions, moderate that the clustering is concealment rather than chaos. The desk can name what is missing: the release record, the procurement chain, and the order that authorised the vaulting. Unknown: who held those papers and whether they still exist. Confidence: low. Recommendation: keep the archive open and keep the missing list in it. A file that admits its holes is worth more than a file that reads whole.",
+    body: "The archive is now large enough to mislead by its own completeness. Evidence: high that the documents have gaps, high that the gaps cluster around the release and the countermeasure decisions, moderate that the clustering is concealment rather than chaos. The desk can name what is missing: the release record, the procurement chain, and the order that authorised the vaulting. No data on who held those papers and whether they still exist. The desk is not confident. Keep the archive open and keep the missing list in it. A file that admits its holes is worth more than a file that reads whole.",
   },
   {
     id: "AFT-DOC-024",
@@ -462,7 +462,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
   {
     id: "AFT-ANL-026",
     chapter: "06-aftermath",
-    title: "Analyst assessment: the second strain",
+    title: "The second strain",
     register: "analyst",
     provenance: "inference",
     subject: { kind: "strain", id: "green-poison" },
@@ -470,7 +470,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
     flavour: true,
     related: ["AFT-ANL-018", "BNK-ANL-003"],
     sources: [src("section 2 (canon: rapid genetic drift)"), "Research: variant surveillance"],
-    body: "Analyst assessment: reports of a second strain are unconfirmed and the archive should not close them. Evidence: low, from two laboratories and one clinical observation that the rash differs in a handful of cases. The drift the chimera shows in every sequence could produce a variant without a new release. Unknown: whether the reports are a new lineage, a sequencing artifact, or the same virus in a different host. Confidence: low. Recommendation: keep sampling and keep the word unconfirmed in front of every mention. The outbreak burned out once. A virus that drifted once can drift again.",
+    body: "Reports of a second strain are unconfirmed and the archive should not close them. Evidence: low, from two laboratories and one clinical observation that the rash differs in a handful of cases. The drift the chimera shows in every sequence could produce a variant without a new release. No data on whether the reports are a new lineage, a sequencing artifact, or the same virus in a different host. The desk is not confident. Keep sampling and keep the word unconfirmed in front of every mention. The outbreak burned out once. A virus that drifted once can drift again.",
   },
   {
     id: "AFT-DOC-027",
@@ -506,7 +506,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
   {
     id: "AFT-ANL-029",
     chapter: "06-aftermath",
-    title: "Analyst assessment: what the archive cannot say",
+    title: "What the archive cannot say",
     register: "analyst",
     provenance: "inference",
     subject: { kind: "agency", id: "shd" },
@@ -517,7 +517,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: the SHD archive)"),
       src("section 7 (canon: Directive 51 and the open record)"),
     ],
-    body: "Analyst assessment: this archive cannot say who released the agent, why the countermeasure failed, or whether the transmission decline is the virus burning out or the population running out of susceptibles. Evidence: high that the documents exist for some of it, low that they are in SHD custody. The record is an archive of conflicting documents and not a verdict. What it can say is that the institutions were thin, the warnings were early, and the decisions were made by people at desks. Confidence: high on the last. Recommendation: leave the questions open in the file rather than closing them with a guess.",
+    body: "This archive cannot say who released the agent, why the countermeasure failed, or whether the transmission decline is the virus burning out or the population running out of susceptibles. Evidence: high that the documents exist for some of it, low that they are in SHD custody. The record is an archive of conflicting documents and not a verdict. What it can say is that the institutions were thin, the warnings were early, and the decisions were made by people at desks. The desk is confident of the last. Leave the questions open in the file rather than closing them with a guess.",
   },
   {
     id: "AFT-DOC-030",

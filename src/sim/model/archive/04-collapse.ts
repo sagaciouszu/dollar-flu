@@ -6,7 +6,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
   {
     id: "COL-ANL-001",
     chapter: "04-collapse",
-    title: "Analyst assessment: death counts",
+    title: "Death counts",
     register: "analyst",
     provenance: "canon",
     subject: { kind: "place", id: "new-york" },
@@ -41,7 +41,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
       ),
       src("section 5 (80-90% intended mortality band)"),
     ],
-    body: "Analyst assessment: the mortality ledger is the least reliable document in this archive, and still the most damning. The lore record places Manhattan deaths above 200,000 by New Year, with the 100,000 crossing reported around mid-December. Against an intended mortality band of 80-90%, these figures are consistent with near-total infection in the densest boroughs, not with a contained surge. Unknown: rural counts, unregistered deaths, and any figure produced by an agency with a reason to round. State the model plainly. The counts lag the dying by weeks, so every threshold in this archive was crossed before it was announced.",
+    body: "The mortality ledger is the least reliable document in this archive, and still the most damning. The lore record places Manhattan deaths above 200,000 by New Year, with the 100,000 crossing reported around mid-December. Against an intended mortality band of 80-90%, these figures are consistent with near-total infection in the densest boroughs, not with a contained surge. No data on rural counts, unregistered deaths, and any figure produced by an agency with a reason to round. State the model plainly. The counts lag the dying by weeks, so every threshold in this archive was crossed before it was announced.",
   },
   {
     id: "COL-DOC-002",
@@ -71,7 +71,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     sources: [
       src("section 1 (lore book p.11: WHO declared it a pandemic on about 11-14 December)"),
     ],
-    body: "Analyst assessment: the WHO declared a pandemic in mid-December, evidence high. The classification changes the vocabulary and not the virus: sustained transmission on multiple continents, no containment perimeter recognised, and member-state reporting of variable quality. The emergency committee's authority is advisory, and allocation of countermeasures remains contested between states and manufacturers. Unknown: the true global count, which is a floor assembled from national totals of unequal reliability. Confidence: high on the declaration, low on every number attached to it. Recommendation: keep using the declaration to justify resources, and keep saying out loud that it does not alter exposure.",
+    body: "The WHO declared a pandemic in mid-December, evidence high. The classification changes the vocabulary and not the virus: sustained transmission on multiple continents, no containment perimeter recognised, and member-state reporting of variable quality. The emergency committee's authority is advisory, and allocation of countermeasures remains contested between states and manufacturers. No data on the true global count, which is a floor assembled from national totals of unequal reliability. The desk is confident of the declaration and unsure of every number attached to it. Keep using the declaration to justify resources, and keep saying out loud that it does not alter exposure.",
   },
   {
     id: "COL-DOC-004",
@@ -254,7 +254,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
   {
     id: "COL-ANL-014",
     chapter: "04-collapse",
-    title: "Analyst assessment: the count",
+    title: "The count",
     register: "analyst",
     provenance: "inference",
     subject: { kind: "place", id: "world" },
@@ -267,7 +267,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
       src("section 4 (canon: mortality and the count)"),
       "Research: death reporting lag and undercount in epidemics",
     ],
-    body: "Analyst assessment: every death count in this archive is a floor, and it is presented as a total. Evidence: high that reported deaths lag actual deaths by two to four weeks, high that some jurisdictions have stopped reporting, moderate that the excess-mortality estimate is the better number. The desk's rule is to brief the range and name the source of each end. Unknown: how much of the gap is uncounted deaths and how much is delayed paperwork. Confidence: moderate on the range, low on the cause split. Recommendation: never quote a single number without the word reported in front of it.",
+    body: "Every death count in this archive is a floor, and it is presented as a total. Evidence: high that reported deaths lag actual deaths by two to four weeks, high that some jurisdictions have stopped reporting, moderate that the excess-mortality estimate is the better number. The desk's rule is to brief the range and name the source of each end. No data on how much of the gap is uncounted deaths and how much is delayed paperwork. The desk is moderately sure of the range and unsure of the cause split. Never quote a single number without the word reported in front of it.",
   },
   {
     id: "COL-DOC-015",
@@ -322,7 +322,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
   {
     id: "COL-ANL-018",
     chapter: "04-collapse",
-    title: "Analyst assessment: hospital mortality",
+    title: "Hospital mortality",
     register: "analyst",
     provenance: "inference",
     subject: { kind: "place", id: "new-york" },
@@ -335,7 +335,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
       src("section 5 (canon: lethality band)"),
       "Research: hospital case fatality and admission bias",
     ],
-    body: "Analyst assessment: hospital mortality is the sharpest measure of the outbreak and the least generalisable. Evidence: high that the case fatality among admitted patients is above the lore figure, moderate that this reflects admission of the sickest rather than a deadlier strain. A hospital sees the cases that reach a door. The city's true lethality is lower and its true death count is higher, and both facts come from the same selection. Unknown: the share of infections that never present. Confidence: moderate. Recommendation: stop quoting hospital fatality as the outbreak's fatality, and fund the serology that could settle it.",
+    body: "Hospital mortality is the sharpest measure of the outbreak and the least generalisable. Evidence: high that the case fatality among admitted patients is above the lore figure, moderate that this reflects admission of the sickest rather than a deadlier strain. A hospital sees the cases that reach a door. The city's true lethality is lower and its true death count is higher, and both facts come from the same selection. No data on the share of infections that never present. The desk is moderately confident. Stop quoting hospital fatality as the outbreak's fatality, and fund the serology that could settle it.",
   },
   {
     id: "COL-DOC-019",
@@ -372,7 +372,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
   {
     id: "COL-ANL-021",
     chapter: "04-collapse",
-    title: "Analyst assessment: the 1918 comparison",
+    title: "The 1918 comparison",
     register: "analyst",
     provenance: "research",
     subject: { kind: "place", id: "world" },
@@ -383,7 +383,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
       "Research: 1918 influenza pandemic mortality estimates",
       src("section 5 (canon: lethality band)"),
     ],
-    body: "Analyst note: the 1918 comparison is useful and it is being used badly. Influenza killed roughly fifty million people worldwide, and that figure is an estimate built from incomplete records, not a count. This outbreak has passed ten million reported deaths. Fifty million is what the 1918 shape projects, and a projection can still be argued down by measures in a way a count cannot. What the two outbreaks share is speed and a public that tires before the virus does. What they do not share is the vaccine, the hospitals or the radio. Recommendation: cite 1918 as a warning, cite the ledger as a floor, and never brief a projection as a body count.",
+    body: "Analyst note: the 1918 comparison is useful and it is being used badly. Influenza killed roughly fifty million people worldwide, and that figure is an estimate built from incomplete records, not a count. This outbreak has passed ten million reported deaths. Fifty million is what the 1918 shape projects, and a projection can still be argued down by measures in a way a count cannot. What the two outbreaks share is speed and a public that tires before the virus does. What they do not share is the vaccine, the hospitals or the radio. Cite 1918 as a warning, cite the ledger as a floor, and never brief a projection as a body count.",
   },
   {
     id: "COL-DOC-022",
@@ -422,7 +422,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
   {
     id: "COL-ANL-024",
     chapter: "04-collapse",
-    title: "Analyst assessment: reporting failure",
+    title: "Reporting failure",
     register: "analyst",
     provenance: "inference",
     subject: { kind: "agency", id: "public-health-authority" },
@@ -432,7 +432,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: information and the response)"),
       "Research: epidemic surveillance failure modes",
     ],
-    body: "Analyst assessment: the reporting system has failed in three stages. First, hospitals stopped filing individual cases because they were overwhelmed. Second, jurisdictions stopped publishing totals because the totals were embarrassing. Third, the federal dashboard kept publishing a number assembled from the second stage, which made it look like the first stage. Evidence: high on the sequence, moderate on the intent. Unknown: how much of the current count is stale. Confidence: low. Recommendation: rebuild the count from morgue intake and excess mortality, and label every number with the date it was last true.",
+    body: "The reporting system has failed in three stages. First, hospitals stopped filing individual cases because they were overwhelmed. Second, jurisdictions stopped publishing totals because the totals were embarrassing. Third, the federal dashboard kept publishing a number assembled from the second stage, which made it look like the first stage. Evidence: high on the sequence, moderate on the intent. No data on how much of the current count is stale. The desk is not confident. Rebuild the count from morgue intake and excess mortality, and label every number with the date it was last true.",
   },
   {
     id: "COL-DOC-025",
@@ -469,7 +469,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
   {
     id: "COL-ANL-027",
     chapter: "04-collapse",
-    title: "Analyst assessment: excess mortality",
+    title: "Excess mortality",
     register: "analyst",
     provenance: "inference",
     subject: { kind: "agency", id: "vital-records" },
@@ -477,7 +477,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     flavour: true,
     related: ["COL-ANL-006", "COL-ANL-024"],
     sources: [src("section 5 (canon: lethality)"), "Research: excess mortality estimation"],
-    body: "Analyst assessment: excess mortality is the only measure that does not depend on a test, a bed or a clerk. Evidence: high that weekly deaths above the five-year baseline capture the outbreak plus its side effects, moderate that the baseline is stable through the emergency. The worksheet shows reported deaths, expected deaths and the gap, and the gap is larger than the attributed count by a third. Unknown: how much of the gap is cardiac and stroke deaths and how much is violence. Confidence: moderate. Recommendation: brief the excess, name the gap, and do not let the attribution flatter the response.",
+    body: "Excess mortality is the only measure that does not depend on a test, a bed or a clerk. Evidence: high that weekly deaths above the five-year baseline capture the outbreak plus its side effects, moderate that the baseline is stable through the emergency. The worksheet shows reported deaths, expected deaths and the gap, and the gap is larger than the attributed count by a third. No data on how much of the gap is cardiac and stroke deaths and how much is violence. The desk is moderately confident. Brief the excess, name the gap, and do not let the attribution flatter the response.",
   },
   {
     id: "COL-DOC-028",

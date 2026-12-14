@@ -6,7 +6,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
   {
     id: "SEL-ANL-001",
     chapter: "02-seal",
-    title: "Analyst assessment: exported cases",
+    title: "Exported cases",
     register: "analyst",
     provenance: "canon",
     subject: { kind: "strain", id: "green-poison" },
@@ -26,7 +26,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
       src("section 1 (seven-day incubation; shoppers and travellers carried it from ground zero)"),
       src("section 3 (wiki characterisation: pre-quarantine travel seeding is inference-grade)"),
     ],
-    body: "Analyst assessment: confirmation outside New York is consistent with a seven-day incubation, not with a second origin. Travellers shed or carry the virus before symptoms force them home, so each export looks sudden and local only in hindsight. Evidence moderate: the incubation figure is documented, the export mechanism is reconstructed from travel patterns. Unknown whether border measures at this stage reduce seeding or merely delay its paperwork. Recommendation: treat every confirmed export as the visible tip of an incubation cohort roughly one week deep, and resource tracing accordingly.",
+    body: "Confirmation outside New York is consistent with a seven-day incubation, not with a second origin. Travellers shed or carry the virus before symptoms force them home, so each export looks sudden and local only in hindsight. Evidence moderate: the incubation figure is documented, the export mechanism is reconstructed from travel patterns. Unknown whether border measures at this stage reduce seeding or merely delay its paperwork. Treat every confirmed export as the visible tip of an incubation cohort roughly one week deep, and resource tracing accordingly.",
   },
   {
     id: "SEL-DOC-002",
@@ -70,7 +70,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
       src("section 3 (bridges and tunnels barricaded, airspace closed, waterways blockaded)"),
       src("section 6 (National Guard locked down NYC)"),
     ],
-    body: "Analyst assessment: the city perimeter is sealed and holding, evidence high. Bridges are barricaded, tunnels closed and waterways blockaded. The airports operate at reduced capacity under federal order rather than the total airspace closure the press keeps reporting, and subway service is cut to emergency routes. Shelter in place is in effect. Contact tracing and hospital capacity are both exceeded by a wide margin. Unknown: how many people crossed before the order and how many still cross on foot. Confidence: high on the order, low on its completeness. Recommendation: treat the perimeter as a delay, not a wall, because a seven-day incubation was already inside the line when the line went up.",
+    body: "The city perimeter is sealed and holding, evidence high. Bridges are barricaded, tunnels closed and waterways blockaded. The airports operate at reduced capacity under federal order rather than the total airspace closure the press keeps reporting, and subway service is cut to emergency routes. Shelter in place is in effect. Contact tracing and hospital capacity are both exceeded by a wide margin. No data on how many people crossed before the order and how many still cross on foot. The desk is confident of the order and unsure of its completeness. Treat the perimeter as a delay, not a wall, because a seven-day incubation was already inside the line when the line went up.",
   },
   {
     id: "SEL-ANL-004",
@@ -86,7 +86,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
       src("section 4 (seven-day incubation; travellers exported cases before symptoms)"),
       src("section 1 (pre-quarantine travel established the exported pattern)"),
     ],
-    body: "Analyst assessment: the travel measure has expired and route capacity is restoring faster than surveillance. Bookings are up, arrival testing has been discontinued and quarantine staffing reassigned, all while the exporting regions remain infectious. Evidence: high on the schedule, low on the risk assessment behind it. The incubation interval means every restored route carries a week of cases that no screening will see. Unknown: how many introductions one route produces before anyone notices. Recommendation: retain arrival monitoring and genomic sampling even if the quarantine lifts, and do not certify a border from booking data. Mobility is not immunity.",
+    body: "The travel measure has expired and route capacity is restoring faster than surveillance. Bookings are up, arrival testing has been discontinued and quarantine staffing reassigned, all while the exporting regions remain infectious. Evidence: high on the schedule, low on the risk assessment behind it. The incubation interval means every restored route carries a week of cases that no screening will see. No data on how many introductions one route produces before anyone notices. Retain arrival monitoring and genomic sampling even if the quarantine lifts, and do not certify a border from booking data. Mobility is not immunity.",
   },
   {
     id: "SEL-DOC-005",
@@ -250,7 +250,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
   {
     id: "SEL-ANL-014",
     chapter: "02-seal",
-    title: "Analyst assessment: the perimeter decision",
+    title: "The perimeter decision",
     register: "analyst",
     provenance: "inference",
     subject: { kind: "place", id: "new-york" },
@@ -260,7 +260,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
       src("section 3 (canon: bridges and tunnels barricaded)"),
       src("section 4 (canon: seven-day incubation)"),
     ],
-    body: "Analyst assessment: the decision to seal the city is defensible as a delay measure and indefensible as a containment measure, and both halves are true at once. Evidence: high that the seal reduces new introductions, low that it reduces cases inside the line. The seven-day incubation means the seal was always a week behind its own justification. Unknown: how much of the surrounding region's outbreak originated here and how much would have arrived anyway. Confidence: moderate. Recommendation: keep the seal if the goal is time for hospitals outside, and drop it if the goal is protecting the people inside, for whom it is a cage with a curfew.",
+    body: "The decision to seal the city is defensible as a delay measure and indefensible as a containment measure, and both halves are true at once. Evidence: high that the seal reduces new introductions, low that it reduces cases inside the line. The seven-day incubation means the seal was always a week behind its own justification. No data on how much of the surrounding region's outbreak originated here and how much would have arrived anyway. The desk is moderately confident. Keep the seal if the goal is time for hospitals outside, and drop it if the goal is protecting the people inside, for whom it is a cage with a curfew.",
   },
   {
     id: "SEL-DOC-015",
@@ -317,7 +317,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
   {
     id: "SEL-ANL-018",
     chapter: "02-seal",
-    title: "Analyst assessment: quarantine arithmetic",
+    title: "Quarantine arithmetic",
     register: "analyst",
     provenance: "inference",
     subject: { kind: "strain", id: "green-poison" },
@@ -327,7 +327,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
       src("section 4 (canon: seven-day incubation)"),
       src("section 3 (canon: pre-symptomatic spread)"),
     ],
-    body: "Analyst assessment: a quarantine buys exactly as many days as it takes the incubation period to play out, minus the days already spent. Seven-day incubation, one week of enforcement lag, and the delay is close to zero. Evidence: high on the arithmetic, moderate on compliance. What a seal does better is slow the movement of cases between regions, which matters outside the line more than inside it. Unknown: the share of the city already exposed when the order was signed. Recommendation: set that expectation now, because the public will judge the seal by a curve it cannot bend.",
+    body: "A quarantine buys exactly as many days as it takes the incubation period to play out, minus the days already spent. Seven-day incubation, one week of enforcement lag, and the delay is close to zero. Evidence: high on the arithmetic, moderate on compliance. What a seal does better is slow the movement of cases between regions, which matters outside the line more than inside it. No data on the share of the city already exposed when the order was signed. Set that expectation now, because the public will judge the seal by a curve it cannot bend.",
   },
   {
     id: "SEL-DOC-019",
@@ -366,7 +366,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
   {
     id: "SEL-ANL-021",
     chapter: "02-seal",
-    title: "Analyst assessment: hospital load",
+    title: "Hospital load",
     register: "analyst",
     provenance: "inference",
     subject: { kind: "place", id: "new-york" },
@@ -379,7 +379,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
       src("section 4 (canon: hospitals overwhelmed; symptoms and course)"),
       src("section 9 (the sim's hospital-load model)"),
     ],
-    body: "Analyst assessment: hospital load is the cleanest warning in the outbreak and the easiest to ignore. Evidence: high that admissions lead deaths by four to six days, high that bed occupancy is a lagging measure of beds rather than a leading measure of need. The city reports staffed beds; the number that matters is unstaffed need, which nobody reports. Unknown: how many patients never reach a door. Confidence: moderate. Recommendation: read the oxygen, the waiting-room count and the staff sick list together, and treat any one of them alone as a number that flatters the situation.",
+    body: "Hospital load is the cleanest warning in the outbreak and the easiest to ignore. Evidence: high that admissions lead deaths by four to six days, high that bed occupancy is a lagging measure of beds rather than a leading measure of need. The city reports staffed beds; the number that matters is unstaffed need, which nobody reports. No data on how many patients never reach a door. The desk is moderately confident. Read the oxygen, the waiting-room count and the staff sick list together, and treat any one of them alone as a number that flatters the situation.",
   },
   {
     id: "SEL-DOC-022",
@@ -452,7 +452,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
   {
     id: "SEL-ANL-026",
     chapter: "02-seal",
-    title: "Analyst assessment: the export ledger",
+    title: "The export ledger",
     register: "analyst",
     provenance: "inference",
     subject: { kind: "place", id: "world" },
@@ -463,7 +463,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
       src("section 4 (canon: the outbreak spreads worldwide)"),
       src("section 1 (canon: seven-day incubation and travel)"),
     ],
-    body: "Analyst assessment: the export ledger is now longer than the New York ledger and less reliable. Evidence: high that cases are appearing on every continent, moderate that each is a separate introduction. The travel patterns fit a common source better than multiple ones, but the sequence data is too thin to prove it. Unknown: how many countries have stopped reporting and how many never started. Confidence: low on the true global count, high on the direction. Recommendation: brief the numbers as a floor, because a floor is the only number that cannot be wrong upward.",
+    body: "The export ledger is now longer than the New York ledger and less reliable. Evidence: high that cases are appearing on every continent, moderate that each is a separate introduction. The travel patterns fit a common source better than multiple ones, but the sequence data is too thin to prove it. No data on how many countries have stopped reporting and how many never started. The desk is unsure of the true global count and confident of the direction. Brief the numbers as a floor, because a floor is the only number that cannot be wrong upward.",
   },
   {
     id: "SEL-DOC-027",
