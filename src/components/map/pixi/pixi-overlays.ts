@@ -155,7 +155,7 @@ function drawDivision(target: Container, data: MapData, scale: number): void {
     });
     text.anchor.set(0.5);
     text.scale.set(1 / scale);
-    text.position.set(point[0], point[1] - 5 / scale);
+    text.position.set(point[0], point[1] - 7 / scale);
     target.addChild(text);
     // The stamp under the name: the same place as a coordinate. Diegetic, and
     // the one label a player can read back into a report.
@@ -163,14 +163,14 @@ function drawDivision(target: Container, data: MapData, scale: number): void {
       text: formatCoord(zone.label[0], zone.label[1]),
       style: new TextStyle({
         fontFamily: "Share Tech Mono, monospace",
-        fontSize: 9,
+        fontSize: 12,
         letterSpacing: 0.8,
         fill: 0x9aa2a8,
       }),
     });
     coord.anchor.set(0.5);
     coord.scale.set(1 / scale);
-    coord.position.set(point[0], point[1] + 6 / scale);
+    coord.position.set(point[0], point[1] + 8 / scale);
     target.addChild(coord);
   }
 }

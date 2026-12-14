@@ -158,6 +158,27 @@ it("drops the day sweep under reduced motion", () => {
   expect(document.querySelector(".day-sweep")).toBeNull();
 });
 
+it("keeps controls out of the live region", () => {
+  useSandbox.setState({
+    lastStep: STEP,
+    lastCallout: { day: 3, text: "Condition strained.", tone: "warning" },
+    lastArrival: {
+      id: "a1",
+      day: 3,
+      level: 2,
+      title: "A transmission",
+      body: "Body.",
+      severity: "warning",
+    },
+  });
+  render(<DayBeat />);
+  const live = document.querySelector('[role="status"]');
+  expect(live).not.toBeNull();
+  expect(live?.querySelector("button")).toBeNull();
+  expect(live?.textContent).toMatch(/a transmission/i);
+  expect(live?.textContent).toMatch(/resolved/i);
+});
+
 it("restarts the day sweep on a new day", () => {
   setReducedMotion(false);
   render(<App />);

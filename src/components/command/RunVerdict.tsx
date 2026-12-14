@@ -180,7 +180,6 @@ export function RunVerdict({ stats: injectedStats }: RunVerdictProps = {}) {
     <>
       {pendingEnd !== null && !verdictOpen && (
         <div
-          role="status"
           data-testid="end-offer"
           className={`mx-2 mt-2 flex min-w-0 flex-wrap items-center gap-2 border px-3 py-1.5 font-data text-xs uppercase tracking-[0.14em] ${
             OFFER_TONE[pendingEnd] ?? "border-border text-foreground"
@@ -189,7 +188,7 @@ export function RunVerdict({ stats: injectedStats }: RunVerdictProps = {}) {
           <span aria-hidden="true" className="shrink-0 text-sm leading-none">
             ◈
           </span>
-          <span className="min-w-0 truncate">
+          <span className="min-w-0 truncate" role="status" aria-live="polite">
             {`${REASON_COPY[pendingEnd].word} OFFER // END THE RUN EARLY?`}
           </span>
           <div className="ml-auto flex shrink-0 items-center gap-2">

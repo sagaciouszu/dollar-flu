@@ -129,8 +129,23 @@ export function DayReport() {
  * not three. The map sweep is the beat's first frame and lives over the map.
  */
 export function DayBeat() {
+  const lastArrival = useSandbox((s) => s.lastArrival);
+  const lastCallout = useSandbox((s) => s.lastCallout);
+  const lastStep = useSandbox((s) => s.lastStep);
+  // Announce a summary, not the controls: a live region holding buttons
+  // interrupts itself with their labels.
+  const summary = [
+    lastArrival?.title,
+    lastCallout?.text,
+    lastStep ? "Day " + lastStep.day + " resolved." : null,
+  ]
+    .filter(Boolean)
+    .join(" ");
   return (
-    <div role="status" aria-live="polite" aria-atomic="false">
+    <div className="flex flex-col gap-1">
+      <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {summary}
+      </p>
       <TransmissionBanner />
       <SystemCallout />
       <DayReport />
