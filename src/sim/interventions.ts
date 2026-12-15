@@ -3,7 +3,7 @@ import { DEFAULT_TRUST, resolveTrust, trustUseForKind } from "@/sim/resources";
 import { fatigueHalfLife } from "@/sim/severity";
 import type { Intervention, InterventionKind, RunConfig } from "@/sim/types";
 
-export const HORIZON_DAYS = 720;
+export const HORIZON_DAYS = 365;
 
 export { FATIGUE_HALF_LIFE_DAYS, MODIFIER_STRENGTHS };
 

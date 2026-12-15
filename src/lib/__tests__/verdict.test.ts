@@ -37,8 +37,8 @@ function snapshot(
 it("ends at the horizon", () => {
   expect(
     endReasonFor({
-      day: 720,
-      horizon: 720,
+      day: 365,
+      horizon: 365,
       active: 10,
       zeroActiveSince: null,
       immuneFraction: 0,
@@ -51,7 +51,7 @@ it("offers contained after 14 zero days", () => {
   expect(
     endReasonFor({
       day: 100,
-      horizon: 720,
+      horizon: 365,
       active: 0,
       zeroActiveSince: 86,
       immuneFraction: 0,
@@ -64,7 +64,7 @@ it("offers protected above the coverage threshold", () => {
   expect(
     endReasonFor({
       day: 100,
-      horizon: 720,
+      horizon: 365,
       active: 5,
       zeroActiveSince: null,
       immuneFraction: 0.75,
@@ -77,7 +77,7 @@ it("prefers collapse", () => {
   expect(
     endReasonFor({
       day: 100,
-      horizon: 720,
+      horizon: 365,
       active: 5,
       zeroActiveSince: null,
       immuneFraction: 0,
@@ -107,7 +107,7 @@ describe("endReasonFor edges", () => {
     expect(
       endReasonFor({
         day: 100,
-        horizon: 720,
+        horizon: 365,
         active: 5,
         zeroActiveSince: null,
         immuneFraction: 0,
@@ -120,7 +120,7 @@ describe("endReasonFor edges", () => {
     expect(
       endReasonFor({
         day: 99,
-        horizon: 720,
+        horizon: 365,
         active: 0,
         zeroActiveSince: 86,
         immuneFraction: 0,
@@ -133,7 +133,7 @@ describe("endReasonFor edges", () => {
     expect(
       endReasonFor({
         day: 720,
-        horizon: 720,
+        horizon: 365,
         active: 0,
         zeroActiveSince: 700,
         immuneFraction: 0,
@@ -146,7 +146,7 @@ describe("endReasonFor edges", () => {
     expect(
       endReasonFor({
         day: 100,
-        horizon: 720,
+        horizon: 365,
         active: 0,
         zeroActiveSince: 0,
         immuneFraction: 0.9,

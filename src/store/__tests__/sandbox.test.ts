@@ -37,7 +37,7 @@ it("starts, steps, and clamps seek", () => {
   store.getState().seek(-5);
   expect(store.getState().day).toBe(0);
   store.getState().seek(10_000);
-  expect(store.getState().day).toBe(720);
+  expect(store.getState().day).toBe(365);
   expect(store.getState().history.at(0)).not.toBeNull();
 });
 
@@ -547,8 +547,8 @@ it("ends a run at the horizon and opens the verdict", () => {
     trustPublicHealth: 1,
     interventions: [],
   });
-  store.getState().advanceDays(720);
-  expect(store.getState().day).toBe(720);
+  store.getState().advanceDays(365);
+  expect(store.getState().day).toBe(365);
   expect(store.getState().runEnd).toBe("horizon");
   expect(store.getState().verdictOpen).toBe(true);
 });
@@ -616,8 +616,8 @@ it("opens the horizon verdict even while an early end is offered", () => {
     params: { ...PRESETS.mild.params, initialImmuneFraction: 0.8 },
   });
   // The protected offer is up for the whole run; the horizon still ends it.
-  store.getState().advanceDays(720);
-  expect(store.getState().day).toBe(720);
+  store.getState().advanceDays(365);
+  expect(store.getState().day).toBe(365);
   expect(store.getState().pendingEnd).toBeNull();
   expect(store.getState().runEnd).toBe("horizon");
   expect(store.getState().verdictOpen).toBe(true);
@@ -627,7 +627,7 @@ it("opens the horizon verdict when an offer is declined at the horizon", () => {
   const store = createSandboxStore({ seed: () => 7 });
   // The state a declined offer can leave behind on the last day: the clock
   // cannot advance, so declining must land the horizon verdict itself.
-  store.setState({ day: 720, pendingEnd: "protected" });
+  store.setState({ day: 365, pendingEnd: "protected" });
   store.getState().dismissPendingEnd();
   expect(store.getState().pendingEnd).toBeNull();
   expect(store.getState().runEnd).toBe("horizon");

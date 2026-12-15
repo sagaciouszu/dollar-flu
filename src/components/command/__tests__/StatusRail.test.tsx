@@ -64,7 +64,7 @@ describe("HorizonInstrument", () => {
   it("always shows the days left in the run", () => {
     render(<StatusRail />);
     expect(screen.getByTestId("horizon")).toHaveTextContent(/HORIZON/i);
-    expect(screen.getByTestId("horizon")).toHaveTextContent(/720D/);
+    expect(screen.getByTestId("horizon")).toHaveTextContent(/365D/);
     expect(screen.getByTestId("horizon").querySelector('[data-glyph="horizon"]')).toHaveAttribute(
       "aria-hidden",
       "true",

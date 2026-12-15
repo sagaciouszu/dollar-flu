@@ -3,7 +3,7 @@ import { TEST_CONFIG, TEST_PARAMS } from "@/sim/__tests__/helpers";
 import { emptyEpi } from "@/sim/aggregate";
 import { OutbreakEngine } from "@/sim/engine";
 import { DEFAULT_EVENTS, type EventContext, type EventMemory, evaluateEvents } from "@/sim/events";
-import { combinedModifier } from "@/sim/interventions";
+import { combinedModifier, HORIZON_DAYS } from "@/sim/interventions";
 import { archiveById } from "@/sim/model/archive";
 import { PRESETS } from "@/sim/presets";
 import { patchRt } from "@/sim/rt";
@@ -136,10 +136,10 @@ describe("vaccine arc behaviour", () => {
     expect(body).toContain("45%");
   });
 
-  it("reaches a credited efficacy on a 720-day canon run", () => {
+  it("reaches a credited efficacy on a canon run to the horizon", () => {
     const store = createSandboxStore({ seed: () => 42 });
     store.getState().start(PRESETS.canon);
-    for (let day = 0; day < 720; day++) store.getState().stepOnce();
+    for (let day = 0; day < HORIZON_DAYS; day++) store.getState().stepOnce();
     const efficacy = store.getState().config.params.vaccineEfficacy ?? 0;
     expect(efficacy).toBeGreaterThan(0);
     expect(efficacy).toBeLessThanOrEqual(0.45);

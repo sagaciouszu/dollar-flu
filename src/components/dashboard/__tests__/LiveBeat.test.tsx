@@ -265,7 +265,7 @@ it("names the horizon at the end of the record", () => {
   reset({ events: [now], dossierEvent: "now", focusedEvent: "now", day: 3, runEnd: "horizon" });
   render(<EventHero event={now} />);
   const ending = screen.getByTestId("ending-beat");
-  expect(ending).toHaveTextContent(/Horizon D720 named/i);
+  expect(ending).toHaveTextContent(/Horizon D365 named/i);
   expect(ending).toHaveTextContent(/RUN ENDED · HORIZON/i);
   // Rewind is the bar's control, not a second one on the record.
   expect(within(ending).queryByRole("button")).toBeNull();

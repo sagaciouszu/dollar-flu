@@ -68,7 +68,7 @@ const SECTIONS: Section[] = [
     items: [
       { label: "Contained", text: "Fourteen clear days." },
       { label: "Protected", text: "Enough immune to stop the outbreak." },
-      { label: "Horizon", text: "720 days." },
+      { label: "Horizon", text: "365 days." },
       {
         label: "Collapse",
         text: "The ladder fails. The verdict opens; you may stay for the aftermath.",
