@@ -159,9 +159,9 @@ describe("StatusRail resource glyphs", () => {
       },
       { resource: "cash", concept: "cash", text: /Cash/, value: /(NORMAL|HOARDING|BANK RUN)/ },
       {
-        resource: "civil order",
+        resource: "unrest",
         concept: "unrest",
-        text: /Civil order/,
+        text: /Unrest/,
         value: /(Calm|Watch|Protest|Riot)/,
       },
     ];

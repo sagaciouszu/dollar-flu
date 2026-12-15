@@ -61,7 +61,7 @@ const SECTIONS: Section[] = [
   },
   {
     title: "The clock",
-    body: "One day resolves after an order or a hold. Space resolves the open day, or holds and resumes the clock. Jump skips to the next horizon. I will not pretend the opening is not slow. It is. Use it.",
+    body: "One day resolves after an order or a hold. Space advances the day while a decision is open. With none open, it holds the clock, and the same key resumes it. Jump skips to the next horizon when nothing is close. I will not pretend the opening is not slow. It is. Use it.",
   },
   {
     title: "The shift ends",

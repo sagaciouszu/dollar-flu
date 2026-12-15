@@ -50,7 +50,7 @@ export const HOTSPOT = {
   triangleHalfWidth: 2.2,
   triangleGap: 2,
   labelGap: 3,
-  labelPx: 8,
+  labelPx: 12,
   hitRadius: 14,
   basePx: 5,
 } as const;

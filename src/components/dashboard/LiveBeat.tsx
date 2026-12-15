@@ -371,12 +371,12 @@ export function OrderLadder({ event }: { event: EventRecord }) {
                 <div className="flex items-baseline justify-between gap-2 border-b border-border/30 py-0.5">
                   <dt className="tracking-widest text-muted-foreground uppercase">Commitment</dt>
                   <dd className="text-foreground">
-                    {preview.permanent ? "Standing · irreversible" : "Measure · renewable"}
+                    {preview.permanent ? "Standing · cannot be re-decided" : "Measure · renewable"}
                   </dd>
                 </div>
                 <div className="flex items-baseline justify-between gap-2 border-b border-border/30 py-0.5">
-                  <dt className="tracking-widest text-muted-foreground uppercase">Cost drawn</dt>
-                  <dd className="text-foreground">Trust reservoir</dd>
+                  <dt className="tracking-widest text-muted-foreground uppercase">Cost</dt>
+                  <dd className="text-foreground">{preview.cost}</dd>
                 </div>
                 {preview.disabledReason && (
                   <div className="flex items-baseline justify-between gap-2 py-0.5 text-warning sm:col-span-2">
@@ -418,12 +418,12 @@ export function OrderLadder({ event }: { event: EventRecord }) {
                 state.holdEvent(event.id);
               }}
             >
-              Do nothing
+              Hold
             </BracketButton>
             <Keycap>0</Keycap>
           </div>
           <span className="font-data text-xs tracking-widest text-muted-foreground uppercase">
-            No order {"//"} trust and strain still move {"//"} situation continues
+            No order issued.
           </span>
           <span className="text-xs text-muted-foreground">
             {`Consequence: trust -${Math.round(HOLD_TRUST_COST * 100)}%, strain +${HOLD_STRAIN_COST}. The event is logged as held.`}

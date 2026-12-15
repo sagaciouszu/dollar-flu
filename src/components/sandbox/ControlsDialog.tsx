@@ -25,7 +25,11 @@ interface InterruptRow {
 /** Every interruption category in the budget's own order. */
 const INTERRUPT_ROWS: InterruptRow[] = [
   { id: "decision", label: "Decisions", hint: "Arrivals that need an order" },
-  { id: "collapse", label: "Collapse", hint: "COLLAPSE ALWAYS INTERRUPTS" },
+  {
+    id: "collapse",
+    label: "Collapse",
+    hint: "Always interrupts. A collapse cannot wait in the queue.",
+  },
   { id: "capacity", label: "Capacity", hint: "Hospitals, beds and load" },
   { id: "trust", label: "Trust", hint: "Confidence and unrest" },
   { id: "money", label: "Money", hint: "Cash pressure and the banks" },

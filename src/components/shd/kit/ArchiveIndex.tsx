@@ -192,7 +192,7 @@ export function ArchiveIndex({
       </div>
       {filtered.length === 0 ? (
         <div className="flex flex-col items-start gap-2 py-4">
-          <p className="hud-title text-sm font-semibold">NO ENTRIES MATCH “{query.trim()}”</p>
+          <p className="hud-title text-sm font-semibold">No entries match "{query.trim()}"</p>
           <p className="text-sm text-muted-foreground">
             Search ids, titles and entry text, or clear the filter.
           </p>

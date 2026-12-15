@@ -110,7 +110,7 @@ export function DayReport() {
             concept="activeCases"
           />
           <Separator />
-          <DeltaStat label="HOSPITAL" delta={lastStep.hospitalizedDelta} concept="beds" />
+          <DeltaStat label="HOSPITALIZED" delta={lastStep.hospitalizedDelta} concept="beds" />
           <Separator />
           <DeltaStat label="DEATHS" delta={lastStep.deathsDelta} concept="deaths" />
           <Separator />

@@ -172,7 +172,7 @@ export function ComparePanel() {
         },
       );
       workerRef.current.addEventListener("error", (event) => {
-        setError(event.message || "The comparison worker failed.");
+        setError(event.message || "The comparison failed.");
         setRunning(false);
       });
     }
@@ -293,7 +293,7 @@ export function ComparePanel() {
         </>
       )}
       <p className="text-xs text-muted-foreground">
-        Both runs share the same seed; only the response differs. 365-day horizon.
+        Both runs share the same seed. Only the response differs. The horizon is 365 days.
       </p>
     </div>
   );

@@ -210,7 +210,7 @@ export function LogBody({
           <p className="text-xs text-muted-foreground">
             {visible.length === 0
               ? playing
-                ? "Listening for the first event…"
+                ? "Listening for the first transmission…"
                 : "Nothing has happened yet."
               : "Switch back to All to see every entry."}
           </p>

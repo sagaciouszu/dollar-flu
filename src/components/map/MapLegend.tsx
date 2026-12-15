@@ -283,10 +283,10 @@ export function MapLegend({
             <HotspotSample active={100} pressure={0.5} growing />,
             <span className="flex flex-col gap-1">
               <span>
-                hotspots - <span className="text-foreground">size</span> = active cases,{" "}
-                <span className="text-foreground">arc</span> = hospital load,{" "}
+                hotspots. <span className="text-foreground">Size</span> is active cases,{" "}
+                <span className="text-foreground">arc</span> is hospital load,{" "}
                 <span className="inline-flex items-center gap-0.5">
-                  <ResourceGlyph concept="rising" /> Rt &gt; 1
+                  <ResourceGlyph concept="rising" /> Rt above 1
                 </span>
               </span>
               <span className="flex items-end gap-3">
@@ -321,18 +321,22 @@ export function MapLegend({
             row(
               "travel",
               <span className="h-px w-3 bg-info" aria-hidden="true" />,
-              <>travel routes - thicker = more passengers</>,
+              <>travel routes, thicker for more passengers</>,
             )}
           {hasMilestones &&
             row(
               "milestones",
-              <MarkerSwatch shape={SEVERITY_SHAPE.danger} color={SEVERITY_COLOR.danger} label="" />,
+              <MarkerSwatch
+                shape={SEVERITY_SHAPE.danger}
+                color={SEVERITY_COLOR.danger}
+                label="danger"
+              />,
               <span className="flex flex-wrap items-center gap-x-2">
                 events
                 <MarkerSwatch
                   shape={SEVERITY_SHAPE.warning}
                   color={SEVERITY_COLOR.warning}
-                  label="warn"
+                  label="warning"
                 />
                 <MarkerSwatch
                   shape={SEVERITY_SHAPE.info}
@@ -365,7 +369,7 @@ export function MapLegend({
             row(
               "division",
               <span className="size-2 border border-primary/70 bg-primary/10" aria-hidden="true" />,
-              <>Division overlay - playspace, Dark Zone</>,
+              <>Division overlay. Playspace and Dark Zone.</>,
             )}
         </div>
       </div>

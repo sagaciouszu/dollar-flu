@@ -24,7 +24,7 @@ import { PATCH_TREE, useCapacityPer100k, useSandbox } from "@/store/sandbox";
 
 const chartConfig = {
   active: { label: "Active", color: "var(--chart-1)" },
-  hospitalized: { label: "Hosp", color: "var(--chart-3)" },
+  hospitalized: { label: "Hospitalized", color: "var(--chart-3)" },
   deaths: { label: "Deaths", color: "var(--chart-4)" },
 } satisfies ChartConfig;
 
@@ -32,7 +32,7 @@ type SeriesKey = keyof typeof chartConfig;
 
 const SERIES: { key: SeriesKey; label: string }[] = [
   { key: "active", label: "Active" },
-  { key: "hospitalized", label: "Hosp" },
+  { key: "hospitalized", label: "Hospitalized" },
   { key: "deaths", label: "Deaths" },
 ];
 

@@ -49,7 +49,7 @@ export const MAP_LENSES: ReadonlyArray<MapLensDef> = [
   },
   {
     id: "compliance",
-    label: "COMPLIANCE",
+    label: "TRUST",
     title: "Government trust",
     stops: [
       { label: "0%", value: 0 },
@@ -59,7 +59,7 @@ export const MAP_LENSES: ReadonlyArray<MapLensDef> = [
   },
   {
     id: "unrest",
-    label: "CIVIL ORDER",
+    label: "UNREST",
     title: "Unrest",
     stops: [
       { label: "calm", value: 0 },
@@ -71,7 +71,7 @@ export const MAP_LENSES: ReadonlyArray<MapLensDef> = [
   {
     id: "vaccine",
     label: "IMMUNITY",
-    title: "World recovered",
+    title: "Immune share",
     stops: [
       { label: "0%", value: 0 },
       { label: "50%", value: 0.5 },

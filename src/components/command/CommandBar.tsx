@@ -102,7 +102,7 @@ export function RunMenu({ label }: { label?: string } = {}) {
         <DropdownMenuItem onClick={() => launch(openBriefing)}>Field briefing</DropdownMenuItem>
         <DropdownMenuItem onClick={() => launch(() => openArchive())}>Archive</DropdownMenuItem>
         <DropdownMenuItem onClick={() => launch(() => setCompareOpen(true))}>
-          Compare scenarios
+          Compare runs
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => launch(() => setAboutOpen(true))}>
           About the model

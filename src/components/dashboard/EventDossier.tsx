@@ -10,10 +10,10 @@ import { useSandbox } from "@/store/sandbox";
 import { EndingBeat, FileRecord, IssueBar, NowBracket, OrderLadder } from "./LiveBeat";
 
 const ASSESSMENT: Record<EventSeverity, string> = {
-  info: "informational - no immediate action required",
-  warning: "conditions degrading - monitor and prepare",
-  danger: "hostile conditions - immediate response advised",
-  success: "situation improving - hold the line",
+  info: "Informational. No immediate action required.",
+  warning: "Conditions degrading. Monitor and prepare.",
+  danger: "Hostile conditions. Immediate response advised.",
+  success: "Situation improving. Hold the line.",
 };
 
 const LEVEL_LABEL = { 0: "WORLD", 1: "US", 2: "NYC" } as const;

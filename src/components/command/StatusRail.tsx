@@ -168,7 +168,7 @@ export function StatusRail() {
             concept="cash"
           />
           <ResourceCell
-            label="Civil order"
+            label="Unrest"
             hint={HINTS.unrest}
             value={unrest.label}
             meter={unrest.score}

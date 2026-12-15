@@ -47,7 +47,7 @@ function CollapseBannerContent({ condition }: { condition: ConditionState }) {
       <span aria-hidden="true" className="shrink-0 text-sm leading-none">
         {condition.glyph}
       </span>
-      <span className="min-w-0 truncate">{`${condition.label} // ${detail} // ${LEVERS}`}</span>
+      <span className="min-w-0 truncate">{`${condition.label} // ${detail}${condition.id === "imminent" ? ` // ${LEVERS}` : " // VERDICT OPEN"}`}</span>
     </div>
   );
 }

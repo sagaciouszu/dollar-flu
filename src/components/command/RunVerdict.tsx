@@ -44,7 +44,7 @@ const REASON_COPY: Record<RunEndReason, { word: string; line: string }> = {
   },
   protected: {
     word: "PROTECTED",
-    line: "The mass of the populace carries protection. The wave has nowhere left to burn.",
+    line: "Most of the population is immune. The wave has nowhere left to burn.",
   },
   collapsed: {
     word: "COLLAPSED",
@@ -52,7 +52,7 @@ const REASON_COPY: Record<RunEndReason, { word: string; line: string }> = {
   },
   abandoned: {
     word: "ABANDONED",
-    line: "The operator stood down. The record ends unfinished.",
+    line: "The analyst stood down. The record ends unfinished.",
   },
 };
 
@@ -74,7 +74,7 @@ function statRows(stats: RunStats): StatRow[] {
   return [
     { id: "days", label: "Days elapsed", value: String(stats.days) },
     { id: "peak-active", label: "Peak active", value: formatCompact(stats.peakActive) },
-    { id: "peak-hospital", label: "Peak hospitalised", value: formatCompact(stats.peakHospital) },
+    { id: "peak-hospital", label: "Peak hospitalized", value: formatCompact(stats.peakHospital) },
     { id: "deaths", label: "Total deaths", value: formatCompact(stats.totalDeaths) },
     { id: "directives", label: "Directives issued", value: String(stats.directives) },
     { id: "strain", label: "Final strain", value: String(stats.finalStrain) },

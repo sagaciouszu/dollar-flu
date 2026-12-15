@@ -168,7 +168,7 @@ it("keys the scale, the Rt key and the cash POI with one glyph each", () => {
     const glyph = container.querySelector(`[data-glyph="${concept}"]`);
     expect(glyph, concept).toHaveAttribute("aria-hidden", "true");
   }
-  expect(screen.getByText(/Rt > 1/)).toBeInTheDocument();
+  expect(screen.getByText(/Rt above 1/)).toBeInTheDocument();
   expect(screen.getByText("cash")).toBeInTheDocument();
   const drawn = [...container.querySelectorAll("[data-glyph]")].map((node) =>
     node.getAttribute("data-glyph"),
@@ -188,6 +188,6 @@ it("names the vaccine lens with its own glyph", () => {
     />,
   );
   fireEvent.click(screen.getByRole("button", { name: /encodings/i }));
-  expect(screen.getByText("World recovered")).toBeInTheDocument();
+  expect(screen.getByText("Immune share")).toBeInTheDocument();
   expect(container.querySelector('[data-glyph="vaccine"]')).toHaveAttribute("aria-hidden", "true");
 });

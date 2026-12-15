@@ -36,13 +36,13 @@ export function OperationsDeck() {
     arrivalQueue.length > 0
       ? { label: `READ ${arrivalQueue.length} PENDING`, key: "NEXT" }
       : world
-        ? { label: "INSPECT THE WORLD", key: "→" }
+        ? { label: "ADVANCE THE DAY", key: "→" }
         : event && windowClosed && !handled
-          ? { label: "RESPONSE WINDOW CLOSED", key: "0" }
+          ? { label: "WINDOW CLOSED · HOLD ONLY", key: "0" }
           : event && (event.actions?.length ?? 0) > 0 && !handled
             ? { label: "ISSUE ONE ORDER OR HOLD", key: "1-3 / 0" }
             : lastStep && lastStep.newEvents > 0
-              ? { label: "REVIEW THE DAY", key: "LOG" }
+              ? { label: "REVIEW THE DAY", key: "CLICK" }
               : { label: "ADVANCE THE DAY", key: "→" };
 
   return (

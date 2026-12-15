@@ -9,7 +9,7 @@ import { HorizonInstrument } from "./HorizonInstrument";
 const percent = (value: number): string => `${Math.round(value * 100)}%`;
 
 const cashWord = (cash: "normal" | "hoarding" | "run"): string =>
-  cash === "run" ? "RUN" : cash === "hoarding" ? "HOARD" : "NORMAL";
+  cash === "run" ? "BANK RUN" : cash === "hoarding" ? "HOARDING" : "NORMAL";
 
 /**
  * The status line below board width: the right rail is hidden, so the same

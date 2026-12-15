@@ -39,7 +39,10 @@ export class CommandErrorBoundary extends Component<Props, State> {
         </span>
         <h1 className="hud-title text-lg text-foreground">Signal lost {"//"} interface fault</h1>
         <p className="max-w-prose text-sm normal-case tracking-normal text-muted-foreground">
-          {error.message}
+          The terminal stopped rendering. Reload restores the interface.
+        </p>
+        <p className="max-w-prose font-data text-xs normal-case tracking-normal text-muted-foreground/70">
+          Fault: {error.message}
         </p>
         <BracketButton variant="bracket" size="sm" onClick={() => window.location.reload()}>
           Reload terminal

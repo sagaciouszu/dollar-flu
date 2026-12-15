@@ -46,7 +46,7 @@ it("labels the active headline as a net change and renders a negative honestly",
     const glyph = container.querySelector(`[data-glyph="${concept}"]`);
     expect(glyph, concept).toHaveAttribute("aria-hidden", "true");
   }
-  expect(screen.getByText("HOSPITAL")).toBeInTheDocument();
+  expect(screen.getByText("HOSPITALIZED")).toBeInTheDocument();
   expect(screen.getByText("DEATHS")).toBeInTheDocument();
   expect(screen.getByText("+1")).toBeInTheDocument();
   const drawn = [...container.querySelectorAll("[data-glyph]")].map((node) =>

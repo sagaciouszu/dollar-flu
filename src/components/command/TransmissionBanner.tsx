@@ -94,11 +94,7 @@ export function TransmissionBanner() {
         {"//"}
       </span>
       <span className="hud-value shrink-0 text-muted-foreground">{source}</span>
-      <span className="min-w-0 flex-1 truncate text-muted-foreground">
-        <span className="text-foreground">ISAC</span>
-        {" // "}
-        {arrival.title}
-      </span>
+      <span className="min-w-0 flex-1 truncate text-foreground">{arrival.title}</span>
       <span className="flex shrink-0 items-center gap-1">
         <BracketButton
           size="sm"

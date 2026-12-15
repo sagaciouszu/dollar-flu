@@ -139,7 +139,9 @@ it("reads the saved budget into the rows", () => {
 
 it("locks collapse on with the reason", () => {
   render(<InterruptSettings />);
-  expect(screen.getByText("COLLAPSE ALWAYS INTERRUPTS")).toBeInTheDocument();
+  expect(
+    screen.getByText("Always interrupts. A collapse cannot wait in the queue."),
+  ).toBeInTheDocument();
   const collapse = screen.getByRole("group", { name: /collapse/i });
   expect(within(collapse).getByRole("button", { name: "On" })).toHaveAttribute(
     "aria-pressed",

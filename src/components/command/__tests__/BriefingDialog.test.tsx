@@ -14,7 +14,7 @@ it("briefs how to play: the work, the pressures, the clock and what stays", () =
   expect(screen.getByRole("heading", { name: /field briefing/i })).toBeInTheDocument();
   expect(screen.getByText(/read what the day sends/i)).toBeInTheDocument();
   expect(screen.getByText(/issue one, or hold/i)).toBeInTheDocument();
-  expect(screen.getByText(/space resolves the open day/i)).toBeInTheDocument();
+  expect(screen.getByText(/space advances the day while a decision is open/i)).toBeInTheDocument();
   expect(screen.getByText(/a surge adds beds/i)).toBeInTheDocument();
   expect(screen.getByText(/cannot be undone/i)).toBeInTheDocument();
   expect(screen.getByText(/dark zone seals/i)).toBeInTheDocument();
