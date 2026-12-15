@@ -211,3 +211,59 @@ export function buildFileRecord(input: FileRecordInput): FileRecordModel {
     newestEchoId: newestEcho?.id ?? null,
   };
 }
+
+/** What the primary control does next: advance a gated beat, or rewind an ended run. */
+export interface NextBeat {
+  kind: "advance" | "rewind";
+  label: string;
+  disabled: boolean;
+}
+
+export interface NextBeatInput {
+  /** The run has ended; the control becomes Rewind. */
+  ended: boolean;
+  openEvent?: { id: string; actions?: readonly string[] } | null;
+  resolutions: readonly { eventId: string; day: number }[];
+  scheduled: readonly { dueDay: number }[];
+  day: number;
+  engineDay: number;
+}
+
+/**
+ * The advance gate and its label. A decision with orders must be stamped
+ * (an order or a deliberate hold) before the day can move; until then the
+ * control is disabled. Once it is stamped the label names the next beat:
+ * the 06:00 sweep, then the next scheduled return, otherwise a plain day.
+ */
+export function nextBeat({
+  ended,
+  openEvent,
+  resolutions,
+  scheduled,
+  day,
+  engineDay,
+}: NextBeatInput): NextBeat {
+  if (ended) return { kind: "rewind", label: "Rewind", disabled: false };
+  const open = openEvent ?? null;
+  const resolved = open !== null && resolutions.some((entry) => entry.eventId === open.id);
+  const hasOrders = (open?.actions?.length ?? 0) > 0;
+  if (open !== null && hasOrders && !resolved) {
+    return { kind: "advance", label: "Advance", disabled: true };
+  }
+  const lastDecision = resolutions[resolutions.length - 1];
+  if (lastDecision !== undefined && engineDay <= lastDecision.day) {
+    return {
+      kind: "advance",
+      label: `Advance · sweep D${lastDecision.day + 1}`,
+      disabled: false,
+    };
+  }
+  const due = scheduled
+    .map((entry) => entry.dueDay)
+    .filter((dueDay) => dueDay > day)
+    .sort((a, b) => a - b)[0];
+  if (due !== undefined) {
+    return { kind: "advance", label: `Advance · D${due}`, disabled: false };
+  }
+  return { kind: "advance", label: "Advance day", disabled: false };
+}

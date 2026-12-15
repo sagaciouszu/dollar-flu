@@ -169,16 +169,26 @@ function AppShell() {
       ) {
         return;
       }
+      // A decision with orders is stamped before the day can move: the gate
+      // the advance control shows is the same gate the keys obey.
+      const openEvent = state.dossierEvent
+        ? state.events.find((entry) => eventKey(entry) === state.dossierEvent)
+        : undefined;
+      const gated =
+        openEvent !== undefined &&
+        (openEvent.actions?.length ?? 0) > 0 &&
+        !state.resolutions.some((entry) => entry.eventId === openEvent.id);
       if (event.key === " ") {
         event.preventDefault();
-        // An open decision owns Space: it resolves the day. With no decision
-        // open, Space still holds the clock and the same key resumes it.
-        if (state.dossierEvent) state.stepPrimary();
-        else if (state.playing) state.hold();
+        // An open decision owns Space: it resolves the day once stamped.
+        // With no decision open, Space holds the clock and resumes it.
+        if (state.dossierEvent) {
+          if (!gated) state.stepPrimary();
+        } else if (state.playing) state.hold();
         else state.play();
       } else if (event.key === "ArrowRight") {
         event.preventDefault();
-        state.stepPrimary();
+        if (!gated) state.stepPrimary();
       } else if (event.key === "Enter") {
         const dossier = state.dossierEvent
           ? state.events.find((entry) => eventKey(entry) === state.dossierEvent)

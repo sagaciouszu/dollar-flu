@@ -229,7 +229,7 @@ it("closes the dossier after a hold shortcut", () => {
   ).toBe(true);
 });
 
-it("advances the day with Space while a decision is open", () => {
+it("advances the day with Space only once the decision is stamped", () => {
   useSandbox.getState().start(PRESETS.canon);
   const digitEvent: EventRecord = {
     id: "space-event",
@@ -246,12 +246,20 @@ it("advances the day with Space while a decision is open", () => {
     dossierEvent: "space-event",
     focusedEvent: "space-event",
     day: 1,
+    autoAdvance: false,
   });
   render(<App />);
   const before = useSandbox.getState().engine.day;
   fireEvent.keyDown(window, { key: " " });
+  expect(useSandbox.getState().engine.day).toBe(before);
+
+  act(() => {
+    useSandbox.getState().holdEvent("space-event");
+  });
+  fireEvent.keyDown(window, { key: " " });
   expect(useSandbox.getState().engine.day).toBe(before + 1);
   useSandbox.getState().closeDossier();
+  useSandbox.setState({ autoAdvance: true });
 });
 
 it("rewinds an ended run in place with R", () => {

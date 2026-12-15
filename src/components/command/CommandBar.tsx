@@ -5,7 +5,7 @@ import { AboutDialog } from "@/components/sandbox/AboutDialog";
 import { ComparePanel } from "@/components/sandbox/ComparePanel";
 import { ControlsDialog } from "@/components/sandbox/ControlsDialog";
 import { DebugDialog } from "@/components/sandbox/DebugDialog";
-import { Archive, ArrowRight, MoreHorizontal, Pause, Play } from "@/components/shd/icons";
+import { Archive, ArrowRight, MoreHorizontal, Pause, Play, SkipBack } from "@/components/shd/icons";
 import { BracketButton, CommandBar as KitCommandBar, TerminalDialog } from "@/components/shd/kit";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,7 +15,9 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { appConfig } from "@/config/app";
+import { eventKey } from "@/lib/event-key";
 import { nextHorizon } from "@/lib/horizon";
+import { nextBeat } from "@/lib/live-beat";
 import { horizonJumpDays } from "@/lib/pacing";
 import { type Speed, useSandbox } from "@/store/sandbox";
 
@@ -140,6 +142,20 @@ export function CommandBar({ mapFocused = false }: { mapFocused?: boolean } = {}
   const arrivalQueue = useSandbox((s) => s.arrivalQueue);
   const dossierEvent = useSandbox((s) => s.dossierEvent);
   const scheduled = useSandbox((s) => s.threads.scheduled);
+  const events = useSandbox((s) => s.events);
+  const resolutions = useSandbox((s) => s.resolutions);
+  const engineDay = useSandbox((s) => s.engine.day);
+  const runEnd = useSandbox((s) => s.runEnd);
+  const rewind = useSandbox((s) => s.rewind);
+  const openEvent = events.find((entry) => eventKey(entry) === dossierEvent);
+  const beat = nextBeat({
+    ended: runEnd !== null,
+    openEvent,
+    resolutions,
+    scheduled,
+    day,
+    engineDay,
+  });
   const interventions = useSandbox((s) => s.config.interventions);
   const { condition } = useSituationReadout();
   const next = nextHorizon({ day, interventions, scheduled, condition });
@@ -190,9 +206,19 @@ export function CommandBar({ mapFocused = false }: { mapFocused?: boolean } = {}
       }
       right={
         <>
-          <BracketButton variant="bracket" size="sm" aria-label="Advance day" onClick={stepPrimary}>
-            <ArrowRight aria-hidden="true" />
-            <span className="hidden sm:inline">ADVANCE DAY</span>
+          <BracketButton
+            variant="bracket"
+            size="sm"
+            aria-label={beat.kind === "rewind" ? "Rewind the run" : "Advance day"}
+            disabled={beat.disabled}
+            onClick={beat.kind === "rewind" ? rewind : stepPrimary}
+          >
+            {beat.kind === "rewind" ? (
+              <SkipBack aria-hidden="true" />
+            ) : (
+              <ArrowRight aria-hidden="true" />
+            )}
+            <span className="hidden sm:inline">{beat.label.toUpperCase()}</span>
           </BracketButton>
           {jumpDays !== null && (
             <BracketButton

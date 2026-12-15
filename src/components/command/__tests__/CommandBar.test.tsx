@@ -1,10 +1,11 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach } from "vitest";
 import { CommandBar } from "@/components/command/CommandBar";
 import { INTERRUPT_BUDGET_KEY } from "@/lib/settings";
 import { DEFAULT_INTERRUPT_BUDGET } from "@/lib/triage";
 import { PRESETS } from "@/sim/presets";
+import type { EventRecord } from "@/sim/types";
 import { useSandbox } from "@/store/sandbox";
 
 beforeEach(() => {
@@ -37,6 +38,87 @@ it("holds autoplay when the primary control advances the day", async () => {
   expect(useSandbox.getState().playing).toBe(false);
   expect(useSandbox.getState().day).toBe(before + 1);
   useSandbox.setState({ autoPause: true });
+});
+
+it("gates advance on a stamped decision, then names the next beat", () => {
+  useSandbox.getState().start(PRESETS.canon);
+  const event: EventRecord = {
+    id: "gate-event",
+    day: 0,
+    level: 2,
+    title: "ER overwhelmed",
+    body: "",
+    severity: "danger",
+    actions: ["surge-beds"],
+  };
+  useSandbox.setState({
+    events: [event],
+    dossierEvent: "gate-event",
+    day: 0,
+    resolutions: [],
+  });
+  render(<CommandBar />);
+  const advance = screen.getByRole("button", { name: /advance day/i });
+  expect(advance).toBeDisabled();
+
+  act(() =>
+    useSandbox.setState({
+      resolutions: [
+        {
+          kind: "order",
+          key: "gate-order",
+          directiveId: "surge-beds",
+          day: 0,
+          level: 2,
+          label: "Surge hospital beds",
+          eventId: "gate-event",
+          trustTarget: "publicHealth",
+        },
+      ],
+    }),
+  );
+  const stamped = screen.getByRole("button", { name: /advance day/i });
+  console.log(
+    "STAMPED TEXT",
+    JSON.stringify(stamped.textContent),
+    "RES",
+    JSON.stringify(useSandbox.getState().resolutions.map((r) => ({ d: r.day, id: r.eventId }))),
+    "ENGINE",
+    useSandbox.getState().engine.day,
+  );
+  expect(stamped).toBeEnabled();
+  expect(stamped).toHaveTextContent(/ADVANCE · SWEEP D1/);
+
+  act(() => {
+    useSandbox.getState().engine.runTo(1);
+    useSandbox.setState({
+      day: 1,
+      threads: {
+        ...useSandbox.getState().threads,
+        scheduled: [
+          {
+            id: "gate-follow",
+            dueDay: 9,
+            flagId: "gate-flag",
+            title: "The ward writes back",
+            body: "",
+            severity: "info",
+            level: 2,
+          },
+        ],
+      },
+    });
+  });
+  expect(screen.getByRole("button", { name: /advance day/i })).toHaveTextContent(/ADVANCE · D9/);
+
+  act(() => useSandbox.setState({ runEnd: "horizon" }));
+  expect(screen.getByRole("button", { name: /rewind the run/i })).toHaveTextContent(/REWIND/);
+  useSandbox.setState({
+    runEnd: null,
+    dossierEvent: null,
+    resolutions: [],
+    threads: { ...useSandbox.getState().threads, scheduled: [] },
+  });
 });
 
 it("shows the date, day and speed controls", () => {
