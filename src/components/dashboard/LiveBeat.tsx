@@ -154,9 +154,13 @@ export function FileRecord() {
         <span className="text-muted-foreground tabular-nums">{record.total} entries</span>
       </div>
       {record.entries.length === 0 ? (
-        <p className="py-1 text-xs text-muted-foreground">
-          No earlier beat {"//"} the record starts here.
-        </p>
+        <div className="flex min-h-40 flex-col items-center justify-center gap-2 border border-border/40 py-6 text-center">
+          <span className="hud-meta hud-meta-sub">No earlier beat</span>
+          <p className="max-w-56 text-xs text-muted-foreground">
+            The record starts here. Every transmission you handle is filed below, one line a page,
+            until the run ends.
+          </p>
+        </div>
       ) : (
         <ol className="flex flex-col">
           {record.entries.map((entry) =>
