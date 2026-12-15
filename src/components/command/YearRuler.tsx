@@ -8,6 +8,7 @@ import {
   dayOfHour,
   nextStop,
   stampOf,
+  stopAhead,
   stopsOf,
   WATCH_SPANS,
   type WatchSpan,
@@ -131,6 +132,7 @@ export function YearRuler() {
     () => stopsOf({ events, resolutions, threads, day, horizon: HORIZON_DAYS }),
     [events, resolutions, threads, day],
   );
+  const aheadHour = stopAhead({ stops, from: headAbs, day, horizon: HORIZON_DAYS });
   const ahead = nextStop(stops, headAbs);
   const window = windowRange({
     anchor: headAbs,
@@ -270,7 +272,14 @@ export function YearRuler() {
   })();
 
   const nowLabel = stampOf(headAbs);
-  const nextLabel = ahead ? stampOf(ahead.absHour) : "END OF YEAR";
+  const nextLabel =
+    ahead !== null
+      ? stampOf(ahead.absHour)
+      : aheadHour !== null
+        ? aheadHour.kind === "midnight"
+          ? `D${String(day + 1).padStart(3, "0")} · 00:00`
+          : stampOf(aheadHour.absHour)
+        : "END OF YEAR";
   const windowLabel = `D${pad(dayOfHour(window.start) + 1, 3)}-D${pad(dayOfHour(window.end), 3)}`;
 
   return (

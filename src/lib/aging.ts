@@ -15,6 +15,8 @@ export interface Slip {
   /** The shift face of the received day, HH:MM. */
   received: string;
   ageDays: number;
+  /** The age at the head's hour, the tray's own count. */
+  ageHours: number;
   windowDays: number | null;
   deadlineDay: number | null;
   remainingDays: number | null;
@@ -32,6 +34,8 @@ export interface SlipInput {
   day: number;
   engineDay: number;
   level: number;
+  /** The head's hour inside the day; the age reads in hours. */
+  hour?: number;
 }
 
 /**
@@ -48,6 +52,7 @@ export function slipsOf({
   day,
   engineDay,
   level,
+  hour = 0,
 }: SlipInput): Slip[] {
   const resolved = new Map(resolutions.map((entry) => [entry.eventId, entry.day]));
   const slips: Slip[] = [];
@@ -58,6 +63,7 @@ export function slipsOf({
     if (issuedDay !== null && issuedDay < day - 2) continue;
     const window = responseWindow(event.day, event.deadlineDays, engineDay);
     const ageDays = Math.max(0, day - event.day);
+    const ageHours = Math.max(0, ageDays * 24 + hour - hourOf(event));
     const overdue = window?.closed === true && issuedDay === null;
     const disposition: SlipDisposition =
       issuedDay !== null
@@ -76,6 +82,7 @@ export function slipsOf({
       receivedDay: event.day,
       received: shiftTime(event.day, hourOf(event)),
       ageDays,
+      ageHours,
       windowDays: event.deadlineDays ?? null,
       deadlineDay: window?.deadlineDay ?? null,
       remainingDays: window?.remainingDays ?? null,

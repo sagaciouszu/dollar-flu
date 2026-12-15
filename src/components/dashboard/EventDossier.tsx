@@ -477,7 +477,7 @@ export function DecisionBank({ event }: { event: EventRecord }) {
       >
         <OrderLadder event={event} />
       </section>
-      <div className="bay-issue">
+      <div className="bay-issue wl-issue-slot">
         <IssueBar event={event} />
       </div>
     </div>

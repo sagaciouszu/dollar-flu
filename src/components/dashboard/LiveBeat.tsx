@@ -253,6 +253,7 @@ export function OrderLadder({ event }: { event: EventRecord }) {
   const reviewing = day < engine.day;
   const selected = actions.find((id) => id === selectedOrder) ?? actions[0] ?? null;
   const preview = selected === null ? null : previewDirective(selected, config);
+  const projection = useOrderProjection();
 
   if (level === 0 || event.level === 0) {
     return (
@@ -360,28 +361,106 @@ export function OrderLadder({ event }: { event: EventRecord }) {
                 <dt className="tracking-widest text-muted-foreground uppercase">Telegraph</dt>
                 <dd className="min-w-0 truncate text-foreground">{preview.label}</dd>
               </div>
-              <div className="grid grid-cols-1 gap-x-4 px-2 py-1 sm:grid-cols-2">
-                <div className="flex items-baseline justify-between gap-2 border-b border-border/30 py-0.5">
-                  <dt className="tracking-widest text-muted-foreground uppercase">Window</dt>
-                  <dd className="tabular-nums text-foreground">
-                    {windowClosed ? "Closed" : `D${window?.deadlineDay ?? event.day}`}
+              <div className="wl-tel-grid">
+                <div className="wl-tel-cell">
+                  <dt className="wl-tel-label">Rt</dt>
+                  <dd className="wl-tel-value tabular-nums">
+                    {projection.rtBefore === null || projection.rtAfter === null ? (
+                      <span className="wl-tel-same">NO CONTACT EFFECT</span>
+                    ) : (
+                      <>
+                        {projection.rtBefore.toFixed(2)} <span className="wl-tel-arrow">→</span>{" "}
+                        <span
+                          className={
+                            projection.rtAfter < projection.rtBefore ? "wl-tel-to" : "wl-tel-same"
+                          }
+                        >
+                          {projection.rtAfter.toFixed(2)}
+                        </span>
+                      </>
+                    )}
                   </dd>
                 </div>
-                <div className="flex items-baseline justify-between gap-2 border-b border-border/30 py-0.5">
-                  <dt className="tracking-widest text-muted-foreground uppercase">Commitment</dt>
-                  <dd className="text-foreground">
-                    {preview.permanent ? "Standing · cannot be re-decided" : "Measure · renewable"}
+                <div className="wl-tel-cell">
+                  <dt className="wl-tel-label">
+                    {projection.trustTarget === "publicHealth" ? "Public health" : "Government"}
+                  </dt>
+                  <dd className="wl-tel-value tabular-nums">
+                    {Math.round(
+                      (projection.trustTarget === "publicHealth"
+                        ? projection.publicHealthBefore
+                        : projection.governmentBefore) * 100,
+                    )}
+                    % <span className="wl-tel-arrow">→</span>{" "}
+                    <span
+                      className={
+                        (projection.trustTarget === "publicHealth"
+                          ? projection.publicHealthAfter
+                          : projection.governmentAfter) <
+                        (projection.trustTarget === "publicHealth"
+                          ? projection.publicHealthBefore
+                          : projection.governmentBefore)
+                          ? "wl-tel-warn"
+                          : "wl-tel-same"
+                      }
+                    >
+                      {Math.round(
+                        (projection.trustTarget === "publicHealth"
+                          ? projection.publicHealthAfter
+                          : projection.governmentAfter) * 100,
+                      )}
+                      %
+                    </span>
                   </dd>
                 </div>
-                <div className="flex items-baseline justify-between gap-2 border-b border-border/30 py-0.5">
-                  <dt className="tracking-widest text-muted-foreground uppercase">Cost</dt>
-                  <dd className="text-foreground">{preview.cost}</dd>
+                <div className="wl-tel-cell">
+                  <dt className="wl-tel-label">Strain</dt>
+                  <dd className="wl-tel-value tabular-nums">
+                    {Math.round(projection.strainBefore)} <span className="wl-tel-arrow">→</span>{" "}
+                    <span
+                      className={
+                        projection.strainAfter > projection.strainBefore
+                          ? "wl-tel-warn"
+                          : "wl-tel-same"
+                      }
+                    >
+                      {Math.round(projection.strainAfter)}
+                    </span>
+                  </dd>
                 </div>
+                <div className="wl-tel-cell">
+                  <dt className="wl-tel-label">Condition</dt>
+                  <dd className="wl-tel-value">
+                    <span className="wl-tel-same">{projection.conditionBefore.label}</span>{" "}
+                    <span className="wl-tel-arrow">→</span>{" "}
+                    <span
+                      className={
+                        projection.conditionAfter !== null &&
+                        projection.conditionAfter.id !== projection.conditionBefore.id
+                          ? "wl-tel-warn"
+                          : "wl-tel-same"
+                      }
+                    >
+                      {projection.conditionAfter?.label ?? projection.conditionBefore.label}
+                    </span>
+                  </dd>
+                </div>
+              </div>
+              <div className="wl-tel-fore">
+                <span>
+                  WINDOW <b>{windowClosed ? "CLOSED" : `D${window?.deadlineDay ?? event.day}`}</b>
+                </span>
+                <span>
+                  COMMITMENT{" "}
+                  <b>
+                    {preview.permanent ? "STANDING · CANNOT BE RE-DECIDED" : "MEASURE · RENEWABLE"}
+                  </b>
+                </span>
+                <span>
+                  COST <b>{preview.cost}</b>
+                </span>
                 {preview.disabledReason && (
-                  <div className="flex items-baseline justify-between gap-2 py-0.5 text-warning sm:col-span-2">
-                    <dt className="tracking-widest uppercase">Refused</dt>
-                    <dd>{preview.disabledReason}</dd>
-                  </div>
+                  <span className="wl-tel-refused">REFUSED {preview.disabledReason}</span>
                 )}
               </div>
             </dl>
@@ -449,7 +528,6 @@ export function IssueBar({ event }: { event: EventRecord }) {
   const issueDirective = useSandbox((s) => s.issueDirective);
   const actions = event.actions ?? [];
   const action = actions.find((id) => id === selectedOrder) ?? actions[0];
-  const projection = useOrderProjection();
   if (action === undefined || level === 0 || event.level === 0) return null;
   const preview = previewDirective(action, config);
   const resolution = resolutionOf(resolutions, event.id);
@@ -478,15 +556,6 @@ export function IssueBar({ event }: { event: EventRecord }) {
       <span className="hud-meta hud-meta-sub hidden shrink-0 sm:inline">
         {preview.permanent ? "Standing order" : "Measure"}
       </span>
-      {projection.line !== null && (
-        <span
-          data-testid="issue-preview"
-          className="w-full min-w-0 truncate font-data text-xs tracking-[0.04em] text-muted-foreground"
-          title={projection.line}
-        >
-          <span className="text-primary">PROJECTION</span> {projection.line}
-        </span>
-      )}
       {preview.permanent ? (
         <HoldButton
           variant="solid"

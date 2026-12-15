@@ -1,8 +1,11 @@
 import { BracketButton } from "@/components/shd/kit";
 import { SEVERITY_META } from "@/components/shd/kit/TransmissionFeed";
 import { type Slip, slipsOf } from "@/lib/aging";
+import { activeFlags } from "@/lib/threads";
 import { cn } from "@/lib/utils";
+import { hourOf } from "@/sim/time";
 import { useSandbox } from "@/store/sandbox";
+import { useWatch } from "@/store/watch";
 
 /** The tray's read of the run: every slip with its age, window and disposition. */
 export function useSlips(): Slip[] {
@@ -13,7 +16,8 @@ export function useSlips(): Slip[] {
   const day = useSandbox((s) => s.day);
   const engineDay = useSandbox((s) => s.engine.day);
   const level = useSandbox((s) => s.level);
-  return slipsOf({ events, resolutions, dossierEvent, openedEvents, day, engineDay, level });
+  const hour = useWatch((s) => s.hour);
+  return slipsOf({ events, resolutions, dossierEvent, openedEvents, day, engineDay, level, hour });
 }
 
 const DISP_TONE: Record<Slip["disposition"], string> = {
@@ -67,7 +71,7 @@ export function SlipRow({ slip, onOpen }: { slip: Slip; onOpen: () => void }) {
       <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 font-data text-xs text-muted-foreground">
         <span className="tracking-[0.04em]">REC {slip.received}</span>
         <span className={slip.overdue ? "text-destructive" : "text-primary"}>
-          AGE {slip.ageDays}D
+          AGE {slip.ageHours}H
         </span>
         {slip.windowDays !== null && (
           <span aria-hidden="true" className="window-bar w-12 shrink-0">
@@ -106,7 +110,6 @@ export function AgingTray({ className }: { className?: string }) {
   const slips = useSlips();
   const act = useSlipAction();
   const openArchive = useSandbox((s) => s.openArchive);
-  const unread = slips.filter((slip) => slip.disposition === "UNREAD").length;
   const escalated = slips.filter((slip) => slip.disposition === "ESCALATED").length;
   return (
     <section
@@ -114,11 +117,9 @@ export function AgingTray({ className }: { className?: string }) {
       aria-label="Aging tray"
       className={cn("flex min-h-0 flex-col", className)}
     >
-      <div className="flex items-baseline justify-between gap-2 border-b border-border bg-card px-2.5 py-1.5 font-data text-xs tracking-[0.08em] text-muted-foreground">
-        <span>
-          TRAY · <b className="font-normal text-foreground">{unread} UNREAD</b>
-        </span>
-        <span className={escalated > 0 ? "text-destructive" : undefined}>
+      <div className="wl-sec-head">
+        <span>TRAY · UNANSWERED</span>
+        <span className={escalated > 0 ? "wl-num text-destructive" : "wl-num"}>
           {escalated > 0 ? `${escalated} ESCALATED` : `${slips.length} ON FILE`}
         </span>
       </div>
@@ -139,7 +140,72 @@ export function AgingTray({ className }: { className?: string }) {
           slips.map((slip) => <SlipRow key={slip.key} slip={slip} onOpen={() => act(slip)} />)
         )}
       </div>
+      <PromiseQueue />
     </section>
+  );
+}
+
+/**
+ * The promised returns under the slips: each scheduled transmission with its
+ * hour, how far ahead it is, and GO to open it at that hour. A promise an
+ * order has precluded is struck in place, with the gate that closed it named.
+ */
+export function PromiseQueue() {
+  const scheduled = useSandbox((s) => s.threads.scheduled);
+  const threads = useSandbox((s) => s.threads);
+  const day = useSandbox((s) => s.day);
+  const hour = useWatch((s) => s.hour);
+  const openReturn = useWatch((s) => s.openReturn);
+  const active = new Set(activeFlags(threads, day).map((entry) => entry.id));
+  const headAbs = day * 24 + hour;
+  const ahead = scheduled
+    .map((entry) => {
+      const precluded =
+        (entry.requiresFlag !== undefined && !active.has(entry.requiresFlag)) ||
+        (entry.excludesFlag !== undefined && active.has(entry.excludesFlag));
+      return { entry, precluded, dueAbs: entry.dueDay * 24 + hourOf(entry) };
+    })
+    .sort((a, b) => a.dueAbs - b.dueAbs);
+  return (
+    <div className="wl-promises">
+      <div className="wl-sec-head">
+        <span>PROMISES</span>
+        <span className="wl-num">{ahead.length} AHEAD</span>
+      </div>
+      {ahead.length === 0 ? (
+        <div className="wl-empty">
+          <span>NONE</span>
+          <span>NO THREAD OPEN</span>
+        </div>
+      ) : (
+        ahead.map(({ entry, precluded, dueAbs }) => {
+          const left = dueAbs - headAbs;
+          const countdown = left <= 0 ? "DUE" : left < 24 ? `${left}H` : `${Math.ceil(left / 24)}D`;
+          return (
+            <div key={entry.id} className="wl-promise" data-precluded={precluded || undefined}>
+              <span className="wl-dia" aria-hidden="true">
+                ◇
+              </span>
+              <b>
+                D{String(entry.dueDay).padStart(3, "0")} · {String(hourOf(entry)).padStart(2, "0")}
+                :00
+              </b>
+              <span className="wl-promise-title">{entry.title}</span>
+              <span className="wl-countdown">{precluded ? "PRECLUDED" : countdown}</span>
+              {!precluded && (
+                <button
+                  type="button"
+                  className="wl-go"
+                  onClick={() => openReturn(`return-${entry.id}`, entry.flagId)}
+                >
+                  GO
+                </button>
+              )}
+            </div>
+          );
+        })
+      )}
+    </div>
   );
 }
 

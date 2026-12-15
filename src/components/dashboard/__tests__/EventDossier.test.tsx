@@ -42,12 +42,12 @@ it("shows the exact Rt move for a contact order and none for a capacity order", 
   const contact: EventRecord = { ...event, id: "e2", actions: ["close-schools"] };
   useSandbox.setState({ events: [contact], dossierEvent: "e2", focusedEvent: "e2", day: 1 });
   const first = render(<EventHero event={contact} />);
-  expect(screen.getByTestId("issue-preview").textContent).toMatch(/\d\.\d\d → \d\.\d\d/);
+  expect(screen.getByTestId("telegraph").textContent).toMatch(/\d\.\d\d → \d\.\d\d/);
   first.unmount();
 
   useSandbox.setState({ events: [event], dossierEvent: "e1", focusedEvent: "e1", day: 1 });
   render(<EventHero event={event} />);
-  expect(screen.getByTestId("issue-preview").textContent).not.toMatch(/\d\.\d\d → \d\.\d\d/);
+  expect(screen.getByTestId("telegraph").textContent).not.toMatch(/\d\.\d\d → \d\.\d\d/);
 });
 
 it("always offers Hold with its consequence", () => {
