@@ -93,7 +93,9 @@ function RecordLine({ entry, onOpen }: { entry: BeatEntry; onOpen: () => void })
         : entry.kind.toUpperCase();
   const body = (
     <>
-      <span className="shrink-0 tabular-nums text-muted-foreground">D{entry.day}</span>
+      <span className="shrink-0 tabular-nums text-muted-foreground">
+        D{entry.day} {shiftTime(entry.day, entry.hour)}
+      </span>
       <span className="shrink-0 text-muted-foreground">{kind}</span>
       <span className="min-w-0 flex-1 truncate text-foreground">{entry.title}</span>
       <span
@@ -177,7 +179,9 @@ export function FileRecord() {
                 className="flex flex-col gap-1 border-b border-border/60 py-1 last:border-b-0"
               >
                 <div className="flex min-w-0 items-baseline gap-2 text-xs">
-                  <span className="shrink-0 tabular-nums text-muted-foreground">D{entry.day}</span>
+                  <span className="shrink-0 tabular-nums text-muted-foreground">
+                    D{entry.day} {shiftTime(entry.day, entry.hour)}
+                  </span>
                   <span className="shrink-0 text-primary">ECHO</span>
                   <span className="min-w-0 flex-1 truncate text-foreground">{entry.title}</span>
                   <span data-figure className="shrink-0 font-data text-xs text-muted-foreground">

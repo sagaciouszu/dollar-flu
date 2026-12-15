@@ -256,7 +256,9 @@ export function buildSessionTape(input: SessionTapeInput): SessionTapeModel {
     pips,
     arcs,
     head,
-    next: pips.find((pip) => pip.day > headDay) ?? null,
+    next:
+      pips.find((pip) => pip.day > headDay || (pip.day === headDay && pip.hour > head.hour)) ??
+      null,
     openEchoes: threads.scheduled.length,
     horizon,
     queue: {

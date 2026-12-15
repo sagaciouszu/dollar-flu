@@ -1,5 +1,6 @@
 import { eventKey } from "@/lib/event-key";
 import type { ThreadState } from "@/lib/threads";
+import { defaultHour, hourOf } from "@/sim/time";
 import type { EventRecord } from "@/sim/types";
 
 /**
@@ -28,6 +29,7 @@ export interface EchoSlip {
 export interface BeatEntry {
   id: string;
   day: number;
+  hour: number;
   kind: BeatKind;
   title: string;
   /** The one figure a record line carries. */
@@ -138,6 +140,7 @@ export function buildFileRecord(input: FileRecordInput): FileRecordModel {
     candidates.push({
       id: `event-${key}-${event.day}`,
       day: event.day,
+      hour: hourOf(event),
       kind: "transmission",
       title: event.title,
       figure: `LVL ${event.level}`,
@@ -151,6 +154,7 @@ export function buildFileRecord(input: FileRecordInput): FileRecordModel {
     candidates.push({
       id: `decision-${resolution.eventId}-${resolution.day}`,
       day: resolution.day,
+      hour: source ? hourOf(source) : defaultHour(resolution.eventId),
       kind: resolution.kind,
       title: resolution.label,
       figure:
@@ -168,6 +172,7 @@ export function buildFileRecord(input: FileRecordInput): FileRecordModel {
     candidates.push({
       id: `echo-${entry.id}`,
       day: entry.day,
+      hour: hourOf(entry),
       kind: "echo",
       title: entry.title,
       figure: "RETURNED",
@@ -181,6 +186,7 @@ export function buildFileRecord(input: FileRecordInput): FileRecordModel {
     candidates.push({
       id: `precluded-${entry.id}`,
       day: entry.day,
+      hour: hourOf(entry),
       kind: "precluded",
       title: entry.title,
       figure: "STRUCK",
@@ -191,7 +197,11 @@ export function buildFileRecord(input: FileRecordInput): FileRecordModel {
   }
 
   candidates.sort(
-    (a, b) => a.day - b.day || KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || a.id.localeCompare(b.id),
+    (a, b) =>
+      a.day - b.day ||
+      a.hour - b.hour ||
+      KIND_ORDER[a.kind] - KIND_ORDER[b.kind] ||
+      a.id.localeCompare(b.id),
   );
 
   const newestEcho = [...candidates]
