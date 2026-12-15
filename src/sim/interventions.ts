@@ -70,6 +70,10 @@ const VACCINE_KINDS: ReadonlySet<InterventionKind> = new Set([
   "mandatoryVax",
 ]);
 
+export function clampVaccineEfficacy(value: number | undefined): number {
+  return Math.max(0, Math.min(1, value ?? 1));
+}
+
 export function combinedModifier(
   config: RunConfig,
   day: number,
@@ -80,7 +84,7 @@ export function combinedModifier(
     if (entry.kind === exclude) continue;
     const rawStrength = Math.max(0, Math.min(1, entry.strength));
     const vaccineScale = VACCINE_KINDS.has(entry.kind)
-      ? Math.max(0, Math.min(1, config.params.vaccineEfficacy ?? 1))
+      ? clampVaccineEfficacy(config.params.vaccineEfficacy)
       : 1;
     const strength = rawStrength * vaccineScale;
     const decay =

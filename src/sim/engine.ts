@@ -4,7 +4,12 @@ import { AGGREGATE_IDS, emptyEpi, sumLeaves } from "@/sim/aggregate";
 import { surgedCapacityPer100k, surgeOf } from "@/sim/capacity";
 import { stepPatch } from "@/sim/disease";
 import { type EventContext, type EventDef, type EventMemory, evaluateEvents } from "@/sim/events";
-import { activeInterventions, activeModifiers, combinedModifier } from "@/sim/interventions";
+import {
+  activeInterventions,
+  activeModifiers,
+  clampVaccineEfficacy,
+  combinedModifier,
+} from "@/sim/interventions";
 import { cashPressureFactor, cashRelieved } from "@/sim/money";
 import { resolveTrust, type TrustTarget } from "@/sim/resources";
 import { type Attribution, attribution, patchRt } from "@/sim/rt";
@@ -121,7 +126,7 @@ export class OutbreakEngine {
       trustPublicHealth: resolveTrust(this.config, "medical"),
       entries,
       vaccineReleased: entries.some((entry) => entry.kind === "massVax"),
-      vaccineEfficacy: this.config.params.vaccineEfficacy ?? 1,
+      vaccineEfficacy: clampVaccineEfficacy(this.config.params.vaccineEfficacy),
       worldActiveDelta,
       worldActiveCasesFalling: worldActiveDelta < 0,
       recentlyEndedEntries: this.interventions.filter(
@@ -235,16 +240,29 @@ export class OutbreakEngine {
       (acc, id) => acc + (this.tree.nodes.get(id)?.population ?? 0),
       0,
     );
-    let remaining = this.config.initialInfections;
-    for (const id of nycLeaves) {
+    const seedTotal = this.config.initialInfections;
+    const quotas = nycLeaves.map((id) => {
       const share = total > 0 ? (this.tree.nodes.get(id)?.population ?? 0) / total : 0;
-      const count = Math.round(this.config.initialInfections * share);
+      return { id, exact: seedTotal * share };
+    });
+    const counts = new Map(quotas.map((quota) => [quota.id, Math.floor(quota.exact)]));
+    let remaining = seedTotal - [...counts.values()].reduce((acc, count) => acc + count, 0);
+    const byRemainder = quotas
+      .slice()
+      .sort((a, b) => (b.exact % 1) - (a.exact % 1) || a.id.localeCompare(b.id));
+    for (const quota of byRemainder) {
+      if (remaining <= 0) break;
+      counts.set(quota.id, (counts.get(quota.id) ?? 0) + 1);
+      remaining -= 1;
+    }
+    for (const id of nycLeaves) {
       const state = this.patches.get(id);
       if (!state) continue;
+      const count = counts.get(id) ?? 0;
       const placed = Math.min(count, Math.max(0, state.s));
       state.i[0] += placed;
       state.s -= placed;
-      remaining -= placed;
+      remaining += count - placed;
     }
     if (remaining > 0 && nycLeaves.length > 0) {
       const largest = nycLeaves.reduce((best, id) =>
@@ -272,10 +290,6 @@ export class OutbreakEngine {
   setInterventions(interventions: Intervention[]): void {
     this.interventions = [...interventions];
     this.config = { ...this.config, interventions: [...interventions] };
-  }
-
-  setTrust(trust: number): void {
-    this.config = { ...this.config, trust: Math.max(0, Math.min(1, trust)) };
   }
 
   setTrustReservoir(target: TrustTarget, value: number): void {

@@ -156,7 +156,7 @@ function keepHubRoutes(
     const [, a, b] = pair;
     const countA = kept.get(a) ?? 0;
     const countB = kept.get(b) ?? 0;
-    if (countA >= maxRoutesPerNode && countB >= maxRoutesPerNode) continue;
+    if (countA >= maxRoutesPerNode || countB >= maxRoutesPerNode) continue;
     kept.set(a, countA + 1);
     kept.set(b, countB + 1);
     out.push(pair);

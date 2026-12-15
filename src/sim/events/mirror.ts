@@ -169,7 +169,7 @@ export const MIRROR_EVENTS: EventDef[] = [
       { label: "States hit", value: `${countPatches(ctx, "US")}` },
     ],
     lore: "The signature left New York before the city had a name for it. The states that report it now are reporting a week that has already happened.",
-    actions: ["suspend-intl-travel"],
+    actions: ["suspend-intl-travel", "quarantine-arrivals"],
   },
   {
     id: "ring-vax",

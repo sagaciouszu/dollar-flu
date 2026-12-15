@@ -29,6 +29,17 @@ it("builds a symmetric matrix", () => {
   expect(m.get("GB")?.get("US")).toBeCloseTo(pair!, 6);
 });
 
+it("caps routes per node", () => {
+  const t = tree();
+  const m = buildTravelMatrix(t, 0, patchCentroids(t), {
+    totalDailyTravelers: 1_000_000,
+    maxRoutesPerNode: 2,
+  });
+  for (const [id, row] of m) {
+    expect([...row.values()].filter((flow) => flow > 0).length, id).toBeLessThanOrEqual(2);
+  }
+});
+
 it("travel conserves every compartment", () => {
   const t = tree();
   const states = new Map(

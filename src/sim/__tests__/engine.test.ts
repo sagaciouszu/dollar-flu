@@ -100,3 +100,17 @@ it("seeds the chosen patch", () => {
   const mn = engine.patchState("US-NY-NYC-MN");
   expect(mn.i.reduce((a, b) => a + b, 0)).toBe(0);
 });
+
+it("seeds exactly the configured infections across the NYC leaves", () => {
+  const tree = buildPatchTree(POPULATION_ROWS, PATCH_META);
+  const boroughs = ["MN", "BX", "BK", "QN", "SI"] as const;
+  for (const initialInfections of [10, 100, 1_000]) {
+    const engine = new OutbreakEngine(tree, { ...TEST_CONFIG, initialInfections });
+    const total = boroughs.reduce(
+      (sum, borough) =>
+        sum + engine.patchState(`US-NY-NYC-${borough}`).i.reduce((a, b) => a + b, 0),
+      0,
+    );
+    expect(total).toBe(initialInfections);
+  }
+});

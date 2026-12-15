@@ -43,7 +43,7 @@ export const MEASURES: Record<InterventionKind, MeasureDef> = {
     evidence: {
       provenance: "research",
       confidence: "medium",
-      source: ".research/human-behaviour.md (NPI evidence)",
+      source: "docs/research/pandemic-measures/02-npi-effectiveness.md",
       note: "Separate known cases and their contacts so they cannot pass the virus on.",
     },
   },
@@ -56,7 +56,7 @@ export const MEASURES: Record<InterventionKind, MeasureDef> = {
     evidence: {
       provenance: "research",
       confidence: "medium",
-      source: ".research/human-behaviour.md (NPI evidence)",
+      source: "docs/research/pandemic-measures/02-npi-effectiveness.md",
       note: "Vaccinate contacts around each known case; one-off vaccination holds.",
     },
   },
@@ -69,7 +69,7 @@ export const MEASURES: Record<InterventionKind, MeasureDef> = {
     evidence: {
       provenance: "research",
       confidence: "medium",
-      source: ".research/human-behaviour.md (NPI evidence)",
+      source: "docs/research/pandemic-measures/02-npi-effectiveness.md",
       note: "Vaccinate the general population at scale; one-off vaccination holds.",
     },
   },
@@ -82,8 +82,8 @@ export const MEASURES: Record<InterventionKind, MeasureDef> = {
     evidence: {
       provenance: "research",
       confidence: "medium",
-      source: ".research/human-behaviour.md (NPI evidence)",
-      note: "Compulsory coverage removes susceptibility by force. Modelled under voluntary mass vaccination because refusal and evasion persist.",
+      source: "docs/research/pandemic-measures/02-npi-effectiveness.md",
+      note: "Compulsory coverage removes susceptibility by force. A separate 30% contact cut that stacks with mass vaccination; refusal and evasion persist.",
     },
   },
   schoolClosure: {
@@ -95,7 +95,7 @@ export const MEASURES: Record<InterventionKind, MeasureDef> = {
     evidence: {
       provenance: "research",
       confidence: "high",
-      source: ".research/human-behaviour.md (NPI evidence)",
+      source: "docs/research/pandemic-measures/02-npi-effectiveness.md",
       note: "38% Rt reduction (schools + universities closed) [16-54].",
     },
   },
@@ -108,7 +108,7 @@ export const MEASURES: Record<InterventionKind, MeasureDef> = {
     evidence: {
       provenance: "research",
       confidence: "medium",
-      source: ".research/human-behaviour.md (NPI evidence)",
+      source: "docs/research/pandemic-measures/02-npi-effectiveness.md",
       note: "18% for high-risk businesses, 27% for most non-essential ones.",
     },
   },
@@ -122,7 +122,7 @@ export const MEASURES: Record<InterventionKind, MeasureDef> = {
     evidence: {
       provenance: "research",
       confidence: "medium",
-      source: ".research/human-behaviour.md (NPI evidence)",
+      source: "docs/research/pandemic-measures/02-npi-effectiveness.md",
       note: "~40% wearer efficacy; mandates cut 8-week incidence 29-43%. Mask wearing rose while distancing fell (05 3.1).",
     },
   },
@@ -253,7 +253,7 @@ export const MEASURES: Record<InterventionKind, MeasureDef> = {
     evidence: {
       provenance: "research",
       confidence: "medium",
-      source: ".research/human-behaviour.md (travel)",
+      source: "docs/research/pandemic-measures/04-mobility-travel.md",
       note: "No direct contact effect; slows spread to new cities on the travel stage.",
     },
   },
@@ -266,7 +266,7 @@ export const MEASURES: Record<InterventionKind, MeasureDef> = {
     evidence: {
       provenance: "research",
       confidence: "medium",
-      source: ".research/human-behaviour.md (travel)",
+      source: "docs/research/pandemic-measures/04-mobility-travel.md",
       note: "No direct contact effect; slows seeding of new countries on the travel stage.",
     },
   },
@@ -305,7 +305,7 @@ export const MEASURES: Record<InterventionKind, MeasureDef> = {
     evidence: {
       provenance: "research",
       confidence: "medium",
-      source: ".research/human-behaviour.md (NPI evidence)",
+      source: "docs/research/pandemic-measures/02-npi-effectiveness.md",
       note: "Add beds, staff and equipment so hospitals cope for longer; no contact effect.",
     },
   },
@@ -318,7 +318,7 @@ export const MEASURES: Record<InterventionKind, MeasureDef> = {
     evidence: {
       provenance: "placeholder",
       confidence: "low",
-      source: ".research/human-behaviour.md (1933 bank holiday; Greece 2015)",
+      source: "docs/research/pandemic-measures/05-civic-response.md",
       note: "Mostly narrative: branches, queues and armoured carriers. Kept weak on purpose. Retained as placeholder after the 2026-12-10 balance pass: the corpus gives confidence-event evidence (1933 hoarding +33%) but no contact-reduction estimate for a bank holiday; 08-game-mapping §2 keeps the current value.",
     },
   },
@@ -331,7 +331,7 @@ export const MEASURES: Record<InterventionKind, MeasureDef> = {
     evidence: {
       provenance: "research",
       confidence: "low",
-      source: ".research/human-behaviour.md (banking cascade)",
+      source: "docs/research/pandemic-measures/05-civic-response.md",
       note: "Confidence only; it has no direct contact effect.",
     },
   },
