@@ -106,6 +106,7 @@ describe("balance table", () => {
     // Calibrated in the 2026-12-10 balance pass where the corpus names the number.
     expect(ids).not.toContain("preset.canon.vaccineEfficacy");
     expect(ids).not.toContain("preset.canon.initialImmuneFraction");
+    expect(ids).not.toContain("preset.canon.presymptomaticInfectiousness");
     expect(ids).not.toContain("preset.canon.hospDays");
     expect(ids).not.toContain("preset.extrapolated.r0");
     expect(ids).not.toContain("preset.extrapolated.cfr");

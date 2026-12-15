@@ -116,6 +116,12 @@ const PRESET_EVIDENCE: Record<string, EvidenceRef> = {
     confidence: "medium",
     source: "Wiki: 5% of the population is genetically immune (00-green-poison §2)",
   },
+  "canon.presymptomaticInfectiousness": {
+    provenance: "canon",
+    confidence: "medium",
+    source:
+      "Canon: Green Poison is infectious during incubation; 0.3 is the share of symptomatic infectiousness credited before symptoms",
+  },
   "canon.vaccineEfficacy": {
     provenance: "canon",
     confidence: "high",

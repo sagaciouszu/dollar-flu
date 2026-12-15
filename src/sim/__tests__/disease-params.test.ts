@@ -163,9 +163,10 @@ describe("vaccineEfficacy", () => {
 });
 
 describe("canon preset and share schema", () => {
-  it("sets canon hospDays, initial immunity and zero vaccine efficacy", () => {
+  it("sets canon hospDays, initial immunity, presymptomatic share and zero vaccine efficacy", () => {
     expect(PRESETS.canon.params.hospDays).toBe(10);
     expect(PRESETS.canon.params.initialImmuneFraction).toBe(0.05);
+    expect(PRESETS.canon.params.presymptomaticInfectiousness).toBe(0.3);
     expect(PRESETS.canon.params.vaccineEfficacy).toBe(0);
     // Other presets leave the new params at their runtime defaults.
     expect(PRESETS.extrapolated.params.initialImmuneFraction).toBeUndefined();
