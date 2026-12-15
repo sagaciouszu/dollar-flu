@@ -325,4 +325,55 @@ describe("drawPixiMarkers", () => {
     drawPixiMarkers(input);
     expect(container.children.length).toBe(first);
   });
+
+  it("keeps every map label at its intended screen size at any zoom", () => {
+    const fit = 0.375;
+    const dpr = 2;
+    type TextChild = {
+      scale: { x: number };
+      options?: { text?: string; resolution?: number; style?: { fontSize?: number } };
+    };
+    type Glyph = { scale: { x: number }; children: TextChild[] };
+    const screenPx = (label: TextChild, glyph: Glyph, stage: number): number =>
+      stage * glyph.scale.x * label.scale.x * (label.options?.style?.fontSize ?? 0);
+    for (const k of [1, 3, 8]) {
+      const stage = fit * k;
+      const container = fakeContainer();
+      drawPixiMarkers({
+        container: container as unknown as Container,
+        data,
+        level: 2 as Level,
+        scale: stage,
+        zoom: k,
+        pixelRatio: dpr,
+        selected: null,
+      });
+      const hotspot = container.children[0] as unknown as Glyph;
+      const value = hotspot.children.find((child) => child.options?.text === "120");
+      expect(value).toBeTruthy();
+      expect(screenPx(value as TextChild, hotspot, stage)).toBeCloseTo(12, 5);
+      expect(value?.options?.resolution).toBeGreaterThanOrEqual(dpr);
+      const poi = container.children[2] as unknown as Glyph;
+      const name = poi.children.find((child) => child.options?.text);
+      if (name) {
+        expect(screenPx(name, poi, stage)).toBeCloseTo(12, 5);
+        expect(name.options?.resolution).toBeGreaterThanOrEqual(dpr);
+      }
+    }
+    const cluster = fakeContainer();
+    drawPixiMarkers({
+      container: cluster as unknown as Container,
+      data: clustered,
+      level: 1 as Level,
+      scale: fit * 8,
+      zoom: 8,
+      pixelRatio: dpr,
+      selected: null,
+    });
+    const group = cluster.children[1] as unknown as Glyph;
+    const count = group.children.find((child) => child.options?.text === "2");
+    expect(count).toBeTruthy();
+    expect(screenPx(count as TextChild, group, fit * 8)).toBeCloseTo(12, 5);
+    expect(count?.options?.resolution).toBeGreaterThanOrEqual(dpr);
+  });
 });

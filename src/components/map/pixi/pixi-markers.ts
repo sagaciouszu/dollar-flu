@@ -32,6 +32,8 @@ export interface PixiMarkersInput {
   scale: number;
   /** Shared map zoom, so markers grow with detail like the legend's samples. */
   zoom?: number;
+  /** Device pixels per CSS pixel, so text textures match their magnification. */
+  pixelRatio?: number;
   selected: PatchId | null;
   onSelect?: (id: PatchId) => void;
   /** Opens the milestone's event, the same action the SVG marker carries. */
@@ -157,6 +159,7 @@ function drawHotspots(input: PixiMarkersInput, inverse: number): void {
     if (detail === "full") {
       const label = new Text({
         text: formatCompact(spot.active),
+        resolution: input.pixelRatio ?? 1,
         style: new TextStyle({
           fontFamily: "Share Tech Mono, monospace",
           fontSize: HOTSPOT.labelPx,
@@ -165,6 +168,8 @@ function drawHotspots(input: PixiMarkersInput, inverse: number): void {
       });
       label.anchor.set(0, 0.5);
       label.position.set(ring + HOTSPOT.labelGap, 0);
+      // The glyph grows with zoom; the value stays at the 12px screen floor.
+      label.scale.set(1 / growth);
       glyph.addChild(label);
     }
     glyph.eventMode = "static";
@@ -236,6 +241,7 @@ function drawCluster(
   glyph.addChild(ring);
   const count = new Text({
     text: String(group.members.length),
+    resolution: input.pixelRatio ?? 1,
     style: new TextStyle({
       fontFamily: "Share Tech Mono, monospace",
       fontSize: 12,
@@ -347,6 +353,7 @@ function drawPois(input: PixiMarkersInput, inverse: number): void {
     if (side) {
       const label = new Text({
         text: poi.name,
+        resolution: input.pixelRatio ?? 1,
         style: new TextStyle({
           fontFamily: "Share Tech Mono, monospace",
           fontSize: POI_LABEL_PX,

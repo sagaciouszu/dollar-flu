@@ -308,6 +308,7 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
             level: current.level ?? 2,
             scale,
             zoom: current.view?.k ?? 1,
+            pixelRatio: app.renderer.resolution,
             selected: current.selected,
             onSelect: current.onSelect,
             onMilestoneSelect: current.onMilestoneSelect,
@@ -537,6 +538,7 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
         if (!text) {
           text = new Text({
             text: region.name,
+            resolution: app.renderer.resolution,
             style: new TextStyle({
               fontFamily: "Share Tech Mono, monospace",
               fontSize: 12,
