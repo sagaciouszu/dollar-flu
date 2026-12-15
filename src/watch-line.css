@@ -1321,3 +1321,25 @@
     padding-bottom: 64px;
   }
 }
+
+/* The band keeps one row's height at board width: the tray scrolls inside
+   its column instead of pushing the gate down the page. */
+@media (min-width: 1008px) {
+  .wl-tray-slot {
+    display: flex;
+    max-height: 184px;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .wl-tray-slot > section {
+    min-height: 0;
+    height: 100%;
+  }
+  .wl-tray-slot .slips-grid {
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .wl-tray-slot .wl-promises {
+    flex: none;
+  }
+}
