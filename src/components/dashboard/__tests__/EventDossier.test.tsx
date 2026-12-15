@@ -22,18 +22,18 @@ beforeEach(() => {
   useSandbox.setState({ events: [], dossierEvent: null, focusedEvent: null, day: 0 });
 });
 
-it("shows lore and issues a directive", () => {
+it("shows lore and issues a directive from the issue bar", () => {
   useSandbox.setState({ events: [event], dossierEvent: "e1", focusedEvent: "e1", day: 1 });
-  render(<DossierBody event={event} />);
+  render(<EventHero event={event} />);
   expect(screen.getByText(/first ward closures/)).toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: /surge hospital beds/i }));
+  fireEvent.click(screen.getByRole("button", { name: /issue · surge hospital beds/i }));
   expect(useSandbox.getState().config.interventions.some((i) => i.kind === "surge")).toBe(true);
 });
 
 it("closes the dossier after an order is issued and keeps the record", () => {
   useSandbox.setState({ events: [event], dossierEvent: "e1", focusedEvent: "e1", day: 1 });
-  render(<DossierBody event={event} />);
-  fireEvent.click(screen.getByRole("button", { name: /surge hospital beds/i }));
+  render(<EventHero event={event} />);
+  fireEvent.click(screen.getByRole("button", { name: /issue · surge hospital beds/i }));
   expect(useSandbox.getState().dossierEvent).toBeNull();
   expect(useSandbox.getState().resolutions).toHaveLength(1);
 });
@@ -41,13 +41,14 @@ it("closes the dossier after an order is issued and keeps the record", () => {
 it("shows the exact Rt move for a contact order and none for a capacity order", () => {
   const contact: EventRecord = { ...event, id: "e2", actions: ["close-schools"] };
   useSandbox.setState({ events: [contact], dossierEvent: "e2", focusedEvent: "e2", day: 1 });
-  const first = render(<DossierBody event={contact} />);
-  expect(first.container.textContent).toMatch(/RT \d\.\d\d → \d\.\d\d/);
+  const first = render(<EventHero event={contact} />);
+  expect(screen.getByTestId("telegraph").textContent).toMatch(/\d\.\d\d → \d\.\d\d/);
   first.unmount();
 
   useSandbox.setState({ events: [event], dossierEvent: "e1", focusedEvent: "e1", day: 1 });
-  const second = render(<DossierBody event={event} />);
-  expect(second.container.textContent).not.toMatch(/RT \d\.\d\d/);
+  render(<EventHero event={event} />);
+  expect(screen.getByTestId("telegraph").textContent).toMatch(/no contact effect/i);
+  expect(screen.getByTestId("telegraph").textContent).not.toMatch(/\d\.\d\d → \d\.\d\d/);
 });
 
 it("always offers Do nothing with its consequence", () => {
@@ -62,26 +63,26 @@ it("disables directives while reviewing a past day", () => {
   useSandbox.getState().advanceDays(5);
   // Re-pin the dossier after advancing: the step replaces the event list.
   useSandbox.setState({ events: [event], dossierEvent: "e1", focusedEvent: "e1", day: 1 });
-  render(<DossierBody event={event} />);
-  expect(screen.getByRole("button", { name: /surge hospital beds/i })).toBeDisabled();
+  render(<EventHero event={event} />);
+  expect(screen.getByRole("button", { name: /issue · surge hospital beds/i })).toBeDisabled();
 });
 
 it("counts the days left in the response window", () => {
   const urgent: EventRecord = { ...event, day: 1, deadlineDays: 2 };
   useSandbox.getState().advanceDays(2);
   useSandbox.setState({ events: [urgent], dossierEvent: "e1", focusedEvent: "e1" });
-  render(<DossierBody event={urgent} />);
+  render(<EventHero event={urgent} />);
   expect(screen.getByText(/1D LEFT/)).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: /surge hospital beds/i })).toBeEnabled();
+  expect(screen.getByRole("button", { name: /issue · surge hospital beds/i })).toBeEnabled();
 });
 
 it("closes the orders when the response window has passed but keeps the hold", () => {
   const urgent: EventRecord = { ...event, day: 1, deadlineDays: 2 };
   useSandbox.getState().advanceDays(4);
   useSandbox.setState({ events: [urgent], dossierEvent: "e1", focusedEvent: "e1" });
-  render(<DossierBody event={urgent} />);
+  render(<EventHero event={urgent} />);
   expect(screen.getByText(/WINDOW CLOSED/)).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: /surge hospital beds/i })).toBeDisabled();
+  expect(screen.getByRole("button", { name: /issue · surge hospital beds/i })).toBeDisabled();
   const hold = screen.getByRole("button", { name: /do nothing/i });
   expect(hold).toBeEnabled();
   fireEvent.click(hold);
@@ -144,8 +145,10 @@ it("requires a hold before issuing a permanent standing order", () => {
   try {
     const lockdown: EventRecord = { ...event, actions: ["order-lockdown"] };
     useSandbox.setState({ events: [lockdown], dossierEvent: "e1", focusedEvent: "e1", day: 1 });
-    render(<DossierBody event={lockdown} />);
-    const button = screen.getByRole("button", { name: /order a lockdown/i });
+    render(<EventHero event={lockdown} />);
+    const button = document.querySelector<HTMLButtonElement>('[data-hold-id="order-lockdown"]');
+    expect(button).not.toBeNull();
+    if (!button) return;
     // A click alone never commits an irreversible order.
     fireEvent.click(button);
     expect(useSandbox.getState().config.interventions.some((i) => i.kind === "lockdown")).toBe(
@@ -178,7 +181,7 @@ it("puts one full-width order card under the hero readout", () => {
   expect(screen.getByText("Cases")).toBeInTheDocument();
   expect(screen.getByText(/first ward closures/)).toBeInTheDocument();
   expect(screen.getAllByTestId("order-card")).toHaveLength(1);
-  expect(card).toContainElement(screen.getByRole("button", { name: /surge hospital beds/i }));
+  expect(card.querySelector('[data-order-id="surge-beds"]')).not.toBeNull();
 });
 
 it("keeps the whole event page in one reading column", () => {

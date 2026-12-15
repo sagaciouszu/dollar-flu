@@ -289,15 +289,16 @@
   display: none;
 }
 
-/* The middle-width status line: only between 600px and the 1008px board,
-   where neither the bar chip nor the right rail is the right home. */
+/* The status line below the board: the right rail is hidden there. At 320
+   it keeps the pending work (queue, promises); from 600 it carries every
+   resource chip; at the board the rail owns it. */
 .status-chip-row {
-  display: none;
+  display: flex;
 }
 
-@media (min-width: 600px) and (max-width: 1007.98px) {
+@media (min-width: 1008px) {
   .status-chip-row {
-    display: flex;
+    display: none;
   }
 }
 

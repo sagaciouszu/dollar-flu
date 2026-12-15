@@ -11,10 +11,17 @@ describe("keybindsFor", () => {
     const without = keybindsFor({ mapFocused: false, selected: null, hasOrders: false });
     expect(without.map((item) => item.key)).toContain("1-4");
   });
-  it("distinguishes holding the clock from holding an event", () => {
-    const items = keybindsFor({ mapFocused: false, selected: null, hasOrders: true });
-    expect(items.find((item) => item.key === "SPACE")?.label).toBe("HOLD CLOCK");
-    expect(items.find((item) => item.key === "0")?.label).toBe("HOLD EVENT");
+  it("teaches the live-beat grammar: advance, select, commit, rewind", () => {
+    const items = keybindsFor({
+      mapFocused: false,
+      selected: null,
+      hasOrders: true,
+      canRewind: true,
+    });
+    expect(items.find((item) => item.key === "SPACE")?.label).toBe("ADVANCE DAY");
+    expect(items.find((item) => item.key === "1-3")?.label).toBe("SELECT ORDER");
+    expect(items.find((item) => item.key === "ENTER")?.label).toBe("ISSUE / HOLD");
+    expect(items.find((item) => item.key === "R")?.label).toBe("REWIND");
   });
   it("names the escape action by context", () => {
     const focused = keybindsFor({ mapFocused: true, selected: "US-NY", hasOrders: false });

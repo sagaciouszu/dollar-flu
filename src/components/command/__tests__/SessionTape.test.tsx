@@ -142,9 +142,11 @@ it("answers queued for a future mark instead of opening it", () => {
   render(<SessionTape />);
   const pip = screen.getAllByTestId("tape-pip")[0];
   expect(pip.getAttribute("data-state")).toBe("future");
+  expect(pip.getAttribute("aria-label")).toMatch(/queued, awaiting sweep/i);
   fireEvent.click(pip);
   expect(useSandbox.getState().dossierEvent).toBeNull();
   expect(screen.getByTestId("tape-readout")).toHaveTextContent(/queued.*awaiting sweep/i);
+  expect(screen.getByTestId("tape-horizon")).toBeInTheDocument();
 });
 
 it("strikes a precluded echo", () => {

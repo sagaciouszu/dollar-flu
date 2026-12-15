@@ -115,6 +115,7 @@ it("jumps to the next horizon when nothing is queued nearby", async () => {
         delivered: [],
         closures: [],
         promises: [],
+        returns: [],
       },
     });
     render(<CommandBar />);

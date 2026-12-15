@@ -76,6 +76,20 @@ export interface ClosedTransmission {
   day: number;
 }
 
+/** One follow-up that arrived: what the echo names as its promise, door and record. */
+export interface ReturnRecord {
+  /** The transmission id, which is also the delivered event's suffix. */
+  id: string;
+  day: number;
+  title: string;
+  /** The branch flag the follow-up belongs to: the record it made. */
+  flagId: string;
+  /** The promise opened by this return, if a slot was free. */
+  promiseId?: string;
+  /** The flag that gated delivery, and whether it held the door open or shut. */
+  door?: { flagId: string; state: "held" | "closed" };
+}
+
 export interface ThreadState {
   flags: ChoiceFlag[];
   scheduled: ScheduledTransmission[];
@@ -85,6 +99,8 @@ export interface ThreadState {
   closures: ClosedTransmission[];
   /** Open obligations from delivered follow-ups; capped at MAX_ACTIVE_PROMISES. */
   promises: PromiseRecord[];
+  /** Delivered follow-ups, kept so the echo can name its promise, door and record. */
+  returns: ReturnRecord[];
 }
 
 export const EMPTY_THREADS: ThreadState = {
@@ -93,6 +109,7 @@ export const EMPTY_THREADS: ThreadState = {
   delivered: [],
   closures: [],
   promises: [],
+  returns: [],
 };
 
 export const MAX_ACTIVE_PROMISES = 3;
@@ -154,6 +171,7 @@ export function recordChoice(state: ThreadState, choice: ChoiceInput): ThreadSta
     delivered: state.delivered,
     closures: state.closures,
     promises: state.promises,
+    returns: state.returns,
   };
 }
 
@@ -225,6 +243,7 @@ export function deliverDue(state: ThreadState, day: number): DeliveryResult {
   const flags = new Map(state.flags.map((flag) => [flag.id, flag]));
   const active = new Set(activeFlags(state, day).map((flag) => flag.id));
   const promises = [...state.promises];
+  const returns = [...state.returns];
   const delivered: DeliveredTransmission[] = [];
   for (const transmission of deliverable) {
     let promise: PromiseRecord | undefined;
@@ -240,6 +259,20 @@ export function deliverDue(state: ThreadState, day: number): DeliveryResult {
       };
       promises.push(promise);
     }
+    const door =
+      transmission.requiresFlag !== undefined
+        ? { flagId: transmission.requiresFlag, state: "held" as const }
+        : transmission.excludesFlag !== undefined
+          ? { flagId: transmission.excludesFlag, state: "closed" as const }
+          : undefined;
+    returns.push({
+      id: transmission.id,
+      day,
+      title: transmission.title,
+      flagId: transmission.flagId,
+      ...(promise === undefined ? {} : { promiseId: promise.id }),
+      ...(door === undefined ? {} : { door }),
+    });
     delivered.push({ transmission, flag: flags.get(transmission.flagId), promise });
   }
   return {
@@ -269,6 +302,7 @@ export function deliverDue(state: ThreadState, day: number): DeliveryResult {
         }),
       ],
       promises,
+      returns,
     },
     delivered,
   };

@@ -6,25 +6,34 @@ export interface Keybind {
 export interface KeybindInput {
   mapFocused: boolean;
   selected: string | null;
-  /** Whether the open dossier carries orders, which take 1-3. */
+  /** Whether the open dossier carries orders, which take 1-3 and Enter. */
   hasOrders: boolean;
+  /** Whether the run has ended and R can rewind it in place. */
+  canRewind?: boolean;
 }
 
 /**
  * The one keybind list: the footer at sm+ and the keycap sheet below sm both
- * read it, so the shortcuts can never drift between them.
+ * read it, so the shortcuts can never drift between them. The grammar of the
+ * live beat: digits select an order, Enter commits it, Space advances, R
+ * rewinds an ended run.
  */
-export function keybindsFor({ mapFocused, selected, hasOrders }: KeybindInput): Keybind[] {
+export function keybindsFor({
+  mapFocused,
+  selected,
+  hasOrders,
+  canRewind = false,
+}: KeybindInput): Keybind[] {
   const orderKeys = hasOrders
     ? [
-        { key: "1-3", label: "ORDERS" },
-        { key: "0", label: "HOLD EVENT" },
-        { key: "4", label: "SPEED" },
+        { key: "1-3", label: "SELECT ORDER" },
+        { key: "ENTER", label: "ISSUE / HOLD" },
+        { key: "0", label: "HOLD · NO ORDER" },
       ]
     : [{ key: "1-4", label: "SPEED" }];
   return [
-    { key: "SPACE", label: "HOLD CLOCK" },
-    { key: "→", label: "STEP DAY" },
+    { key: "SPACE", label: hasOrders ? "ADVANCE DAY" : "HOLD CLOCK" },
+    ...(canRewind ? [{ key: "R", label: "REWIND" }] : []),
     ...orderKeys,
     mapFocused
       ? { key: "ESC", label: "EXIT FOCUS" }

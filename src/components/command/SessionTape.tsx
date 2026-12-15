@@ -292,11 +292,8 @@ export function SessionTape() {
           onClick={openHead}
           className="min-w-0 flex-1 truncate text-left outline-none transition-colors hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring"
         >
-          {readout ?? (
-            <>
-              Head <b className="font-normal text-foreground">D{head.day}</b>
-            </>
-          )}
+          Head <b className="font-normal text-foreground">D{head.day}</b>
+          {readout && <span className="text-muted-foreground"> · {readout}</span>}
         </button>
         <button
           type="button"

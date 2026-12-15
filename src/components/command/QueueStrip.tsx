@@ -15,10 +15,11 @@ const VISIBLE = 3;
  */
 export function QueueStrip() {
   const queue = useSandbox((s) => s.arrivalQueue);
+  const closures = useSandbox((s) => s.threads.closures);
   const revealArrival = useSandbox((s) => s.revealArrival);
   const dismissArrivals = useSandbox((s) => s.dismissArrivals);
 
-  if (queue.length === 0) {
+  if (queue.length === 0 && closures.length === 0) {
     return (
       <p className="font-data text-xs uppercase tracking-[0.14em] text-muted-foreground">
         Queue clear {"//"} no pending transmissions
@@ -37,14 +38,16 @@ export function QueueStrip() {
             {`NEXT ${next.length} OF ${queue.length}`}
           </span>
         )}
-        <BracketButton
-          size="sm"
-          variant="ghost"
-          className="ml-auto shrink-0"
-          onClick={dismissArrivals}
-        >
-          DISMISS
-        </BracketButton>
+        {queue.length > 0 && (
+          <BracketButton
+            size="sm"
+            variant="ghost"
+            className="ml-auto shrink-0"
+            onClick={dismissArrivals}
+          >
+            DISMISS
+          </BracketButton>
+        )}
       </div>
       <ol className="flex flex-col">
         {next.map((event) => {
@@ -77,6 +80,28 @@ export function QueueStrip() {
           );
         })}
       </ol>
+      {closures.length > 0 && (
+        <ul aria-label="Precluded transmissions" className="flex flex-col">
+          {closures.map((entry) => (
+            <li
+              key={`${entry.id}-${entry.day}`}
+              data-testid="queue-precluded"
+              className="flex min-w-0 items-baseline gap-2 border-b border-border/60 py-1 font-data text-xs uppercase tracking-[0.14em] text-muted-foreground last:border-b-0"
+            >
+              <span aria-hidden="true" className="shrink-0">
+                ✕
+              </span>
+              <span className="min-w-0 flex-1 truncate line-through decoration-muted-foreground/70">
+                {entry.title}
+              </span>
+              <span className="shrink-0 tabular-nums">PRECLUDED D{entry.day}</span>
+              <span className="min-w-0 max-w-40 truncate text-muted-foreground/70">
+                {entry.cause ?? "no cause on file"}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }

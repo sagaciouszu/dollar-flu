@@ -123,9 +123,9 @@ it("wraps the order card instead of scrolling sideways", () => {
   render(<EventHero event={ORDER_EVENT} />);
   const card = screen.getByTestId("order-card");
   expect(card.className).toContain("min-w-0");
-  const order = screen.getByRole("button", { name: /surge hospital beds/i });
-  expect(order.className).toContain("whitespace-normal");
-  expect(order.className).not.toContain("whitespace-nowrap");
+  const order = card.querySelector('[data-order-id="surge-beds"]');
+  expect(order?.className).toContain("whitespace-normal");
+  expect(order?.className).not.toContain("whitespace-nowrap");
 });
 
 it("keeps the hold shortcut target in the order card", () => {

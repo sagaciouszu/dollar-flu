@@ -148,6 +148,9 @@ it("closes the dossier after a digit order and keeps the record", () => {
   });
   render(<App />);
   fireEvent.keyDown(window, { key: "1" });
+  expect(useSandbox.getState().dossierEvent).not.toBeNull();
+  expect(useSandbox.getState().selectedOrder).toBe("surge-beds");
+  fireEvent.keyDown(window, { key: "Enter" });
   expect(useSandbox.getState().dossierEvent).toBeNull();
   expect(useSandbox.getState().resolutions).toHaveLength(1);
 });
@@ -209,6 +212,42 @@ it("closes the dossier after a hold shortcut", () => {
       .getState()
       .resolutions.some((entry) => entry.eventId === "digit-event" && entry.kind === "hold"),
   ).toBe(true);
+});
+
+it("advances the day with Space while a decision is open", () => {
+  useSandbox.getState().start(PRESETS.canon);
+  const digitEvent: EventRecord = {
+    id: "space-event",
+    day: 1,
+    level: 2,
+    patch: "US-NY-NYC-MN",
+    title: "ER overwhelmed",
+    body: "Beds are full.",
+    severity: "danger",
+    actions: ["surge-beds"],
+  };
+  useSandbox.setState({
+    events: [digitEvent],
+    dossierEvent: "space-event",
+    focusedEvent: "space-event",
+    day: 1,
+  });
+  render(<App />);
+  const before = useSandbox.getState().engine.day;
+  fireEvent.keyDown(window, { key: " " });
+  expect(useSandbox.getState().engine.day).toBe(before + 1);
+  useSandbox.getState().closeDossier();
+});
+
+it("rewinds an ended run in place with R", () => {
+  useSandbox.getState().start(PRESETS.canon);
+  useSandbox.getState().advanceDays(3);
+  useSandbox.setState({ runEnd: "horizon", verdictOpen: false });
+  render(<App />);
+  fireEvent.keyDown(window, { key: "r" });
+  expect(useSandbox.getState().day).toBe(0);
+  expect(useSandbox.getState().runEnd).toBeNull();
+  expect(useSandbox.getState().verdictOpen).toBe(false);
 });
 
 it("holds the clock with Space and resumes on the next press", () => {

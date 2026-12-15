@@ -1,0 +1,521 @@
+import { useMemo } from "react";
+import { BracketButton, HoldButton, Keycap, StatusTag } from "@/components/shd/kit";
+import { previewDirective, rtPreview } from "@/lib/choice";
+import { responseWindow } from "@/lib/deadline";
+import { type BeatEntry, buildFileRecord, type EchoSlip } from "@/lib/live-beat";
+import { cn } from "@/lib/utils";
+import { HORIZON_DAYS } from "@/sim/interventions";
+import type { EventRecord } from "@/sim/types";
+import { HOLD_STRAIN_COST, HOLD_TRUST_COST, resolutionOf, useSandbox } from "@/store/sandbox";
+
+/** One glyph per slip: a promise is a ring, a door a frame, a record a square. */
+const SLIP_GLYPH = {
+  PROMISE: "○",
+  DOOR: "▣",
+  RECORD: "■",
+  PRECLUDED: "✕",
+} as const;
+
+/**
+ * The NOW bracket: the one full-weight beat on the file. Everything older is
+ * a file record line, so the page never has two live transmissions at once.
+ */
+export function NowBracket({ day }: { day: number }) {
+  return (
+    <div
+      data-testid="now-bracket"
+      className="flex items-center gap-2 font-data text-xs tracking-widest uppercase"
+    >
+      <span className="border border-primary px-1 text-primary">NOW</span>
+      <span className="text-muted-foreground">D{day} · open file</span>
+    </div>
+  );
+}
+
+function EchoSlips({ slips }: { slips: EchoSlip[] }) {
+  return (
+    <div data-testid="echo-slips" className="grid gap-1 sm:grid-cols-2">
+      {slips.map((slip) => (
+        <span
+          key={slip.label + slip.value}
+          data-slip={slip.label}
+          data-struck={slip.struck ? "true" : undefined}
+          className={cn(
+            "flex min-w-0 flex-col gap-0.5 border border-border/60 px-2 py-1 font-data text-xs",
+            slip.struck ? "text-muted-foreground" : "text-foreground",
+          )}
+        >
+          <span className="flex items-center gap-1 tracking-widest uppercase">
+            <span aria-hidden="true">{SLIP_GLYPH[slip.label]}</span>
+            {slip.label}
+          </span>
+          <span
+            className={cn(
+              "min-w-0 break-words text-muted-foreground",
+              slip.struck && "line-through decoration-muted-foreground/70",
+            )}
+          >
+            {slip.value}
+          </span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function RecordLine({ entry, onOpen }: { entry: BeatEntry; onOpen: () => void }) {
+  const kind =
+    entry.kind === "transmission"
+      ? "TRANSMISSION"
+      : entry.kind === "echo" || entry.kind === "precluded"
+        ? "ECHO"
+        : entry.kind.toUpperCase();
+  const body = (
+    <>
+      <span className="shrink-0 tabular-nums text-muted-foreground">D{entry.day}</span>
+      <span className="shrink-0 text-muted-foreground">{kind}</span>
+      <span className="min-w-0 flex-1 truncate text-foreground">{entry.title}</span>
+      <span
+        data-figure
+        className={cn(
+          "shrink-0 font-data text-xs tabular-nums",
+          entry.kind === "precluded"
+            ? "line-through text-muted-foreground"
+            : "text-muted-foreground",
+        )}
+      >
+        {entry.figure}
+      </span>
+    </>
+  );
+  if (entry.openKey === null) {
+    return <span className="flex min-w-0 items-baseline gap-2 py-0.5 text-xs">{body}</span>;
+  }
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      className="flex w-full min-w-0 items-baseline gap-2 py-0.5 text-left text-xs transition-colors hover:text-primary focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
+    >
+      {body}
+    </button>
+  );
+}
+
+/**
+ * The file record: every earlier beat as one line - day, kind, title and one
+ * figure - with only the newest echo left open, carrying its promise, door and
+ * record slips and striking what it precluded. The tape keeps the run's
+ * shape; this is the file's own memory.
+ */
+export function FileRecord() {
+  const events = useSandbox((s) => s.events);
+  const resolutions = useSandbox((s) => s.resolutions);
+  const threads = useSandbox((s) => s.threads);
+  const day = useSandbox((s) => s.day);
+  const dossierEvent = useSandbox((s) => s.dossierEvent);
+  const openDossier = useSandbox((s) => s.openDossier);
+  const stepPrimary = useSandbox((s) => s.stepPrimary);
+  const record = useMemo(
+    () =>
+      buildFileRecord({
+        events,
+        resolutions,
+        threads,
+        day,
+        openEventKey: dossierEvent,
+      }),
+    [events, resolutions, threads, day, dossierEvent],
+  );
+
+  return (
+    <section
+      aria-label="File record"
+      data-testid="file-record"
+      className="flex flex-col gap-1 border-t border-border/60 pt-2"
+    >
+      <div className="flex items-baseline justify-between gap-2 font-data text-xs tracking-widest uppercase">
+        <span className="text-foreground">File record</span>
+        <span className="text-muted-foreground tabular-nums">{record.total} entries</span>
+      </div>
+      {record.entries.length === 0 ? (
+        <div className="flex flex-wrap items-center gap-2 py-1 text-xs text-muted-foreground">
+          <span>No earlier beat {"//"} the record starts here.</span>
+          <BracketButton size="sm" variant="bracket" onClick={stepPrimary}>
+            ADVANCE DAY
+          </BracketButton>
+        </div>
+      ) : (
+        <ol className="flex flex-col">
+          {record.entries.map((entry) =>
+            entry.expanded ? (
+              <li
+                key={entry.id}
+                data-testid="record-echo"
+                data-echo={entry.id}
+                className="flex flex-col gap-1 border-b border-border/60 py-1 last:border-b-0"
+              >
+                <div className="flex min-w-0 items-baseline gap-2 text-xs">
+                  <span className="shrink-0 tabular-nums text-muted-foreground">D{entry.day}</span>
+                  <span className="shrink-0 text-primary">ECHO</span>
+                  <span className="min-w-0 flex-1 truncate text-foreground">{entry.title}</span>
+                  <span data-figure className="shrink-0 font-data text-xs text-muted-foreground">
+                    {entry.figure}
+                  </span>
+                </div>
+                {entry.slips && <EchoSlips slips={entry.slips} />}
+              </li>
+            ) : (
+              <li key={entry.id} className="border-b border-border/40 last:border-b-0">
+                <RecordLine
+                  entry={entry}
+                  onOpen={() => entry.openKey && openDossier(entry.openKey)}
+                />
+              </li>
+            ),
+          )}
+        </ol>
+      )}
+      {record.hidden > 0 && (
+        <p className="font-data text-xs tracking-widest text-muted-foreground uppercase">
+          {record.hidden} earlier on the tape
+        </p>
+      )}
+      <div className="flex flex-wrap items-baseline justify-between gap-2 border-t border-border/40 pt-1 font-data text-xs tracking-widest text-muted-foreground uppercase">
+        <span>Tape start · D000 · net online</span>
+        <span>End of held record</span>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * The ending beat: the record's last line. The horizon is named and REWIND
+ * resets the run in place - the same page, no reload.
+ */
+export function EndingBeat() {
+  const runEnd = useSandbox((s) => s.runEnd);
+  const rewind = useSandbox((s) => s.rewind);
+  if (runEnd === null) return null;
+  const word = runEnd.toUpperCase();
+  return (
+    <section
+      aria-label="End of record"
+      data-testid="ending-beat"
+      className="flex flex-wrap items-center gap-x-3 gap-y-1 border border-border/60 px-2 py-1 font-data text-xs tracking-widest uppercase"
+    >
+      <span className="text-foreground">Run ended · {word}</span>
+      <span className="text-muted-foreground">Horizon D{HORIZON_DAYS} named</span>
+      <BracketButton
+        size="sm"
+        variant="bracket"
+        className="ml-auto"
+        aria-label="Rewind the run to its start"
+        onClick={rewind}
+      >
+        REWIND <Keycap>R</Keycap>
+      </BracketButton>
+    </section>
+  );
+}
+
+/**
+ * The one-telegraph ladder: every order is a row with its one-line price, and
+ * selecting a row shows a single priced table with its detail. The same
+ * number never appears three times - the row prices in words and percentages,
+ * the table owns the exact Rt move and the commitment.
+ */
+export function OrderLadder({ event }: { event: EventRecord }) {
+  const selectedOrder = useSandbox((s) => s.selectedOrder);
+  const selectOrder = useSandbox((s) => s.selectOrder);
+  const config = useSandbox((s) => s.config);
+  const day = useSandbox((s) => s.day);
+  const engine = useSandbox((s) => s.engine);
+  const resolutions = useSandbox((s) => s.resolutions);
+  const level = useSandbox((s) => s.level);
+  const actions = event.actions ?? [];
+  const resolution = resolutionOf(resolutions, event.id);
+  const issued = resolution?.kind === "order" ? resolution : undefined;
+  const held = resolution?.kind === "hold";
+  const window = responseWindow(event.day, event.deadlineDays, engine.day);
+  const windowClosed = window?.closed ?? false;
+  const reviewing = day < engine.day;
+  const selected = actions.find((id) => id === selectedOrder) ?? actions[0] ?? null;
+  const preview = selected === null ? null : previewDirective(selected, config);
+  const usState = engine.aggregate("US");
+  const usPopulation = engine.tree.nodes.get("US")?.population ?? 1;
+  const rt =
+    selected === null ? null : rtPreview(selected, config, engine.day, usState, usPopulation);
+
+  if (level === 0 || event.level === 0) {
+    return (
+      <p
+        data-testid="read-only-note"
+        className="border-t border-border/60 pt-2 font-data text-xs tracking-[0.14em] text-muted-foreground uppercase"
+      >
+        READ-ONLY {"//"} INTELLIGENCE
+      </p>
+    );
+  }
+
+  if (actions.length === 0 && !issued && !held && !reviewing) return null;
+
+  return (
+    <div
+      data-testid="order-card"
+      className="flex min-w-0 flex-col gap-2 border-t border-border/60 pt-2"
+    >
+      {actions.length > 0 && (
+        <div className="flex min-w-0 flex-col gap-2">
+          <div className="flex items-baseline justify-between gap-2 border-b border-border/60 pb-1">
+            <span className="hud-title text-sm font-semibold tracking-[0.2em] text-foreground uppercase">
+              Your move
+            </span>
+            <span className="hud-meta hud-meta-sub">
+              {issued ? "ORDER ISSUED" : held ? "HELD" : actions.length + " OPTIONS"}
+            </span>
+          </div>
+          {window && (
+            <div className="flex flex-wrap items-center gap-2">
+              <StatusTag
+                status={windowClosed ? "critical" : window.remainingDays <= 1 ? "alert" : "standby"}
+              >
+                {windowClosed
+                  ? "WINDOW CLOSED"
+                  : `RESPONSE WINDOW // ${window.remainingDays}D LEFT`}
+              </StatusTag>
+              <span className="text-xs text-muted-foreground">
+                {windowClosed
+                  ? "Orders can no longer be issued. The hold remains available."
+                  : `Order by day ${window.deadlineDay}.`}
+              </span>
+            </div>
+          )}
+          {(issued !== undefined || held) && (
+            <div className="flex items-center gap-2 py-2">
+              <StatusTag status={issued ? "nominal" : "standby"}>
+                {issued ? "ISSUED" : "HELD"}
+              </StatusTag>
+              <span className="hud-title min-w-0 truncate text-sm">
+                {issued?.label ?? "No order"}
+              </span>
+            </div>
+          )}
+          {issued === undefined && !held && (
+            <fieldset aria-label="Orders" className="m-0 flex min-w-0 flex-col border-0 p-0">
+              {actions.map((id, index) => {
+                const item = previewDirective(id, config);
+                const active = id === selected;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    data-order-id={id}
+                    aria-pressed={active}
+                    onClick={() => selectOrder(id)}
+                    className={cn(
+                      "flex min-w-0 flex-col gap-1 whitespace-normal border-b border-border/40 py-2 text-left transition-colors last:border-b-0 hover:bg-primary/5 focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none",
+                      active && "bg-primary/10",
+                    )}
+                  >
+                    <span className="flex min-w-0 items-center gap-2">
+                      <span
+                        aria-hidden="true"
+                        className="flex size-5 shrink-0 items-center justify-center border border-primary/50 font-data text-xs text-primary"
+                      >
+                        {index + 1}
+                      </span>
+                      <span className="hud-title min-w-0 flex-1 truncate text-sm text-primary">
+                        {item.label}
+                      </span>
+                      <span className="shrink-0 font-data text-xs tracking-widest text-muted-foreground uppercase">
+                        {item.permanent ? "Hold" : "Press"}
+                      </span>
+                    </span>
+                    <span
+                      data-price
+                      className="flex min-w-0 flex-wrap gap-x-2 font-data text-xs tracking-widest uppercase"
+                    >
+                      <span className="whitespace-normal text-foreground">{item.effect}</span>
+                      <span className="text-warning">{item.cost}</span>
+                      <span className="text-muted-foreground">{item.forecast}</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </fieldset>
+          )}
+          {selected !== null && preview !== null && issued === undefined && !held && (
+            <dl
+              data-testid="telegraph"
+              aria-label="Order telegraph"
+              className="flex flex-col border border-border/60 font-data text-xs"
+            >
+              <div className="flex items-baseline justify-between gap-2 border-b border-border/40 px-2 py-1">
+                <dt className="tracking-widest text-muted-foreground uppercase">Telegraph</dt>
+                <dd className="min-w-0 truncate text-foreground">{preview.label}</dd>
+              </div>
+              <div className="grid grid-cols-1 gap-x-4 px-2 py-1 sm:grid-cols-2">
+                <div className="flex items-baseline justify-between gap-2 border-b border-border/30 py-0.5">
+                  <dt className="tracking-widest text-muted-foreground uppercase">Rt</dt>
+                  <dd className="tabular-nums text-foreground">
+                    {rt ? `${rt.before.toFixed(2)} → ${rt.after.toFixed(2)}` : "No contact effect"}
+                  </dd>
+                </div>
+                <div className="flex items-baseline justify-between gap-2 border-b border-border/30 py-0.5">
+                  <dt className="tracking-widest text-muted-foreground uppercase">Window</dt>
+                  <dd className="tabular-nums text-foreground">
+                    {windowClosed ? "Closed" : `D${window?.deadlineDay ?? event.day}`}
+                  </dd>
+                </div>
+                <div className="flex items-baseline justify-between gap-2 border-b border-border/30 py-0.5">
+                  <dt className="tracking-widest text-muted-foreground uppercase">Commitment</dt>
+                  <dd className="text-foreground">
+                    {preview.permanent ? "Standing · irreversible" : "Measure · renewable"}
+                  </dd>
+                </div>
+                <div className="flex items-baseline justify-between gap-2 border-b border-border/30 py-0.5">
+                  <dt className="tracking-widest text-muted-foreground uppercase">Cost drawn</dt>
+                  <dd className="text-foreground">Trust reservoir</dd>
+                </div>
+                {preview.disabledReason && (
+                  <div className="flex items-baseline justify-between gap-2 py-0.5 text-warning sm:col-span-2">
+                    <dt className="tracking-widest uppercase">Refused</dt>
+                    <dd>{preview.disabledReason}</dd>
+                  </div>
+                )}
+              </div>
+            </dl>
+          )}
+          {reviewing && (
+            <p className="text-xs tracking-widest text-muted-foreground uppercase">
+              Past day. Return to live to issue.
+            </p>
+          )}
+        </div>
+      )}
+
+      {(issued || held || reviewing) && (
+        <div className="flex flex-wrap items-center gap-2">
+          <StatusTag status={issued ? "nominal" : "standby"}>
+            {issued ? "Issued" : held ? "Held" : "Reviewing"}
+          </StatusTag>
+          {reviewing && !issued && !held && <StatusTag status="standby">Past day</StatusTag>}
+        </div>
+      )}
+
+      {actions.length > 0 && issued === undefined && !held && (
+        <div className="flex min-w-0 flex-col gap-1 border-t border-border/60 pt-1">
+          <div className="flex items-center justify-between gap-2">
+            <BracketButton
+              variant="ghost"
+              size="sm"
+              className="h-auto min-h-7 min-w-0 shrink justify-start whitespace-normal px-0 py-1 text-left text-sm text-muted-foreground hover:text-foreground"
+              disabled={reviewing}
+              onClick={() => {
+                const state = useSandbox.getState();
+                state.closeDossier();
+                state.holdEvent(event.id);
+              }}
+            >
+              Do nothing
+            </BracketButton>
+            <Keycap>0</Keycap>
+          </div>
+          <span className="font-data text-xs tracking-widest text-muted-foreground uppercase">
+            No order {"//"} trust and strain still move {"//"} situation continues
+          </span>
+          <span className="text-xs text-muted-foreground">
+            {`Consequence: trust -${Math.round(HOLD_TRUST_COST * 100)}%, strain +${HOLD_STRAIN_COST}. The event is logged as held.`}
+          </span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * The mode-aware issue bar: it follows the selected order - press to issue a
+ * measure, hold Enter for a standing order - and it is pinned inside the file,
+ * above the keycaps, never fixed to the page.
+ */
+export function IssueBar({ event }: { event: EventRecord }) {
+  const selectedOrder = useSandbox((s) => s.selectedOrder);
+  const config = useSandbox((s) => s.config);
+  const day = useSandbox((s) => s.day);
+  const engine = useSandbox((s) => s.engine);
+  const resolutions = useSandbox((s) => s.resolutions);
+  const level = useSandbox((s) => s.level);
+  const closeDossier = useSandbox((s) => s.closeDossier);
+  const issueDirective = useSandbox((s) => s.issueDirective);
+  const actions = event.actions ?? [];
+  const action = actions.find((id) => id === selectedOrder) ?? actions[0];
+  if (action === undefined || level === 0 || event.level === 0) return null;
+  const preview = previewDirective(action, config);
+  const resolution = resolutionOf(resolutions, event.id);
+  const window = responseWindow(event.day, event.deadlineDays, engine.day);
+  const disabled =
+    day < engine.day ||
+    (window?.closed ?? false) ||
+    resolution !== undefined ||
+    preview.disabledReason !== null;
+  const issue = () => {
+    closeDossier();
+    issueDirective(action, {
+      eventId: event.id,
+      level: event.level,
+      patch: event.patch,
+      day: event.day,
+      deadlineDays: event.deadlineDays,
+    });
+  };
+  return (
+    <div
+      data-testid="issue-bar"
+      data-mode={preview.permanent ? "hold" : "press"}
+      className="sticky bottom-0 z-20 flex min-w-0 shrink-0 flex-wrap items-center gap-2 border-t border-border/60 bg-background/95 px-2 py-1 backdrop-blur"
+    >
+      <span className="hud-meta hud-meta-sub hidden shrink-0 sm:inline">
+        {preview.permanent ? "Standing order" : "Measure"}
+      </span>
+      {preview.permanent ? (
+        <HoldButton
+          variant="solid"
+          size="sm"
+          className="h-auto min-h-7 max-w-full whitespace-normal text-left"
+          data-hold-id={action}
+          disabled={disabled}
+          onConfirm={issue}
+          reason="A standing order changes the run's rules and cannot be re-decided. Hold to confirm."
+        >
+          {`Hold to issue · ${preview.label}`}
+        </HoldButton>
+      ) : (
+        <BracketButton
+          variant="solid"
+          size="sm"
+          className="h-auto min-h-7 max-w-full whitespace-normal text-left"
+          disabled={disabled}
+          onClick={issue}
+        >
+          {`Issue · ${preview.label}`}
+        </BracketButton>
+      )}
+      <span className="ml-auto flex shrink-0 items-center gap-1 font-data text-xs tracking-widest text-muted-foreground uppercase">
+        {preview.permanent ? "Hold" : "Press"}
+        <Keycap>ENTER</Keycap>
+      </span>
+      {disabled && (
+        <span className="w-full font-data text-xs tracking-widest text-warning uppercase">
+          {day < engine.day
+            ? "Past day · return to live"
+            : (window?.closed ?? false)
+              ? "Window closed"
+              : resolution !== undefined
+                ? "Decision recorded"
+                : preview.disabledReason}
+        </span>
+      )}
+    </div>
+  );
+}

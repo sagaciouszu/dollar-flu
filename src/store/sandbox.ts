@@ -204,8 +204,11 @@ export interface SandboxState extends RunState {
   focusEvent: (id: string | null) => void;
   /** Expanded intel dossier for an event; open pauses the run. */
   dossierEvent: string | null;
+  /** The order the ladder has selected: 1-3 select, Enter commits. */
+  selectedOrder: DirectiveId | null;
   openDossier: (id: string) => void;
   closeDossier: () => void;
+  selectOrder: (id: DirectiveId | null) => void;
   /** Archive overlay visibility/entry. UI-only: never part of a run config or share code. */
   archiveOpen: boolean;
   archiveEntry: string | null;
@@ -254,6 +257,8 @@ export interface SandboxState extends RunState {
   endRun: (reason: RunEndReason) => void;
   /** Close the run as abandoned and open the verdict. */
   abandonRun: () => void;
+  /** Reset the run to its start config in place, without a reload. */
+  rewind: () => void;
   /** Re-open the verdict after the run ended. */
   openVerdict: () => void;
   closeVerdict: () => void;
@@ -392,7 +397,11 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
     const openInterrupt = (event: EventRecord): void => {
       // Never yank an open dossier away from the player.
       if (get().dossierEvent !== null) return;
-      set({ dossierEvent: eventKey(event), focusedEvent: eventKey(event) });
+      set({
+        dossierEvent: eventKey(event),
+        focusedEvent: eventKey(event),
+        selectedOrder: event.actions?.[0] ?? null,
+      });
       if (event.patch) {
         get().selectPatch(event.patch);
         get().setLevel(levelForRegion(event.patch));
@@ -616,6 +625,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
       presetId: "canon",
       focusedEvent: null,
       dossierEvent: null,
+      selectedOrder: null,
       archiveOpen: false,
       archiveEntry: null,
       railTab: "dossier",
@@ -641,10 +651,12 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
           dossierEvent,
           focusedEvent: dossierEvent,
           railTab: "dossier",
+          selectedOrder: event?.actions?.[0] ?? null,
           arrivalQueue: get().arrivalQueue.filter((entry) => eventKey(entry) !== dossierEvent),
         });
       },
-      closeDossier: () => set({ dossierEvent: null }),
+      closeDossier: () => set({ dossierEvent: null, selectedOrder: null }),
+      selectOrder: (selectedOrder) => set({ selectedOrder }),
       openArchive: (id) => {
         get().pause();
         set({ archiveOpen: true, ...(id === undefined ? {} : { archiveEntry: id }) });
@@ -661,6 +673,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
           playing: false,
           held: false,
           detectedDay: null,
+          selectedOrder: null,
           presetId: id,
         });
       },
@@ -671,7 +684,13 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
           interventions: config.interventions.length,
           initialInfections: config.initialInfections,
         });
-        set({ ...freshRun(config), playing: false, held: false, detectedDay: null });
+        set({
+          ...freshRun(config),
+          playing: false,
+          held: false,
+          detectedDay: null,
+          selectedOrder: null,
+        });
       },
       play: () => {
         debugLog.debug("playback", "play");
@@ -772,6 +791,24 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         set({ runEnd: reason, verdictOpen: true, pendingEnd: null, playing: false });
       },
       abandonRun: () => get().endRun("abandoned"),
+      rewind: () => {
+        debugLog.info("run", "rewound in place");
+        set({
+          ...freshRun(get().initialConfig),
+          playing: false,
+          held: false,
+          detectedDay: null,
+          verdictOpen: false,
+          aftermath: false,
+          pendingEnd: null,
+          dossierEvent: null,
+          selectedOrder: null,
+          lastStep: null,
+          lastCallout: null,
+          lastArrivalKey: null,
+          arrivalQueue: [],
+        });
+      },
       openVerdict: () => {
         // Only an ended run has a verdict to show; the menu hides the item
         // before then, and this guard keeps a stray call harmless.
@@ -805,7 +842,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         const { dossierEvent, events } = get();
         const entry =
           dossierEvent === null ? undefined : events.find((e) => eventKey(e) === dossierEvent);
-        if (entry && target < entry.day) set({ dossierEvent: null });
+        if (entry && target < entry.day) set({ dossierEvent: null, selectedOrder: null });
       },
       advanceDays: (days) => advance(days),
       updateConfig: (partial) => {
@@ -824,6 +861,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
           playing: false,
           held: false,
           detectedDay: null,
+          selectedOrder: null,
           presetId: null,
         });
       },
@@ -856,7 +894,14 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
           ...config,
           params: { ...config.params, [key]: value },
         };
-        set({ ...freshRun(next), playing: false, held: false, detectedDay: null, presetId: null });
+        set({
+          ...freshRun(next),
+          playing: false,
+          held: false,
+          detectedDay: null,
+          selectedOrder: null,
+          presetId: null,
+        });
       },
       toggleIntervention: (kind, startDay) => {
         // A permanent measure is a one-way door: no toggle can undo it.
@@ -940,7 +985,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
           trustTarget,
         };
         commitConfig(priced);
-        set({ resolutions: [...resolutions, record] });
+        set({ resolutions: [...resolutions, record], selectedOrder: null });
         const branch = branchFor(directiveId);
         if (branch) get().recordThread(branch, day, source.eventId);
         get().resolveAfterDecision({ kind: "order", label: directive.label });
@@ -981,6 +1026,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
           playing: false,
           held: false,
           detectedDay: null,
+          selectedOrder: null,
           presetId: null,
         });
       },
@@ -1006,6 +1052,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
               label: "NO ORDER",
             },
           ],
+          selectedOrder: null,
         });
         commitConfig({ ...config, trustGovernment: trust, strain });
         get().resolveAfterDecision({ kind: "hold", label: "NO ORDER" });

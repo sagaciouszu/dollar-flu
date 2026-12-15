@@ -116,6 +116,7 @@ export function RunVerdict({ stats: injectedStats }: RunVerdictProps = {}) {
   const directives = useMemo(() => ordersOf(resolutions), [resolutions]);
   const archiveActivated = useArchiveActivated();
   const endRun = useSandbox((s) => s.endRun);
+  const rewind = useSandbox((s) => s.rewind);
   const dismissPendingEnd = useSandbox((s) => s.dismissPendingEnd);
   const closeVerdict = useSandbox((s) => s.closeVerdict);
   const continueAftermath = useSandbox((s) => s.continueAftermath);
@@ -230,6 +231,15 @@ export function RunVerdict({ stats: injectedStats }: RunVerdictProps = {}) {
                 CONTINUE IN AFTERMATH
               </BracketButton>
             ) : null}
+            <BracketButton
+              variant="bracket"
+              size="sm"
+              className="h-auto max-w-full whitespace-normal text-left"
+              aria-label="Rewind the run to its start"
+              onClick={rewind}
+            >
+              REWIND
+            </BracketButton>
             <BracketButton
               variant="bracket"
               size="sm"

@@ -13,4 +13,8 @@ export const HINTS = {
   trend: "Which way hospital use is moving since the last day.",
   directives:
     "Every measure in force right now, how long it has run and what it is doing. Temporary measures can be renewed or lifted in Controls; standing orders are permanent.",
+  queue:
+    "Transmissions waiting to be read. Opening one files it; the log keeps every event either way.",
+  promise:
+    "Obligations a delivered follow-up opened, each with an owner and a deadline. A promise is settled or renegotiated, never re-delivered.",
 } as const;

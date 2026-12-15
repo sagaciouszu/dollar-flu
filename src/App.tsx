@@ -96,6 +96,7 @@ function AppShell() {
   const selected = useSandbox((s) => s.selectedPatch);
   const day = useSandbox((s) => s.day);
   const dossierEventId = useSandbox((s) => s.dossierEvent);
+  const runEnd = useSandbox((s) => s.runEnd);
   const runEvents = useSandbox((s) => s.events);
   // With a decision open, 1-3 are orders and 4 is the only speed key left.
   const dossierRecord = dossierEventId
@@ -168,20 +169,22 @@ function AppShell() {
       }
       if (event.key === " ") {
         event.preventDefault();
-        // Space holds the clock, and the same key resumes it.
-        if (state.playing) state.hold();
+        // An open decision owns Space: it resolves the day. With no decision
+        // open, Space still holds the clock and the same key resumes it.
+        if (state.dossierEvent) state.stepPrimary();
+        else if (state.playing) state.hold();
         else state.play();
       } else if (event.key === "ArrowRight") {
         event.preventDefault();
         state.stepPrimary();
-      } else if (event.key >= "1" && event.key <= "4") {
-        const digit = Number(event.key);
+      } else if (event.key === "Enter") {
         const dossier = state.dossierEvent
           ? state.events.find((entry) => eventKey(entry) === state.dossierEvent)
           : undefined;
-        const action = digit <= 3 ? dossier?.actions?.[digit - 1] : undefined;
-        // An open dossier with orders takes 1-3 for its orders; 4 and any
-        // dossier without orders keep the speed shortcuts.
+        const action =
+          state.selectedOrder && dossier?.actions?.includes(state.selectedOrder)
+            ? state.selectedOrder
+            : dossier?.actions?.[0];
         if (dossier && action && state.level > 0 && dossier.level > 0) {
           event.preventDefault();
           const resolved = state.resolutions.some((entry) => entry.eventId === dossier.id);
@@ -190,8 +193,7 @@ function AppShell() {
           if (state.day >= state.engine.day && !resolved && !windowClosed) {
             if (previewDirective(action, state.config).permanent) {
               // An irreversible order never commits from a single keypress:
-              // the digit hands the gesture to the deck's hold control, which
-              // the player confirms by holding Enter or Space.
+              // Enter hands the gesture to the issue bar's hold control.
               document.querySelector<HTMLButtonElement>(`[data-hold-id="${action}"]`)?.focus();
             } else {
               // Close first so a new interrupt from the post-decision step can
@@ -206,9 +208,25 @@ function AppShell() {
               });
             }
           }
+        }
+      } else if (event.key >= "1" && event.key <= "4") {
+        const digit = Number(event.key);
+        const dossier = state.dossierEvent
+          ? state.events.find((entry) => eventKey(entry) === state.dossierEvent)
+          : undefined;
+        const action = digit <= 3 ? dossier?.actions?.[digit - 1] : undefined;
+        // An open dossier with orders takes 1-3 to select an order; 4 and any
+        // dossier without orders keep the speed shortcuts.
+        if (dossier && action && state.level > 0 && dossier.level > 0) {
+          event.preventDefault();
+          state.selectOrder(action);
           return;
         }
         state.setSpeed(speeds[digit - 1]);
+      } else if (event.key === "r" || event.key === "R") {
+        if (state.runEnd === null) return;
+        event.preventDefault();
+        state.rewind();
       } else if (event.key === "0") {
         const dossier = state.dossierEvent
           ? state.events.find((entry) => eventKey(entry) === state.dossierEvent)
@@ -286,7 +304,12 @@ function AppShell() {
         keys={
           <KeycapBar
             className="mt-auto hidden shrink-0 sm:flex"
-            items={keybindsFor({ mapFocused, selected, hasOrders: openOrders })}
+            items={keybindsFor({
+              mapFocused,
+              selected,
+              hasOrders: openOrders,
+              canRewind: runEnd !== null,
+            })}
             trailing={
               <Tooltip>
                 <TooltipTrigger

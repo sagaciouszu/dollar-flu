@@ -1,23 +1,12 @@
 import type { ReactNode } from "react";
 import { ChevronLeft, ChevronRight, Play, X } from "@/components/shd/icons";
-import {
-  BracketButton,
-  Dossier,
-  HoldButton,
-  Keycap,
-  Prose,
-  StatLine,
-  StatusTag,
-  TextLink,
-} from "@/components/shd/kit";
-import { previewDirective, rtPreview } from "@/lib/choice";
-import { responseWindow } from "@/lib/deadline";
+import { BracketButton, Dossier, Prose, StatLine, TextLink } from "@/components/shd/kit";
 import { eventKey } from "@/lib/event-key";
 import { levelForRegion } from "@/lib/regions";
-import { statusOfSeverity } from "@/lib/status";
 import { archiveById } from "@/sim/model/archive";
 import type { EventRecord, EventSeverity } from "@/sim/types";
-import { HOLD_STRAIN_COST, HOLD_TRUST_COST, resolutionOf, useSandbox } from "@/store/sandbox";
+import { useSandbox } from "@/store/sandbox";
+import { EndingBeat, FileRecord, IssueBar, NowBracket, OrderLadder } from "./LiveBeat";
 
 const ASSESSMENT: Record<EventSeverity, string> = {
   info: "informational - no immediate action required",
@@ -49,221 +38,7 @@ const PIVOTAL_IDS = new Set([
  * so the same anatomy serves the rail and the decision page hero.
  */
 export function OrderCard({ event }: { event: EventRecord }) {
-  const issueDirective = useSandbox((s) => s.issueDirective);
-  const resolutions = useSandbox((s) => s.resolutions);
-  const holdEvent = useSandbox((s) => s.holdEvent);
-  const config = useSandbox((s) => s.config);
-  const day = useSandbox((s) => s.day);
-  const engine = useSandbox((s) => s.engine);
-  const closeDossier = useSandbox((s) => s.closeDossier);
-  const level = useSandbox((s) => s.level);
-
-  // A displayed day behind the live engine day is a review of the past: the
-  // order would land at the wrong point in the run, so the store refuses it.
-  const reviewing = day < engine.day;
-  const actions = event.actions ?? [];
-  // The world level is intelligence only: no order surface, just the note.
-  if (level === 0 || event.level === 0) {
-    return (
-      <p
-        data-testid="read-only-note"
-        className="border-t border-border/60 pt-2 font-data text-xs uppercase tracking-[0.14em] text-muted-foreground"
-      >
-        READ-ONLY {"//"} INTELLIGENCE
-      </p>
-    );
-  }
-  // Every action's anatomy is computed once: effect, cost, forecast, commitment.
-  const previews = actions.map((id) => previewDirective(id, config));
-  // Exact immediate Rt move per option, on the live US aggregate.
-  const usState = engine.aggregate("US");
-  const usPopulation = engine.tree.nodes.get("US")?.population ?? 1;
-  const rtPreviews = actions.map((id) => rtPreview(id, config, engine.day, usState, usPopulation));
-  const resolution = resolutionOf(resolutions, event.id);
-  const issued = resolution?.kind === "order" ? resolution : undefined;
-  const held = resolution?.kind === "hold";
-  const window = responseWindow(event.day, event.deadlineDays, engine.day);
-  const windowClosed = window?.closed ?? false;
-  const orderClass =
-    "h-auto min-h-7 min-w-0 shrink justify-start whitespace-normal px-0 py-1 text-left text-sm text-primary hover:text-primary";
-
-  if (actions.length === 0 && !issued && !held && !reviewing) return null;
-
-  return (
-    <div
-      data-testid="order-card"
-      className="flex min-w-0 flex-col gap-2 border-t border-border/60 pt-2"
-    >
-      {actions.length > 0 && (
-        <div className="flex min-w-0 flex-col gap-2">
-          <div className="flex items-baseline justify-between gap-2 border-b border-border/60 pb-1">
-            <span className="hud-title text-sm font-semibold tracking-[0.2em] text-foreground uppercase">
-              Your move
-            </span>
-            <span className="hud-meta hud-meta-sub">
-              {issued ? "ORDER ISSUED" : held ? "HELD" : actions.length + " OPTIONS"}
-            </span>
-          </div>
-          {window && (
-            <div className="flex flex-wrap items-center gap-2">
-              <StatusTag
-                status={windowClosed ? "critical" : window.remainingDays <= 1 ? "alert" : "standby"}
-              >
-                {windowClosed
-                  ? "WINDOW CLOSED"
-                  : `RESPONSE WINDOW // ${window.remainingDays}D LEFT`}
-              </StatusTag>
-              <span className="text-xs text-muted-foreground">
-                {windowClosed
-                  ? "Orders can no longer be issued. The hold remains available."
-                  : `Order by day ${window.deadlineDay}.`}
-              </span>
-            </div>
-          )}
-          {(issued !== undefined || held) && (
-            <div className="flex items-center gap-2 py-2">
-              <StatusTag status={issued ? "nominal" : "standby"}>
-                {issued ? "ISSUED" : "HELD"}
-              </StatusTag>
-              <span className="hud-title min-w-0 truncate text-sm">
-                {issued?.label ?? "No order"}
-              </span>
-            </div>
-          )}
-          {issued === undefined &&
-            !held &&
-            actions.map((id, actionIndex) => {
-              const preview = previews[actionIndex];
-              const rt = rtPreviews[actionIndex];
-              const disabled =
-                reviewing ||
-                windowClosed ||
-                issued !== undefined ||
-                preview.disabledReason !== null;
-              const issue = () => {
-                // Close first: the post-decision step may auto-open a new
-                // interrupt, which must not be closed with the old dossier.
-                closeDossier();
-                issueDirective(id, {
-                  eventId: event.id,
-                  level: event.level,
-                  patch: event.patch,
-                  day: event.day,
-                  deadlineDays: event.deadlineDays,
-                });
-              };
-              return (
-                <div
-                  key={id}
-                  data-directive-id={id}
-                  className="flex min-w-0 flex-col gap-1 border-b border-border/40 py-2 transition-colors last:border-b-0 hover:bg-primary/5"
-                >
-                  <div className="flex min-w-0 items-start justify-between gap-2">
-                    <span
-                      aria-hidden="true"
-                      className="flex size-5 shrink-0 items-center justify-center border border-primary/50 font-data text-xs text-primary"
-                    >
-                      {actionIndex + 1}
-                    </span>
-                    {preview.permanent ? (
-                      <HoldButton
-                        variant="ghost"
-                        size="sm"
-                        className={orderClass}
-                        data-hold-id={id}
-                        disabled={disabled}
-                        onConfirm={issue}
-                        reason="A standing order changes the run's rules and cannot be re-decided. Hold to confirm."
-                      >
-                        {preview.label}
-                      </HoldButton>
-                    ) : (
-                      <BracketButton
-                        variant="ghost"
-                        size="sm"
-                        className={orderClass}
-                        disabled={disabled}
-                        onClick={issue}
-                      >
-                        {preview.label}
-                      </BracketButton>
-                    )}
-                  </div>
-                  <span className="flex min-w-0 flex-wrap gap-x-2 font-data text-xs uppercase tracking-widest">
-                    <span className="text-foreground">{preview.effect}</span>
-                    <span className="text-warning">{preview.cost}</span>
-                    <span className="text-muted-foreground">{preview.forecast}</span>
-                    {rt && (
-                      <span className="text-muted-foreground">
-                        RT {rt.before.toFixed(2)} {"→"}{" "}
-                        <span className={rt.after < rt.before ? "text-success" : "text-warning"}>
-                          {rt.after.toFixed(2)}
-                        </span>
-                      </span>
-                    )}
-                  </span>
-                  <span className="text-xs text-muted-foreground">
-                    {preview.permanent
-                      ? "Standing order - cannot be re-decided"
-                      : "Measure - temporary, can be renewed or lifted"}
-                  </span>
-                  {preview.disabledReason && (
-                    <span className="font-data text-xs uppercase tracking-widest text-warning">
-                      {preview.disabledReason}
-                    </span>
-                  )}
-                </div>
-              );
-            })}
-          {reviewing && (
-            <p className="text-xs uppercase tracking-widest text-muted-foreground">
-              Past day. Return to live to issue.
-            </p>
-          )}
-        </div>
-      )}
-
-      {(issued || held || reviewing) && (
-        <div className="flex flex-wrap items-center gap-2">
-          <StatusTag status={statusOfSeverity(event.severity)}>{event.severity}</StatusTag>
-          {issued && <StatusTag status="nominal">Issued</StatusTag>}
-          {held && <StatusTag status="standby">Held</StatusTag>}
-          {reviewing && <StatusTag status="standby">Reviewing</StatusTag>}
-        </div>
-      )}
-
-      {/* Doing nothing is only a choice when there is something else to
-          choose. A read-only transmission is presented as the warning it is. */}
-      {actions.length > 0 && issued === undefined && !held && (
-        <div className="flex min-w-0 flex-col gap-1 border-t border-border/60 pt-1">
-          <div className="flex items-center justify-between gap-2">
-            <BracketButton
-              variant="ghost"
-              size="sm"
-              className="h-auto min-h-7 min-w-0 shrink justify-start whitespace-normal px-0 py-1 text-left text-sm text-muted-foreground hover:text-foreground"
-              disabled={reviewing || issued !== undefined || held}
-              onClick={() => holdEvent(event.id)}
-            >
-              Do nothing
-            </BracketButton>
-            <Keycap>0</Keycap>
-          </div>
-          <span className="font-data text-xs uppercase tracking-widest text-muted-foreground">
-            No order {"//"} trust and strain still move {"//"} situation continues
-          </span>
-          <span className="text-xs text-muted-foreground">
-            {"Consequence: trust -" +
-              Math.round(HOLD_TRUST_COST * 100) +
-              "%, strain +" +
-              HOLD_STRAIN_COST +
-              ". " +
-              ASSESSMENT[event.severity] +
-              ". The event is logged as held."}
-          </span>
-        </div>
-      )}
-    </div>
-  );
+  return <OrderLadder event={event} />;
 }
 
 /**
@@ -465,15 +240,21 @@ export function DossierBody({
  */
 export function EventHero({ event }: { event: EventRecord }) {
   return (
-    <div className="relative flex min-h-0 flex-1 flex-col overflow-y-auto px-1 pb-1">
-      <div data-measure="read" className="flex w-full max-w-[72ch] flex-col text-sm">
-        <DossierBody
-          event={event}
-          showOrders={false}
-          orderSlot={<OrderCard event={event} />}
-          titleId="decision-title"
-        />
+    <div data-testid="event-hero" className="relative flex min-h-0 flex-1 flex-col">
+      <div className="min-h-0 flex-1 overflow-y-auto px-1 pb-1">
+        <div data-measure="read" className="flex w-full max-w-[72ch] flex-col text-sm">
+          <NowBracket day={event.day} />
+          <DossierBody
+            event={event}
+            showOrders={false}
+            orderSlot={<OrderLadder event={event} />}
+            titleId="decision-title"
+          />
+          <FileRecord />
+          <EndingBeat />
+        </div>
       </div>
+      <IssueBar event={event} />
     </div>
   );
 }
