@@ -60,6 +60,32 @@ describe("balance table", () => {
     expect(row?.evidence.source).toMatch(/partial/i);
   });
 
+  it("lists the shared tuning constants from their exports", async () => {
+    const rows = balanceRows();
+    const ids = rows.map((row) => row.id);
+    const wanted = [
+      "capacity.surgeMultiplier",
+      "cfr.ramp.start",
+      "cfr.ramp.full",
+      "decision.hold.trust",
+      "decision.hold.strain",
+      "strain.decayPerDay",
+      "trust.driftPerDay",
+      "panic.contactCap",
+      "panic.deathScale",
+      "travel.dailyTravelers.level0",
+      "travel.dailyTravelers.level1",
+      "travel.dailyTravelers.level2",
+    ];
+    for (const id of wanted) expect(ids).toContain(id);
+    const { SURGE_CAPACITY_MULTIPLIER } = await import("@/sim/capacity");
+    const { STRAIN_DECAY_PER_DAY } = await import("@/sim/severity");
+    expect(rows.find((row) => row.id === "capacity.surgeMultiplier")?.value).toBe(
+      SURGE_CAPACITY_MULTIPLIER,
+    );
+    expect(rows.find((row) => row.id === "strain.decayPerDay")?.value).toBe(STRAIN_DECAY_PER_DAY);
+  });
+
   it("reads the trust-scale bounds from the interventions export, not literals", async () => {
     const { TRUST_SCALE_MAX, TRUST_SCALE_MIN } = await import("@/sim/interventions");
     const rows = balanceRows();

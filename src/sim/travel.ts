@@ -29,6 +29,12 @@ export function gravityWeight(
   return (massA * massB) / distance ** (opts.distanceExponent ?? DEFAULT_DISTANCE_EXPONENT);
 }
 
+export const TRAVEL_SCALE: Record<Level, number> = {
+  0: 9_000_000,
+  1: 2_500_000,
+  2: 3_000_000,
+};
+
 export const HUB_BOOST: Record<Level, ReadonlyMap<PatchId, number>> = {
   0: new Map([
     ["AE", 4.0],

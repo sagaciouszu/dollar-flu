@@ -1,4 +1,7 @@
+import { SURGE_CAPACITY_MULTIPLIER } from "@/sim/capacity";
 import { DIRECTIVES, directiveCost } from "@/sim/directives";
+import { CFR_RAMP_FULL, CFR_RAMP_START } from "@/sim/disease";
+import { PANIC_CONTACT_CAP, PANIC_DEATH_SCALE } from "@/sim/engine";
 import { DECISION_EVENTS } from "@/sim/events/decisions";
 import {
   ADHERENCE_FLOOR,
@@ -22,11 +25,20 @@ import {
 } from "@/sim/money";
 import { PRESETS } from "@/sim/presets";
 import {
+  HOLD_STRAIN_COST,
+  HOLD_TRUST_COST,
   SEVERITY_EVIDENCE,
   SEVERITY_FATIGUE_HALF_LIFE_R3,
   SEVERITY_FATIGUE_HALF_LIFE_R45,
+  STRAIN_DECAY_PER_DAY,
+  TRUST_DRIFT_PER_DAY,
 } from "@/sim/severity";
-import { TRAVEL_CALIBRATION, TRAVEL_REDUCTION_CAPS, VOLUNTARY_TRAVEL_DROP } from "@/sim/travel";
+import {
+  TRAVEL_CALIBRATION,
+  TRAVEL_REDUCTION_CAPS,
+  TRAVEL_SCALE,
+  VOLUNTARY_TRAVEL_DROP,
+} from "@/sim/travel";
 
 export interface BalanceRow {
   id: string;
@@ -252,6 +264,83 @@ export function balanceRows(): BalanceRow[] {
       },
     },
   );
+  const sharedTuning: Array<[string, number, string, string]> = [
+    [
+      "capacity.surgeMultiplier",
+      SURGE_CAPACITY_MULTIPLIER,
+      "beds multiplier at full surge",
+      "surgedCapacityPer100k in src/sim/capacity.ts; 08-game-mapping keeps the 1.5x surge",
+    ],
+    [
+      "cfr.ramp.start",
+      CFR_RAMP_START,
+      "hospital load where the CFR starts to rise",
+      "cfrAtLoad in src/sim/disease.ts; no corpus number for the ramp shape",
+    ],
+    [
+      "cfr.ramp.full",
+      CFR_RAMP_FULL,
+      "hospital load at the overwhelmed CFR",
+      "cfrAtLoad in src/sim/disease.ts; no corpus number for the ramp shape",
+    ],
+    [
+      "decision.hold.trust",
+      HOLD_TRUST_COST,
+      "government trust lost by holding an event",
+      "HOLD_TRUST_COST in src/sim/severity.ts; holding is a priced decision, not a free skip",
+    ],
+    [
+      "decision.hold.strain",
+      HOLD_STRAIN_COST,
+      "strain added by holding an event",
+      "HOLD_STRAIN_COST in src/sim/severity.ts; holding is a priced decision, not a free skip",
+    ],
+    [
+      "strain.decayPerDay",
+      STRAIN_DECAY_PER_DAY,
+      "strain lost per day",
+      "STRAIN_DECAY_PER_DAY in src/sim/severity.ts",
+    ],
+    [
+      "trust.driftPerDay",
+      TRUST_DRIFT_PER_DAY,
+      "government trust lost per day per unit strain",
+      "TRUST_DRIFT_PER_DAY in src/sim/severity.ts; also drifts at half this rate under hospital overload",
+    ],
+    [
+      "panic.contactCap",
+      PANIC_CONTACT_CAP,
+      "max contact reduction from voluntary panic",
+      "panicModifier in src/sim/engine.ts; placeholder behavioural cap",
+    ],
+    [
+      "panic.deathScale",
+      PANIC_DEATH_SCALE,
+      "contact reduction per unit US death share",
+      "panicModifier in src/sim/engine.ts; placeholder behavioural scale",
+    ],
+  ];
+  for (const [id, value, unit, source] of sharedTuning) {
+    rows.push({
+      id,
+      value,
+      unit,
+      evidence: { provenance: "placeholder", confidence: "low", source },
+    });
+  }
+  for (const level of [0, 1, 2] as const) {
+    rows.push({
+      id: `travel.dailyTravelers.level${level}`,
+      value: TRAVEL_SCALE[level],
+      unit: "daily travellers modelled",
+      evidence: {
+        provenance: "placeholder",
+        confidence: "low",
+        source:
+          "TRAVEL_SCALE in src/sim/travel.ts (world air, US domestic, NYC metro); the scale is a design choice, no corpus number",
+      },
+    });
+  }
   rows.push({
     id: "bundle.reductionCap",
     value: BUNDLE_REDUCTION_CAP,

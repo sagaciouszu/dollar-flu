@@ -17,6 +17,7 @@ import {
   cordonTravelScaleFor,
   HUB_BOOST,
   TRAVEL_CALIBRATION,
+  TRAVEL_SCALE,
   type TravelMatrix,
   travelScaleFor,
   voluntaryTravelScale,
@@ -33,12 +34,8 @@ import type {
   Snapshot,
 } from "@/sim/types";
 
-/** Daily travellers modelled at each level: world air, US domestic, NYC metro. */
-export const TRAVEL_SCALE: Record<Level, number> = {
-  0: 9_000_000,
-  1: 2_500_000,
-  2: 3_000_000,
-};
+export const PANIC_CONTACT_CAP = 0.3;
+export const PANIC_DEATH_SCALE = 300;
 
 export class OutbreakEngine {
   readonly tree: PatchTree;
@@ -297,7 +294,7 @@ export class OutbreakEngine {
     if (!this.config.panicBehavior) return 1;
     const deaths = this.aggregate("US").d;
     const population = this.tree.nodes.get("US")?.population ?? 1;
-    return 1 - Math.min(0.3, (deaths / population) * 300);
+    return 1 - Math.min(PANIC_CONTACT_CAP, (deaths / population) * PANIC_DEATH_SCALE);
   }
 
   /**
