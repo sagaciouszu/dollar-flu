@@ -286,3 +286,10 @@ it("puts the order slate directly under the assessment and the issue bar at the 
   expect(bar.className).toContain("sticky");
   expect(bar.className).toContain("bottom-0");
 });
+it("keeps the record a record: no second advance control in its empty state", () => {
+  const now = nowEvent();
+  reset({ events: [now], dossierEvent: "now", focusedEvent: "now", day: 3 });
+  render(<EventHero event={now} />);
+  const record = screen.getByTestId("file-record");
+  expect(within(record).queryByRole("button", { name: /advance day/i })).toBeNull();
+});

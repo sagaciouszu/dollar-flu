@@ -115,7 +115,6 @@ export function FileRecord() {
   const day = useSandbox((s) => s.day);
   const dossierEvent = useSandbox((s) => s.dossierEvent);
   const openDossier = useSandbox((s) => s.openDossier);
-  const stepPrimary = useSandbox((s) => s.stepPrimary);
   const record = useMemo(
     () =>
       buildFileRecord({
@@ -139,12 +138,9 @@ export function FileRecord() {
         <span className="text-muted-foreground tabular-nums">{record.total} entries</span>
       </div>
       {record.entries.length === 0 ? (
-        <div className="flex flex-wrap items-center gap-2 py-1 text-xs text-muted-foreground">
-          <span>No earlier beat {"//"} the record starts here.</span>
-          <BracketButton size="sm" variant="bracket" onClick={stepPrimary}>
-            ADVANCE DAY
-          </BracketButton>
-        </div>
+        <p className="py-1 text-xs text-muted-foreground">
+          No earlier beat {"//"} the record starts here.
+        </p>
       ) : (
         <ol className="flex flex-col">
           {record.entries.map((entry) =>
