@@ -6,7 +6,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
   {
     id: "AFT-ANL-001",
     chapter: "06-aftermath",
-    title: "Transmission decline notice",
+    title: "Transmission decline",
     register: "analyst",
     provenance: "wiki",
     subject: { kind: "strain", id: "green-poison" },
@@ -276,7 +276,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
     unlocks: { eventIds: ["ration-line", "pharmacy-shutter"] },
     related: ["SEL-DOC-010", "AFT-DOC-013"],
     sources: [src("section 6 (civic response and supply; ration-point texture is extrapolated)")],
-    body: 'Distribution point log, Bronx, one page, pencil. "Truck late 40 minutes. Rice, no oil. 212 cards punched, 180 households, 61 turned away with the wrong borough on the card. The woman who said there were six and had four punches did not argue. The man from the other borough came back to the end of the line and waited anyway. Children under five get one extra ration, which is a rule I did not make and cannot explain. If you are reading this at the next point, the line starts at 149th and it starts early. Bring water. The people who need it most cannot stand that long."',
+    body: 'Distribution point log, Bronx, one page, pencil. "Truck late 40 minutes. Rice, no oil. 212 cards punched for 180 households; 61 people turned away with the wrong borough on the card. The woman who said there were six and had four punches did not argue. The man from the other borough came back to the end of the line and waited anyway. Children under five get one extra ration, which is a rule I did not make and cannot explain. If you are reading this at the next point, the line starts at 149th and it starts early. Bring water. The people who need it most cannot stand that long."',
   },
   {
     id: "AFT-ANL-015",
@@ -326,7 +326,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 2 (canon: strain and drift)"),
       "Research: seroprevalence sampling and adjustment",
     ],
-    body: 'Serology lab note. "Borough sample, week 30. 4,120 samples, 9.8 percent positive, adjusted for test sensitivity 11.2. The sample is blood donors, which means it is younger and healthier than the city and almost certainly an undercount. We are asked to say whether this is herd immunity. It is not. It is a picture of who donated. The estimate for the Bronx is 12.6 and for Staten Island 4.1 and the difference is not biology, it is who has a car and a day off. This note exists because the number will be quoted without me."',
+    body: 'Serology lab note. "The summary is unadjusted. Corrected for test sensitivity, the estimate is 11.2 percent. The sample is blood donors, which means it is younger and healthier than the city and almost certainly an undercount. We are asked to say whether this is herd immunity. It is not. It is a picture of who donated. The borough difference is not biology, it is who has a car and a day off. This note exists because the number will be quoted without me."',
   },
   {
     id: "AFT-ANL-018",

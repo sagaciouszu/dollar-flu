@@ -67,7 +67,7 @@ export const CHAPTERS: Chapter[] = [
     order: 3,
     title: "The Dark Zone",
     summary:
-      "Directive 51, a rolling blackout and the JTF withdrawal that leaves Midtown a sealed sick zone policed at its edges.",
+      "Directive 51, a rolling blackout and the JTF withdrawal that leaves Midtown a Dark Zone policed at its edges.",
   },
   {
     id: "04-collapse",

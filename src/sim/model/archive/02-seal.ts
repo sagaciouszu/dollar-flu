@@ -26,7 +26,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
       src("section 1 (seven-day incubation; shoppers and travellers carried it from ground zero)"),
       src("section 3 (wiki characterisation: pre-quarantine travel seeding is inference-grade)"),
     ],
-    body: "Confirmation outside New York is consistent with a seven-day incubation, not with a second origin. Travellers shed or carry the virus before symptoms force them home, so each export looks sudden and local only in hindsight. Evidence moderate: the incubation figure is documented, the export mechanism is reconstructed from travel patterns. Unknown whether border measures at this stage reduce seeding or merely delay its paperwork. Treat every confirmed export as the visible tip of an incubation cohort roughly one week deep, and resource tracing accordingly.",
+    body: "Confirmation outside New York is consistent with a seven-day incubation, not with a second origin. Travellers carry the virus before symptoms force them home - the virus report says the chimera is infectious while it develops - so each export looks sudden and local only in hindsight. Evidence moderate: the incubation figure is documented, the export mechanism is reconstructed from travel patterns. Unknown whether border measures at this stage reduce seeding or merely delay its paperwork. Treat every confirmed export as the visible tip of an incubation cohort roughly one week deep, and resource tracing accordingly.",
   },
   {
     id: "SEL-DOC-002",
@@ -76,7 +76,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
     id: "SEL-ANL-004",
     chapter: "02-seal",
     timelineOrder: 22,
-    title: "Perimeter reopening notice",
+    title: "Perimeter reopens",
     register: "analyst",
     provenance: "inference",
     subject: { kind: "place", id: "airports" },
@@ -113,7 +113,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
     provenance: "inference",
     subject: { kind: "place", id: "new-york" },
     unlocks: { eventIds: ["shipping-manifest"] },
-    related: ["SEL-ANL-003", "BNK-DOC-002"],
+    related: ["SEL-ANL-003", "BNK-DOC-002", "SEL-DOC-025"],
     sources: [
       src("section 6 (canon: CERA ran field clinics, PPE and supply distribution)"),
       src(
@@ -403,7 +403,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
     title: "Shelter order",
     register: "human",
     provenance: "inference",
-    subject: { kind: "agency", id: "new-york" },
+    subject: { kind: "place", id: "new-york" },
     unlocks: {
       eventIds: ["shelter-cot", "shelter-under-overpass"],
       measureKinds: ["lockdown", "gatheringLimit"],
@@ -442,7 +442,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
     subject: { kind: "person", id: "walter-pryce" },
     unlocks: { eventIds: ["vaccine-in-hand"] },
     flavour: true,
-    related: ["SEL-DOC-017", "RSP-DOC-016"],
+    related: ["SEL-DOC-017", "RSP-DOC-016", "SEL-DOC-006"],
     sources: [
       src("section 6 (canon: CERA supply distribution; PPE shortages)"),
       src("section 3 (canon: waterways blockaded)"),

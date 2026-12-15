@@ -179,7 +179,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     },
     related: ["RSP-ANL-002", "RSP-DOC-008", "RSP-DOC-009"],
     sources: [src("section 6 (response and cure)"), src("section 2 (strain and virology)")],
-    body: 'Dose accountability log, Queens site, page nine. Received: 4,800. Administered: 3,912. Discarded, cold chain: 240. Discarded, no-shows: 96. Held for second dose: 552. The arithmetic does not close and the site lead has written why: "Two trays left the freezer during the power cut. I am counting them as discarded even though we used them." The county has asked for a formal explanation. The line for adverse events is blank. The line for people who came and were turned away is 611.',
+    body: 'Dose accountability log, Queens site, page nine. Received: 4,800. Administered: 3,912. Discarded, cold chain: 240. Discarded, no-shows: 96. Held for second dose: 552. The arithmetic closes and is still wrong, and the site lead has written why: "Two trays left the freezer during the power cut. I am counting them as discarded even though we used them." The county has asked for a formal explanation. The line for adverse events is blank. The line for people who came and were turned away is 611.',
   },
   {
     id: "RSP-ANL-011",
@@ -292,7 +292,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       src("section 2 (canon: efficacy and drift)"),
       src("section 9 (the sim's vaccine efficacy model)"),
     ],
-    body: "A 40 percent efficacious vaccine at full strength removes at most fourteen points of a contact reduction capped at 35 percent, and less at partial coverage. The stockpile product removes none, no matter how many doses go into arms: its efficacy is zero on high evidence. The candidate's early signal is real on moderate evidence, and it earns a partial value only when a readout supports it. Until then the number stays zero. No data on how durable that value is. The desk is confident of the first and unsure of the second. Report doses administered and infections prevented side by side, and stop counting doses as protection.",
+    body: "A 40 percent efficacious vaccine at full strength removes at most fourteen points of a contact reduction capped at 35 percent, and less at partial coverage. The stockpile product has shown no protection, no matter how many doses go into arms: its measured efficacy is zero. The candidate's early signal is real on moderate evidence, and it earns a partial value only when a readout supports it. Until then the number stays zero. No data on how durable that value is. The desk is confident of the first and unsure of the second. Report doses administered and infections prevented side by side, and stop counting doses as protection.",
   },
   {
     id: "RSP-DOC-018",
@@ -340,7 +340,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: mass vaccination and contested authority)"),
       src("section 9 (the sim's mandatory vaccination measure)"),
     ],
-    body: "A vaccination mandate is a legal instrument resting on whatever efficacy the product has actually shown, and that is the whole problem. Evidence: high that mandates raise uptake, high that the stockpile product does not protect, moderate that the candidate's partial value holds, moderate that the mandate is lawful. The measure multiplies compliance by efficacy, so a mandate on a zero-efficacy product produces zero benefit and a measurable cost in trust; a mandate on a partial product produces a partial benefit and the same cost. No data on whether the candidate's value survives the next drift. The desk is confident of the multiplication and moderately sure of the trust cost. Do not mandate a product the trial board cannot defend, and if the order comes from above, put in writing who signed it.",
+    body: "A vaccination mandate is a legal instrument resting on whatever efficacy the product has actually shown, and that is the whole problem. Evidence: high that mandates raise uptake, high that the stockpile product has not protected in any assay, moderate that the candidate's partial value holds, moderate that the mandate is lawful. The measure multiplies compliance by efficacy, so a mandate on a product with no measured protection produces no benefit and a measurable cost in trust; a mandate on a partial product produces a partial benefit and the same cost. No data on whether the candidate's value survives the next drift. The desk is confident of the multiplication and moderately sure of the trust cost. Do not mandate a product the trial board cannot defend, and if the order comes from above, put in writing who signed it.",
   },
   {
     id: "RSP-DOC-021",

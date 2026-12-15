@@ -83,7 +83,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
       "NSPD-51 / Directive 51, continuity of government policy (public record)",
       src("section 6 (SHD activated under Directive 51 after martial law)"),
     ],
-    body: "Directive 51 gives the Strategic Homeland Division a continuity mission, and this desk has watched that mission expand into curfews, Guard deployments and a mandatory vaccination order without a new legal instrument, evidence high. The distinction matters: a continuity mandate can justify keeping government running, not policing a city. Whether the expansion is lawful is unknown, and the answer differs by order. What is knowable is that each order was issued under the same emergency authority and none has been tested in a courtroom that could say no. Keep the paper trail of every order, because the archive is the only record that will outlast the emergency.",
+    body: "Directive 51 gives the Strategic Homeland Division a continuity mission, and this desk has watched that mission expand into curfews and Guard deployments without a new legal instrument, evidence high. The distinction matters: a continuity mandate can justify keeping government running, not policing a city. Whether the expansion is lawful is unknown, and the answer differs by order. What is knowable is that each order was issued under the same emergency authority and none has been tested in a courtroom that could say no. Keep the paper trail of every order, because the archive is the only record that will outlast the emergency.",
   },
   {
     id: "DRK-ANL-006",

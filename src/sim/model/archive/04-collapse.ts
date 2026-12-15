@@ -249,7 +249,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
       src("section 2 (canon: existing smallpox vaccines ineffective; drift)"),
       src("section 6 (canon: the response chain and countermeasures)"),
     ],
-    body: 'WHO technical note, laboratory network. "The agent is a Variola chimera with rapid genetic drift. Existing smallpox vaccines show no neutralising activity against the chimera in the assays received. Antivirals under investigation have no clinical data. Laboratories are asked to submit sequences and to stop naming the agent after the city where it was first identified. Case definitions are attached. Reporting is voluntary and incomplete. The organization does not have the authority to inspect national stockpiles or to compel their release."',
+    body: 'WHO technical note, laboratory network. "The agent is a Variola chimera with rapid genetic drift. Existing smallpox vaccines show no neutralising activity against the chimera in the assays received. Antivirals under investigation have no clinical data. Laboratories are asked to submit sequences. Case definitions are attached. Reporting is voluntary and incomplete. The organization does not have the authority to inspect national stockpiles or to compel their release."',
   },
   {
     id: "COL-ANL-014",
@@ -301,7 +301,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: contested public messaging)"),
       "Research: press briefing practice during epidemics",
     ],
-    body: 'Press briefing, transcript, health department. "Reporter: how many dead? Official: the number is on the dashboard. Reporter: the dashboard says forty thousand and the morgue says more. Official: the morgue number includes pending cases. Reporter: pending for how long? Official: next question. Reporter: is the vaccine working? Official: we are encouraged by the data. Reporter: the trial board says it is not. Official: I have not seen that document. Reporter: it is your document. Official: next question."',
+    body: 'Press briefing, transcript, health department. "Reporter: how many dead? Official: the number is on the dashboard. Reporter: the dashboard says forty thousand and the morgue says more. Official: the morgue number includes pending cases. Reporter: pending for how long? Official: next question. Reporter: is the vaccine working? Official: we are encouraged by the data. Reporter: the early readout says it is not. Official: I have not seen that document. Reporter: it is your document. Official: next question."',
   },
   {
     id: "COL-DOC-017",
@@ -477,7 +477,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     flavour: true,
     related: ["COL-ANL-006", "COL-ANL-024"],
     sources: [src("section 5 (canon: lethality)"), "Research: excess mortality estimation"],
-    body: "Weekly deaths sit above the five-year baseline by a margin a third larger than the count attributed to the chimera. That margin does not depend on a test, a bed or a clerk, which is why the desk trusts it more than the attribution. Evidence is high that the excess captures the outbreak and its side effects, and moderate that the baseline holds through the emergency. No data on how much of the gap is cardiac and stroke deaths and how much is violence. The desk is moderately confident. Brief the excess, name the gap, and do not let the attribution flatter the response.",
+    body: "Weekly deaths sit above the five-year baseline by a margin far larger than the count attributed to the chimera; the unattributed gap is about a third of the excess. That margin does not depend on a test, a bed or a clerk, which is why the desk trusts it more than the attribution. Evidence is high that the excess captures the outbreak and its side effects, and moderate that the baseline holds through the emergency. No data on how much of the gap is cardiac and stroke deaths and how much is violence. The desk is moderately confident. Brief the excess, name the gap, and do not let the attribution flatter the response.",
   },
   {
     id: "COL-DOC-028",
