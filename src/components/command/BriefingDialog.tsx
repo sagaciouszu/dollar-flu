@@ -18,7 +18,7 @@ const SECTIONS: Section[] = [
     items: [
       {
         label: "Read",
-        text: "A transmission opens with its severity and source. Read the page: what happened, where, how bad. Skip the adjectives, keep the numbers.",
+        text: "A transmission opens with its severity and source. Read the page: what happened, where, how bad. Skip the adjectives, keep the numbers. If that is hard, do it anyway.",
       },
       {
         label: "Weigh",
@@ -26,7 +26,7 @@ const SECTIONS: Section[] = [
       },
       {
         label: "Decide",
-        text: "Issue one, or hold. A hold costs trust and strain. Standing orders ask you to hold the key: I would rather you hesitate there than be quick.",
+        text: "Issue one, or hold. A hold costs trust and strain. Standing orders ask you to hold the key: I would rather you hesitate there than be quick. Quick is how people in this building become a footnote.",
       },
       {
         label: "Watch",
