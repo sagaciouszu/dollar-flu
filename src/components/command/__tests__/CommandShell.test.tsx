@@ -92,7 +92,7 @@ it.each(WIDTH_CLASSES)("keeps the decision page above the map at $width", ({ boa
     expect(main?.className).toContain("board:grid-cols-[");
     expect(decision?.className).toContain("board:col-start-2");
     expect(context?.className).toContain("board:col-start-3");
-    expect(zone("dossier")?.className).toContain("board:row-span-2");
+    expect(zone("dossier")?.className).toContain("board:row-start-1");
   } else {
     // Mobile-first: one column, decision page first; the scope returns in the
     // board's context column only, where it does not cost the decision height.
@@ -125,4 +125,24 @@ it("gives the map the whole middle area when focused", () => {
   expect(screen.getByText("bar")).toBeInTheDocument();
   expect(screen.getByText("forecast")).toBeInTheDocument();
   expect(screen.getByText("keys")).toBeInTheDocument();
+});
+it("keeps the map an edge instrument with the status under it while deciding", () => {
+  render(<CommandShell {...decisionSlots} />);
+  const context = zone("context");
+  const map = screen.getByText("map").parentElement;
+  const status = screen.getByText("status");
+  expect(map).not.toBeNull();
+  expect(map?.className).toContain("board:h-[42%]");
+  expect(context).toContainElement(map as HTMLElement);
+  expect(context).toContainElement(status);
+  expect(
+    (map as HTMLElement).compareDocumentPosition(status) & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+});
+
+it("never gives the map the hero while a file is open", () => {
+  render(<CommandShell {...decisionSlots} focused />);
+  expect(screen.getByText("decision")).toBeInTheDocument();
+  expect(screen.getByText("dossier")).toBeInTheDocument();
+  expect(screen.getByText("operations")).toBeInTheDocument();
 });

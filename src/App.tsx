@@ -289,7 +289,7 @@ function AppShell() {
         map={
           <div className="relative flex min-h-0 flex-1 flex-col">
             <MapStage
-              focused={mapFocused}
+              focused={mapFocused && dossierRecord === undefined}
               compact={dossierRecord !== undefined}
               onToggleFocus={() => setMapFocused((value) => !value)}
             />

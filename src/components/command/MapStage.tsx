@@ -177,7 +177,7 @@ export function MapStage({ focused = false, onToggleFocus, compact = false }: Ma
       onSelect={selectPatch}
       onLevelChange={setLevel}
       focused={focused}
-      onToggleFocus={onToggleFocus}
+      onToggleFocus={compact ? undefined : onToggleFocus}
       compact={compact}
       links={travelLinks}
       roadFlow={roadFlow}

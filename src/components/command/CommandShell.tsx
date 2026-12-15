@@ -44,6 +44,8 @@ export function CommandShell({
   focused = false,
 }: CommandShellProps) {
   const deciding = decision !== undefined;
+  // A file owns the board while it is open: the map cannot take the hero.
+  const mapFocused = focused && !deciding;
 
   return (
     <div className="flex h-dvh flex-col gap-2 overflow-hidden p-2">
@@ -57,7 +59,7 @@ export function CommandShell({
       >
         {forecast}
       </div>
-      {focused ? (
+      {mapFocused ? (
         <main id="main" className="grid min-h-0 flex-1 grid-cols-1 grid-rows-1">
           <div className="order-1 flex min-h-0 flex-col">{map}</div>
         </main>
@@ -74,19 +76,23 @@ export function CommandShell({
           </div>
           <div
             data-zone="context"
-            className="hidden min-h-0 flex-col gap-2 board:col-start-3 board:row-span-2 board:row-start-1 board:flex board:h-auto board:border-l board:border-border/60 board:pl-3"
+            className="hidden min-h-0 flex-col gap-2 board:col-start-3 board:row-start-1 board:flex board:h-auto board:border-l board:border-border/60 board:pl-3"
           >
-            <div className="relative flex min-h-0 flex-1 flex-col">{map}</div>
+            {/* The scope is an edge instrument while a file is open: small,
+                cached and icon-first, with the status readout under it. */}
+            <div className="relative flex min-h-36 shrink-0 flex-col overflow-hidden board:h-[42%] board:max-h-64">
+              {map}
+            </div>
             <aside
               aria-label="Status"
-              className="hidden max-h-[16%] min-h-0 flex-col overflow-y-auto board:flex"
+              className="hidden min-h-0 flex-1 flex-col overflow-y-auto board:flex"
             >
               {status}
             </aside>
           </div>
           <div
             data-zone="dossier"
-            className="relative order-2 flex min-h-0 flex-col board:col-start-1 board:row-span-2 board:row-start-1"
+            className="relative order-2 flex min-h-0 flex-col board:col-start-1 board:row-start-1"
           >
             {tape !== undefined && (
               <div className="shrink-0 board:max-h-[45%] board:overflow-y-auto">{tape}</div>
@@ -114,7 +120,7 @@ export function CommandShell({
           </aside>
         </main>
       )}
-      {!focused && operations}
+      {!mapFocused && operations}
       {keys}
     </div>
   );
