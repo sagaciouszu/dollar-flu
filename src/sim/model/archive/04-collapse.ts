@@ -335,7 +335,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
       src("section 5 (canon: lethality band)"),
       "Research: hospital case fatality and admission bias",
     ],
-    body: "Hospital mortality is the sharpest measure of the outbreak and the least generalisable. Evidence: high that the case fatality among admitted patients is above the lore figure, moderate that this reflects admission of the sickest rather than a deadlier strain. A hospital sees the cases that reach a door. The city's true lethality is lower and its true death count is higher, and both facts come from the same selection. No data on the share of infections that never present. The desk is moderately confident. Stop quoting hospital fatality as the outbreak's fatality, and fund the serology that could settle it.",
+    body: "Admitted patients are dying at a rate above the figure this archive carries, and the desk reads that as selection rather than a deadlier strain. A hospital sees the cases that reach a door. Because of that filter, the city's true lethality is lower and its true death count higher. No data on the share of infections that never present. The desk is moderately confident. Stop quoting hospital fatality as the outbreak's fatality, and fund the serology that could settle it.",
   },
   {
     id: "COL-DOC-019",
@@ -383,7 +383,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
       "Research: 1918 influenza pandemic mortality estimates",
       src("section 5 (canon: lethality band)"),
     ],
-    body: "Analyst note: the 1918 comparison is useful and it is being used badly. Influenza killed roughly fifty million people worldwide, and that figure is an estimate built from incomplete records, not a count. This outbreak has passed ten million reported deaths. Fifty million is what the 1918 shape projects, and a projection can still be argued down by measures in a way a count cannot. What the two outbreaks share is speed and a public that tires before the virus does. What they do not share is the vaccine, the hospitals or the radio. Cite 1918 as a warning, cite the ledger as a floor, and never brief a projection as a body count.",
+    body: "Influenza killed roughly fifty million people worldwide in 1918, and that figure is an estimate built from incomplete records, not a count. This outbreak has passed ten million reported deaths. Fifty million is what the 1918 shape projects, and a projection can still be argued down by measures in a way a count cannot. The two outbreaks share speed and a public that tires before the virus does. What they do not share is the vaccine, the hospitals or the radio. Cite 1918 as a warning and the ledger as a floor, and never brief a projection as a body count.",
   },
   {
     id: "COL-DOC-022",
@@ -477,7 +477,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     flavour: true,
     related: ["COL-ANL-006", "COL-ANL-024"],
     sources: [src("section 5 (canon: lethality)"), "Research: excess mortality estimation"],
-    body: "Excess mortality is the only measure that does not depend on a test, a bed or a clerk. Evidence: high that weekly deaths above the five-year baseline capture the outbreak plus its side effects, moderate that the baseline is stable through the emergency. The worksheet shows reported deaths, expected deaths and the gap, and the gap is larger than the attributed count by a third. No data on how much of the gap is cardiac and stroke deaths and how much is violence. The desk is moderately confident. Brief the excess, name the gap, and do not let the attribution flatter the response.",
+    body: "Weekly deaths sit above the five-year baseline by a margin a third larger than the count attributed to the chimera. That margin does not depend on a test, a bed or a clerk, which is why the desk trusts it more than the attribution. Evidence is high that the excess captures the outbreak and its side effects, and moderate that the baseline holds through the emergency. No data on how much of the gap is cardiac and stroke deaths and how much is violence. The desk is moderately confident. Brief the excess, name the gap, and do not let the attribution flatter the response.",
   },
   {
     id: "COL-DOC-028",

@@ -379,7 +379,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
       src("section 4 (canon: hospitals overwhelmed; symptoms and course)"),
       src("section 9 (the sim's hospital-load model)"),
     ],
-    body: "Hospital load is the cleanest warning in the outbreak and the easiest to ignore. Evidence: high that admissions lead deaths by four to six days, high that bed occupancy is a lagging measure of beds rather than a leading measure of need. The city reports staffed beds; the number that matters is unstaffed need, which nobody reports. No data on how many patients never reach a door. The desk is moderately confident. Read the oxygen, the waiting-room count and the staff sick list together, and treat any one of them alone as a number that flatters the situation.",
+    body: "Admissions are running four to six days ahead of deaths, and that gap is the cleanest warning in the outbreak and the easiest to ignore. Evidence is high on the lag, and high that bed occupancy measures beds rather than need. The city reports staffed beds. The number that matters is unstaffed need, which nobody reports. No data on how many patients never reach a door. The desk is moderately confident. Read oxygen pressure, the waiting-room count and the staff sick list together. Any one of them alone is a number that flatters the situation.",
   },
   {
     id: "SEL-DOC-022",

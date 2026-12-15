@@ -312,7 +312,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: SHD and ISAC continuity operations)"),
       src("section 7 (canon: the division's watch and archive functions)"),
     ],
-    body: 'Analyst note on the watch desk log, night shift. "22:10, Farley reports perimeter contact, no breach. 23:40, JTF requests archive access to a pre-outbreak record, granted. 01:15, power authority reports crews refused, logged. 02:00, a call from a payphone inside the zone, caller would not give a name, asked whether the archive keeps messages from the dead. Watch officer said yes. Caller hung up. 03:20, no further calls. 06:00, shift change. Nothing resolved." The desk keeps the log because the desk is what remains when the city does not answer.',
+    body: "At 02:00 a caller on a payphone inside the zone asked the watch officer whether the archive keeps messages from the dead. The officer said yes. The caller hung up. The rest of the night log is quieter: 22:10, Farley reports perimeter contact, no breach. 23:40, the JTF asks for a pre-outbreak record, granted. 01:15, the power authority reports crews refused, logged. 03:20, no further calls. 06:00, shift change. Nothing in the log is resolved. It stays in the archive because it is the only record that the call happened, and the caller's question is still unanswered.",
   },
   {
     id: "DRK-DOC-019",

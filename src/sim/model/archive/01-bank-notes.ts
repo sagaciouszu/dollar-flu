@@ -89,7 +89,7 @@ export const BANK_NOTES_ENTRIES: ArchiveEntry[] = [
       src("section 1 (contaminated currency as the release route)"),
       src("section 3 (fomite transmission and cash handling)"),
     ],
-    body: "Analyst note on currency demand. Withdrawals run ahead of the outbreak by about a week: households pull cash when they lose confidence in deposits, not when they lose confidence in the banks' solvency. The note distinguishes two regimes. In hoarding, currency in circulation rises while card volume falls. In a run, the queues themselves become a transmission site, and the ATM limit becomes a public-health instrument. A guarantee ends the run by changing belief; a bank holiday ends it by changing opening hours. Both leave the notes in circulation, and the notes are a surface. Measured against the pre-outbreak weekly average, circulation is up eighty percent and still climbing. Treat cash policy as outbreak policy.",
+    body: "Households are pulling cash about a week ahead of the outbreak, and circulation is up eighty percent on the pre-outbreak weekly average, still climbing. They pull it when they lose confidence in the deposit, not in the banks' solvency. The pattern splits in two. In a hoard, card volume falls while the notes pile up. In a run, the queue at the ATM is a transmission site and the withdrawal limit is a public-health instrument. A deposit guarantee ends the run by changing what people believe. A bank holiday ends it by changing when the doors open. Neither cleans a note. Treat cash policy as outbreak policy.",
   },
   {
     id: "BNK-DOC-006",

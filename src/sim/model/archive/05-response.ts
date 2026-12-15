@@ -292,7 +292,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       src("section 2 (canon: efficacy and drift)"),
       src("section 9 (the sim's vaccine efficacy model)"),
     ],
-    body: "Vaccine efficacy is a multiplier, and the stockpile product's multiplier is zero. Evidence: high that the stockpile product shows no protection, moderate that the candidate's early signal is real. The arithmetic is unforgiving: efficacy scales a contact reduction capped at 35%, so a 40% efficacious vaccine at full strength removes fourteen points at most, less at partial coverage, and a 0% vaccine removes none no matter how many doses are administered. The candidate earns a partial value only when a readout supports it; until then the number stays zero. No data on how durable the candidate's value is. The desk is confident of the first and unsure of the second. Stop counting doses as if they were protection, and report doses administered and infections prevented side by side.",
+    body: "A 40 percent efficacious vaccine at full strength removes at most fourteen points of a contact reduction capped at 35 percent, and less at partial coverage. The stockpile product removes none, no matter how many doses go into arms: its efficacy is zero on high evidence. The candidate's early signal is real on moderate evidence, and it earns a partial value only when a readout supports it. Until then the number stays zero. No data on how durable that value is. The desk is confident of the first and unsure of the second. Report doses administered and infections prevented side by side, and stop counting doses as protection.",
   },
   {
     id: "RSP-DOC-018",
@@ -403,7 +403,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (wiki: production limited by the bioreactor and cold chain)"),
       src("section 9 (the sim's vaccine production model)"),
     ],
-    body: "Production is a chain and the weakest link is not the science. Evidence: high that the bioreactor yield is real, high that filling, cold chain and distribution each cut it, low that any of them can scale to the population in the time the outbreak allows. The perfusion unit from the Pentagon is the bottleneck the logistics team names first. No data on the actual monthly yield once the line stabilises. The desk is not confident. Stop describing the cure as existing and describe the doses as a schedule, because the schedule is what can be defended and what can be attacked.",
+    body: "The perfusion unit pulled from the Pentagon is the bottleneck the logistics team names first. The bioreactor yield is real, evidence high, but filling, cold chain and distribution each cut it, and the evidence is low that any of them can scale to the population in the time the outbreak allows. No data on the actual monthly yield once the line stabilises. The desk is not confident. Stop describing the cure as existing. Describe the doses as a schedule, because the schedule is what can be defended and what can be attacked.",
   },
   {
     id: "RSP-DOC-025",
@@ -455,7 +455,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: contested public messaging)"),
       "Research: trust in public health after vaccine setbacks",
     ],
-    body: "Trust is falling faster than the epidemic is rising, and the two feed each other. The stockpile readout, the suspension and the rumour wave each cost something; whether the losses compound is a judgement, not a measurement. The survey that tracks trust lags the behaviour it describes. Nobody knows what would restore it, or whether a working vaccine would. The desk's position is that a population which hears only reassurance has already learned what silence means, so the failures should be published in the same voice as the successes.",
+    body: "People stopped showing up before the survey recorded it. The survey that tracks trust lags the behaviour it describes, and the stockpile readout, the suspension and the rumour wave each cost something. Whether the losses compound is a judgement, not a measurement. Nobody knows what would restore it, or whether a working vaccine would. The desk's position is that a population which hears only reassurance has already learned what silence means. Publish the failures in the same voice as the successes.",
   },
   {
     id: "RSP-DOC-028",

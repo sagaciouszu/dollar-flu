@@ -120,7 +120,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       ),
       src("section 2 (canon: existing smallpox vaccines ineffective against the chimera)"),
     ],
-    body: "The confidence shock after the stockpile readout is larger than the readout itself. The recall notice lands in a population that queued for blocks: doses withdrawn from every site, lot numbers read aloud on the evening bulletins. Rumours follow within days: that the vaccine caused the cases, that the trial was designed to fail, that the doses were never vaccine at all. Attendance at every medical intervention collapses, vaccination included. Protests outside the sites turn into protests against the sites. No data on how much of the drop is the rumour and how much is the rational response to a product that did not work. The desk is moderately confident. Publish the null result in full, and do not ask this population to trust a second campaign on the strength of the same assurances.",
+    body: "The recall notice reaches a population that queued for blocks: doses withdrawn from every site, lot numbers read aloud on the evening bulletins. The recall does more damage than the readout. Within days the rumours are that the vaccine caused the cases, that the trial was designed to fail, and that the doses were never vaccine at all. Attendance at every medical intervention collapses, vaccination included, and protests outside the sites turn into protests against them. No data on how much of the drop is the rumour and how much is a rational response to a product that did not work. The desk is moderately confident. Publish the null result in full, and do not ask this population to trust a second campaign on the strength of the same assurances.",
   },
   {
     id: "AFT-DOC-006",
@@ -294,7 +294,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       "Research: emergency staff burnout and attrition",
       src("section 6 (canon: health workers and the response)"),
     ],
-    body: "The burnout curve is not a mystery and it is being treated as one. Evidence: high that staff illness, overtime and deaths per shift predict attrition, moderate that the current vacancy rate is worse than the survey says. Hospitals report vacancies in licensed staff. They do not report the people who stayed and stopped sleeping. No data on how many will come back when this ends, and whether the system will notice the ones who do not. The desk is moderately confident. Measure absences and resignations weekly, and stop asking the staff who remain to describe their own exhaustion in a wellness survey.",
+    body: "The people who leave are predictable, and the system is acting as if they are not. Staff illness, overtime and deaths per shift predict attrition, evidence high, and the vacancy rate is probably worse than the survey says. Hospitals report vacancies in licensed staff. They do not report the people who stayed and stopped sleeping. No data on how many will come back when this ends, or whether the system will notice the ones who do not. The desk is moderately confident. Measure absences and resignations weekly, and stop asking the staff who remain to describe their exhaustion in a wellness survey.",
   },
   {
     id: "AFT-DOC-016",
