@@ -28,7 +28,7 @@ const INTERRUPT_ROWS: InterruptRow[] = [
   { id: "collapse", label: "Collapse", hint: "COLLAPSE ALWAYS INTERRUPTS" },
   { id: "capacity", label: "Capacity", hint: "Hospitals, beds and load" },
   { id: "trust", label: "Trust", hint: "Confidence and unrest" },
-  { id: "money", label: "Money", hint: "Funding and the banks" },
+  { id: "money", label: "Money", hint: "Cash pressure and the banks" },
   { id: "travel", label: "Travel", hint: "Borders and movement" },
   { id: "lore", label: "Lore", hint: "Archive and colour" },
 ];
@@ -45,7 +45,6 @@ export function InterruptSettings() {
   const autoAdvance = useSandbox((s) => s.autoAdvance);
   const setAutoAdvance = useSandbox((s) => s.setAutoAdvance);
   const [budget, setBudget] = useState<InterruptBudget>(() => loadInterruptBudget());
-  const [soundOn, setSoundOn] = useState(() => !loadMuted());
 
   const update = (category: TriageCategory, value: boolean): void => {
     const next = { ...budget, [category]: value };
@@ -57,31 +56,17 @@ export function InterruptSettings() {
 
   return (
     <div className="flex flex-col gap-2">
-      <span className="hud-meta">Interruptions</span>
+      <span className="hud-meta">Interruption budget</span>
       <p className="text-xs text-muted-foreground">
         Interrupt-tier arrivals hold the clock and open the dossier; queued arrivals wait in the
         inbox.
       </p>
       <div className="flex flex-col">
-        <SettingRow
-          label="Auto-pause"
-          hint="Hold autoplay on an interrupt or a collapsing condition"
-        >
+        <SettingRow label="Auto-pause" hint="Hold autoplay when an interrupt arrives">
           <SegmentedBool aria-label="Auto-pause" value={autoPause} onChange={setAutoPause} />
         </SettingRow>
         <SettingRow label="Auto-advance" hint="Resolve one day after an order or a hold">
           <SegmentedBool aria-label="Auto-advance" value={autoAdvance} onChange={setAutoAdvance} />
-        </SettingRow>
-        <SettingRow label="Sound cues" hint="Short terminal tones for steps, alerts and orders">
-          <SegmentedBool
-            aria-label="Sound cues"
-            value={soundOn}
-            onChange={(value) => {
-              setSoundOn(value);
-              saveMuted(!value);
-              setMuted(!value);
-            }}
-          />
         </SettingRow>
         {INTERRUPT_ROWS.map((row) =>
           row.id === "collapse" ? (
@@ -116,7 +101,7 @@ const TEXT_SCALE_OPTIONS: Array<{ id: TextScale; label: string }> = [
 
 /**
  * The legibility step: a persisted text scale applied to the document root.
- * Only type grows - spacing, icons and the board breakpoints stay put - so the
+ * Only type grows; spacing, icons and the board breakpoints stay put, so the
  * layout is the same at every step and the 12px floor only moves upward.
  */
 export function DisplaySettings() {
@@ -129,26 +114,51 @@ export function DisplaySettings() {
   return (
     <div className="flex flex-col gap-2">
       <span className="hud-meta">Display</span>
-      <SettingRow
-        label="Text scale"
-        hint="Enlarge every label and body size; the board keeps its widths"
-      >
-        <fieldset aria-label="Text scale" className="m-0 flex items-center gap-1 border-0 p-0">
-          {TEXT_SCALE_OPTIONS.map((option) => (
-            <BracketButton
-              key={option.id}
-              type="button"
-              size="sm"
-              variant={scale === option.id ? "bracket" : "ghost"}
-              aria-pressed={scale === option.id}
-              className={scale === option.id ? "text-primary" : "text-muted-foreground"}
-              onClick={() => choose(option.id)}
-            >
-              {option.label}
-            </BracketButton>
-          ))}
-        </fieldset>
-      </SettingRow>
+      <div className="flex flex-col">
+        <SettingRow
+          label="Text scale"
+          hint="Enlarge every label and body size; the board keeps its widths"
+        >
+          <fieldset aria-label="Text scale" className="m-0 flex items-center gap-1 border-0 p-0">
+            {TEXT_SCALE_OPTIONS.map((option) => (
+              <BracketButton
+                key={option.id}
+                type="button"
+                size="sm"
+                variant={scale === option.id ? "bracket" : "ghost"}
+                aria-pressed={scale === option.id}
+                className={scale === option.id ? "text-primary" : "text-muted-foreground"}
+                onClick={() => choose(option.id)}
+              >
+                {option.label}
+              </BracketButton>
+            ))}
+          </fieldset>
+        </SettingRow>
+      </div>
+    </div>
+  );
+}
+
+/** The sound switch: one persisted preference over the synthesized cue set. */
+export function SoundSettings() {
+  const [soundOn, setSoundOn] = useState(() => !loadMuted());
+  return (
+    <div className="flex flex-col gap-2">
+      <span className="hud-meta">Sound</span>
+      <div className="flex flex-col">
+        <SettingRow label="Sound cues" hint="Short terminal tones for steps, alerts and orders">
+          <SegmentedBool
+            aria-label="Sound cues"
+            value={soundOn}
+            onChange={(value) => {
+              setSoundOn(value);
+              saveMuted(!value);
+              setMuted(!value);
+            }}
+          />
+        </SettingRow>
+      </div>
     </div>
   );
 }
@@ -170,13 +180,15 @@ export function ControlsDialog() {
         open={open}
         onOpenChange={setOpen}
         title="Sandbox Controls"
-        subtitle="Outbreak parameters, agency response and share seeds. Changing a parameter restarts the run from day 0."
+        subtitle="Outbreak parameters, agency response, display, sound, interruptions and share seeds. Changing the outbreak parameters, trust or adherence restarts the run from day 0."
       >
         <ControlTabs />
         <div className="h-px bg-border" aria-hidden="true" />
-        <InterruptSettings />
-        <div className="h-px bg-border" aria-hidden="true" />
-        <DisplaySettings />
+        <div className="flex flex-col gap-4">
+          <DisplaySettings />
+          <SoundSettings />
+          <InterruptSettings />
+        </div>
       </TerminalDialog>
     </>
   );

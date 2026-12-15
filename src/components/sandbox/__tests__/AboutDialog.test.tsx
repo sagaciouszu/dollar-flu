@@ -13,3 +13,10 @@ it("opens on the model and keeps the credits on their own page", async () => {
   await userEvent.click(screen.getByRole("tab", { name: /the model/i }));
   expect(screen.getByText(/what we extrapolate/i)).toBeInTheDocument();
 });
+
+it("states the model's counts and limits as the code has them", () => {
+  render(<AboutDialog open onOpenChange={() => {}} />);
+  expect(screen.getByText(/50\s+states and DC/i)).toBeInTheDocument();
+  expect(screen.queryByText(/51 states/i)).toBeNull();
+  expect(screen.getByText(/cash pressure and bank confidence/i)).toBeInTheDocument();
+});

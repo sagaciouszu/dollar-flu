@@ -15,15 +15,15 @@ const SECTIONS: Section[] = [
   },
   {
     title: "The four pressures",
-    body: "Every order trades one against another. The status rail grades all four.",
+    body: "Every order trades one against another. The status rail and the condition ladder grade them.",
     items: [
       {
         label: "Hospitals",
-        text: "Over capacity means more people die. A surge buys time, not beds.",
+        text: "Over capacity means more people die. A surge adds beds and staff, but it does not slow the wave.",
       },
       {
         label: "Trust",
-        text: "Government trust decides whether closures hold. Public-health trust decides whether people show up to be vaccinated and isolated. The lower one limits you.",
+        text: "Government trust holds closures. Public-health trust holds vaccination and isolation. The lower one limits you.",
       },
       {
         label: "Strain",
@@ -37,25 +37,25 @@ const SECTIONS: Section[] = [
   },
   {
     title: "The loop",
-    body: "A transmission arrives with its severity and source. Read it. Issue one order, or hold. The day resolves. The choice returns later as a follow-up, a promise with a deadline, or a door that stays closed.",
+    body: "A transmission arrives with its severity and source. Read it. Issue one order, or hold. A hold is not free: it erodes trust and adds strain. The day resolves. The choice returns later as a follow-up, a promise with a deadline, or a door that stays closed.",
   },
   {
     title: "The clock",
-    body: "After an order or a hold, one day resolves. Space holds the clock and resumes it. Jump skips to the next horizon when nothing is close. The opening days run slowly on purpose.",
+    body: "Auto-advance, on by default, resolves one day after an order or a hold. With it off, advance yourself. With a decision open, Space resolves the day; otherwise Space holds the clock and resumes it after the opening. Jump skips to the next horizon when nothing is close. The opening days run one beat at a time.",
   },
   {
     title: "The board",
-    body: "An open event takes the centre-left. The map and the status rail move right. The queue and the log sit below. With nothing open, the map is the centre. At WORLD, US and NYC you get one lens at a time. Below board width, the page stacks above the map.",
+    body: "An open event takes the centre-left. The map and the status rail move right. The queue and the log sit under the page, and the session tape runs beneath the board. With nothing open, the map is the centre. At WORLD, US and NYC you get one lens at a time. Below board width an open page, its log and the queue stack in one column.",
   },
   {
     title: "What cannot be undone",
-    body: "Nothing rewinds. A temporary measure can be lifted later at a cost. A standing order needs confirmation to hold, and some can never be lifted. Every order goes into the log and into the verdict.",
+    body: "A decision cannot be undone. An ended run can rewind to day 0 with R, which starts it over from the same config. A temporary measure can be lifted, giving up its protection. A standing order cannot be decided again while it is in force, and some can never be lifted. The Dark Zone is the permanent cordon: once declared it seals the heart of the city for the rest of the run. Every order goes into the log and into the verdict.",
   },
   {
     title: "How a run ends",
     items: [
       { label: "Contained", text: "Fourteen clear days." },
-      { label: "Protected", text: "Most of the population immune." },
+      { label: "Protected", text: "70% of the world recovered." },
       { label: "Horizon", text: "720 days." },
       { label: "Collapse", text: "The verdict opens. You may continue into the aftermath." },
     ],

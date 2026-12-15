@@ -63,6 +63,27 @@ it("renders controls as settings rows", async () => {
   expect(screen.getByText(/adherence decay/i)).toBeInTheDocument();
 });
 
+it("groups display, sound and the interruption budget under their own headings", async () => {
+  const user = userEvent.setup();
+  render(<ControlsDialog />);
+  await user.click(screen.getByRole("button", { name: /controls/i }));
+  expect(screen.getByText("Display")).toBeInTheDocument();
+  expect(screen.getByText("Sound")).toBeInTheDocument();
+  expect(screen.getByText("Interruption budget")).toBeInTheDocument();
+  expect(screen.getByRole("group", { name: "Sound cues" })).toBeInTheDocument();
+});
+
+it("states the restart warning once", async () => {
+  const user = userEvent.setup();
+  render(<ControlsDialog />);
+  await user.click(screen.getByRole("button", { name: /controls/i }));
+  expect(
+    screen.getAllByText(
+      /Changing the outbreak parameters, trust or adherence restarts the run from day 0\./,
+    ),
+  ).toHaveLength(1);
+});
+
 it("persists and applies the text scale from the display row", async () => {
   const user = userEvent.setup();
   window.localStorage.clear();

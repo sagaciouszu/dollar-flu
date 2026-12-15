@@ -11,6 +11,7 @@ import { BriefingDialog } from "@/components/command/BriefingDialog";
 import { CommandShell } from "@/components/command/CommandShell";
 import { KeycapSheet } from "@/components/command/KeycapSheet";
 import { ArchiveOverlay } from "@/components/dashboard/ArchiveOverlay";
+import { AboutDialog } from "@/components/sandbox/AboutDialog";
 import { ControlsDialog } from "@/components/sandbox/ControlsDialog";
 import { ARCHIVE_ENTRIES } from "@/sim/model/archive";
 import type { EventRecord } from "@/sim/types";
@@ -118,6 +119,15 @@ it("keeps the briefing inside a narrow viewport", () => {
   useSandbox.setState({ briefingOpen: true });
   const { container } = render(<BriefingDialog />);
   expect(screen.getByRole("dialog").className).toContain("w-[calc(100%-2rem)]");
+  lintWidths(container, 320);
+});
+
+it("keeps the about dialog inside a narrow viewport on both views", async () => {
+  const user = userEvent.setup();
+  const { container } = render(<AboutDialog open onOpenChange={() => {}} />);
+  expect(screen.getByRole("dialog").className).toContain("w-[calc(100%-2rem)]");
+  lintWidths(container, 320);
+  await user.click(screen.getByRole("tab", { name: /attribution/i }));
   lintWidths(container, 320);
 });
 

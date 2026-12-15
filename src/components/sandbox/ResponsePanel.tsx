@@ -1,10 +1,4 @@
-import {
-  ChoiceControl,
-  SegmentedBool,
-  SettingRow,
-  StatLine,
-  TickSlider,
-} from "@/components/shd/kit";
+import { ChoiceControl, SegmentedBool, SettingRow, TickSlider } from "@/components/shd/kit";
 import { CONFIG_HINTS, INTERVENTION_HINTS, INTERVENTION_LABELS } from "@/lib/labels";
 import { resolveTrust } from "@/sim/resources";
 import type { AutoResponse, InterventionKind } from "@/sim/types";
@@ -52,13 +46,16 @@ export function ResponsePanel() {
 
   return (
     <div className="flex flex-col gap-3">
-      <SettingRow label="Agency response">
+      <SettingRow
+        label="Agency response"
+        hint="How the agencies act on their own: off, the standard ladder or the aggressive ladder"
+      >
         <ChoiceControl
           aria-label="Agency response mode"
           className="w-48"
           value={config.autoResponse}
           options={[
-            { value: "off", label: "Off - manual only" },
+            { value: "off", label: "Off, manual only" },
             { value: "standard", label: "Standard ladder" },
             { value: "aggressive", label: "Aggressive ladder" },
           ]}
@@ -101,8 +98,14 @@ export function ResponsePanel() {
                 hint={INTERVENTION_HINTS[kind]}
               >
                 {delta && (
-                  <span className="font-data text-xs tabular-nums text-muted-foreground">
-                    {delta.deltaRt.toFixed(2)}
+                  <span
+                    className={
+                      delta.deltaRt < 0
+                        ? "font-data text-xs tabular-nums text-success"
+                        : "font-data text-xs tabular-nums text-warning"
+                    }
+                  >
+                    ΔRt {delta.deltaRt.toFixed(2)}
                   </span>
                 )}
                 <SegmentedBool
@@ -121,6 +124,7 @@ export function ResponsePanel() {
       {activeEntries.length > 0 && (
         <div className="flex flex-col gap-1">
           <span className="hud-meta">Strength</span>
+          <p className="text-xs text-muted-foreground">How hard each active measure is applied.</p>
           <div className="flex flex-col">
             {activeEntries.map((entry) => (
               <SettingRow key={entry.kind} label={INTERVENTION_LABELS[entry.kind]}>
@@ -140,22 +144,8 @@ export function ResponsePanel() {
         </div>
       )}
 
-      {attribution.length > 0 && (
-        <div className="flex flex-col gap-2">
-          <span className="hud-meta">Rt contribution</span>
-          {attribution.map((entry) => (
-            <StatLine
-              key={entry.kind}
-              label={INTERVENTION_LABELS[entry.kind]}
-              value={entry.deltaRt.toFixed(2)}
-              tone={entry.deltaRt < 0 ? "success" : "warning"}
-            />
-          ))}
-        </div>
-      )}
-
       <p className="text-xs text-muted-foreground">
-        Measures take effect from the day they are toggled. Attribution is the ΔRt when each active
+        Measures take effect from the day they are toggled. ΔRt is the change when that active
         measure is removed.
       </p>
     </div>

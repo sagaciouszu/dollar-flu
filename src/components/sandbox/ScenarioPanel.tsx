@@ -155,7 +155,7 @@ export function ScenarioPanel() {
             open={dialogOpen}
             onOpenChange={setDialogOpen}
             title="Save start state"
-            subtitle="Stores the start state only - parameters, seed, interventions. Results are recomputed on load."
+            subtitle="Stores the start state only: parameters, seed, interventions. Results are recomputed on load."
           >
             <Input
               value={name}
