@@ -173,6 +173,7 @@ export function MapStage({ focused = false, onToggleFocus, compact = false }: Ma
       trust={resolveTrust(config, "contact")}
       strain={config.strain ?? 0}
       militarized={activeKinds(config, day).includes("guardDeployment")}
+      darkZone={activeKinds(config, day).includes("darkZone")}
       selected={selected}
       onSelect={selectPatch}
       onLevelChange={setLevel}

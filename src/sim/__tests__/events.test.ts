@@ -29,6 +29,13 @@ it("opens with the briefing on day 0", () => {
   expect(cluster?.day).toBe(2);
 });
 
+it("offers the Dark Zone declaration once the cordon water point has broken", () => {
+  const event = DEFAULT_EVENTS.find((def) => def.actions?.includes("declare-dark-zone"));
+  expect(event).toBeDefined();
+  expect(event?.requires).toContain("cordon-water");
+  expect(event?.archiveId).toBe("DRK-ANL-010");
+});
+
 it("offers the inoculation mandate once mass vaccination is under way", () => {
   const engine = makeEngine({
     interventions: [{ kind: "massVax", startDay: 0, strength: 1 }],

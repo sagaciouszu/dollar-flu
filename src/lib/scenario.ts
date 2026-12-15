@@ -111,6 +111,7 @@ const InterventionSchema = z.object({
     "reassurance",
     "guardDeployment",
     "mandatoryVax",
+    "darkZone",
   ]),
   startDay: z.number(),
   endDay: z.number().optional(),
@@ -180,6 +181,7 @@ const DirectiveIdSchema = z.enum([
   "open-the-emergency-courts",
   "recall-the-guard",
   "publish-the-ward-list",
+  "declare-dark-zone",
 ]);
 
 const ScriptedBeatSchema = z.object({

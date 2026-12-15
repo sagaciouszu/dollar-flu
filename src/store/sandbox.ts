@@ -60,6 +60,7 @@ export const HOLD_STRAIN_COST = 3;
 export const PERMANENT_KINDS: ReadonlySet<InterventionKind> = new Set([
   "guardDeployment",
   "mandatoryVax",
+  "darkZone",
 ]);
 
 /** Which dossier-rail panel is showing. The log mounts here or on the board, never both. */

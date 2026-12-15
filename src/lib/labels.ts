@@ -37,6 +37,8 @@ export const INTERVENTION_HINTS: Record<InterventionKind, string> = {
     "Speak to the city directly: it restores trust and eases strain, but does nothing about transmission on its own.",
   guardDeployment:
     "Troops on the streets. Unrest falls now, and strain, distrust and backlash keep rising. It cannot be lifted.",
+  darkZone:
+    "The permanent cordon. The Dark Zone is sealed for the rest of the run: contacts inside the line fall, travel in and out nearly stops, and strain and distrust keep rising. It cannot be lifted.",
 };
 
 export const PARAM_HINTS: Record<keyof DiseaseParams, string> = {

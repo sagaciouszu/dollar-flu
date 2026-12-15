@@ -85,6 +85,8 @@ export interface MapPanelProps {
   strain?: number;
   /** Guard deployment stands: suppresses the civil-order read while active. */
   militarized?: boolean;
+  /** The Dark Zone order is in force: the sealed outline is drawn. */
+  darkZone?: boolean;
   /** Centred in the map heading: the collapse warning and its kin. */
   alert?: ReactNode;
   selected: PatchId | null;
@@ -152,6 +154,7 @@ export interface UseMapDataProps {
   epiFor: (id: PatchId) => PatchEpi;
   params?: DiseaseParams;
   contactModifier?: number;
+  darkZone?: boolean;
   links?: LonLatLink[];
   roadFlow?: ReadonlyMap<PatchId, number>;
   milestones?: MapMilestone[];
@@ -186,6 +189,8 @@ export interface MapData {
   arcLinks: ArcLink[];
   visibleMilestones: MapMilestone[];
   eventArc: ProjectedEventArc | null;
+  /** The Dark Zone order is in force: the sealed outline is drawn. */
+  darkZone: boolean;
   nodeStats: { id: PatchId; active: number; population: number }[];
 }
 
@@ -195,6 +200,7 @@ export function useMapData({
   epiFor,
   params,
   contactModifier = 1,
+  darkZone = false,
   links = [],
   roadFlow = EMPTY_FLOW,
   milestones = [],
@@ -441,6 +447,7 @@ export function useMapData({
     arcLinks,
     visibleMilestones,
     eventArc: projectedEventArc,
+    darkZone,
     nodeStats,
   };
 }

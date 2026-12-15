@@ -72,6 +72,29 @@ describe("drawPixiOverlays", () => {
     expect(reticle.position.y).toBe(150);
   });
 
+  it("draws the Dark Zone outline only while the order is in force", () => {
+    const declared = fakeContainer();
+    drawPixiOverlays({
+      container: declared as unknown as Container,
+      data: { ...data, darkZone: true } as unknown as MapData,
+      level: 2,
+      scale: 1,
+      selected: null,
+      tree,
+    });
+    expect(declared.children).toHaveLength(2);
+    const undeclared = fakeContainer();
+    drawPixiOverlays({
+      container: undeclared as unknown as Container,
+      data: { ...data, darkZone: false } as unknown as MapData,
+      level: 2,
+      scale: 1,
+      selected: null,
+      tree,
+    });
+    expect(undeclared.children).toHaveLength(1);
+  });
+
   it("draws nothing at a zero scale", () => {
     const container = fakeContainer();
     drawPixiOverlays({

@@ -14,6 +14,7 @@ import {
   applyTravel,
   arrivalQuarantineScaleFor,
   buildTravelMatrix,
+  cordonTravelScaleFor,
   HUB_BOOST,
   TRAVEL_CALIBRATION,
   type TravelMatrix,
@@ -338,11 +339,11 @@ export class OutbreakEngine {
    * restrictions or a lockdown, which fatigues) with the voluntary scale and
    * any active arrival quarantine stacked multiplicatively on top.
    *
-   * Arrival quarantine applies at levels 0 and 1 only (international and
-   * interstate arrivals), never at level 2 (local commuting): local
-   * movement is covered by contact measures, so cutting it here would
-   * double-count. The travel exchange is two-way, so holding arrivals
-   * also slows the return leg at levels 0/1.
+   * Arrival quarantine and the Dark Zone cordon apply at levels 0 and 1
+   * only (international and interstate arrivals), never at level 2 (local
+   * commuting): local movement is covered by contact measures, so cutting
+   * it here would double-count. The travel exchange is two-way, so holding
+   * arrivals also slows the return leg at levels 0/1.
    */
   private travelScale(level: Level, voluntaryScale: number): number {
     const runConfig = { ...this.config, interventions: this.interventions };
@@ -351,7 +352,10 @@ export class OutbreakEngine {
     const quarantineScale = activeInterventions(runConfig, this.currentDay)
       .filter((entry) => entry.kind === "travelQuarantine")
       .reduce((scale, entry) => scale * arrivalQuarantineScaleFor(level, entry.strength), 1);
-    return travelScaleFor(level, strength) * voluntaryScale * quarantineScale;
+    const cordonScale = activeInterventions(runConfig, this.currentDay)
+      .filter((entry) => entry.kind === "darkZone")
+      .reduce((scale, entry) => scale * cordonTravelScaleFor(level, entry.strength), 1);
+    return travelScaleFor(level, strength) * voluntaryScale * quarantineScale * cordonScale;
   }
 
   step(): void {

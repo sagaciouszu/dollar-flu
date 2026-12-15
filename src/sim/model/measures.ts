@@ -348,6 +348,20 @@ export const MEASURES: Record<InterventionKind, MeasureDef> = {
       note: "Troops on the street suppress unrest and add strain every day; it is never lifted.",
     },
   },
+  darkZone: {
+    kind: "darkZone",
+    label: "Dark Zone",
+    family: "containment",
+    contactAtFull: 0.5,
+    travelAtFull: 0.9,
+    fatigueHalfLifeDays: Number.POSITIVE_INFINITY,
+    evidence: {
+      provenance: "placeholder",
+      confidence: "low",
+      source: "06-severe-reactions.md (enforcement and strain)",
+      note: "A cordon that never comes down: contacts inside the line halve, travel in and out nearly stops, and the strain of holding it accrues every day. Placeholder calibration for the permanent order.",
+    },
+  },
   reassurance: {
     kind: "reassurance",
     label: "Public address",

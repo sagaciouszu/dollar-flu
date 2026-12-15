@@ -152,6 +152,17 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     strainDelta: 12,
     severity: { restriction: 3, enforcement: 3, legality: 3, coverage: 0.9 },
   },
+  "declare-dark-zone": {
+    id: "declare-dark-zone",
+    label: "Declare the Dark Zone",
+    description:
+      "Agency-wide: seal the heart of the city for good - contacts inside the line fall by half, travel is cut, and trust and strain pay for the rest of the run. Closes the normal-borough response arc and cannot be undone",
+    scope: "agency",
+    intervention: { kind: "darkZone", strength: 1 },
+    trustDelta: -0.3,
+    strainDelta: 15,
+    severity: { restriction: 4, enforcement: 2, legality: 3, coverage: 1 },
+  },
   "public-address": {
     id: "public-address",
     label: "Address the city",

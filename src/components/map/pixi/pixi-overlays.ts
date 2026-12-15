@@ -199,6 +199,6 @@ export function drawPixiOverlays({
   if (level === 1) drawRoads(container, data, tree);
   drawArcs(container, data);
   drawFrontline(container, data, drawScale, tree);
-  if (level === 2) drawDivision(container, data);
+  if (level === 2 && data.darkZone) drawDivision(container, data);
   if (selected) drawReticle(container, data, selected, drawScale);
 }

@@ -81,6 +81,7 @@ it("maps each directive to its intervention kind", () => {
     "open-the-emergency-courts": "reassurance",
     "recall-the-guard": "reassurance",
     "publish-the-ward-list": "reassurance",
+    "declare-dark-zone": "darkZone",
   });
   expect(DIRECTIVES["bank-holiday"].intervention.days).toBe(14);
 });
@@ -91,6 +92,14 @@ it("makes the inoculation mandate a one-way door with real moral cost", () => {
   expect(directiveCost(mandate).trust).toBeGreaterThan(0.1);
   expect(directiveCost(mandate).strain).toBeGreaterThanOrEqual(10);
   expect(mandate.severity?.legality).toBeGreaterThanOrEqual(3);
+});
+
+it("makes the Dark Zone a one-way door with real moral cost", () => {
+  const darkZone = directiveById("declare-dark-zone");
+  expect(darkZone.intervention.kind).toBe("darkZone");
+  expect(directiveCost(darkZone).trust).toBeGreaterThan(0.1);
+  expect(directiveCost(darkZone).strain).toBeGreaterThanOrEqual(10);
+  expect(darkZone.severity?.restriction).toBeGreaterThanOrEqual(4);
 });
 
 it("prices every order at a quarter of its positive effect", () => {

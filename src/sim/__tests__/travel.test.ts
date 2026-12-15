@@ -7,6 +7,8 @@ import {
   arrivalQuarantineScale,
   arrivalQuarantineScaleFor,
   buildTravelMatrix,
+  cordonTravelScale,
+  cordonTravelScaleFor,
   gravityWeight,
   TRAVEL_CALIBRATION,
   TRAVEL_REDUCTION_CAPS,
@@ -164,6 +166,14 @@ describe("travel split", () => {
     expect(arrivalQuarantineScaleFor(1, 0.5)).toBeCloseTo(0.6, 12);
     expect(arrivalQuarantineScaleFor(2, 0.5)).toBe(1);
     expect(arrivalQuarantineScaleFor(2, 0)).toBe(1);
+  });
+
+  it("seals travel under the Dark Zone cordon at levels 0 and 1", () => {
+    expect(cordonTravelScale(0)).toBe(1);
+    expect(cordonTravelScale(1)).toBeCloseTo(0.1, 12);
+    expect(cordonTravelScaleFor(0, 1)).toBeCloseTo(0.1, 12);
+    expect(cordonTravelScaleFor(1, 1)).toBeCloseTo(0.1, 12);
+    expect(cordonTravelScaleFor(2, 1)).toBe(1);
   });
 });
 

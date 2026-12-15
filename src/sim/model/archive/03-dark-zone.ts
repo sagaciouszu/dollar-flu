@@ -173,7 +173,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
     register: "analyst",
     provenance: "inference",
     subject: { kind: "place", id: "dark-zone" },
-    unlocks: {},
+    unlocks: { eventIds: ["dark-zone-declaration"] },
     flavour: true,
     related: ["DRK-ANL-002", "DRK-ANL-023"],
     sources: [

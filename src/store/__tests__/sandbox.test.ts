@@ -50,6 +50,16 @@ it("cannot lift the inoculation mandate once ordered", () => {
   expect(store.getState().config.interventions.some((i) => i.kind === "mandatoryVax")).toBe(true);
 });
 
+it("cannot lift the Dark Zone once declared", () => {
+  const store = createSandboxStore({ seed: () => 5 });
+  store.getState().start(PRESETS.canon);
+  store.getState().issueDirective("declare-dark-zone", { eventId: "evt-dark-zone", level: 2 });
+  const declared = () => store.getState().config.interventions.some((i) => i.kind === "darkZone");
+  expect(declared()).toBe(true);
+  store.getState().toggleIntervention("darkZone", 0);
+  expect(declared()).toBe(true);
+});
+
 it("lets the inoculation mandate act for its court window before it can be struck", () => {
   const store = createSandboxStore({ seed: () => 5 });
   store.getState().start(PRESETS.canon);

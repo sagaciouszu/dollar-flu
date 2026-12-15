@@ -22,6 +22,14 @@ it("hold-to-confirms the inoculation mandate as a standing order", () => {
   expect(previewDirective("order-mandatory-vax", PRESETS.canon).permanent).toBe(true);
 });
 
+it("hold-to-confirms the Dark Zone as a standing order", () => {
+  expect(STANDING_ORDERS.has("declare-dark-zone")).toBe(true);
+  const preview = previewDirective("declare-dark-zone", PRESETS.canon);
+  expect(preview.permanent).toBe(true);
+  expect(preview.effect).toMatch(/travel/i);
+  expect(preview.effect).toMatch(/contact/i);
+});
+
 describe("rtPreview", () => {
   const state = { ...emptyEpi(), s: 900_000 };
 

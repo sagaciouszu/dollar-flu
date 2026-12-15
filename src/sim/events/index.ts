@@ -23,6 +23,7 @@ const byId = new Map(REGISTRY.map((def) => [def.id, def]));
 const EVENT_ORDER: readonly string[] = [
   "cordon-line",
   "cordon-water",
+  "dark-zone-declaration",
   "morgue-cold",
   "morgue-families",
   "school-term",

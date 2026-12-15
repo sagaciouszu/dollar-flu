@@ -39,6 +39,7 @@ export const STANDING_ORDERS: ReadonlySet<DirectiveId> = new Set([
   "order-lockdown",
   "deploy-guard",
   "order-mandatory-vax",
+  "declare-dark-zone",
 ]);
 
 const TRAVEL_KINDS: ReadonlySet<InterventionKind> = new Set([
@@ -52,19 +53,22 @@ const percent = (share: number): number => Math.max(0, Math.round(share * 100));
 /** The registry's contact, travel or capacity number for a measure, as a percent. */
 function effectOf(kind: InterventionKind, strength: number, params: DiseaseParams): string {
   const measure = MEASURES[kind];
+  const parts: string[] = [];
   if (measure.travelAtFull !== undefined) {
-    return `TRAVEL -${percent(measure.travelAtFull * strength)}%`;
+    parts.push(`TRAVEL -${percent(measure.travelAtFull * strength)}%`);
+  } else if (kind === "travelIntl") {
+    parts.push(`TRAVEL -${percent(1 - travelScaleFor(0, strength))}%`);
+  } else if (kind === "travelDomestic") {
+    parts.push(`TRAVEL -${percent(1 - travelScaleFor(1, strength))}%`);
   }
-  if (kind === "travelIntl") return `TRAVEL -${percent(1 - travelScaleFor(0, strength))}%`;
-  if (kind === "travelDomestic") return `TRAVEL -${percent(1 - travelScaleFor(1, strength))}%`;
   if (kind === "surge") {
     const base = params.capacityPer100k;
     const gain = base > 0 ? surgedCapacityPer100k(params, strength) / base - 1 : 0;
-    return `CAPACITY +${percent(gain)}%`;
+    parts.push(`CAPACITY +${percent(gain)}%`);
   }
   const contact = MODIFIER_STRENGTHS[kind] * strength;
-  if (contact > 0) return `CONTACT -${percent(contact)}%`;
-  return "NO DIRECT CONTACT EFFECT";
+  if (contact > 0) parts.push(`CONTACT -${percent(contact)}%`);
+  return parts.length > 0 ? parts.join(" // ") : "NO DIRECT CONTACT EFFECT";
 }
 
 /** Whether a kind carries a contact, travel or capacity effect at all. */

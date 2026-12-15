@@ -81,7 +81,8 @@ export type InterventionKind =
   | "depositGuarantee"
   | "reassurance"
   | "guardDeployment"
-  | "mandatoryVax";
+  | "mandatoryVax"
+  | "darkZone";
 
 export type DirectiveId =
   | "suspend-intl-travel"
@@ -144,7 +145,8 @@ export type DirectiveId =
   | "restore-the-water"
   | "open-the-emergency-courts"
   | "recall-the-guard"
-  | "publish-the-ward-list";
+  | "publish-the-ward-list"
+  | "declare-dark-zone";
 
 /**
  * How hard a measure presses on daily life, separate from its strength.
