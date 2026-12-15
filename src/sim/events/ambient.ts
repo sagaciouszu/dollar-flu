@@ -55,7 +55,7 @@ const AMBIENT_LEGACY_EVENTS: EventDef[] = [
     stats: (ctx) => [
       { label: "Strain", value: String(Math.round(ctx.strain ?? 0)) },
       {
-        label: "Gov trust",
+        label: "Government",
         value: Math.round((ctx.trustGovernment ?? DEFAULT_TRUST) * 100) + "%",
       },
     ],
@@ -64,7 +64,7 @@ const AMBIENT_LEGACY_EVENTS: EventDef[] = [
     id: "confidence-falters",
     topic: "Politics",
     chapter: "Chapter VI: Aftermath",
-    minDay: 8,
+    minDay: 12,
     act: 2,
     voice: "analyst",
     attribution: "SHD analyst desk, polling summary",
@@ -79,7 +79,7 @@ const AMBIENT_LEGACY_EVENTS: EventDef[] = [
     when: (ctx) =>
       governmentTrustOf(ctx) < 0.25 || ((ctx.strain ?? 0) >= 40 && governmentTrustOf(ctx) < 0.35),
     stats: (ctx) => [
-      { label: "Gov trust", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
+      { label: "Government", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
       { label: "Strain", value: String(Math.round(ctx.strain ?? 0)) },
     ],
     lore: "An address costs you the outbreak. A concession costs the outbreak and buys a quiet week. A curfew buys order and spends the trust the next order needs.",
@@ -105,7 +105,7 @@ const AMBIENT_LEGACY_EVENTS: EventDef[] = [
     when: (ctx) => governmentTrustOf(ctx) < 0.22,
     effects: { trustGovernment: -0.03 },
     stats: (ctx) => [
-      { label: "Gov trust", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
+      { label: "Government", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
       { label: "Strain", value: String(Math.round(ctx.strain ?? 0)) },
     ],
     lore: "A curfew buys the streets back and spends trust. A deposit guarantee or a concession restores trust and lets the outbreak run. Decide what you can lose before the crowd does.",
@@ -129,7 +129,9 @@ const AMBIENT_LEGACY_EVENTS: EventDef[] = [
     repeat: { cooldownDays: 30, max: 3 },
     when: (ctx) => measurePresent(ctx, "guardDeployment"),
     effects: { trustGovernment: -0.04 },
-    stats: (ctx) => [{ label: "Gov trust", value: Math.round(governmentTrustOf(ctx) * 100) + "%" }],
+    stats: (ctx) => [
+      { label: "Government", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
+    ],
     lore: "The guard does not leave when the streets go quiet, because the quiet is the reason it stays. Every checkpoint reminds the block who ordered it, and the trust it spends is gone for good.",
     actions: ["address-city-major"],
   },
@@ -167,7 +169,7 @@ const AMBIENT_LEGACY_EVENTS: EventDef[] = [
     effects: { trustGovernment: -0.03 },
     stats: (ctx) => [
       { label: "Strain", value: String(Math.round(ctx.strain ?? 0)) },
-      { label: "Gov trust", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
+      { label: "Government", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
     ],
   },
   {
@@ -193,8 +195,8 @@ const AMBIENT_LEGACY_EVENTS: EventDef[] = [
       measure: { kind: "massVax", strength: 0, days: 21 },
     },
     stats: (ctx) => [
-      { label: "PH trust", value: Math.round(publicHealthTrustOf(ctx) * 100) + "%" },
-      { label: "Gov trust", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
+      { label: "Public health", value: Math.round(publicHealthTrustOf(ctx) * 100) + "%" },
+      { label: "Government", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
     ],
   },
   {
@@ -217,7 +219,7 @@ const AMBIENT_LEGACY_EVENTS: EventDef[] = [
     when: () => true,
     effects: { trustPublicHealth: -0.04 },
     stats: (ctx) => [
-      { label: "PH trust", value: Math.round(publicHealthTrustOf(ctx) * 100) + "%" },
+      { label: "Public health", value: Math.round(publicHealthTrustOf(ctx) * 100) + "%" },
     ],
   },
   {
@@ -347,7 +349,7 @@ const AMBIENT_LEGACY_EVENTS: EventDef[] = [
     poi: "Bellevue Hospital",
     minDay: 14,
     title: "The oxygen manifest",
-    body: "Manifest, oxygen supplier. Sixty-four H cylinders ordered, forty delivered, twenty-four marked short. In the margin a dispatcher has written that the plant is running and the trucks are not. The hospital has signed for forty.",
+    body: "Sixty-four H cylinders ordered, forty delivered, twenty-four marked short. In the margin a dispatcher has written that the plant is running and the trucks are not. The hospital has signed for forty.",
     severity: "warning",
     requires: ["nyc-emergency"],
     repeat: { cooldownDays: 14, max: 5 },
@@ -445,7 +447,7 @@ const AMBIENT_LEGACY_EVENTS: EventDef[] = [
     patch: "US-NY-NYC-BK",
     minDay: 12,
     title: "The pharmacy shutter",
-    body: "Note taped to a pharmacy shutter. Out of insulin, out of inhalers, out of cash for the register. We have aspirin and we have a phone number for the clinic. The clinic number has been crossed out and written again in larger letters.",
+    body: "Out of insulin, out of inhalers, out of cash for the register. We have aspirin and we have a phone number for the clinic. The clinic number has been crossed out and written again in larger letters.",
     severity: "warning",
     requires: ["us-first-cases"],
     repeat: { cooldownDays: 21, max: 3 },
@@ -543,7 +545,7 @@ export const AMBIENT_TEXTURE_EVENTS: EventDef[] = [
     level: 1,
     minDay: 9,
     title: "The stairwell note",
-    body: "Note taped inside the stairwell of a six-floor walk-up. 'Fourth floor, apartment C: the old man has not opened his door since Tuesday and I am not allowed to break it. I left food and it is still there. If you are a nurse or you know one, knock on apartment A. I work nights.' Under it, a second hand: 'I am a nurse. I knock when I get home. Do not break the door.' Under that, a third: 'The food is gone now.'",
+    body: "'Fourth floor, apartment C: the old man has not opened his door since Tuesday and I am not allowed to break it. I left food and it is still there. If you are a nurse or you know one, knock on apartment A. I work nights.' Under it, a second hand: 'I am a nurse. I knock when I get home. Do not break the door.' Under that, a third: 'The food is gone now.'",
     severity: "info",
     when: outbreakPresent,
     repeat: { cooldownDays: 25, max: 3 },
@@ -653,7 +655,7 @@ export const AMBIENT_TEXTURE_EVENTS: EventDef[] = [
     level: 2,
     minDay: 40,
     title: "The ration line",
-    body: "Distribution point, Bronx. The line starts at 149th and goes two blocks. The card is punched for four and the woman holding it says there are six, two of them children. The volunteer does the arithmetic out loud and gives her the four. Nobody in the line argues. A man near the front is turned away because his card is from another borough, and he walks to the end of the line. The truck has rice and no cooking oil. The line is told to come back tomorrow and most of it is already there.",
+    body: "The line starts at 149th and goes two blocks. The card is punched for four and the woman holding it says there are six, two of them children. The volunteer does the arithmetic out loud and gives her the four. Nobody in the line argues. A man near the front is turned away because his card is from another borough, and he walks to the end of the line. The truck has rice and no cooking oil. The line is told to come back tomorrow and most of it is already there.",
     severity: "warning",
     when: outbreakPresent,
     repeat: { cooldownDays: 30, max: 4 },

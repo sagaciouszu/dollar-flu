@@ -24,7 +24,7 @@ export const DECISION_EVENTS: EventDef[] = [
     stats: (ctx) => [
       { label: "Active", value: compact(activeOf(ctx.aggregate("US-NY-NYC"))) },
       { label: "Inside", value: "6,200" },
-      { label: "Gov trust", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
+      { label: "Government", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
     ],
     lore: "The people inside four blocks learn the decision from the uniform at the line. The desk chooses who stands there, and the choice is read as a promise about them.",
     actions: ["hold-the-cordon", "guard-the-cordon"],
@@ -48,7 +48,7 @@ export const DECISION_EVENTS: EventDef[] = [
     requires: ["cordon-line"],
     stats: (ctx) => [
       { label: "Active", value: compact(activeOf(ctx.aggregate("US-NY-NYC"))) },
-      { label: "Gov trust", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
+      { label: "Government", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
     ],
     lore: "The line is a promise that something outside will be kept out. The block reads it as a promise about them.",
     actions: ["widen-the-cordon", "withdraw-the-line"],
@@ -74,7 +74,7 @@ export const DECISION_EVENTS: EventDef[] = [
     requires: ["cordon-water"],
     stats: (ctx) => [
       { label: "Active", value: compact(activeOf(ctx.aggregate("US-NY-NYC"))) },
-      { label: "Gov trust", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
+      { label: "Government", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
     ],
     lore: "A one-way door is not a stronger order. It is an order that stops being the desk's to change.",
     actions: ["declare-dark-zone", "withdraw-the-line"],
@@ -98,7 +98,7 @@ export const DECISION_EVENTS: EventDef[] = [
     severity: "danger",
     stats: (ctx) => [
       { label: "Deaths", value: compact(ctx.aggregate("US").d) },
-      { label: "PH trust", value: Math.round(publicHealthTrustOf(ctx) * 100) + "%" },
+      { label: "Public health", value: Math.round(publicHealthTrustOf(ctx) * 100) + "%" },
     ],
     lore: "The dead are counted by the living. Every number in the daily brief is a decision about who does the counting.",
     actions: ["requisition-the-morgue", "seal-the-morgue"],
@@ -117,13 +117,13 @@ export const DECISION_EVENTS: EventDef[] = [
     level: 2,
     patch: "US-NY-NYC-MN",
     title: "The families on First Avenue",
-    body: "240 people are waiting outside the morgue for an identification. The average wait is five hours and the desk has admitted none of them. The city's count is now a picture on the evening news: a queue, a trailer, a generator.\n\nTwo paths are open. Open the morgue to next of kin, which means staff, security and a room where a name is said out loud. Or move the dead to Hart Island in sealed batches and tell the families by letter, which is faster and cheaper and will be the only part of this decision that a family remembers.\n\nThe desk is confident the queue grows. No data on how many of the 240 are waiting for someone who is in the trailer. Open it, and staff it. The staff come from the wards.",
+    body: "240 people are waiting outside the morgue - as many as it holds - for an identification. The average wait is five hours and the desk has admitted none of them. The city's count is now a picture on the evening news: a queue, a trailer, a generator.\n\nTwo paths are open. Open the morgue to next of kin, which means staff, security and a room where a name is said out loud. Or move the dead to Hart Island in sealed batches and tell the families by letter, which is faster and cheaper and will be the only part of this decision that a family remembers.\n\nThe desk is confident the queue grows. No data on how many of the 240 are waiting for someone who is in the trailer. Open it, and staff it. The staff come from the wards.",
     severity: "warning",
     requires: ["morgue-cold"],
     stats: (ctx) => [
       { label: "Waiting", value: "240" },
       { label: "Avg wait", value: "5 h" },
-      { label: "PH trust", value: Math.round(publicHealthTrustOf(ctx) * 100) + "%" },
+      { label: "Public health", value: Math.round(publicHealthTrustOf(ctx) * 100) + "%" },
     ],
     lore: "Two hundred and forty people are standing in the cold for a name. A letter is faster. A room with someone who says the name out loud is what they came for.",
     actions: ["open-the-morgue", "expedite-burials"],
@@ -192,7 +192,7 @@ export const DECISION_EVENTS: EventDef[] = [
     body: "The local has brought a list: masks per shift, a testing site at each depot, and a seat at the table. The subway is running at 60% and the operators are the reason.\n\nThe alternative is to put the workforce under agency order and run essential routes with whoever reports. The local has been told neither.",
     severity: "warning",
     stats: (ctx) => [
-      { label: "Gov trust", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
+      { label: "Government", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
       { label: "Transit", value: "60%" },
     ],
     lore: "The people who keep the city moving are the people the city asks to keep moving. The ask has a limit.",
@@ -239,7 +239,7 @@ export const DECISION_EVENTS: EventDef[] = [
     severity: "danger",
     stats: (ctx) => [
       { label: "Crowd", value: "200" },
-      { label: "PH trust", value: Math.round(publicHealthTrustOf(ctx) * 100) + "%" },
+      { label: "Public health", value: Math.round(publicHealthTrustOf(ctx) * 100) + "%" },
     ],
     lore: "A scapegoat is a way of making a number into a person. The person is always available.",
     actions: ["protect-the-nurse", "name-the-nurse"],
@@ -284,7 +284,7 @@ export const DECISION_EVENTS: EventDef[] = [
     body: "The court has struck down a measure on legal-authority grounds and the order is effective at midnight. The opinion says the agency has the outbreak for a reason and not a blank cheque.\n\nThe legal team can comply and let the order lapse, or keep it in force under emergency powers and take the contempt. The outbreak will not wait for either. The judge's clerk has called twice to ask which it will be.",
     severity: "warning",
     stats: (ctx) => [
-      { label: "Gov trust", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
+      { label: "Government", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
       { label: "Active", value: compact(activeOf(ctx.aggregate("US-NY-NYC"))) },
     ],
     lore: "The court is the only institution in the city that can tell the desk no and be understood. The desk decides what no costs.",
@@ -327,7 +327,7 @@ export const DECISION_EVENTS: EventDef[] = [
     severity: "warning",
     stats: (ctx) => [
       { label: "Outlets", value: "40" },
-      { label: "PH trust", value: Math.round(publicHealthTrustOf(ctx) * 100) + "%" },
+      { label: "Public health", value: Math.round(publicHealthTrustOf(ctx) * 100) + "%" },
     ],
     lore: "The press is not a friend of the desk. It is the only witness the city has that is not on the payroll.",
     actions: ["brief-the-press", "restrict-the-press"],
@@ -349,8 +349,8 @@ export const DECISION_EVENTS: EventDef[] = [
     severity: "warning",
     requires: ["press-brief"],
     stats: (ctx) => [
-      { label: "PH trust", value: Math.round(publicHealthTrustOf(ctx) * 100) + "%" },
-      { label: "Gov trust", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
+      { label: "Public health", value: Math.round(publicHealthTrustOf(ctx) * 100) + "%" },
+      { label: "Government", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
     ],
     actions: ["embargo-the-count", "publish-the-count"],
   },
@@ -396,7 +396,7 @@ export const DECISION_EVENTS: EventDef[] = [
     requires: ["neighbour-door"],
     stats: (ctx) => [
       { label: "Positive", value: "19" },
-      { label: "Gov trust", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
+      { label: "Government", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
     ],
     actions: ["test-the-block", "guard-the-block"],
   },
@@ -446,7 +446,7 @@ export const DECISION_EVENTS: EventDef[] = [
     stats: (ctx) => [
       { label: "Clinics", value: "14" },
       { label: "Patients a day", value: "900" },
-      { label: "PH trust", value: Math.round(publicHealthTrustOf(ctx) * 100) + "%" },
+      { label: "Public health", value: Math.round(publicHealthTrustOf(ctx) * 100) + "%" },
     ],
     lore: "The clinics are where the city goes when it does not trust the city. Funding them admits the hospitals cannot be everywhere.",
     actions: ["fund-the-clinics", "address-city-major"],
@@ -547,7 +547,7 @@ export const DECISION_EVENTS: EventDef[] = [
     stats: (ctx) => [
       { label: "Stops", value: "4,100" },
       { label: "Held over 6h", value: "11" },
-      { label: "Gov trust", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
+      { label: "Government", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
     ],
     lore: "A checkpoint is a government you meet one at a time. The ledger is the only place the meeting is written down.",
     actions: ["amnesty-the-checkpoints", "hold-the-cordon"],
@@ -567,12 +567,12 @@ export const DECISION_EVENTS: EventDef[] = [
     level: 1,
     patch: "US",
     title: "Who gets the next vial",
-    body: "200,000 doses are available for allocation and two proposals are on the desk, evidence moderate. Send them to the highest attack-rate boroughs, which have the fewest vaccination sites and the longest waits. Or make inoculation compulsory and let the courts decide, which will spend trust the campaign cannot earn back.\n\nNo data on how much the allocation changes uptake. A dose in a borough with no sites is a dose that waits, and a dose that waits is counted as spoiled.\n\nChoose on the outbreak, not the queue. The borough with the fewest sites will take longest to use the doses, and the doses will be read as wasted if they are not in arms by Friday.",
+    body: "200,000 doses are in the national stockpile for allocation and two proposals are on the desk, evidence moderate. Send them to the highest attack-rate boroughs, which have the fewest vaccination sites and the longest waits. Or make inoculation compulsory and let the courts decide, which will spend trust the campaign cannot earn back.\n\nNo data on how much the allocation changes uptake. A dose in a borough with no sites is a dose that waits, and a dose that waits is counted as spoiled.\n\nChoose on the outbreak, not the queue. The borough with the fewest sites will take longest to use the doses, and the doses will be read as wasted if they are not in arms by Friday.",
     severity: "warning",
     requires: ["vaccine-release"],
     stats: (ctx) => [
-      { label: "Doses", value: "200,000" },
-      { label: "PH trust", value: Math.round(publicHealthTrustOf(ctx) * 100) + "%" },
+      { label: "Doses in stock", value: "200,000" },
+      { label: "Public health", value: Math.round(publicHealthTrustOf(ctx) * 100) + "%" },
     ],
     lore: "Allocation is the moment a campaign says whose outbreak it is. The queue is visible and the attack rate is not, which is why the queue usually wins.",
     actions: ["share-the-doses", "order-mandatory-vax"],
@@ -672,7 +672,7 @@ export const DECISION_EVENTS: EventDef[] = [
     stats: (ctx) => [
       { label: "Days on line", value: "31" },
       { label: "Days off", value: "9" },
-      { label: "Gov trust", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
+      { label: "Government", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
     ],
     lore: "The Guard is a measure with a family attached. Relief is a decision about the line, and the line is a decision about who is left standing in it.",
     actions: ["recall-the-guard", "hold-the-cordon"],
@@ -696,7 +696,7 @@ export const DECISION_EVENTS: EventDef[] = [
     requires: ["hospital-corridor"],
     stats: (ctx) => [
       { label: "Deaths", value: compact(ctx.aggregate("US").d) },
-      { label: "Gov trust", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
+      { label: "Government", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
     ],
     lore: "The lobby list is the archive the desk will be judged against. Better to publish it first than to be corrected by it.",
     actions: ["publish-the-ward-list", "brief-the-press"],

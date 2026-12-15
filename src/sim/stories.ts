@@ -217,7 +217,7 @@ export const STORIES: Record<StoryId, Story> = {
         atDay: 1,
         lore: "The isolation order went out before the lab had a name for it. Every confirmed case is in a negative-pressure room, every close contact has a number and a watcher. This is what being early looks like: expensive, unpopular, and possibly the only thing that works.",
         topic: "Response",
-        chapter: "Chapter I: The Halt",
+        chapter: "Containment I: The Halt",
         actions: ["isolate-cases"],
       },
       {
@@ -231,7 +231,7 @@ export const STORIES: Record<StoryId, Story> = {
         atDay: 3,
         lore: "It is old smallpox logic without an old smallpox vaccine. If the rings hold as isolation, this stays a cluster; if one ring slips, we are back to arithmetic, and the arithmetic is worse than the map.",
         topic: "Response",
-        chapter: "Chapter I: The Halt",
+        chapter: "Containment I: The Halt",
         actions: ["isolate-cases", "surge-beds"],
       },
       {
@@ -245,7 +245,7 @@ export const STORIES: Record<StoryId, Story> = {
         atDay: 6,
         lore: "The borders closed while the case count was still embarrassing to announce. Industry is screaming, allies are calling, and the model says we bought something like three weeks. Three weeks is a vaccine trial, or a hundred thousand beds. Spend it well.",
         topic: "Response",
-        chapter: "Chapter I: The Halt",
+        chapter: "Containment I: The Halt",
         actions: ["suspend-intl-travel", "ground-domestic-travel"],
       },
       {
@@ -261,7 +261,7 @@ export const STORIES: Record<StoryId, Story> = {
         atDay: 10,
         lore: "Four days of falling cases inside the ring, the first good news of the operation. Do not say the word yet. Success here looks like an outbreak that never becomes interesting, and that is exactly the kind of success that gets defunded.",
         topic: "Response",
-        chapter: "Chapter II: The Line",
+        chapter: "Containment II: The Line",
         actions: ["mask-up"],
       },
       {
@@ -275,7 +275,7 @@ export const STORIES: Record<StoryId, Story> = {
         atDay: 18,
         lore: "The curve is flat, so the argument has flipped: the cure is the crisis now. Restaurants, donors and an election all want the emergency to be over. The emergency has not read the memo, and the memo has four uses of the word balance.",
         topic: "Politics",
-        chapter: "Chapter II: The Line",
+        chapter: "Containment II: The Line",
         actions: ["mask-up"],
       },
       {
@@ -287,9 +287,9 @@ export const STORIES: Record<StoryId, Story> = {
         body: "Cases rise again in patches the travel ban never covered. The rings are holding where the tracers are, and the tracers are not everywhere.\n\nThe good news is that the team has practice. The bad news is that practice is not immunity, and the ward that learned fastest is the ward that is full.",
         severity: "danger",
         atDay: 30,
-        lore: "The ring was a ring, not a wall. Cases are climbing in places the ban never touched, seeded by people who never felt sick. The good news is that we have practice; the bad news is that practice is not immunity.",
+        lore: "The ring was a ring, not a wall. Cases are climbing in places the ban never touched, seeded by travellers from places the ban never touched. The good news is that we have practice; the bad news is that practice is not immunity.",
         topic: "Second Wave",
-        chapter: "Chapter III: The Second Wave",
+        chapter: "Containment III: The Second Wave",
         actions: ["close-schools", "close-workplaces"],
       },
       {
@@ -303,7 +303,7 @@ export const STORIES: Record<StoryId, Story> = {
         atDay: 50,
         lore: "The tracers are calling in sick and the nurses have been on twelve-hour shifts for six weeks. The list of names grows faster than the list of people who can call them. Surge the beds or watch the line break.",
         topic: "Home Front",
-        chapter: "Chapter III: The Second Wave",
+        chapter: "Containment III: The Second Wave",
         actions: ["surge-beds", "mask-up"],
       },
       {
@@ -317,7 +317,7 @@ export const STORIES: Record<StoryId, Story> = {
         atDay: 75,
         lore: "The second wave is down to sporadic cases and the committee is standing down. We contained it because the agency kept spending when the polls said stop, not because one measure was perfect. Write it down. The next one starts with what we learned from this one.",
         topic: "Resolution",
-        chapter: "Chapter IV: The Aftermath",
+        chapter: "Containment IV: The Aftermath",
         actions: ["isolate-cases"],
       },
       {
@@ -331,7 +331,7 @@ export const STORIES: Record<StoryId, Story> = {
         atDay: 4,
         lore: "The tracers are not failing. They are being asked to interview a city in more languages than the team speaks, and the percentage is honest. An honest percentage is the argument for more tracers, not fewer interviews.",
         topic: "Response",
-        chapter: "Chapter I: The Halt",
+        chapter: "Containment I: The Halt",
         actions: ["isolate-cases"],
       },
       {
@@ -346,7 +346,7 @@ export const STORIES: Record<StoryId, Story> = {
         atDay: 8,
         lore: "One driver with a fever is a reasonable precaution and a lost day of masks. The ring is built to stop people, and supplies are people with a manifest. Every checkpoint spends some of what it is protecting.",
         topic: "Response",
-        chapter: "Chapter II: The Line",
+        chapter: "Containment II: The Line",
         actions: ["address-city-major"],
       },
       {
@@ -361,7 +361,7 @@ export const STORIES: Record<StoryId, Story> = {
         atDay: 20,
         lore: "The ring was a public-health idea with a police problem attached. Now it has uniforms, and the queue has doubled. The people in the queue are the same people, which is why they noticed.",
         topic: "Home Front",
-        chapter: "Chapter II: The Line",
+        chapter: "Containment II: The Line",
         actions: ["deploy-guard"],
       },
       {
@@ -375,7 +375,7 @@ export const STORIES: Record<StoryId, Story> = {
         atDay: 60,
         lore: "An after-action is a second outbreak, conducted in a conference room. The committee has thirty days and the desk has the record, which is to say the desk has the chance to be honest before it is corrected.",
         topic: "Resolution",
-        chapter: "Chapter IV: The Aftermath",
+        chapter: "Containment IV: The Aftermath",
         actions: ["public-address"],
       },
     ],

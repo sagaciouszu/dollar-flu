@@ -14,7 +14,7 @@ const activeStat = (ctx: EventContext) => ({
 });
 
 const trustStat = (ctx: EventContext) => ({
-  label: "Gov trust",
+  label: "Government",
   value: Math.round(governmentTrustOf(ctx) * 100) + "%",
 });
 

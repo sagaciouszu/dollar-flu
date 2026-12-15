@@ -122,7 +122,7 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
   },
   "address-city-major": {
     id: "address-city-major",
-    label: "Address the nation",
+    label: "Prime-time address",
     description:
       "Agency-wide: a prime-time address - a real restoration of trust and release of strain, still no contact effect",
     scope: "agency",
