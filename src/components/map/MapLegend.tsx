@@ -7,11 +7,13 @@ import {
   hotspotRing,
   type MarkerShape,
   POI_COLOR,
+  POI_KINDS,
   POI_SHAPE,
   SEVERITY_COLOR,
   SEVERITY_SHAPE,
 } from "@/components/map/pixi/marker-shapes";
 import { BracketButton, MapInstrument } from "@/components/shd/kit";
+import { POI_KIND_LABEL, type Poi } from "@/data/pois";
 import { type ResourceConcept, ResourceGlyph } from "@/lib/resource-glyphs";
 import type { Level } from "@/sim/types";
 
@@ -64,24 +66,35 @@ function MarkerSwatch({
   );
 }
 
+function PoiKey({ kind }: { kind: Poi["kind"] }) {
+  return (
+    <span data-testid={`poi-key-${kind}`} className="flex items-center gap-1">
+      <MarkerShapeCss shape={POI_SHAPE[kind]} color={POI_COLOR[kind]} />
+      {POI_KIND_LABEL[kind]}
+    </span>
+  );
+}
+
 function MarkerShapeCss({ shape, color }: { shape: MarkerShape; color: string }) {
+  const key = { "data-marker-shape": shape, "data-marker-color": color } as const;
   switch (shape) {
     case "circle":
-      return <span className="size-2 rounded-full" style={{ backgroundColor: color }} />;
+      return <span {...key} className="size-2 rounded-full" style={{ backgroundColor: color }} />;
     case "square":
-      return <span className="size-2" style={{ backgroundColor: color }} />;
+      return <span {...key} className="size-2" style={{ backgroundColor: color }} />;
     case "diamond":
-      return <span className="size-2 rotate-45" style={{ backgroundColor: color }} />;
+      return <span {...key} className="size-2 rotate-45" style={{ backgroundColor: color }} />;
     case "triangle":
       return (
         <span
+          {...key}
           className="h-0 w-0 border-x-[4px] border-b-[7px] border-x-transparent"
           style={{ borderBottomColor: color }}
         />
       );
     case "cross":
       return (
-        <span className="relative size-2.5">
+        <span {...key} className="relative size-2.5">
           <span
             className="absolute top-0 left-1/2 h-full w-0.5 -translate-x-1/2"
             style={{ backgroundColor: color }}
@@ -348,17 +361,16 @@ export function MapLegend({
           {level === 2 &&
             row(
               "pois",
-              <MarkerSwatch shape={POI_SHAPE.airport} color={POI_COLOR.airport} label="" />,
+              <span className="grid grid-cols-2 gap-0.5" aria-hidden="true">
+                {POI_KINDS.map((kind) => (
+                  <MarkerShapeCss key={kind} shape={POI_SHAPE[kind]} color={POI_COLOR[kind]} />
+                ))}
+              </span>,
               <span className="flex flex-wrap items-center gap-x-2">
                 POIs
-                <MarkerSwatch shape={POI_SHAPE.airport} color={POI_COLOR.airport} label="airport" />
-                <MarkerSwatch shape={POI_SHAPE.hub} color={POI_COLOR.hub} label="transit" />
-                <MarkerSwatch
-                  shape={POI_SHAPE.hospital}
-                  color={POI_COLOR.hospital}
-                  label="hospital"
-                />
-                <MarkerSwatch shape={POI_SHAPE.vault} color={POI_COLOR.vault} label="" />
+                {POI_KINDS.map((kind) => (
+                  <PoiKey key={kind} kind={kind} />
+                ))}
                 <span className="flex items-center gap-0.5">
                   <ResourceGlyph concept="cash" />
                   cash

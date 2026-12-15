@@ -19,6 +19,9 @@ export const POI_COLOR: Record<Poi["kind"], string> = {
   vault: "#ffdb00",
 };
 
+/** Every POI kind, in one list the map, the legend and their tests share. */
+export const POI_KINDS = Object.keys(POI_SHAPE) as Poi["kind"][];
+
 /** One shape per event severity, shared by the map pins and its legend. */
 export const SEVERITY_SHAPE: Record<EventSeverity, MarkerShape> = {
   info: "circle",

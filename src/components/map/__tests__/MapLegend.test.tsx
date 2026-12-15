@@ -1,5 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MapLegend } from "@/components/map/MapLegend";
+import { POI_COLOR, POI_SHAPE } from "@/components/map/pixi/marker-shapes";
+import { NYC_POIS, POI_KIND_LABEL } from "@/data/pois";
 
 it("expands the panel and toggles a layer", () => {
   const toggles: string[] = [];
@@ -39,6 +41,25 @@ it("marks a hidden layer as pressed-off", () => {
   const hotspots = screen.getByRole("button", { name: /hotspots/i });
   expect(hotspots.className).not.toContain("opacity-40");
   expect(hotspots.getAttribute("aria-pressed")).toBe("false");
+});
+
+it("keys every POI the map draws with its own shape, colour and word", () => {
+  render(
+    <MapLegend
+      level={2}
+      hasLinks={false}
+      hasMilestones={false}
+      hidden={new Set()}
+      onToggle={() => {}}
+    />,
+  );
+  fireEvent.click(screen.getByRole("button", { name: /encodings/i }));
+  for (const kind of new Set(NYC_POIS.map((poi) => poi.kind))) {
+    const sample = screen.getByTestId(`poi-key-${kind}`);
+    expect(within(sample).getByText(POI_KIND_LABEL[kind])).toBeInTheDocument();
+    expect(sample.querySelector(`[data-marker-shape="${POI_SHAPE[kind]}"]`)).toBeTruthy();
+    expect(sample.querySelector(`[data-marker-color="${POI_COLOR[kind]}"]`)).toBeTruthy();
+  }
 });
 
 it("drops the POI key when the view has no POIs", () => {
