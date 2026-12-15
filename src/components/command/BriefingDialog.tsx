@@ -11,7 +11,7 @@ interface Section {
 const SECTIONS: Section[] = [
   {
     title: "Your post",
-    body: "You are the SHD analyst on the outbreak desk. You do not treat patients and you do not drive trucks. You read what the day sends, and you decide what the agency does next. They will hand you a brick and a beacon. I have always liked the beacon: it makes the dark feel chosen.",
+    body: "You are the SHD analyst on the outbreak desk. You do not treat patients and you do not drive trucks. You read what the day sends, and you decide what the agency does next. They will hand you a brick and a beacon. I have always liked the beacon: it makes the dark feel chosen. Try not to fall in love with it.",
   },
   {
     title: "The work",
