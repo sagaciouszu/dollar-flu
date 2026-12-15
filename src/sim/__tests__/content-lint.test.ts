@@ -4,6 +4,7 @@ import { ACT_ZERO_WINDOW } from "@/lib/pacing";
 import type { BranchDef } from "@/lib/threads";
 import { DEFAULT_EVENTS, type EventDef } from "@/sim/events";
 import { AMBIENT_EVENTS } from "@/sim/events/ambient";
+import { DARK_ZONE_EVENTS } from "@/sim/events/dark-zone";
 import { DECISION_EVENTS } from "@/sim/events/decisions";
 import { MIRROR_EVENTS } from "@/sim/events/mirror";
 import { SPINE_EVENTS } from "@/sim/events/spine";
@@ -16,6 +17,7 @@ const REGISTRY: EventDef[] = [
   ...MIRROR_EVENTS,
   ...AMBIENT_EVENTS,
   ...DECISION_EVENTS,
+  ...DARK_ZONE_EVENTS,
 ];
 
 const findRequiresCycle = (events: readonly EventDef[]): string[] | undefined => {

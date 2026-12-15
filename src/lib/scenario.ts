@@ -182,6 +182,10 @@ const DirectiveIdSchema = z.enum([
   "recall-the-guard",
   "publish-the-ward-list",
   "declare-dark-zone",
+  "send-supplies",
+  "pull-people-out",
+  "tighten-the-seal",
+  "look-away",
 ]);
 
 const ScriptedBeatSchema = z.object({

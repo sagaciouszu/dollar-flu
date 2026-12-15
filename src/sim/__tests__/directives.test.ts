@@ -81,6 +81,10 @@ it("maps each directive to its intervention kind", () => {
     "open-the-emergency-courts": "reassurance",
     "recall-the-guard": "reassurance",
     "publish-the-ward-list": "reassurance",
+    "send-supplies": "reassurance",
+    "pull-people-out": "isolation",
+    "tighten-the-seal": "curfew",
+    "look-away": "reassurance",
     "declare-dark-zone": "darkZone",
   });
   expect(DIRECTIVES["bank-holiday"].intervention.days).toBe(14);

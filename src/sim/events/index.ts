@@ -1,4 +1,5 @@
 import { AMBIENT_EVENTS } from "./ambient";
+import { DARK_ZONE_EVENTS } from "./dark-zone";
 import { DECISION_EVENTS } from "./decisions";
 import { MIRROR_EVENTS } from "./mirror";
 import type { EventDef } from "./runtime";
@@ -17,6 +18,7 @@ const REGISTRY: EventDef[] = [
   ...MIRROR_EVENTS,
   ...AMBIENT_EVENTS,
   ...DECISION_EVENTS,
+  ...DARK_ZONE_EVENTS,
 ];
 const byId = new Map(REGISTRY.map((def) => [def.id, def]));
 

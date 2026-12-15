@@ -163,6 +163,46 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     strainDelta: 15,
     severity: { restriction: 4, enforcement: 2, legality: 3, coverage: 1 },
   },
+  "send-supplies": {
+    id: "send-supplies",
+    label: "Send supplies",
+    description:
+      "Agency-wide: water, insulin and batteries cross the line under JTF escort. Trust rises a little. The strain of feeding a sealed population stays with the desk",
+    scope: "agency",
+    intervention: { kind: "reassurance", strength: 1, days: 1 },
+    trustDelta: 0.02,
+    strainDelta: 6,
+  },
+  "pull-people-out": {
+    id: "pull-people-out",
+    label: "Pull people out",
+    description:
+      "Agency-wide: take the named out on the last armoured run. Separates the extracted cases and costs the gate its trust with everyone left behind",
+    scope: "agency",
+    intervention: { kind: "isolation", strength: 0.5, days: 7 },
+    trustDelta: -0.05,
+    strainDelta: 3,
+  },
+  "tighten-the-seal": {
+    id: "tighten-the-seal",
+    label: "Tighten the seal",
+    description:
+      "Agency-wide: a curfew and a Guard presence on the landings. Unrest is suppressed while it holds, and trust falls at once",
+    scope: "agency",
+    intervention: { kind: "curfew", strength: 0.5 },
+    trustDelta: -0.07,
+    strainDelta: 8,
+  },
+  "look-away": {
+    id: "look-away",
+    label: "Look away",
+    description:
+      "Agency-wide: a short statement that says nothing, and no new order. The zone is left to its own government. Strain and trust both pay",
+    scope: "agency",
+    intervention: { kind: "reassurance", strength: 1, days: 1 },
+    trustDelta: -0.08,
+    strainDelta: 10,
+  },
   "public-address": {
     id: "public-address",
     label: "Address the city",

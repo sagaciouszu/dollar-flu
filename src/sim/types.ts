@@ -146,7 +146,11 @@ export type DirectiveId =
   | "open-the-emergency-courts"
   | "recall-the-guard"
   | "publish-the-ward-list"
-  | "declare-dark-zone";
+  | "declare-dark-zone"
+  | "send-supplies"
+  | "pull-people-out"
+  | "tighten-the-seal"
+  | "look-away";
 
 /**
  * How hard a measure presses on daily life, separate from its strength.
