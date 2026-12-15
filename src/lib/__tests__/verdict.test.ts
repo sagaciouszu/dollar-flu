@@ -93,8 +93,8 @@ it("writes a csv header and one row per level", () => {
     totalDeaths: 5,
     daysByCondition: { stable: 10, strained: 0, critical: 0, imminent: 0, collapsed: 0 },
     directives: 2,
-    strainPeak: 3,
-    vaccineCoverage: 0.1,
+    finalStrain: 3,
+    immuneShare: 0.1,
     levels: [{ level: 2, deaths: 5, peakActive: 100 }],
   });
   expect(csv.split("\n")[0]).toBe("metric,value");
@@ -185,7 +185,7 @@ describe("runStats", () => {
     expect(stats.peakHospital).toBe(8);
     expect(stats.totalDeaths).toBe(7);
     expect(stats.directives).toBe(1);
-    expect(stats.vaccineCoverage).toBeCloseTo(200 / 1220, 6);
+    expect(stats.immuneShare).toBeCloseTo(200 / 1220, 6);
     expect(stats.levels).toEqual([
       { level: 0, deaths: 7, peakActive: 13 },
       { level: 1, deaths: 5, peakActive: 9 },
@@ -241,8 +241,8 @@ describe("runRanking", () => {
     totalDeaths: 0,
     daysByCondition: { stable: 100, strained: 0, critical: 0, imminent: 0, collapsed: 0 },
     directives: 0,
-    strainPeak: 0,
-    vaccineCoverage: 1,
+    finalStrain: 0,
+    immuneShare: 1,
     levels: [],
   };
   const config = { ...PRESETS.canon, trust: 1, trustGovernment: 1, trustPublicHealth: 1 };
@@ -370,8 +370,8 @@ describe("statsToCsv", () => {
       totalDeaths: 5,
       daysByCondition: { stable: 6, strained: 2, critical: 1, imminent: 1, collapsed: 0 },
       directives: 2,
-      strainPeak: 3,
-      vaccineCoverage: 0.1,
+      finalStrain: 3,
+      immuneShare: 0.1,
       levels: [
         { level: 0, deaths: 5, peakActive: 100 },
         { level: 2, deaths: 1, peakActive: 40 },
@@ -382,8 +382,8 @@ describe("statsToCsv", () => {
     expect(csv).toContain("peak_hospital,20");
     expect(csv).toContain("total_deaths,5");
     expect(csv).toContain("directives,2");
-    expect(csv).toContain("strain_peak,3");
-    expect(csv).toContain("vaccine_coverage,0.1");
+    expect(csv).toContain("final_strain,3");
+    expect(csv).toContain("immune_share,0.1");
     expect(csv).toContain("days_stable,6");
     expect(csv).toContain("days_collapsed,0");
     expect(csv).toContain("level_0_peak_active,100");

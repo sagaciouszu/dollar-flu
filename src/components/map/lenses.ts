@@ -70,7 +70,7 @@ export const MAP_LENSES: ReadonlyArray<MapLensDef> = [
   },
   {
     id: "vaccine",
-    label: "VACCINE",
+    label: "IMMUNITY",
     title: "World recovered",
     stops: [
       { label: "0%", value: 0 },

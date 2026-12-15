@@ -8,7 +8,7 @@ it("previews effect, cost and forecast for a measure", () => {
   const preview = previewDirective("close-schools", PRESETS.canon);
   expect(preview.effect).toMatch(/contact/i);
   expect(preview.cost).toMatch(/trust/i);
-  expect(preview.forecast).toMatch(/days?/i);
+  expect(preview.forecast).toMatch(/half-life/i);
   expect(preview.permanent).toBe(false);
 });
 

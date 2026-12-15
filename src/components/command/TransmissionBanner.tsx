@@ -4,7 +4,7 @@ import { SEVERITY_META } from "@/components/shd/kit/TransmissionFeed";
 import { eventKey } from "@/lib/event-key";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { cn } from "@/lib/utils";
-import { useLastArrival, useSandbox } from "@/store/sandbox";
+import { PATCH_TREE, useLastArrival, useSandbox } from "@/store/sandbox";
 
 /** How long one arrival beat holds before the desk clears it. */
 export const ARRIVAL_BEAT_MS = 6000;
@@ -63,7 +63,9 @@ export function TransmissionBanner() {
   if (!arrival) return null;
   const meta = SEVERITY_META[arrival.severity];
   const key = eventKey(arrival);
-  const source = arrival.patch ?? "SHD NET";
+  const source = arrival.patch
+    ? (PATCH_TREE.nodes.get(arrival.patch)?.name ?? arrival.patch)
+    : "SHD NET";
   return (
     <section
       key={key}

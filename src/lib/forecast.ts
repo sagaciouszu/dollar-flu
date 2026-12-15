@@ -1,6 +1,6 @@
 import { INTERVENTION_LABELS } from "@/lib/labels";
 import { formatCompact } from "@/lib/series";
-import { activeOf, emptyEpi } from "@/sim/aggregate";
+import { emptyEpi } from "@/sim/aggregate";
 import { epiTotal } from "@/sim/disease";
 import { activeKinds } from "@/sim/interventions";
 import { cashPressure, cashRelieved } from "@/sim/money";
@@ -106,8 +106,8 @@ function capacityItem(
     order: FORECAST_ORDER.capacity,
     label: "HOSPITAL CAPACITY",
     detail: rising
-      ? `Beds are ${trend}: projected ${percent(projected)} full tomorrow, up from ${percent(load)}; ${Math.round(activeOf(world))} people need care now and over-capacity care raises fatality.`
-      : `Beds are ${trend} at ${percent(load)} full; ${Math.round(activeOf(world))} people need care now and over-capacity care raises fatality.`,
+      ? `Beds are ${trend}: projected ${percent(projected)} full tomorrow, up from ${percent(load)}; ${Math.round(world.h)} hospitalised now and over-capacity care raises fatality.`
+      : `Beds are ${trend} at ${percent(load)} full; ${Math.round(world.h)} hospitalised now and over-capacity care raises fatality.`,
     severity,
     value: percent(graded),
     ...(rising ? { range: [(projected - delta) * 100, (projected + delta) * 100] } : {}),
@@ -158,8 +158,8 @@ function cashItem(input: ForecastInput, world: PatchEpi): ForecastItem | null {
     order: FORECAST_ORDER.cash,
     label: run ? "BANK RUN" : "CASH HOARDING",
     detail: run
-      ? "A bank run is under way; branches and payment systems may fail and supply chains seize up."
-      : "Deposit withdrawals are building; a run would freeze payments and the cash-dependent response.",
+      ? "A bank run is under way; cash pressure is high and the fomite route is amplifying. A bank holiday or deposit guarantee relieves it."
+      : "Deposit withdrawals are building; cash pressure is rising and the fomite route amplifies with it. A bank holiday or deposit guarantee relieves it.",
     severity: run ? "danger" : "warning",
     value: regime.toUpperCase(),
   };

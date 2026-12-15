@@ -103,7 +103,7 @@ function forecastOf(kind: InterventionKind): string {
   const measure = MEASURES[kind];
   if (TRAVEL_KINDS.has(kind) || measure.family === "finance") return "IMMEDIATE";
   if (!Number.isFinite(measure.fatigueHalfLifeDays)) return "IMMEDIATE";
-  return `~${Math.round(measure.fatigueHalfLifeDays)} DAYS TO EFFECT`;
+  return `HALF-LIFE ~${Math.round(measure.fatigueHalfLifeDays)}D`;
 }
 
 /**

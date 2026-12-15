@@ -77,11 +77,11 @@ function statRows(stats: RunStats): StatRow[] {
     { id: "peak-hospital", label: "Peak hospitalised", value: formatCompact(stats.peakHospital) },
     { id: "deaths", label: "Total deaths", value: formatCompact(stats.totalDeaths) },
     { id: "directives", label: "Directives issued", value: String(stats.directives) },
-    { id: "strain", label: "Strain peak", value: String(stats.strainPeak) },
+    { id: "strain", label: "Final strain", value: String(stats.finalStrain) },
     {
       id: "coverage",
-      label: "Vaccine coverage",
-      value: `${Math.round(stats.vaccineCoverage * 100)}%`,
+      label: "Immune share",
+      value: `${Math.round(stats.immuneShare * 100)}%`,
     },
     ...(Object.keys(CONDITION_META) as Array<keyof typeof CONDITION_META>).map((id) => ({
       id: `days-${id}`,

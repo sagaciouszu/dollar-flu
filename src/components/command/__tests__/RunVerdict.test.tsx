@@ -137,8 +137,8 @@ it("renders NO DATA when the level breakdown is empty", () => {
     totalDeaths: 0,
     daysByCondition: { stable: 0, strained: 0, critical: 0, imminent: 0, collapsed: 0 },
     directives: 0,
-    strainPeak: 0,
-    vaccineCoverage: 0,
+    finalStrain: 0,
+    immuneShare: 0,
     levels: [],
   };
   openVerdict();
