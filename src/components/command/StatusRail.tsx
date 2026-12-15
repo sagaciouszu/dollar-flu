@@ -103,7 +103,7 @@ export function StatusRail() {
         <HorizonInstrument />
       </div>
 
-      <div className="flex flex-col">
+      <div className="instrument-grid flex flex-col">
         <InstrumentTrack
           id="rt"
           label="Rt"

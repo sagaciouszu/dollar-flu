@@ -261,7 +261,7 @@ export function SessionTape() {
     <section
       aria-label="Session tape"
       data-testid="session-tape"
-      className="flex min-w-0 flex-col gap-1 border-t border-border/60 pt-1 board:min-h-0 board:border-t-0 board:pt-0"
+      className="flex min-w-0 flex-col gap-1 border-t border-border/60 pt-1 board:min-h-0 board:flex-1 board:border-t-0 board:pt-0"
     >
       <div data-testid="tape-strip" className="flex min-w-0 flex-col gap-1 board:hidden">
         <div className="flex min-w-0 items-center gap-2">

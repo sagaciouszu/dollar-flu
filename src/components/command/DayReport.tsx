@@ -85,7 +85,7 @@ export function DayReport() {
           key={lastStep.day}
           aria-label="Day resolution"
           className={cn(
-            "flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 border border-border/60 px-2 py-1 font-data text-xs",
+            "flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 border-b border-dotted border-border px-2.5 py-0.5 font-data text-xs",
             reduced ? null : "kit-anim-slide beat-report",
           )}
         >

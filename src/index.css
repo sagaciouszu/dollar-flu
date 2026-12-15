@@ -953,3 +953,22 @@ h3 {
     padding: 16px 18px 24px;
   }
 }
+
+/* The desk's two-up middle widths: instruments from 480, slips from 601,
+   the same disclosure rhythm the target keeps below the console. */
+@media (min-width: 480px) and (max-width: 1007px) {
+  .instrument-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 16px;
+  }
+}
+@media (min-width: 601px) and (max-width: 1007px) {
+  .slips-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .slips-grid > button {
+    border-right: 1px solid var(--border);
+  }
+}

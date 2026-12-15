@@ -122,7 +122,7 @@ export function AgingTray({ className }: { className?: string }) {
           {escalated > 0 ? `${escalated} ESCALATED` : `${slips.length} ON FILE`}
         </span>
       </div>
-      <div className="flex min-h-0 flex-col overflow-y-auto">
+      <div className="slips-grid flex min-h-0 flex-col overflow-y-auto">
         {slips.length === 0 ? (
           <div className="flex flex-col items-start gap-2 px-2.5 py-4">
             <span className="font-display text-xs tracking-[0.16em] text-muted-foreground uppercase">
@@ -156,6 +156,7 @@ export function AgingStrip({ className }: { className?: string }) {
   return (
     <button
       type="button"
+      data-testid="aging-strip"
       aria-label={`Open the oldest slip: ${oldest.event.title}, ${oldest.ageDays} days old`}
       onClick={() => {
         act(oldest);
