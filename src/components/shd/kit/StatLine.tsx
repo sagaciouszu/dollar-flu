@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { SegmentedMeter } from "./SegmentedMeter";
 
@@ -10,6 +11,8 @@ export interface StatLineProps {
   unit?: string;
   meter?: number;
   tone?: Tone;
+  /** Decorative glyph beside the label; the label and value still carry the meaning. */
+  icon?: ReactNode;
   className?: string;
 }
 
@@ -32,12 +35,16 @@ export function StatLine({
   unit,
   meter,
   tone = "default",
+  icon,
   className,
 }: StatLineProps) {
   return (
     <div data-tone={tone} className={cn("flex min-w-0 flex-col gap-1", className)}>
       <div className="flex items-baseline justify-between gap-2">
-        <span className="hud-meta hud-meta-sub truncate">{label}</span>
+        <span className="flex min-w-0 items-center gap-1 hud-meta hud-meta-sub">
+          {icon}
+          <span className="truncate">{label}</span>
+        </span>
         <span className={cn("hud-value text-sm tabular-nums", TEXT_BY_TONE[tone])}>
           {`${value}${unit ?? ""}`}
         </span>

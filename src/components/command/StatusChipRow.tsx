@@ -1,5 +1,6 @@
 import { InfoTip } from "@/components/ui-hints/InfoTip";
 import { HINTS } from "@/lib/readout-hints";
+import { type ResourceConcept, ResourceGlyph } from "@/lib/resource-glyphs";
 import { cn } from "@/lib/utils";
 import { useSandbox } from "@/store/sandbox";
 import { useSituationReadout } from "./ConditionInstrument";
@@ -23,17 +24,46 @@ export function StatusChipRow() {
   const queued = useSandbox((s) => s.arrivalQueue.length);
   const promises = useSandbox((s) => s.threads.promises.length);
   const trust = Math.min(trustGovernment, trustPublicHealth);
-  const chips = [
-    { key: "beds", label: "BEDS", value: percent(hospitalLoad), hint: HINTS.beds, wide: true },
-    { key: "trust", label: "TRUST", value: percent(trust), hint: HINTS.trust, wide: true },
+  const chips: {
+    key: string;
+    label: string;
+    value: string;
+    hint: string;
+    wide: boolean;
+    concept?: ResourceConcept;
+  }[] = [
+    {
+      key: "beds",
+      label: "BEDS",
+      value: percent(hospitalLoad),
+      hint: HINTS.beds,
+      wide: true,
+      concept: "beds",
+    },
+    {
+      key: "trust",
+      label: "TRUST",
+      value: percent(trust),
+      hint: HINTS.trust,
+      wide: true,
+      concept: "trust",
+    },
     {
       key: "strain",
       label: "STRAIN",
       value: String(Math.round(strain)),
       hint: HINTS.strain,
       wide: true,
+      concept: "strain",
     },
-    { key: "cash", label: "CASH", value: cashWord(cash), hint: HINTS.cash, wide: true },
+    {
+      key: "cash",
+      label: "CASH",
+      value: cashWord(cash),
+      hint: HINTS.cash,
+      wide: true,
+      concept: "cash",
+    },
     { key: "queue", label: "QUEUE", value: String(queued), hint: HINTS.queue, wide: false },
     { key: "promise", label: "PROMISE", value: String(promises), hint: HINTS.promise, wide: false },
   ];
@@ -62,7 +92,8 @@ export function StatusChipRow() {
           className={cn("items-center", show(chip.wide))}
         >
           <InfoTip hint={chip.hint} side="bottom">
-            <span className="font-data text-xs uppercase tracking-widest text-muted-foreground">
+            <span className="flex items-center gap-1 font-data text-xs uppercase tracking-widest text-muted-foreground">
+              {chip.concept && <ResourceGlyph concept={chip.concept} />}
               {chip.label} <span className="tabular-nums text-foreground">{chip.value}</span>
             </span>
           </InfoTip>

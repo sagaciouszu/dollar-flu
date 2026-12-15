@@ -1,4 +1,5 @@
 import { BracketButton } from "@/components/shd/kit";
+import { type ResourceConcept, ResourceGlyph } from "@/lib/resource-glyphs";
 import { formatCompact } from "@/lib/series";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { cn } from "@/lib/utils";
@@ -8,8 +9,6 @@ import { TransmissionBanner } from "./TransmissionBanner";
 
 /** Direction in words: the sign never rides on colour alone. */
 type SignWord = "UP" | "DOWN" | "FLAT";
-
-const SIGN_GLYPH: Record<SignWord, string> = { UP: "▲", DOWN: "▼", FLAT: "■" };
 
 function signOf(delta: number): SignWord {
   return delta > 0 ? "UP" : delta < 0 ? "DOWN" : "FLAT";
@@ -24,14 +23,24 @@ function signTone(delta: number): string {
   return delta > 0 ? "text-destructive" : delta < 0 ? "text-success" : "text-muted-foreground";
 }
 
-/** One metric: label, sign glyph and word, signed delta and (for the headline) its total. */
-function DeltaStat({ label, delta, total }: { label: string; delta: number; total?: number }) {
+/** One metric: its glyph, label, sign word, signed delta and (for the headline) the total. */
+function DeltaStat({
+  label,
+  delta,
+  total,
+  concept,
+}: {
+  label: string;
+  delta: number;
+  total?: number;
+  concept: ResourceConcept;
+}) {
   const sign = signOf(delta);
   return (
     <span className="flex items-center gap-1 whitespace-nowrap">
+      <ResourceGlyph concept={concept} />
       <span className="hud-meta hud-meta-sub">{label}</span>
       <span className={cn("flex items-center gap-0.5", signTone(delta))}>
-        <span aria-hidden="true">{SIGN_GLYPH[sign]}</span>
         <span>{sign}</span>
       </span>
       <span className="tabular-nums text-foreground">
@@ -94,11 +103,16 @@ export function DayReport() {
             </>
           )}
           <Separator />
-          <DeltaStat label="ACTIVE (NET)" delta={lastStep.activeDelta} total={lastStep.active} />
+          <DeltaStat
+            label="ACTIVE (NET)"
+            delta={lastStep.activeDelta}
+            total={lastStep.active}
+            concept="activeCases"
+          />
           <Separator />
-          <DeltaStat label="HOSPITAL" delta={lastStep.hospitalizedDelta} />
+          <DeltaStat label="HOSPITAL" delta={lastStep.hospitalizedDelta} concept="beds" />
           <Separator />
-          <DeltaStat label="DEATHS" delta={lastStep.deathsDelta} />
+          <DeltaStat label="DEATHS" delta={lastStep.deathsDelta} concept="deaths" />
           <Separator />
           <span className="flex items-center gap-1 whitespace-nowrap">
             <span className="tabular-nums text-foreground">{lastStep.newEvents}</span>

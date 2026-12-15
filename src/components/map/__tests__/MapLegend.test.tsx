@@ -148,3 +148,46 @@ it("collapses the legend to one summary line by default", () => {
   expect(screen.getByText(/encodings/i)).toBeInTheDocument();
   expect(screen.queryByText(/prevalence/i)).not.toBeInTheDocument();
 });
+
+it("keys the scale, the Rt key and the cash POI with one glyph each", () => {
+  const { container } = render(
+    <MapLegend
+      level={2}
+      lens="capacity"
+      hasLinks={false}
+      hasMilestones={false}
+      hidden={new Set()}
+      onToggle={() => {}}
+      hotspots={{ count: 3, growing: 1, over: 0 }}
+    />,
+  );
+  fireEvent.click(screen.getByRole("button", { name: /encodings/i }));
+  expect(screen.getByText("Hospital load")).toBeInTheDocument();
+  expect(screen.getByText("Scale")).toBeInTheDocument();
+  for (const concept of ["beds", "rising", "cash"]) {
+    const glyph = container.querySelector(`[data-glyph="${concept}"]`);
+    expect(glyph, concept).toHaveAttribute("aria-hidden", "true");
+  }
+  expect(screen.getByText(/Rt > 1/)).toBeInTheDocument();
+  expect(screen.getByText("cash")).toBeInTheDocument();
+  const drawn = [...container.querySelectorAll("[data-glyph]")].map((node) =>
+    node.getAttribute("data-glyph"),
+  );
+  expect(new Set(drawn).size).toBe(drawn.length);
+});
+
+it("names the vaccine lens with its own glyph", () => {
+  const { container } = render(
+    <MapLegend
+      level={0}
+      lens="vaccine"
+      hasLinks={false}
+      hasMilestones={false}
+      hidden={new Set()}
+      onToggle={() => {}}
+    />,
+  );
+  fireEvent.click(screen.getByRole("button", { name: /encodings/i }));
+  expect(screen.getByText("World recovered")).toBeInTheDocument();
+  expect(container.querySelector('[data-glyph="vaccine"]')).toHaveAttribute("aria-hidden", "true");
+});

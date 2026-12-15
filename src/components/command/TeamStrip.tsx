@@ -1,4 +1,5 @@
 import { InfoTip } from "@/components/ui-hints/InfoTip";
+import { type ResourceConcept, ResourceGlyph } from "@/lib/resource-glyphs";
 import { teamsOf } from "@/lib/teams";
 import { unrestOf } from "@/lib/unrest";
 import { useArchiveActivated } from "@/store/sandbox";
@@ -11,14 +12,20 @@ const TONE_TEXT = {
   default: "text-muted-foreground",
 } as const;
 
-const GLYPH = { nominal: "●", strained: "▲", critical: "■", offline: "○" } as const;
+/** Each desk's beat, never its state: the status word beside it grades the team. */
+const TEAM_CONCEPT: Record<string, ResourceConcept> = {
+  oracle: "archive",
+  medic: "beds",
+  warden: "unrest",
+  courier: "cash",
+};
 
 /**
  * The four SHD desks, each grading one pressure the run already carries:
  * intel from archive intake, medical from bed load, civil authority from
  * unrest, logistics from cash. A thin board-width strip above the operations
- * deck. Status is always a glyph plus a word; the numbers live in the status
- * rail, so the strip never repeats them.
+ * deck. The glyph names the desk's beat and the word grades its status; the
+ * numbers live in the status rail, so the strip never repeats them.
  */
 export function TeamStrip() {
   const { hospitalLoad, strain, trustGovernment, activeShare, cash, condition, militarized } =
@@ -40,9 +47,11 @@ export function TeamStrip() {
           key={team.id}
           className="flex min-w-0 flex-1 items-center gap-2 border-r border-border/30 px-2 py-1 last:border-r-0"
         >
-          <span aria-hidden="true" className={"text-sm " + TONE_TEXT[team.tone]}>
-            {GLYPH[team.status]}
-          </span>
+          <ResourceGlyph
+            concept={TEAM_CONCEPT[team.id] ?? "archive"}
+            size={14}
+            className={TONE_TEXT[team.tone]}
+          />
           <InfoTip hint={team.role + ". " + team.note} side="top">
             <span className="hud-title text-xs">{team.callsign}</span>
           </InfoTip>

@@ -12,6 +12,7 @@ import {
   SEVERITY_SHAPE,
 } from "@/components/map/pixi/marker-shapes";
 import { BracketButton, MapInstrument } from "@/components/shd/kit";
+import { type ResourceConcept, ResourceGlyph } from "@/lib/resource-glyphs";
 import type { Level } from "@/sim/types";
 
 export interface MapLegendProps {
@@ -33,6 +34,15 @@ export interface MapLegendProps {
   /** Live hotspot counts for the summary line. */
   hotspots?: { count: number; growing: number; over: number };
 }
+
+/** The lens a glyph names, so the scale key and the painted fill say the same thing. */
+const LENS_CONCEPT: Record<MapLens, ResourceConcept> = {
+  infection: "activeCases",
+  capacity: "beds",
+  compliance: "trust",
+  unrest: "unrest",
+  vaccine: "vaccine",
+};
 
 /** One marker shape as a DOM/CSS swatch, so the legend needs no SVG. */
 function MarkerSwatch({
@@ -247,7 +257,10 @@ export function MapLegend({
           </section>
         )}
         <div className="flex flex-col gap-1">
-          <span className="hud-meta hud-meta-sub">Scale</span>
+          <span className="flex items-center gap-1 hud-meta hud-meta-sub">
+            <ResourceGlyph concept={LENS_CONCEPT[shownLens]} />
+            Scale
+          </span>
           <div className="flex">
             {ramp.map((stop) => (
               <span key={stop.label} className="flex w-10 flex-col items-center">
@@ -271,7 +284,10 @@ export function MapLegend({
             <span className="flex flex-col gap-1">
               <span>
                 hotspots - <span className="text-foreground">size</span> = active cases,{" "}
-                <span className="text-foreground">arc</span> = hospital load, ▲ Rt &gt; 1
+                <span className="text-foreground">arc</span> = hospital load,{" "}
+                <span className="inline-flex items-center gap-0.5">
+                  <ResourceGlyph concept="rising" /> Rt &gt; 1
+                </span>
               </span>
               <span className="flex items-end gap-3">
                 <HotspotSample active={1} pressure={0.2} label="1" />
@@ -338,7 +354,11 @@ export function MapLegend({
                   color={POI_COLOR.hospital}
                   label="hospital"
                 />
-                <MarkerSwatch shape={POI_SHAPE.vault} color={POI_COLOR.vault} label="cash" />
+                <MarkerSwatch shape={POI_SHAPE.vault} color={POI_COLOR.vault} label="" />
+                <span className="flex items-center gap-0.5">
+                  <ResourceGlyph concept="cash" />
+                  cash
+                </span>
               </span>,
             )}
           {level === 2 &&

@@ -37,11 +37,22 @@ it("labels the active headline as a net change and renders a negative honestly",
       newEvents: 0,
     },
   });
-  render(<DayReport />);
+  const { container } = render(<DayReport />);
   expect(screen.getByText(/ACTIVE \(NET\)/i)).toBeInTheDocument();
   expect(screen.queryByText(/NEW CASES/i)).not.toBeInTheDocument();
   expect(screen.getByText(/DOWN/)).toBeInTheDocument();
   expect(screen.getByText(/-1\.2K/)).toBeInTheDocument();
+  for (const concept of ["activeCases", "beds", "deaths"]) {
+    const glyph = container.querySelector(`[data-glyph="${concept}"]`);
+    expect(glyph, concept).toHaveAttribute("aria-hidden", "true");
+  }
+  expect(screen.getByText("HOSPITAL")).toBeInTheDocument();
+  expect(screen.getByText("DEATHS")).toBeInTheDocument();
+  expect(screen.getByText("+1")).toBeInTheDocument();
+  const drawn = [...container.querySelectorAll("[data-glyph]")].map((node) =>
+    node.getAttribute("data-glyph"),
+  );
+  expect(new Set(drawn).size).toBe(drawn.length);
 });
 
 it("words every sign, names the order and shows the next horizon", () => {

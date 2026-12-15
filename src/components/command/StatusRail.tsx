@@ -3,6 +3,7 @@ import { SegmentedMeter, StatLine, type Tone } from "@/components/shd/kit";
 import { InfoTip } from "@/components/ui-hints/InfoTip";
 import { CONDITION_THRESHOLDS } from "@/lib/condition";
 import { HINTS } from "@/lib/readout-hints";
+import { type ResourceConcept, ResourceGlyph } from "@/lib/resource-glyphs";
 import { LOAD_STATUS, statusOfLoad } from "@/lib/status";
 import { unrestOf } from "@/lib/unrest";
 import { activeInterventions } from "@/sim/interventions";
@@ -21,10 +22,10 @@ const TONE_TEXT: Record<Tone, string> = {
   warning: "text-warning",
 };
 
-const TREND: Record<LoadTrend, { glyph: string; word: string }> = {
-  rising: { glyph: "▲", word: "RISING" },
-  falling: { glyph: "▼", word: "FALLING" },
-  flat: { glyph: "·", word: "FLAT" },
+const TREND: Record<LoadTrend, { concept: ResourceConcept | null; word: string }> = {
+  rising: { concept: "rising", word: "RISING" },
+  falling: { concept: "falling", word: "FALLING" },
+  flat: { concept: null, word: "FLAT" },
 };
 
 /** Strain bands reuse the condition ladder's thresholds so words cannot drift. */
@@ -36,10 +37,10 @@ function strainMeta(strain: number): { word: string; tone: Tone } {
   return { word: "NOMINAL", tone: "default" };
 }
 
-const CASH_META: Record<CashPressure, { glyph: string; word: string; tone: Tone }> = {
-  normal: { glyph: "●", word: "NORMAL", tone: "default" },
-  hoarding: { glyph: "▲", word: "HOARDING", tone: "warning" },
-  run: { glyph: "■", word: "BANK RUN", tone: "danger" },
+const CASH_META: Record<CashPressure, { word: string; tone: Tone }> = {
+  normal: { word: "NORMAL", tone: "default" },
+  hoarding: { word: "HOARDING", tone: "warning" },
+  run: { word: "BANK RUN", tone: "danger" },
 };
 
 /** What one in-force measure is doing, in the measure registry's own numbers. */
@@ -67,7 +68,7 @@ function ResourceCell({
   value,
   meter,
   tone = "default",
-  glyph,
+  concept,
 }: {
   label: string;
   hint: string;
@@ -75,7 +76,7 @@ function ResourceCell({
   value: string;
   meter?: number;
   tone?: Tone;
-  glyph?: string;
+  concept?: ResourceConcept;
 }) {
   return (
     <div className="flex min-w-0 flex-col gap-1" data-resource={label.toLowerCase()}>
@@ -83,11 +84,7 @@ function ResourceCell({
         <span className="hud-meta text-xs">{label}</span>
       </InfoTip>
       <span className="flex min-w-0 items-baseline gap-1 font-data text-sm tabular-nums text-foreground">
-        {glyph && (
-          <span aria-hidden="true" className={TONE_TEXT[tone]}>
-            {glyph}
-          </span>
-        )}
+        {concept && <ResourceGlyph concept={concept} className={TONE_TEXT[tone]} />}
         <span className="truncate">{value}</span>
       </span>
       {meter !== undefined && <SegmentedMeter value={meter} segments={8} tone={tone} />}
@@ -149,6 +146,7 @@ export function StatusRail() {
             value={percent(hospitalLoad)}
             meter={hospitalLoad}
             tone={LOAD_STATUS[loadStatus].tone}
+            concept="beds"
           />
           <ResourceCell
             label="Strain"
@@ -160,20 +158,22 @@ export function StatusRail() {
             value={`${Math.round(strain)} ${strainState.word}`}
             meter={strain / 100}
             tone={strainState.tone}
+            concept="strain"
           />
           <ResourceCell
             label="Cash"
             hint={HINTS.cash}
             value={cashState.word}
-            glyph={cashState.glyph}
             tone={cashState.tone}
+            concept="cash"
           />
           <ResourceCell
             label="Civil order"
             hint={HINTS.unrest}
-            value={`${unrest.label} ${unrest.glyph}`}
+            value={unrest.label}
             meter={unrest.score}
             tone={unrestTone}
+            concept="unrest"
           />
         </div>
       </div>
@@ -184,7 +184,8 @@ export function StatusRail() {
             <span className="hud-meta hud-meta-sub">Hospital capacity</span>
           </InfoTip>
           <InfoTip hint={HINTS.trend} side="left">
-            <span className="font-data text-xs uppercase tracking-[0.14em] text-muted-foreground">
+            <span className="flex items-center gap-1 font-data text-xs uppercase tracking-[0.14em] text-muted-foreground">
+              {trend.concept && <ResourceGlyph concept={trend.concept} />}
               TREND {trend.word}
             </span>
           </InfoTip>
@@ -243,7 +244,10 @@ export function StatusRail() {
 
       <div className="flex flex-col gap-2 border-t border-border/60 pt-2">
         <InfoTip hint={HINTS.trust} side="left">
-          <span className="hud-meta hud-meta-sub">Public trust</span>
+          <span className="flex items-center gap-1 hud-meta hud-meta-sub">
+            <ResourceGlyph concept="trust" />
+            Public trust
+          </span>
         </InfoTip>
         <StatLine
           label={governmentBinding ? "Government · lowest" : "Government"}

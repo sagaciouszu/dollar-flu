@@ -2,11 +2,19 @@ import { render, screen } from "@testing-library/react";
 import { TeamStrip } from "@/components/command/TeamStrip";
 
 it("names the four SHD desks with a status word", () => {
-  render(<TeamStrip />);
+  const { container } = render(<TeamStrip />);
   for (const callsign of ["ORACLE", "MEDIC", "WARDEN", "COURIER"]) {
     expect(screen.getByText(callsign)).toBeInTheDocument();
   }
   expect(screen.getAllByText(/NOMINAL|STRAINED|CRITICAL|OFFLINE/).length).toBeGreaterThanOrEqual(4);
+  for (const concept of ["archive", "beds", "unrest", "cash"]) {
+    const glyph = container.querySelector(`[data-glyph="${concept}"]`);
+    expect(glyph, concept).toHaveAttribute("aria-hidden", "true");
+  }
+  const drawn = [...container.querySelectorAll("[data-glyph]")].map((node) =>
+    node.getAttribute("data-glyph"),
+  );
+  expect(new Set(drawn).size).toBe(drawn.length);
 });
 
 it("keeps the numeric metrics in the status rail, not the strip", () => {

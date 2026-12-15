@@ -1,4 +1,5 @@
 import { nextHorizon } from "@/lib/horizon";
+import { ResourceGlyph } from "@/lib/resource-glyphs";
 import { HORIZON_DAYS } from "@/sim/interventions";
 import { useSandbox } from "@/store/sandbox";
 import { useSituationReadout } from "./ConditionInstrument";
@@ -20,7 +21,8 @@ export function HorizonInstrument() {
       data-testid="horizon"
       className="flex min-w-0 items-center justify-between gap-2 font-data text-xs tracking-widest text-muted-foreground uppercase"
     >
-      <span className="shrink-0">
+      <span className="flex shrink-0 items-center gap-1">
+        <ResourceGlyph concept="horizon" />
         Horizon <span className="text-foreground tabular-nums">{remaining}D</span>
       </span>
       <span className="min-w-0 truncate text-right">

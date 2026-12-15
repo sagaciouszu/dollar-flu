@@ -248,3 +248,46 @@ it("shows the read-only note at world level and not at the board levels", () => 
     board.unmount();
   }
 });
+
+it("marks dossier stats once per concept and keeps every label and value", () => {
+  const statsEvent: EventRecord = {
+    ...event,
+    id: "e-stats",
+    stats: [
+      { label: "Active", value: "1,200" },
+      { label: "Active US", value: "800" },
+      { label: "Beds", value: "94%" },
+      { label: "Deaths", value: "12" },
+      { label: "Doses", value: "4,000" },
+      { label: "Households", value: "9" },
+    ],
+  };
+  useSandbox.setState({
+    events: [statsEvent],
+    dossierEvent: "e-stats",
+    focusedEvent: "e-stats",
+    day: 1,
+  });
+  const { container } = render(<DossierBody event={statsEvent} showOrders={false} />);
+  for (const concept of ["activeCases", "beds", "deaths", "vaccine"]) {
+    const glyphs = container.querySelectorAll(`[data-glyph="${concept}"]`);
+    expect(glyphs, concept).toHaveLength(1);
+    expect(glyphs[0]).toHaveAttribute("aria-hidden", "true");
+  }
+  for (const text of [
+    "Active",
+    "Active US",
+    "Beds",
+    "Deaths",
+    "Doses",
+    "Households",
+    "1,200",
+    "800",
+    "94%",
+    "12",
+    "4,000",
+    "9",
+  ]) {
+    expect(screen.getByText(text), text).toBeInTheDocument();
+  }
+});

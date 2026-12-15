@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, Play, X } from "@/components/shd/icons";
 import { BracketButton, Dossier, Prose, StatLine, TextLink } from "@/components/shd/kit";
 import { eventKey } from "@/lib/event-key";
 import { levelForRegion } from "@/lib/regions";
+import { type ResourceConcept, ResourceGlyph, statConcept } from "@/lib/resource-glyphs";
 import { archiveById } from "@/sim/model/archive";
 import type { EventRecord, EventSeverity } from "@/sim/types";
 import { useSandbox } from "@/store/sandbox";
@@ -109,6 +110,9 @@ export function DossierBody({
     (pivotal ? " · PRIORITY" : "");
   const attribution = breadcrumb || event.attribution || undefined;
   const archiveEntry = event.archiveId ? archiveById(event.archiveId) : undefined;
+  // One glyph per concept: a dossier that names the same pressure twice
+  // marks it once, and the second row keeps its plain label.
+  const seenConcepts = new Set<ResourceConcept>();
 
   return (
     <Dossier
@@ -156,9 +160,19 @@ export function DossierBody({
 
       {event.stats !== undefined && event.stats.length > 0 && (
         <div className="flex flex-col gap-1">
-          {event.stats.map((stat) => (
-            <StatLine key={stat.label} label={stat.label} value={stat.value} />
-          ))}
+          {event.stats.map((stat) => {
+            const concept = statConcept(stat.label);
+            const first = concept !== null && !seenConcepts.has(concept);
+            if (first) seenConcepts.add(concept);
+            return (
+              <StatLine
+                key={stat.label}
+                label={stat.label}
+                value={stat.value}
+                icon={first ? <ResourceGlyph concept={concept} /> : undefined}
+              />
+            );
+          })}
         </div>
       )}
 

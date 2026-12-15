@@ -48,8 +48,14 @@ describe("StatusChipRow", () => {
     for (const label of [/BEDS/, /TRUST/, /STRAIN/, /CASH/]) {
       expect(screen.getAllByText(label).length).toBeGreaterThan(0);
     }
+    for (const concept of ["beds", "trust", "strain", "cash"]) {
+      const glyph = row.querySelector(`[data-chip="${concept}"] [data-glyph="${concept}"]`);
+      expect(glyph, concept).toHaveAttribute("aria-hidden", "true");
+    }
+    const horizon = screen.getByTestId("horizon");
+    expect(horizon.querySelector('[data-glyph="horizon"]')).toHaveAttribute("aria-hidden", "true");
+    expect(horizon).toHaveTextContent(/HORIZON/i);
     // The horizon instrument is the one next-horizon readout; no second NEXT chip.
-    expect(screen.getByTestId("horizon")).toBeInTheDocument();
     expect(screen.queryByText("NEXT")).not.toBeInTheDocument();
   });
 });
@@ -59,6 +65,10 @@ describe("HorizonInstrument", () => {
     render(<StatusRail />);
     expect(screen.getByTestId("horizon")).toHaveTextContent(/HORIZON/i);
     expect(screen.getByTestId("horizon")).toHaveTextContent(/720D/);
+    expect(screen.getByTestId("horizon").querySelector('[data-glyph="horizon"]')).toHaveAttribute(
+      "aria-hidden",
+      "true",
+    );
   });
 });
 
@@ -133,5 +143,47 @@ describe("CollapseBanner live region", () => {
     expect(screen.getByRole("status")).toBe(first);
     act(() => useSandbox.setState({ day: 1 }));
     expect(screen.getByRole("status")).not.toBe(first);
+  });
+});
+
+describe("StatusRail resource glyphs", () => {
+  it("keeps each readout's word and value beside its glyph", () => {
+    const { container } = render(<StatusRail />);
+    const cases = [
+      { resource: "beds", concept: "beds", text: /Beds/, value: /\d+%/ },
+      {
+        resource: "strain",
+        concept: "strain",
+        text: /Strain/,
+        value: /\d+ (NOMINAL|STRAINED|CRITICAL|UNRAVELLING)/,
+      },
+      { resource: "cash", concept: "cash", text: /Cash/, value: /(NORMAL|HOARDING|BANK RUN)/ },
+      {
+        resource: "civil order",
+        concept: "unrest",
+        text: /Civil order/,
+        value: /(Calm|Watch|Protest|Riot)/,
+      },
+    ];
+    for (const entry of cases) {
+      const cell = container.querySelector(`[data-resource="${entry.resource}"]`);
+      expect(cell, entry.resource).not.toBeNull();
+      const glyph = cell?.querySelector(`[data-glyph="${entry.concept}"]`);
+      expect(glyph, entry.concept).toHaveAttribute("aria-hidden", "true");
+      expect(cell).toHaveTextContent(entry.text);
+      expect(cell).toHaveTextContent(entry.value);
+    }
+    const trust = container.querySelector('[data-glyph="trust"]');
+    expect(trust).toHaveAttribute("aria-hidden", "true");
+    expect(screen.getByText(/Public trust/)).toBeInTheDocument();
+    expect(screen.getAllByText(/%/).length).toBeGreaterThan(0);
+  });
+
+  it("never draws the same concept twice in one rail", () => {
+    const { container } = render(<StatusRail />);
+    const drawn = [...container.querySelectorAll("[data-glyph]")].map((node) =>
+      node.getAttribute("data-glyph"),
+    );
+    expect(new Set(drawn).size).toBe(drawn.length);
   });
 });
