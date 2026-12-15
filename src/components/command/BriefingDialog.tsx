@@ -11,25 +11,31 @@ interface Section {
 const SECTIONS: Section[] = [
   {
     title: "Your post",
-    body: "You are the SHD analyst on the outbreak desk. You read what the day sends and you decide what the agency does next.",
+    body: "You are the SHD analyst on the outbreak desk. You do not treat patients and you do not drive trucks. You read what the day sends, and you decide what the agency does next. In my experience the people who want to help make better decisions than the people who want to be right.",
   },
   {
     title: "The work",
     items: [
       {
         label: "Read",
-        text: "A transmission opens with its severity and source. The page is what happened, where, and how bad.",
+        text: "A transmission opens with its severity and source. Read the page: what happened, where, how bad. Skip the adjectives, keep the numbers.",
       },
       {
         label: "Weigh",
-        text: "Each order shows its effect, its cost, its delay and the Rt move it buys.",
+        text: "Each order shows its effect, its cost, its delay and the Rt move it buys. If you cannot say what an order buys and what it costs, you are not ready to give it.",
       },
       {
         label: "Decide",
-        text: "Issue one, or hold. A hold costs trust and strain. Standing orders ask you to hold the key.",
+        text: "Issue one, or hold. A hold costs trust and strain. Standing orders ask you to hold the key: I would rather you hesitate there than be quick.",
       },
-      { label: "Watch", text: "The day resolves. The report names what changed." },
-      { label: "Remember", text: "The choice returns: a follow-up, a promise, or a closed door." },
+      {
+        label: "Watch",
+        text: "The day resolves. The report names what changed. Believe it before you believe the press.",
+      },
+      {
+        label: "Remember",
+        text: "The choice returns: a follow-up, a promise, or a closed door. The door is a consequence you still own.",
+      },
     ],
   },
   {
@@ -37,25 +43,25 @@ const SECTIONS: Section[] = [
     items: [
       {
         label: "Hospitals",
-        text: "Full beds kill. A surge adds beds; contact measures slow the wave.",
+        text: "Full beds kill. A surge adds beds; contact measures slow the wave. Do not confuse the two, and do not let anyone else.",
       },
       {
         label: "Trust",
-        text: "The lower reservoir limits you. Reassurance restores it; enforcement spends it.",
+        text: "The lower reservoir limits you. Reassurance restores it; enforcement spends it. Everyone wants both. You choose.",
       },
       {
         label: "Strain",
-        text: "Restrictions breed resistance. Enforcement adds it; reassurance eases it.",
+        text: "Restrictions breed resistance. Enforcement adds it; reassurance eases it. The street keeps a ledger even when we do not.",
       },
       {
         label: "Cash",
-        text: "Money carried it in, and a growing outbreak contaminates it. A bank holiday or guarantee calms it.",
+        text: "Money carried it in, and a growing outbreak contaminates it. A bank holiday or guarantee calms it. The economy was never a separate crisis.",
       },
     ],
   },
   {
     title: "The clock",
-    body: "One day resolves after an order or a hold. Space resolves the open day, or holds and resumes the clock. Jump skips to the next horizon. The opening runs one beat at a time.",
+    body: "One day resolves after an order or a hold. Space resolves the open day, or holds and resumes the clock. Jump skips to the next horizon. I will not pretend the opening is not slow. It is. Use it.",
   },
   {
     title: "The shift ends",
@@ -71,7 +77,7 @@ const SECTIONS: Section[] = [
   },
   {
     title: "What stays",
-    body: "A decision cannot be undone. A measure can be lifted, at the price of its protection. Some orders can never be lifted. The Dark Zone seals the heart of the city for the rest of the run. Every order is in the log and in the verdict, and R rewinds a finished run to day 0.",
+    body: "A decision cannot be undone. A measure can be lifted, at the price of its protection. Some orders can never be lifted. The Dark Zone seals the heart of the city for the rest of the run. Every order is in the log and in the verdict, and R rewinds a finished run to day 0. History is written by whoever survives to file it. File it honestly.",
   },
 ];
 
@@ -90,7 +96,7 @@ export function BriefingDialog() {
         if (!value) dismiss();
       }}
       title="FIELD BRIEFING"
-      subtitle="Read once · re-open from the command bar"
+      subtitle="Calvin McManus · read once, re-open from the command bar"
       footer={
         <>
           <Keycap label="Close">ESC</Keycap>
