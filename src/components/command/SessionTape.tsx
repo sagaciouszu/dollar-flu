@@ -239,6 +239,13 @@ export function SessionTape() {
     return [...rows.entries()].sort((a, b) => a[0] - b[0]);
   }, [pips]);
 
+  // The ledger is the run's shape, not a calendar: past and open days in
+  // full, the next few ahead, and one line for the rest to the horizon.
+  const pastOrOpen = ledger.filter(([, group]) => !group.every((pip) => pip.state === "future"));
+  const ahead = ledger.filter(([, group]) => group.every((pip) => pip.state === "future"));
+  const shownLedger = [...pastOrOpen, ...ahead.slice(0, 3)];
+  const aheadRest = ahead.length - Math.min(3, ahead.length);
+
   const headAlign =
     head.position <= 4
       ? "translate-x-0 items-start"
@@ -429,7 +436,7 @@ export function SessionTape() {
           className="flex min-h-0 flex-1 flex-col overflow-y-auto"
           onKeyDown={(event) => moveAlong(event, "[data-tape-day]")}
         >
-          {ledger.map(([rowDay, group]) => {
+          {shownLedger.map(([rowDay, group]) => {
             const open = group.some((pip) => pip.state === "open");
             const queued = group.some((pip) => queuedKeys.has(pip.fileKey ?? ""));
             const future = group.every((pip) => pip.state === "future");
@@ -471,6 +478,11 @@ export function SessionTape() {
               </li>
             );
           })}
+          {aheadRest > 0 && (
+            <li className="px-1 py-0.5 font-data text-xs tracking-widest text-muted-foreground uppercase">
+              {aheadRest} ahead {"//"} horizon D{HORIZON_DAYS}
+            </li>
+          )}
         </ol>
         <div className="flex items-baseline justify-between gap-2 border-t border-border/40 pt-1 font-data text-xs tracking-widest text-muted-foreground uppercase">
           <span>D{horizon} · horizon</span>
