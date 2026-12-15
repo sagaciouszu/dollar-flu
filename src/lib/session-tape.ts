@@ -1,5 +1,6 @@
 import { eventKey } from "@/lib/event-key";
 import type { ThreadState } from "@/lib/threads";
+import { defaultHour, HOURS_PER_DAY, hourOf } from "@/sim/time";
 import type { EventRecord } from "@/sim/types";
 
 /**
@@ -25,6 +26,7 @@ export interface TapePip {
   kind: TapePipKind;
   state: TapePipState;
   day: number;
+  hour: number;
   label: string;
   /** Event key this pip opens, when it has a file. */
   fileKey: string | null;
@@ -51,6 +53,7 @@ export interface TapeArc {
 
 export interface TapeHead {
   day: number;
+  hour: number;
   position: number;
   pipId: string | null;
   /** The head's word: reading an open file, or the live edge with none. */
@@ -61,6 +64,7 @@ export interface TapeHead {
 export interface TapeQueueItem {
   key: string;
   day: number;
+  hour: number;
   title: string;
   severity: EventRecord["severity"];
 }
@@ -95,9 +99,9 @@ export interface SessionTapeInput {
 
 const KIND_ORDER: Record<TapePipKind, number> = { event: 0, decision: 1, echo: 2 };
 
-const positionOf = (day: number, horizon: number): number => {
+const positionOf = (day: number, hour: number, horizon: number): number => {
   if (horizon <= 0) return 0;
-  return Math.max(0, Math.min(100, (day / horizon) * 100));
+  return Math.max(0, Math.min(100, ((day + hour / HOURS_PER_DAY) / horizon) * 100));
 };
 
 export function buildSessionTape(input: SessionTapeInput): SessionTapeModel {
@@ -124,6 +128,7 @@ export function buildSessionTape(input: SessionTapeInput): SessionTapeModel {
       kind: "event",
       state: "past",
       day: event.day,
+      hour: hourOf(event),
       label: event.title,
       fileKey: key,
       arcTo: null,
@@ -142,6 +147,7 @@ export function buildSessionTape(input: SessionTapeInput): SessionTapeModel {
       kind: "decision",
       state: "past",
       day: resolution.day,
+      hour: source ? hourOf(source) : defaultHour(resolution.eventId),
       label: resolution.label,
       fileKey: source ? eventKey(source) : null,
       arcTo: null,
@@ -170,6 +176,7 @@ export function buildSessionTape(input: SessionTapeInput): SessionTapeModel {
       kind: "echo",
       state: "future",
       day: entry.dueDay,
+      hour: hourOf(entry),
       label: entry.title,
       fileKey: target?.fileKey ?? null,
       arcTo: target?.id ?? null,
@@ -186,6 +193,7 @@ export function buildSessionTape(input: SessionTapeInput): SessionTapeModel {
       kind: "echo",
       state: "past",
       day: entry.day,
+      hour: hourOf(entry),
       label: entry.title,
       fileKey: target?.fileKey ?? null,
       arcTo: target?.id ?? null,
@@ -196,9 +204,13 @@ export function buildSessionTape(input: SessionTapeInput): SessionTapeModel {
   }
 
   pips.sort(
-    (a, b) => a.day - b.day || KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || a.id.localeCompare(b.id),
+    (a, b) =>
+      a.day - b.day ||
+      a.hour - b.hour ||
+      KIND_ORDER[a.kind] - KIND_ORDER[b.kind] ||
+      a.id.localeCompare(b.id),
   );
-  for (const pip of pips) pip.position = positionOf(pip.day, horizon);
+  for (const pip of pips) pip.position = positionOf(pip.day, pip.hour, horizon);
 
   const reachable =
     openEventKey === null
@@ -213,7 +225,8 @@ export function buildSessionTape(input: SessionTapeInput): SessionTapeModel {
   const headDay = openPip ? openPip.day : day;
   const head: TapeHead = {
     day: headDay,
-    position: positionOf(headDay, horizon),
+    hour: openPip?.hour ?? 0,
+    position: positionOf(headDay, openPip?.hour ?? 0, horizon),
     pipId: openPip?.id ?? null,
     word: openPip ? "READ" : "NOW",
     label: openPip?.label ?? "Live watch",
@@ -252,6 +265,7 @@ export function buildSessionTape(input: SessionTapeInput): SessionTapeModel {
         ? {
             key: eventKey(nextArrival),
             day: nextArrival.day,
+            hour: hourOf(nextArrival),
             title: nextArrival.title,
             severity: nextArrival.severity,
           }

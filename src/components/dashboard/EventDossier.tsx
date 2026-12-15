@@ -9,6 +9,7 @@ import { levelForRegion } from "@/lib/regions";
 import { type ResourceConcept, ResourceGlyph, statConcept } from "@/lib/resource-glyphs";
 import { shiftTime } from "@/lib/shift";
 import { archiveById } from "@/sim/model/archive";
+import { hourOf } from "@/sim/time";
 import type { EventRecord } from "@/sim/types";
 import { PATCH_TREE, useSandbox } from "@/store/sandbox";
 import { EndingBeat, FileRecord, IssueBar, NowBracket, OrderLadder } from "./LiveBeat";
@@ -327,7 +328,7 @@ function EvidencePlate({ event }: { event: EventRecord }) {
               : `ORDER BY D${window.deadlineDay}`}
         </p>
         <p className="font-data text-xs text-muted-foreground">
-          RECEIVED D{event.day} · {shiftTime(event.day)}
+          RECEIVED D{event.day} · {shiftTime(event.day, hourOf(event))}
         </p>
       </section>
       <div
@@ -335,7 +336,7 @@ function EvidencePlate({ event }: { event: EventRecord }) {
         className="mt-2 inline-block self-start border border-border px-1.5 py-1 font-data text-xs tracking-[0.08em] text-muted-foreground"
         style={{ transform: "rotate(-2deg)" }}
       >
-        FILED D{day} · {shiftTime(day)} · SHD-ISAC
+        FILED D{day} · {shiftTime(day, hourOf(event))} · SHD-ISAC
       </div>
     </div>
   );
@@ -422,7 +423,7 @@ export function EventHero({ event }: { event: EventRecord }) {
       </div>
       <div className="bay-page">
         <article className="bay-verso" data-measure="read">
-          <NowBracket day={event.day} />
+          <NowBracket day={event.day} hour={hourOf(event)} />
           <div className="mt-1.5 flex flex-wrap items-baseline justify-between gap-x-2 border-b border-border pb-1.5 font-data text-xs tracking-[0.06em] text-muted-foreground">
             <span className="min-w-0 truncate">
               {`SLIP ${String(index + 1).padStart(3, "0")} · ${place.toUpperCase()} · ${(event.voice ?? "isac").toUpperCase()}`}

@@ -18,6 +18,7 @@ const ARRIVAL: EventRecord = {
 
 const STEP = {
   day: 3,
+  hour: 9,
   active: 120,
   activeDelta: 12,
   hospitalized: 8,
@@ -70,7 +71,7 @@ it("resolves exactly one day after an order and names the order in the beat", ()
     label: "Close schools and universities",
   });
   render(<DayBeat />);
-  expect(screen.getByText(`D${before + 1}`)).toBeInTheDocument();
+  expect(screen.getByText(new RegExp(`D${before + 1} \\d{2}:\\d{2}`))).toBeInTheDocument();
   expect(screen.getByText("ORDER")).toBeInTheDocument();
   expect(screen.getByText("Close schools and universities")).toBeInTheDocument();
 });

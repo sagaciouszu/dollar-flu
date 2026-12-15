@@ -10,6 +10,8 @@ import {
   evaluateEvents,
 } from "@/sim/events";
 import { DECISION_EVENTS } from "@/sim/events/decisions";
+import { SPINE_EVENTS } from "@/sim/events/spine";
+import { HORIZON_DAYS } from "@/sim/interventions";
 import { archiveById } from "@/sim/model/archive";
 import { buildPatchTree } from "@/sim/tree";
 import type { ActId } from "@/sim/types";
@@ -101,6 +103,27 @@ describe("event archive links", () => {
       const entry = archiveById(event.archiveId);
       expect(entry?.unlocks.eventIds ?? [], event.id).toContain(event.id);
     }
+  });
+});
+
+describe("story act mapping", () => {
+  const daysFor = (act: ActId): number[] =>
+    SPINE_EVENTS.filter((event) => event.act === act).map((event) => event.minDay ?? 0);
+  const median = (values: number[]): number => {
+    const sorted = [...values].sort((a, b) => a - b);
+    return sorted[Math.floor(sorted.length / 2)] ?? 0;
+  };
+
+  it("gives every act spine content inside the year", () => {
+    for (const act of ACT_IDS) expect(daysFor(act).length, String(act)).toBeGreaterThan(0);
+    for (const event of SPINE_EVENTS)
+      expect(event.minDay ?? 0, event.id).toBeLessThan(HORIZON_DAYS);
+  });
+
+  it("keeps the acts in order across the year", () => {
+    const medians = ACT_IDS.map((act) => median(daysFor(act)));
+    for (let index = 1; index < medians.length; index += 1)
+      expect(medians[index], String(index)).toBeGreaterThanOrEqual(medians[index - 1]);
   });
 });
 

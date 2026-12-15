@@ -52,7 +52,7 @@ const stateWord = (pip: TapePip): string => {
 };
 
 const pipLabel = (pip: TapePip): string =>
-  `Day ${pip.day}, ${KIND_WORD[pip.kind]}, ${stateWord(pip)}: ${pip.label}` +
+  `Day ${pip.day} ${shiftTime(pip.day, pip.hour)}, ${KIND_WORD[pip.kind]}, ${stateWord(pip)}: ${pip.label}` +
   (pip.cause ? ` · ${pip.cause}` : "");
 
 const arcPath = (from: number, to: number): string => {
@@ -136,7 +136,9 @@ function TapeQueueLine({ queue, onOpen }: { queue: TapeQueue; onOpen: () => void
           </span>
           <span className="sr-only">{queue.next.severity}</span>
           <span className="min-w-0 flex-1 truncate text-foreground">{queue.next.title}</span>
-          <span className="shrink-0 tabular-nums text-muted-foreground">D{queue.next.day}</span>
+          <span className="shrink-0 tabular-nums text-muted-foreground">
+            D{queue.next.day} {shiftTime(queue.next.day, queue.next.hour)}
+          </span>
         </span>
       )}
     </div>
@@ -274,7 +276,8 @@ export function SessionTape() {
             data-testid="tape-readout"
             className="sr-only min-w-0 font-data text-xs tracking-widest text-muted-foreground uppercase sm:not-sr-only sm:truncate"
           >
-            {readout ?? `${head.word} D${head.day} · ${head.label}`}
+            {readout ??
+              `${head.word} D${head.day} ${shiftTime(head.day, head.hour)} · ${head.label}`}
           </p>
         </div>
 
@@ -386,7 +389,8 @@ export function SessionTape() {
             onClick={openHead}
             className="min-w-0 flex-1 truncate text-left outline-none transition-colors hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring"
           >
-            Head <b className="font-normal text-foreground">D{head.day}</b>
+            Head <b className="font-normal text-foreground">D{head.day}</b>{" "}
+            {shiftTime(head.day, head.hour)}
             {readout && <span className="text-muted-foreground"> · {readout}</span>}
           </button>
           <button
@@ -396,6 +400,7 @@ export function SessionTape() {
             className="shrink-0 outline-none transition-colors hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring"
           >
             Next <b className="font-normal text-foreground">{next ? `D${next.day}` : "–"}</b>
+            {next && <> {shiftTime(next.day, next.hour)}</>}
             {next?.state === "future" && <span className="sr-only"> queued, awaiting sweep</span>}
           </button>
           <button
@@ -437,7 +442,7 @@ export function SessionTape() {
               key={slip.key}
               className="grid grid-cols-[34px_58px_minmax(0,1fr)] gap-1.5 border-b border-dotted border-border px-2.5 py-0.5 text-muted-foreground"
             >
-              <span className="tabular-nums">{shiftTime(slip.receivedDay)}</span>
+              <span className="tabular-nums">{slip.received}</span>
               <span className="text-destructive">ESCALATE</span>
               <span className="min-w-0 break-words">
                 {escalationLine(slip).replace(/^ESCALATE · /, "")}
@@ -487,7 +492,7 @@ export function SessionTape() {
                   data-day={rowDay}
                   data-state={word}
                   aria-current={open ? "true" : undefined}
-                  aria-label={`D${padDay(rowDay)} · ${group.map((pip) => pip.label).join(" · ")} · ${word}`}
+                  aria-label={`D${padDay(rowDay)} · ${group.map((pip) => `${shiftTime(pip.day, pip.hour)} ${pip.label}`).join(" · ")} · ${word}`}
                   onClick={() => first && activate(first)}
                   className={cn(
                     "grid w-full min-w-0 grid-cols-[34px_minmax(0,1fr)_auto] items-center gap-2 border-b border-dotted border-border/60 border-l-2 py-0.5 pl-1 text-left font-data text-xs outline-none transition-colors hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring",
@@ -496,9 +501,17 @@ export function SessionTape() {
                       : "border-l-transparent text-muted-foreground",
                   )}
                 >
-                  <span className="shrink-0 tabular-nums">{shiftTime(rowDay)}</span>
+                  <span className="shrink-0 tabular-nums">
+                    {shiftTime(rowDay, group[0]?.hour ?? 0)}
+                  </span>
                   <span className="min-w-0 flex-1 truncate">
-                    {group.map((pip) => pip.label).join(" · ")}
+                    {group
+                      .map((pip) =>
+                        group.length > 1
+                          ? `${shiftTime(pip.day, pip.hour)} ${pip.label}`
+                          : pip.label,
+                      )
+                      .join(" · ")}
                   </span>
                   <span className="shrink-0 tracking-widest uppercase">{word}</span>
                 </button>

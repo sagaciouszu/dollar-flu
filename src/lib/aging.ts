@@ -1,6 +1,7 @@
 import { responseWindow } from "@/lib/deadline";
 import { eventKey } from "@/lib/event-key";
 import { shiftTime } from "@/lib/shift";
+import { hourOf } from "@/sim/time";
 import type { EventRecord } from "@/sim/types";
 
 /** How long a slip has been on the desk and what the desk has done with it. */
@@ -73,7 +74,7 @@ export function slipsOf({
       event,
       disposition,
       receivedDay: event.day,
-      received: shiftTime(event.day),
+      received: shiftTime(event.day, hourOf(event)),
       ageDays,
       windowDays: event.deadlineDays ?? null,
       deadlineDay: window?.deadlineDay ?? null,

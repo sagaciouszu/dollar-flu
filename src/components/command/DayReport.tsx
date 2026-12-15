@@ -1,8 +1,10 @@
 import { BracketButton } from "@/components/shd/kit";
 import { type ResourceConcept, ResourceGlyph } from "@/lib/resource-glyphs";
 import { formatCompact } from "@/lib/series";
+import { shiftTime } from "@/lib/shift";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { cn } from "@/lib/utils";
+import { hourOf } from "@/sim/time";
 import { useLastArrival, useSandbox } from "@/store/sandbox";
 import { SystemCallout } from "./SystemCallout";
 
@@ -89,7 +91,9 @@ export function DayReport() {
             reduced ? null : "kit-anim-slide beat-report",
           )}
         >
-          <span className="hud-meta hud-value shrink-0">{`D${lastStep.day}`}</span>
+          <span className="hud-meta hud-value shrink-0">
+            {`D${lastStep.day} ${shiftTime(lastStep.day, lastStep.hour)}`}
+          </span>
           {lastStep.cause && (
             <>
               <Separator />
@@ -148,9 +152,11 @@ export function DayBeat() {
   // Announce a summary, not the controls: a live region holding buttons
   // interrupts itself with their labels.
   const summary = [
-    lastArrival?.title,
+    lastArrival
+      ? `${lastArrival.title} at ${shiftTime(lastArrival.day, hourOf(lastArrival))}`
+      : null,
     lastCallout?.text,
-    lastStep ? "Day " + lastStep.day + " resolved." : null,
+    lastStep ? `Day ${lastStep.day} resolved at ${shiftTime(lastStep.day, lastStep.hour)}.` : null,
   ]
     .filter(Boolean)
     .join(" ");

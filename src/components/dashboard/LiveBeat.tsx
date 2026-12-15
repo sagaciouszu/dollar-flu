@@ -5,6 +5,7 @@ import { HOLD_TO_CONFIRM_MS } from "@/components/shd/kit/HoldButton";
 import { previewDirective } from "@/lib/choice";
 import { responseWindow } from "@/lib/deadline";
 import { type BeatEntry, buildFileRecord, type EchoSlip } from "@/lib/live-beat";
+import { shiftTime } from "@/lib/shift";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { cn } from "@/lib/utils";
 import { HORIZON_DAYS } from "@/sim/interventions";
@@ -23,7 +24,7 @@ const SLIP_GLYPH = {
  * The NOW bracket: the one full-weight beat on the file. Everything older is
  * a file record line, so the page never has two live transmissions at once.
  */
-export function NowBracket({ day }: { day: number }) {
+export function NowBracket({ day, hour = 0 }: { day: number; hour?: number }) {
   const lastArrivalKey = useSandbox((s) => s.lastArrivalKey);
   const dossierEvent = useSandbox((s) => s.dossierEvent);
   const reduced = useReducedMotion();
@@ -45,7 +46,9 @@ export function NowBracket({ day }: { day: number }) {
       >
         NOW
       </span>
-      <span className="text-muted-foreground">D{day} · open file</span>
+      <span className="text-muted-foreground">
+        D{day} {shiftTime(day, hour)} · open file
+      </span>
     </div>
   );
 }

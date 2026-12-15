@@ -28,6 +28,7 @@ it("labels the active headline as a net change and renders a negative honestly",
   useSandbox.setState({
     lastStep: {
       day: 3,
+      hour: 9,
       active: 5000,
       activeDelta: -1234,
       hospitalized: 10,
@@ -60,7 +61,7 @@ it("words every sign, names the order and shows the next horizon", () => {
   render(<DayReport />);
   const step = useSandbox.getState().lastStep;
   expect(step).not.toBeNull();
-  expect(screen.getByText(`D${step?.day}`)).toBeInTheDocument();
+  expect(screen.getByText(new RegExp(`D${step?.day} \\d{2}:\\d{2}`))).toBeInTheDocument();
   expect(screen.getByText("ORDER")).toBeInTheDocument();
   expect(screen.getByText("Close schools and universities")).toBeInTheDocument();
   expect(screen.getAllByText(/^(UP|DOWN|FLAT)$/).length).toBeGreaterThan(0);
