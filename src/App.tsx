@@ -32,6 +32,7 @@ import { levelForRegion } from "@/lib/regions";
 import { decodeShareCode } from "@/lib/scenario";
 import { loadBriefingSeen } from "@/lib/settings";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
+import { useTelemetry } from "@/lib/use-telemetry";
 import { HORIZON_DAYS } from "@/sim/interventions";
 import type { Level } from "@/sim/types";
 import { PATCH_TREE, useSandbox } from "@/store/sandbox";
@@ -40,6 +41,7 @@ const isLevel = (value: number): value is Level => value === 0 || value === 1 ||
 
 function AppShell() {
   useAudioEffects();
+  useTelemetry();
   const reducedMotion = useReducedMotion();
   const playing = useSandbox((s) => s.playing);
   const loopRef = useRef<PlaybackLoop | null>(null);

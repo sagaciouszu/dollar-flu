@@ -3,6 +3,7 @@ import { beforeEach, vi } from "vitest";
 import { axe } from "vitest-axe";
 import App from "@/App";
 import { BRIEFING_SEEN_KEY } from "@/lib/settings";
+import { clearTelemetry, dumpTelemetry } from "@/lib/telemetry";
 import { PRESETS } from "@/sim/presets";
 import type { EventRecord } from "@/sim/types";
 import { useSandbox } from "@/store/sandbox";
@@ -21,6 +22,20 @@ it("renders the brand", () => {
   render(<App />);
   expect(screen.getByText("Dollar Flu")).toBeInTheDocument();
   expect(screen.getByText(/Outbreak Simulation/)).toBeInTheDocument();
+});
+
+it("records playtest telemetry when a decision opens", () => {
+  clearTelemetry();
+  const event: EventRecord = { ...ONE_FEED_EVENT, id: "telemetry-event", title: "Telemetry event" };
+  useSandbox.setState({ events: [event], dossierEvent: null, focusedEvent: null, day: 1 });
+  const view = render(<App />);
+  act(() => useSandbox.getState().openDossier("telemetry-event"));
+  const entries = dumpTelemetry();
+  expect(
+    entries.some((entry) => entry.kind === "dossier-open" && entry.detail.id === "telemetry-event"),
+  ).toBe(true);
+  view.unmount();
+  clearTelemetry();
 });
 
 it("opens the field briefing once, on the first load", () => {
