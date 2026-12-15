@@ -7,7 +7,6 @@ import { DayBeat } from "@/components/command/DayReport";
 import { DossierRail } from "@/components/command/DossierRail";
 import { MapStage } from "@/components/command/MapStage";
 import { OperationsDeck } from "@/components/command/OperationsDeck";
-import { QueueStrip } from "@/components/command/QueueStrip";
 import { ResolutionStrip } from "@/components/command/ResolutionStrip";
 import { RunVerdict } from "@/components/command/RunVerdict";
 import { SessionTape } from "@/components/command/SessionTape";
@@ -287,13 +286,6 @@ function AppShell() {
         }
         dossier={<DossierRail />}
         decision={dossierRecord ? <EventHero event={dossierRecord} /> : undefined}
-        queue={
-          dossierRecord ? (
-            <div className="min-h-0">
-              <QueueStrip />
-            </div>
-          ) : undefined
-        }
         log={dossierRecord ? <LogBody virtualize compact className="min-h-0 flex-1" /> : undefined}
         tape={<SessionTape />}
         map={

@@ -167,16 +167,40 @@ it("strikes a precluded echo", () => {
   expect(struck?.getAttribute("aria-label")).toMatch(/precluded/i);
 });
 
-it("collapses to one line at 320: head, next, horizon and open echoes", () => {
+it("collapses to one line at 320: head, next, queue, horizon and open echoes", () => {
   render(<SessionTape />);
   const line = screen.getByTestId("tape-line");
   expect(line).toHaveClass("sm:hidden");
   expect(screen.getByTestId("tape-ruler")).toHaveClass("hidden");
-  expect(within(line).getAllByRole("button")).toHaveLength(4);
+  expect(within(line).getAllByRole("button")).toHaveLength(5);
   expect(line).toHaveTextContent(/head/i);
   expect(line).toHaveTextContent(/next/i);
+  expect(line).toHaveTextContent(/queue/i);
   expect(line).toHaveTextContent(/horizon/i);
   expect(line).toHaveTextContent(/echo/i);
+});
+
+it("carries the arrival queue: pending count and the next transmission", () => {
+  useSandbox.setState({
+    arrivalQueue: [arrival("q1", 7, "Morgue intake"), arrival("q2", 8, "Elmhurst surge")],
+  });
+  render(<SessionTape />);
+  const queue = screen.getByTestId("tape-queue");
+  expect(queue).toHaveTextContent(/2 PENDING/i);
+  expect(queue).toHaveTextContent("Morgue intake");
+  expect(queue).toHaveTextContent("D7");
+  fireEvent.click(within(queue).getByRole("button", { name: /open/i }));
+  expect(useSandbox.getState().dossierEvent).toBe("q1");
+  expect(useSandbox.getState().arrivalQueue.map((entry) => entry.id)).toEqual(["q2"]);
+});
+
+it("renders the day ledger at board width with the read head marked", () => {
+  useSandbox.setState({ events: [arrival("arrival-1", 1, "Arrival")], dossierEvent: "arrival-1" });
+  render(<SessionTape />);
+  const ledger = screen.getByTestId("tape-ledger");
+  expect(ledger).toHaveClass("hidden", "board:flex");
+  const row = within(ledger).getByRole("button", { name: /D001/ });
+  expect(row).toHaveAttribute("aria-current", "true");
 });
 
 it("moves along the tape with the arrow keys and opens on Enter", async () => {

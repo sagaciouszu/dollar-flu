@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { applyIntervention } from "@/lib/interventions";
-import { DIRECTIVES } from "@/sim/directives";
+import { DIRECTIVES, directiveCost } from "@/sim/directives";
 import { combinedModifier } from "@/sim/interventions";
 import { MODIFIER_STRENGTHS } from "@/sim/model/measures";
 import { PRESETS } from "@/sim/presets";
-import { directiveCost } from "@/sim/directives";
 import { PERMANENT_KINDS } from "@/store/sandbox";
 
 /**

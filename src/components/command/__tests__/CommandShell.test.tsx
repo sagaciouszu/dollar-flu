@@ -30,7 +30,6 @@ it("never renders the day report itself, even when a step report exists", () => 
 const decisionSlots: CommandShellProps = {
   ...slots,
   decision: <div>decision</div>,
-  queue: <div>queue</div>,
   log: <div>log</div>,
 };
 
@@ -70,12 +69,12 @@ it("gives the open event the centre-left and the map and status the context colu
   );
 });
 
-it("orders the decision, the tape, the scope and then the tray", () => {
+it("orders the decision, the scope and then the left column that holds the tape", () => {
   render(<CommandShell {...decisionSlots} />);
-  expect(follows(zone("decision"), zone("log"))).toBe(true);
-  expect(follows(zone("log"), zone("context"))).toBe(true);
-  expect(follows(zone("context"), zone("queue"))).toBe(true);
+  expect(follows(zone("decision"), zone("context"))).toBe(true);
+  expect(follows(zone("context"), zone("dossier"))).toBe(true);
   expect(zone("context")).toContainElement(screen.getByText("map"));
+  expect(zone("dossier")).toContainElement(screen.getByText("dossier"));
 });
 
 const WIDTH_CLASSES = [
@@ -94,12 +93,13 @@ it.each(WIDTH_CLASSES)("keeps the decision page above the map at $width", ({ boa
     expect(main?.className).toContain("board:grid-cols-[");
     expect(decision?.className).toContain("board:col-start-2");
     expect(context?.className).toContain("board:col-start-3");
-    expect(zone("dossier")?.className).toContain("board:row-span-3");
+    expect(zone("dossier")?.className).toContain("board:row-span-2");
   } else {
     // Mobile-first: one column, decision page first; the scope returns in the
     // board's context column only, where it does not cost the decision height.
     expect(main?.className).toContain("grid-cols-1");
     expect(follows(decision, zone("log"))).toBe(true);
+    expect(follows(zone("log"), zone("dossier"))).toBe(true);
     expect(context?.className).toContain("hidden");
   }
 });

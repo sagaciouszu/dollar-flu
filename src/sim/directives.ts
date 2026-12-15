@@ -398,7 +398,7 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     id: "replace-the-morgue-staff",
     label: "Replace the morgue staff",
     description:
-      "Agency-wide: put the Guard on the morgue doors and work the crews under escort. Unrest is suppressed while they stand. Trust falls and the crews are told they are a liability",
+      "Agency-wide: put the Guard on the morgue doors and work the crews under escort. Unrest is suppressed while they stand. Trust falls and the crews are told they are a liability. Cannot be undone",
     scope: "agency",
     intervention: { kind: "guardDeployment", strength: 0.5 },
     trustDelta: -0.08,
@@ -440,7 +440,7 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     id: "guard-the-market",
     label: "Guard the market",
     description:
-      "Agency-wide: keep the market open behind a Guard line and check the stalls. Unrest is suppressed while they stand. Trust falls and the crowd at the barrier grows",
+      "Agency-wide: keep the market open behind a Guard line and check the stalls. Unrest is suppressed while they stand. Trust falls and the crowd at the barrier grows. Cannot be undone",
     scope: "agency",
     intervention: { kind: "guardDeployment", strength: 0.5 },
     trustDelta: -0.07,
@@ -561,7 +561,7 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     id: "guard-the-block",
     label: "Guard the block",
     description:
-      "Agency-wide: set a Guard checkpoint at both ends of the block and hold it. Unrest is suppressed while they stand. Trust falls and the quiet is the reason it stays",
+      "Agency-wide: set a Guard checkpoint at both ends of the block and hold it. Unrest is suppressed while they stand. Trust falls and the quiet is the reason it stays. Cannot be undone",
     scope: "agency",
     intervention: { kind: "guardDeployment", strength: 0.5 },
     trustDelta: -0.09,

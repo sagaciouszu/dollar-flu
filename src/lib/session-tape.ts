@@ -58,6 +58,19 @@ export interface TapeHead {
   label: string;
 }
 
+export interface TapeQueueItem {
+  key: string;
+  day: number;
+  title: string;
+  severity: EventRecord["severity"];
+}
+
+/** The arrival queue folded into the tape: how many wait and which is next. */
+export interface TapeQueue {
+  pending: number;
+  next: TapeQueueItem | null;
+}
+
 export interface SessionTapeModel {
   pips: TapePip[];
   arcs: TapeArc[];
@@ -65,12 +78,15 @@ export interface SessionTapeModel {
   next: TapePip | null;
   openEchoes: number;
   horizon: number;
+  queue: TapeQueue;
 }
 
 export interface SessionTapeInput {
   events: readonly EventRecord[];
   resolutions: readonly TapeResolution[];
   threads: ThreadState;
+  /** The arrival queue, oldest first: the tape owns what is pending. */
+  queue: readonly EventRecord[];
   day: number;
   engineDay: number;
   horizon: number;
@@ -85,7 +101,7 @@ const positionOf = (day: number, horizon: number): number => {
 };
 
 export function buildSessionTape(input: SessionTapeInput): SessionTapeModel {
-  const { events, resolutions, threads, day, engineDay, horizon, openEventKey } = input;
+  const { events, resolutions, threads, queue, day, engineDay, horizon, openEventKey } = input;
 
   const eventByRawId = new Map<string, EventRecord>();
   for (const event of events) {
@@ -222,6 +238,7 @@ export function buildSessionTape(input: SessionTapeInput): SessionTapeModel {
     });
   }
 
+  const nextArrival = queue[0];
   return {
     pips,
     arcs,
@@ -229,5 +246,16 @@ export function buildSessionTape(input: SessionTapeInput): SessionTapeModel {
     next: pips.find((pip) => pip.day > headDay) ?? null,
     openEchoes: threads.scheduled.length,
     horizon,
+    queue: {
+      pending: queue.length,
+      next: nextArrival
+        ? {
+            key: eventKey(nextArrival),
+            day: nextArrival.day,
+            title: nextArrival.title,
+            severity: nextArrival.severity,
+          }
+        : null,
+    },
   };
 }

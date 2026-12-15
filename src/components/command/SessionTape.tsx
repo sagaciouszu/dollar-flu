@@ -1,6 +1,13 @@
 import { type KeyboardEvent, useMemo, useState } from "react";
-import { TickRule } from "@/components/shd/kit";
-import { buildSessionTape, type TapePip, type TapePipKind } from "@/lib/session-tape";
+import { BracketButton, TickRule } from "@/components/shd/kit";
+import { SEVERITY_META } from "@/components/shd/kit/TransmissionFeed";
+import { eventKey } from "@/lib/event-key";
+import {
+  buildSessionTape,
+  type TapePip,
+  type TapePipKind,
+  type TapeQueue,
+} from "@/lib/session-tape";
 import { cn } from "@/lib/utils";
 import { HORIZON_DAYS } from "@/sim/interventions";
 import { useSandbox } from "@/store/sandbox";
@@ -50,6 +57,8 @@ const arcPath = (from: number, to: number): string => {
   return `M ${to} 8 C ${to + bend} 1, ${from - bend} 1, ${from} 8`;
 };
 
+const padDay = (day: number): string => String(Math.max(0, day)).padStart(3, "0");
+
 /** Arrow keys, Home and End walk a row of controls; Enter stays the button's own. */
 function moveAlong(event: KeyboardEvent<HTMLElement>, selector: string): void {
   if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
@@ -92,12 +101,57 @@ function TapeLegend() {
 }
 
 /**
- * The session tape: the run as one horizontal track of marks. A circle is an
- * event, a square a decision, a diamond an echo, and an arc returns each echo
- * to the decision that opened it. The amber read head parks on the open file.
- * Past marks open their file, future marks answer queued, and a precluded echo
- * is struck. Below 600 it is one line - head, next, horizon, open echoes - and
- * the marks return at 600.
+ * The arrival queue as the tape carries it: how many wait, which is next, and
+ * one OPEN. The queue strip is gone as a surface; its count and its head live
+ * here, and a precluded arrival is already a struck mark on the tape.
+ */
+function TapeQueueLine({ queue, onOpen }: { queue: TapeQueue; onOpen: () => void }) {
+  return (
+    <div
+      data-testid="tape-queue"
+      className="flex min-w-0 flex-col gap-0.5 border-t border-border/40 pt-1 font-data text-xs tracking-widest uppercase"
+    >
+      <div className="flex min-w-0 items-center gap-2">
+        <span className="shrink-0 text-foreground">Queue</span>
+        <span className="shrink-0 tabular-nums text-muted-foreground">{queue.pending} pending</span>
+        <BracketButton
+          size="sm"
+          variant="bracket"
+          className="ml-auto shrink-0"
+          disabled={queue.next === null}
+          onClick={onOpen}
+        >
+          {queue.next === null ? "Clear" : "Open"}
+        </BracketButton>
+      </div>
+      {queue.next === null ? (
+        <span className="truncate text-muted-foreground">No pending transmission</span>
+      ) : (
+        <span className="flex min-w-0 items-center gap-1">
+          <span aria-hidden="true" className={SEVERITY_META[queue.next.severity].text}>
+            {SEVERITY_META[queue.next.severity].glyph}
+          </span>
+          <span className="sr-only">{queue.next.severity}</span>
+          <span className="min-w-0 flex-1 truncate text-foreground">{queue.next.title}</span>
+          <span className="shrink-0 tabular-nums text-muted-foreground">D{queue.next.day}</span>
+        </span>
+      )}
+    </div>
+  );
+}
+
+/**
+ * The session tape: the run as one track of marks. A circle is an event, a
+ * square a decision, a diamond an echo, and an arc returns each echo to the
+ * decision that opened it. The amber read head parks on the open file. Past
+ * marks open their file, future marks answer queued, and a precluded echo is
+ * struck. It carries the arrival queue too: the pending count and the next
+ * transmission to open.
+ *
+ * At board width it is the day ledger down the left edge: one row per day,
+ * the read head marked, the queued intake tagged, the horizon named. Below
+ * 1008 it is a compact strip: one line at 320 (head, next, queue, horizon,
+ * open echoes) and the full pip track from 600.
  */
 export function SessionTape() {
   const events = useSandbox((s) => s.events);
@@ -107,6 +161,8 @@ export function SessionTape() {
   const engine = useSandbox((s) => s.engine);
   const dossierEvent = useSandbox((s) => s.dossierEvent);
   const openDossier = useSandbox((s) => s.openDossier);
+  const arrivalQueue = useSandbox((s) => s.arrivalQueue);
+  const revealArrival = useSandbox((s) => s.revealArrival);
   const [readout, setReadout] = useState<string | null>(null);
 
   const engineDay = engine.day;
@@ -116,17 +172,24 @@ export function SessionTape() {
         events,
         resolutions,
         threads,
+        queue: arrivalQueue,
         day,
         engineDay,
         horizon: HORIZON_DAYS,
         openEventKey: dossierEvent,
       }),
-    [events, resolutions, threads, day, engineDay, dossierEvent],
+    [events, resolutions, threads, arrivalQueue, day, engineDay, dossierEvent],
   );
-  const { pips, arcs, head, next, openEchoes, horizon } = tape;
+  const { pips, arcs, head, next, openEchoes, horizon, queue } = tape;
   const remaining = Math.max(0, horizon - engineDay);
+  const queuedKeys = new Set(arrivalQueue.map(eventKey));
 
   const activate = (pip: TapePip): void => {
+    if (queuedKeys.has(pip.fileKey ?? "")) {
+      setReadout(`D${pip.day} · QUEUED · OPENING THE ARRIVAL`);
+      if (pip.fileKey) revealArrival(pip.fileKey);
+      return;
+    }
     if (pip.state === "future") {
       setReadout(`D${pip.day} · QUEUED · AWAITING SWEEP`);
       return;
@@ -157,6 +220,24 @@ export function SessionTape() {
     else setReadout("NO ECHO ON TAPE");
   };
   const announceHorizon = (): void => setReadout(`HORIZON D${horizon} · ${remaining} DAYS OUT`);
+  const openQueue = (): void => {
+    if (queue.next === null) {
+      setReadout("QUEUE CLEAR · NO PENDING TRANSMISSION");
+      return;
+    }
+    setReadout(`D${queue.next.day} · QUEUE · ${queue.next.title}`);
+    revealArrival(queue.next.key);
+  };
+
+  const ledger = useMemo(() => {
+    const rows = new Map<number, TapePip[]>();
+    for (const pip of pips) {
+      const group = rows.get(pip.day) ?? [];
+      group.push(pip);
+      rows.set(pip.day, group);
+    }
+    return [...rows.entries()].sort((a, b) => a[0] - b[0]);
+  }, [pips]);
 
   const headAlign =
     head.position <= 4
@@ -169,159 +250,234 @@ export function SessionTape() {
     <section
       aria-label="Session tape"
       data-testid="session-tape"
-      className="flex min-w-0 flex-col gap-1 border-t border-border/60 pt-1"
+      className="flex min-w-0 flex-col gap-1 border-t border-border/60 pt-1 board:min-h-0 board:border-t-0 board:pt-0"
     >
-      <div className="flex min-w-0 items-center gap-2">
-        <span className="hud-meta hud-value hidden shrink-0 sm:inline">SESSION TAPE</span>
-        <TickRule className="hidden min-w-2 flex-1 sm:block" />
-        <p
-          role="status"
-          aria-live="polite"
-          data-testid="tape-readout"
-          className="sr-only min-w-0 font-data text-xs tracking-widest text-muted-foreground uppercase sm:not-sr-only sm:truncate"
-        >
-          {readout ?? `${head.word} D${head.day} · ${head.label}`}
-        </p>
-      </div>
-
-      <div
-        role="toolbar"
-        aria-label="Tape marks"
-        data-testid="tape-ruler"
-        className="relative hidden h-10 sm:block"
-        onKeyDown={(event) => moveAlong(event, "[data-tape-pip]")}
-      >
-        <svg
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 h-full w-full text-border"
-          viewBox="0 0 100 10"
-          preserveAspectRatio="none"
-        >
-          {arcs.map((arc) => (
-            <path
-              key={arc.id}
-              data-testid="tape-arc"
-              data-from={arc.from}
-              data-to={arc.to}
-              data-from-day={arc.fromDay}
-              data-to-day={arc.toDay}
-              data-precluded={arc.precluded ? "true" : undefined}
-              data-future={arc.future ? "true" : undefined}
-              d={arcPath(arc.fromPosition, arc.toPosition)}
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={1}
-              strokeDasharray={arc.future || arc.precluded ? "1 2" : undefined}
-              vectorEffect="non-scaling-stroke"
-            />
-          ))}
-        </svg>
-        <span
-          aria-hidden="true"
-          className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-border/70"
-        />
-        <span
-          aria-hidden="true"
-          data-testid="tape-horizon"
-          className="absolute inset-y-0 right-0 z-[1] w-px bg-border"
-        />
-        <span
-          aria-hidden="true"
-          className="absolute right-0 bottom-0 z-[1] font-data text-xs tracking-widest text-muted-foreground uppercase"
-        >
-          D{horizon} · HORIZON
-        </span>
-
-        {pips.map((pip) => (
-          <button
-            key={pip.id}
-            type="button"
-            data-tape-pip
-            data-testid="tape-pip"
-            data-pip={pip.id}
-            data-kind={pip.kind}
-            data-state={pip.state}
-            data-day={pip.day}
-            data-precluded={pip.precluded ? "true" : undefined}
-            aria-current={pip.state === "open" ? "true" : undefined}
-            aria-label={pipLabel(pip)}
-            onClick={() => activate(pip)}
-            style={{ left: `${pip.position}%` }}
-            className={cn(
-              "absolute top-1/2 z-[1] flex h-6 w-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center outline-none transition-colors hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring",
-              stateTone(pip),
-            )}
+      <div data-testid="tape-strip" className="flex min-w-0 flex-col gap-1 board:hidden">
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="hud-meta hud-value hidden shrink-0 sm:inline">SESSION TAPE</span>
+          <TickRule className="hidden min-w-2 flex-1 sm:block" />
+          <p
+            role="status"
+            aria-live="polite"
+            data-testid="tape-readout"
+            className="sr-only min-w-0 font-data text-xs tracking-widest text-muted-foreground uppercase sm:not-sr-only sm:truncate"
           >
-            <PipShape kind={pip.kind} />
-            {pip.precluded && (
-              <span
-                aria-hidden="true"
-                data-strike
-                className="absolute h-px w-3 rotate-45 bg-current"
-              />
-            )}
-          </button>
-        ))}
+            {readout ?? `${head.word} D${head.day} · ${head.label}`}
+          </p>
+        </div>
 
         <div
-          aria-hidden="true"
-          data-testid="tape-head"
-          data-word={head.word}
-          className={cn("pointer-events-none absolute inset-y-0 z-[2] flex flex-col", headAlign)}
-          style={{ left: `${head.position}%` }}
+          role="toolbar"
+          aria-label="Tape marks"
+          data-testid="tape-ruler"
+          className="relative hidden h-10 sm:block"
+          onKeyDown={(event) => moveAlong(event, "[data-tape-pip]")}
         >
-          <span className="font-data text-xs tracking-widest text-primary uppercase">
-            {head.word}
+          <svg
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 h-full w-full text-border"
+            viewBox="0 0 100 10"
+            preserveAspectRatio="none"
+          >
+            {arcs.map((arc) => (
+              <path
+                key={arc.id}
+                data-testid="tape-arc"
+                data-from={arc.from}
+                data-to={arc.to}
+                data-from-day={arc.fromDay}
+                data-to-day={arc.toDay}
+                data-precluded={arc.precluded ? "true" : undefined}
+                data-future={arc.future ? "true" : undefined}
+                d={arcPath(arc.fromPosition, arc.toPosition)}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1}
+                strokeDasharray={arc.future || arc.precluded ? "1 2" : undefined}
+                vectorEffect="non-scaling-stroke"
+              />
+            ))}
+          </svg>
+          <span
+            aria-hidden="true"
+            className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-border/70"
+          />
+          <span
+            aria-hidden="true"
+            data-testid="tape-horizon"
+            className="absolute inset-y-0 right-0 z-[1] w-px bg-border"
+          />
+          <span
+            aria-hidden="true"
+            className="absolute right-0 bottom-0 z-[1] font-data text-xs tracking-widest text-muted-foreground uppercase"
+          >
+            D{horizon} · HORIZON
           </span>
-          <span className="w-px flex-1 bg-primary" />
+
+          {pips.map((pip) => (
+            <button
+              key={pip.id}
+              type="button"
+              data-tape-pip
+              data-testid="tape-pip"
+              data-pip={pip.id}
+              data-kind={pip.kind}
+              data-state={pip.state}
+              data-day={pip.day}
+              data-precluded={pip.precluded ? "true" : undefined}
+              aria-current={pip.state === "open" ? "true" : undefined}
+              aria-label={pipLabel(pip)}
+              onClick={() => activate(pip)}
+              style={{ left: `${pip.position}%` }}
+              className={cn(
+                "absolute top-1/2 z-[1] flex h-6 w-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center outline-none transition-colors hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring",
+                stateTone(pip),
+              )}
+            >
+              <PipShape kind={pip.kind} />
+              {pip.precluded && (
+                <span
+                  aria-hidden="true"
+                  data-strike
+                  className="absolute h-px w-3 rotate-45 bg-current"
+                />
+              )}
+            </button>
+          ))}
+
+          <div
+            aria-hidden="true"
+            data-testid="tape-head"
+            data-word={head.word}
+            className={cn("pointer-events-none absolute inset-y-0 z-[2] flex flex-col", headAlign)}
+            style={{ left: `${head.position}%` }}
+          >
+            <span className="font-data text-xs tracking-widest text-primary uppercase">
+              {head.word}
+            </span>
+            <span className="w-px flex-1 bg-primary" />
+          </div>
+        </div>
+
+        <TapeLegend />
+
+        <div
+          role="toolbar"
+          aria-label="Tape summary"
+          data-testid="tape-line"
+          className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 font-data text-xs tracking-wider text-muted-foreground uppercase sm:hidden"
+          onKeyDown={(event) => moveAlong(event, "[data-tape-control]")}
+        >
+          <button
+            type="button"
+            data-tape-control
+            onClick={openHead}
+            className="min-w-0 flex-1 truncate text-left outline-none transition-colors hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            Head <b className="font-normal text-foreground">D{head.day}</b>
+            {readout && <span className="text-muted-foreground"> · {readout}</span>}
+          </button>
+          <button
+            type="button"
+            data-tape-control
+            onClick={openNext}
+            className="shrink-0 outline-none transition-colors hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            Next <b className="font-normal text-foreground">{next ? `D${next.day}` : "–"}</b>
+            {next?.state === "future" && <span className="sr-only"> queued, awaiting sweep</span>}
+          </button>
+          <button
+            type="button"
+            data-tape-control
+            onClick={openQueue}
+            className="shrink-0 outline-none transition-colors hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            Queue <b className="font-normal text-foreground">{queue.pending}</b>
+          </button>
+          <button
+            type="button"
+            data-tape-control
+            onClick={announceHorizon}
+            className="shrink-0 outline-none transition-colors hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            Horizon <b className="font-normal text-foreground">{remaining}D</b>
+          </button>
+          <button
+            type="button"
+            data-tape-control
+            onClick={openEcho}
+            aria-label={`${openEchoes} open echoes`}
+            className="shrink-0 outline-none transition-colors hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            Echo <b className="font-normal text-foreground">{openEchoes}</b>
+          </button>
         </div>
       </div>
 
-      <TapeLegend />
-
-      <div
-        role="toolbar"
-        aria-label="Tape summary"
-        data-testid="tape-line"
-        className="flex min-w-0 items-center gap-2 font-data text-xs tracking-wider text-muted-foreground uppercase sm:hidden"
-        onKeyDown={(event) => moveAlong(event, "[data-tape-control]")}
+      <nav
+        data-testid="tape-ledger"
+        className="hidden min-h-0 flex-col gap-1 board:flex"
+        aria-label="Day ledger"
       >
-        <button
-          type="button"
-          data-tape-control
-          onClick={openHead}
-          className="min-w-0 flex-1 truncate text-left outline-none transition-colors hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring"
+        <div className="flex items-baseline justify-between gap-2">
+          <span className="hud-meta hud-value">Day ledger</span>
+          <span className="font-data text-xs tracking-widest text-muted-foreground uppercase">
+            D{horizon} · horizon
+          </span>
+        </div>
+        <ol
+          className="flex min-h-0 flex-1 flex-col overflow-y-auto"
+          onKeyDown={(event) => moveAlong(event, "[data-tape-day]")}
         >
-          Head <b className="font-normal text-foreground">D{head.day}</b>
-          {readout && <span className="text-muted-foreground"> · {readout}</span>}
-        </button>
-        <button
-          type="button"
-          data-tape-control
-          onClick={openNext}
-          className="shrink-0 outline-none transition-colors hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring"
-        >
-          Next <b className="font-normal text-foreground">{next ? `D${next.day}` : "–"}</b>
-          {next?.state === "future" && <span className="sr-only"> queued, awaiting sweep</span>}
-        </button>
-        <button
-          type="button"
-          data-tape-control
-          onClick={announceHorizon}
-          className="shrink-0 outline-none transition-colors hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring"
-        >
-          Horizon <b className="font-normal text-foreground">{remaining}D</b>
-        </button>
-        <button
-          type="button"
-          data-tape-control
-          onClick={openEcho}
-          aria-label={`${openEchoes} open echoes`}
-          className="shrink-0 outline-none transition-colors hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring"
-        >
-          Echo <b className="font-normal text-foreground">{openEchoes}</b>
-        </button>
-      </div>
+          {ledger.map(([rowDay, group]) => {
+            const open = group.some((pip) => pip.state === "open");
+            const queued = group.some((pip) => queuedKeys.has(pip.fileKey ?? ""));
+            const future = group.every((pip) => pip.state === "future");
+            const precluded = group.some((pip) => pip.precluded);
+            const word = open
+              ? head.word === "READ"
+                ? "open"
+                : "now"
+              : precluded
+                ? "precluded"
+                : queued
+                  ? "queued"
+                  : future
+                    ? "ahead"
+                    : "past";
+            const first = group.find((pip) => pip.fileKey !== null) ?? group[0];
+            return (
+              <li key={rowDay} className="border-b border-border/40 last:border-b-0">
+                <button
+                  type="button"
+                  data-tape-day
+                  data-day={rowDay}
+                  data-state={word}
+                  aria-current={open ? "true" : undefined}
+                  onClick={() => first && activate(first)}
+                  className={cn(
+                    "flex w-full min-w-0 items-center gap-2 border-l-2 py-0.5 pl-1 text-left font-data text-xs outline-none transition-colors hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring",
+                    open
+                      ? "border-primary text-primary"
+                      : "border-transparent text-muted-foreground",
+                  )}
+                >
+                  <span className="shrink-0 tabular-nums">D{padDay(rowDay)}</span>
+                  <span className="min-w-0 flex-1 truncate">
+                    {group.map((pip) => pip.label).join(" · ")}
+                  </span>
+                  <span className="shrink-0 tracking-widest uppercase">{word}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+        <div className="flex items-baseline justify-between gap-2 border-t border-border/40 pt-1 font-data text-xs tracking-widest text-muted-foreground uppercase">
+          <span>D{horizon} · horizon</span>
+          <span>Tape ends</span>
+        </div>
+      </nav>
+      <TapeQueueLine queue={queue} onOpen={openQueue} />
     </section>
   );
 }
