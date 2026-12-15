@@ -24,17 +24,17 @@ import {
   type ThreadState,
 } from "@/lib/threads";
 import { tierOf } from "@/lib/triage";
-import { endReasonFor, PROTECTED_THRESHOLD, type RunEndReason } from "@/lib/verdict";
+import { endReasonFor, immuneShareOf, PROTECTED_THRESHOLD, type RunEndReason } from "@/lib/verdict";
 import { activeOf, emptyEpi } from "@/sim/aggregate";
 import { surgedCapacityPer100k, surgeOf } from "@/sim/capacity";
 import { directiveById, directiveCost } from "@/sim/directives";
-import { epiTotal } from "@/sim/disease";
 import { OutbreakEngine } from "@/sim/engine";
 import { History } from "@/sim/history";
 import { activeKinds, HORIZON_DAYS } from "@/sim/interventions";
 import { cashPressure, cashRelieved } from "@/sim/money";
 import { PRESETS, type PresetId } from "@/sim/presets";
 import { resolveTrust, type TrustTarget } from "@/sim/resources";
+import { HOLD_STRAIN_COST, HOLD_TRUST_COST } from "@/sim/severity";
 import { buildPatchTree } from "@/sim/tree";
 import type {
   AutoResponse,
@@ -53,8 +53,7 @@ export const PATCH_TREE = buildPatchTree(POPULATION_ROWS, PATCH_META);
 export type Speed = 1 | 4 | 16 | 64;
 
 /** What an unanswered event costs: government trust and social strain. */
-export const HOLD_TRUST_COST = 0.07;
-export const HOLD_STRAIN_COST = 3;
+export { HOLD_STRAIN_COST, HOLD_TRUST_COST };
 
 /** Measures that can never be lifted once enacted: the run keeps their scars. */
 export const PERMANENT_KINDS: ReadonlySet<InterventionKind> = new Set([
@@ -545,14 +544,13 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
       // End states: zero-active runs are tracked from the day the world first
       // cleared, and the condition ladder decides collapse. The horizon opens
       // the verdict on its own; an early end is only offered as a banner.
-      const population = Math.max(1, epiTotal(worldAfter));
       const zeroActiveSince = active === 0 ? (get().zeroActiveSince ?? engine.day) : null;
       const reason = endReasonFor({
         day: engine.day,
         horizon: HORIZON_DAYS,
         active,
         zeroActiveSince,
-        immuneFraction: worldAfter.r / population,
+        immuneFraction: immuneShareOf(worldAfter),
         protectedThreshold: PROTECTED_THRESHOLD,
         collapsed: condition.id === "collapsed",
       });

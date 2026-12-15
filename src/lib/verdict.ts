@@ -104,6 +104,15 @@ export function endReasonFor(input: {
 }
 
 /**
+ * Immune share of the survivors: recovered over everyone still alive.
+ * Deaths leave the denominator, so a run that stays with the outbreak can
+ * reach the protected threshold instead of being capped by the toll.
+ */
+export function immuneShareOf(state: PatchEpi): number {
+  return state.r / Math.max(1, epiTotal(state) - state.d);
+}
+
+/**
  * A snapshot stores the fixed aggregates itself; the tree is the fallback for
  * any id it does not carry (the same rule the series readout uses).
  */
@@ -191,8 +200,9 @@ export function runStats(input: RunStatsInput): RunStats {
     daysByCondition,
     directives: directives.length,
     finalStrain: Math.round(config.strain ?? 0),
-    // The recovered share is the immune share; the engine does not track doses.
-    immuneShare: world.r / Math.max(1, epiTotal(world)),
+    // The recovered share of the survivors is the immune share; the engine
+    // does not track doses, and the dead cannot be protected.
+    immuneShare: immuneShareOf(world),
     levels: LEVELS.map((level) => ({
       level,
       deaths: deathsByLevel[level],
