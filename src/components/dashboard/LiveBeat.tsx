@@ -199,10 +199,6 @@ export function FileRecord() {
           {record.hidden} earlier on the tape
         </p>
       )}
-      <div className="flex flex-wrap items-baseline justify-between gap-2 border-t border-border/40 pt-1 font-data text-xs tracking-widest text-muted-foreground uppercase">
-        <span>Tape start · D000 · net online</span>
-        <span>End of held record</span>
-      </div>
     </section>
   );
 }
@@ -272,9 +268,7 @@ export function OrderLadder({ event }: { event: EventRecord }) {
       {actions.length > 0 && (
         <div className="flex min-w-0 flex-col gap-2">
           <div className="flex items-baseline justify-between gap-2 border-b border-border/60 pb-1">
-            <span className="hud-title text-sm font-semibold tracking-[0.2em] text-foreground uppercase">
-              Your move
-            </span>
+            <span className="hud-meta">Your move</span>
             <span className="hud-meta hud-meta-sub">
               {issued ? "ORDER ISSUED" : held ? "HELD" : actions.length + " OPTIONS"}
             </span>
@@ -329,7 +323,7 @@ export function OrderLadder({ event }: { event: EventRecord }) {
                       >
                         {index + 1}
                       </span>
-                      <span className="hud-title min-w-0 flex-1 truncate text-sm text-primary">
+                      <span className="hud-title min-w-0 flex-1 truncate text-base text-primary">
                         {item.label}
                       </span>
                       <span className="shrink-0 font-data text-xs tracking-widest text-muted-foreground uppercase">

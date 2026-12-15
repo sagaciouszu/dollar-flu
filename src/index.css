@@ -461,6 +461,39 @@
   -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 8px);
 }
 
+/* ── Readout hierarchy ─────────────────────────────────────────────────
+   Three text tiers, one job each. Every board region names its tier so the
+   eye can rank a line before reading it:
+
+   1 primary readout - the live answer a region exists for: condition, clock,
+     file title, selected order. Data face, 18px, foreground at full strength,
+     tabular figures, no tracking. At most one primary group per region.
+   2 secondary - prose and the lines that explain or act on a primary: order
+     rows, readout values, the open tape row. 14px, foreground at 88%, sentence
+     case, 1.45 line height.
+   3 meta - labels, counts, ids, stamps, scale notes, hints. 12px, muted
+     foreground at 72%, uppercase, 0.14em tracking. A meta line that only
+     restates a primary or secondary fact is deleted, not styled.
+
+   Never mix two tiers on one line; never let meta outrank a readout. */
+.hud-primary {
+  font-family: var(--font-data);
+  font-size: calc(1.125rem * var(--text-scale, 1));
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  color: var(--foreground);
+  opacity: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-secondary {
+  font-family: var(--font-sans);
+  font-size: calc(0.875rem * var(--text-scale, 1));
+  line-height: 1.45;
+  color: var(--foreground);
+  opacity: 0.88;
+}
+
 /* AR overlay grammar: one meta style for every micro-label, and the map's
    calibration frame (corner brackets + edge ticks) from the Division reference. */
 .hud-meta {
@@ -469,8 +502,8 @@
   line-height: calc(1rem * var(--text-scale, 1));
   text-transform: uppercase;
   letter-spacing: 0.14em;
-  color: var(--foreground);
-  opacity: 0.92;
+  color: var(--muted-foreground);
+  opacity: 0.72;
 }
 
 /* Subheadings read as headings: bold until the hierarchy gets a proper pass. */
@@ -481,7 +514,7 @@ h3 {
 /* Secondary meta: subheadings, column headers and key strips sit under a group heading. */
 .hud-meta-sub {
   color: var(--muted-foreground);
-  opacity: 1;
+  opacity: 0.6;
   letter-spacing: 0.1em;
 }
 

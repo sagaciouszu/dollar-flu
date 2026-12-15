@@ -261,6 +261,7 @@ export function SessionTape() {
     <section
       aria-label="Session tape"
       data-testid="session-tape"
+      data-readout="tape"
       className="flex min-w-0 flex-col gap-1 border-t border-border/60 pt-1 board:min-h-0 board:flex-1 board:border-t-0 board:pt-0"
     >
       <div data-testid="tape-strip" className="flex min-w-0 flex-col gap-1 board:hidden">
@@ -510,10 +511,6 @@ export function SessionTape() {
             </li>
           )}
         </ol>
-        <div className="flex items-baseline justify-between gap-2 border-t border-border/40 pt-1 font-data text-xs tracking-widest text-muted-foreground uppercase">
-          <span>D{horizon} · horizon</span>
-          <span>Tape ends</span>
-        </div>
       </nav>
       <TapeQueueLine queue={queue} onOpen={openQueue} />
     </section>

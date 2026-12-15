@@ -75,9 +75,9 @@ export function CommandBar({ mapFocused = false }: { mapFocused?: boolean } = {}
       className="watch-bar shrink-0"
       left={
         <div className="flex min-w-0 flex-col">
-          <h1 className="font-display text-base leading-none font-semibold tracking-[0.2em] uppercase">
+          <h1 className="hud-meta leading-none">
             SHD
-            <span className="px-1 text-muted-foreground">{"//"}</span>
+            <span className="px-1">{"//"}</span>
             ISAC
           </h1>
           <span className="mt-px block font-data text-xs tracking-[0.1em] text-muted-foreground uppercase">
@@ -86,7 +86,10 @@ export function CommandBar({ mapFocused = false }: { mapFocused?: boolean } = {}
         </div>
       }
       center={
-        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 md:gap-x-4">
+        <div
+          data-readout="condition"
+          className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 md:gap-x-4"
+        >
           <span className="hidden font-data text-xs tracking-[0.08em] text-muted-foreground md:inline">
             CASE {seed}
           </span>
@@ -99,7 +102,7 @@ export function CommandBar({ mapFocused = false }: { mapFocused?: boolean } = {}
           <div className="flex shrink-0 items-baseline gap-2">
             <span
               data-testid="clock-day"
-              className="hud-glow font-data text-base whitespace-nowrap tabular-nums text-primary sm:text-lg"
+              className="font-data text-sm whitespace-nowrap tabular-nums text-muted-foreground"
             >
               D{day}
             </span>

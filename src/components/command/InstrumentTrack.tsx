@@ -35,6 +35,8 @@ export interface InstrumentTrackProps {
   /** A pending order's projected value: a dashed ghost on the same track. */
   ghost?: number | null;
   note: string;
+  /** One live qualifier on the value, such as the lower trust reservoir. */
+  hint?: string;
   className?: string;
 }
 
@@ -54,15 +56,20 @@ export function InstrumentTrack({
   ticks,
   ghost = null,
   note,
+  hint,
   className,
 }: InstrumentTrackProps) {
   const at = (n: number): string => `${Math.min(100, Math.max(0, (n / scale) * 100))}%`;
   return (
     <div data-inst={id} className={cn("flex flex-col border-b border-border/60 py-1", className)}>
-      <div className="flex items-baseline justify-between gap-2 font-data text-xs tracking-[0.06em]">
-        <span className="min-w-0 text-muted-foreground uppercase">{label}</span>
-        <span className="shrink-0 whitespace-nowrap tabular-nums text-foreground">{value}</span>
+      <div className="flex items-baseline justify-between gap-2 font-data">
+        <span className="hud-meta min-w-0">{label}</span>
+        <span className="flex shrink-0 items-baseline gap-1 text-sm whitespace-nowrap tabular-nums text-foreground">
+          {value}
+          {hint && <span className="hud-meta text-warning">{hint}</span>}
+        </span>
       </div>
+      <span className="sr-only">{`${label} scale: ${note}`}</span>
       <div aria-hidden="true" className="inst-track">
         {bands.map((band) => (
           <span
@@ -82,10 +89,6 @@ export function InstrumentTrack({
         {ghost !== null && (
           <span data-ghost={id} className="inst-ghost" style={{ left: at(ghost) }} />
         )}
-      </div>
-      <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-2 font-data text-xs text-muted-foreground">
-        <span>{note}</span>
-        {ghost !== null && <span className="text-primary/80">GHOST · PROJECTED</span>}
       </div>
     </div>
   );

@@ -1,5 +1,4 @@
 import { PromisePanel } from "@/components/command/DossierRail";
-import { CONDITION_META, type ConditionId } from "@/lib/condition";
 import { unrestOf } from "@/lib/unrest";
 import { activeInterventions } from "@/sim/interventions";
 import { MEASURES } from "@/sim/model/measures";
@@ -11,8 +10,6 @@ import { InstrumentTrack } from "./InstrumentTrack";
 import { useOrderProjection } from "./useOrderProjection";
 
 const percent = (value: number): string => `${Math.round(value * 100)}%`;
-
-const CONDITION_ORDER: ConditionId[] = ["stable", "strained", "critical", "imminent", "collapsed"];
 
 const CASH_WORD: Record<CashPressure, string> = {
   normal: "NORMAL",
@@ -33,14 +30,14 @@ function Readout({
 }) {
   return (
     <div className="flex items-baseline justify-between gap-2 border-b border-border/60 py-1 font-data text-xs">
-      <span className="shrink-0 uppercase tracking-[0.08em] text-muted-foreground">{label}</span>
+      <span className="hud-meta shrink-0">{label}</span>
       <span className="flex min-w-0 items-baseline gap-1 text-right">
         {glyph && (
           <span aria-hidden="true" className={tone}>
             {glyph}
           </span>
         )}
-        <b className={`truncate font-normal tracking-[0.08em] ${tone}`}>{value}</b>
+        <b className={`truncate text-sm font-normal tracking-[0.04em] ${tone}`}>{value}</b>
       </span>
     </div>
   );
@@ -76,30 +73,14 @@ export function StatusRail() {
   const governmentBinding = trustGovernment < trustPublicHealth;
 
   return (
-    <div className="flex min-h-0 flex-col gap-2 overflow-y-auto pb-1">
-      <div className="rail-head flex items-baseline justify-between gap-2 border-b border-border pb-1.5 font-display text-xs uppercase tracking-[0.16em] text-muted-foreground">
-        <span>Instrument rail</span>
-        <span className="font-data text-muted-foreground">SHD-7</span>
+    <div data-readout="status" className="flex min-h-0 flex-col gap-2 overflow-y-auto pb-1">
+      <div className="rail-head flex items-baseline justify-between gap-2 border-b border-border pb-1.5">
+        <span className="hud-meta">Instrument rail</span>
+        <span className="hud-meta hud-value">SHD-7</span>
       </div>
 
       <div className="flex flex-col gap-1">
         <ConditionInstrument condition={condition} />
-        <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 font-data text-xs">
-          {CONDITION_ORDER.map((id, index) => (
-            <span key={id} className="flex items-baseline gap-1.5">
-              {index > 0 && <span className="text-muted-foreground">·</span>}
-              <span
-                className={
-                  id === condition.id
-                    ? "border-b border-current text-warning"
-                    : "text-muted-foreground"
-                }
-              >
-                {CONDITION_META[id].label}
-              </span>
-            </span>
-          ))}
-        </div>
         <HorizonInstrument />
       </div>
 
@@ -134,7 +115,8 @@ export function StatusRail() {
           ghost={
             ghosting && projection.trustTarget === "government" ? projection.governmentAfter : null
           }
-          note={governmentBinding ? "LOWEST RESERVOIR · BANDS 40 / 25 / 10" : "BANDS 40 / 25 / 10"}
+          hint={governmentBinding ? "LOWEST RESERVOIR" : undefined}
+          note="BANDS 40 / 25 / 10"
         />
         <InstrumentTrack
           id="ph"
@@ -153,7 +135,8 @@ export function StatusRail() {
               ? projection.publicHealthAfter
               : null
           }
-          note={governmentBinding ? "BANDS 40 / 25 / 10" : "LOWEST RESERVOIR · BANDS 40 / 25 / 10"}
+          hint={governmentBinding ? undefined : "LOWEST RESERVOIR"}
+          note="BANDS 40 / 25 / 10"
         />
         <InstrumentTrack
           id="strain"

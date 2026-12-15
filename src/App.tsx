@@ -357,6 +357,7 @@ function ScopeSection({
   return (
     <section
       aria-label="Situation scope"
+      data-readout="scope"
       className="flex min-h-0 flex-1 flex-col border-t border-border"
     >
       <div className="flex items-baseline justify-between gap-2 border-b border-border px-2.5 py-1 font-data text-xs tracking-[0.08em] text-muted-foreground">
@@ -408,11 +409,10 @@ function IdleBay() {
     else openDossier(next.key);
   };
   return (
-    <div data-testid="idle-bay" className="bay flex min-h-0 flex-1 flex-col">
+    <div data-testid="idle-bay" data-readout="file" className="bay flex min-h-0 flex-1 flex-col">
       <div className="flex items-center gap-2.5 border-b border-border bg-card px-3 py-1.5 font-data text-xs tracking-[0.06em] text-muted-foreground">
-        <span className="tracking-[0.12em] text-foreground">TRANSMISSION</span>
-        <span className="hidden sm:inline">{"SHD // ISAC"}</span>
-        <span className="ml-auto">
+        <span className="hud-meta">TRANSMISSION</span>
+        <span className="ml-auto hud-meta">
           QUEUE <b className="font-normal text-foreground">{slips.length}</b>
         </span>
       </div>
@@ -420,7 +420,7 @@ function IdleBay() {
         {last !== undefined && <ResolutionMemo resolution={last} returns={returns} />}
         <span className="hud-meta hud-meta-sub px-4">No slip open</span>
         <h2 className="hud-title px-4 text-xl font-semibold">The bay is clear</h2>
-        <p className="max-w-prose px-4 text-sm text-muted-foreground">
+        <p className="hud-secondary max-w-prose px-4">
           The tray holds the queue. Open a slip to read it at full length; its orders wait at the
           foot of the page and its evidence faces it.
         </p>

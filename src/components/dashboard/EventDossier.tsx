@@ -9,16 +9,9 @@ import { levelForRegion } from "@/lib/regions";
 import { type ResourceConcept, ResourceGlyph, statConcept } from "@/lib/resource-glyphs";
 import { shiftTime } from "@/lib/shift";
 import { archiveById } from "@/sim/model/archive";
-import type { EventRecord, EventSeverity } from "@/sim/types";
+import type { EventRecord } from "@/sim/types";
 import { PATCH_TREE, useSandbox } from "@/store/sandbox";
 import { EndingBeat, FileRecord, IssueBar, NowBracket, OrderLadder } from "./LiveBeat";
-
-const ASSESSMENT: Record<EventSeverity, string> = {
-  info: "Informational. No immediate action required.",
-  warning: "Conditions degrading. Monitor and prepare.",
-  danger: "Hostile conditions. Immediate response advised.",
-  success: "Situation improving. Hold the line.",
-};
 
 const LEVEL_LABEL = { 0: "WORLD", 1: "US", 2: "NYC" } as const;
 
@@ -131,11 +124,6 @@ export function DossierBody({
     >
       {/* Pertinent read first: what happened, before any action or colour. */}
       <Prose text={event.body} />
-
-      <p className="flex flex-wrap items-baseline gap-x-2 text-xs text-muted-foreground">
-        <span className="hud-meta text-foreground">Stakes</span>
-        <span>{ASSESSMENT[event.severity]}.</span>
-      </p>
 
       {orderSlot}
       {showOrders && <OrderCard event={event} />}
@@ -425,13 +413,10 @@ export function EventHero({ event }: { event: EventRecord }) {
     ? (PATCH_TREE.nodes.get(event.patch)?.name ?? event.patch)
     : "AGGREGATE";
   return (
-    <div data-testid="event-hero" className="bay flex min-h-0 flex-1 flex-col">
+    <div data-testid="event-hero" data-readout="file" className="bay flex min-h-0 flex-1 flex-col">
       <div className="flex flex-wrap items-center gap-x-2.5 border-b border-border bg-card px-3 py-1.5 font-data text-xs tracking-[0.06em] text-muted-foreground">
-        <span className="tracking-[0.12em] text-foreground">TRANSMISSION</span>
-        <span className="hidden sm:inline">
-          {"SHD // ISAC"} · D{day}
-        </span>
-        <span className="ml-auto">
+        <span className="hud-meta">TRANSMISSION</span>
+        <span className="ml-auto hud-meta">
           QUEUE <b className="font-normal text-foreground">{queue}</b>
         </span>
       </div>
@@ -463,7 +448,12 @@ export function EventHero({ event }: { event: EventRecord }) {
       </div>
       <div className="bay-dock">
         {resolution !== undefined && <ResolutionMemo resolution={resolution} returns={returns} />}
-        <section aria-label="Orders" data-testid="orders-block" className="flex flex-col">
+        <section
+          aria-label="Orders"
+          data-testid="orders-block"
+          data-readout="orders"
+          className="flex flex-col"
+        >
           <OrderLadder event={event} />
         </section>
       </div>

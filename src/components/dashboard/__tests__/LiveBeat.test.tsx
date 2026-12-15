@@ -270,17 +270,17 @@ it("names the horizon at the end of the record", () => {
   // Rewind is the bar's control, not a second one on the record.
   expect(within(ending).queryByRole("button")).toBeNull();
 });
-it("puts the order slate directly under the assessment and the issue bar at the foot of it", () => {
+it("puts the order slate directly under the file body and the issue bar at the foot of it", () => {
   const now = nowEvent();
   reset({ events: [now], dossierEvent: "now", focusedEvent: "now", day: 3 });
   render(<EventHero event={now} />);
 
-  const stakes = screen.getByText(/conditions degrading/i);
+  const body = screen.getByText(/notes moved through three wards/i);
   const orders = screen.getByTestId("orders-block");
   const card = screen.getByTestId("order-card");
   const bar = screen.getByTestId("issue-bar");
 
-  expect(stakes.compareDocumentPosition(orders) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(body.compareDocumentPosition(orders) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   expect(orders).toContainElement(card);
   // The issue bar follows the dock and pins to the desk foot below the console.
   expect(orders.compareDocumentPosition(bar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
