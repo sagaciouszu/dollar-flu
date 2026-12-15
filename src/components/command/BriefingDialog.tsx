@@ -14,34 +14,55 @@ const SECTIONS: Section[] = [
     body: "You sit at the outbreak desk as the SHD analyst. You do not treat patients and you do not drive trucks. You read what the day sends and you decide what the agency does next.",
   },
   {
+    title: "Your first ten minutes",
+    items: [
+      {
+        label: "Read",
+        text: "A transmission opens with its severity and source. Read the page: what happened, where, how bad. The figures and the lore at its foot are the evidence.",
+      },
+      {
+        label: "Weigh",
+        text: "Every order shows what it does, what it costs, when it lands and the Rt move it buys. Compare them before you commit.",
+      },
+      {
+        label: "Decide",
+        text: "Issue one order, or hold. A hold is not free: it erodes trust and adds strain. Standing orders ask you to hold the key, because they cannot be taken back.",
+      },
+      {
+        label: "Watch",
+        text: "The day resolves on its own and the report names what changed: cases, beds, deaths, transmissions. The map follows the outbreak.",
+      },
+      {
+        label: "Remember",
+        text: "Days later the choice returns: a follow-up, a promise with a deadline, or a door that stays closed. The session tape above the board tracks the run.",
+      },
+    ],
+  },
+  {
     title: "The four pressures",
     body: "Every order trades one against another. The status rail and the condition ladder grade them.",
     items: [
       {
         label: "Hospitals",
-        text: "Over capacity means more people die. A surge adds beds and staff, but it does not slow the wave.",
+        text: "Over capacity means more people die. A surge adds beds and staff but does not slow the wave; contact measures slow it.",
       },
       {
         label: "Trust",
-        text: "Government trust holds closures. Public-health trust holds vaccination and isolation. The lower one limits you.",
+        text: "Government trust holds closures. Public-health trust holds vaccination and isolation. The lower one limits you. Reassurance restores it; enforcement spends it.",
       },
       {
         label: "Strain",
-        text: "Restrictions breed protest, court challenges and ignored orders. Enforcement adds strain. Reassurance eases it.",
+        text: "Restrictions breed protest, court challenges and ignored orders. Enforcement adds strain. Reassurance and lifting measures ease it.",
       },
       {
         label: "Cash",
-        text: "Notes carried the virus into the city. It now spreads person to person, and a growing outbreak contaminates cash again. Hoarding and bank runs move more of it. A bank holiday or a deposit guarantee calms it.",
+        text: "Notes carried the virus into the city. It now spreads person to person, and a growing outbreak contaminates cash again. Hoarding and bank runs move more of it; a bank holiday or a deposit guarantee calms it.",
       },
     ],
   },
   {
-    title: "The loop",
-    body: "A transmission arrives with its severity and source. Read it. Issue one order, or hold. A hold is not free: it erodes trust and adds strain. The day resolves. The choice returns later as a follow-up, a promise with a deadline, or a door that stays closed.",
-  },
-  {
     title: "The clock",
-    body: "Auto-advance, on by default, resolves one day after an order or a hold. With it off, advance yourself. With a decision open, Space resolves the day; otherwise Space holds the clock and resumes it after the opening. Jump skips to the next horizon when nothing is close. The opening days run one beat at a time.",
+    body: "Auto-advance, on by default, resolves one day after an order or a hold. With it off, advance yourself. With a decision open, Space resolves the day; otherwise Space holds the clock and resumes it. Jump skips to the next horizon when nothing is close. The opening days run one beat at a time.",
   },
   {
     title: "The board",
@@ -54,10 +75,13 @@ const SECTIONS: Section[] = [
   {
     title: "How a run ends",
     items: [
-      { label: "Contained", text: "Fourteen clear days." },
-      { label: "Protected", text: "70% of the world recovered." },
-      { label: "Horizon", text: "720 days." },
-      { label: "Collapse", text: "The verdict opens. You may continue into the aftermath." },
+      { label: "Contained", text: "Fourteen clear days with no active cases." },
+      { label: "Protected", text: "Enough of the population immune to stop the outbreak." },
+      { label: "Horizon", text: "720 days, the end of the record." },
+      {
+        label: "Collapse",
+        text: "The condition ladder fails. The verdict opens and you may continue into the aftermath.",
+      },
     ],
   },
   {
