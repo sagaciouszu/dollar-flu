@@ -258,17 +258,15 @@ it("follows the selected order with a press or hold issue bar inside the file", 
   expect(within(holdBar).getByText(/hold to issue · order a lockdown/i)).toBeInTheDocument();
 });
 
-it("names the horizon at the end and rewinds the run in place", () => {
+it("names the horizon at the end of the record", () => {
   const now = nowEvent();
   reset({ events: [now], dossierEvent: "now", focusedEvent: "now", day: 3, runEnd: "horizon" });
   render(<EventHero event={now} />);
   const ending = screen.getByTestId("ending-beat");
   expect(ending).toHaveTextContent(/Horizon D720 named/i);
   expect(ending).toHaveTextContent(/RUN ENDED · HORIZON/i);
-  fireEvent.click(within(ending).getByRole("button", { name: /rewind the run/i }));
-  expect(useSandbox.getState().day).toBe(0);
-  expect(useSandbox.getState().runEnd).toBeNull();
-  expect(useSandbox.getState().verdictOpen).toBe(false);
+  // Rewind is the bar's control, not a second one on the record.
+  expect(within(ending).queryByRole("button")).toBeNull();
 });
 it("puts the order slate directly under the assessment and the issue bar at the foot of it", () => {
   const now = nowEvent();

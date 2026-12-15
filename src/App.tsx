@@ -12,7 +12,6 @@ import { RunVerdict } from "@/components/command/RunVerdict";
 import { SessionTape } from "@/components/command/SessionTape";
 import { StatusChipRow } from "@/components/command/StatusChipRow";
 import { StatusRail } from "@/components/command/StatusRail";
-import { TeamStrip } from "@/components/command/TeamStrip";
 import { ThemeShift } from "@/components/command/ThemeShift";
 import { useAudioEffects } from "@/components/command/useAudioEffects";
 import { ArchiveOverlay } from "@/components/dashboard/ArchiveOverlay";
@@ -297,12 +296,7 @@ function AppShell() {
           </div>
         }
         status={<StatusRail />}
-        operations={
-          <>
-            <TeamStrip />
-            <OperationsDeck />
-          </>
-        }
+        operations={<OperationsDeck />}
         keys={
           <KeycapBar
             className="mt-auto hidden shrink-0 sm:flex"

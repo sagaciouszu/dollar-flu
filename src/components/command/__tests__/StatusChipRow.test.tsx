@@ -50,4 +50,6 @@ it("keeps queue and promise counts on the narrowest status line", () => {
   expect(beds?.getAttribute("data-wide")).toBe("true");
   expect(beds?.className).toContain("hidden");
   expect(beds?.className).toContain("min-[600px]:flex");
+  // At board width the status rail is the one readout; the chips stand down.
+  expect(screen.getByTestId("status-chip-row").className).toContain("board:hidden");
 });

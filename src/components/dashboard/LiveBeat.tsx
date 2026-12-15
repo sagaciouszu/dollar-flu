@@ -202,12 +202,11 @@ export function FileRecord() {
 }
 
 /**
- * The ending beat: the record's last line. The horizon is named and REWIND
- * resets the run in place - the same page, no reload.
+ * The ending beat: the record's last line, naming the horizon. Rewind lives
+ * on the primary control in the bar, the one place the run restarts from.
  */
 export function EndingBeat() {
   const runEnd = useSandbox((s) => s.runEnd);
-  const rewind = useSandbox((s) => s.rewind);
   if (runEnd === null) return null;
   const word = runEnd.toUpperCase();
   return (
@@ -218,15 +217,6 @@ export function EndingBeat() {
     >
       <span className="text-foreground">Run ended · {word}</span>
       <span className="text-muted-foreground">Horizon D{HORIZON_DAYS} named</span>
-      <BracketButton
-        size="sm"
-        variant="bracket"
-        className="ml-auto"
-        aria-label="Rewind the run to its start"
-        onClick={rewind}
-      >
-        REWIND <Keycap>R</Keycap>
-      </BracketButton>
     </section>
   );
 }

@@ -71,7 +71,7 @@ export function StatusChipRow() {
   return (
     <div
       data-testid="status-chip-row"
-      className="status-chip-row flex-wrap items-center gap-x-3 gap-y-1 border-b border-border/60 px-3 py-1"
+      className="status-chip-row flex-wrap items-center gap-x-3 gap-y-1 border-b border-border/60 px-3 py-1 board:hidden"
     >
       <span className={cn("items-center", show(true))}>
         <InfoTip hint={HINTS.condition} side="bottom">
