@@ -11,87 +11,67 @@ interface Section {
 const SECTIONS: Section[] = [
   {
     title: "Your post",
-    body: "You sit at the outbreak desk as the SHD analyst. You do not treat patients and you do not drive trucks. You read what the day sends and you decide what the agency does next.",
+    body: "You are the SHD analyst on the outbreak desk. You read what the day sends and you decide what the agency does next.",
   },
   {
-    title: "Your first ten minutes",
+    title: "The work",
     items: [
       {
         label: "Read",
-        text: "A transmission opens with its severity and source. Read the page: what happened, where, how bad. The figures and the lore at its foot are the evidence.",
+        text: "A transmission opens with its severity and source. The page is what happened, where, and how bad.",
       },
       {
         label: "Weigh",
-        text: "Every order shows what it does, what it costs, when it lands and the Rt move it buys. Compare them before you commit.",
+        text: "Each order shows its effect, its cost, its delay and the Rt move it buys.",
       },
       {
         label: "Decide",
-        text: "Issue one order, or hold. A hold is not free: it erodes trust and adds strain. Standing orders ask you to hold the key, because they cannot be taken back.",
+        text: "Issue one, or hold. A hold costs trust and strain. Standing orders ask you to hold the key.",
       },
-      {
-        label: "Watch",
-        text: "The day resolves on its own and the report names what changed: cases, beds, deaths, transmissions. The map follows the outbreak.",
-      },
-      {
-        label: "Remember",
-        text: "Days later the choice returns: a follow-up, a promise with a deadline, or a door that stays closed. The session tape above the board tracks the run.",
-      },
+      { label: "Watch", text: "The day resolves. The report names what changed." },
+      { label: "Remember", text: "The choice returns: a follow-up, a promise, or a closed door." },
     ],
   },
   {
     title: "The four pressures",
-    body: "Every order trades one against another. The status rail and the condition ladder grade them.",
     items: [
       {
         label: "Hospitals",
-        text: "Over capacity means more people die. A surge adds beds and staff but does not slow the wave; contact measures slow it.",
+        text: "Full beds kill. A surge adds beds; contact measures slow the wave.",
       },
       {
         label: "Trust",
-        text: "Government trust holds closures. Public-health trust holds vaccination and isolation. The lower one limits you. Reassurance restores it; enforcement spends it.",
+        text: "The lower reservoir limits you. Reassurance restores it; enforcement spends it.",
       },
       {
         label: "Strain",
-        text: "Restrictions breed protest, court challenges and ignored orders. Enforcement adds strain. Reassurance and lifting measures ease it.",
+        text: "Restrictions breed resistance. Enforcement adds it; reassurance eases it.",
       },
       {
         label: "Cash",
-        text: "Notes carried the virus into the city. It now spreads person to person, and a growing outbreak contaminates cash again. Hoarding and bank runs move more of it; a bank holiday or a deposit guarantee calms it.",
+        text: "Money carried it in, and a growing outbreak contaminates it. A bank holiday or guarantee calms it.",
       },
     ],
   },
   {
     title: "The clock",
-    body: "Auto-advance, on by default, resolves one day after an order or a hold. With it off, advance yourself. With a decision open, Space resolves the day; otherwise Space holds the clock and resumes it. Jump skips to the next horizon when nothing is close. The opening days run one beat at a time.",
+    body: "One day resolves after an order or a hold. Space resolves the open day, or holds and resumes the clock. Jump skips to the next horizon. The opening runs one beat at a time.",
   },
   {
-    title: "The board",
-    body: "An open event takes the centre-left. The map and the status rail move right. The queue and the log sit under the page, and the session tape runs beneath the board. With nothing open, the map is the centre. At WORLD, US and NYC you get one lens at a time. Below board width an open page, its log and the queue stack in one column.",
-  },
-  {
-    title: "What cannot be undone",
-    body: "A decision cannot be undone. An ended run can rewind to day 0 with R, which starts it over from the same config. A temporary measure can be lifted, giving up its protection. A standing order cannot be decided again while it is in force, and some can never be lifted. The Dark Zone is the permanent cordon: once declared it seals the heart of the city for the rest of the run. Every order goes into the log and into the verdict.",
-  },
-  {
-    title: "How a run ends",
+    title: "The shift ends",
     items: [
-      { label: "Contained", text: "Fourteen clear days with no active cases." },
-      { label: "Protected", text: "Enough of the population immune to stop the outbreak." },
-      { label: "Horizon", text: "720 days, the end of the record." },
+      { label: "Contained", text: "Fourteen clear days." },
+      { label: "Protected", text: "Enough immune to stop the outbreak." },
+      { label: "Horizon", text: "720 days." },
       {
         label: "Collapse",
-        text: "The condition ladder fails. The verdict opens and you may continue into the aftermath.",
+        text: "The ladder fails. The verdict opens; you may stay for the aftermath.",
       },
     ],
   },
   {
-    title: "Reading it",
-    items: [
-      { label: "Text", text: "Text scale is in Controls and every screen follows it." },
-      { label: "State", text: "Always a glyph and a word, never colour alone." },
-      { label: "Keys", text: "The keycap footer, or the ? sheet on a narrow screen." },
-      { label: "Motion", text: "Reduced motion is honoured." },
-    ],
+    title: "What stays",
+    body: "A decision cannot be undone. A measure can be lifted, at the price of its protection. Some orders can never be lifted. The Dark Zone seals the heart of the city for the rest of the run. Every order is in the log and in the verdict, and R rewinds a finished run to day 0.",
   },
 ];
 

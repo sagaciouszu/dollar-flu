@@ -8,15 +8,16 @@ beforeEach(() => {
   useSandbox.setState({ briefingOpen: false });
 });
 
-it("briefs the loop, the clock and the board as they now are", () => {
+it("briefs how to play: the work, the pressures, the clock and what stays", () => {
   useSandbox.setState({ briefingOpen: true });
   render(<BriefingDialog />);
   expect(screen.getByRole("heading", { name: /field briefing/i })).toBeInTheDocument();
-  expect(screen.getByText(/auto-advance, on by default/i)).toBeInTheDocument();
-  expect(screen.getByText(/space holds the clock/i)).toBeInTheDocument();
-  expect(screen.getByText(/a hold is not free/i)).toBeInTheDocument();
-  expect(screen.getByText(/dark zone is the permanent cordon/i)).toBeInTheDocument();
-  expect(screen.getByText(/adds beds and staff/i)).toBeInTheDocument();
+  expect(screen.getByText(/read what the day sends/i)).toBeInTheDocument();
+  expect(screen.getByText(/issue one, or hold/i)).toBeInTheDocument();
+  expect(screen.getByText(/space resolves the open day/i)).toBeInTheDocument();
+  expect(screen.getByText(/a surge adds beds/i)).toBeInTheDocument();
+  expect(screen.getByText(/cannot be undone/i)).toBeInTheDocument();
+  expect(screen.getByText(/dark zone seals/i)).toBeInTheDocument();
   expect(screen.queryByText(/nothing moves until you do/i)).not.toBeInTheDocument();
 });
 
