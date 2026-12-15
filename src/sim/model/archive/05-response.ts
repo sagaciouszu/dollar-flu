@@ -28,13 +28,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     provenance: "canon",
     subject: { kind: "strain", id: "green-poison" },
     unlocks: {
-      eventIds: [
-        "vaccine-release",
-        "ring-vax",
-        "vaccine-protects",
-        "vaccine-safety-shock",
-        "us-recovered-6",
-      ],
+      eventIds: ["vaccine-release", "ring-vax", "vaccine-safety-shock", "us-recovered-6"],
     },
     related: ["RSP-ANL-001", "BNK-ANL-003"],
     sources: [
@@ -120,7 +114,12 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     provenance: "inference",
     subject: { kind: "strain", id: "green-poison" },
     unlocks: {
-      eventIds: ["vaccine-retrial-result", "vaccine-retrial-success", "vaccine-efficacy-high"],
+      eventIds: [
+        "vaccine-retrial-result",
+        "vaccine-retrial-success",
+        "vaccine-efficacy-high",
+        "vaccine-protects",
+      ],
     },
     related: ["RSP-DOC-006", "RSP-ANL-001"],
     sources: [

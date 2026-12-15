@@ -70,7 +70,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
       src("section 3 (bridges and tunnels barricaded, airspace closed, waterways blockaded)"),
       src("section 6 (National Guard locked down NYC)"),
     ],
-    body: "The city perimeter is sealed and holding, evidence high. Bridges are barricaded, tunnels closed and waterways blockaded. The airports operate at reduced capacity under federal order rather than the total airspace closure the press keeps reporting, and subway service is cut to emergency routes. Shelter in place is in effect. Contact tracing and hospital capacity are both exceeded by a wide margin. No data on how many people crossed before the order and how many still cross on foot. The desk is confident of the order and unsure of its completeness. Treat the perimeter as a delay, not a wall, because a seven-day incubation was already inside the line when the line went up.",
+    body: "The city perimeter is sealed and holding, evidence high. Bridges are barricaded, tunnels closed and waterways blockaded. The airspace is closed under federal order, the airports are shut, and subway service is cut to emergency routes. Shelter in place is in effect. Contact tracing and hospital capacity are both exceeded by a wide margin. No data on how many people crossed before the order and how many still cross on foot. The desk is confident of the order and unsure of its completeness. Treat the perimeter as a delay, not a wall, because a seven-day incubation was already inside the line when the line went up.",
   },
   {
     id: "SEL-ANL-004",
@@ -215,7 +215,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
       src("section 3 (canon: airspace restrictions and travel measures)"),
       src("section 6 (canon: federal agencies in the response)"),
     ],
-    body: 'Notice, JFK, Terminal 4, posted at the security line. "The airport remains open. Some carriers have suspended service. Passengers should expect reduced capacity, long waits and changed gates. Do not travel if you have fever, cough or rash. Screening is in place at international arrivals. Domestic travellers are advised to check with their airline." Below, in marker, someone has written: "They are not screening anyone, they are asking." A second notice taped beside it lists four cancelled flights and one that left with a third of its seats empty.',
+    body: 'Notice, JFK, Terminal 4, posted at the security line before the airspace order. "The airport remains open. Some carriers have suspended service. Passengers should expect reduced capacity, long waits and changed gates. Do not travel if you have fever, cough or rash. Screening is in place at international arrivals. Domestic travellers are advised to check with their airline." Below, in marker, someone has written: "They are not screening anyone, they are asking." A second notice taped beside it lists four cancelled flights and one that left with a third of its seats empty.',
   },
   {
     id: "SEL-DOC-012",
