@@ -70,7 +70,7 @@ export function CommandShell({
         >
           <div
             data-zone="decision"
-            className="relative flex min-h-0 flex-col overflow-y-auto board:col-start-2 board:row-start-1 board:overflow-visible"
+            className="relative flex min-h-0 flex-col overflow-hidden board:col-start-2 board:row-start-1"
           >
             {decision}
           </div>
