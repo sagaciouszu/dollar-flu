@@ -53,8 +53,10 @@ export function HourGate() {
   const gapHours = ahead ? Math.max(0, ahead.absHour - headAbs) : 0;
 
   const stamp = stampOf(headAbs);
-  const date = dateFor(config.startDate, day);
-  const face = shiftTime(day, hour);
+  const stampDay = openEvent?.day ?? day;
+  const stampHour = openEvent ? hourOf(openEvent) : hour;
+  const date = dateFor(config.startDate, stampDay);
+  const face = shiftTime(stampDay, stampHour);
   const reported = reportDay !== null;
 
   const button = reported

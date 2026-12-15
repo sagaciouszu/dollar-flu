@@ -101,6 +101,7 @@ function AppShell() {
   const runEvents = useSandbox((s) => s.events);
   const reportDay = useWatch((s) => s.reportDay);
   const watchView = useWatch((s) => s.view);
+  const walkLines = useWatch((s) => s.walkLines);
   // With a decision open, 1-3 are orders and 4 is the only speed key left.
   const dossierRecord = dossierEventId
     ? runEvents.find((entry) => eventKey(entry) === dossierEventId)
@@ -295,13 +296,21 @@ function AppShell() {
         instruments={<StatusRail />}
         tape={
           <div className="flex min-h-0 flex-1 flex-col">
+            {walkLines.map((line) => (
+              <p
+                key={line}
+                className="border-b border-border px-2 py-1 font-data text-xs tracking-[0.04em] text-muted-foreground"
+              >
+                {line}
+              </p>
+            ))}
             <DayBeat />
             <SessionTape />
           </div>
         }
         keys={
           <KeycapBar
-            className="mt-auto hidden shrink-0 sm:flex"
+            className="mt-auto hidden shrink-0 min-[600px]:flex"
             items={keybindsFor({
               mapFocused,
               selected,

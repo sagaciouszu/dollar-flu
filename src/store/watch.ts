@@ -127,16 +127,18 @@ export const useWatch = create<WatchState>()((set, get) => ({
       if (ahead.kind === "midnight") {
         s.pause();
         const closedDay = s.day;
-        const active = dayHasActivity({
-          day: closedDay,
-          events: s.events,
-          resolutions: s.resolutions,
-          threads: s.threads,
-        });
         s.stepOnce();
         if (useSandbox.getState().runEnd !== null) return;
+        // The step collects the closed day's beats, so activity is read after it.
+        const after = useSandbox.getState();
+        const active = dayHasActivity({
+          day: closedDay,
+          events: after.events,
+          resolutions: after.resolutions,
+          threads: after.threads,
+        });
         set({ hour: 0, view: { kind: "file" } });
-        from = useSandbox.getState().day * HOURS_PER_DAY;
+        from = after.day * HOURS_PER_DAY;
         if (active) {
           set({
             reportDay: closedDay,

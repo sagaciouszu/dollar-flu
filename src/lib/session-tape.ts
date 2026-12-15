@@ -220,6 +220,12 @@ export function buildSessionTape(input: SessionTapeInput): SessionTapeModel {
 
   for (const pip of pips) {
     pip.state = pip.day > engineDay ? "future" : pip === openPip ? "open" : "past";
+    if (pip.state === "future" && pip.kind !== "decision") {
+      // The tape shows that something is scheduled, never what: a future
+      // pip keeps its hour and kind and loses its title and cause.
+      pip.label = pip.kind === "echo" ? "Scheduled return" : "Scheduled transmission";
+      pip.cause = null;
+    }
   }
 
   const headDay = openPip ? openPip.day : day;

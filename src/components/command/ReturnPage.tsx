@@ -46,10 +46,37 @@ export function ReturnPage({ returnKey, cause }: { returnKey: string; cause?: st
       </article>
     );
   }
+  const dueDay = planned?.dueDay ?? filed?.day ?? day;
+  const dueHour = planned ? hourOf(planned) : 0;
+  // A return still ahead of the head is sealed: the page shows that something
+  // is promised at an hour, never its title, cause, text or archive id.
+  if (planned !== undefined && dueDay > day) {
+    return (
+      <article className="wl-file" aria-label="Return">
+        <header className="wl-file-head">
+          <div className="wl-stamp-row">
+            <span className="wl-stamp re">RE:</span>
+            <span className="wl-stamp-meta">
+              <b>{stamp(dueDay, dueHour)}</b> · SEALED
+            </span>
+          </div>
+          <h1 className="wl-file-title">Return sealed</h1>
+          <p className="wl-attrib">THE THREAD IS OPEN. THE PAGE OPENS AT ITS HOUR.</p>
+        </header>
+        <div className="wl-file-foot">
+          <button type="button" className="wl-text-link" onClick={closeReturn}>
+            ◂ BACK TO THE FILE
+          </button>
+          <span className="wl-key-hint">
+            <kbd className="wl-kbd">ESC</kbd> CLOSE
+          </span>
+        </div>
+      </article>
+    );
+  }
   const title = planned?.title ?? filed?.title ?? "Return";
   const body = planned?.body ?? "";
-  const dueDay = planned?.dueDay ?? filed?.day ?? day;
-  const hour = planned ? hourOf(planned) : 0;
+  const hour = dueHour;
   const flagId = planned?.flagId ?? filed?.flagId ?? cause ?? "";
   const flag = flags.find((entry) => entry.id === flagId);
   const sourceEvent =

@@ -378,7 +378,7 @@ export function ResolutionMemo({
           <ul className="mt-1 flex flex-col gap-0.5 border-t border-dotted border-border pt-1">
             {returns.map((entry) => (
               <li key={entry.id} className="flex items-baseline justify-between gap-2">
-                <span className="min-w-0 truncate text-foreground">{entry.title}</span>
+                <span className="min-w-0 truncate text-foreground">RETURN SCHEDULED</span>
                 <span className="shrink-0 text-muted-foreground">D{entry.dueDay}</span>
               </li>
             ))}

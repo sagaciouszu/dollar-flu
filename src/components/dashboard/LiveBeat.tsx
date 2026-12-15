@@ -448,7 +448,10 @@ export function OrderLadder({ event }: { event: EventRecord }) {
               </div>
               <div className="wl-tel-fore">
                 <span>
-                  WINDOW <b>{windowClosed ? "CLOSED" : `D${window?.deadlineDay ?? event.day}`}</b>
+                  WINDOW{" "}
+                  <b>
+                    {window === null ? "NONE" : windowClosed ? "CLOSED" : `D${window.deadlineDay}`}
+                  </b>
                 </span>
                 <span>
                   COMMITMENT{" "}

@@ -190,7 +190,9 @@ export function PromiseQueue() {
                 D{String(entry.dueDay).padStart(3, "0")} · {String(hourOf(entry)).padStart(2, "0")}
                 :00
               </b>
-              <span className="wl-promise-title">{entry.title}</span>
+              <span className="wl-promise-title">
+                {dueAbs <= headAbs ? entry.title : "RETURN SCHEDULED"}
+              </span>
               <span className="wl-countdown">{precluded ? "PRECLUDED" : countdown}</span>
               {!precluded && (
                 <button
@@ -206,47 +208,5 @@ export function PromiseQueue() {
         })
       )}
     </div>
-  );
-}
-
-/**
- * The compact tray strip: the oldest slip's pressure in one pinned line below
- * the console breakpoint, where the full tray sits further down the stack.
- */
-export function AgingStrip({ className }: { className?: string }) {
-  const slips = useSlips();
-  const act = useSlipAction();
-  const oldest = slips.find((slip) => slip.disposition !== "ISSUED") ?? slips[0];
-  if (oldest === undefined) return null;
-  const unread = slips.filter((slip) => slip.disposition === "UNREAD").length;
-  return (
-    <button
-      type="button"
-      data-testid="aging-strip"
-      aria-label={`Open the oldest slip: ${oldest.event.title}, ${oldest.ageDays} days old`}
-      onClick={() => {
-        act(oldest);
-      }}
-      className={cn(
-        "flex w-full min-w-0 items-center gap-2 border-b border-border bg-card px-3 py-1.5 text-left font-data text-xs focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none",
-        className,
-      )}
-    >
-      <span className="shrink-0 text-muted-foreground">
-        TRAY <b className="font-normal text-foreground">{unread}</b>
-      </span>
-      <span className="min-w-0 flex-1 truncate text-foreground">{oldest.event.title}</span>
-      <span className={oldest.overdue ? "shrink-0 text-destructive" : "shrink-0 text-primary"}>
-        {oldest.ageDays}D
-      </span>
-      {oldest.windowDays !== null && (
-        <span aria-hidden="true" className="window-bar w-10 shrink-0">
-          <i
-            className={oldest.overdue ? "bg-destructive" : undefined}
-            style={{ width: `${Math.round(oldest.spent * 100)}%` }}
-          />
-        </span>
-      )}
-    </button>
   );
 }

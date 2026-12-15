@@ -38,7 +38,9 @@ export function nextHorizon(input: {
   }
   for (const entry of scheduled) {
     if (entry.dueDay > day) {
-      items.push({ days: entry.dueDay - day, label: "TRANSMISSION: " + entry.title });
+      // A scheduled transmission is named by its time, never by its title:
+      // the player learns what it is when it arrives.
+      items.push({ days: entry.dueDay - day, label: "TRANSMISSION SCHEDULED" });
     }
   }
   items.sort((a, b) => a.days - b.days);
