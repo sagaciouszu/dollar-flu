@@ -44,6 +44,7 @@ export function useOrderProjection(): OrderProjection {
   const config = useSandbox((s) => s.config);
   const day = useSandbox((s) => s.day);
   const engine = useSandbox((s) => s.engine);
+  const resolutions = useSandbox((s) => s.resolutions);
   const readout = useSituationReadout();
 
   return useMemo(() => {
@@ -69,7 +70,8 @@ export function useOrderProjection(): OrderProjection {
       conditionAfter: null,
       line: null,
     } satisfies OrderProjection;
-    if (orderId === null) return base;
+    const resolved = event !== undefined && resolutions.some((r) => r.eventId === event.id);
+    if (orderId === null || resolved) return base;
 
     const directive = directiveById(orderId);
     const preview = previewDirective(orderId, config);
@@ -132,5 +134,5 @@ export function useOrderProjection(): OrderProjection {
       conditionAfter,
       line: parts.length > 0 ? parts.join(" · ") : null,
     };
-  }, [dossierEvent, events, selectedOrder, config, day, engine, readout]);
+  }, [dossierEvent, events, selectedOrder, config, day, engine, resolutions, readout]);
 }

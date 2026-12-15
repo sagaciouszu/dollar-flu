@@ -1,6 +1,8 @@
 import { type KeyboardEvent, useMemo, useState } from "react";
+import { useSlips } from "@/components/command/AgingTray";
 import { BracketButton, TickRule } from "@/components/shd/kit";
 import { SEVERITY_META } from "@/components/shd/kit/TransmissionFeed";
+import { escalationLine } from "@/lib/aging";
 import { eventKey } from "@/lib/event-key";
 import {
   buildSessionTape,
@@ -8,6 +10,7 @@ import {
   type TapePipKind,
   type TapeQueue,
 } from "@/lib/session-tape";
+import { shiftTime } from "@/lib/shift";
 import { cn } from "@/lib/utils";
 import { HORIZON_DAYS } from "@/sim/interventions";
 import { useSandbox } from "@/store/sandbox";
@@ -163,6 +166,7 @@ export function SessionTape() {
   const openDossier = useSandbox((s) => s.openDossier);
   const arrivalQueue = useSandbox((s) => s.arrivalQueue);
   const revealArrival = useSandbox((s) => s.revealArrival);
+  const escalating = useSlips().filter((slip) => slip.disposition === "ESCALATED");
   const [readout, setReadout] = useState<string | null>(null);
 
   const engineDay = engine.day;
@@ -421,13 +425,34 @@ export function SessionTape() {
         </div>
       </div>
 
+      {escalating.length > 0 && (
+        <ol
+          aria-label="Escalations"
+          data-testid="tape-escalations"
+          className="flex flex-col border-t border-border/60 font-data text-xs"
+        >
+          {escalating.map((slip) => (
+            <li
+              key={slip.key}
+              className="grid grid-cols-[34px_58px_minmax(0,1fr)] gap-1.5 border-b border-dotted border-border px-2.5 py-0.5 text-muted-foreground"
+            >
+              <span className="tabular-nums">{shiftTime(slip.receivedDay)}</span>
+              <span className="text-destructive">ESCALATE</span>
+              <span className="min-w-0 break-words">
+                {escalationLine(slip).replace(/^ESCALATE · /, "")}
+              </span>
+            </li>
+          ))}
+        </ol>
+      )}
+
       <nav
         data-testid="tape-ledger"
         className="hidden min-h-0 flex-col gap-1 board:flex"
-        aria-label="Day ledger"
+        aria-label="Session tape"
       >
         <div className="flex items-baseline justify-between gap-2">
-          <span className="hud-meta hud-value">Day ledger</span>
+          <span className="hud-meta hud-value">Session tape</span>
           <span className="font-data text-xs tracking-widest text-muted-foreground uppercase">
             D{horizon} · horizon
           </span>
@@ -461,15 +486,16 @@ export function SessionTape() {
                   data-day={rowDay}
                   data-state={word}
                   aria-current={open ? "true" : undefined}
+                  aria-label={`D${padDay(rowDay)} · ${group.map((pip) => pip.label).join(" · ")} · ${word}`}
                   onClick={() => first && activate(first)}
                   className={cn(
-                    "flex w-full min-w-0 items-center gap-2 border-l-2 py-0.5 pl-1 text-left font-data text-xs outline-none transition-colors hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring",
+                    "grid w-full min-w-0 grid-cols-[34px_minmax(0,1fr)_auto] items-center gap-2 border-b border-dotted border-border/60 border-l-2 py-0.5 pl-1 text-left font-data text-xs outline-none transition-colors hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring",
                     open
-                      ? "border-primary text-primary"
-                      : "border-transparent text-muted-foreground",
+                      ? "border-l-primary text-primary"
+                      : "border-l-transparent text-muted-foreground",
                   )}
                 >
-                  <span className="shrink-0 tabular-nums">D{padDay(rowDay)}</span>
+                  <span className="shrink-0 tabular-nums">{shiftTime(rowDay)}</span>
                   <span className="min-w-0 flex-1 truncate">
                     {group.map((pip) => pip.label).join(" · ")}
                   </span>

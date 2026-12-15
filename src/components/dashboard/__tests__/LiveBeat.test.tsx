@@ -218,12 +218,14 @@ it("prices every order once and keeps one telegraph for the selected order", () 
   for (const row of rows) expect(row.querySelector("[data-price]")).not.toBeNull();
 
   expect(screen.getAllByTestId("telegraph")).toHaveLength(1);
-  expect(screen.getByTestId("telegraph")).toHaveTextContent(/No contact effect/);
+  // A capacity order buys no Rt move: the bar's projection carries no Rt arrow.
+  expect(screen.getByTestId("issue-preview").textContent).not.toMatch(/\d\.\d\d → \d\.\d\d/);
 
   fireEvent.click(rows[1]);
   expect(useSandbox.getState().selectedOrder).toBe("close-schools");
   expect(screen.getAllByTestId("telegraph")).toHaveLength(1);
-  expect(screen.getByTestId("telegraph")).toHaveTextContent(/→/);
+  // The one before -> after line lives on the issue bar, not twice.
+  expect(screen.getByTestId("issue-preview").textContent).toMatch(/\d\.\d\d → \d\.\d\d/);
   expect(container.textContent?.match(/\d\.\d\d → \d\.\d\d/g)).toHaveLength(1);
 });
 

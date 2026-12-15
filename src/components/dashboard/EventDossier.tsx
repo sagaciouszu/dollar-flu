@@ -357,7 +357,7 @@ function EvidencePlate({ event }: { event: EventRecord }) {
  * The memo: the issued order's echo, clipped to its stamp, with the returns
  * still ahead of the run. Its promise is on the wall in the rail.
  */
-function ResolutionMemo({
+export function ResolutionMemo({
   resolution,
   returns,
 }: {

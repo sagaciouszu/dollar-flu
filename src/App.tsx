@@ -13,7 +13,7 @@ import { StatusRail } from "@/components/command/StatusRail";
 import { ThemeShift } from "@/components/command/ThemeShift";
 import { useAudioEffects } from "@/components/command/useAudioEffects";
 import { ArchiveOverlay } from "@/components/dashboard/ArchiveOverlay";
-import { EventHero } from "@/components/dashboard/EventDossier";
+import { EventHero, ResolutionMemo } from "@/components/dashboard/EventDossier";
 import { BracketButton, HudOverlay, isKitRoute, KeycapBar, KitGallery } from "@/components/shd/kit";
 import { Toaster } from "@/components/ui/sonner";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -386,12 +386,17 @@ function ScopeSection({
   );
 }
 
-/** The bay with no slip open: a designed empty page that hands the queue back. */
+/** The bay with no slip open: the last memo, then a designed empty page that hands the queue back. */
 function IdleBay() {
   const slips = useSlips();
   const arrivalQueue = useSandbox((s) => s.arrivalQueue);
   const revealArrival = useSandbox((s) => s.revealArrival);
   const openDossier = useSandbox((s) => s.openDossier);
+  const resolutions = useSandbox((s) => s.resolutions);
+  const scheduled = useSandbox((s) => s.threads.scheduled);
+  const day = useSandbox((s) => s.day);
+  const last = resolutions[resolutions.length - 1];
+  const returns = scheduled.filter((entry) => entry.dueDay >= day).slice(0, 4);
   const next =
     slips.find((slip) => slip.disposition === "ESCALATED") ??
     slips.find((slip) => slip.disposition === "UNREAD") ??
@@ -411,15 +416,16 @@ function IdleBay() {
           QUEUE <b className="font-normal text-foreground">{slips.length}</b>
         </span>
       </div>
-      <div className="flex min-h-0 flex-1 flex-col items-start gap-3 overflow-y-auto p-4">
-        <span className="hud-meta hud-meta-sub">No slip open</span>
-        <h2 className="hud-title text-xl font-semibold">The bay is clear</h2>
-        <p className="max-w-prose text-sm text-muted-foreground">
+      <div className="flex min-h-0 flex-1 flex-col items-start gap-3 overflow-y-auto py-3">
+        {last !== undefined && <ResolutionMemo resolution={last} returns={returns} />}
+        <span className="hud-meta hud-meta-sub px-4">No slip open</span>
+        <h2 className="hud-title px-4 text-xl font-semibold">The bay is clear</h2>
+        <p className="max-w-prose px-4 text-sm text-muted-foreground">
           The tray holds the queue. Open a slip to read it at full length; its orders wait at the
           foot of the page and its evidence faces it.
         </p>
         {next && (
-          <BracketButton variant="bracket" size="sm" onClick={open}>
+          <BracketButton variant="bracket" size="sm" className="mx-4" onClick={open}>
             Open · {next.event.title}
           </BracketButton>
         )}

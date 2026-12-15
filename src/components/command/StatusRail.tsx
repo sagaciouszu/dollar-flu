@@ -70,6 +70,8 @@ export function StatusRail() {
   const config = useSandbox((s) => s.config);
   const day = useSandbox((s) => s.day);
   const active = activeInterventions(config, day);
+  const promises = useSandbox((s) => s.threads.promises.length);
+  const closures = useSandbox((s) => s.threads.closures.length);
   const ghosting = projection.orderId !== null;
   const governmentBinding = trustGovernment < trustPublicHealth;
 
@@ -214,7 +216,24 @@ export function StatusRail() {
         />
       </div>
 
-      <PromisePanel idPrefix="rail" />
+      <section
+        aria-label="Promises on the wall"
+        className="flex flex-col border-t border-border/60 pt-2"
+      >
+        <div className="flex items-baseline justify-between gap-2 pb-1 font-display text-xs tracking-[0.16em] text-muted-foreground uppercase">
+          <span>Promises</span>
+          <span className="font-data">{promises} OPEN</span>
+        </div>
+        {promises === 0 && closures === 0 ? (
+          <p className="py-1 font-data text-xs leading-relaxed text-muted-foreground">
+            NO OPEN PROMISES.
+            <br />
+            AN ORDER THAT RETURNS FILES HERE.
+          </p>
+        ) : (
+          <PromisePanel idPrefix="rail" />
+        )}
+      </section>
     </div>
   );
 }

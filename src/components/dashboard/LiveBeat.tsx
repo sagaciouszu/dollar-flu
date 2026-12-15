@@ -1,6 +1,8 @@
 import { useMemo } from "react";
+import { useOrderProjection } from "@/components/command/useOrderProjection";
 import { BracketButton, HoldButton, Keycap, StatusTag } from "@/components/shd/kit";
-import { previewDirective, rtPreview } from "@/lib/choice";
+import { HOLD_TO_CONFIRM_MS } from "@/components/shd/kit/HoldButton";
+import { previewDirective } from "@/lib/choice";
 import { responseWindow } from "@/lib/deadline";
 import { type BeatEntry, buildFileRecord, type EchoSlip } from "@/lib/live-beat";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
@@ -248,10 +250,6 @@ export function OrderLadder({ event }: { event: EventRecord }) {
   const reviewing = day < engine.day;
   const selected = actions.find((id) => id === selectedOrder) ?? actions[0] ?? null;
   const preview = selected === null ? null : previewDirective(selected, config);
-  const usState = engine.aggregate("US");
-  const usPopulation = engine.tree.nodes.get("US")?.population ?? 1;
-  const rt =
-    selected === null ? null : rtPreview(selected, config, engine.day, usState, usPopulation);
 
   if (level === 0 || event.level === 0) {
     return (
@@ -363,12 +361,6 @@ export function OrderLadder({ event }: { event: EventRecord }) {
               </div>
               <div className="grid grid-cols-1 gap-x-4 px-2 py-1 sm:grid-cols-2">
                 <div className="flex items-baseline justify-between gap-2 border-b border-border/30 py-0.5">
-                  <dt className="tracking-widest text-muted-foreground uppercase">Rt</dt>
-                  <dd className="tabular-nums text-foreground">
-                    {rt ? `${rt.before.toFixed(2)} → ${rt.after.toFixed(2)}` : "No contact effect"}
-                  </dd>
-                </div>
-                <div className="flex items-baseline justify-between gap-2 border-b border-border/30 py-0.5">
                   <dt className="tracking-widest text-muted-foreground uppercase">Window</dt>
                   <dd className="tabular-nums text-foreground">
                     {windowClosed ? "Closed" : `D${window?.deadlineDay ?? event.day}`}
@@ -456,6 +448,7 @@ export function IssueBar({ event }: { event: EventRecord }) {
   const issueDirective = useSandbox((s) => s.issueDirective);
   const actions = event.actions ?? [];
   const action = actions.find((id) => id === selectedOrder) ?? actions[0];
+  const projection = useOrderProjection();
   if (action === undefined || level === 0 || event.level === 0) return null;
   const preview = previewDirective(action, config);
   const resolution = resolutionOf(resolutions, event.id);
@@ -484,6 +477,15 @@ export function IssueBar({ event }: { event: EventRecord }) {
       <span className="hud-meta hud-meta-sub hidden shrink-0 sm:inline">
         {preview.permanent ? "Standing order" : "Measure"}
       </span>
+      {projection.line !== null && (
+        <span
+          data-testid="issue-preview"
+          className="w-full min-w-0 truncate font-data text-xs tracking-[0.04em] text-muted-foreground"
+          title={projection.line}
+        >
+          <span className="text-primary">PROJECTION</span> {projection.line}
+        </span>
+      )}
       {preview.permanent ? (
         <HoldButton
           variant="solid"
@@ -508,7 +510,7 @@ export function IssueBar({ event }: { event: EventRecord }) {
         </BracketButton>
       )}
       <span className="ml-auto flex shrink-0 items-center gap-1 font-data text-xs tracking-widest text-muted-foreground uppercase">
-        {preview.permanent ? "Hold" : "Press"}
+        {preview.permanent ? `Hold ${HOLD_TO_CONFIRM_MS}ms` : "Press"}
         <Keycap>ENTER</Keycap>
       </span>
       {disabled && (
