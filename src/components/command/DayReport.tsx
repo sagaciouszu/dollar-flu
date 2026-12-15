@@ -5,7 +5,6 @@ import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { cn } from "@/lib/utils";
 import { useLastArrival, useSandbox } from "@/store/sandbox";
 import { SystemCallout } from "./SystemCallout";
-import { TransmissionBanner } from "./TransmissionBanner";
 
 /** Direction in words: the sign never rides on colour alone. */
 type SignWord = "UP" | "DOWN" | "FLAT";
@@ -160,7 +159,6 @@ export function DayBeat() {
       <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
         {summary}
       </p>
-      <TransmissionBanner />
       <SystemCallout />
       <DayReport />
     </div>

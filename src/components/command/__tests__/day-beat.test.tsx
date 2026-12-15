@@ -119,10 +119,11 @@ it("announces the beat once, in order: arrival, callout, report", () => {
   });
   render(<DayBeat />);
   expect(screen.getAllByRole("status")).toHaveLength(1);
-  const arrival = screen.getByLabelText("Incoming transmission");
+  const live = screen.getByRole("status");
+  expect(live).toHaveTextContent(/ER overwhelmed/i);
   const callout = screen.getByText("Condition strained.");
   const report = screen.getByLabelText("Day resolution");
-  expect(arrival.compareDocumentPosition(callout) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(live.compareDocumentPosition(callout) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   expect(callout.compareDocumentPosition(report) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 });
 

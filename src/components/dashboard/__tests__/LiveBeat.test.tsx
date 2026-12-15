@@ -293,3 +293,38 @@ it("keeps the record a record: no second advance control in its empty state", ()
   const record = screen.getByTestId("file-record");
   expect(within(record).queryByRole("button", { name: /advance day/i })).toBeNull();
 });
+it("pulses the NOW bracket once on arrival and keeps it still under reduced motion", () => {
+  const now = nowEvent();
+  reset({
+    events: [now],
+    dossierEvent: "now",
+    focusedEvent: "now",
+    lastArrivalKey: "now",
+    day: 3,
+  });
+  const first = render(<EventHero event={now} />);
+  expect(screen.getByTestId("now-bracket").querySelector("[data-arriving]")?.className).toContain(
+    "kit-anim-flicker",
+  );
+  first.unmount();
+
+  Object.defineProperty(window, "matchMedia", {
+    configurable: true,
+    writable: true,
+    value: (query: string) => ({
+      matches: query.includes("prefers-reduced-motion"),
+      media: query,
+      onchange: null,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      dispatchEvent: () => false,
+    }),
+  });
+  render(<EventHero event={now} />);
+  expect(
+    screen.getByTestId("now-bracket").querySelector("[data-arriving]")?.className ?? "",
+  ).not.toContain("kit-anim-flicker");
+  Reflect.deleteProperty(window, "matchMedia");
+});

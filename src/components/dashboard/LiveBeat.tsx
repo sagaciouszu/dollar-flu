@@ -3,6 +3,7 @@ import { BracketButton, HoldButton, Keycap, StatusTag } from "@/components/shd/k
 import { previewDirective, rtPreview } from "@/lib/choice";
 import { responseWindow } from "@/lib/deadline";
 import { type BeatEntry, buildFileRecord, type EchoSlip } from "@/lib/live-beat";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { cn } from "@/lib/utils";
 import { HORIZON_DAYS } from "@/sim/interventions";
 import type { EventRecord } from "@/sim/types";
@@ -21,12 +22,27 @@ const SLIP_GLYPH = {
  * a file record line, so the page never has two live transmissions at once.
  */
 export function NowBracket({ day }: { day: number }) {
+  const lastArrivalKey = useSandbox((s) => s.lastArrivalKey);
+  const dossierEvent = useSandbox((s) => s.dossierEvent);
+  const reduced = useReducedMotion();
+  // The arrival's one-shot attention pulse lives here now: it replays once
+  // per new arrival, and only while this file is that arrival.
+  const arriving = lastArrivalKey !== null && lastArrivalKey === dossierEvent;
   return (
     <div
       data-testid="now-bracket"
       className="flex items-center gap-2 font-data text-xs tracking-widest uppercase"
     >
-      <span className="border border-primary px-1 text-primary">NOW</span>
+      <span
+        key={arriving ? lastArrivalKey : "now"}
+        data-arriving={arriving ? "true" : undefined}
+        className={cn(
+          "border border-primary px-1 text-primary",
+          arriving && !reduced && "kit-anim-flicker",
+        )}
+      >
+        NOW
+      </span>
       <span className="text-muted-foreground">D{day} · open file</span>
     </div>
   );
