@@ -7,6 +7,7 @@ import {
   SectionHeader,
   TerminalDialog,
 } from "@/components/shd/kit";
+import { copyText } from "@/lib/clipboard";
 import { CONDITION_META } from "@/lib/condition";
 import { downloadCsv } from "@/lib/export";
 import { encodeShareCode, scenarioFromConfig } from "@/lib/scenario";
@@ -178,10 +179,7 @@ export function RunVerdict({ stats: injectedStats }: RunVerdictProps = {}) {
   const rows = useMemo(() => (stats ? statRows(stats) : []), [stats]);
 
   const copyShare = () => {
-    void navigator.clipboard
-      ?.writeText(shareCode)
-      .then(() => setCopied(true))
-      .catch(() => setCopied(false));
+    void copyText(shareCode).then(setCopied);
   };
 
   return (

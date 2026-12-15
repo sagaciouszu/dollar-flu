@@ -10,6 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { copyText } from "@/lib/clipboard";
 import {
   decodeShareCode,
   deleteScenario,
@@ -28,10 +29,9 @@ import { useSandbox } from "@/store/sandbox";
 const STORY_OPTIONS = Object.values(STORIES).map(({ id, label }) => ({ value: id, label }));
 
 function copy(text: string, label: string): void {
-  navigator.clipboard
-    .writeText(text)
-    .then(() => toast.success(`${label} copied`))
-    .catch(() => toast.error("Clipboard unavailable"));
+  void copyText(text).then((ok) =>
+    ok ? toast.success(`${label} copied`) : toast.error("Clipboard unavailable"),
+  );
 }
 
 export function ScenarioPanel() {
