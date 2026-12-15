@@ -259,7 +259,7 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     id: "guard-the-cordon",
     label: "Put the Guard on the line",
     description:
-      "Agency-wide: troops hold the cordon where staff could not. Unrest is suppressed while they stand. Trust falls at once and strain rises behind it",
+      "Agency-wide: troops hold the cordon where staff could not. Unrest is suppressed while they stand. Trust falls at once and strain rises behind it. Cannot be undone",
     scope: "agency",
     intervention: { kind: "guardDeployment", strength: 0.7 },
     trustDelta: -0.1,
