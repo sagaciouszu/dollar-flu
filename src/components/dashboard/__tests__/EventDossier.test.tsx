@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, vi } from "vitest";
 import { DossierBody, EventHero } from "@/components/dashboard/EventDossier";
 import { PRESETS } from "@/sim/presets";
@@ -135,7 +135,11 @@ it("shows effect, cost and forecast for each action", () => {
   useSandbox.setState({ events: [event], dossierEvent: "e1", focusedEvent: "e1", day: 1 });
   render(<DossierBody event={event} />);
   expect(screen.getByText(/capacity \+120%/i)).toBeInTheDocument();
-  expect(screen.getAllByText(/trust \+0\.03/i).length).toBeGreaterThan(0);
+  // Scoped to the order card (row price plus the selected-order table), so
+  // the live beat's copy elsewhere cannot satisfy it.
+  expect(
+    within(screen.getByTestId("order-card")).getAllByText(/trust \+0\.03/i).length,
+  ).toBeGreaterThan(0);
   expect(screen.getByText(/immediate$/i)).toBeInTheDocument();
   expect(screen.getByText(/^measure/i)).toBeInTheDocument();
 });

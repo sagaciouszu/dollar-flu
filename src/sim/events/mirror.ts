@@ -160,7 +160,7 @@ export const MIRROR_EVENTS: EventDef[] = [
     level: 1,
     patch: "US-CA",
     title: "Cases confirmed outside New York",
-    body: "Nine states outside New York have confirmed the orthopox signature. The count is provisional and the states are not listed in this bulletin. Contact tracing is underway where tracers exist, and four jurisdictions have asked for more. Jurisdictions are asked to report through the network and not to the press.",
+    body: "States outside New York have confirmed the orthopox signature. The count is provisional and the states are not listed in this bulletin. Contact tracing is underway where tracers exist, and four jurisdictions have asked for more. Jurisdictions are asked to report through the network and not to the press.",
     severity: "warning",
     requires: ["nyc-emergency"],
     when: (ctx) => ctx.day > 10 && activeOf(ctx.aggregate("US")) > 5_000,
@@ -457,7 +457,7 @@ export const MIRROR_EVENTS: EventDef[] = [
       { label: "Insured share", value: "57%" },
       { label: "DIF", value: "$164B" },
     ],
-    lore: "The first uninsured depositor at the window sets the next bank's queue. Treasury has one business day to decide whether that person is paid.",
+    lore: "The first uninsured depositor at the window sets the next bank's queue. Treasury has forty-eight hours to decide whether that person is paid.",
     actions: ["guarantee-deposits"],
   },
   {
