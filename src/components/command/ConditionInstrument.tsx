@@ -25,6 +25,15 @@ export interface SituationReadout {
   activeShare: number;
   /** Guard deployment stands. */
   militarized: boolean;
+  /** Effective reproduction number for the world aggregate. */
+  rt: number;
+  /** World deaths now, and yesterday's for the condition's death dimension. */
+  deaths: number;
+  deathsYesterday: number;
+  /** Hospital load yesterday, null on the first day. */
+  loadYesterday: number | null;
+  /** US deaths, the cash pressure's own input. */
+  usDeaths: number;
 }
 
 /**
@@ -81,6 +90,7 @@ export function useSituationReadout(): SituationReadout {
     loadSeries.push(frameKpis.capacity > 0 ? frameKpis.hospitalized / frameKpis.capacity : 0);
   }
   const activeShare = current ? current.active / Math.max(1, current.population) : 0;
+  const usDeaths = snapshot?.aggregates.get("US")?.d ?? deaths;
   const militarized = activeKinds(config, day).includes("guardDeployment");
   const loadTrend: LoadTrend =
     loadYesterday === null
@@ -102,6 +112,11 @@ export function useSituationReadout(): SituationReadout {
     loadSeries,
     activeShare,
     militarized,
+    rt: current?.rt ?? 0,
+    deaths,
+    deathsYesterday,
+    loadYesterday,
+    usDeaths,
   };
 }
 

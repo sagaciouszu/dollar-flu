@@ -280,7 +280,8 @@ it("puts the order slate directly under the assessment and the issue bar at the 
 
   expect(stakes.compareDocumentPosition(orders) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   expect(orders).toContainElement(card);
-  expect(orders).toContainElement(bar);
+  // The issue bar follows the dock and pins to the desk foot below the console.
+  expect(orders.compareDocumentPosition(bar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   expect(bar.className).toContain("sticky");
   expect(bar.className).toContain("bottom-0");
 });

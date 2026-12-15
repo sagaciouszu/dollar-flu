@@ -184,6 +184,8 @@ interface RunState {
   pendingEnd: RunEndReason | "dismissed" | null;
   /** First day WORLD active hit zero, or null while cases remain. */
   zeroActiveSince: number | null;
+  /** Event keys opened this run: the aging tray tells unread from read by it. */
+  openedEvents: Set<string>;
 }
 
 export interface SandboxState extends RunState {
@@ -316,6 +318,7 @@ function freshRun(config: RunConfig): RunState {
     lastArrivalKey: null,
     lastCallout: null,
     introduced: new Set(),
+    openedEvents: new Set(),
     lastStep: null,
     runEnd: null,
     verdictOpen: false,
@@ -649,6 +652,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
           dossierEvent,
           focusedEvent: dossierEvent,
           selectedOrder: event?.actions?.[0] ?? null,
+          openedEvents: new Set([...get().openedEvents, dossierEvent]),
           arrivalQueue: get().arrivalQueue.filter((entry) => eventKey(entry) !== dossierEvent),
         });
       },

@@ -20,8 +20,8 @@ beforeEach(() => {
 
 it("renders the brand", () => {
   render(<App />);
-  expect(screen.getByText("Dollar Flu")).toBeInTheDocument();
-  expect(screen.getByText(/Outbreak Simulation/)).toBeInTheDocument();
+  expect(screen.getByText(/Dollar Flu/i)).toBeInTheDocument();
+  expect(screen.getByText(/Watch desk/i)).toBeInTheDocument();
 });
 
 it("records playtest telemetry when a decision opens", () => {
@@ -81,9 +81,9 @@ it("opens the event page in decision mode when a dossier opens", () => {
     railTab: "inbox",
   });
   render(<App />);
-  // The hero owns the order card; the rail keeps browsing.
+  // The bay owns the order card; the archive is reached from the run menu.
   expect(screen.getByTestId("order-card")).toBeInTheDocument();
-  expect(screen.getByRole("tab", { name: /archive/i })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /run menu/i })).toBeInTheDocument();
   // The log is not mounted a second time under the decision page.
   expect(screen.queryAllByRole("tablist", { name: /filter transmissions/i })).toHaveLength(0);
   useSandbox.getState().closeDossier();
@@ -114,31 +114,30 @@ const ONE_FEED_EVENT: EventRecord = {
   severity: "warning",
 };
 
-it("mounts the one feed in the rail when no decision is open", () => {
+it("mounts the aging tray when no decision is open", () => {
   useSandbox.getState().start(PRESETS.canon);
   useSandbox.setState({
     events: [ONE_FEED_EVENT],
     dossierEvent: null,
     focusedEvent: null,
     day: 1,
-    railTab: "log",
   });
   render(<App />);
-  expect(screen.getAllByRole("tablist", { name: /filter transmissions/i })).toHaveLength(1);
+  expect(screen.getByRole("region", { name: /aging tray/i })).toBeInTheDocument();
+  expect(screen.getByTestId("idle-bay")).toBeInTheDocument();
 });
 
-it("keeps the one feed in the rail when a decision is open", () => {
+it("keeps the aging tray beside the decision when a decision is open", () => {
   useSandbox.getState().start(PRESETS.canon);
   useSandbox.setState({
     events: [ONE_FEED_EVENT],
     dossierEvent: "one-feed-event",
     focusedEvent: "one-feed-event",
     day: 1,
-    railTab: "log",
   });
   render(<App />);
   expect(screen.getByTestId("event-hero")).toBeInTheDocument();
-  expect(screen.getAllByRole("tablist", { name: /filter transmissions/i })).toHaveLength(1);
+  expect(screen.getByRole("region", { name: /aging tray/i })).toBeInTheDocument();
   useSandbox.getState().closeDossier();
 });
 

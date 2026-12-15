@@ -76,14 +76,11 @@ beforeEach(() => {
 it("keeps every shell zone inside each supported width", () => {
   const slots = {
     bar: <div>bar</div>,
-    forecast: <div>forecast</div>,
-    dossier: <div>dossier</div>,
-    decision: <div>decision</div>,
-    queue: <div>queue</div>,
-    log: <div>log</div>,
-    map: <div>map</div>,
-    status: <div>status</div>,
-    operations: <div>operations</div>,
+    bay: <div>bay</div>,
+    tray: <div>tray</div>,
+    scope: <div>scope</div>,
+    tape: <div>tape</div>,
+    rail: <div>rail</div>,
     keys: <div>keys</div>,
   };
   for (const width of WIDTHS) {

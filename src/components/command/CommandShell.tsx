@@ -2,125 +2,60 @@ import type { ReactNode } from "react";
 
 export interface CommandShellProps {
   bar: ReactNode;
-  forecast: ReactNode;
-  dossier: ReactNode;
-  /** The open event's page. Its presence puts the board in decision mode. */
-  decision?: ReactNode;
-  /** The session tape: the run's shape and its queue, a strip or a left-edge ledger. */
-  tape?: ReactNode;
-  map: ReactNode;
-  status: ReactNode;
-  operations: ReactNode;
+  /** The readout bay: the open slip's page, its order bank and the issue bar. */
+  bay: ReactNode;
+  /** The aging tray: the queue as slips. */
+  tray: ReactNode;
+  /** The situation scope: the map instrument in the body column. */
+  scope: ReactNode;
+  /** The session tape. */
+  tape: ReactNode;
+  /** The one instrument rail. */
+  rail: ReactNode;
   keys: ReactNode;
   /** Map focus: clears the board so the map owns the whole middle area. */
   focused?: boolean;
 }
 
 /**
- * The command board frame: bar and forecast across the top, then the board
- * itself, the operations deck and the keycap footer. It only places slots -
- * every zone component owns its own data and chrome.
- *
- * The tape is the left edge at board width and a compact strip under the
- * decision below it. With no event open the map is the hero. When an event
- * is open the board reflows into decision mode: the event page owns the
- * centre column as one document, the map and status become the context
- * column on the right, and the browsing rail keeps the left column under the
- * ledger. Below the board breakpoint the decision page stacks first, then the
- * tape strip, then the rail. While the map is focused every other slot is
- * dropped and the map takes the whole middle area; the bar, forecast and keys
- * stay.
+ * The watch desk frame: the fixed console at board width - one instrument rail
+ * on the left, one body column (tray, scope, tape), one readout bay on the
+ * right - and one disclosure stack below it: the bay first, then the body,
+ * then the rail. The bay is first in the DOM at every width, because the page
+ * is the work and the rail only browses.
  */
 export function CommandShell({
   bar,
-  forecast,
-  dossier,
-  decision,
+  bay,
+  tray,
+  scope,
   tape,
-  map,
-  status,
-  operations,
+  rail,
   keys,
   focused = false,
 }: CommandShellProps) {
-  const deciding = decision !== undefined;
-  // A file owns the board while it is open: the map cannot take the hero.
-  const mapFocused = focused && !deciding;
-
   return (
-    <div className="flex h-dvh flex-col gap-2 overflow-hidden p-2">
+    <div className="flex h-dvh flex-col overflow-hidden">
       {bar}
-      <div
-        className={
-          deciding
-            ? "max-h-16 shrink-0 overflow-y-auto sm:max-h-20 board:max-h-none board:overflow-visible"
-            : "shrink-0"
-        }
-      >
-        {forecast}
-      </div>
-      {mapFocused ? (
+      {focused ? (
         <main id="main" className="grid min-h-0 flex-1 grid-cols-1 grid-rows-1">
-          <div className="order-1 flex min-h-0 flex-col">{map}</div>
-        </main>
-      ) : deciding ? (
-        <main
-          id="main"
-          className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)_auto] gap-2 overflow-hidden board:min-h-[360px] board:grid-cols-[minmax(240px,300px)_minmax(0,1fr)_minmax(220px,280px)] board:grid-rows-1"
-        >
-          <div
-            data-zone="decision"
-            className="relative flex min-h-0 flex-col overflow-hidden board:col-start-2 board:row-start-1"
-          >
-            {decision}
-          </div>
-          <div
-            data-zone="context"
-            className="hidden min-h-0 flex-col gap-2 board:col-start-3 board:row-start-1 board:flex board:h-auto board:border-l board:border-border/60 board:pl-3"
-          >
-            {/* The scope is an edge instrument while a file is open: small,
-                cached and icon-first, with the status readout under it. */}
-            <div className="relative flex min-h-36 shrink-0 flex-col overflow-hidden board:h-[42%] board:max-h-64">
-              {map}
-            </div>
-            <aside
-              aria-label="Status"
-              className="hidden min-h-0 flex-1 flex-col overflow-y-auto board:flex"
-            >
-              {status}
-            </aside>
-          </div>
-          <div
-            data-zone="dossier"
-            className="relative order-2 flex min-h-0 flex-col board:col-start-1 board:row-start-1"
-          >
-            {tape !== undefined && (
-              <div className="shrink-0 board:max-h-[45%] board:overflow-y-auto">{tape}</div>
-            )}
-            <div className="hidden min-h-0 flex-1 flex-col board:flex">{dossier}</div>
-          </div>
+          <div className="order-1 flex min-h-0 flex-col">{scope}</div>
         </main>
       ) : (
-        <main
-          id="main"
-          className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(240px,55%)_minmax(0,1fr)] board:min-h-[360px] board:grid-cols-[minmax(280px,360px)_minmax(0,1fr)_minmax(220px,280px)] board:grid-rows-1"
-        >
-          <div className="relative order-2 flex min-h-0 flex-col board:order-1">
-            {tape !== undefined && (
-              <div className="shrink-0 board:max-h-[45%] board:overflow-y-auto">{tape}</div>
-            )}
-            {dossier}
+        <main id="main" className="watch-floor">
+          <div data-zone="bay" className="watch-zone watch-bay">
+            {bay}
           </div>
-          <div className="order-1 flex min-h-0 flex-col board:order-2">{map}</div>
-          <aside
-            aria-label="Status"
-            className="order-3 hidden min-h-0 flex-col board:flex board:border-l border-border/60 board:pl-3"
-          >
-            {status}
+          <div data-zone="centre" className="watch-zone watch-centre">
+            <div className="watch-tray-slot">{tray}</div>
+            <div className="watch-scope-slot">{scope}</div>
+            <div className="watch-tape-slot">{tape}</div>
+          </div>
+          <aside data-zone="rail" aria-label="Instrument rail" className="watch-zone watch-rail">
+            {rail}
           </aside>
         </main>
       )}
-      {!mapFocused && operations}
       {keys}
     </div>
   );

@@ -1,22 +1,20 @@
 import { useEffect, useRef, useState } from "react";
+import { AgingStrip, AgingTray, useSlips } from "@/components/command/AgingTray";
 import { BriefingDialog } from "@/components/command/BriefingDialog";
 import { CommandBar } from "@/components/command/CommandBar";
 import { CommandErrorBoundary } from "@/components/command/CommandErrorBoundary";
 import { CommandShell } from "@/components/command/CommandShell";
+import { useSituationReadout } from "@/components/command/ConditionInstrument";
 import { DayBeat } from "@/components/command/DayReport";
-import { DossierRail } from "@/components/command/DossierRail";
 import { MapStage } from "@/components/command/MapStage";
-import { OperationsDeck } from "@/components/command/OperationsDeck";
-import { ResolutionStrip } from "@/components/command/ResolutionStrip";
 import { RunVerdict } from "@/components/command/RunVerdict";
 import { SessionTape } from "@/components/command/SessionTape";
-import { StatusChipRow } from "@/components/command/StatusChipRow";
 import { StatusRail } from "@/components/command/StatusRail";
 import { ThemeShift } from "@/components/command/ThemeShift";
 import { useAudioEffects } from "@/components/command/useAudioEffects";
 import { ArchiveOverlay } from "@/components/dashboard/ArchiveOverlay";
 import { EventHero } from "@/components/dashboard/EventDossier";
-import { HudOverlay, isKitRoute, KeycapBar, KitGallery } from "@/components/shd/kit";
+import { BracketButton, HudOverlay, isKitRoute, KeycapBar, KitGallery } from "@/components/shd/kit";
 import { Toaster } from "@/components/ui/sonner";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { appConfig } from "@/config/app";
@@ -30,6 +28,7 @@ import { decodeShareCode } from "@/lib/scenario";
 import { loadBriefingSeen } from "@/lib/settings";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { useTelemetry } from "@/lib/use-telemetry";
+import { activeOf } from "@/sim/aggregate";
 import { HORIZON_DAYS } from "@/sim/interventions";
 import type { Level } from "@/sim/types";
 import { PATCH_TREE, useSandbox } from "@/store/sandbox";
@@ -93,7 +92,6 @@ function AppShell() {
 
   const level = useSandbox((s) => s.level);
   const selected = useSandbox((s) => s.selectedPatch);
-  const day = useSandbox((s) => s.day);
   const dossierEventId = useSandbox((s) => s.dossierEvent);
   const runEnd = useSandbox((s) => s.runEnd);
   const runEvents = useSandbox((s) => s.events);
@@ -273,30 +271,25 @@ function AppShell() {
         bar={
           <>
             <CommandBar mapFocused={mapFocused} />
-            <StatusChipRow />
+            <AgingStrip className="board:hidden" />
           </>
         }
-        forecast={
-          <>
+        bay={dossierRecord ? <EventHero event={dossierRecord} /> : <IdleBay />}
+        tray={<AgingTray className="border-t border-border" />}
+        scope={
+          <ScopeSection
+            compact={dossierRecord !== undefined}
+            focused={mapFocused && dossierRecord === undefined}
+            onToggleFocus={() => setMapFocused((value) => !value)}
+          />
+        }
+        tape={
+          <div className="flex min-h-0 flex-1 flex-col">
             <DayBeat />
-            <ResolutionStrip />
-          </>
-        }
-        dossier={<DossierRail />}
-        decision={dossierRecord ? <EventHero event={dossierRecord} /> : undefined}
-        tape={<SessionTape />}
-        map={
-          <div className="relative flex min-h-0 flex-1 flex-col">
-            <MapStage
-              focused={mapFocused && dossierRecord === undefined}
-              compact={dossierRecord !== undefined}
-              onToggleFocus={() => setMapFocused((value) => !value)}
-            />
-            {reducedMotion ? null : <div key={day} className="day-sweep" aria-hidden="true" />}
+            <SessionTape />
           </div>
         }
-        status={<StatusRail />}
-        operations={<OperationsDeck />}
+        rail={<StatusRail />}
         keys={
           <KeycapBar
             className="mt-auto hidden shrink-0 sm:flex"
@@ -337,6 +330,103 @@ function AppShell() {
   );
 }
 
+/**
+ * The situation scope: the map instrument in the body column, with the scope's
+ * own head and foot. It is a permanent contextual instrument, never the hero
+ * while a file is open.
+ */
+function ScopeSection({
+  compact,
+  focused,
+  onToggleFocus,
+}: {
+  compact: boolean;
+  focused: boolean;
+  onToggleFocus: () => void;
+}) {
+  const engine = useSandbox((s) => s.engine);
+  const selected = useSandbox((s) => s.selectedPatch);
+  const level = useSandbox((s) => s.level);
+  const day = useSandbox((s) => s.day);
+  const reducedMotion = useReducedMotion();
+  const { rt } = useSituationReadout();
+  const world = engine.aggregate("WORLD");
+  const nyc = engine.aggregate("US-NY-NYC");
+  const us = engine.aggregate("US");
+  const focus = selected ?? (level === 0 ? "WORLD" : level === 1 ? "US" : "US-NY-NYC");
+  return (
+    <section
+      aria-label="Situation scope"
+      className="flex min-h-0 flex-1 flex-col border-t border-border"
+    >
+      <div className="flex items-baseline justify-between gap-2 border-b border-border px-2.5 py-1 font-data text-xs tracking-[0.08em] text-muted-foreground">
+        <span className="min-w-0 truncate">
+          SITUATION SCOPE · <b className="font-normal text-foreground">{focus}</b>
+        </span>
+        <span className="shrink-0">Rt {rt.toFixed(2)}</span>
+      </div>
+      <div className="relative flex min-h-0 flex-1 flex-col px-2 pt-1">
+        <MapStage focused={focused} compact={compact} onToggleFocus={onToggleFocus} />
+        {reducedMotion ? null : <div key={day} className="day-sweep" aria-hidden="true" />}
+      </div>
+      <div className="flex flex-wrap gap-x-3 gap-y-0.5 border-t border-border px-2.5 py-1 font-data text-xs text-muted-foreground">
+        <span>
+          WORLD{" "}
+          <b className="font-normal text-foreground">{activeOf(world).toLocaleString("en-US")}</b>{" "}
+          ACTIVE
+        </span>
+        <span>
+          NYC <b className="font-normal text-foreground">{activeOf(nyc).toLocaleString("en-US")}</b>
+        </span>
+        <span>
+          HOSP <b className="font-normal text-foreground">{us.h.toLocaleString("en-US")}</b>
+        </span>
+      </div>
+    </section>
+  );
+}
+
+/** The bay with no slip open: a designed empty page that hands the queue back. */
+function IdleBay() {
+  const slips = useSlips();
+  const arrivalQueue = useSandbox((s) => s.arrivalQueue);
+  const revealArrival = useSandbox((s) => s.revealArrival);
+  const openDossier = useSandbox((s) => s.openDossier);
+  const next =
+    slips.find((slip) => slip.disposition === "ESCALATED") ??
+    slips.find((slip) => slip.disposition === "UNREAD") ??
+    slips[0];
+  const open = (): void => {
+    if (!next) return;
+    const queued = arrivalQueue.some((entry) => eventKey(entry) === next.key);
+    if (queued) revealArrival(next.key);
+    else openDossier(next.key);
+  };
+  return (
+    <div data-testid="idle-bay" className="bay flex min-h-0 flex-1 flex-col">
+      <div className="flex items-center gap-2.5 border-b border-border bg-card px-3 py-1.5 font-data text-xs tracking-[0.06em] text-muted-foreground">
+        <span className="tracking-[0.12em] text-foreground">TRANSMISSION</span>
+        <span className="hidden sm:inline">{"SHD // ISAC"}</span>
+        <span className="ml-auto">
+          QUEUE <b className="font-normal text-foreground">{slips.length}</b>
+        </span>
+      </div>
+      <div className="flex min-h-0 flex-1 flex-col items-start gap-3 overflow-y-auto p-4">
+        <span className="hud-meta hud-meta-sub">No slip open</span>
+        <h2 className="hud-title text-xl font-semibold">The bay is clear</h2>
+        <p className="max-w-prose text-sm text-muted-foreground">
+          The tray holds the queue. Open a slip to read it at full length; its orders wait at the
+          foot of the page and its evidence faces it.
+        </p>
+        {next && (
+          <BracketButton variant="bracket" size="sm" onClick={open}>
+            Open · {next.event.title}
+          </BracketButton>
+        )}
+      </div>
+    </div>
+  );
+}
 export default function App() {
   if (typeof window !== "undefined" && isKitRoute(window.location.search)) {
     return (

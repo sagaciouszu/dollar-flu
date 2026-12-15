@@ -85,7 +85,7 @@ function useQueuedEvents(): EventRecord[] {
  * owner and deadline. The count is capped; an overdue promise is settled or
  * bought time for, never re-delivered as the same transmission.
  */
-function PromisePanel({ idPrefix = "inbox" }: { idPrefix?: string }) {
+export function PromisePanel({ idPrefix = "inbox" }: { idPrefix?: string }) {
   const promises = useSandbox((s) => s.threads.promises);
   const closures = useSandbox((s) => s.threads.closures);
   const day = useSandbox((s) => s.day);

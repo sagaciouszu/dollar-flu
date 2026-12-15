@@ -1,265 +1,220 @@
-import { Sparkline } from "@/components/dashboard/Sparkline";
-import { SegmentedMeter, StatLine, type Tone } from "@/components/shd/kit";
-import { InfoTip } from "@/components/ui-hints/InfoTip";
-import { CONDITION_THRESHOLDS } from "@/lib/condition";
-import { HINTS } from "@/lib/readout-hints";
-import { type ResourceConcept, ResourceGlyph } from "@/lib/resource-glyphs";
-import { LOAD_STATUS, statusOfLoad } from "@/lib/status";
+import { PromisePanel } from "@/components/command/DossierRail";
+import { CONDITION_META, type ConditionId } from "@/lib/condition";
 import { unrestOf } from "@/lib/unrest";
 import { activeInterventions } from "@/sim/interventions";
 import { MEASURES } from "@/sim/model/measures";
 import type { CashPressure } from "@/sim/money";
 import { useSandbox } from "@/store/sandbox";
-import { ConditionInstrument, type LoadTrend, useSituationReadout } from "./ConditionInstrument";
+import { ConditionInstrument, useSituationReadout } from "./ConditionInstrument";
 import { HorizonInstrument } from "./HorizonInstrument";
+import { InstrumentTrack } from "./InstrumentTrack";
+import { useOrderProjection } from "./useOrderProjection";
 
 const percent = (value: number): string => `${Math.round(value * 100)}%`;
 
-const TONE_TEXT: Record<Tone, string> = {
-  default: "text-foreground",
-  danger: "text-destructive",
-  success: "text-success",
-  warning: "text-warning",
+const CONDITION_ORDER: ConditionId[] = ["stable", "strained", "critical", "imminent", "collapsed"];
+
+const CASH_WORD: Record<CashPressure, string> = {
+  normal: "NORMAL",
+  hoarding: "HOARDING",
+  run: "BANK RUN",
 };
 
-const TREND: Record<LoadTrend, { concept: ResourceConcept | null; word: string }> = {
-  rising: { concept: "rising", word: "RISING" },
-  falling: { concept: "falling", word: "FALLING" },
-  flat: { concept: null, word: "FLAT" },
-};
-
-/** Strain bands reuse the condition ladder's thresholds so words cannot drift. */
-function strainMeta(strain: number): { word: string; tone: Tone } {
-  const { strained, critical, collapsed } = CONDITION_THRESHOLDS.strain;
-  if (strain >= collapsed) return { word: "UNRAVELLING", tone: "danger" };
-  if (strain >= critical) return { word: "CRITICAL", tone: "danger" };
-  if (strain >= strained) return { word: "STRAINED", tone: "warning" };
-  return { word: "NOMINAL", tone: "default" };
-}
-
-const CASH_META: Record<CashPressure, { word: string; tone: Tone }> = {
-  normal: { word: "NORMAL", tone: "default" },
-  hoarding: { word: "HOARDING", tone: "warning" },
-  run: { word: "BANK RUN", tone: "danger" },
-};
-
-/** What one in-force measure is doing, in the measure registry's own numbers. */
-function effectOf(entry: ReturnType<typeof activeInterventions>[number]): string {
-  const def = MEASURES[entry.kind];
-  const parts: string[] = [];
-  const contact = def.contactAtFull * entry.strength;
-  if (contact > 0) parts.push(`CONTACT -${Math.round(contact * 100)}%`);
-  if (def.travelAtFull)
-    parts.push(`TRAVEL -${Math.round(def.travelAtFull * entry.strength * 100)}%`);
-  // Surge raises effective capacity by 1.5x at full strength (engine capacity.ts).
-  if (entry.kind === "surge") parts.push(`CAPACITY +${Math.round(entry.strength * 150)}%`);
-  if (entry.severity) {
-    const { restriction, enforcement } = entry.severity;
-    parts.push(enforcement > 0 ? `R${restriction} · E${enforcement}` : `R${restriction}`);
-  }
-  return parts.length > 0 ? parts.join(" // ") : "IN FORCE";
-}
-
-/** One summary cell: a labelled, explained value with an optional meter. */
-function ResourceCell({
+function Readout({
   label,
-  hint,
-  detail,
+  glyph,
   value,
-  meter,
-  tone = "default",
-  concept,
+  tone = "text-foreground",
 }: {
   label: string;
-  hint: string;
-  detail?: { term: string; hint: string };
+  glyph?: string;
   value: string;
-  meter?: number;
-  tone?: Tone;
-  concept?: ResourceConcept;
+  tone?: string;
 }) {
   return (
-    <div className="flex min-w-0 flex-col gap-1" data-resource={label.toLowerCase()}>
-      <InfoTip hint={hint} detail={detail} side="left">
-        <span className="hud-meta text-xs">{label}</span>
-      </InfoTip>
-      <span className="flex min-w-0 items-baseline gap-1 font-data text-sm tabular-nums text-foreground">
-        {concept && <ResourceGlyph concept={concept} className={TONE_TEXT[tone]} />}
-        <span className="truncate">{value}</span>
+    <div className="flex items-baseline justify-between gap-2 border-b border-border/60 py-1 font-data text-xs">
+      <span className="shrink-0 uppercase tracking-[0.08em] text-muted-foreground">{label}</span>
+      <span className="flex min-w-0 items-baseline gap-1 text-right">
+        {glyph && (
+          <span aria-hidden="true" className={tone}>
+            {glyph}
+          </span>
+        )}
+        <b className={`truncate font-normal tracking-[0.08em] ${tone}`}>{value}</b>
       </span>
-      {meter !== undefined && <SegmentedMeter value={meter} segments={8} tone={tone} />}
     </div>
   );
 }
 
 /**
- * The right-edge status instrument: condition first, then a compact resource
- * summary - beds, trust, strain, cash - where every readout explains itself on
- * hover or focus. Details follow beneath. Hairlines and type separate; there
- * are no card containers.
+ * The instrument rail: condition first, then the scaled tracks that carry the
+ * live outbreak - Rt, both trusts, strain, ward load - the named readouts and
+ * the promises on the wall. Every track has a written value and a scale note;
+ * a selected order's projection rides the same tracks as a dashed ghost.
  */
 export function StatusRail() {
-  const day = useSandbox((s) => s.day);
   const {
     condition,
     hospitalLoad,
-    loadTrend,
     trustGovernment,
     trustPublicHealth,
     strain,
     cash,
-    loadSeries,
+    rt,
+    deaths,
     activeShare,
     militarized,
   } = useSituationReadout();
   const unrest = unrestOf({ strain, trustGovernment, activeShare, militarized });
-  const unrestTone: Tone =
-    unrest.id === "riot" ? "danger" : unrest.id === "calm" ? "default" : "warning";
-  const loadStatus = statusOfLoad(hospitalLoad);
-  const trend = TREND[loadTrend];
-  // Ties keep the ladder's own rule: public health is the lower reservoir.
-  const governmentBinding = trustGovernment < trustPublicHealth;
-  const strainState = strainMeta(strain);
-  const cashState = CASH_META[cash];
+  const projection = useOrderProjection();
   const config = useSandbox((s) => s.config);
+  const day = useSandbox((s) => s.day);
   const active = activeInterventions(config, day);
+  const ghosting = projection.orderId !== null;
+  const governmentBinding = trustGovernment < trustPublicHealth;
 
   return (
-    <div className="flex min-h-0 flex-col gap-3 overflow-y-auto pb-1">
-      <div className="flex items-center justify-between gap-2">
-        <InfoTip hint={HINTS.condition} side="left">
-          <span className="hud-meta hud-meta-sub">Status</span>
-        </InfoTip>
-        <span className="font-data text-xs tabular-nums text-muted-foreground">{`D${day}`}</span>
-      </div>
-      <ConditionInstrument condition={condition} />
-      <HorizonInstrument />
-
-      <div className="flex flex-col gap-2 border-t border-border/60 pt-2">
-        <span className="hud-meta hud-meta-sub">At a glance</span>
-        <div className="grid grid-cols-1 gap-y-2">
-          <ResourceCell
-            label="Beds"
-            hint={HINTS.beds}
-            value={percent(hospitalLoad)}
-            meter={hospitalLoad}
-            tone={LOAD_STATUS[loadStatus].tone}
-            concept="beds"
-          />
-          <ResourceCell
-            label="Strain"
-            hint={HINTS.strain}
-            detail={{
-              term: "restrictions",
-              hint: "Enforcement orders add strain: curfew, guard deployment, lockdown. Reassurance and lifting measures ease it, slowly.",
-            }}
-            value={`${Math.round(strain)} ${strainState.word}`}
-            meter={strain / 100}
-            tone={strainState.tone}
-            concept="strain"
-          />
-          <ResourceCell
-            label="Cash"
-            hint={HINTS.cash}
-            value={cashState.word}
-            tone={cashState.tone}
-            concept="cash"
-          />
-          <ResourceCell
-            label="Unrest"
-            hint={HINTS.unrest}
-            value={unrest.label}
-            meter={unrest.score}
-            tone={unrestTone}
-            concept="unrest"
-          />
-        </div>
+    <div className="flex min-h-0 flex-col gap-2 overflow-y-auto pb-1">
+      <div className="rail-head flex items-baseline justify-between gap-2 border-b border-border pb-1.5 font-display text-xs uppercase tracking-[0.16em] text-muted-foreground">
+        <span>Instrument rail</span>
+        <span className="font-data text-muted-foreground">SHD-7</span>
       </div>
 
-      <div className="flex flex-col gap-1 border-t border-border/60 pt-2">
-        <div className="flex items-center justify-between gap-2">
-          <InfoTip hint={HINTS.beds} side="left">
-            <span className="hud-meta hud-meta-sub">Hospital capacity</span>
-          </InfoTip>
-          <InfoTip hint={HINTS.trend} side="left">
-            <span className="flex items-center gap-1 font-data text-xs uppercase tracking-[0.14em] text-muted-foreground">
-              {trend.concept && <ResourceGlyph concept={trend.concept} />}
-              TREND {trend.word}
+      <div className="flex flex-col gap-1">
+        <ConditionInstrument condition={condition} />
+        <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 font-data text-xs">
+          {CONDITION_ORDER.map((id, index) => (
+            <span key={id} className="flex items-baseline gap-1.5">
+              {index > 0 && <span className="text-muted-foreground">·</span>}
+              <span
+                className={
+                  id === condition.id
+                    ? "border-b border-current text-warning"
+                    : "text-muted-foreground"
+                }
+              >
+                {CONDITION_META[id].label}
+              </span>
             </span>
-          </InfoTip>
+          ))}
         </div>
-        {/* The summary above already carries the number and meter: this
-            section adds the graded word and the two-week shape only. */}
-        <p className="font-data text-xs uppercase tracking-widest text-muted-foreground">
-          {LOAD_STATUS[loadStatus].label}
-        </p>
-        <div className="flex items-end gap-2">
-          <Sparkline values={loadSeries} className="h-6 min-w-0 flex-1 text-primary" />
-          <span className="hud-meta hud-meta-sub shrink-0">14D</span>
-        </div>
+        <HorizonInstrument />
       </div>
 
-      <div className="flex flex-col gap-1 border-t border-border/60 pt-2">
-        <div className="flex items-center justify-between gap-2">
-          <InfoTip hint={HINTS.directives} side="left">
-            <span className="hud-meta hud-meta-sub">Active directives</span>
-          </InfoTip>
-          <span className="font-data text-xs tabular-nums text-muted-foreground">
-            {String(active.length).padStart(2, "0")}
-          </span>
-        </div>
-        {active.length === 0 ? (
-          <span className="text-xs uppercase tracking-widest text-muted-foreground">
-            None in force
-          </span>
-        ) : (
-          <ul className="flex flex-col gap-1.5">
-            {active.map((entry) => {
-              const duration =
-                entry.endDay === undefined
-                  ? `SINCE DAY ${entry.startDay} · OPEN`
-                  : `${Math.max(0, entry.endDay - day)} DAYS LEFT`;
-              return (
-                <li
-                  key={`${entry.kind}-${entry.startDay}`}
-                  className="flex flex-col gap-0.5 border-b border-border/30 pb-1 last:border-b-0 last:pb-0"
-                >
-                  <span className="flex items-baseline justify-between gap-2">
-                    <span className="hud-title min-w-0 truncate text-xs">
-                      {MEASURES[entry.kind].label}
-                    </span>
-                    <span className="shrink-0 font-data text-xs tabular-nums text-muted-foreground">
-                      {duration}
-                    </span>
-                  </span>
-                  <span className="font-data text-xs text-muted-foreground">{effectOf(entry)}</span>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </div>
-
-      <div className="flex flex-col gap-2 border-t border-border/60 pt-2">
-        <InfoTip hint={HINTS.trust} side="left">
-          <span className="flex items-center gap-1 hud-meta hud-meta-sub">
-            <ResourceGlyph concept="trust" />
-            Public trust
-          </span>
-        </InfoTip>
-        <StatLine
-          label={governmentBinding ? "Government · lowest" : "Government"}
+      <div className="flex flex-col">
+        <InstrumentTrack
+          id="rt"
+          label="Rt"
+          value={rt.toFixed(2)}
+          scale={5}
+          reading={rt}
+          bands={[
+            { from: 0, to: 1, tone: "ok" },
+            { from: 1, to: 2, tone: "warn" },
+            { from: 2, to: 5, tone: "bad" },
+          ]}
+          ticks={[{ at: 1 }, { at: 2 }, { at: 3 }, { at: 4 }]}
+          ghost={ghosting ? projection.rtAfter : null}
+          note="SCALE 0-5 · CONTAINED <1 · WATCH 1-2"
+        />
+        <InstrumentTrack
+          id="trust"
+          label="Government trust"
           value={percent(trustGovernment)}
-          meter={trustGovernment}
-          tone={governmentBinding ? "warning" : "default"}
+          scale={1}
+          reading={trustGovernment}
+          bands={[
+            { from: 0, to: 0.1, tone: "bad" },
+            { from: 0.1, to: 0.4, tone: "warn" },
+            { from: 0.4, to: 1, tone: "ok" },
+          ]}
+          ticks={[{ at: 0.1 }, { at: 0.25 }, { at: 0.4 }]}
+          ghost={
+            ghosting && projection.trustTarget === "government" ? projection.governmentAfter : null
+          }
+          note={governmentBinding ? "LOWEST RESERVOIR · BANDS 40 / 25 / 10" : "BANDS 40 / 25 / 10"}
         />
-        <StatLine
-          label={governmentBinding ? "Public health" : "Public health · lowest"}
+        <InstrumentTrack
+          id="ph"
+          label="Public-health trust"
           value={percent(trustPublicHealth)}
-          meter={trustPublicHealth}
-          tone={governmentBinding ? "default" : "warning"}
+          scale={1}
+          reading={trustPublicHealth}
+          bands={[
+            { from: 0, to: 0.1, tone: "bad" },
+            { from: 0.1, to: 0.4, tone: "warn" },
+            { from: 0.4, to: 1, tone: "ok" },
+          ]}
+          ticks={[{ at: 0.1 }, { at: 0.25 }, { at: 0.4 }]}
+          ghost={
+            ghosting && projection.trustTarget === "publicHealth"
+              ? projection.publicHealthAfter
+              : null
+          }
+          note={governmentBinding ? "BANDS 40 / 25 / 10" : "LOWEST RESERVOIR · BANDS 40 / 25 / 10"}
+        />
+        <InstrumentTrack
+          id="strain"
+          label="Strain"
+          value={String(Math.round(strain))}
+          scale={100}
+          reading={strain}
+          bands={[
+            { from: 0, to: 30, tone: "ok" },
+            { from: 30, to: 60, tone: "warn" },
+            { from: 60, to: 100, tone: "bad" },
+          ]}
+          ticks={[{ at: 30 }, { at: 60 }, { at: 90 }]}
+          ghost={ghosting ? projection.strainAfter : null}
+          note="BANDS 30 / 60 / 90"
+        />
+        <InstrumentTrack
+          id="load"
+          label="Ward load"
+          value={percent(hospitalLoad)}
+          scale={1.5}
+          reading={hospitalLoad}
+          bands={[
+            { from: 0, to: 0.8, tone: "ok" },
+            { from: 0.8, to: 1, tone: "warn" },
+            { from: 1, to: 1.5, tone: "bad" },
+          ]}
+          ticks={[{ at: 0.8 }, { at: 1 }]}
+          note="SCALE 0-150% · OVER CAPACITY >100%"
         />
       </div>
+
+      <div className="flex flex-col">
+        <Readout
+          label="Cash"
+          glyph={cash === "run" ? "!" : "◈"}
+          value={CASH_WORD[cash]}
+          tone={
+            cash === "run" ? "text-destructive" : cash === "hoarding" ? "text-warning" : undefined
+          }
+        />
+        <Readout
+          label="Unrest"
+          glyph="○"
+          value={unrest.label.toUpperCase()}
+          tone={unrest.id === "riot" ? "text-destructive" : undefined}
+        />
+        <Readout label="Deaths" value={new Intl.NumberFormat("en-US").format(deaths)} />
+        <Readout
+          label="In force"
+          value={
+            active.length === 0
+              ? "NONE"
+              : active
+                  .slice(0, 3)
+                  .map((entry) => MEASURES[entry.kind].label.toUpperCase())
+                  .join(" · ") + (active.length > 3 ? ` +${active.length - 3}` : "")
+          }
+          tone={active.length > 0 ? "text-foreground" : "text-muted-foreground"}
+        />
+      </div>
+
+      <PromisePanel idPrefix="rail" />
     </div>
   );
 }

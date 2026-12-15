@@ -90,9 +90,11 @@ describe("StatusRail", () => {
   });
 
   it("marks the lower trust reservoir binding", () => {
-    render(<StatusRail />);
-    expect(screen.getByText(/government.*lowest/i)).toBeInTheDocument();
-    expect(screen.queryByText(/public.health.*lowest/i)).not.toBeInTheDocument();
+    const { container } = render(<StatusRail />);
+    expect(container.querySelector('[data-inst="trust"]')?.textContent).toMatch(/LOWEST RESERVOIR/);
+    expect(container.querySelector('[data-inst="ph"]')?.textContent).not.toMatch(
+      /LOWEST RESERVOIR/,
+    );
   });
 
   it("keeps one numeric home for each trust reservoir", () => {
@@ -104,8 +106,9 @@ describe("StatusRail", () => {
 
   it("leaves the bed-load trend to the capacity block", () => {
     const { container } = render(<StatusRail />);
-    const beds = container.querySelector('[data-resource="beds"]');
-    expect(beds?.textContent).not.toMatch(/[▲▼·]/);
+    const load = container.querySelector('[data-inst="load"]');
+    expect(load?.textContent).toMatch(/\d+%/);
+    expect(load?.textContent).not.toMatch(/[▲▼]/);
   });
 
   it("leaves condition announcements to the day beat", () => {
@@ -119,14 +122,14 @@ describe("StatusRail", () => {
     expect(chip.querySelector("[aria-live]")).toBeNull();
   });
 
-  it("shows the condition and the resource summary", () => {
+  it("shows the condition and the instrument summary", () => {
     render(<StatusRail />);
     // Trust is banded, not projected: the start is strained, not imminent.
-    expect(screen.getByText("STRAINED")).toBeInTheDocument();
-    expect(screen.getByText(/hospital capacity/i)).toBeInTheDocument();
+    expect(screen.getAllByText("STRAINED").length).toBeGreaterThan(0);
     expect(screen.getByText("Strain")).toBeInTheDocument();
     expect(screen.getByText("Cash")).toBeInTheDocument();
-    expect(screen.getByText(/NOMINAL/)).toBeInTheDocument();
+    expect(screen.getByText("Ward load")).toBeInTheDocument();
+    expect(screen.getByText("Deaths")).toBeInTheDocument();
   });
 });
 
@@ -146,44 +149,49 @@ describe("CollapseBanner live region", () => {
   });
 });
 
-describe("StatusRail resource glyphs", () => {
-  it("keeps each readout's word and value beside its glyph", () => {
+describe("StatusRail instruments", () => {
+  it("keeps each track's written value beside its scale note", () => {
     const { container } = render(<StatusRail />);
     const cases = [
-      { resource: "beds", concept: "beds", text: /Beds/, value: /\d+%/ },
-      {
-        resource: "strain",
-        concept: "strain",
-        text: /Strain/,
-        value: /\d+ (NOMINAL|STRAINED|CRITICAL|UNRAVELLING)/,
-      },
-      { resource: "cash", concept: "cash", text: /Cash/, value: /(NORMAL|HOARDING|BANK RUN)/ },
-      {
-        resource: "unrest",
-        concept: "unrest",
-        text: /Unrest/,
-        value: /(Calm|Watch|Protest|Riot)/,
-      },
+      { id: "rt", label: /Rt/, value: /\d\.\d\d/ },
+      { id: "trust", label: /Government trust/, value: /\d+%/ },
+      { id: "ph", label: /Public-health trust/, value: /\d+%/ },
+      { id: "strain", label: /Strain/, value: /\d+/ },
+      { id: "load", label: /Ward load/, value: /\d+%/ },
     ];
     for (const entry of cases) {
-      const cell = container.querySelector(`[data-resource="${entry.resource}"]`);
-      expect(cell, entry.resource).not.toBeNull();
-      const glyph = cell?.querySelector(`[data-glyph="${entry.concept}"]`);
-      expect(glyph, entry.concept).toHaveAttribute("aria-hidden", "true");
-      expect(cell).toHaveTextContent(entry.text);
-      expect(cell).toHaveTextContent(entry.value);
+      const inst = container.querySelector(`[data-inst="${entry.id}"]`);
+      expect(inst, entry.id).not.toBeNull();
+      expect(inst).toHaveTextContent(entry.label);
+      expect(inst).toHaveTextContent(entry.value);
+      // The track is a picture of the readout, never its only carrier.
+      expect(inst?.querySelector(".inst-track")).toHaveAttribute("aria-hidden", "true");
     }
-    const trust = container.querySelector('[data-glyph="trust"]');
-    expect(trust).toHaveAttribute("aria-hidden", "true");
-    expect(screen.getByText(/Public trust/)).toBeInTheDocument();
-    expect(screen.getAllByText(/%/).length).toBeGreaterThan(0);
   });
 
-  it("never draws the same concept twice in one rail", () => {
+  it("projects a selected order onto the same tracks as a dashed ghost", () => {
+    const { config } = useSandbox.getState();
+    useSandbox.setState({
+      config: { ...config, strain: 0 },
+      events: [
+        {
+          id: "ghost-event",
+          day: 0,
+          level: 2,
+          patch: "US-NY-NYC-MN",
+          title: "Ghost event",
+          body: "Beds are full.",
+          severity: "danger",
+          actions: ["deploy-guard"],
+        },
+      ],
+      dossierEvent: "ghost-event",
+      selectedOrder: "deploy-guard",
+    });
     const { container } = render(<StatusRail />);
-    const drawn = [...container.querySelectorAll("[data-glyph]")].map((node) =>
-      node.getAttribute("data-glyph"),
-    );
-    expect(new Set(drawn).size).toBe(drawn.length);
+    expect(container.querySelector('[data-ghost="rt"]')).not.toBeNull();
+    expect(container.querySelector('[data-ghost="trust"]')).not.toBeNull();
+    expect(container.querySelector('[data-ghost="strain"]')).not.toBeNull();
+    useSandbox.getState().closeDossier();
   });
 });

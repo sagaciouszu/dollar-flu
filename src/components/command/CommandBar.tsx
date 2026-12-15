@@ -1,8 +1,10 @@
 import { ConditionChip, useSituationReadout } from "@/components/command/ConditionInstrument";
 import { KeycapSheet } from "@/components/command/KeycapSheet";
+import { RunMenu } from "@/components/command/OperationsDeck";
+import { ShiftClock } from "@/components/command/ShiftClock";
 import { ControlsDialog } from "@/components/sandbox/ControlsDialog";
 import { ArrowRight, Pause, Play, SkipBack } from "@/components/shd/icons";
-import { BracketButton, CommandBar as KitCommandBar } from "@/components/shd/kit";
+import { BracketButton, Keycap, CommandBar as KitCommandBar } from "@/components/shd/kit";
 import { appConfig } from "@/config/app";
 import { eventKey } from "@/lib/event-key";
 import { nextHorizon } from "@/lib/horizon";
@@ -25,27 +27,16 @@ function dateFor(startDate: string, day: number): string {
   return dateFormatter.format(date);
 }
 
-function ShdMark() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className="size-7 text-primary"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.4}
-      aria-hidden="true"
-    >
-      <path d="M12 2.5 20.5 7v10L12 21.5 3.5 17V7L12 2.5Z" />
-      <path d="M12 6.5 17 9.3v5.4L12 17.5 7 14.7V9.3L12 6.5Z" strokeWidth={0.8} />
-      <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none" />
-    </svg>
-  );
-}
-
+/**
+ * The console header: brand and the watch's sub-line, the case number, the
+ * condition chip and the shift clock, then the day, the one advance control and
+ * the playback cluster. The clock is the shift's face; the day count is data.
+ */
 export function CommandBar({ mapFocused = false }: { mapFocused?: boolean } = {}) {
   const playing = useSandbox((s) => s.playing);
   const speed = useSandbox((s) => s.speed);
   const day = useSandbox((s) => s.day);
+  const seed = useSandbox((s) => s.config.seed);
   const config = useSandbox((s) => s.config);
   const play = useSandbox((s) => s.play);
   const pause = useSandbox((s) => s.pause);
@@ -81,32 +72,34 @@ export function CommandBar({ mapFocused = false }: { mapFocused?: boolean } = {}
 
   return (
     <KitCommandBar
+      className="watch-bar shrink-0"
       left={
-        <>
-          <ShdMark />
-          <div className="flex min-w-0 flex-col">
-            <h1 className="hidden font-display text-xl leading-none font-semibold uppercase tracking-tight sm:block">
-              {appConfig.name}
-            </h1>
-            <span className="flex items-center gap-1 truncate font-data text-xs uppercase tracking-[0.2em] text-muted-foreground">
-              <span className="text-primary" aria-hidden="true">
-                ▸
-              </span>
-              <span>{"SHD // ISAC"}</span>
-              <span className="hidden md:inline" aria-hidden="true">
-                ·
-              </span>
-              <span className="hidden md:inline">{appConfig.tagline}</span>
-            </span>
-          </div>
-        </>
+        <div className="flex min-w-0 flex-col">
+          <h1 className="font-display text-base leading-none font-semibold tracking-[0.2em] uppercase">
+            SHD
+            <span className="px-1 text-muted-foreground">{"//"}</span>
+            ISAC
+          </h1>
+          <span className="mt-px block font-data text-xs tracking-[0.1em] text-muted-foreground uppercase">
+            {appConfig.name} · Watch desk
+          </span>
+        </div>
       }
       center={
-        <div className="flex min-w-0 items-center gap-2 overflow-hidden md:gap-3">
-          <div className="flex shrink-0 flex-col items-end leading-none">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 md:gap-x-4">
+          <span className="hidden font-data text-xs tracking-[0.08em] text-muted-foreground md:inline">
+            CASE {seed}
+          </span>
+          <ConditionChip focused={mapFocused} />
+          <ShiftClock />
+        </div>
+      }
+      right={
+        <>
+          <div className="flex shrink-0 items-baseline gap-2">
             <span
               data-testid="clock-day"
-              className="hud-glow font-data text-lg whitespace-nowrap tabular-nums text-primary sm:text-xl"
+              className="hud-glow font-data text-base whitespace-nowrap tabular-nums text-primary sm:text-lg"
             >
               D{day}
             </span>
@@ -114,11 +107,6 @@ export function CommandBar({ mapFocused = false }: { mapFocused?: boolean } = {}
               {dateFor(config.startDate, day)}
             </span>
           </div>
-          <ConditionChip focused={mapFocused} />
-        </div>
-      }
-      right={
-        <>
           <BracketButton
             variant="bracket"
             size="sm"
@@ -132,6 +120,7 @@ export function CommandBar({ mapFocused = false }: { mapFocused?: boolean } = {}
               <ArrowRight aria-hidden="true" />
             )}
             <span className="hidden sm:inline">{beat.label.toUpperCase()}</span>
+            <Keycap className="hidden sm:inline">SPACE</Keycap>
           </BracketButton>
           {jumpDays !== null && (
             <BracketButton
@@ -171,6 +160,7 @@ export function CommandBar({ mapFocused = false }: { mapFocused?: boolean } = {}
           </fieldset>
           <ControlsDialog />
           <KeycapSheet mapFocused={mapFocused} />
+          <RunMenu label="···" />
         </>
       }
     />

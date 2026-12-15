@@ -201,7 +201,8 @@ it("keeps the whole event page in one reading column", () => {
   const measure = first.closest("[data-measure]");
   expect(measure).not.toBeNull();
   expect(second.closest("[data-measure]")).toBe(measure);
-  expect(card.closest("[data-measure]")).toBe(measure);
+  // The order bank is docked below the page, one card, never a second copy.
+  expect(card.closest("[data-measure]")).toBeNull();
   expect(screen.getAllByRole("heading", { level: 2 })).toHaveLength(1);
   expect(screen.getAllByTestId("order-card")).toHaveLength(1);
 });

@@ -726,3 +726,230 @@ h3 {
 :root[data-shift-motion="reduced"] .shift-soften {
   filter: none;
 }
+
+/* ── Watch desk instrument grammar ──────────────────────────────────────
+   Scaled tracks with bands, needles and a dashed projection ghost; the
+   aging tray's window bar; the memo clip. Fills only where state is carried. */
+.inst-track {
+  position: relative;
+  height: 16px;
+  margin-top: 6px;
+  border: 1px solid var(--border);
+  background: #0b0c0c;
+}
+.inst-needle {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  z-index: 2;
+  width: 2px;
+  background: var(--primary);
+}
+.inst-needle::after {
+  content: "";
+  position: absolute;
+  left: -3px;
+  top: -2px;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 5px solid var(--primary);
+}
+.inst-ghost {
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  z-index: 3;
+  width: 0;
+  border-left: 2px dashed var(--primary);
+  opacity: 0.55;
+}
+.window-bar {
+  position: relative;
+  height: 4px;
+  border: 1px solid var(--border);
+}
+.window-bar > i {
+  display: block;
+  height: 100%;
+  background: var(--primary);
+}
+
+/* ── The watch desk floor ───────────────────────────────────────────────
+   Below the console the desk is one disclosure stack: bay, body, rail.
+   At 1008+ it is the fixed console - rail / body / bay - with each zone
+   owning its scroll, and the bay's page scrolled inside its own plate. */
+.watch-floor {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+}
+.watch-zone {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+.watch-bay {
+  order: 1;
+}
+.watch-centre {
+  order: 2;
+}
+.watch-rail {
+  order: 3;
+}
+.watch-tray-slot,
+.watch-scope-slot,
+.watch-tape-slot {
+  min-width: 0;
+}
+.watch-scope-slot {
+  display: flex;
+  min-height: 190px;
+  flex-direction: column;
+}
+.watch-tape-slot {
+  display: flex;
+  min-height: 110px;
+  flex-direction: column;
+}
+@media (min-width: 1008px) {
+  .watch-floor {
+    display: grid;
+    grid-template-columns: 160px minmax(0, 1fr) 588px;
+    grid-template-rows: minmax(0, 1fr);
+    overflow: hidden;
+  }
+  .watch-bay {
+    grid-column: 3;
+    grid-row: 1;
+    order: 0;
+    min-height: 0;
+    border-left: 1px solid var(--border);
+  }
+  .watch-centre {
+    grid-column: 2;
+    grid-row: 1;
+    order: 0;
+    display: grid;
+    grid-template-rows: auto minmax(180px, 1.15fr) minmax(110px, 0.9fr);
+    min-height: 0;
+    overflow: hidden;
+  }
+  .watch-rail {
+    grid-column: 1;
+    grid-row: 1;
+    order: 0;
+    overflow-y: auto;
+    border-right: 1px solid var(--border);
+    padding: 0 10px 8px;
+  }
+  .watch-tray-slot {
+    max-height: 208px;
+    display: flex;
+    flex-direction: column;
+  }
+  .watch-scope-slot {
+    min-height: 0;
+    overflow: hidden;
+  }
+  .watch-tape-slot {
+    min-height: 0;
+    overflow: hidden;
+  }
+}
+@media (min-width: 1280px) {
+  .watch-floor {
+    grid-template-columns: 200px minmax(0, 1fr) 720px;
+  }
+  .watch-rail {
+    padding: 0 12px 10px;
+  }
+}
+
+/* ── The readout bay ────────────────────────────────────────────────────
+   The bound file: page verso, evidence recto, the order bank docked above
+   the issue bar. Below the console the evidence follows the order bank and
+   the issue bar pins to the bottom of the desk while the page is on it. */
+.bay {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+}
+.bay-page {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+}
+.bay-verso {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+}
+.bay-recto {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  border-top: 1px solid var(--border);
+  padding: 12px;
+}
+.bay-dock {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--border);
+}
+@media (max-width: 1007px) {
+  .bay-page {
+    display: contents;
+  }
+  .bay-verso {
+    order: 1;
+  }
+  .bay-dock {
+    order: 2;
+  }
+  .bay-recto {
+    order: 3;
+    border-bottom: 1px solid var(--border);
+  }
+  .bay-issue {
+    order: 4;
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    box-shadow: 0 -1px 0 var(--border);
+  }
+}
+@media (min-width: 1008px) {
+  .bay-page {
+    display: grid;
+    flex: 1;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    overflow: hidden;
+  }
+  .bay-verso {
+    overflow-y: auto;
+    border-right: 1px solid var(--border);
+    padding: 14px 16px 20px;
+  }
+  .bay-recto {
+    overflow-y: auto;
+    border-top: 0;
+    padding: 14px 16px 20px;
+  }
+  .bay-dock {
+    max-height: 34vh;
+    overflow-y: auto;
+  }
+}
+@media (min-width: 1280px) {
+  .bay-verso {
+    padding: 16px 20px 24px;
+  }
+  .bay-recto {
+    padding: 16px 18px 24px;
+  }
+}

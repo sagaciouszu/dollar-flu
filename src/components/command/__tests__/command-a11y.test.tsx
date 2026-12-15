@@ -16,11 +16,11 @@ function shell() {
   return (
     <CommandShell
       bar={<div />}
-      forecast={<div />}
-      dossier={<aside aria-label="Dossier" />}
-      map={<main />}
-      status={<aside aria-label="Status" />}
-      operations={<div />}
+      bay={<div />}
+      tray={<div />}
+      scope={<div />}
+      tape={<div />}
+      rail={<div />}
       keys={<div />}
     />
   );
@@ -66,7 +66,7 @@ beforeAll(() => {
 
 it("keeps the dossier present in the narrow layout", () => {
   render(shell());
-  expect(screen.getByRole("complementary", { name: /dossier/i })).toBeInTheDocument();
+  expect(screen.getByRole("complementary", { name: /instrument rail/i })).toBeInTheDocument();
 });
 
 it("selects a region from the map index with the keyboard", async () => {
@@ -168,7 +168,10 @@ it("puts the three-column board at the 1008px board breakpoint", () => {
   expect(css).toMatch(/--breakpoint-board:\s*1008px/);
   render(shell());
   const main = document.querySelector("main#main");
-  expect(main?.className).toContain("board:grid-cols-");
+  expect(main?.className).toContain("watch-floor");
+  // The console's three columns are declared in the stylesheet at the board
+  // breakpoint: rail, body, bay.
+  expect(css).toMatch(/@media \(min-width: 1008px\)[\s\S]*grid-template-columns: 160px/);
   // The board is the only shape that moves: the rest of the app keeps lg.
   expect(main?.className).not.toMatch(/\blg:/);
 });

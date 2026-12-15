@@ -46,7 +46,7 @@ export function RunMenu({ label }: { label?: string } = {}) {
       <DropdownMenuTrigger
         render={
           label ? (
-            <BracketButton variant="ghost" size="sm" />
+            <BracketButton variant="ghost" size="sm" aria-label="Run menu" />
           ) : (
             <Button size="icon" variant="ghost" aria-label="Run menu" />
           )
