@@ -1,19 +1,8 @@
-import { useRef, useState } from "react";
 import { ConditionChip, useSituationReadout } from "@/components/command/ConditionInstrument";
 import { KeycapSheet } from "@/components/command/KeycapSheet";
-import { AboutDialog } from "@/components/sandbox/AboutDialog";
-import { ComparePanel } from "@/components/sandbox/ComparePanel";
 import { ControlsDialog } from "@/components/sandbox/ControlsDialog";
-import { DebugDialog } from "@/components/sandbox/DebugDialog";
-import { Archive, ArrowRight, MoreHorizontal, Pause, Play, SkipBack } from "@/components/shd/icons";
-import { BracketButton, CommandBar as KitCommandBar, TerminalDialog } from "@/components/shd/kit";
-import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { ArrowRight, Pause, Play, SkipBack } from "@/components/shd/icons";
+import { BracketButton, CommandBar as KitCommandBar } from "@/components/shd/kit";
 import { appConfig } from "@/config/app";
 import { eventKey } from "@/lib/event-key";
 import { nextHorizon } from "@/lib/horizon";
@@ -53,81 +42,6 @@ function ShdMark() {
   );
 }
 
-/** Run menu: the dialogs that used to live in the dashboard header. */
-export function RunMenu({ label }: { label?: string } = {}) {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [aboutOpen, setAboutOpen] = useState(false);
-  const [debugOpen, setDebugOpen] = useState(false);
-  const [compareOpen, setCompareOpen] = useState(false);
-  const launchingRef = useRef(false);
-  const runEnd = useSandbox((s) => s.runEnd);
-  const openVerdict = useSandbox((s) => s.openVerdict);
-  const openArchive = useSandbox((s) => s.openArchive);
-  const openBriefing = useSandbox((s) => s.openBriefing);
-  const abandonRun = useSandbox((s) => s.abandonRun);
-  const launch = (action: () => void) => {
-    launchingRef.current = true;
-    setMenuOpen(false);
-    setTimeout(action, 0);
-  };
-  return (
-    <DropdownMenu
-      open={menuOpen}
-      onOpenChange={(open) => {
-        setMenuOpen(open);
-        if (open) launchingRef.current = false;
-      }}
-    >
-      <DropdownMenuTrigger
-        render={
-          label ? (
-            <BracketButton variant="ghost" size="sm" />
-          ) : (
-            <Button size="icon" variant="ghost" aria-label="Run menu" />
-          )
-        }
-      >
-        {label ?? <MoreHorizontal aria-hidden="true" />}
-      </DropdownMenuTrigger>
-      <DropdownMenuContent
-        align="end"
-        className="flex flex-col gap-1 p-1"
-        // When an item opens a dialog, let the dialog own focus instead of
-        // restoring it to the (now hidden) menu item.
-        finalFocus={() => (launchingRef.current ? null : true)}
-      >
-        {runEnd === null ? (
-          <DropdownMenuItem onClick={() => launch(abandonRun)}>Abandon run</DropdownMenuItem>
-        ) : (
-          <DropdownMenuItem onClick={() => launch(openVerdict)}>Run verdict</DropdownMenuItem>
-        )}
-        <DropdownMenuItem onClick={() => launch(openBriefing)}>Field briefing</DropdownMenuItem>
-        <DropdownMenuItem onClick={() => launch(() => openArchive())}>Archive</DropdownMenuItem>
-        <DropdownMenuItem onClick={() => launch(() => setCompareOpen(true))}>
-          Compare runs
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => launch(() => setAboutOpen(true))}>
-          About the model
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => launch(() => setDebugOpen(true))}>
-          Debug log
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-      <AboutDialog open={aboutOpen} onOpenChange={setAboutOpen} />
-      <DebugDialog open={debugOpen} onOpenChange={setDebugOpen} />
-      <TerminalDialog
-        open={compareOpen}
-        onOpenChange={setCompareOpen}
-        title="COMPARE RUNS"
-        subtitle="Two scenarios, one seed: what the response changed"
-        className="max-w-4xl"
-      >
-        <ComparePanel />
-      </TerminalDialog>
-    </DropdownMenu>
-  );
-}
-
 export function CommandBar({ mapFocused = false }: { mapFocused?: boolean } = {}) {
   const playing = useSandbox((s) => s.playing);
   const speed = useSandbox((s) => s.speed);
@@ -138,7 +52,6 @@ export function CommandBar({ mapFocused = false }: { mapFocused?: boolean } = {}
   const setSpeed = useSandbox((s) => s.setSpeed);
   const stepPrimary = useSandbox((s) => s.stepPrimary);
   const advanceToHorizon = useSandbox((s) => s.advanceToHorizon);
-  const openArchive = useSandbox((s) => s.openArchive);
   const arrivalQueue = useSandbox((s) => s.arrivalQueue);
   const dossierEvent = useSandbox((s) => s.dossierEvent);
   const scheduled = useSandbox((s) => s.threads.scheduled);
@@ -147,6 +60,8 @@ export function CommandBar({ mapFocused = false }: { mapFocused?: boolean } = {}
   const engineDay = useSandbox((s) => s.engine.day);
   const runEnd = useSandbox((s) => s.runEnd);
   const rewind = useSandbox((s) => s.rewind);
+  const interventions = useSandbox((s) => s.config.interventions);
+  const { condition } = useSituationReadout();
   const openEvent = events.find((entry) => eventKey(entry) === dossierEvent);
   const beat = nextBeat({
     ended: runEnd !== null,
@@ -156,8 +71,6 @@ export function CommandBar({ mapFocused = false }: { mapFocused?: boolean } = {}
     day,
     engineDay,
   });
-  const interventions = useSandbox((s) => s.config.interventions);
-  const { condition } = useSituationReadout();
   const next = nextHorizon({ day, interventions, scheduled, condition });
   const jumpDays = playing
     ? null
@@ -256,19 +169,8 @@ export function CommandBar({ mapFocused = false }: { mapFocused?: boolean } = {}
               </BracketButton>
             ))}
           </fieldset>
-          <BracketButton
-            variant="ghost"
-            size="sm"
-            className="hidden md:inline-flex"
-            aria-label="Archive"
-            onClick={() => openArchive()}
-          >
-            <Archive aria-hidden="true" />
-            <span className="hidden md:inline">Archive</span>
-          </BracketButton>
           <ControlsDialog />
           <KeycapSheet mapFocused={mapFocused} />
-          <RunMenu />
         </>
       }
     />

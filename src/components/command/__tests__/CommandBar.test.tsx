@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach } from "vitest";
 import { CommandBar } from "@/components/command/CommandBar";
@@ -134,28 +134,6 @@ it("holds the speed controls until autoplay is on", async () => {
   await userEvent.click(screen.getByRole("button", { name: /play autoplay/i }));
   expect(useSandbox.getState().playing).toBe(true);
   expect(screen.getByRole("button", { name: /speed 4/i })).toBeEnabled();
-});
-
-it("opens the archive and keeps the run menu wired", async () => {
-  render(<CommandBar />);
-  await userEvent.click(screen.getByRole("button", { name: /^archive$/i }));
-  expect(useSandbox.getState().archiveOpen).toBe(true);
-  const trigger = screen.getByRole("button", { name: /run menu/i });
-  trigger.focus();
-  await userEvent.keyboard("{Enter}");
-  expect(screen.getByRole("menuitem", { name: /about the model/i })).toBeInTheDocument();
-  expect(screen.getByRole("menuitem", { name: /debug log/i })).toBeInTheDocument();
-  expect(screen.getByRole("menuitem", { name: /compare runs/i })).toBeInTheDocument();
-});
-
-it("reopens the verdict from the run menu after the run ends", async () => {
-  useSandbox.setState({ runEnd: "horizon", verdictOpen: false });
-  render(<CommandBar />);
-  const trigger = screen.getByRole("button", { name: /run menu/i });
-  trigger.focus();
-  await userEvent.keyboard("{Enter}");
-  await userEvent.click(screen.getByRole("menuitem", { name: /run verdict/i }));
-  await waitFor(() => expect(useSandbox.getState().verdictOpen).toBe(true));
 });
 
 it("leaves the map level to the map chrome", () => {
