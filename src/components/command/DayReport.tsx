@@ -63,7 +63,7 @@ function Separator() {
 /**
  * The post-step resolution report: one hairline line under the forecast with
  * what the resolved day changed - the order or hold that advanced it, active
- * cases (delta then running total), hospitalised and dead deltas, the
+ * cases (delta then running total), hospitalized and dead deltas, the
  * transmissions that arrived and a dismiss action. The beat
  * wrapper owns the single polite live region; this report is never a modal and
  * never over the map.
@@ -89,14 +89,14 @@ export function DayReport() {
             reduced ? null : "kit-anim-slide beat-report",
           )}
         >
-          <span className="hud-meta hud-value shrink-0">{`T+${lastStep.day}`}</span>
+          <span className="hud-meta hud-value shrink-0">{`D${lastStep.day}`}</span>
           {lastStep.cause && (
             <>
               <Separator />
               <span className="flex items-center gap-1 whitespace-nowrap">
-                <span className="hud-meta hud-meta-sub">
-                  {lastStep.cause.kind === "order" ? "ORDER" : "HOLD"}
-                </span>
+                {lastStep.cause.kind === "order" && (
+                  <span className="hud-meta hud-meta-sub">ORDER</span>
+                )}
                 <span className="text-foreground">{lastStep.cause.label}</span>
               </span>
             </>

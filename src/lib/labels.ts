@@ -31,7 +31,7 @@ export const INTERVENTION_HINTS: Record<InterventionKind, string> = {
   bankHoliday:
     "Close the banks for 14 days. Withdrawals stop and cash pressure eases; branches and queues carry their own cost. 1933 lasted 9 days, Greece in 2015 about 21.",
   depositGuarantee:
-    "Insure deposits beyond the $250K limit so a run stops. No direct contact effect; it changes the banking cascade.",
+    "Insure deposits beyond the $250K limit so a run stops. No direct contact effect; it lowers cash pressure.",
   reassurance:
     "Speak to the city directly: it restores trust and eases strain, but does nothing about transmission on its own.",
   guardDeployment:
@@ -65,7 +65,7 @@ export const CONFIG_HINTS = {
   panicBehavior:
     "People reduce contacts on their own as deaths become visible, even without official measures.",
   trust:
-    "Trust in institutions, 0-1. The government reservoir is shown; moving this sets both government and public-health trust. Higher trust sustains adherence, and the research's slope roughly doubles at high trust.",
+    "Trust in institutions, 0-1. The government reservoir is shown; moving this sets both government and public-health trust. Higher trust sustains adherence, between 0.6x and 1.4x in the model.",
   adherenceDecay:
     "Long-running measures lose effect as people tire: about 30% of the impact every 4 weeks. Half-life is 54 days for most measures and shorter for the harshest. Masks and one-off vaccination hold.",
 } as const;
@@ -89,7 +89,7 @@ export const PRESET_HINTS: Record<PresetId, string> = {
     "Variola major: R0 4.5, 12-day incubation, 30% fatality, 40% hospitalized, 250 beds/100k.",
   mild: "A much milder pathogen, for experimenting with the controls.",
   "no-response": "Extrapolated, with agencies doing nothing. Compare against a response.",
-  aggressive: "Extrapolated, with the strongest agency ladder and minimal lag.",
+  aggressive: "Extrapolated, with the strongest agency ladder and half the response lag.",
   voluntary: "No measures: high trust and voluntary panic carry the response on their own.",
   cordon: "Hard lockdown from day 0, low trust, and the most aggressive automatic response.",
   "border-only": "International travel cut from day 0; no other measures.",

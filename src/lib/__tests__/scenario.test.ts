@@ -145,7 +145,7 @@ it("rejects a future schema version with a typed, helpful error", () => {
   expect(() => decodeShareCode(future)).toThrow(ShareCodeError);
   expect(() => decodeShareCode(future)).toThrow(/version/i);
   expect(() => decodeShareCode(future)).toThrow(/99/);
-  expect(() => decodeShareCode(future)).toThrow(/supported.*1/i);
+  expect(() => decodeShareCode(future)).toThrow(/update the terminal/i);
 });
 
 it("rejects corrupt payloads without crashing", () => {

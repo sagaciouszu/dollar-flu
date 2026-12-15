@@ -77,7 +77,7 @@ export interface SystemCallout {
 }
 
 const CALLOUT: Record<string, string> = {
-  stable: "Condition nominal.",
+  stable: "Condition stable.",
   strained: "Condition strained.",
   critical: "Condition critical.",
   imminent: "Collapse imminent.",
@@ -1046,13 +1046,13 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
               key: `hold-${eventId}-${resolutions.length}`,
               eventId,
               day: engine.day,
-              label: "NO ORDER",
+              label: "HELD",
             },
           ],
           selectedOrder: null,
         });
         commitConfig({ ...config, trustGovernment: trust, strain });
-        get().resolveAfterDecision({ kind: "hold", label: "NO ORDER" });
+        get().resolveAfterDecision({ kind: "hold", label: "HELD" });
       },
       setCompare: (a, b) => {
         debugLog.info("compare", "runs set", { a: a.seed, b: b.seed });

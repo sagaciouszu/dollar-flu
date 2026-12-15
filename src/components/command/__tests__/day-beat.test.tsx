@@ -70,20 +70,19 @@ it("resolves exactly one day after an order and names the order in the beat", ()
     label: "Close schools and universities",
   });
   render(<DayBeat />);
-  expect(screen.getByText(`T+${before + 1}`)).toBeInTheDocument();
+  expect(screen.getByText(`D${before + 1}`)).toBeInTheDocument();
   expect(screen.getByText("ORDER")).toBeInTheDocument();
   expect(screen.getByText("Close schools and universities")).toBeInTheDocument();
 });
 
-it("resolves one day after a hold and says no order was given", () => {
+it("resolves one day after a hold and says it was held", () => {
   act(() => {
     useSandbox.getState().holdEvent("e1");
   });
   expect(useSandbox.getState().day).toBe(1);
-  expect(useSandbox.getState().lastStep?.cause).toEqual({ kind: "hold", label: "NO ORDER" });
+  expect(useSandbox.getState().lastStep?.cause).toEqual({ kind: "hold", label: "HELD" });
   render(<DayBeat />);
-  expect(screen.getByText("HOLD")).toBeInTheDocument();
-  expect(screen.getByText("NO ORDER")).toBeInTheDocument();
+  expect(screen.getByText("HELD")).toBeInTheDocument();
 });
 
 it("does not step or open the beat while the clock is held", () => {

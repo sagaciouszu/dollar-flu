@@ -123,7 +123,7 @@ it("gates advance on a stamped decision, then names the next beat", () => {
 
 it("shows the date, day and speed controls", () => {
   render(<CommandBar />);
-  expect(screen.getByTestId("clock-day")).toHaveTextContent(/DAY/i);
+  expect(screen.getByTestId("clock-day")).toHaveTextContent(/^D\d+$/);
   expect(screen.getByRole("group", { name: /speed/i })).toBeInTheDocument();
 });
 

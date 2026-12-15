@@ -22,10 +22,6 @@ export class ShareCodeError extends Error {
   }
 }
 
-function supportedVersions(targetVersion: number = CURRENT_VERSION): string {
-  return Array.from({ length: targetVersion }, (_, index) => index + 1).join(", ");
-}
-
 export function migrateSharePayload(
   payload: SharePayload,
   targetVersion: number = CURRENT_VERSION,
@@ -37,7 +33,7 @@ export function migrateSharePayload(
   }
   if (version > targetVersion) {
     throw new ShareCodeError(
-      `Unsupported share code version: ${version} (supported: ${supportedVersions(targetVersion)})`,
+      `This share code is from a newer version of the terminal (code ${version}). Update the terminal and try again.`,
     );
   }
   let migrated = payload;
@@ -45,7 +41,7 @@ export function migrateSharePayload(
     const migrate = migrations[from];
     if (!migrate) {
       throw new ShareCodeError(
-        `No migration from share code version ${from} (supported: ${supportedVersions(targetVersion)})`,
+        `This share code cannot be read by this terminal (code ${from}). Ask the sender for a fresh code.`,
       );
     }
     migrated = migrate(migrated);

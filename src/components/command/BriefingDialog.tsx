@@ -42,7 +42,7 @@ const SECTIONS: Section[] = [
     title: "The four pressures",
     items: [
       {
-        label: "Hospitals",
+        label: "Beds",
         text: "Full beds kill. A surge adds beds; contact measures slow the wave. Do not confuse the two, and do not let anyone else.",
       },
       {

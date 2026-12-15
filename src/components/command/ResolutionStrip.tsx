@@ -91,12 +91,12 @@ export function ResolutionStrip() {
           className="hud-meta h-auto max-w-full flex-wrap self-start whitespace-normal text-left"
           onClick={stepPrimary}
         >
-          NO QUEUED RESOLUTIONS <span aria-hidden="true">{"//"}</span> ADVANCE DAY
+          NO PROJECTED RESOLUTIONS <span aria-hidden="true">{"//"}</span> ADVANCE DAY
         </BracketButton>
       ) : (
         <>
           <div className="flex min-w-0 items-start gap-2">
-            <span className="hud-meta hud-value shrink-0 pt-1">{`NEXT DAY // ${items.length} QUEUED`}</span>
+            <span className="hud-meta hud-value shrink-0 pt-1">{`NEXT DAY // ${items.length} PROJECTED`}</span>
             <ol
               ref={listRef}
               aria-label="Queued resolutions"

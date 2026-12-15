@@ -108,7 +108,7 @@ export function CommandBar({ mapFocused = false }: { mapFocused?: boolean } = {}
               data-testid="clock-day"
               className="hud-glow font-data text-lg whitespace-nowrap tabular-nums text-primary sm:text-xl"
             >
-              DAY {String(day).padStart(3, "0")}
+              D{day}
             </span>
             <span className="hidden font-data text-xs text-muted-foreground sm:inline">
               {dateFor(config.startDate, day)}

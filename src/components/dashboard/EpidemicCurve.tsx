@@ -246,7 +246,7 @@ export function EpidemicCurve() {
           NOW D{latest?.day ?? 0} · {formatCompact(latest?.active ?? 0)} ACTIVE
         </span>
         <span>
-          BEDS {formatCompact(capacity)} · {formatCompact(latest?.hospitalized ?? 0)} HOSP
+          BEDS {formatCompact(capacity)} · {formatCompact(latest?.hospitalized ?? 0)} HOSPITALIZED
         </span>
         <span>DEATHS {formatCompact(latest?.deaths ?? 0)}</span>
       </div>

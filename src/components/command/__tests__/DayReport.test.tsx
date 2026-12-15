@@ -60,7 +60,7 @@ it("words every sign, names the order and shows the next horizon", () => {
   render(<DayReport />);
   const step = useSandbox.getState().lastStep;
   expect(step).not.toBeNull();
-  expect(screen.getByText(`T+${step?.day}`)).toBeInTheDocument();
+  expect(screen.getByText(`D${step?.day}`)).toBeInTheDocument();
   expect(screen.getByText("ORDER")).toBeInTheDocument();
   expect(screen.getByText("Close schools and universities")).toBeInTheDocument();
   expect(screen.getAllByText(/^(UP|DOWN|FLAT)$/).length).toBeGreaterThan(0);

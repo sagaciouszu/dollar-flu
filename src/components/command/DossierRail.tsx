@@ -238,7 +238,7 @@ export function InboxPanel({ idPrefix = "inbox" }: { idPrefix?: string } = {}) {
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <span className="hud-title text-sm font-semibold">{event.title}</span>
                     <span className="font-data text-xs uppercase tracking-widest text-muted-foreground">
-                      DAY {event.day}
+                      D{event.day}
                     </span>
                     {event.attribution && (
                       <span className="font-data text-xs uppercase tracking-widest text-muted-foreground">

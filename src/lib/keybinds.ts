@@ -28,7 +28,7 @@ export function keybindsFor({
     ? [
         { key: "1-3", label: "SELECT ORDER" },
         { key: "ENTER", label: "ISSUE / HOLD" },
-        { key: "0", label: "HOLD · NO ORDER" },
+        { key: "0", label: "HOLD" },
       ]
     : [{ key: "1-4", label: "SPEED" }];
   return [

@@ -13,7 +13,8 @@ it("renders the SHD fault readout instead of a blank page", () => {
     </CommandErrorBoundary>,
   );
   expect(screen.getByRole("alert")).toHaveTextContent(/SIGNAL LOST/i);
-  expect(screen.getByRole("alert")).toHaveTextContent(/engine offline/);
+  expect(screen.getByRole("alert")).toHaveTextContent(/fault code UI-01/i);
+  expect(screen.getByRole("alert")).not.toHaveTextContent(/engine offline/i);
   expect(screen.getByRole("button", { name: /reload terminal/i })).toBeInTheDocument();
   spy.mockRestore();
 });

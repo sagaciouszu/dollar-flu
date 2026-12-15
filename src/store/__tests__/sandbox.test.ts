@@ -742,7 +742,7 @@ it("advances one day after a hold", () => {
   const store = createSandboxStore({ seed: () => 7 });
   store.getState().holdEvent("e1");
   expect(store.getState().day).toBe(1);
-  expect(store.getState().lastStep?.cause).toEqual({ kind: "hold", label: "NO ORDER" });
+  expect(store.getState().lastStep?.cause).toEqual({ kind: "hold", label: "HELD" });
 });
 
 it("holds the post-decision step until the clock is released", () => {

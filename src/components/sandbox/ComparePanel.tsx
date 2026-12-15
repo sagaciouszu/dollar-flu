@@ -172,7 +172,8 @@ export function ComparePanel() {
         },
       );
       workerRef.current.addEventListener("error", (event) => {
-        setError(event.message || "The comparison failed.");
+        console.error("Compare worker failed", event.message);
+        setError("The comparison failed. Run it again.");
         setRunning(false);
       });
     }

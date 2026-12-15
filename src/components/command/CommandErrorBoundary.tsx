@@ -42,7 +42,7 @@ export class CommandErrorBoundary extends Component<Props, State> {
           The terminal stopped rendering. Reload restores the interface.
         </p>
         <p className="max-w-prose font-data text-xs normal-case tracking-normal text-muted-foreground/70">
-          Fault: {error.message}
+          Fault code UI-01. Details are in the browser console.
         </p>
         <BracketButton variant="bracket" size="sm" onClick={() => window.location.reload()}>
           Reload terminal

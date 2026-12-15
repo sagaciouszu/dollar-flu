@@ -1,10 +1,10 @@
 /** Plain-language explanations shared by every status readout. */
 export const HINTS = {
   condition:
-    "What state the run is in: stable, strained, critical, collapse imminent or collapsed. It watches beds, trust, strain and cash, and counts the days until the next limit is crossed.",
+    "What state the run is in: stable, strained, critical, collapse imminent or collapsed. It watches beds, trust, strain and cash, and projects days to failure from the bed trend.",
   beds: "How full the hospitals are. Over 100% means care is overwhelmed and more people die. Under 80% leaves room to absorb a surge.",
   trust:
-    "How much people trust the agency. Low trust means fewer people follow orders: closures work less, and vaccination and isolation are refused more. Government trust governs closures; public-health trust governs medical measures. The lower one limits you.",
+    "How much people trust the agency. Low trust means fewer people follow orders: closures work less, and vaccination and isolation are refused more. Government trust governs closures and compulsory orders; public-health trust governs voluntary vaccination and isolation. The lower one limits you.",
   strain:
     "The social cost of restrictions. The longer and harsher they run, the higher it climbs: protests, court challenges and people ignoring orders follow.",
   cash: "Why cash is on the board: the release came through money, and a growing outbreak contaminates it. Deaths, distrust and strain raise cash pressure, and higher pressure means more fomite infection while cases are present. A bank holiday or a deposit guarantee relieves it.",

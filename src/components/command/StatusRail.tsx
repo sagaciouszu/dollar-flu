@@ -130,9 +130,7 @@ export function StatusRail() {
         <InfoTip hint={HINTS.condition} side="left">
           <span className="hud-meta hud-meta-sub">Status</span>
         </InfoTip>
-        <span className="font-data text-xs tabular-nums text-muted-foreground">
-          {day > 0 ? `DAY ${String(day).padStart(3, "0")}` : "DAY ZERO"}
-        </span>
+        <span className="font-data text-xs tabular-nums text-muted-foreground">{`D${day}`}</span>
       </div>
       <ConditionInstrument condition={condition} />
       <HorizonInstrument />

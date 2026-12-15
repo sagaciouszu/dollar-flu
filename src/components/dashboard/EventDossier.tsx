@@ -1,12 +1,13 @@
 import type { ReactNode } from "react";
 import { ChevronLeft, ChevronRight, Play, X } from "@/components/shd/icons";
 import { BracketButton, Dossier, Prose, StatLine, TextLink } from "@/components/shd/kit";
+import { SEVERITY_META } from "@/components/shd/kit/TransmissionFeed";
 import { eventKey } from "@/lib/event-key";
 import { levelForRegion } from "@/lib/regions";
 import { type ResourceConcept, ResourceGlyph, statConcept } from "@/lib/resource-glyphs";
 import { archiveById } from "@/sim/model/archive";
 import type { EventRecord, EventSeverity } from "@/sim/types";
-import { useSandbox } from "@/store/sandbox";
+import { PATCH_TREE, useSandbox } from "@/store/sandbox";
 import { EndingBeat, FileRecord, IssueBar, NowBracket, OrderLadder } from "./LiveBeat";
 
 const ASSESSMENT: Record<EventSeverity, string> = {
@@ -100,14 +101,10 @@ export function DossierBody({
   const breadcrumb = event.topic;
   // Turning points are marked in-world as priority traffic, not labelled as plot.
   const pivotal = (event.actions?.length ?? 0) > 0 || PIVOTAL_IDS.has(event.id);
-  const meta =
-    "D" +
-    event.day +
-    " · " +
-    event.severity +
-    " · " +
-    (event.patch ?? "aggregate") +
-    (pivotal ? " · PRIORITY" : "");
+  const place = event.patch
+    ? (PATCH_TREE.nodes.get(event.patch)?.name ?? event.patch)
+    : "aggregate";
+  const meta = `D${event.day} · ${SEVERITY_META[event.severity].word} · ${place}${pivotal ? " · PRIORITY" : ""}`;
   const attribution = breadcrumb || event.attribution || undefined;
   const archiveEntry = event.archiveId ? archiveById(event.archiveId) : undefined;
   // One glyph per concept: a dossier that names the same pressure twice
