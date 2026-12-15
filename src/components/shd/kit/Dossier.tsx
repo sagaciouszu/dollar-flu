@@ -11,6 +11,11 @@ export interface DossierProps {
   actions?: ReactNode;
   children: ReactNode;
   className?: string;
+  /**
+   * The card state triad from the Rogue kit: active is one accent rule,
+   * inactive is the opacity ladder, and each is named for assistive tech.
+   */
+  state?: "normal" | "active" | "inactive";
 }
 
 /**
@@ -28,9 +33,21 @@ export function Dossier({
   actions,
   children,
   className,
+  state = "normal",
 }: DossierProps) {
+  const stateWord = state === "active" ? "Active" : state === "inactive" ? "Inactive" : null;
   return (
-    <section className={cn("flex min-w-0 flex-col gap-3", className)}>
+    <section
+      data-state={state === "normal" ? undefined : state}
+      aria-current={state === "active" ? "true" : undefined}
+      className={cn(
+        "flex min-w-0 flex-col gap-3",
+        state === "active" && "border-l-2 border-primary pl-2",
+        state === "inactive" && "opacity-50",
+        className,
+      )}
+    >
+      {stateWord && <span className="sr-only">{stateWord}</span>}
       <div className="flex min-w-0 flex-col gap-1">
         <h2
           id={titleId}
