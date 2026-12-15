@@ -3,45 +3,31 @@ import { KeycapSheet } from "@/components/command/KeycapSheet";
 import { RunMenu } from "@/components/command/OperationsDeck";
 import { ShiftClock } from "@/components/command/ShiftClock";
 import { ControlsDialog } from "@/components/sandbox/ControlsDialog";
-import { ArrowRight, Pause, Play, SkipBack } from "@/components/shd/icons";
-import { BracketButton, Keycap, CommandBar as KitCommandBar } from "@/components/shd/kit";
+import { Pause, Play, SkipBack } from "@/components/shd/icons";
+import { BracketButton, CommandBar as KitCommandBar } from "@/components/shd/kit";
 import { appConfig } from "@/config/app";
 import { eventKey } from "@/lib/event-key";
 import { nextHorizon } from "@/lib/horizon";
 import { nextBeat } from "@/lib/live-beat";
 import { horizonJumpDays } from "@/lib/pacing";
+import { HORIZON_DAYS } from "@/sim/interventions";
 import { type Speed, useSandbox } from "@/store/sandbox";
+import { useWatch } from "@/store/watch";
 
 const SPEEDS: Speed[] = [1, 4, 16, 64];
 
-const dateFormatter = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "numeric",
-  year: "numeric",
-  timeZone: "UTC",
-});
-
-function dateFor(startDate: string, day: number): string {
-  const date = new Date(`${startDate}T00:00:00Z`);
-  date.setUTCDate(date.getUTCDate() + day);
-  return dateFormatter.format(date);
-}
-
 /**
- * The console header: brand and the watch's sub-line, the case number, the
- * condition chip and the shift clock, then the day, the one advance control and
- * the playback cluster. The clock is the shift's face; the day count is data.
+ * The console header: the watch's identity, the condition, the head's stamp
+ * and chapter, the year line and the shift face, with the playback cluster.
+ * The advance control lives in the hour gate; the bar keeps the clock.
  */
 export function CommandBar({ mapFocused = false }: { mapFocused?: boolean } = {}) {
   const playing = useSandbox((s) => s.playing);
   const speed = useSandbox((s) => s.speed);
   const day = useSandbox((s) => s.day);
-  const seed = useSandbox((s) => s.config.seed);
-  const config = useSandbox((s) => s.config);
   const play = useSandbox((s) => s.play);
   const pause = useSandbox((s) => s.pause);
   const setSpeed = useSandbox((s) => s.setSpeed);
-  const stepPrimary = useSandbox((s) => s.stepPrimary);
   const advanceToHorizon = useSandbox((s) => s.advanceToHorizon);
   const arrivalQueue = useSandbox((s) => s.arrivalQueue);
   const dossierEvent = useSandbox((s) => s.dossierEvent);
@@ -52,6 +38,7 @@ export function CommandBar({ mapFocused = false }: { mapFocused?: boolean } = {}
   const runEnd = useSandbox((s) => s.runEnd);
   const rewind = useSandbox((s) => s.rewind);
   const interventions = useSandbox((s) => s.config.interventions);
+  const hour = useWatch((s) => s.hour);
   const { condition } = useSituationReadout();
   const openEvent = events.find((entry) => eventKey(entry) === dossierEvent);
   const beat = nextBeat({
@@ -69,101 +56,91 @@ export function CommandBar({ mapFocused = false }: { mapFocused?: boolean } = {}
         queued: arrivalQueue.length + (dossierEvent === null ? 0 : 1),
         nextDays: next?.days ?? null,
       });
+  const chapter =
+    events
+      .filter((entry) => entry.chapter !== undefined && entry.day <= day)
+      .sort((a, b) => a.day - b.day)
+      .at(-1)?.chapter ?? "THE WATCH";
+  const stamp = `${String(hour).padStart(2, "0")}:00`;
 
   return (
     <KitCommandBar
-      className="watch-bar shrink-0"
+      className="wl-bar shrink-0"
       left={
-        <div className="flex min-w-0 flex-col">
-          <h1 className="hud-meta leading-none">
-            SHD
-            <span className="px-1">{"//"}</span>
-            ISAC
-          </h1>
-          <span className="mt-px block font-data text-xs tracking-[0.1em] text-muted-foreground uppercase">
-            {appConfig.name} · Watch desk
+        <div className="wl-brand">
+          <span className="wl-mark">
+            SHD <b>{"//"}</b> ISAC
           </span>
+          <span className="wl-name">{appConfig.name}</span>
         </div>
       }
       center={
-        <div
-          data-readout="condition"
-          className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 md:gap-x-4"
-        >
-          <span className="hidden font-data text-xs tracking-[0.08em] text-muted-foreground md:inline">
-            CASE {seed}
-          </span>
+        <div data-readout="condition" className="wl-bar-centre">
           <ConditionChip focused={mapFocused} />
+          <span className="wl-dayline">
+            <b data-testid="clock-day">D{day}</b>
+            <span>{stamp}</span>
+            <span className="wl-chapter">{chapter.toUpperCase()}</span>
+          </span>
           <ShiftClock />
         </div>
       }
       right={
         <>
-          <div className="flex shrink-0 items-baseline gap-2">
-            <span
-              data-testid="clock-day"
-              className="font-data text-sm whitespace-nowrap tabular-nums text-muted-foreground"
-            >
-              D{day}
+          <span className="wl-yearline hidden sm:inline-flex">
+            <b>{Math.max(0, HORIZON_DAYS - day)} DAYS LEFT</b>
+            <span>
+              D{day} / D{HORIZON_DAYS}
             </span>
-            <span className="hidden font-data text-xs text-muted-foreground sm:inline">
-              {dateFor(config.startDate, day)}
-            </span>
-          </div>
-          <BracketButton
-            variant="bracket"
-            size="sm"
-            aria-label={beat.kind === "rewind" ? "Rewind the run" : "Advance day"}
-            disabled={beat.disabled}
-            onClick={beat.kind === "rewind" ? rewind : stepPrimary}
-          >
-            {beat.kind === "rewind" ? (
-              <SkipBack aria-hidden="true" />
-            ) : (
-              <ArrowRight aria-hidden="true" />
+          </span>
+          <div className="wl-controls">
+            {beat.kind === "rewind" && (
+              <BracketButton
+                variant="bracket"
+                size="sm"
+                aria-label="Rewind the run"
+                disabled={beat.disabled}
+                onClick={rewind}
+              >
+                <SkipBack aria-hidden="true" />
+                <span className="hidden xl:inline">REWIND</span>
+              </BracketButton>
             )}
-            <span className="hidden sm:inline">{beat.label.toUpperCase()}</span>
-            <Keycap className="hidden sm:inline">SPACE</Keycap>
-          </BracketButton>
-          {jumpDays !== null && (
+            {jumpDays !== null && (
+              <BracketButton
+                variant="ghost"
+                size="sm"
+                className="hidden xl:inline-flex"
+                aria-label={`Jump to next horizon in ${jumpDays} days`}
+                onClick={() => advanceToHorizon(jumpDays)}
+              >
+                <span>JUMP</span>
+                <span className="tabular-nums">{jumpDays}D</span>
+              </BracketButton>
+            )}
             <BracketButton
               variant="ghost"
               size="sm"
-              aria-label={`Jump to next horizon in ${jumpDays} days`}
-              onClick={() => advanceToHorizon(jumpDays)}
+              aria-label={playing ? "Pause autoplay" : "Play autoplay"}
+              aria-pressed={playing}
+              onClick={playing ? pause : play}
             >
-              <span className="hidden sm:inline">JUMP</span>
-              <span className="tabular-nums">{jumpDays}D</span>
+              {playing ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
             </BracketButton>
-          )}
-          <BracketButton
-            variant="ghost"
-            size="sm"
-            aria-label={playing ? "Pause autoplay" : "Play autoplay"}
-            aria-pressed={playing}
-            onClick={playing ? pause : play}
-          >
-            {playing ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
-          </BracketButton>
-          <fieldset aria-label="Speed" className="m-0 hidden items-center border-0 p-0 md:flex">
-            {SPEEDS.map((option) => (
-              <BracketButton
-                key={option}
-                variant="ghost"
-                size="sm"
-                aria-pressed={speed === option}
-                aria-label={`Speed ${option}×`}
-                disabled={!playing}
-                className={speed === option ? "text-primary" : "text-muted-foreground"}
-                onClick={() => setSpeed(option)}
-              >
-                {option}×
-              </BracketButton>
-            ))}
-          </fieldset>
-          <ControlsDialog />
-          <KeycapSheet mapFocused={mapFocused} />
-          <RunMenu label="···" />
+            <BracketButton
+              variant="ghost"
+              size="sm"
+              aria-label={`Speed ${speed}×`}
+              disabled={!playing}
+              className="tabular-nums"
+              onClick={() => setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length] ?? 1)}
+            >
+              {speed}×
+            </BracketButton>
+            <ControlsDialog />
+            <KeycapSheet mapFocused={mapFocused} />
+            <RunMenu label="···" />
+          </div>
         </>
       }
     />

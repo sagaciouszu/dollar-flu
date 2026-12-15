@@ -1,19 +1,22 @@
 import { useEffect, useRef, useState } from "react";
-import { AgingStrip, AgingTray, useSlips } from "@/components/command/AgingTray";
+import { AgingTray, useSlips } from "@/components/command/AgingTray";
 import { BriefingDialog } from "@/components/command/BriefingDialog";
 import { CommandBar } from "@/components/command/CommandBar";
 import { CommandErrorBoundary } from "@/components/command/CommandErrorBoundary";
 import { CommandShell } from "@/components/command/CommandShell";
 import { useSituationReadout } from "@/components/command/ConditionInstrument";
-import { DayBeat } from "@/components/command/DayReport";
+import { DayBeat, DayReportPage } from "@/components/command/DayReport";
+import { HourGate } from "@/components/command/HourGate";
 import { MapStage } from "@/components/command/MapStage";
+import { ReturnPage } from "@/components/command/ReturnPage";
 import { RunVerdict } from "@/components/command/RunVerdict";
 import { SessionTape } from "@/components/command/SessionTape";
 import { StatusRail } from "@/components/command/StatusRail";
 import { ThemeShift } from "@/components/command/ThemeShift";
 import { useAudioEffects } from "@/components/command/useAudioEffects";
+import { YearRuler } from "@/components/command/YearRuler";
 import { ArchiveOverlay } from "@/components/dashboard/ArchiveOverlay";
-import { EventHero, ResolutionMemo } from "@/components/dashboard/EventDossier";
+import { DecisionBank, EventHero, ResolutionMemo } from "@/components/dashboard/EventDossier";
 import { BracketButton, HudOverlay, isKitRoute, KeycapBar, KitGallery } from "@/components/shd/kit";
 import { Toaster } from "@/components/ui/sonner";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -32,6 +35,7 @@ import { activeOf } from "@/sim/aggregate";
 import { HORIZON_DAYS } from "@/sim/interventions";
 import type { Level } from "@/sim/types";
 import { PATCH_TREE, useSandbox } from "@/store/sandbox";
+import { useWatch } from "@/store/watch";
 
 const isLevel = (value: number): value is Level => value === 0 || value === 1 || value === 2;
 
@@ -95,6 +99,8 @@ function AppShell() {
   const dossierEventId = useSandbox((s) => s.dossierEvent);
   const runEnd = useSandbox((s) => s.runEnd);
   const runEvents = useSandbox((s) => s.events);
+  const reportDay = useWatch((s) => s.reportDay);
+  const watchView = useWatch((s) => s.view);
   // With a decision open, 1-3 are orders and 4 is the only speed key left.
   const dossierRecord = dossierEventId
     ? runEvents.find((entry) => eventKey(entry) === dossierEventId)
@@ -149,6 +155,7 @@ function AppShell() {
       const state = useSandbox.getState();
       if (event.key === "Escape") {
         if (state.archiveOpen) state.closeArchive();
+        else if (useWatch.getState().view.kind === "return") useWatch.getState().closeReturn();
         else if (state.dossierEvent) state.closeDossier();
         else if (document.querySelector("[role=dialog]")) return;
         else if (mapFocusedRef.current) setMapFocused(false);
@@ -164,26 +171,20 @@ function AppShell() {
       ) {
         return;
       }
-      // A decision with orders is stamped before the day can move: the gate
-      // the advance control shows is the same gate the keys obey.
-      const openEvent = state.dossierEvent
-        ? state.events.find((entry) => eventKey(entry) === state.dossierEvent)
-        : undefined;
-      const gated =
-        openEvent !== undefined &&
-        (openEvent.actions?.length ?? 0) > 0 &&
-        !state.resolutions.some((entry) => entry.eventId === openEvent.id);
+      const watch = useWatch.getState();
+      const head = state.day * 24 + watch.hour;
+      const scrub = (delta: number): void => {
+        watch.scrubTo(head + delta);
+      };
       if (event.key === " ") {
         event.preventDefault();
-        // An open decision owns Space: it resolves the day once stamped.
-        // With no decision open, Space holds the clock and resumes it.
-        if (state.dossierEvent) {
-          if (!gated) state.stepPrimary();
-        } else if (state.playing) state.hold();
-        else state.play();
-      } else if (event.key === "ArrowRight") {
+        // Space walks the watch line; a running clock is held first.
+        if (state.playing) state.hold();
+        else watch.walk();
+      } else if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
         event.preventDefault();
-        if (!gated) state.stepPrimary();
+        const direction = event.key === "ArrowRight" ? 1 : -1;
+        scrub(direction * (event.shiftKey ? 24 : 1));
       } else if (event.key === "Enter") {
         const dossier = state.dossierEvent
           ? state.events.find((entry) => eventKey(entry) === state.dossierEvent)
@@ -268,14 +269,22 @@ function AppShell() {
       <RunVerdict />
       <CommandShell
         focused={mapFocused}
-        bar={
-          <>
-            <CommandBar mapFocused={mapFocused} />
-            <AgingStrip className="board:hidden" />
-          </>
+        bar={<CommandBar mapFocused={mapFocused} />}
+        ruler={<YearRuler />}
+        tray={<AgingTray />}
+        gate={<HourGate />}
+        file={
+          reportDay !== null ? (
+            <DayReportPage day={reportDay} />
+          ) : watchView.kind === "return" ? (
+            <ReturnPage returnKey={watchView.key} cause={watchView.cause} />
+          ) : dossierRecord ? (
+            <EventHero event={dossierRecord} showDecisions={false} />
+          ) : (
+            <IdleBay />
+          )
         }
-        bay={dossierRecord ? <EventHero event={dossierRecord} /> : <IdleBay />}
-        tray={<AgingTray className="border-t border-border" />}
+        orders={dossierRecord && reportDay === null ? <DecisionBank event={dossierRecord} /> : null}
         scope={
           <ScopeSection
             compact={dossierRecord !== undefined}
@@ -283,13 +292,13 @@ function AppShell() {
             onToggleFocus={() => setMapFocused((value) => !value)}
           />
         }
+        instruments={<StatusRail />}
         tape={
           <div className="flex min-h-0 flex-1 flex-col">
             <DayBeat />
             <SessionTape />
           </div>
         }
-        rail={<StatusRail />}
         keys={
           <KeycapBar
             className="mt-auto hidden shrink-0 sm:flex"

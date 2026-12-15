@@ -397,14 +397,17 @@ export function ResolutionMemo({
  * the order bank docked above the issue bar, and the memo once an order is
  * stamped. The page is the work; the dock keeps the decision in view.
  */
-export function EventHero({ event }: { event: EventRecord }) {
-  const resolutions = useSandbox((s) => s.resolutions);
-  const scheduled = useSandbox((s) => s.threads.scheduled);
+export function EventHero({
+  event,
+  showDecisions = true,
+}: {
+  event: EventRecord;
+  /** The board composes the decision bank as its own slot; a whole bay keeps it inline. */
+  showDecisions?: boolean;
+}) {
   const day = useSandbox((s) => s.day);
   const events = useSandbox((s) => s.events);
   const slips = useSlips();
-  const resolution = resolutions.find((entry) => entry.eventId === event.id);
-  const returns = scheduled.filter((entry) => entry.dueDay >= day).slice(0, 4);
   const queue = slips.filter((slip) => slip.disposition !== "ISSUED").length;
   const index = events
     .filter((entry) => entry.day <= day && entry.level <= event.level)
@@ -447,17 +450,33 @@ export function EventHero({ event }: { event: EventRecord }) {
           <EvidencePlate event={event} />
         </aside>
       </div>
-      <div className="bay-dock">
-        {resolution !== undefined && <ResolutionMemo resolution={resolution} returns={returns} />}
-        <section
-          aria-label="Orders"
-          data-testid="orders-block"
-          data-readout="orders"
-          className="flex flex-col"
-        >
-          <OrderLadder event={event} />
-        </section>
-      </div>
+      {showDecisions && <DecisionBank event={event} />}
+    </div>
+  );
+}
+
+/**
+ * The decision bank for one file: the issued memo, the order ladder with its
+ * telegraph and the issue control. At board width it opens the right rail; on
+ * narrower screens it follows the file, with the issue control pinned.
+ */
+export function DecisionBank({ event }: { event: EventRecord }) {
+  const resolutions = useSandbox((s) => s.resolutions);
+  const scheduled = useSandbox((s) => s.threads.scheduled);
+  const day = useSandbox((s) => s.day);
+  const resolution = resolutions.find((entry) => entry.eventId === event.id);
+  const returns = scheduled.filter((entry) => entry.dueDay >= day).slice(0, 4);
+  return (
+    <div data-decisions className="flex min-w-0 flex-col">
+      {resolution !== undefined && <ResolutionMemo resolution={resolution} returns={returns} />}
+      <section
+        aria-label="Orders"
+        data-testid="orders-block"
+        data-readout="orders"
+        className="flex flex-col"
+      >
+        <OrderLadder event={event} />
+      </section>
       <div className="bay-issue">
         <IssueBar event={event} />
       </div>

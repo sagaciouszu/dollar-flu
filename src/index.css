@@ -3,6 +3,7 @@
 @import "shadcn/tailwind.css";
 @import "@fontsource/chakra-petch/400.css";
 @import "@fontsource/chakra-petch/500.css";
+@import "./watch-line.css";
 
 /* Borda - the SHD typeface, supplied as local webfonts. */
 @font-face {

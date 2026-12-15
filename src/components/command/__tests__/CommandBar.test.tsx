@@ -5,7 +5,6 @@ import { CommandBar } from "@/components/command/CommandBar";
 import { INTERRUPT_BUDGET_KEY } from "@/lib/settings";
 import { DEFAULT_INTERRUPT_BUDGET } from "@/lib/triage";
 import { PRESETS } from "@/sim/presets";
-import type { EventRecord } from "@/sim/types";
 import { useSandbox } from "@/store/sandbox";
 
 beforeEach(() => {
@@ -20,111 +19,20 @@ beforeEach(() => {
   });
 });
 
-it("steps the day from the primary control", async () => {
-  render(<CommandBar />);
-  const before = screen.getByTestId("clock-day").textContent;
-  await userEvent.click(screen.getByRole("button", { name: /advance day/i }));
-  expect(screen.getByTestId("clock-day").textContent).not.toBe(before);
-});
-
-it("holds autoplay when the primary control advances the day", async () => {
+it("keeps the advance in the hour gate and offers rewind when the run ends", () => {
   useSandbox.getState().start(PRESETS.canon);
-  // Auto-pause is covered in the store tests; off here, only the step control
-  // itself can stop the clock.
-  useSandbox.setState({ playing: true, autoPause: false });
   render(<CommandBar />);
-  const before = useSandbox.getState().day;
-  await userEvent.click(screen.getByRole("button", { name: /advance day/i }));
-  expect(useSandbox.getState().playing).toBe(false);
-  expect(useSandbox.getState().day).toBe(before + 1);
-  useSandbox.setState({ autoPause: true });
-});
-
-it("gates advance on a stamped decision, then names the next beat", () => {
-  useSandbox.getState().start(PRESETS.canon);
-  const event: EventRecord = {
-    id: "gate-event",
-    day: 0,
-    level: 2,
-    title: "ER overwhelmed",
-    body: "",
-    severity: "danger",
-    actions: ["surge-beds"],
-  };
-  useSandbox.setState({
-    events: [event],
-    dossierEvent: "gate-event",
-    day: 0,
-    resolutions: [],
-  });
-  render(<CommandBar />);
-  const advance = screen.getByRole("button", { name: /advance day/i });
-  expect(advance).toBeDisabled();
-
-  act(() =>
-    useSandbox.setState({
-      resolutions: [
-        {
-          kind: "order",
-          key: "gate-order",
-          directiveId: "surge-beds",
-          day: 0,
-          level: 2,
-          label: "Surge hospital beds",
-          eventId: "gate-event",
-          trustTarget: "publicHealth",
-        },
-      ],
-    }),
-  );
-  const stamped = screen.getByRole("button", { name: /advance day/i });
-  console.log(
-    "STAMPED TEXT",
-    JSON.stringify(stamped.textContent),
-    "RES",
-    JSON.stringify(useSandbox.getState().resolutions.map((r) => ({ d: r.day, id: r.eventId }))),
-    "ENGINE",
-    useSandbox.getState().engine.day,
-  );
-  expect(stamped).toBeEnabled();
-  expect(stamped).toHaveTextContent(/ADVANCE · SWEEP D1/);
-
-  act(() => {
-    useSandbox.getState().engine.runTo(1);
-    useSandbox.setState({
-      day: 1,
-      threads: {
-        ...useSandbox.getState().threads,
-        scheduled: [
-          {
-            id: "gate-follow",
-            dueDay: 9,
-            flagId: "gate-flag",
-            title: "The ward writes back",
-            body: "",
-            severity: "info",
-            level: 2,
-          },
-        ],
-      },
-    });
-  });
-  expect(screen.getByRole("button", { name: /advance day/i })).toHaveTextContent(/ADVANCE · D9/);
-
+  // The gate owns advancing now; the bar's primary control is the rewind.
+  expect(screen.queryByRole("button", { name: /advance day/i })).not.toBeInTheDocument();
   act(() => useSandbox.setState({ runEnd: "horizon" }));
   expect(screen.getByRole("button", { name: /rewind the run/i })).toHaveTextContent(/REWIND/);
-  useSandbox.setState({
-    runEnd: null,
-    dossierEvent: null,
-    resolutions: [],
-    threads: { ...useSandbox.getState().threads, scheduled: [] },
-  });
+  useSandbox.setState({ runEnd: null });
 });
 
-it("shows the date, day and speed controls", () => {
+it("shows the day and the speed control", () => {
   render(<CommandBar />);
   expect(screen.getByTestId("clock-day")).toHaveTextContent(/^D\d+$/);
-  expect(screen.getByRole("group", { name: /speed/i })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /speed \d/i })).toBeInTheDocument();
 });
 
 it("holds the speed controls until autoplay is on", async () => {

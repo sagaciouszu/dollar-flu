@@ -16,11 +16,14 @@ function shell() {
   return (
     <CommandShell
       bar={<div />}
-      bay={<div />}
+      ruler={<div />}
       tray={<div />}
+      gate={<div />}
+      file={<div />}
+      orders={<div />}
       scope={<div />}
+      instruments={<div />}
       tape={<div />}
-      rail={<div />}
       keys={<div />}
     />
   );
@@ -161,17 +164,19 @@ it("hides the bar condition chip at the board breakpoint while the status rail i
   expect(screen.getByTestId("condition-chip").className).toContain("min-[600px]:hidden");
 });
 
-it("puts the three-column board at the 1008px board breakpoint", () => {
+it("puts the two-column watch line at the 1008px board breakpoint", () => {
   // The breakpoint value only exists in the stylesheet; everything else is
   // asserted on what renders.
-  const css = readFileSync("src/index.css", "utf8");
+  const css = readFileSync("src/index.css", "utf8") + readFileSync("src/watch-line.css", "utf8");
   expect(css).toMatch(/--breakpoint-board:\s*1008px/);
   render(shell());
   const main = document.querySelector("main#main");
-  expect(main?.className).toContain("watch-floor");
-  // The console's three columns are declared in the stylesheet at the board
-  // breakpoint: rail, body, bay.
-  expect(css).toMatch(/@media \(min-width: 1008px\)[\s\S]*grid-template-columns: 160px/);
+  expect(main?.className).toContain("wl-deck");
+  // The deck's two columns are declared at the board breakpoint: the file
+  // column keeps the left, the decision rail the right.
+  expect(css).toMatch(
+    /@media \(min-width: 1008px\)[\s\S]*grid-template-columns: minmax\(0, 1fr\) 320px/,
+  );
   // The board is the only shape that moves: the rest of the app keeps lg.
   expect(main?.className).not.toMatch(/\blg:/);
 });

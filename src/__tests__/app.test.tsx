@@ -7,6 +7,7 @@ import { clearTelemetry, dumpTelemetry } from "@/lib/telemetry";
 import { PRESETS } from "@/sim/presets";
 import type { EventRecord } from "@/sim/types";
 import { useSandbox } from "@/store/sandbox";
+import { useWatch } from "@/store/watch";
 
 beforeEach(() => {
   // jsdom has no layout: the log calls scrollIntoView on the focused row.
@@ -21,7 +22,7 @@ beforeEach(() => {
 it("renders the brand", () => {
   render(<App />);
   expect(screen.getByText(/Dollar Flu/i)).toBeInTheDocument();
-  expect(screen.getByText(/Watch desk/i)).toBeInTheDocument();
+  expect(screen.getByText(/Dollar Flu/i)).toBeInTheDocument();
 });
 
 it("records playtest telemetry when a decision opens", () => {
@@ -272,15 +273,13 @@ it("rewinds an ended run in place with R", () => {
   expect(useSandbox.getState().verdictOpen).toBe(false);
 });
 
-it("holds the clock with Space and resumes on the next press", () => {
+it("walks the watch line with Space instead of toggling the clock", () => {
   useSandbox.getState().advanceDays(8);
-  useSandbox.setState({ playing: false, held: false });
+  useSandbox.setState({ playing: false, held: false, dossierEvent: null });
   render(<App />);
-  fireEvent.keyDown(window, { key: " " });
-  expect(useSandbox.getState().playing).toBe(true);
+  const before = useSandbox.getState().day * 24 + useWatch.getState().hour;
   fireEvent.keyDown(window, { key: " " });
   expect(useSandbox.getState().playing).toBe(false);
-  expect(useSandbox.getState().held).toBe(true);
-  useSandbox.getState().play();
-  useSandbox.setState({ playing: false });
+  const after = useSandbox.getState().day * 24 + useWatch.getState().hour;
+  expect(after).toBeGreaterThan(before);
 });
