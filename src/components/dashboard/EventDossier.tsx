@@ -135,9 +135,7 @@ export function DossierBody({
 
       {event.lore && (
         <div className="flex flex-col gap-1 border-t border-border/60 pt-2">
-          <span className="hud-meta hud-meta-sub">
-            {`Assessment // ${event.attribution ?? attribution ?? "ISAC"}`}
-          </span>
+          <span className="hud-meta hud-meta-sub">{"Assessment // SHD desk"}</span>
           <p className="border-l border-border/60 pl-2 font-data text-xs text-muted-foreground">
             {event.lore}
           </p>

@@ -72,7 +72,7 @@ const AMBIENT_LEGACY_EVENTS: EventDef[] = [
     related: ["AFT-ANL-001", "AFT-ANL-003"],
     level: 1,
     title: "Confidence falters",
-    body: "Polling and street reports agree: faith in the response is falling faster than the outbreak is slowing.",
+    body: "Two polling runs and the borough stringers say the same thing. More people now say they will ignore an order than say they will follow one. The drop started before the last curfew.",
     severity: "warning",
     requires: ["nyc-emergency"],
     repeat: { cooldownDays: 20, max: 4 },

@@ -415,7 +415,7 @@ export const DECISION_EVENTS: EventDef[] = [
     patch: "US-NY-NYC-MN",
     poi: "Midtown hotel block",
     title: "Hotel keys for ward beds",
-    body: "The city has taken four hotels near Penn Station: 1,400 rooms with working plumbing and no medical gas. The owners agreed under protest and will bill at the pre-outbreak rate.\n\nThe hospitals can staff 600 of the rooms this week, and the rest will be storage unless the desk finds nurses. Two of the hotels already house the families of hospital staff, who will have to move. The order calls the rooms available. The families call them home.",
+    body: "The city has taken four hotels near Penn Station: 1,400 rooms with working plumbing and no medical gas. The owners agreed under protest and will bill at the pre-outbreak rate.\n\nThe hospitals can staff 600 of the rooms this week. The rest open as the pool is reassigned, which is what the requisition order does. Two of the hotels already house the families of hospital staff, who will have to move. The order calls the rooms available. The families call them home.",
     severity: "warning",
     requires: ["nyc-emergency"],
     stats: (ctx) => [
@@ -440,7 +440,7 @@ export const DECISION_EVENTS: EventDef[] = [
     level: 2,
     patch: "US-NY-NYC-BK",
     title: "The clinic that stayed open",
-    body: "Fourteen clinics have stayed open through the outbreak. They are asking for oxygen, two nurses each and the money to pay them. They are seeing 900 patients a day, most of them people who will not go to a hospital until they cannot walk.\n\nThe desk can fund them or route their patients into the hospital surge, which has beds this week and no beds next week. The letter is signed by all fourteen directors, and the last page is a list of the staff who have not been paid.",
+    body: "Fourteen clinics have stayed open through the outbreak. They are asking for oxygen, two nurses each and the money to pay them. They are seeing 900 patients a day, most of them people who will not go to a hospital until they cannot walk.\n\nThe desk can fund them or make the case to the city that the clinics are the hospital's front door, which has beds this week and no beds next week. The letter is signed by all fourteen directors, and the last page is a list of the staff who have not been paid.",
     severity: "warning",
     requires: ["nyc-emergency"],
     stats: (ctx) => [
@@ -491,11 +491,11 @@ export const DECISION_EVENTS: EventDef[] = [
     level: 1,
     patch: "US-NY-NYC-MN",
     title: "The press and the plate",
-    body: "Currency in circulation is down 18% in three weeks and the clearing houses are settling on a two-day lag, evidence high. The two numbers describe the same fear. People are holding cash because a card is a promise and a note is a thing.\n\nTwo options are on the desk. Put a federal guarantee behind the deposits: the run slows while the notes are believed. Print and distribute cash through the Reserve facility: the run slows while the trucks move. No data on which the public will believe longer. The guarantee is faster and the trucks are visible.\n\nPick one and say which it is. Doing both at once is how a currency loses the argument.",
+    body: "Currency in circulation is eighty percent above the pre-outbreak level and the clearing houses are settling on a two-day lag, evidence high. The two numbers describe the same fear. People are holding cash because a card is a promise and a note is a thing.\n\nTwo options are on the desk. Put a federal guarantee behind the deposits: the run slows while the notes are believed. Print and distribute cash through the Reserve facility: the run slows while the trucks move. No data on which the public will believe longer. The guarantee is faster and the trucks are visible.\n\nPick one and say which it is. Doing both at once is how a currency loses the argument.",
     severity: "warning",
     requires: ["cash-traceback"],
     stats: () => [
-      { label: "Cash in circulation", value: "-18%" },
+      { label: "Cash in circulation", value: "+80%" },
       { label: "Settlement lag", value: "2 days" },
     ],
     lore: "Money is a promise with a printing press behind it. The desk can strengthen the promise or the press. The public will believe the one it can see.",
@@ -541,7 +541,7 @@ export const DECISION_EVENTS: EventDef[] = [
     patch: "US-NY-NYC-QN",
     poi: "Queens checkpoint",
     title: "The checkpoint ledger",
-    body: 'The line has logged 4,100 stops in a week and 38 refusals. Eleven people were held more than six hours without a charge. The Guard commander has asked for written rules and has been given none.\n\nThe desk can lift the curfew and the stops for seven days as an amnesty, or keep the line and issue the rules, which will be read as legalising what the ledger already shows. The commander has written in the margin: "I can hold the line. I cannot explain it."',
+    body: 'The line has logged 4,100 stops in a week and 38 refusals. Eleven people were held more than six hours without a charge. The Guard commander has asked for written rules and has been given none.\n\nThe desk can lift the curfew and the stops for seven days as an amnesty, or keep the line, which will be read as legalising what the ledger already shows. The commander has written in the margin: "I can hold the line. I cannot explain it."',
     severity: "warning",
     requires: ["guard-deployed"],
     stats: (ctx) => [
@@ -567,7 +567,7 @@ export const DECISION_EVENTS: EventDef[] = [
     level: 1,
     patch: "US",
     title: "Who gets the next vial",
-    body: "200,000 doses are available for allocation and three proposals are on the desk, evidence moderate. Send them to the highest attack-rate boroughs, which have the fewest vaccination sites. Keep them at the best-run sites, which will use every vial today. Or make inoculation compulsory and let the courts decide, which will spend trust the campaign cannot earn back.\n\nNo data on how much the allocation changes uptake. A dose in a borough with no sites is a dose that waits, and a dose that waits is counted as spoiled.\n\nChoose on the outbreak, not the queue. The borough with the fewest sites will take longest to use the doses, and the doses will be read as wasted if they are not in arms by Friday.",
+    body: "200,000 doses are available for allocation and two proposals are on the desk, evidence moderate. Send them to the highest attack-rate boroughs, which have the fewest vaccination sites and the longest waits. Or make inoculation compulsory and let the courts decide, which will spend trust the campaign cannot earn back.\n\nNo data on how much the allocation changes uptake. A dose in a borough with no sites is a dose that waits, and a dose that waits is counted as spoiled.\n\nChoose on the outbreak, not the queue. The borough with the fewest sites will take longest to use the doses, and the doses will be read as wasted if they are not in arms by Friday.",
     severity: "warning",
     requires: ["vaccine-release"],
     stats: (ctx) => [
@@ -591,7 +591,7 @@ export const DECISION_EVENTS: EventDef[] = [
     level: 1,
     patch: "US-NY-NYC-QN",
     title: "The pharmacist's counter",
-    body: "The board has asked for standing orders so 300 pharmacies can draw and give the vaccine. Each pharmacy has a pharmacist, a fridge and a queue of people who already trust it.\n\nThe board cannot say who will audit the doses or how an adverse event will be reported. The hospital sites can absorb the supply instead, at four sites and a two-hour wait. The board's letter says the queue is already at the counter. It does not say the counter is ready.",
+    body: "The board has asked for standing orders so 300 pharmacies can draw and give the vaccine. Each pharmacy has a pharmacist, a fridge and a queue of people who already trust it.\n\nThe board cannot say who will audit the doses or how an adverse event will be reported. Or leave the counter closed, keep the four hospital sites and their two-hour wait, and put a mask order in front of the queue. The board's letter says the queue is already at the counter. It does not say the counter is ready.",
     severity: "info",
     requires: ["vaccine-release"],
     stats: () => [
@@ -666,7 +666,7 @@ export const DECISION_EVENTS: EventDef[] = [
     level: 2,
     patch: "US-NY-NYC-QN",
     title: "The Guard asks for relief",
-    body: "The rota shows 31 days on the line for most of the unit and 9 days off in that time. Two soldiers have been arrested for refusing a shift and a third has filed a medical complaint.\n\nThe commander has asked for relief or for a written mission that outlasts the rotation. The desk can recall the Guard and thin the checkpoints, or keep them and write the mission down. The rota has a column for days off and every row in it is the same number.",
+    body: "The rota shows 31 days on the line for most of the unit and 9 days off in that time. Two soldiers have been arrested for refusing a shift and a third has filed a medical complaint.\n\nThe commander has asked for relief or for a written mission that outlasts the rotation. The desk can recall the Guard and thin the checkpoints, or keep them and hold the line. The rota has a column for days off and every row in it is the same number.",
     severity: "warning",
     requires: ["guard-deployed"],
     stats: (ctx) => [
