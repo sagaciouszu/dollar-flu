@@ -108,8 +108,7 @@ export class OutbreakEngine {
       day,
       tree: this.tree,
       aggregate: (id) => this.aggregate(id),
-      capacity: (id) =>
-        (this.config.params.capacityPer100k * (this.tree.nodes.get(id)?.population ?? 0)) / 1e5,
+      capacity: (id) => this.eventCapacity(id, day),
       rt: (id) =>
         patchRt(
           this.aggregate(id),
@@ -315,6 +314,11 @@ export class OutbreakEngine {
       strain: this.config.strain ?? 0,
       relieved: cashRelieved(activeInterventions(runConfig, day).map((entry) => entry.kind)),
     });
+  }
+
+  eventCapacity(id: string, day: number): number {
+    const population = this.tree.nodes.get(id)?.population ?? 0;
+    return (this.effectiveParams(day).capacityPer100k * population) / 1e5;
   }
 
   private effectiveParams(day: number): DiseaseParams {

@@ -78,6 +78,16 @@ it("hospital surge reduces deaths at the same seed", () => {
   expect(surge.aggregate("WORLD").d).toBeLessThan(base.aggregate("WORLD").d);
 });
 
+it("event capacity reads the surged capacity", () => {
+  const tree = buildPatchTree(POPULATION_ROWS, PATCH_META);
+  const base = new OutbreakEngine(tree, { ...TEST_CONFIG, interventions: [] });
+  const surge = new OutbreakEngine(tree, {
+    ...TEST_CONFIG,
+    interventions: [{ kind: "surge", startDay: 0, strength: 1 }],
+  });
+  expect(surge.eventCapacity("US-NY-NYC", 10)).toBeGreaterThan(base.eventCapacity("US-NY-NYC", 10));
+});
+
 it("seeds the chosen patch", () => {
   const tree = buildPatchTree(POPULATION_ROWS, PATCH_META);
   const engine = new OutbreakEngine(tree, {

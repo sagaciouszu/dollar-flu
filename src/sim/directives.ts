@@ -67,7 +67,7 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     id: "close-schools",
     label: "Close schools and universities",
     description:
-      "Agency-wide: close schools and universities - contacts down 14% at first, fading toward 6% as adherence slips",
+      "Agency-wide: close schools and universities - contacts down 27% at first, fading as adherence slips",
     scope: "agency",
     intervention: { kind: "schoolClosure", strength: 0.7 },
   },
@@ -75,7 +75,7 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     id: "close-workplaces",
     label: "Close non-essential workplaces",
     description:
-      "Agency-wide: close non-essential workplaces - contacts down about 10%, fading toward 4%",
+      "Agency-wide: close non-essential workplaces - contacts down about 15%, fading as adherence slips",
     scope: "agency",
     intervention: { kind: "workplace", strength: 0.7 },
   },
@@ -83,7 +83,7 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     id: "mask-up",
     label: "Mandate masks",
     description:
-      "Agency-wide: mandate masks in public - contacts down about 10%, and masks do not fatigue",
+      "Agency-wide: mandate masks in public - contacts down about 21%, and masks do not fatigue",
     scope: "agency",
     intervention: { kind: "masking", strength: 0.7 },
   },
@@ -571,7 +571,7 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     id: "open-hotel-wards",
     label: "Requisition hotel rooms",
     description:
-      "Agency-wide: convert 1,400 hotel rooms into step-down wards and staff them from the hospital pool. Capacity rises about 55%. The owners will send a bill and the neighbours will notice",
+      "Agency-wide: convert 1,400 hotel rooms into step-down wards and staff them from the hospital pool. Capacity rises about 83%. The owners will send a bill and the neighbours will notice",
     scope: "agency",
     intervention: { kind: "surge", strength: 0.55 },
     trustDelta: -0.04,
@@ -581,7 +581,7 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     id: "fund-the-clinics",
     label: "Fund the community clinics",
     description:
-      "Agency-wide: pay the clinics that stayed open to take overflow, with oxygen and staff. Capacity rises about 40%. The money is fast and the oversight is not",
+      "Agency-wide: pay the clinics that stayed open to take overflow, with oxygen and staff. Capacity rises about 60%. The money is fast and the oversight is not",
     scope: "agency",
     intervention: { kind: "surge", strength: 0.4 },
     trustDelta: 0.05,
@@ -649,7 +649,7 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     id: "restore-the-water",
     label: "Restore the water",
     description:
-      "Agency-wide: put the utility crews on the broken mains and the pump stations. Capacity rises about 30% as the wards stop losing beds to closures. The repair is slow and visible",
+      "Agency-wide: put the utility crews on the broken mains and the pump stations. Capacity rises about 45% as the wards stop losing beds to closures. The repair is slow and visible",
     scope: "agency",
     intervention: { kind: "surge", strength: 0.3 },
     trustDelta: 0.04,

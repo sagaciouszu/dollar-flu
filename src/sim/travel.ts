@@ -32,7 +32,6 @@ export function gravityWeight(
 export const HUB_BOOST: Record<Level, ReadonlyMap<PatchId, number>> = {
   0: new Map([
     ["AE", 4.0],
-    ["SG", 3.5],
     ["QA", 4.0],
     ["IS", 5.0],
     ["NL", 2.0],
