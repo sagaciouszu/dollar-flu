@@ -131,6 +131,7 @@ export function DossierBody({
         <span>{ASSESSMENT[event.severity]}.</span>
       </p>
 
+      {orderSlot}
       {showOrders && <OrderCard event={event} />}
 
       {event.lore && (
@@ -193,11 +194,8 @@ export function DossierBody({
         </div>
       )}
 
-      {orderSlot}
-
-      {/* One control bar, pinned to the bottom of the reading column. */}
-      <div aria-hidden="true" className="h-10 shrink-0" />
-      <div className="sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t border-border/60 bg-background/95 px-2 py-1 backdrop-blur">
+      {/* One control bar, closing the reading column. */}
+      <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t border-border/60 px-2 py-1">
         <BracketButton
           size="sm"
           variant="ghost"
@@ -259,14 +257,18 @@ export function EventHero({ event }: { event: EventRecord }) {
           <DossierBody
             event={event}
             showOrders={false}
-            orderSlot={<OrderLadder event={event} />}
+            orderSlot={
+              <section aria-label="Orders" data-testid="orders-block" className="flex flex-col">
+                <OrderLadder event={event} />
+                <IssueBar event={event} />
+              </section>
+            }
             titleId="decision-title"
           />
           <FileRecord />
           <EndingBeat />
         </div>
       </div>
-      <IssueBar event={event} />
     </div>
   );
 }

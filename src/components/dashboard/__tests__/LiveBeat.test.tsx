@@ -270,3 +270,19 @@ it("names the horizon at the end and rewinds the run in place", () => {
   expect(useSandbox.getState().runEnd).toBeNull();
   expect(useSandbox.getState().verdictOpen).toBe(false);
 });
+it("puts the order slate directly under the assessment and the issue bar at the foot of it", () => {
+  const now = nowEvent();
+  reset({ events: [now], dossierEvent: "now", focusedEvent: "now", day: 3 });
+  render(<EventHero event={now} />);
+
+  const stakes = screen.getByText(/conditions degrading/i);
+  const orders = screen.getByTestId("orders-block");
+  const card = screen.getByTestId("order-card");
+  const bar = screen.getByTestId("issue-bar");
+
+  expect(stakes.compareDocumentPosition(orders) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(orders).toContainElement(card);
+  expect(orders).toContainElement(bar);
+  expect(bar.className).toContain("sticky");
+  expect(bar.className).toContain("bottom-0");
+});
