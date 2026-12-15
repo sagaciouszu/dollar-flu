@@ -262,8 +262,12 @@ const row = (m: Metrics): string =>
     `cashMean ${m.cashMean.toFixed(2)}`,
   ].join("  ");
 
+const scope = process.env.SWEEP_SCOPE ?? "all";
 const filter = process.argv[2];
-const events = DECISION_EVENTS.filter((event) => filter === undefined || event.id === filter);
+const events =
+  scope === "orders"
+    ? []
+    : DECISION_EVENTS.filter((event) => filter === undefined || event.id === filter);
 
 const dominatedSomewhere: string[] = [];
 const crossDominant: string[] = [];
@@ -369,6 +373,8 @@ for (const [key, entry] of irreversibleBest) {
   );
 }
 
+if (scope === "events") process.exit(0);
+
 console.log("\n## Agency orders against no order");
 const ORDER_CONTEXTS: Record<string, Context> = {
   "canon-d30": { id: "canon-d30", preset: "canon", atDay: 30 },
@@ -443,6 +449,8 @@ console.log(
       .map(([id, best]) => `${id}=${best.length === 0 ? "NEVER" : best.join("/")}`)
       .join("  "),
 );
+
+if (scope === "orders") process.exit(0);
 
 console.log("\n## Canon curve and hospital peak");
 const MARKS = [0, 1, 10, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300];
