@@ -3,6 +3,7 @@ import { PATCH_META, POPULATION_ROWS } from "@/data/populations";
 import {
   directiveLedger,
   endReasonFor,
+  immuneShareOf,
   nextRunSuggestion,
   rankForScore,
   runRanking,
@@ -156,6 +157,15 @@ describe("endReasonFor edges", () => {
   });
 });
 
+describe("immuneShareOf", () => {
+  it("counts recovered over the living, so the toll does not cap the protected ending", () => {
+    const wave: PatchEpi = { ...emptyEpi(), s: 0, r: 15, d: 85 };
+    expect(immuneShareOf(wave)).toBeCloseTo(1, 10);
+    const halfway: PatchEpi = { ...emptyEpi(), s: 50, r: 30, d: 20 };
+    expect(immuneShareOf(halfway)).toBeCloseTo(30 / 80, 10);
+  });
+});
+
 describe("runStats", () => {
   it("reads peaks, the final toll and per-level figures from history", () => {
     const history = new History(TREE.leaves, 10);
@@ -185,7 +195,7 @@ describe("runStats", () => {
     expect(stats.peakHospital).toBe(8);
     expect(stats.totalDeaths).toBe(7);
     expect(stats.directives).toBe(1);
-    expect(stats.immuneShare).toBeCloseTo(200 / 1220, 6);
+    expect(stats.immuneShare).toBeCloseTo(200 / 1213, 6);
     expect(stats.levels).toEqual([
       { level: 0, deaths: 7, peakActive: 13 },
       { level: 1, deaths: 5, peakActive: 9 },

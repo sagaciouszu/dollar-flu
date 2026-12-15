@@ -8,10 +8,9 @@ import { eventKey } from "@/lib/event-key";
 import { levelForRegion } from "@/lib/regions";
 import { roadFlowShares } from "@/lib/roads";
 import { sumLeaves } from "@/sim/aggregate";
-import { TRAVEL_SCALE } from "@/sim/engine";
 import { activeKinds, combinedModifier } from "@/sim/interventions";
 import { resolveTrust } from "@/sim/resources";
-import { buildTravelMatrix, HUB_BOOST, TRAVEL_CALIBRATION } from "@/sim/travel";
+import { buildTravelMatrix, HUB_BOOST, TRAVEL_CALIBRATION, TRAVEL_SCALE } from "@/sim/travel";
 import type { PatchEpi, PatchId } from "@/sim/types";
 import { PATCH_TREE, useCapacityPer100k, useLastArrival, useSandbox } from "@/store/sandbox";
 
