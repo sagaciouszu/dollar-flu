@@ -35,6 +35,7 @@ import { cashPressure, cashRelieved } from "@/sim/money";
 import { PRESETS, type PresetId } from "@/sim/presets";
 import { resolveTrust, type TrustTarget } from "@/sim/resources";
 import { HOLD_STRAIN_COST, HOLD_TRUST_COST } from "@/sim/severity";
+import { hourOf } from "@/sim/time";
 import { buildPatchTree } from "@/sim/tree";
 import type {
   AutoResponse,
@@ -93,6 +94,7 @@ export interface StepCause {
 /** What one resolved day changed, read from the WORLD aggregate either side of the step. */
 export interface StepDelta {
   day: number;
+  hour: number;
   active: number;
   activeDelta: number;
   hospitalized: number;
@@ -503,11 +505,13 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         ? null
         : firstIntro({ strain: input.strain, cash: input.cash }, get().introduced);
       const active = activeOf(worldAfter);
-      const freshArrivals = [...arrived, ...followUps];
+      const freshArrivals = [...arrived, ...followUps].sort(
+        (a, b) => a.day - b.day || hourOf(a) - hourOf(b),
+      );
       const announced = freshArrivals[freshArrivals.length - 1] ?? null;
       set({
         day: engine.day,
-        events: [...get().events, ...arrived, ...followUps],
+        events: [...get().events, ...freshArrivals],
         threads: delivery.state,
         detectedDay,
         arrivalQueue: [...get().arrivalQueue, ...freshArrivals],
@@ -533,6 +537,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         introduced: intro ? new Set([...get().introduced, intro.id]) : get().introduced,
         lastStep: {
           day: engine.day,
+          hour: freshArrivals.length === 0 ? 0 : hourOf(freshArrivals[freshArrivals.length - 1]),
           active,
           activeDelta: active - activeOf(worldBefore),
           hospitalized: worldAfter.h,
@@ -569,7 +574,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
           end.playing = false;
         } else if (reason === "horizon" || engine.day >= HORIZON_DAYS) {
           // The horizon ends the run whatever early-end condition is also true:
-          // an offer must never hold the clock past day 720.
+          // an offer must never hold the clock past the horizon.
           end.runEnd = "horizon";
           end.verdictOpen = true;
           end.pendingEnd = null;

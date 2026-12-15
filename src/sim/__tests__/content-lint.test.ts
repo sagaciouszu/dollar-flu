@@ -68,6 +68,11 @@ const lintEvents = (events: readonly EventDef[]): string[] => {
     for (const required of event.requires ?? [])
       if (!byId.has(required))
         errors.push("event " + event.id + ": unknown requirement " + required);
+    if (
+      event.hour !== undefined &&
+      (!Number.isInteger(event.hour) || event.hour < 0 || event.hour > 23)
+    )
+      errors.push("event " + event.id + ": hour out of range " + event.hour);
     if (event.actions?.length) {
       if (!event.archiveId) errors.push("event " + event.id + ": actions without archive link");
       for (const error of choiceLint(event.actions))

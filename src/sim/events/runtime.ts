@@ -2,6 +2,7 @@ import { unrestOf } from "@/lib/unrest";
 import { activeOf } from "@/sim/aggregate";
 import { type CashPressure, cashPressure, cashRelieved } from "@/sim/money";
 import { DEFAULT_TRUST } from "@/sim/resources";
+import { hourOf } from "@/sim/time";
 import type {
   ActId,
   DirectiveId,
@@ -39,6 +40,7 @@ export interface EventContext {
 
 export interface EventDef {
   id: string;
+  hour?: number;
   level: Level;
   patch?: PatchId;
   poi?: string;
@@ -126,6 +128,7 @@ export function evaluateEvents(
       out.push({
         id: def.id,
         day: ctx.day,
+        hour: hourOf(def),
         level: def.level,
         patch: def.patch,
         poi: def.poi,
@@ -173,6 +176,7 @@ export function evaluateEvents(
           out.push({
             id: def.id,
             day: ctx.day,
+            hour: hourOf(def),
             level: def.level,
             patch: def.patch,
             poi: def.poi,
@@ -211,6 +215,7 @@ export function evaluateEvents(
     out.push({
       id: def.id,
       day: ctx.day,
+      hour: hourOf(def),
       level: def.level,
       patch: def.patch,
       poi: def.poi,
@@ -235,6 +240,7 @@ export function evaluateEvents(
   }
   if (currentRegime !== undefined && (cashSeen || spent < budget))
     memory.cashPressure = currentRegime;
+  out.sort((a, b) => hourOf(a) - hourOf(b));
   return out;
 }
 

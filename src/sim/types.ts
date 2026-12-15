@@ -241,6 +241,7 @@ export interface EventEffects {
 export interface EventRecord {
   id: string;
   day: number;
+  hour?: number;
   level: Level;
   patch?: PatchId;
   poi?: string;

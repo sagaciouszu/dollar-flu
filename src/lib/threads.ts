@@ -1,3 +1,4 @@
+import { defaultHour } from "@/sim/time";
 import type {
   DirectiveId,
   EventRecord,
@@ -352,6 +353,7 @@ export function deliveredEvent(entry: DeliveredTransmission, day: number): Event
   return {
     id: `thread-${transmission.id}`,
     day,
+    hour: defaultHour(transmission.id),
     level: transmission.level,
     ...(transmission.patch === undefined ? {} : { patch: transmission.patch }),
     title: transmission.title,
