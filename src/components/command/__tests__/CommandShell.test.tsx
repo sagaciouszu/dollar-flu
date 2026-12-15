@@ -30,7 +30,6 @@ it("never renders the day report itself, even when a step report exists", () => 
 const decisionSlots: CommandShellProps = {
   ...slots,
   decision: <div>decision</div>,
-  log: <div>log</div>,
 };
 
 const zone = (name: string): Element | null => document.querySelector(`[data-zone="${name}"]`);
@@ -98,8 +97,7 @@ it.each(WIDTH_CLASSES)("keeps the decision page above the map at $width", ({ boa
     // Mobile-first: one column, decision page first; the scope returns in the
     // board's context column only, where it does not cost the decision height.
     expect(main?.className).toContain("grid-cols-1");
-    expect(follows(decision, zone("log"))).toBe(true);
-    expect(follows(zone("log"), zone("dossier"))).toBe(true);
+    expect(follows(decision, zone("dossier"))).toBe(true);
     expect(context?.className).toContain("hidden");
   }
 });

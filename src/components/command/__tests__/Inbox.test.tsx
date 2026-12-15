@@ -18,7 +18,7 @@ beforeEach(() => {
     level: 2,
     selectedPatch: "US-NY-NYC-MN",
     playing: false,
-    railTab: "dossier",
+    railTab: "inbox",
     autoPause: true,
   });
 });

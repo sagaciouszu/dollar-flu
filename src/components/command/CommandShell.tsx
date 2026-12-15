@@ -6,8 +6,6 @@ export interface CommandShellProps {
   dossier: ReactNode;
   /** The open event's page. Its presence puts the board in decision mode. */
   decision?: ReactNode;
-  /** The one log stream under the decision page. */
-  log?: ReactNode;
   /** The session tape: the run's shape and its queue, a strip or a left-edge ledger. */
   tape?: ReactNode;
   map: ReactNode;
@@ -38,7 +36,6 @@ export function CommandShell({
   forecast,
   dossier,
   decision,
-  log,
   tape,
   map,
   status,
@@ -67,7 +64,7 @@ export function CommandShell({
       ) : deciding ? (
         <main
           id="main"
-          className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)_auto_auto] gap-2 overflow-hidden board:min-h-[360px] board:grid-cols-[minmax(240px,300px)_minmax(0,1fr)_minmax(220px,280px)] board:grid-rows-[minmax(0,1fr)_auto]"
+          className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)_auto] gap-2 overflow-hidden board:min-h-[360px] board:grid-cols-[minmax(240px,300px)_minmax(0,1fr)_minmax(220px,280px)] board:grid-rows-1"
         >
           <div
             data-zone="decision"
@@ -75,14 +72,6 @@ export function CommandShell({
           >
             {decision}
           </div>
-          {log !== undefined && (
-            <div
-              data-zone="log"
-              className="relative flex h-12 min-h-0 flex-col overflow-hidden border-t border-border/60 pt-2 min-[600px]:h-36 board:col-start-2 board:row-start-2 board:h-auto"
-            >
-              {log}
-            </div>
-          )}
           <div
             data-zone="context"
             className="hidden min-h-0 flex-col gap-2 board:col-start-3 board:row-span-2 board:row-start-1 board:flex board:h-auto board:border-l board:border-border/60 board:pl-3"

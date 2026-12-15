@@ -6,7 +6,7 @@ import { useSandbox } from "@/store/sandbox";
 
 beforeEach(() => {
   useSandbox.getState().applyPreset("canon");
-  useSandbox.getState().setRailTab("dossier");
+  useSandbox.getState().setRailTab("inbox");
   useSandbox.setState({ held: false, autoAdvance: true, lastStep: null, lastCallout: null });
 });
 

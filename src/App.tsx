@@ -17,7 +17,6 @@ import { ThemeShift } from "@/components/command/ThemeShift";
 import { useAudioEffects } from "@/components/command/useAudioEffects";
 import { ArchiveOverlay } from "@/components/dashboard/ArchiveOverlay";
 import { EventHero } from "@/components/dashboard/EventDossier";
-import { LogBody } from "@/components/dashboard/LogBody";
 import { HudOverlay, isKitRoute, KeycapBar, KitGallery } from "@/components/shd/kit";
 import { Toaster } from "@/components/ui/sonner";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -286,7 +285,6 @@ function AppShell() {
         }
         dossier={<DossierRail />}
         decision={dossierRecord ? <EventHero event={dossierRecord} /> : undefined}
-        log={dossierRecord ? <LogBody virtualize compact className="min-h-0 flex-1" /> : undefined}
         tape={<SessionTape />}
         map={
           <div className="relative flex min-h-0 flex-1 flex-col">

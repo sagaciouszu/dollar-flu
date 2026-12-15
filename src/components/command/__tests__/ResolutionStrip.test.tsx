@@ -6,7 +6,7 @@ import { useSandbox } from "@/store/sandbox";
 beforeEach(() => useSandbox.getState().applyPreset("canon"));
 afterEach(() => {
   useSandbox.getState().closeArchive();
-  useSandbox.getState().setRailTab("dossier");
+  useSandbox.getState().setRailTab("inbox");
 });
 
 type MeasureKind =

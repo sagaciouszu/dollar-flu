@@ -62,8 +62,8 @@ export const PERMANENT_KINDS: ReadonlySet<InterventionKind> = new Set([
   "darkZone",
 ]);
 
-/** Which dossier-rail panel is showing. The log mounts here or on the board, never both. */
-export type RailTab = "dossier" | "inbox" | "log";
+/** Which browsing panel is showing in the rail. The log mounts here only. */
+export type RailTab = "inbox" | "log" | "archive";
 
 export interface ScenarioLike {
   config: RunConfig;
@@ -627,7 +627,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
       selectedOrder: null,
       archiveOpen: false,
       archiveEntry: null,
-      railTab: "dossier",
+      railTab: "inbox",
       budgetRevision: 0,
       bumpBudget: () => set((state) => ({ budgetRevision: state.budgetRevision + 1 })),
       briefingOpen: false,
@@ -643,13 +643,11 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
           get().selectPatch(event.patch);
           get().setLevel(levelForRegion(event.patch));
         }
-        // Opening a dossier is also a navigation: the rail must show it,
-        // even when the player located it from the inbox, and an arrival that
-        // has been opened stops queueing.
+        // An arrival that has been opened stops queueing. The rail keeps
+        // browsing: opening a file never switches its tab.
         set({
           dossierEvent,
           focusedEvent: dossierEvent,
-          railTab: "dossier",
           selectedOrder: event?.actions?.[0] ?? null,
           arrivalQueue: get().arrivalQueue.filter((entry) => eventKey(entry) !== dossierEvent),
         });

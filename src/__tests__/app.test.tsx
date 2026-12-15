@@ -78,13 +78,14 @@ it("opens the event page in decision mode when a dossier opens", () => {
     dossierEvent: "decision-event",
     focusedEvent: "decision-event",
     day: 1,
-    railTab: "dossier",
+    railTab: "inbox",
   });
   render(<App />);
-  // The hero owns the order card; the rail keeps the read-only dossier.
+  // The hero owns the order card; the rail keeps browsing.
   expect(screen.getByTestId("order-card")).toBeInTheDocument();
-  // One log stream sits under the decision page.
-  expect(screen.getByRole("tab", { name: /^all/i })).toBeInTheDocument();
+  expect(screen.getByRole("tab", { name: /archive/i })).toBeInTheDocument();
+  // The log is not mounted a second time under the decision page.
+  expect(screen.queryAllByRole("tablist", { name: /filter transmissions/i })).toHaveLength(0);
   useSandbox.getState().closeDossier();
 });
 
@@ -126,18 +127,17 @@ it("mounts the one feed in the rail when no decision is open", () => {
   expect(screen.getAllByRole("tablist", { name: /filter transmissions/i })).toHaveLength(1);
 });
 
-it("moves the one feed to the board when a decision is open", () => {
+it("keeps the one feed in the rail when a decision is open", () => {
   useSandbox.getState().start(PRESETS.canon);
   useSandbox.setState({
     events: [ONE_FEED_EVENT],
     dossierEvent: "one-feed-event",
     focusedEvent: "one-feed-event",
     day: 1,
-    railTab: "dossier",
+    railTab: "log",
   });
   render(<App />);
-  expect(screen.getAllByRole("tablist", { name: /filter transmissions/i })).toHaveLength(1);
-  fireEvent.click(screen.getByRole("tab", { name: /^log/i }));
+  expect(screen.getByTestId("event-hero")).toBeInTheDocument();
   expect(screen.getAllByRole("tablist", { name: /filter transmissions/i })).toHaveLength(1);
   useSandbox.getState().closeDossier();
 });
@@ -159,7 +159,7 @@ it("closes the dossier after a digit order and keeps the record", () => {
     dossierEvent: "digit-event",
     focusedEvent: "digit-event",
     day: 1,
-    railTab: "dossier",
+    railTab: "inbox",
   });
   render(<App />);
   fireEvent.keyDown(window, { key: "1" });
@@ -189,7 +189,7 @@ it("does not issue an order or a hold at world level", () => {
     dossierEvent: "digit-event",
     focusedEvent: "digit-event",
     day: 1,
-    railTab: "dossier",
+    railTab: "inbox",
   });
   render(<App />);
   fireEvent.keyDown(window, { key: "1" });
@@ -217,7 +217,7 @@ it("closes the dossier after a hold shortcut", () => {
     dossierEvent: "digit-event",
     focusedEvent: "digit-event",
     day: 1,
-    railTab: "dossier",
+    railTab: "inbox",
   });
   render(<App />);
   fireEvent.keyDown(window, { key: "0" });
