@@ -1,6 +1,6 @@
 # Pandemic measures research
 
-Research folder for Dollar Flu's measure, behaviour and response modelling. Nine reports, all dated 2026-12-10, written against the plan in `docs/superpowers/plans/2026-12-10-pandemic-measures-research.md`. No `src/`, `scripts/`, `.research/` or `docs/superpowers/` file was modified by any report.
+Research folder for Dollar Flu's measure, behaviour and response modelling. Nine reports, all dated 2026-12-10, written against the planning records now kept outside the repo (dollar-flu-superpowers-docs-2026-12-13). No `src/`, `scripts/` or `.research/` file was modified by any report.
 
 ## Index
 
