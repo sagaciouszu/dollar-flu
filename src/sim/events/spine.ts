@@ -13,7 +13,7 @@ export const SPINE_EVENTS: EventDef[] = [
     archiveId: "DRK-ANL-005",
     level: 2,
     patch: "US-NY-NYC-MN",
-    title: "Welcome to the SHD",
+    title: "Outbreak watch, New York",
     body: "SHD network online. Analyst assigned: New York outbreak desk.",
     severity: "info",
     when: (ctx) => ctx.day === 0,
@@ -569,7 +569,7 @@ export const SPINE_EVENTS: EventDef[] = [
     severity: "warning",
     requires: ["index-cluster"],
     when: (ctx) => ctx.day >= 12,
-    lore: "The count is what the city can prove. The sample is what the city has lived. People will hear the number and not the range, so the argument will be about the wrong figure.",
+    lore: "The 4.1% will be quoted as a census within a week, and the 212 confirmed cases will be the number nobody repeats.",
   },
   {
     id: "oxygen-run",
@@ -648,7 +648,7 @@ export const SPINE_EVENTS: EventDef[] = [
     severity: "info",
     requires: ["pandemic-declared"],
     when: (ctx) => ctx.day >= 50,
-    lore: "A vaccine is a factory, a freezer, a truck and a needle, in that order. The factory gets the press. The freezer decides the campaign.",
+    lore: "A freezer that fails for one hour costs the Queens site its week, and the allocation is still made from the number the freezer reported.",
   },
   {
     id: "dose-accounting",
@@ -745,7 +745,7 @@ export const SPINE_EVENTS: EventDef[] = [
     severity: "info",
     requires: ["pandemic-declared"],
     when: (ctx) => ctx.day >= 130,
-    lore: "An army that stays becomes a government. An army that leaves leaves a space. The order does not say which is worse, and neither does the desk.",
+    lore: "The Guard will be gone before the desk names who takes the line, and the checkpoints will still be staffed by whoever is left.",
   },
   {
     id: "records-disposition",

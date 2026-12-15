@@ -26,7 +26,7 @@ export const DECISION_EVENTS: EventDef[] = [
       { label: "Inside", value: "6,200" },
       { label: "Gov trust", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
     ],
-    lore: "A cordon is decided once and lived in daily. The desk chooses who stands at the line, and the people inside learn the choice from the uniforms.",
+    lore: "The people inside four blocks learn the decision from the uniform at the line. The desk chooses who stands there, and the choice is read as a promise about them.",
     actions: ["hold-the-cordon", "guard-the-cordon"],
   },
   {
@@ -125,7 +125,7 @@ export const DECISION_EVENTS: EventDef[] = [
       { label: "Avg wait", value: "5 h" },
       { label: "PH trust", value: Math.round(publicHealthTrustOf(ctx) * 100) + "%" },
     ],
-    lore: "An identification is a service the living do for the dead. Costing it is the same as pricing grief, and the invoice is a queue of 240 people in the cold.",
+    lore: "Two hundred and forty people are standing in the cold for a name. A letter is faster. A room with someone who says the name out loud is what they came for.",
     actions: ["open-the-morgue", "expedite-burials"],
   },
   {
@@ -149,7 +149,7 @@ export const DECISION_EVENTS: EventDef[] = [
       { label: "Active", value: compact(activeOf(ctx.aggregate("US-NY-NYC"))) },
       { label: "Schools", value: "closed" },
     ],
-    lore: "A school is the last building a city borrows. Once it is a ward, the ward is what the children remember.",
+    lore: "Once it is a ward, the ward is what the children remember, and the principal has already written the line the desk will answer for.",
     actions: ["schools-as-wards", "close-the-schools"],
   },
   {
@@ -423,7 +423,7 @@ export const DECISION_EVENTS: EventDef[] = [
       { label: "Rooms", value: "1,400" },
       { label: "Staffable", value: "600" },
     ],
-    lore: "A hotel is a building with a key and a bill. A ward is a building with a nurse and a chart. The desk is being asked to buy the first and promise the second.",
+    lore: "Fourteen hundred rooms open this week and six hundred can be staffed. The families already living in two of the hotels move within the week, and the order calls the move available.",
     actions: ["open-hotel-wards", "surge-beds"],
   },
   {
@@ -523,7 +523,7 @@ export const DECISION_EVENTS: EventDef[] = [
       { label: "No income", value: "61" },
       { label: "Evictions", value: "19" },
     ],
-    lore: "A moratorium is a fight with landlords dressed as an accounting decision. The accounting is real, and so is the fight.",
+    lore: "The landlords' invoices and the tenants' eviction papers arrive in the same week. The desk can pause one on paper, and the other will still be served.",
     actions: ["suspend-the-rent", "public-address"],
   },
   {
