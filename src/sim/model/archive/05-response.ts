@@ -292,7 +292,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       src("section 2 (canon: efficacy and drift)"),
       src("section 9 (the sim's vaccine efficacy model)"),
     ],
-    body: "Vaccine efficacy is a multiplier, and the stockpile product's multiplier is zero. Evidence: high that the stockpile product shows no protection, moderate that the candidate's early signal is real. The arithmetic is unforgiving: a 40% efficacious vaccine given to 20% of the population removes eight points of transmission at most, and a 0% vaccine removes none no matter how many doses are administered. The candidate earns a partial value only when a readout supports it; until then the number stays zero. No data on how durable the candidate's value is. The desk is confident of the first and unsure of the second. Stop counting doses as if they were protection, and report doses administered and infections prevented side by side.",
+    body: "Vaccine efficacy is a multiplier, and the stockpile product's multiplier is zero. Evidence: high that the stockpile product shows no protection, moderate that the candidate's early signal is real. The arithmetic is unforgiving: efficacy scales a contact reduction capped at 35%, so a 40% efficacious vaccine at full strength removes fourteen points at most, less at partial coverage, and a 0% vaccine removes none no matter how many doses are administered. The candidate earns a partial value only when a readout supports it; until then the number stays zero. No data on how durable the candidate's value is. The desk is confident of the first and unsure of the second. Stop counting doses as if they were protection, and report doses administered and infections prevented side by side.",
   },
   {
     id: "RSP-DOC-018",
