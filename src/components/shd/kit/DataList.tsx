@@ -6,18 +6,12 @@ export interface DataListSort {
   dir: "asc" | "desc";
 }
 
-/** Alias kept for callers that shorten the name. */
-export type DataSort = DataListSort;
-
 export interface DataListColumn<T> {
   id: string;
   label: string;
   align?: "left" | "right";
   render: (row: T) => ReactNode;
 }
-
-/** Alias kept for callers that shorten the name. */
-export type DataColumn<T> = DataListColumn<T>;
 
 export interface DataListProps<T> {
   rows: T[];

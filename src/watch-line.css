@@ -362,77 +362,6 @@
   align-items: baseline;
   margin-top: 4px;
 }
-.wl-sec-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 8px;
-  padding-bottom: 4px;
-  border-bottom: 1px solid var(--wl-line2);
-  font-family: var(--font-display);
-  font-size: 0.75rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--wl-muted);
-}
-.wl-sec-head b {
-  color: var(--wl-ink);
-  font-weight: 500;
-}
-.wl-num {
-  font-family: var(--font-data);
-  letter-spacing: 0.06em;
-}
-.wl-promises {
-  margin-top: 10px;
-}
-.wl-promise {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  padding: 4px 0;
-  border-bottom: 1px solid var(--wl-line);
-  font-family: var(--font-data);
-  font-size: 0.75rem;
-  color: var(--wl-muted);
-  flex-wrap: wrap;
-}
-.wl-promise .wl-dia {
-  color: var(--wl-amber);
-}
-.wl-promise b {
-  color: var(--wl-ink);
-  font-weight: 400;
-}
-.wl-promise .wl-promise-title {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.wl-promise .wl-countdown {
-  margin-left: auto;
-  color: var(--wl-dim);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-.wl-promise .wl-go {
-  color: var(--wl-amber);
-  border-bottom: 1px solid currentColor;
-  font-family: inherit;
-  font-size: inherit;
-}
-.wl-promise[data-precluded] {
-  color: var(--wl-dim);
-  text-decoration: line-through;
-}
-.wl-promise[data-precluded] .wl-dia {
-  color: var(--wl-dim);
-}
-.wl-promise[data-precluded] .wl-countdown {
-  color: var(--wl-red);
-  text-decoration: none;
-}
 @media (min-width: 600px) {
   .wl-tray-slot .slips-grid {
     display: grid;
@@ -448,12 +377,6 @@
 @media (max-width: 599px) {
   .wl-tray-slot .slips-grid > :nth-child(n + 2) {
     display: none;
-  }
-  .wl-promises {
-    margin-top: 6px;
-  }
-  .wl-promise {
-    padding: 2px 0;
   }
 }
 
@@ -522,9 +445,6 @@
   .wl-tray-slot .slips-grid > :nth-child(n + 2) {
     display: none;
   }
-  .wl-promises .wl-promise {
-    display: none;
-  }
   .wl-tray-slot .wl-empty {
     margin-top: 2px;
     padding: 3px 6px;
@@ -570,8 +490,5 @@
   .wl-tray-slot .slips-grid {
     min-height: 0;
     overflow-y: auto;
-  }
-  .wl-tray-slot .wl-promises {
-    flex: none;
   }
 }
