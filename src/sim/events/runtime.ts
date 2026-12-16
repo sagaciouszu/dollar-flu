@@ -21,6 +21,7 @@ import type {
   PatchId,
   PatchTree,
 } from "@/sim/types";
+import type { UtilitiesReading } from "@/sim/utilities";
 
 export interface EventContext {
   day: number;
@@ -30,6 +31,7 @@ export interface EventContext {
   rt?: (id: PatchId) => number;
   interventions: ReadonlySet<InterventionKind>;
   strain?: number;
+  utilities?: UtilitiesReading;
   trustGovernment?: number;
   trustPublicHealth?: number;
   entries?: Intervention[];

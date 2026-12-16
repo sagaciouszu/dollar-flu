@@ -12,6 +12,7 @@ import type {
   PatchEpi,
   RunConfig,
 } from "@/sim/types";
+import { UTILITY_RELIEF_CREDIT } from "@/sim/utilities";
 
 /**
  * What one order does before it is committed: its effect, its cost, when it
@@ -68,6 +69,8 @@ function effectOf(kind: InterventionKind, strength: number, params: DiseaseParam
   }
   const contact = MODIFIER_STRENGTHS[kind] * strength;
   if (contact > 0) parts.push(`CONTACT -${percent(contact)}%`);
+  const relief = UTILITY_RELIEF_CREDIT[kind];
+  if (relief !== undefined) parts.push(`GRID RELIEF +${percent(relief * strength)}%`);
   return parts.length > 0 ? parts.join(" // ") : "NO DIRECT CONTACT EFFECT";
 }
 

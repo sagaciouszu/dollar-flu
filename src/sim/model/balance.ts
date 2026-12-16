@@ -39,6 +39,19 @@ import {
   TRAVEL_SCALE,
   VOLUNTARY_TRAVEL_DROP,
 } from "@/sim/travel";
+import {
+  UTILITY_CAPACITY_AT_FULL,
+  UTILITY_CONTACT_AT_FULL,
+  UTILITY_DECAY_PER_DAY,
+  UTILITY_EVIDENCE,
+  UTILITY_MAINTENANCE_GAIN_PER_DAY,
+  UTILITY_PRESSURE_FLOOR,
+  UTILITY_PRESSURE_WEIGHTS,
+  UTILITY_RECOVERY_PER_DAY,
+  UTILITY_RELIEF_CAP,
+  UTILITY_RELIEF_CREDIT,
+  UTILITY_RUNG_THRESHOLDS,
+} from "@/sim/utilities";
 
 export interface BalanceRow {
   id: string;
@@ -421,6 +434,106 @@ export function balanceRows(): BalanceRow[] {
       evidence: SEVERITY_EVIDENCE,
     },
   );
+  rows.push(
+    {
+      id: "utility.weight.demand",
+      value: UTILITY_PRESSURE_WEIGHTS.demand,
+      unit: "share of the utilities pressure score from acute demand",
+      evidence: UTILITY_EVIDENCE,
+    },
+    {
+      id: "utility.weight.maintenance",
+      value: UTILITY_PRESSURE_WEIGHTS.maintenance,
+      unit: "share of the utilities pressure score from deferred upkeep",
+      evidence: UTILITY_EVIDENCE,
+    },
+    {
+      id: "utility.weight.distrust",
+      value: UTILITY_PRESSURE_WEIGHTS.distrust,
+      unit: "share of the utilities pressure score from distrust",
+      evidence: UTILITY_EVIDENCE,
+    },
+    {
+      id: "utility.rung.strained",
+      value: UTILITY_RUNG_THRESHOLDS.strained,
+      unit: "integrity at or above which a system is nominal",
+      evidence: UTILITY_EVIDENCE,
+    },
+    {
+      id: "utility.rung.failing",
+      value: UTILITY_RUNG_THRESHOLDS.failing,
+      unit: "integrity below which a system is failing",
+      evidence: UTILITY_EVIDENCE,
+    },
+    {
+      id: "utility.rung.down",
+      value: UTILITY_RUNG_THRESHOLDS.down,
+      unit: "integrity below which a system is down",
+      evidence: UTILITY_EVIDENCE,
+    },
+    {
+      id: "utility.pressureFloor",
+      value: UTILITY_PRESSURE_FLOOR,
+      unit: "pressure below which a system recovers",
+      evidence: UTILITY_EVIDENCE,
+    },
+    {
+      id: "utility.decayPerDay",
+      value: UTILITY_DECAY_PER_DAY,
+      unit: "integrity lost per day per unit of pressure above the floor",
+      evidence: UTILITY_EVIDENCE,
+    },
+    {
+      id: "utility.recoveryPerDay",
+      value: UTILITY_RECOVERY_PER_DAY,
+      unit: "integrity regained per day per unit of pressure below the floor",
+      evidence: UTILITY_EVIDENCE,
+    },
+    {
+      id: "utility.maintenanceGainPerDay",
+      value: UTILITY_MAINTENANCE_GAIN_PER_DAY,
+      unit: "deferred upkeep added per day at zero strain",
+      evidence: UTILITY_EVIDENCE,
+    },
+    {
+      id: "utility.reliefCap",
+      value: UTILITY_RELIEF_CAP,
+      unit: "max pressure relief from stacked utility orders",
+      evidence: UTILITY_EVIDENCE,
+    },
+    {
+      id: "utility.contact.power",
+      value: UTILITY_CONTACT_AT_FULL.power,
+      unit: "extra contacts at full power failure",
+      evidence: UTILITY_EVIDENCE,
+    },
+    {
+      id: "utility.contact.heating",
+      value: UTILITY_CONTACT_AT_FULL.heating,
+      unit: "extra contacts at full heating failure",
+      evidence: UTILITY_EVIDENCE,
+    },
+    {
+      id: "utility.contact.plumbing",
+      value: UTILITY_CONTACT_AT_FULL.plumbing,
+      unit: "extra contacts at full plumbing failure",
+      evidence: UTILITY_EVIDENCE,
+    },
+    {
+      id: "utility.capacity.plumbing",
+      value: UTILITY_CAPACITY_AT_FULL,
+      unit: "hospital capacity lost at full plumbing failure",
+      evidence: UTILITY_EVIDENCE,
+    },
+  );
+  for (const [kind, credit] of Object.entries(UTILITY_RELIEF_CREDIT)) {
+    rows.push({
+      id: `utility.relief.${kind}`,
+      value: credit,
+      unit: "pressure relief while the order is active",
+      evidence: UTILITY_EVIDENCE,
+    });
+  }
   rows.push({
     id: "adherence.floor",
     value: ADHERENCE_FLOOR,

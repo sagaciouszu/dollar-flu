@@ -375,6 +375,45 @@ export const MEASURES: Record<InterventionKind, MeasureDef> = {
       note: "No contact effect by design: it buys legitimacy and eases strain, nothing else.",
     },
   },
+  utilityRepair: {
+    kind: "utilityRepair",
+    label: "Utility repair",
+    family: "logistics",
+    contactAtFull: 0,
+    fatigueHalfLifeDays: Number.POSITIVE_INFINITY,
+    evidence: {
+      provenance: "placeholder",
+      confidence: "low",
+      source: "Utilities model, 2026-12-15",
+      note: "No contact effect by design: crews restore grid integrity, which lowers the failure-driven contact and capacity penalties. The order is priced in strain and a small trust move.",
+    },
+  },
+  utilityRequisition: {
+    kind: "utilityRequisition",
+    label: "Emergency requisition",
+    family: "logistics",
+    contactAtFull: 0,
+    fatigueHalfLifeDays: Number.POSITIVE_INFINITY,
+    evidence: {
+      provenance: "placeholder",
+      confidence: "low",
+      source: "Utilities model, 2026-12-15",
+      note: "No contact effect by design: generators and fuel relieve grid pressure while the order runs. Paid for in trust and strain because the plant is taken rather than borrowed.",
+    },
+  },
+  mutualAid: {
+    kind: "mutualAid",
+    label: "Mutual-aid compact",
+    family: "logistics",
+    contactAtFull: 0,
+    fatigueHalfLifeDays: Number.POSITIVE_INFINITY,
+    evidence: {
+      provenance: "placeholder",
+      confidence: "low",
+      source: "Utilities model, 2026-12-15",
+      note: "No contact effect by design: outside crews share the load across all three systems for longer than a repair, and the compact itself is a visible cost.",
+    },
+  },
 };
 
 export const MODIFIER_STRENGTHS: Record<InterventionKind, number> = Object.fromEntries(

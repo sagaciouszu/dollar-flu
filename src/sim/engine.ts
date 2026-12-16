@@ -38,6 +38,15 @@ import type {
   RunConfig,
   Snapshot,
 } from "@/sim/types";
+import {
+  advanceUtilities,
+  initialUtilities,
+  type UtilitiesReading,
+  type UtilitiesState,
+  utilitiesReading,
+  utilityCapacityMultiplier,
+  utilityContactMultiplier,
+} from "@/sim/utilities";
 
 export const PANIC_CONTACT_CAP = 0.3;
 export const PANIC_DEATH_SCALE = 300;
@@ -57,6 +66,7 @@ export class OutbreakEngine {
   private currentDay = 0;
   private interventions: Intervention[];
   private prevWorldActive: number | undefined;
+  private utilitiesState: UtilitiesState = initialUtilities();
 
   constructor(tree: PatchTree, config: RunConfig) {
     this.tree = tree;
@@ -122,6 +132,7 @@ export class OutbreakEngine {
       // for detectors (misinformation, vaccine shock, protest-unrest).
       interventions: new Set(entries.map((entry) => entry.kind)),
       strain: this.config.strain ?? 0,
+      utilities: utilitiesReading(this.utilitiesState),
       trustGovernment: resolveTrust(this.config, "contact"),
       trustPublicHealth: resolveTrust(this.config, "medical"),
       entries,
@@ -225,6 +236,27 @@ export class OutbreakEngine {
     );
     const next = Math.max(0, (this.config.strain ?? 0) + added - STRAIN_DECAY_PER_DAY);
     if (next !== (this.config.strain ?? 0)) this.setStrain(next);
+  }
+
+  private stepUtilities(day: number): void {
+    const runConfig = { ...this.config, interventions: this.interventions };
+    const nyc = "US-NY-NYC";
+    const activePatch = (this.tree.nodes.get(nyc)?.population ?? 0) > 0 ? nyc : "WORLD";
+    const active = this.aggregate(activePatch);
+    const activeCases =
+      active.e.reduce((acc, value) => acc + value, 0) +
+      active.i.reduce((acc, value) => acc + value, 0) +
+      active.h;
+    const population = this.tree.nodes.get(activePatch)?.population ?? 1;
+    this.utilitiesState = advanceUtilities(this.utilitiesState, {
+      day,
+      hospitalLoad: this.rawHospitalLoad(day),
+      activeShare: activeCases / Math.max(1, population),
+      usDeaths: this.aggregate("US").d,
+      trust: resolveTrust(this.config, "contact"),
+      strain: this.config.strain ?? 0,
+      kinds: activeInterventions(runConfig, day).map((entry) => entry.kind),
+    });
   }
 
   private seed(): void {
@@ -332,7 +364,7 @@ export class OutbreakEngine {
     return (this.effectiveParams(day).capacityPer100k * population) / 1e5;
   }
 
-  private effectiveParams(day: number): DiseaseParams {
+  private surgeParams(day: number): DiseaseParams {
     const surge = surgeOf({ ...this.config, interventions: this.interventions }, day);
     if (surge <= 0) return this.config.params;
     return {
@@ -341,12 +373,27 @@ export class OutbreakEngine {
     };
   }
 
-  private hospitalLoad(day: number): number {
+  private effectiveParams(day: number): DiseaseParams {
+    const params = this.surgeParams(day);
+    const scale = utilityCapacityMultiplier(this.utilitiesState);
+    if (scale === 1) return params;
+    return { ...params, capacityPer100k: params.capacityPer100k * scale };
+  }
+
+  private loadFor(params: DiseaseParams): number {
     const population = this.tree.nodes.get("US")?.population ?? 0;
     if (population <= 0) return 0;
-    const capacity = (this.effectiveParams(day).capacityPer100k * population) / 1e5;
+    const capacity = (params.capacityPer100k * population) / 1e5;
     const hospitalized = this.aggregate("US").h;
     return capacity > 0 ? hospitalized / capacity : hospitalized > 0 ? Number.POSITIVE_INFINITY : 0;
+  }
+
+  private rawHospitalLoad(day: number): number {
+    return this.loadFor(this.surgeParams(day));
+  }
+
+  private hospitalLoad(day: number): number {
+    return this.loadFor(this.effectiveParams(day));
   }
 
   /**
@@ -375,7 +422,11 @@ export class OutbreakEngine {
 
   step(): void {
     const day = this.currentDay;
-    const contactModifier = this.interventionModifier() * this.panicModifier();
+    this.stepUtilities(day);
+    const contactModifier =
+      this.interventionModifier() *
+      this.panicModifier() *
+      utilityContactMultiplier(this.utilitiesState);
     const cashFactor = this.cashPressureFactorFor(day);
     for (const leaf of this.tree.leaves) {
       const population = this.tree.nodes.get(leaf)?.population ?? 0;
@@ -432,6 +483,10 @@ export class OutbreakEngine {
 
   events(): readonly EventRecord[] {
     return this.records;
+  }
+
+  utilities(): UtilitiesReading {
+    return utilitiesReading(this.utilitiesState);
   }
 
   attribution(): Attribution[] {

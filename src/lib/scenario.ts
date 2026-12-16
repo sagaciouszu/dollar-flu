@@ -108,6 +108,9 @@ const InterventionSchema = z.object({
     "guardDeployment",
     "mandatoryVax",
     "darkZone",
+    "utilityRepair",
+    "utilityRequisition",
+    "mutualAid",
   ]),
   startDay: z.number(),
   endDay: z.number().optional(),
@@ -182,6 +185,9 @@ const DirectiveIdSchema = z.enum([
   "pull-people-out",
   "tighten-the-seal",
   "look-away",
+  "dispatch-the-crews",
+  "requisition-the-generators",
+  "sign-the-mutual-aid",
 ]);
 
 const ScriptedBeatSchema = z.object({

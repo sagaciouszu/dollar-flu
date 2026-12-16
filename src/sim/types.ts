@@ -85,7 +85,10 @@ export type InterventionKind =
   | "reassurance"
   | "guardDeployment"
   | "mandatoryVax"
-  | "darkZone";
+  | "darkZone"
+  | "utilityRepair"
+  | "utilityRequisition"
+  | "mutualAid";
 
 export type DirectiveId =
   | "suspend-intl-travel"
@@ -153,7 +156,10 @@ export type DirectiveId =
   | "send-supplies"
   | "pull-people-out"
   | "tighten-the-seal"
-  | "look-away";
+  | "look-away"
+  | "dispatch-the-crews"
+  | "requisition-the-generators"
+  | "sign-the-mutual-aid";
 
 /**
  * How hard a measure presses on daily life, separate from its strength.

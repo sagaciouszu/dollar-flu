@@ -655,6 +655,35 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     trustDelta: 0.04,
     strainDelta: -5,
   },
+  "dispatch-the-crews": {
+    id: "dispatch-the-crews",
+    label: "Dispatch the utility crews",
+    description:
+      "Agency-wide: send the crews into the failing grid, heat and water plant. Integrity recovers and deferred upkeep clears while they work; the crews are exposed and the escort pulls on the wards",
+    scope: "agency",
+    intervention: { kind: "utilityRepair", strength: 1, days: 12 },
+    strainDelta: 3,
+  },
+  "requisition-the-generators": {
+    id: "requisition-the-generators",
+    label: "Requisition the generators",
+    description:
+      "Agency-wide: take generators, fuel and pump capacity where they stand. Grid pressure drops at once for ten days; the owners and the public price the seizure in trust",
+    scope: "agency",
+    intervention: { kind: "utilityRequisition", strength: 1, days: 10 },
+    trustDelta: -0.05,
+    strainDelta: 4,
+  },
+  "sign-the-mutual-aid": {
+    id: "sign-the-mutual-aid",
+    label: "Sign the mutual-aid compact",
+    description:
+      "Agency-wide: bind the city to other agencies and boroughs for shared crews. All three systems recover slowly for twenty days; the coordination is visible and the shared load eases strain",
+    scope: "agency",
+    intervention: { kind: "mutualAid", strength: 1, days: 20 },
+    trustDelta: -0.02,
+    strainDelta: -2,
+  },
   "open-the-emergency-courts": {
     id: "open-the-emergency-courts",
     label: "Open the emergency courts",

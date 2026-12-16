@@ -38,6 +38,12 @@ export const INTERVENTION_HINTS: Record<InterventionKind, string> = {
     "Troops on the streets. Unrest falls now, and strain, distrust and backlash keep rising. It cannot be lifted.",
   darkZone:
     "The permanent cordon. The Dark Zone is sealed for the rest of the run: contacts inside the line fall, travel in and out nearly stops, and strain and distrust keep rising. It cannot be lifted.",
+  utilityRepair:
+    "Put the crews on the failing plant. Integrity recovers while they work and deferred upkeep clears; the crews are exposed and the escort competes with the wards.",
+  utilityRequisition:
+    "Take generators, fuel and pump capacity where they stand. Grid pressure drops at once while the order runs; the owners and the public price the seizure in trust.",
+  mutualAid:
+    "Sign a compact with other agencies and boroughs. Crews share all three systems for longer than a repair; the coordination is a visible cost and the shared load eases strain.",
 };
 
 export const PARAM_HINTS: Record<keyof DiseaseParams, string> = {
