@@ -5,6 +5,7 @@ import { LensStrip } from "@/components/map/LensStrip";
 import { lensCompareEnabled } from "@/components/map/lens-compare-flag";
 import { MAP_LENSES, type MapLens } from "@/components/map/lenses";
 import { MapLegend } from "@/components/map/MapLegend";
+import { RegionDetail } from "@/components/map/RegionDetail";
 import { RegionIndexStrip } from "@/components/map/RegionIndexStrip";
 import { type RegionIndexEntry, topRegions } from "@/components/map/region-index";
 import { tooltipPosition } from "@/components/map/tooltip-position";
@@ -53,6 +54,10 @@ export interface MapChromeProps {
   highlightedRegion?: PatchId | null;
   onRegionHover?: (id: PatchId | null) => void;
   onSelectRegion?: (id: PatchId) => void;
+  /** The region whose detail is open, and the switch that closes it. */
+  selectedRegion?: PatchId | null;
+  detailOpen?: boolean;
+  onCloseDetail?: () => void;
   alert?: ReactNode;
   /** Decision mode: the scope is a glance, so the chrome compacts to the field. */
   compact?: boolean;
@@ -99,6 +104,9 @@ export function MapChrome({
   highlightedRegion = null,
   onRegionHover,
   onSelectRegion,
+  selectedRegion = null,
+  detailOpen = false,
+  onCloseDetail,
   alert,
   compact = false,
   children,
@@ -349,6 +357,19 @@ export function MapChrome({
               />
             </div>
           </div>
+        )}
+        {detailOpen && selectedRegion && onCloseDetail && (
+          <RegionDetail
+            patch={selectedRegion}
+            name={tree.nodes.get(selectedRegion)?.name ?? selectedRegion}
+            state={epiFor(selectedRegion)}
+            population={Math.max(1, tree.nodes.get(selectedRegion)?.population ?? 1)}
+            params={params}
+            contactModifier={contactModifier}
+            growing={hotspots.filter((spot) => spot.growing).length}
+            regions={nodes.length}
+            onClose={onCloseDetail}
+          />
         )}
         {onSelectRegion && !compact && (
           <RegionIndexStrip

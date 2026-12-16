@@ -42,6 +42,12 @@ export function MapPanel({
   /** The region the index strip points at: a ring on the map, not a selection. */
   const [highlighted, setHighlighted] = useState<PatchId | null>(null);
   const [hiddenLayers, setHiddenLayers] = useState<Set<string>>(() => new Set());
+  /** The selected region's detail: opened by a selection, closed by the player. */
+  const [detailOpen, setDetailOpen] = useState(false);
+  const openRegion = (id: PatchId) => {
+    onSelect(id);
+    setDetailOpen(true);
+  };
   const [lens, setLens] = useState<MapLens>("infection");
   /** Prototype: a second lens held down repaints without losing the first. */
   const [compareLens, setCompareLens] = useState<MapLens | null>(null);
@@ -114,7 +120,10 @@ export function MapPanel({
         militarized={militarized}
         highlightedRegion={highlighted}
         onRegionHover={setHighlighted}
-        onSelectRegion={onSelect}
+        onSelectRegion={openRegion}
+        selectedRegion={selected}
+        detailOpen={detailOpen}
+        onCloseDetail={() => setDetailOpen(false)}
         alert={alert}
         compact={compact}
       >
@@ -126,7 +135,7 @@ export function MapPanel({
           highlighted={highlighted}
           pulseMilestone={pulseMilestone}
           onMilestoneSelect={onMilestoneSelect}
-          onSelect={onSelect}
+          onSelect={openRegion}
           onHover={handleHover}
           fillFor={fillFor}
           criticalFor={criticalFor}

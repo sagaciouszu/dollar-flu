@@ -1,10 +1,12 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { useState } from "react";
 import { HOLD_MS } from "@/components/map/LensStrip";
 import { resetLensCompareCache } from "@/components/map/lens-compare-flag";
 import { MapPanel } from "@/components/map/MapPanel";
 import { PATCH_META, POPULATION_ROWS } from "@/data/populations";
 import { emptyEpi } from "@/sim/aggregate";
 import { buildPatchTree } from "@/sim/tree";
+import type { PatchId } from "@/sim/types";
 
 afterEach(() => {
   window.history.replaceState(null, "", "/");
@@ -51,6 +53,19 @@ it("selects a region from the index strip", () => {
   render(<MapPanel {...props} level={2} onSelect={onSelect} />);
   fireEvent.click(within(screen.getByLabelText("Region index")).getAllByRole("button")[0]);
   expect(onSelect).toHaveBeenCalledTimes(1);
+});
+
+function RegionHarness() {
+  const [selected, setSelected] = useState<PatchId | null>(null);
+  return <MapPanel {...props} level={2} selected={selected} onSelect={setSelected} />;
+}
+
+it("opens the selected region's detail from the index strip", () => {
+  render(<RegionHarness />);
+  fireEvent.click(within(screen.getByLabelText("Region index")).getAllByRole("button")[0]);
+  expect(screen.getByTestId("region-detail")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: /close region detail/i }));
+  expect(screen.queryByTestId("region-detail")).not.toBeInTheDocument();
 });
 
 it("shows the chrome and the no-WebGL notice instead of a map", () => {
