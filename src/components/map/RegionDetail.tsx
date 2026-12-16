@@ -1,6 +1,8 @@
+import { useEffect } from "react";
 import { hotspotOrders } from "@/components/map/hotspot-orders";
 import { X } from "@/components/shd/icons";
 import { BracketButton, StatusTag } from "@/components/shd/kit";
+import { type RumourStage, rumourOutcome, rumourStage, rumourUnresolved } from "@/lib/rumours";
 import { formatCompact } from "@/lib/series";
 import { STATUS, statusOfLoad } from "@/lib/status";
 import { activeOf } from "@/sim/aggregate";
@@ -22,6 +24,15 @@ export interface RegionDetailProps {
   regions: number;
   onClose: () => void;
 }
+
+const STAGE_LABEL: Record<RumourStage, string> = {
+  open: "UNVERIFIED",
+  verifying: "VERIFYING",
+  "verified-true": "CONFIRMED",
+  "verified-false": "DISMISSED",
+  acted: "ACTED",
+  ignored: "IGNORED",
+};
 
 const Stat = ({ label, value }: { label: string; value: string }) => (
   <div className="flex min-w-0 items-baseline justify-between gap-2 border-b border-border/40 py-0.5">
@@ -52,6 +63,11 @@ export function RegionDetail({
   const config = useSandbox((s) => s.config);
   const resolutions = useSandbox((s) => s.resolutions);
   const issueDirective = useSandbox((s) => s.issueDirective);
+  const rumours = useSandbox((s) => s.rumours);
+  const raiseRumour = useSandbox((s) => s.raiseRumour);
+  const actOnRumour = useSandbox((s) => s.actOnRumour);
+  const verifyRumour = useSandbox((s) => s.verifyRumour);
+  const ignoreRumour = useSandbox((s) => s.ignoreRumour);
 
   const active = activeOf(state);
   const activeShare = active / Math.max(1, population);
@@ -72,6 +88,18 @@ export function RegionDetail({
   // One order per region per day: the same refusal rule an event decision has.
   const eventId = `hotspot:${patch}:${day}`;
   const issued = resolutions.find((entry) => entry.eventId === eventId);
+
+  // Talk gathers where the outbreak is: the day's rumour is raised once and
+  // kept, deterministically, from the run seed.
+  useEffect(() => {
+    // The day is a trigger: a new day can raise new talk.
+    void day;
+    raiseRumour(patch, activeShare, pressure);
+  }, [patch, day, activeShare, pressure, raiseRumour]);
+  const rumour = [...rumours].reverse().find((entry) => entry.patch === patch) ?? null;
+  const stage = rumour ? rumourStage(rumour, day) : null;
+  const showRumour =
+    rumour !== null && stage !== null && (rumourUnresolved(rumour) || rumour.day === day);
 
   return (
     <section
@@ -156,6 +184,66 @@ export function RegionDetail({
           </div>
         )}
       </div>
+
+      {showRumour && rumour && stage && (
+        <div data-testid="rumour" className="flex flex-col gap-1 border-t border-border/60 pt-1.5">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+            <span className="hud-meta">Unverified talk</span>
+            <span className="font-data text-xs text-muted-foreground">
+              D{rumour.day} · {STAGE_LABEL[stage]}
+            </span>
+          </div>
+          <p className="font-data text-xs leading-relaxed text-foreground">“{rumour.claim}”</p>
+          {(stage === "open" || stage === "verifying") && (
+            <div className="flex flex-wrap gap-1">
+              <BracketButton size="sm" variant="bracket" onClick={() => actOnRumour(rumour.id)}>
+                ACT
+              </BracketButton>
+              {stage === "open" && (
+                <BracketButton size="sm" onClick={() => verifyRumour(rumour.id)}>
+                  VERIFY
+                </BracketButton>
+              )}
+              <BracketButton size="sm" onClick={() => ignoreRumour(rumour.id)}>
+                IGNORE
+              </BracketButton>
+            </div>
+          )}
+          {stage === "verifying" && (
+            <p className="font-data text-xs text-muted-foreground">
+              Confirmation clears on D{rumour.verifyDay ?? day}. The outbreak does not wait.
+            </p>
+          )}
+          {stage === "verified-true" && (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-data text-xs text-success">
+                CONFIRMED {"//"} the talk holds
+              </span>
+              <BracketButton size="sm" variant="bracket" onClick={() => actOnRumour(rumour.id)}>
+                ACT
+              </BracketButton>
+              <BracketButton size="sm" onClick={() => ignoreRumour(rumour.id)}>
+                DISMISS
+              </BracketButton>
+            </div>
+          )}
+          {stage === "verified-false" && (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-data text-xs text-muted-foreground">
+                DISMISSED {"//"} no signal
+              </span>
+              <BracketButton size="sm" onClick={() => ignoreRumour(rumour.id)}>
+                DISMISS
+              </BracketButton>
+            </div>
+          )}
+          {(stage === "acted" || stage === "ignored") && rumour.outcome && (
+            <p className="font-data text-xs uppercase tracking-wider text-muted-foreground">
+              {rumourOutcome(rumour.truth, stage === "acted" ? "act" : "ignore").label}
+            </p>
+          )}
+        </div>
+      )}
     </section>
   );
 }

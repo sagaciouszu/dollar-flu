@@ -69,6 +69,17 @@ describe("RegionDetail", () => {
     expect(screen.queryByRole("button", { name: /surge hospital beds/i })).not.toBeInTheDocument();
   });
 
+  it("raises unverified talk and lets the player answer it", () => {
+    renderDetail({ state: sick(150) });
+    const rumour = screen.getByTestId("rumour");
+    expect(rumour).toHaveTextContent(/unverified talk/i);
+    fireEvent.click(screen.getByRole("button", { name: "VERIFY" }));
+    expect(useSandbox.getState().rumours.at(-1)?.status).toBe("verifying");
+    expect(screen.getByTestId("rumour")).toHaveTextContent(/confirmation clears/i);
+    fireEvent.click(screen.getByRole("button", { name: "ACT" }));
+    expect(useSandbox.getState().rumours.at(-1)?.status).toBe("acted");
+  });
+
   it("closes from the header control", () => {
     const { onClose } = renderDetail();
     fireEvent.click(screen.getByRole("button", { name: /close region detail/i }));

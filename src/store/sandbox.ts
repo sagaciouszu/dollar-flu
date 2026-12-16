@@ -10,6 +10,14 @@ import { eventKey } from "@/lib/event-key";
 import { applyIntervention, removeIntervention } from "@/lib/interventions";
 import { inActZero } from "@/lib/pacing";
 import { levelForRegion } from "@/lib/regions";
+import {
+  RUMOUR_VERIFY_DAYS,
+  type RumourRecord,
+  rumourFor,
+  rumourId,
+  rumourOutcome,
+  rumourUnresolved,
+} from "@/lib/rumours";
 import { cloneConfig, newSeed, withFreshSeed } from "@/lib/run-identity";
 import { kpis } from "@/lib/series";
 import { loadAutoAdvance, loadInterruptBudget, saveAutoAdvance } from "@/lib/settings";
@@ -163,6 +171,8 @@ interface RunState {
   resolutions: Resolution[];
   /** Choice flags, scheduled follow-ups and open promises; resets with the run. */
   threads: ThreadState;
+  /** Unverified talk raised around hot regions, seeded from the run. */
+  rumours: RumourRecord[];
   /** The last resolved day's deltas for the post-step report; cleared by dismiss. */
   lastStep: StepDelta | null;
   /** New arrivals not yet read in the dossier, oldest first; the log keeps all. */
@@ -290,6 +300,14 @@ export interface SandboxState extends RunState {
   ) => boolean;
   /** Record a deliberate hold: no order, no state change, the event stops queueing. */
   holdEvent: (eventId: string) => void;
+  /** Raise the day's rumour for a patch from unverified talk, if none exists. */
+  raiseRumour: (patch: PatchId, activeShare: number, pressure: number) => void;
+  /** Act on a rumour: mark it and pay or bank its outcome. */
+  actOnRumour: (id: string) => void;
+  /** Ask for confirmation: the truth clears after RUMOUR_VERIFY_DAYS. */
+  verifyRumour: (id: string) => void;
+  /** Let a rumour go: the hot spot carries the risk. */
+  ignoreRumour: (id: string) => void;
   /** Record a branch's flag and schedule its follow-ups for this run. */
   recordThread: (branch: BranchDef, day: number, sourceEventId: string) => void;
   /** Buy an open promise more time: its deadline moves, the count does not. */
@@ -316,6 +334,7 @@ function freshRun(config: RunConfig): RunState {
     events,
     resolutions: [],
     threads: EMPTY_THREADS,
+    rumours: [],
     arrivalQueue: [],
     lastArrivalKey: null,
     lastCallout: null,
@@ -447,6 +466,22 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
           params: live.params,
           interventions: live.interventions,
         },
+      });
+    };
+    // A rumour's price lands on one trust reservoir and on strain, the same
+    // fields an order moves, so the instruments see it without a new channel.
+    const applyRumourOutcome = (outcome: ReturnType<typeof rumourOutcome>): void => {
+      const config = get().config;
+      const target = outcome.trustTarget === "government" ? "contact" : "medical";
+      const current = resolveTrust(config, target);
+      const trust = Math.max(0, Math.min(1, current + outcome.trust));
+      const strain = Math.max(0, (config.strain ?? 0) + outcome.strain);
+      commitConfig({
+        ...config,
+        ...(outcome.trustTarget === "government"
+          ? { trustGovernment: trust }
+          : { trustPublicHealth: trust }),
+        strain,
       });
     };
     const advanceOneDay = (cause?: StepCause): void => {
@@ -1062,6 +1097,50 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         });
         commitConfig({ ...config, trustGovernment: trust, strain });
         get().resolveAfterDecision({ kind: "hold", label: "HELD" });
+      },
+      raiseRumour: (patch, activeShare, pressure) => {
+        const { rumours, day, config } = get();
+        const id = rumourId(patch, day);
+        if (rumours.some((entry) => entry.id === id)) return;
+        const raised = rumourFor({ seed: config.seed, patch, day, activeShare, pressure });
+        if (!raised) return;
+        debugLog.info("response", "rumour raised", { patch, day });
+        set({ rumours: [...rumours, raised] });
+      },
+      actOnRumour: (id) => {
+        const record = get().rumours.find((entry) => entry.id === id);
+        if (!record || !rumourUnresolved(record)) return;
+        const outcome = rumourOutcome(record.truth, "act");
+        debugLog.info("response", "rumour acted on", { id, outcome: outcome.id });
+        applyRumourOutcome(outcome);
+        set({
+          rumours: get().rumours.map((entry) =>
+            entry.id === id ? { ...entry, status: "acted", outcome: outcome.id } : entry,
+          ),
+        });
+      },
+      verifyRumour: (id) => {
+        const record = get().rumours.find((entry) => entry.id === id);
+        if (record?.status !== "open") return;
+        const verifyDay = get().day + RUMOUR_VERIFY_DAYS;
+        debugLog.info("response", "rumour verification requested", { id, verifyDay });
+        set({
+          rumours: get().rumours.map((entry) =>
+            entry.id === id ? { ...entry, status: "verifying", verifyDay } : entry,
+          ),
+        });
+      },
+      ignoreRumour: (id) => {
+        const record = get().rumours.find((entry) => entry.id === id);
+        if (!record || !rumourUnresolved(record)) return;
+        const outcome = rumourOutcome(record.truth, "ignore");
+        debugLog.info("response", "rumour ignored", { id, outcome: outcome.id });
+        applyRumourOutcome(outcome);
+        set({
+          rumours: get().rumours.map((entry) =>
+            entry.id === id ? { ...entry, status: "ignored", outcome: outcome.id } : entry,
+          ),
+        });
       },
       setCompare: (a, b) => {
         debugLog.info("compare", "runs set", { a: a.seed, b: b.seed });
