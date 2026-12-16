@@ -23,6 +23,17 @@ describe("keybindsFor", () => {
     expect(items.find((item) => item.key === "ENTER")?.label).toBe("ISSUE / HOLD");
     expect(items.find((item) => item.key === "R")?.label).toBe("REWIND");
   });
+  it("labels Space by what it will do: advance when paused, hold when playing", () => {
+    const paused = keybindsFor({ mapFocused: false, selected: null, hasOrders: false });
+    expect(paused.find((item) => item.key === "SPACE")?.label).toBe("ADVANCE");
+    const playing = keybindsFor({
+      mapFocused: false,
+      selected: null,
+      hasOrders: false,
+      playing: true,
+    });
+    expect(playing.find((item) => item.key === "SPACE")?.label).toBe("HOLD CLOCK");
+  });
   it("names the escape action by context", () => {
     const focused = keybindsFor({ mapFocused: true, selected: "US-NY", hasOrders: false });
     expect(focused.some((item) => item.label === "EXIT FOCUS")).toBe(true);

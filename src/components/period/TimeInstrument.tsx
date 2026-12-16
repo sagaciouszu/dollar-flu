@@ -49,6 +49,7 @@ export function TimeInstrument() {
           <b style={{ left: pct(day) }} />
         </button>
         <span className="left">{left} LEFT</span>
+        <kbd className="op-kbd">←→</kbd>
       </span>
     </div>
   );

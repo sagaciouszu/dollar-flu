@@ -12,6 +12,8 @@ export interface KeybindInput {
   canRewind?: boolean;
   /** Whether the head or the open file stands behind the live edge, so N returns. */
   reviewing?: boolean;
+  /** Whether the clock is running, so Space holds it instead of advancing. */
+  playing?: boolean;
 }
 
 /**
@@ -26,6 +28,7 @@ export function keybindsFor({
   hasOrders,
   canRewind = false,
   reviewing = false,
+  playing = false,
 }: KeybindInput): Keybind[] {
   const orderKeys = hasOrders
     ? [
@@ -35,7 +38,7 @@ export function keybindsFor({
       ]
     : [{ key: "1-4", label: "SPEED" }];
   return [
-    { key: "SPACE", label: hasOrders ? "ADVANCE DAY" : "HOLD CLOCK" },
+    { key: "SPACE", label: hasOrders ? "ADVANCE DAY" : playing ? "HOLD CLOCK" : "ADVANCE" },
     ...(canRewind ? [{ key: "R", label: "REWIND" }] : []),
     ...(reviewing ? [{ key: "N", label: "RETURN TO LIVE" }] : []),
     ...orderKeys,

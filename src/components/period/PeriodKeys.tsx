@@ -14,6 +14,7 @@ export function PeriodKeys({ trailing }: { trailing?: ReactNode }) {
   const dossierEvent = useSandbox((s) => s.dossierEvent);
   const events = useSandbox((s) => s.events);
   const runEnd = useSandbox((s) => s.runEnd);
+  const playing = useSandbox((s) => s.playing);
   const nav = useFileNav();
   const open = dossierEvent
     ? events.find((entry) => (entry.repeatKey ?? entry.id) === dossierEvent)
@@ -24,6 +25,7 @@ export function PeriodKeys({ trailing }: { trailing?: ReactNode }) {
     hasOrders: (open?.actions?.length ?? 0) > 0,
     canRewind: runEnd !== null,
     reviewing: nav.behind,
+    playing,
   });
   return (
     <footer className="op-keys">
