@@ -6,7 +6,7 @@ import { INTERRUPT_BUDGET_KEY } from "@/lib/settings";
 import { MAX_ACTIVE_PROMISES, RENEGOTIATION_DAYS, recordChoice } from "@/lib/threads";
 import { DEFAULT_INTERRUPT_BUDGET, shouldAutoPause } from "@/lib/triage";
 import { combinedModifier } from "@/sim/interventions";
-import { castMember } from "@/sim/model/cast";
+import { castMember, createCast } from "@/sim/model/cast";
 import { PRESETS } from "@/sim/presets";
 import { resolveTrust } from "@/sim/resources";
 import type { EventRecord } from "@/sim/types";
@@ -1018,6 +1018,7 @@ it("seeds the cast with the run and keeps it across a seek", () => {
   const store = createSandboxStore();
   store.getState().start(PRESETS.canon);
   expect(store.getState().cast.members).toHaveLength(24);
+  expect(store.getState().cast).toEqual(createCast(PRESETS.canon.seed));
   const seeded = store.getState().cast;
   store.getState().stepOnce();
   store.getState().seek(0);
@@ -1028,9 +1029,16 @@ it("keeps a dead cast member dead when the clock is sought back", () => {
   const store = createSandboxStore();
   store.getState().start(PRESETS.canon);
   while (store.getState().day < 25) store.getState().stepOnce();
-  const death = castMember(store.getState().cast, "er-nurse").death;
+  const cast = store.getState().cast;
+  const death = castMember(cast, "er-nurse").death;
   expect(death).toBeDefined();
-  expect(store.getState().events.some((event) => event.castDeath?.voice === "er-nurse")).toBe(true);
+  const reported = store.getState().events.find((event) => event.castDeath?.voice === "er-nurse");
+  expect(reported).toBeDefined();
+  expect(reported?.body).not.toContain("{{cast:");
+  expect(reported?.body).toContain(castMember(cast, "er-nurse").name.display);
+  expect(reported?.attribution?.startsWith(castMember(cast, "security-guard").name.display)).toBe(
+    true,
+  );
   store.getState().seek(0);
   expect(store.getState().day).toBe(0);
   expect(castMember(store.getState().cast, "er-nurse").death).toEqual(death);
