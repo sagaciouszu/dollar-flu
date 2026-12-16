@@ -3,9 +3,11 @@ import { DECISION_EVENTS } from "@/sim/events/decisions";
 import { MIRROR_EVENTS } from "@/sim/events/mirror";
 import { SPINE_EVENTS } from "@/sim/events/spine";
 import { ARCHIVE_ENTRIES } from "@/sim/model/archive";
+import { createCast, fillCastNames } from "@/sim/model/cast";
 import { lintDocument } from "@/sim/model/documents";
 
 const events = [...AMBIENT_EVENTS, ...DECISION_EVENTS, ...MIRROR_EVENTS, ...SPINE_EVENTS];
+const CAST = createCast(20251215);
 
 const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
 const sentences = (s: string) => s.split(/(?<=[.!?])\s+/).filter(Boolean);
@@ -76,6 +78,9 @@ for (const event of events) {
   if (event.document) {
     if (voice !== "human") fail(event.id, 11, "document outside the human register");
     for (const error of lintDocument(event.document, body)) fail(event.id, 11, error);
+    if (!event.castVoice) fail(event.id, 11, "document without a cast author");
+    for (const error of lintDocument(event.document, fillCastNames(body, CAST)))
+      fail(event.id, 11, "resolved " + error);
   }
 
   const first = sentences(body)[0] ?? "";
