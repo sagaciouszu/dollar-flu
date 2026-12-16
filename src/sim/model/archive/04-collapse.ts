@@ -518,7 +518,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: the rolling blackout and the Dark Zone)"),
       "Game model: utilities pressure transposed from the cash-pressure model, 2026-12-15",
     ],
-    body: "The city's three lifelines fail at different speeds. Power is the fastest: demand is immediate, the grid keeps almost no reserve, and a blackout takes the pumps with it. Heating is slower and crueller: a boiler that was already old needs no disaster to stop, only a cold week and no mechanic. Water is the slowest to fail and the hardest to live without: pressure drops, mains break, and the hospitals lose sterilisation before they lose beds. Read them as one system. Demand, deferred upkeep and distrust feed all three, and a repair in one buys days in the others. The ladder is nominal, strained, failing, down. The desk is moderately confident in the ordering, not in the dates.",
+    body: "The city's three lifelines fail at different speeds. Power is the fastest: demand is immediate, the grid keeps almost no reserve, and a blackout takes the pumps with it. Water follows closely and is the hardest to live without: pressure drops, mains break, and the hospitals lose sterilisation before they lose beds. Heating is the slowest and cruellest: a boiler that was already old needs no disaster to stop, only a cold week and no mechanic. Read them as one system. Demand, deferred upkeep and distrust feed all three, and a repair in one buys days in the others. The ladder is nominal, strained, failing, down. The desk is moderately confident in the ordering, not in the dates.",
   },
   {
     id: "COL-DOC-030",
