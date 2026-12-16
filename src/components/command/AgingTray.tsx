@@ -1,4 +1,3 @@
-import { BracketButton } from "@/components/shd/kit";
 import { SEVERITY_META } from "@/components/shd/kit/TransmissionFeed";
 import { type Slip, slipsOf } from "@/lib/aging";
 import { activeFlags } from "@/lib/threads";
@@ -87,61 +86,6 @@ export function SlipRow({ slip, onOpen }: { slip: Slip; onOpen: () => void }) {
         </span>
       </span>
     </button>
-  );
-}
-
-function useSlipAction(): (slip: Slip) => void {
-  const openDossier = useSandbox((s) => s.openDossier);
-  const revealArrival = useSandbox((s) => s.revealArrival);
-  const arrivalQueue = useSandbox((s) => s.arrivalQueue);
-  return (slip) => {
-    const queued = arrivalQueue.some((entry) => (entry.repeatKey ?? entry.id) === slip.key);
-    if (queued) revealArrival(slip.key);
-    else openDossier(slip.key);
-  };
-}
-
-/**
- * The aging tray: the queue as slips, oldest first, each carrying its received
- * time, its age, its response window and its disposition. An unread slip past
- * its window escalates in place. Selecting a slip opens its file.
- */
-export function AgingTray({ className }: { className?: string }) {
-  const slips = useSlips();
-  const act = useSlipAction();
-  const openArchive = useSandbox((s) => s.openArchive);
-  const escalated = slips.filter((slip) => slip.disposition === "ESCALATED").length;
-  return (
-    <section
-      id="aging-tray"
-      aria-label="Aging tray"
-      className={cn("flex min-h-0 flex-col", className)}
-    >
-      <div className="wl-sec-head">
-        <span>TRAY · UNANSWERED</span>
-        <span className={escalated > 0 ? "wl-num text-destructive" : "wl-num"}>
-          {escalated > 0 ? `${escalated} ESCALATED` : `${slips.length} ON FILE`}
-        </span>
-      </div>
-      <div className="slips-grid flex min-h-0 flex-col overflow-y-auto">
-        {slips.length === 0 ? (
-          <div className="flex flex-col items-start gap-2 px-2.5 py-4">
-            <span className="font-display text-xs tracking-[0.16em] text-muted-foreground uppercase">
-              Tray clear
-            </span>
-            <p className="text-sm text-muted-foreground">
-              No slip is waiting. The tape keeps the run's shape; the archive keeps what it filed.
-            </p>
-            <BracketButton size="sm" variant="bracket" onClick={() => openArchive()}>
-              Open archive
-            </BracketButton>
-          </div>
-        ) : (
-          slips.map((slip) => <SlipRow key={slip.key} slip={slip} onOpen={() => act(slip)} />)
-        )}
-      </div>
-      <PromiseQueue />
-    </section>
   );
 }
 

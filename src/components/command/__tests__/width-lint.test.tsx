@@ -16,7 +16,6 @@ import { ARCHIVE_ENTRIES } from "@/sim/model/archive";
 import type { EventRecord } from "@/sim/types";
 import { useSandbox } from "@/store/sandbox";
 
-
 const BREAKPOINTS: Record<string, number> = {
   sm: 640,
   md: 768,

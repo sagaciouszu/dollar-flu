@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import {
   Archive,
   Banknote,
@@ -126,9 +125,4 @@ export const STAT_LABEL_CONCEPTS: Record<string, ResourceConcept> = {
 /** The concept for a stat label, or null when the label is outside the vocabulary. */
 export function statConcept(label: string): ResourceConcept | null {
   return STAT_LABEL_CONCEPTS[label.trim().toLowerCase()] ?? null;
-}
-
-/** A glyph as a ReactNode slot, so kit components stay icon-library agnostic. */
-export function glyphSlot(concept: ResourceConcept, className?: string): ReactNode {
-  return <ResourceGlyph concept={concept} className={className} />;
 }

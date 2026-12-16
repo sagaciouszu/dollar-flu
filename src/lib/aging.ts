@@ -96,8 +96,3 @@ export function slipsOf({
   }
   return slips.sort((a, b) => a.receivedDay - b.receivedDay || a.key.localeCompare(b.key));
 }
-
-/** The line an escalated slip prints on the tape. */
-export function escalationLine(slip: Slip): string {
-  return `ESCALATE · WINDOW CLOSED D${slip.deadlineDay ?? slip.receivedDay} · ${slip.event.title.toUpperCase()}`;
-}

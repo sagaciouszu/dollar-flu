@@ -28,8 +28,6 @@ export const absHourOf = (day: number, hour: number): number => day * HOURS_PER_
 export const dayOfHour = (abs: number): number => Math.floor(abs / HOURS_PER_DAY);
 export const hourOfAbs = (abs: number): number =>
   ((abs % HOURS_PER_DAY) + HOURS_PER_DAY) % HOURS_PER_DAY;
-export const stampOf = (abs: number): string =>
-  `D${String(dayOfHour(abs)).padStart(3, "0")} · ${String(hourOfAbs(abs)).padStart(2, "0")}:00`;
 
 export interface StopInput {
   events: readonly EventRecord[];
@@ -88,11 +86,6 @@ export function nextStop(stops: readonly WatchStop[], from: number): WatchStop |
     if (stop.absHour > from) return stop.kind === "horizon" ? null : stop;
   }
   return null;
-}
-
-/** The stop at an hour exactly, if one is there. */
-export function stopAt(stops: readonly WatchStop[], abs: number): WatchStop | null {
-  return stops.find((stop) => stop.absHour === abs && stop.kind !== "horizon") ?? null;
 }
 
 export interface AheadStop {

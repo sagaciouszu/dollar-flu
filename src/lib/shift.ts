@@ -7,7 +7,6 @@ import { clampHour, HOURS_PER_DAY } from "@/sim/time";
  * the day, so a beat's hour and its day both read on the same face.
  */
 export const SHIFT_START_MINUTES = 18 * 60;
-export const SHIFT_MINUTES = 12 * 60;
 export const SHIFT_RELIEF = "06:00";
 
 const MINUTES_PER_DAY = 60;

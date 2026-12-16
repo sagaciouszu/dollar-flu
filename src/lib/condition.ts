@@ -40,8 +40,6 @@ export const CONDITION_THRESHOLDS = {
   imminentDays: 3,
 } as const;
 
-/** Daily trust decay assumed when no trust history is available. */
-export const TRUST_DECAY_PER_DAY = 0.02;
 /** Daily strain growth assumed when no strain history is available. */
 export const STRAIN_DECAY_PER_DAY = 5;
 
