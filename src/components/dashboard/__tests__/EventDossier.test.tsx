@@ -295,3 +295,18 @@ it("marks dossier stats once per concept and keeps every label and value", () =>
     expect(screen.getByText(text), text).toBeInTheDocument();
   }
 });
+
+it("renders a document event in its own form in the dossier", () => {
+  const item: EventRecord = {
+    ...event,
+    id: "e-doc",
+    voice: "human",
+    document: "newspaper",
+    body: "Feeder fault darkens Grand Concourse\nBy June Park.\nA burned splice left four thousand customers without power, Con Edison said.",
+  };
+  useSandbox.setState({ events: [item], dossierEvent: "e-doc", focusedEvent: "e-doc", day: 1 });
+  const { container } = render(<DossierBody event={item} showOrders={false} />);
+  expect(container.querySelector('[data-document="newspaper"]')).not.toBeNull();
+  expect(screen.getByText("Feeder fault darkens Grand Concourse")).toBeInTheDocument();
+  expect(screen.getByText(/Con Edison said/)).toBeInTheDocument();
+});

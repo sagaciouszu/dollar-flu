@@ -131,6 +131,22 @@ export function LogBody({
     const event = entry.event;
     if (!event) return [];
     const stats = (event.stats ?? []).map((stat) => `${stat.label} ${stat.value}`).join(" · ");
+    if (event.document) {
+      return [
+        {
+          key: entry.key,
+          day: entry.day,
+          severity: event.severity,
+          title: event.title,
+          body: event.body,
+          document: event.document,
+          ...(stats ? { stats } : {}),
+          ...(event.attribution === undefined ? {} : { attribution: event.attribution }),
+          level: event.level,
+          kind: "event" as const,
+        },
+      ];
+    }
     const body = [event.body, stats].filter(Boolean).join("  ");
     return [
       {

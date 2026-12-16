@@ -17,6 +17,7 @@ export {
   type DataListSort,
   type DataSort,
 } from "./DataList";
+export { DocumentBody } from "./DocumentBody";
 export { Dossier, type DossierProps } from "./Dossier";
 export {
   FeedFilter,

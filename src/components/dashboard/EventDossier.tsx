@@ -1,7 +1,14 @@
 import type { ReactNode } from "react";
 import { useSlips } from "@/components/command/AgingTray";
 import { ChevronLeft, ChevronRight, Play, X } from "@/components/shd/icons";
-import { BracketButton, Dossier, Prose, StatLine, TextLink } from "@/components/shd/kit";
+import {
+  BracketButton,
+  DocumentBody,
+  Dossier,
+  Prose,
+  StatLine,
+  TextLink,
+} from "@/components/shd/kit";
 import { SEVERITY_META } from "@/components/shd/kit/TransmissionFeed";
 import { responseWindow } from "@/lib/deadline";
 import { eventKey } from "@/lib/event-key";
@@ -124,7 +131,11 @@ export function DossierBody({
       level={`LEVEL ${event.level}: ${LEVEL_LABEL[event.level] ?? "WORLD"}`}
     >
       {/* Pertinent read first: what happened, before any action or colour. */}
-      <Prose text={event.body} />
+      {event.document ? (
+        <DocumentBody kind={event.document} text={event.body} />
+      ) : (
+        <Prose text={event.body} />
+      )}
 
       {orderSlot}
       {showOrders && <OrderCard event={event} />}
