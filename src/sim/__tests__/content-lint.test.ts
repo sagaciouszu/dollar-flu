@@ -8,6 +8,7 @@ import { DARK_ZONE_EVENTS } from "@/sim/events/dark-zone";
 import { DECISION_EVENTS } from "@/sim/events/decisions";
 import { MIRROR_EVENTS } from "@/sim/events/mirror";
 import { SPINE_EVENTS } from "@/sim/events/spine";
+import { UTILITY_EVENTS } from "@/sim/events/utilities";
 import { archiveById } from "@/sim/model/archive";
 import { STORIES } from "@/sim/stories";
 import type { ActId } from "@/sim/types";
@@ -20,6 +21,7 @@ const REGISTRY: EventDef[] = [
   ...AMBIENT_EVENTS,
   ...DECISION_EVENTS,
   ...DARK_ZONE_EVENTS,
+  ...UTILITY_EVENTS,
 ];
 
 const findRequiresCycle = (events: readonly EventDef[]): string[] | undefined => {

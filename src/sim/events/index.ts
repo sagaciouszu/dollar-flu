@@ -4,6 +4,7 @@ import { DECISION_EVENTS } from "./decisions";
 import { MIRROR_EVENTS } from "./mirror";
 import type { EventDef } from "./runtime";
 import { SPINE_EVENTS } from "./spine";
+import { UTILITY_EVENTS } from "./utilities";
 
 export {
   ACT_LABELS,
@@ -19,6 +20,7 @@ const REGISTRY: EventDef[] = [
   ...AMBIENT_EVENTS,
   ...DECISION_EVENTS,
   ...DARK_ZONE_EVENTS,
+  ...UTILITY_EVENTS,
 ];
 const byId = new Map(REGISTRY.map((def) => [def.id, def]));
 
@@ -92,6 +94,13 @@ const EVENT_ORDER: readonly string[] = [
   "confidence-falters",
   "civil-order-watch",
   "civil-unrest",
+  "grid-warning",
+  "heat-warning",
+  "water-warning",
+  "power-crisis",
+  "heating-crisis",
+  "plumbing-crisis",
+  "grid-restored",
   "occupied-city",
   "unrest-unanswered",
   "riot-band",

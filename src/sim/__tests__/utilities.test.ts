@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { PATCH_META, POPULATION_ROWS } from "@/data/populations";
 import { TEST_CONFIG } from "@/sim/__tests__/helpers";
+import { emptyEpi } from "@/sim/aggregate";
 import { OutbreakEngine } from "@/sim/engine";
+import { type EventContext, type EventMemory, evaluateEvents } from "@/sim/events";
+import { UTILITY_EVENTS } from "@/sim/events/utilities";
 import { buildPatchTree } from "@/sim/tree";
 import type { Intervention, InterventionKind } from "@/sim/types";
+import type { UtilitiesReading, UtilitiesState, UtilitySystemId } from "@/sim/utilities";
 import {
   advanceUtilities,
   initialUtilities,
@@ -159,6 +163,58 @@ describe("utility state", () => {
       state = advanceUtilities(state, { day, ...low, kinds: ["utilityRepair"] });
     }
     expect(state.systems.power.recoveredOn).not.toBeNull();
+  });
+});
+
+describe("utility events", () => {
+  const tree = buildPatchTree(POPULATION_ROWS, PATCH_META);
+  const memory = (): EventMemory => ({ fired: new Set(), lastDay: new Map(), counts: new Map() });
+  const ctxFor = (utilities: UtilitiesReading, day = 30): EventContext => ({
+    day,
+    tree,
+    aggregate: () => emptyEpi(),
+    capacity: () => 1e9,
+    interventions: new Set(),
+    utilities,
+  });
+  const stateAt = (id: UtilitySystemId, integrity: number, day = 30): UtilitiesState => {
+    const state = initialUtilities();
+    state.day = day;
+    state.systems[id] = { ...state.systems[id], integrity };
+    return state;
+  };
+  const idsFired = (ctx: EventContext, mem: EventMemory = memory()): string[] =>
+    evaluateEvents(UTILITY_EVENTS, ctx, mem).map((event) => event.id);
+
+  it("transmits a warning before a failure, per system", () => {
+    expect(idsFired(ctxFor(utilitiesReading(stateAt("power", 0.3))))).toEqual(["grid-warning"]);
+    expect(idsFired(ctxFor(utilitiesReading(stateAt("heating", 0.3))))).toEqual(["heat-warning"]);
+    expect(idsFired(ctxFor(utilitiesReading(stateAt("plumbing", 0.3))))).toEqual(["water-warning"]);
+  });
+
+  it("opens a crisis with choices when a system is down", () => {
+    const records = evaluateEvents(
+      UTILITY_EVENTS,
+      ctxFor(utilitiesReading(stateAt("power", 0.1))),
+      memory(),
+    );
+    expect(records.map((record) => record.id)).toEqual(["power-crisis"]);
+    expect(records[0].actions?.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("reports a recovery beat on the day a system returns to nominal", () => {
+    const state = initialUtilities();
+    state.day = 44;
+    state.systems.power = { ...state.systems.power, warned: true, recoveredOn: 44 };
+    expect(idsFired(ctxFor(utilitiesReading(state), 44))).toEqual(["grid-restored"]);
+  });
+
+  it("holds a repeated warning for its cooldown", () => {
+    const mem = memory();
+    const failing = utilitiesReading(stateAt("power", 0.3));
+    expect(idsFired(ctxFor(failing, 30), mem)).toEqual(["grid-warning"]);
+    expect(idsFired(ctxFor(failing, 31), mem)).toEqual([]);
+    expect(idsFired(ctxFor(failing, 51), mem)).toEqual(["grid-warning"]);
   });
 });
 

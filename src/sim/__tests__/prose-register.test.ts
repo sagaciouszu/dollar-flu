@@ -2,11 +2,18 @@ import { AMBIENT_EVENTS } from "@/sim/events/ambient";
 import { DECISION_EVENTS } from "@/sim/events/decisions";
 import { MIRROR_EVENTS } from "@/sim/events/mirror";
 import { SPINE_EVENTS } from "@/sim/events/spine";
+import { UTILITY_EVENTS } from "@/sim/events/utilities";
 import { ARCHIVE_ENTRIES } from "@/sim/model/archive";
 import { createCast, fillCastNames } from "@/sim/model/cast";
 import { lintDocument } from "@/sim/model/documents";
 
-const events = [...AMBIENT_EVENTS, ...DECISION_EVENTS, ...MIRROR_EVENTS, ...SPINE_EVENTS];
+const events = [
+  ...AMBIENT_EVENTS,
+  ...DECISION_EVENTS,
+  ...MIRROR_EVENTS,
+  ...SPINE_EVENTS,
+  ...UTILITY_EVENTS,
+];
 const CAST = createCast(20251215);
 
 const words = (s: string) => s.split(/\s+/).filter(Boolean).length;

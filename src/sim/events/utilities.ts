@@ -1,0 +1,168 @@
+import type { EventStat } from "@/sim/types";
+import { type UtilityRung, type UtilitySystemId, utilityRungAtLeast } from "@/sim/utilities";
+import type { EventContext, EventDef } from "./runtime";
+
+const rungOf = (ctx: EventContext, id: UtilitySystemId): UtilityRung | undefined =>
+  ctx.utilities?.systems[id].rung;
+
+const atLeast = (ctx: EventContext, id: UtilitySystemId, target: UtilityRung): boolean => {
+  const rung = rungOf(ctx, id);
+  return rung !== undefined && utilityRungAtLeast(rung, target);
+};
+
+const utilityStats = (ctx: EventContext, id: UtilitySystemId): EventStat[] => {
+  const system = ctx.utilities?.systems[id];
+  if (!system) return [];
+  return [
+    { label: "Integrity", value: system.integrity.toFixed(2) },
+    { label: "Pressure", value: system.pressure.toFixed(2) },
+    { label: "Cause", value: system.causeLine },
+  ];
+};
+
+const recoveredToday = (ctx: EventContext): boolean =>
+  ctx.utilities !== undefined &&
+  Object.values(ctx.utilities.systems).some((system) => system.recoveredOn === ctx.day);
+
+export const UTILITY_EVENTS: EventDef[] = [
+  {
+    id: "grid-warning",
+    minDay: 15,
+    act: 2,
+    voice: "analyst",
+    topic: "Infrastructure",
+    chapter: "Chapter III: The Dark Zone",
+    attribution: "SHD analyst desk, infrastructure",
+    archiveId: "COL-ANL-029",
+    related: ["COL-DOC-030"],
+    level: 2,
+    patch: "US-NY-NYC-MN",
+    title: "Grid frequency unstable",
+    body: "Con Edison has shed Manhattan load in three steps tonight, and the third step took the pump stations with it. The desk puts the grid below its failure margin within the week if demand holds. Hospital load is the largest draw and the hospitals are not going to draw less.\n\nThe cause is demand, not decay. The lines were carrying more than the island could make before the outbreak, and every ward on the priority feed narrows the margin. Elevators, the cold chain and the water pumps sit outside that priority.\n\nRecommendation: relieve the load now, by repair or requisition, or accept a blackout that will cost contacts and beds. The desk is moderately confident in the direction and little in the date.",
+    severity: "warning",
+    when: (ctx) => rungOf(ctx, "power") === "failing",
+    stats: (ctx) => utilityStats(ctx, "power"),
+    repeat: { cooldownDays: 20, max: 3 },
+    actions: ["dispatch-the-crews", "requisition-the-generators"],
+  },
+  {
+    id: "heat-warning",
+    minDay: 15,
+    act: 2,
+    voice: "analyst",
+    topic: "Infrastructure",
+    chapter: "Chapter III: The Dark Zone",
+    attribution: "SHD analyst desk, infrastructure",
+    archiveId: "COL-ANL-029",
+    related: ["COL-DOC-030"],
+    level: 2,
+    patch: "US-NY-NYC-BX",
+    title: "Boilers below pressure",
+    body: "The housing authority reports 41 buildings without heat and 12 without hot water. The private boilers are not answering the phone. The desk puts heating at failing: demand from the wards and the morgues, a maintenance backlog older than the outbreak, and tenants who have stopped reporting faults they do not expect anyone to fix.\n\nA heating failure is not a comfort problem. Cold rooms push households together and raise respiratory spread in exactly the places the contact measures cannot reach. Recommendation: dispatch the crews or sign the mutual-aid compact before the next cold night. The desk is moderately confident in the ordering and little in the date.",
+    severity: "warning",
+    when: (ctx) => rungOf(ctx, "heating") === "failing",
+    stats: (ctx) => utilityStats(ctx, "heating"),
+    repeat: { cooldownDays: 20, max: 3 },
+    actions: ["dispatch-the-crews", "sign-the-mutual-aid"],
+  },
+  {
+    id: "water-warning",
+    minDay: 15,
+    act: 2,
+    voice: "analyst",
+    topic: "Infrastructure",
+    chapter: "Chapter III: The Dark Zone",
+    attribution: "SHD analyst desk, infrastructure",
+    archiveId: "COL-ANL-029",
+    related: ["COL-DOC-031"],
+    level: 2,
+    patch: "US-NY-NYC-MN",
+    title: "Pump pressure falling",
+    body: "Three mains broke in the last forty-eight hours and the pump stations are running on one feeder. Pressure in the upper floors is intermittent. The hospitals on the priority feed report normal supply and the dialysis units report that normal is a word the pressure gauge does not use.\n\nThe desk models plumbing as failing: hospital demand is the largest term, the deferred upkeep is the second, and the distrust term is the tenants who do not call because they have stopped believing a call goes anywhere. Recommendation: crews on the mains, or a mutual-aid compact, before the hospitals lose sterilisation. The desk is moderately confident that the ordering holds, and little in the dates.",
+    severity: "warning",
+    when: (ctx) => rungOf(ctx, "plumbing") === "failing",
+    stats: (ctx) => utilityStats(ctx, "plumbing"),
+    repeat: { cooldownDays: 20, max: 3 },
+    actions: ["dispatch-the-crews", "sign-the-mutual-aid"],
+  },
+  {
+    id: "power-crisis",
+    minDay: 25,
+    act: 2,
+    voice: "analyst",
+    topic: "Infrastructure",
+    chapter: "Chapter III: The Dark Zone",
+    attribution: "SHD analyst desk, infrastructure",
+    archiveId: "COL-ANL-029",
+    related: ["COL-DOC-030"],
+    level: 2,
+    patch: "US-NY-NYC-MN",
+    title: "Manhattan goes dark",
+    body: "The grid is down. Eleven hospital blocks are on generator, the generators are rated for hours and the wards need days, and the pump stations have lost their feeder. Elevators are stopped with people in them. The desk has no way to count the cold rooms that failed quietly.\n\nEvery order below costs something real. Crews restore the plant and expose themselves. Requisition relieves the load at once and takes private plant by force. The compact brings outside crews and binds the city to their priorities. The desk is highly confident that the failure is here, and moderately that any one order is enough.",
+    severity: "danger",
+    when: (ctx) => atLeast(ctx, "power", "down"),
+    stats: (ctx) => utilityStats(ctx, "power"),
+    repeat: { cooldownDays: 15, max: 2 },
+    actions: ["dispatch-the-crews", "requisition-the-generators", "sign-the-mutual-aid"],
+  },
+  {
+    id: "heating-crisis",
+    minDay: 25,
+    act: 2,
+    voice: "analyst",
+    topic: "Infrastructure",
+    chapter: "Chapter III: The Dark Zone",
+    attribution: "SHD analyst desk, infrastructure",
+    archiveId: "COL-ANL-029",
+    related: ["COL-DOC-030"],
+    level: 2,
+    patch: "US-NY-NYC-BX",
+    title: "The boilers fail",
+    body: "The heating system is down across the boroughs. The housing authority's boilers are cold, the private buildings have no mechanic, and the hospitals are running wards on portable units that were meant for corridors. People are moving into shared rooms to stay warm, which is the one thing the contact measures cannot survive.\n\nThe orders below are the three levers the desk can price. Crews restore the plant. Requisition takes the fuel and generators. The compact shares the load with outside agencies. The desk is highly confident in the failure and moderately in the recovery each order buys.",
+    severity: "danger",
+    when: (ctx) => atLeast(ctx, "heating", "down"),
+    stats: (ctx) => utilityStats(ctx, "heating"),
+    repeat: { cooldownDays: 15, max: 2 },
+    actions: ["dispatch-the-crews", "requisition-the-generators", "sign-the-mutual-aid"],
+  },
+  {
+    id: "plumbing-crisis",
+    minDay: 25,
+    act: 2,
+    voice: "analyst",
+    topic: "Infrastructure",
+    chapter: "Chapter III: The Dark Zone",
+    attribution: "SHD analyst desk, infrastructure",
+    archiveId: "COL-ANL-029",
+    related: ["COL-DOC-031"],
+    level: 2,
+    patch: "US-NY-NYC-MN",
+    title: "The water stops",
+    body: "The water is down or intermittent across most of Manhattan. Fire hydrants are dry, the hospitals are trucking in water for sterilisation, and the shelters have closed their showers. The desk puts hospital capacity loss at ten percent once the plumbing is fully down, and the ward closures are already visible.\n\nThe levers are the ones the desk has priced. Crews on the mains. The water authority's own surge order, which puts the wards back on a working feed. The mutual-aid compact. The desk is moderately confident in the capacity loss and little in how long any repair holds.",
+    severity: "danger",
+    when: (ctx) => atLeast(ctx, "plumbing", "down"),
+    stats: (ctx) => utilityStats(ctx, "plumbing"),
+    repeat: { cooldownDays: 15, max: 2 },
+    actions: ["dispatch-the-crews", "restore-the-water", "sign-the-mutual-aid"],
+  },
+  {
+    id: "grid-restored",
+    minDay: 25,
+    act: 2,
+    voice: "human",
+    document: "log",
+    castVoice: "utility-worker",
+    attribution: "Con Edison crew log, East Village",
+    topic: "Infrastructure",
+    chapter: "Chapter III: The Dark Zone",
+    archiveId: "COL-DOC-030",
+    related: ["COL-ANL-029"],
+    level: 1,
+    patch: "US-NY-NYC-MN",
+    title: "The lights come back in the stairwell",
+    body: "Crew log, 06:20. The feeder held through the night and the stairwell light came back on its own, which means the building is back on the grid and not on the generator. We walked the basement with the super. The pumps are running. The boiler is not, but it is a pilot light and the super has a lighter.\n\nTwo of the crew are not coming in today. One has a fever and one has a sister in a ward with no water. We are logging it because the log is the only place it goes.",
+    severity: "success",
+    when: recoveredToday,
+    repeat: { cooldownDays: 30, max: 3 },
+  },
+];
