@@ -371,7 +371,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
     provenance: "inference",
     subject: { kind: "place", id: "new-york" },
     unlocks: {
-      eventIds: ["nyc-hospital-load-100"],
+      eventIds: ["nyc-hospital-load-100", "nyc-hospital-load-200"],
     },
     flavour: true,
     related: ["SEL-DOC-009", "SEL-DOC-015"],

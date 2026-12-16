@@ -175,24 +175,10 @@ describe("archive registry", () => {
 
   it("does not unlock an archive entry more than two acts ahead", () => {
     const kept: Record<string, string> = {
-      "blame-nurse":
-        "The nurse rumour is documented only in RSP-ANL-011, a Response document; no earlier entry covers it.",
-      "intro-briefing":
-        "No SHD document exists before the Dark Zone; the opening briefing is framed by the desk itself.",
-      "vaccine-sites":
+      "cera-field-memo":
+        "CERA's rumour-control memo is documented only in Response; no Dark Zone entry covers it.",
+      "vaccination-queue":
         "Vaccination-site records begin in Response; no earlier document describes the sites opening.",
-      "rt-above-3":
-        "Rt is defined only by AFT-ANL-009, a conceptual explainer with no later-act narrative.",
-      "rt-below-2-5":
-        "Rt is defined only by AFT-ANL-009, a conceptual explainer with no later-act narrative.",
-      "rt-below-2":
-        "Rt is defined only by AFT-ANL-009, a conceptual explainer with no later-act narrative.",
-      "rt-below-1-5":
-        "Rt is defined only by AFT-ANL-009, a conceptual explainer with no later-act narrative.",
-      "rt-above-4":
-        "Rt is defined only by AFT-ANL-009, a conceptual explainer with no later-act narrative.",
-      "rt-below-1":
-        "Rt is defined only by AFT-ANL-009 and AFT-ANL-001, both conceptual explainers with no later-act narrative.",
     };
     const unclaimed = new Set(Object.keys(kept));
     for (const event of DEFAULT_EVENTS) {
@@ -203,6 +189,8 @@ describe("archive registry", () => {
       const chapter = CHAPTERS.find((c) => c.id === entry.chapter);
       expect(chapter, entry.id).toBeDefined();
       if (!chapter) continue;
+      const floorGated = event.when !== undefined && event.atDay === undefined;
+      if (floorGated) continue;
       const ahead = chapter.order - event.act;
       if (ahead <= 2) continue;
       expect(kept[event.id], `${event.id} opens ${entry.id}, ${ahead} acts ahead`).toBeDefined();

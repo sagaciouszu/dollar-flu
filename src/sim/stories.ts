@@ -34,6 +34,7 @@ export const STORIES: Record<StoryId, Story> = {
         lore: "A refusal is a decision made by a system instead of a person. The system will not remember making it. The nurse who fills out the form will.",
         topic: "Outbreak",
         chapter: "Chapter II: The Seal",
+        act: 1,
         actions: ["surge-beds"],
       },
       {
@@ -50,7 +51,8 @@ export const STORIES: Record<StoryId, Story> = {
         atDay: 20,
         lore: "Isolation assumes a room of your own. The armory is the city admitting how many people do not have one, and the cots are the smallest answer it could give without lying.",
         topic: "Home Front",
-        chapter: "Chapter II: The Seal",
+        chapter: "Chapter III: The Dark Zone",
+        act: 2,
         actions: ["address-city-major"],
       },
       {
@@ -65,6 +67,7 @@ export const STORIES: Record<StoryId, Story> = {
         lore: "It moved while we were still arguing about what it was. The index was never the origin, only the first place loud enough to hear. Trace the travellers, then trace everyone they breathed on, then stop pretending the map is the outbreak.",
         topic: "Spread",
         chapter: "Chapter II: The Seal",
+        act: 1,
         actions: ["suspend-intl-travel", "ground-domestic-travel"],
       },
       {
@@ -78,7 +81,8 @@ export const STORIES: Record<StoryId, Story> = {
         atDay: 25,
         lore: "The committee has spoken: PHEIC. It is a lever for money and mandates, not a plan. The agency will be asked what it needs before the ink is dry, and the honest answer is everything, including the fortnight we do not have.",
         topic: "Global",
-        chapter: "Chapter IV: Collapse",
+        chapter: "Chapter III: The Dark Zone",
+        act: 2,
         actions: ["suspend-intl-travel"],
       },
       {
@@ -93,7 +97,8 @@ export const STORIES: Record<StoryId, Story> = {
         atDay: 30,
         lore: "The outbreak has reached the money. Depositors are queueing for cash they can hold, and every queue is a crowd. We have two levers: close the banks and buy time, or guarantee deposits and buy belief. Either way, decide before the ATMs do.",
         topic: "The Dollar",
-        chapter: "Chapter I: Bank Notes",
+        chapter: "Chapter III: The Dark Zone",
+        act: 2,
         actions: ["guarantee-deposits", "bank-holiday"],
       },
       {
@@ -108,6 +113,7 @@ export const STORIES: Record<StoryId, Story> = {
         lore: "Four continents, sustained transmission, and the word we were avoiding: pandemic. The scenario is no longer an outbreak with a border problem; it is a world with an allocation problem. Every directive from here trades one scarcity against another.",
         topic: "Global",
         chapter: "Chapter IV: Collapse",
+        act: 3,
         actions: ["close-schools", "close-workplaces"],
       },
       {
@@ -122,7 +128,8 @@ export const STORIES: Record<StoryId, Story> = {
         atDay: 55,
         lore: "The outer boroughs are past patience: checkpoints that cannot feed people, shortages that outrun the trucks, and rumours with better distribution than our bulletins. Order is a resource like any other, and we are spending it faster than we are earning it.",
         topic: "Home Front",
-        chapter: "Chapter III: The Dark Zone",
+        chapter: "Chapter IV: Collapse",
+        act: 3,
         actions: ["close-schools", "close-workplaces"],
       },
       {
@@ -138,6 +145,7 @@ export const STORIES: Record<StoryId, Story> = {
         lore: "The countermeasure is real: production lines running round the clock and a stockpile finally moving in one direction. Distribution will be the hard part. Doses do not reach arms by themselves. What the agency does with the first million will define the next hundred days.",
         topic: "Countermeasure",
         chapter: "Chapter V: Response",
+        act: 4,
         actions: ["surge-beds", "mask-up"],
       },
       {
@@ -152,7 +160,8 @@ export const STORIES: Record<StoryId, Story> = {
         atDay: 18,
         lore: "The count is taken every four hours and it is always a little wrong, because a bed is only free until someone wheels a stretcher past it. The clipboard is right for about as long as it takes to walk to the elevator.",
         topic: "Outbreak",
-        chapter: "Chapter II: The Seal",
+        chapter: "Chapter III: The Dark Zone",
+        act: 2,
         actions: ["surge-beds"],
       },
       {
@@ -166,7 +175,8 @@ export const STORIES: Record<StoryId, Story> = {
         atDay: 34,
         lore: "Two prices on one chalkboard is how a currency problem becomes a neighbourhood fact. The bakery is not profiteering. It is telling the truth about which money still moves, and the queue outside is doing the same.",
         topic: "The Dollar",
-        chapter: "Chapter I: Bank Notes",
+        chapter: "Chapter IV: Collapse",
+        act: 3,
         actions: ["guarantee-deposits"],
       },
       {
@@ -181,6 +191,7 @@ export const STORIES: Record<StoryId, Story> = {
         lore: "The ledger was built to follow a handful of travellers and it is now a list of countries. At some point the count stops being a trace and becomes a background rate. That point is not a day the desk will remember, but it is the day the response changed.",
         topic: "Spread",
         chapter: "Chapter IV: Collapse",
+        act: 3,
         actions: ["suspend-intl-travel"],
       },
       {
@@ -196,6 +207,7 @@ export const STORIES: Record<StoryId, Story> = {
         lore: "The first vial is a photograph and the second vial is a supply chain. The photograph will be on the front page for one day. The supply chain will decide who is alive in the spring.",
         topic: "Countermeasure",
         chapter: "Chapter V: Response",
+        act: 4,
         actions: ["public-address"],
       },
     ],
@@ -217,7 +229,8 @@ export const STORIES: Record<StoryId, Story> = {
         atDay: 1,
         lore: "The isolation order went out before the lab had a name for it. Every confirmed case is in a negative-pressure room, every close contact has a number and a watcher. This is what being early looks like: expensive, unpopular, and possibly the only thing that works.",
         topic: "Response",
-        chapter: "Containment I: The Halt",
+        chapter: "Chapter I: Bank Notes",
+        act: 0,
         actions: ["isolate-cases"],
       },
       {
@@ -231,7 +244,8 @@ export const STORIES: Record<StoryId, Story> = {
         atDay: 3,
         lore: "It is old smallpox logic without an old smallpox vaccine. If the rings hold as isolation, this stays a cluster; if one ring slips, we are back to arithmetic, and the arithmetic is worse than the map.",
         topic: "Response",
-        chapter: "Containment I: The Halt",
+        chapter: "Chapter I: Bank Notes",
+        act: 0,
         actions: ["isolate-cases", "surge-beds"],
       },
       {
@@ -245,7 +259,8 @@ export const STORIES: Record<StoryId, Story> = {
         atDay: 6,
         lore: "The borders closed while the case count was still embarrassing to announce. Industry is screaming, allies are calling, and the model says we bought something like three weeks. Three weeks is a vaccine trial, or a hundred thousand beds. Spend it well.",
         topic: "Response",
-        chapter: "Containment I: The Halt",
+        chapter: "Chapter I: Bank Notes",
+        act: 0,
         actions: ["suspend-intl-travel", "ground-domestic-travel"],
       },
       {
@@ -261,7 +276,8 @@ export const STORIES: Record<StoryId, Story> = {
         atDay: 10,
         lore: "Four days of falling cases inside the ring, the first good news of the operation. Do not say the word yet. Success here looks like an outbreak that never becomes interesting, and that is exactly the kind of success that gets defunded.",
         topic: "Response",
-        chapter: "Containment II: The Line",
+        chapter: "Chapter II: The Seal",
+        act: 1,
         actions: ["mask-up"],
       },
       {
@@ -275,7 +291,8 @@ export const STORIES: Record<StoryId, Story> = {
         atDay: 18,
         lore: "The curve is flat, so the argument has flipped: the cure is the crisis now. Restaurants, donors and an election all want the emergency to be over. The emergency has not read the memo, and the memo has four uses of the word balance.",
         topic: "Politics",
-        chapter: "Containment II: The Line",
+        chapter: "Chapter III: The Dark Zone",
+        act: 2,
         actions: ["mask-up"],
       },
       {
@@ -289,7 +306,8 @@ export const STORIES: Record<StoryId, Story> = {
         atDay: 30,
         lore: "The ring was a ring, not a wall. Cases are climbing in places the ban never touched, seeded by travellers from places the ban never touched. The good news is that we have practice; the bad news is that practice is not immunity.",
         topic: "Second Wave",
-        chapter: "Containment III: The Second Wave",
+        chapter: "Chapter III: The Dark Zone",
+        act: 2,
         actions: ["close-schools", "close-workplaces"],
       },
       {
@@ -303,7 +321,8 @@ export const STORIES: Record<StoryId, Story> = {
         atDay: 50,
         lore: "The tracers are calling in sick and the nurses have been on twelve-hour shifts for six weeks. The list of names grows faster than the list of people who can call them. Surge the beds or watch the line break.",
         topic: "Home Front",
-        chapter: "Containment III: The Second Wave",
+        chapter: "Chapter IV: Collapse",
+        act: 3,
         actions: ["surge-beds", "mask-up"],
       },
       {
@@ -317,7 +336,8 @@ export const STORIES: Record<StoryId, Story> = {
         atDay: 75,
         lore: "The second wave is down to sporadic cases and the committee is standing down. We contained it because the agency kept spending when the polls said stop, not because one measure was perfect. Write it down. The next one starts with what we learned from this one.",
         topic: "Resolution",
-        chapter: "Containment IV: The Aftermath",
+        chapter: "Chapter V: Response",
+        act: 4,
         actions: ["isolate-cases"],
       },
       {
@@ -331,7 +351,8 @@ export const STORIES: Record<StoryId, Story> = {
         atDay: 4,
         lore: "The tracers are not failing. They are being asked to interview a city in more languages than the team speaks, and the percentage is honest. An honest percentage is the argument for more tracers, not fewer interviews.",
         topic: "Response",
-        chapter: "Containment I: The Halt",
+        chapter: "Chapter I: Bank Notes",
+        act: 0,
         actions: ["isolate-cases"],
       },
       {
@@ -346,7 +367,8 @@ export const STORIES: Record<StoryId, Story> = {
         atDay: 8,
         lore: "One driver with a fever is a reasonable precaution and a lost day of masks. The ring is built to stop people, and supplies are people with a manifest. Every checkpoint spends some of what it is protecting.",
         topic: "Response",
-        chapter: "Containment II: The Line",
+        chapter: "Chapter II: The Seal",
+        act: 1,
         actions: ["address-city-major"],
       },
       {
@@ -361,7 +383,8 @@ export const STORIES: Record<StoryId, Story> = {
         atDay: 20,
         lore: "The ring was a public-health idea with a police problem attached. Now it has uniforms, and the queue has doubled. The people in the queue are the same people, which is why they noticed.",
         topic: "Home Front",
-        chapter: "Containment II: The Line",
+        chapter: "Chapter III: The Dark Zone",
+        act: 2,
         actions: ["deploy-guard"],
       },
       {
@@ -375,7 +398,8 @@ export const STORIES: Record<StoryId, Story> = {
         atDay: 60,
         lore: "An after-action is a second outbreak, conducted in a conference room. The committee has thirty days and the desk has the record, which is to say the desk has the chance to be honest before it is corrected.",
         topic: "Resolution",
-        chapter: "Containment IV: The Aftermath",
+        chapter: "Chapter IV: Collapse",
+        act: 3,
         actions: ["public-address"],
       },
     ],

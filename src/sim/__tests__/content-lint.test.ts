@@ -9,6 +9,8 @@ import { DECISION_EVENTS } from "@/sim/events/decisions";
 import { MIRROR_EVENTS } from "@/sim/events/mirror";
 import { SPINE_EVENTS } from "@/sim/events/spine";
 import { archiveById } from "@/sim/model/archive";
+import { STORIES } from "@/sim/stories";
+import type { ActId } from "@/sim/types";
 
 type FollowUp = BranchDef["followUps"][number];
 
@@ -130,6 +132,60 @@ const lintMirror = (events: readonly EventDef[]): string[] => {
   return errors;
 };
 
+const ACT_CHAPTER: Record<ActId, string> = {
+  0: "Chapter I: Bank Notes",
+  1: "Chapter II: The Seal",
+  2: "Chapter III: The Dark Zone",
+  3: "Chapter IV: Collapse",
+  4: "Chapter V: Response",
+  5: "Chapter VI: Aftermath",
+};
+
+const DAY_BANDS: { act: ActId; first: number; last: number }[] = [
+  { act: 0, first: 0, last: 7 },
+  { act: 1, first: 8, last: 14 },
+  { act: 2, first: 15, last: 30 },
+  { act: 3, first: 31, last: 60 },
+  { act: 4, first: 61, last: 120 },
+  { act: 5, first: 121, last: 365 },
+];
+
+const lintActBand = (events: readonly EventDef[]): string[] => {
+  const errors: string[] = [];
+  const darkZone = new Set(DARK_ZONE_EVENTS.map((event) => event.id));
+  for (const event of events) {
+    if (darkZone.has(event.id)) continue;
+    const day = event.atDay ?? event.minDay;
+    if (day === undefined) {
+      errors.push("event " + event.id + ": no day for an act");
+      continue;
+    }
+    const band = DAY_BANDS.find((entry) => day >= entry.first && day <= entry.last);
+    if (!band) {
+      errors.push("event " + event.id + ": day " + day + " outside the year");
+      continue;
+    }
+    if (event.act !== band.act)
+      errors.push(
+        "event " + event.id + ": act " + event.act + " on day " + day + " (band " + band.act + ")",
+      );
+    const chapter = ACT_CHAPTER[band.act];
+    if (event.chapter !== chapter)
+      errors.push(
+        "event " +
+          event.id +
+          ": chapter " +
+          event.chapter +
+          " on day " +
+          day +
+          " (" +
+          chapter +
+          ")",
+      );
+  }
+  return errors;
+};
+
 const lintDistinct = (events: readonly EventDef[]): string[] => {
   const errors: string[] = [];
   const normalise = (text: string) =>
@@ -192,6 +248,11 @@ describe("event registry", () => {
 
   it("keeps one event per idea", () => {
     expect(lintDistinct(REGISTRY)).toEqual([]);
+  });
+
+  it("keeps every act and chapter on its day band", () => {
+    const beats = Object.values(STORIES).flatMap((story) => story.beats);
+    expect(lintActBand([...REGISTRY, ...beats])).toEqual([]);
   });
 });
 
