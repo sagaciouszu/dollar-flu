@@ -294,15 +294,9 @@
 
 /* The status line below the board: the right rail is hidden there. At 320
    it keeps the pending work (queue, promises); from 600 it carries every
-   resource chip; at the board the rail owns it. */
-.status-chip-row {
-  display: flex;
-}
+   resource chip;
 
 @media (min-width: 1008px) {
-  .status-chip-row {
-    display: none;
-  }
 }
 
 /* One mechanical sweep per advanced day: the map changes, not just the number. */
@@ -458,12 +452,6 @@
     0 0 20px rgb(255 106 19 / 0.12);
 }
 
-/* Armour-style segmentation for meters and share bars. */
-.hud-segments {
-  mask-image: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 8px);
-  -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 8px);
-}
-
 /* ── Readout hierarchy ─────────────────────────────────────────────────
    Three text tiers, one job each. Every board region names its tier so the
    eye can rank a line before reading it:
@@ -531,26 +519,6 @@ h3 {
   font-family: var(--font-display);
   text-transform: uppercase;
   letter-spacing: 0.2em;
-}
-
-.hud-map-corner {
-  width: 14px;
-  height: 14px;
-  opacity: 0.55;
-}
-
-.hud-map-ticks {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 4px;
-  pointer-events: none;
-  background: repeating-linear-gradient(
-    90deg,
-    rgb(255 106 19 / 0.28) 0 1px,
-    transparent 1px 9px
-  );
 }
 
 /* ── SHD interface kit ──────────────────────────────────────────────────
@@ -664,12 +632,6 @@ h3 {
   }
 }
 
-/* In-place content swap: a short left-to-right wipe plus opacity for a
-   panel or strip whose contents change without a view change. */
-.kit-anim-wipe {
-  animation: kit-wipe 180ms var(--kit-easing) both;
-}
-
 @keyframes kit-wipe {
   from {
     opacity: 0;
@@ -750,55 +712,15 @@ h3 {
 
 /* Reduced motion: no pulse and no blur; the palette still swaps, instantly. */
 @media (prefers-reduced-motion: reduce) {
-  .shift-soften {
-    filter: none;
-  }
   .shift-pulse {
     display: none;
     animation: none;
   }
 }
 
-:root[data-shift-motion="reduced"] .shift-soften {
-  filter: none;
-}
-
 /* ── Watch desk instrument grammar ──────────────────────────────────────
    Scaled tracks with bands, needles and a dashed projection ghost; the
-   aging tray's window bar; the memo clip. Fills only where state is carried. */
-.inst-track {
-  position: relative;
-  height: 16px;
-  margin-top: 6px;
-  border: 1px solid var(--border);
-  background: #0b0c0c;
-}
-.inst-needle {
-  position: absolute;
-  top: -3px;
-  bottom: -3px;
-  z-index: 2;
-  width: 2px;
-  background: var(--primary);
-}
-.inst-needle::after {
-  content: "";
-  position: absolute;
-  left: -3px;
-  top: -2px;
-  border-left: 4px solid transparent;
-  border-right: 4px solid transparent;
-  border-top: 5px solid var(--primary);
-}
-.inst-ghost {
-  position: absolute;
-  top: -5px;
-  bottom: -5px;
-  z-index: 3;
-  width: 0;
-  border-left: 2px dashed var(--primary);
-  opacity: 0.55;
-}
+   aging tray's window bar;
 .window-bar {
   position: relative;
   height: 4px;
@@ -899,11 +821,6 @@ h3 {
 /* The desk's two-up middle widths: instruments from 480, slips from 601,
    the same disclosure rhythm the target keeps below the console. */
 @media (min-width: 480px) and (max-width: 1007px) {
-  .instrument-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0 16px;
-  }
 }
 @media (min-width: 601px) and (max-width: 1007px) {
   .slips-grid {
