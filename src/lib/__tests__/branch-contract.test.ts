@@ -4,6 +4,7 @@ import type { BranchDef } from "@/lib/threads";
 import { directiveById } from "@/sim/directives";
 import type { EventDef } from "@/sim/events";
 import { AMBIENT_EVENTS } from "@/sim/events/ambient";
+import { DARK_ZONE_EVENTS } from "@/sim/events/dark-zone";
 import { DECISION_EVENTS } from "@/sim/events/decisions";
 import { MIRROR_EVENTS } from "@/sim/events/mirror";
 import { SPINE_EVENTS } from "@/sim/events/spine";
@@ -19,6 +20,7 @@ const REGISTRY: EventDef[] = [
   ...MIRROR_EVENTS,
   ...AMBIENT_EVENTS,
   ...DECISION_EVENTS,
+  ...DARK_ZONE_EVENTS,
 ];
 const EVENTS: EventDef[] = [...REGISTRY, ...Object.values(STORIES).flatMap((story) => story.beats)];
 const SEEDS = Array.from({ length: 64 }, (_, index) => index);

@@ -85,7 +85,7 @@ export function teamsOf(input: TeamsInput): TeamReadout[] {
     courier: {
       status: courier,
       metric: input.cash.toUpperCase(),
-      note: "The regime grades how much infection travels on cash.",
+      note: "Cash pressure scales how much infection rides on currency.",
     },
   };
 

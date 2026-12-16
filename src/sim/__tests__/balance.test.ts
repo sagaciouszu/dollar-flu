@@ -20,7 +20,7 @@ describe("balance table", () => {
         .map((row) => row.id.split(".")[1]),
     );
     const orders = new Set(DECISION_EVENTS.flatMap((event) => event.actions ?? []));
-    expect(orders.size).toBe(51);
+    expect(orders.size).toBe(68);
     for (const id of orders) {
       expect(listed.has(id)).toBe(true);
       expect(balanceRows().some((row) => row.id === `decision.${id}.trust`)).toBe(true);
@@ -54,6 +54,38 @@ describe("balance table", () => {
     expect(ids).toContain("cash.fomiteK");
   });
 
+  it("records the vaccine arc ceiling with its rationale", () => {
+    const row = balanceRows().find((entry) => entry.id === "vaccine.arc.ceiling");
+    expect(row?.value).toBe(0.45);
+    expect(row?.evidence.source).toMatch(/partial/i);
+  });
+
+  it("lists the shared tuning constants from their exports", async () => {
+    const rows = balanceRows();
+    const ids = rows.map((row) => row.id);
+    const wanted = [
+      "capacity.surgeMultiplier",
+      "cfr.ramp.start",
+      "cfr.ramp.full",
+      "decision.hold.trust",
+      "decision.hold.strain",
+      "strain.decayPerDay",
+      "trust.driftPerDay",
+      "panic.contactCap",
+      "panic.deathScale",
+      "travel.dailyTravelers.level0",
+      "travel.dailyTravelers.level1",
+      "travel.dailyTravelers.level2",
+    ];
+    for (const id of wanted) expect(ids).toContain(id);
+    const { SURGE_CAPACITY_MULTIPLIER } = await import("@/sim/capacity");
+    const { STRAIN_DECAY_PER_DAY } = await import("@/sim/severity");
+    expect(rows.find((row) => row.id === "capacity.surgeMultiplier")?.value).toBe(
+      SURGE_CAPACITY_MULTIPLIER,
+    );
+    expect(rows.find((row) => row.id === "strain.decayPerDay")?.value).toBe(STRAIN_DECAY_PER_DAY);
+  });
+
   it("reads the trust-scale bounds from the interventions export, not literals", async () => {
     const { TRUST_SCALE_MAX, TRUST_SCALE_MIN } = await import("@/sim/interventions");
     const rows = balanceRows();
@@ -74,6 +106,7 @@ describe("balance table", () => {
     // Calibrated in the 2026-12-10 balance pass where the corpus names the number.
     expect(ids).not.toContain("preset.canon.vaccineEfficacy");
     expect(ids).not.toContain("preset.canon.initialImmuneFraction");
+    expect(ids).not.toContain("preset.canon.presymptomaticInfectiousness");
     expect(ids).not.toContain("preset.canon.hospDays");
     expect(ids).not.toContain("preset.extrapolated.r0");
     expect(ids).not.toContain("preset.extrapolated.cfr");

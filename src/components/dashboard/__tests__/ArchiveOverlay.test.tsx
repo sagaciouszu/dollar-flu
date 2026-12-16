@@ -9,6 +9,18 @@ import { PRESETS } from "@/sim/presets";
 import type { EventRecord } from "@/sim/types";
 import { useSandbox } from "@/store/sandbox";
 
+const archiveEvent = (archiveId: string): EventRecord => ({
+  id: `archive-${archiveId}`,
+  day: 0,
+  level: 2,
+  title: archiveId,
+  body: "",
+  severity: "info",
+  archiveId,
+});
+
+const archiveEvents = (ids: string[]): EventRecord[] => ids.map(archiveEvent);
+
 beforeEach(() => {
   // The cross-run codex lives in storage; each test starts with an empty one.
   localStorage.removeItem("dollar-flu:archive-unlocked");
@@ -17,12 +29,12 @@ beforeEach(() => {
     archiveOpen: false,
     archiveEntry: null,
     dossierEvent: null,
-    archiveActivated: new Set(ARCHIVE_ENTRIES.map((entry) => entry.id)),
+    events: archiveEvents(ARCHIVE_ENTRIES.map((entry) => entry.id)),
   });
 });
 
 it("opens an archive entry from the overlay", () => {
-  useSandbox.getState().openArchive("GP-01-01");
+  useSandbox.getState().openArchive("BNK-ANL-001");
   render(<ArchiveOverlay />);
   expect(screen.getAllByText(/archive/i).length).toBeGreaterThan(0);
   expect(screen.getByRole("dialog")).toBeInTheDocument();
@@ -38,19 +50,19 @@ it("does not render the archive while closed", () => {
 });
 
 it("selects another entry from the index", async () => {
-  useSandbox.getState().openArchive("GP-01-01");
+  useSandbox.getState().openArchive("BNK-ANL-001");
   render(<ArchiveOverlay />);
-  const indexRow = document.querySelector('[data-entry-id="GP-01-02"]');
+  const indexRow = document.querySelector('[data-entry-id="BNK-DOC-002"]');
   expect(indexRow).not.toBeNull();
   await userEvent.click(indexRow as HTMLElement);
-  expect(useSandbox.getState().archiveEntry).toBe("GP-01-02");
+  expect(useSandbox.getState().archiveEntry).toBe("BNK-DOC-002");
   expect(
     screen.getByRole("heading", { name: "Cash processing facility, fragment" }),
   ).toBeInTheDocument();
 });
 
 it("closes on escape", async () => {
-  useSandbox.getState().openArchive("GP-01-01");
+  useSandbox.getState().openArchive("BNK-ANL-001");
   render(<ArchiveOverlay />);
   screen.getByRole("dialog").focus();
   await userEvent.keyboard("{Escape}");
@@ -58,16 +70,15 @@ it("closes on escape", async () => {
 });
 
 it("renders only the entries activated in this run", () => {
-  useSandbox.setState({ archiveActivated: new Set(["GP-01-01"]) });
-  useSandbox.getState().openArchive("GP-01-01");
+  useSandbox.setState({ events: archiveEvents(["BNK-ANL-001"]) });
+  useSandbox.getState().openArchive("BNK-ANL-001");
   render(<ArchiveOverlay />);
   expect(screen.getByRole("heading", { name: "Cluster pattern confirmed" })).toBeInTheDocument();
-  expect(screen.queryByRole("button", { name: /GP-01-02/ })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /BNK-DOC-002/ })).not.toBeInTheDocument();
 });
 
 it("shows an empty state with a continue action when nothing is activated", async () => {
-  useSandbox.setState({ archiveActivated: new Set() });
-  // start() above files the opening entries into the cross-run codex; empty it.
+  useSandbox.setState({ events: [] });
   localStorage.removeItem("dollar-flu:archive-unlocked");
   useSandbox.getState().openArchive();
   render(<ArchiveOverlay />);
@@ -78,18 +89,18 @@ it("shows an empty state with a continue action when nothing is activated", asyn
 
 it("narrows the index by search and clears back to the full list", async () => {
   const user = userEvent.setup();
-  useSandbox.getState().openArchive("GP-01-01");
+  useSandbox.getState().openArchive("BNK-ANL-001");
   render(<ArchiveOverlay />);
   await user.type(screen.getByRole("searchbox", { name: /search archive/i }), "cash processing");
-  expect(document.querySelector('[data-entry-id="GP-01-02"]')).not.toBeNull();
-  expect(document.querySelector('[data-entry-id="GP-01-01"]')).toBeNull();
+  expect(document.querySelector('[data-entry-id="BNK-DOC-002"]')).not.toBeNull();
+  expect(document.querySelector('[data-entry-id="BNK-ANL-001"]')).toBeNull();
   await user.click(screen.getByRole("button", { name: /^clear$/i }));
-  expect(document.querySelector('[data-entry-id="GP-01-01"]')).not.toBeNull();
+  expect(document.querySelector('[data-entry-id="BNK-ANL-001"]')).not.toBeNull();
 });
 
 it("shows a no-match state with a clear action", async () => {
   const user = userEvent.setup();
-  useSandbox.getState().openArchive("GP-01-01");
+  useSandbox.getState().openArchive("BNK-ANL-001");
   render(<ArchiveOverlay />);
   await user.type(
     screen.getByRole("searchbox", { name: /search archive/i }),
@@ -97,7 +108,7 @@ it("shows a no-match state with a clear action", async () => {
   );
   expect(screen.getByText(/no entries match/i)).toBeInTheDocument();
   await user.click(screen.getByRole("button", { name: /clear search/i }));
-  expect(document.querySelector('[data-entry-id="GP-01-01"]')).not.toBeNull();
+  expect(document.querySelector('[data-entry-id="BNK-ANL-001"]')).not.toBeNull();
 });
 
 it("opens the linked archive entry from an event", async () => {
@@ -109,17 +120,17 @@ it("opens the linked archive entry from an event", async () => {
     title: "ER overwhelmed",
     body: "Beds are full.",
     severity: "danger",
-    archiveId: "GP-01-02",
+    archiveId: "BNK-DOC-002",
   };
   useSandbox.setState({ events: [event], dossierEvent: "e1", focusedEvent: "e1", day: 1 });
   render(<DossierBody event={event} />);
-  await userEvent.click(screen.getByRole("button", { name: /GP-01-02.*archive/i }));
+  await userEvent.click(screen.getByRole("button", { name: /BNK-DOC-002.*archive/i }));
   expect(useSandbox.getState().archiveOpen).toBe(true);
-  expect(useSandbox.getState().archiveEntry).toBe("GP-01-02");
+  expect(useSandbox.getState().archiveEntry).toBe("BNK-DOC-002");
 });
 
 it("does not leak archive state into share codes", () => {
-  useSandbox.getState().openArchive("GP-01-01");
+  useSandbox.getState().openArchive("BNK-ANL-001");
   const code = encodeShareCode({
     v: CURRENT_VERSION,
     name: "x",

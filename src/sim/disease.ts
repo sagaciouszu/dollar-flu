@@ -53,6 +53,9 @@ export function normalQuantile(u: number): number {
   );
 }
 
+export const CFR_RAMP_START = 0.5;
+export const CFR_RAMP_FULL = 1.5;
+
 /**
  * Fatality rate at a given hospital load (h / capacity): baseline CFR up to
  * load 0.5, smoothstep ramp to the overwhelmed CFR by load 1.5, flat beyond.
@@ -61,7 +64,7 @@ export function normalQuantile(u: number): number {
  */
 export function cfrAtLoad(cfr: number, cfrOverwhelmed: number, load: number): number {
   const hi = Math.max(cfr, cfrOverwhelmed);
-  const t = Math.min(1, Math.max(0, (load - 0.5) / 1.0));
+  const t = Math.min(1, Math.max(0, (load - CFR_RAMP_START) / (CFR_RAMP_FULL - CFR_RAMP_START)));
   const s = t * t * (3 - 2 * t);
   return cfr + (hi - cfr) * s;
 }

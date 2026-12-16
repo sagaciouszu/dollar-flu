@@ -7,6 +7,36 @@ import { Dossier } from "../Dossier";
 import { SegmentedMeter } from "../SegmentedMeter";
 import { StatLine } from "../StatLine";
 
+it("tells the dossier states by an opacity ladder and one accent, never colour alone", () => {
+  const { container, rerender } = render(
+    <Dossier title="BANK RUN" state="active">
+      <p>Body.</p>
+    </Dossier>,
+  );
+  const active = container.querySelector("section");
+  expect(active).toHaveAttribute("data-state", "active");
+  expect(active?.className).toContain("border-l-2");
+  expect(active?.className).toContain("border-primary");
+  expect(screen.getByText("Active")).toBeInTheDocument();
+  rerender(
+    <Dossier title="BANK RUN" state="inactive">
+      <p>Body.</p>
+    </Dossier>,
+  );
+  const inactive = container.querySelector("section");
+  expect(inactive).toHaveAttribute("data-state", "inactive");
+  expect(inactive?.className).toContain("opacity-50");
+  expect(screen.getByText("Inactive")).toBeInTheDocument();
+  rerender(
+    <Dossier title="BANK RUN">
+      <p>Body.</p>
+    </Dossier>,
+  );
+  const normal = container.querySelector("section");
+  expect(normal?.getAttribute("data-state")).toBeNull();
+  expect(normal?.className).not.toContain("opacity-50");
+});
+
 it("uses the dossier stack", () => {
   render(
     <Dossier title="BANK RUN" meta="NYC / MANHATTAN / T031" attribution="ISAC" level="LEVEL 2">

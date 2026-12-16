@@ -25,6 +25,15 @@ export interface SituationReadout {
   activeShare: number;
   /** Guard deployment stands. */
   militarized: boolean;
+  /** Effective reproduction number for the world aggregate. */
+  rt: number;
+  /** World deaths now, and yesterday's for the condition's death dimension. */
+  deaths: number;
+  deathsYesterday: number;
+  /** Hospital load yesterday, null on the first day. */
+  loadYesterday: number | null;
+  /** US deaths, the cash pressure's own input. */
+  usDeaths: number;
 }
 
 /**
@@ -81,6 +90,7 @@ export function useSituationReadout(): SituationReadout {
     loadSeries.push(frameKpis.capacity > 0 ? frameKpis.hospitalized / frameKpis.capacity : 0);
   }
   const activeShare = current ? current.active / Math.max(1, current.population) : 0;
+  const usDeaths = snapshot?.aggregates.get("US")?.d ?? deaths;
   const militarized = activeKinds(config, day).includes("guardDeployment");
   const loadTrend: LoadTrend =
     loadYesterday === null
@@ -102,6 +112,11 @@ export function useSituationReadout(): SituationReadout {
     loadSeries,
     activeShare,
     militarized,
+    rt: current?.rt ?? 0,
+    deaths,
+    deathsYesterday,
+    loadYesterday,
+    usDeaths,
   };
 }
 
@@ -131,13 +146,9 @@ function ConditionReadout({ condition }: { condition: ConditionState }) {
         >
           {condition.glyph}
         </span>
-        {/* One polite, atomic region per change: only the ladder word lives in
-            it, so a daily days-to-failure update never re-announces. */}
-        <span
-          aria-live="polite"
-          aria-atomic="true"
-          className="hud-title min-w-0 text-lg leading-none font-semibold"
-        >
+        {/* Static text: the day beat owns the announcement and the collapse
+            banner owns imminent/collapsed, so the rail never re-announces. */}
+        <span className="condition-word hud-primary min-w-0 leading-none font-semibold">
           {condition.label}
         </span>
       </div>
@@ -215,9 +226,7 @@ function ConditionChipReadout({
       <span aria-hidden="true" className="shrink-0">
         {condition.glyph}
       </span>
-      <span aria-live="polite" aria-atomic="true" className="truncate">
-        {condition.label}
-      </span>
+      <span className="condition-word truncate">{condition.label}</span>
     </span>
   );
 }

@@ -16,7 +16,7 @@ export const INTROS: readonly Intro[] = [
   },
   {
     id: "cash",
-    text: "Cash regime shifted. Currency spreads infection. Bank holiday or deposit guarantee slows it.",
+    text: "Cash pressure shifted. Contaminated currency amplifies an active outbreak. A bank holiday or deposit guarantee relieves it.",
     tone: "info",
   },
 ] as const;

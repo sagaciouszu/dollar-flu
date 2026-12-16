@@ -24,7 +24,7 @@ import { PATCH_TREE, useCapacityPer100k, useSandbox } from "@/store/sandbox";
 
 const chartConfig = {
   active: { label: "Active", color: "var(--chart-1)" },
-  hospitalized: { label: "Hosp", color: "var(--chart-3)" },
+  hospitalized: { label: "Hospitalized", color: "var(--chart-3)" },
   deaths: { label: "Deaths", color: "var(--chart-4)" },
 } satisfies ChartConfig;
 
@@ -32,7 +32,7 @@ type SeriesKey = keyof typeof chartConfig;
 
 const SERIES: { key: SeriesKey; label: string }[] = [
   { key: "active", label: "Active" },
-  { key: "hospitalized", label: "Hosp" },
+  { key: "hospitalized", label: "Hospitalized" },
   { key: "deaths", label: "Deaths" },
 ];
 
@@ -246,7 +246,7 @@ export function EpidemicCurve() {
           NOW D{latest?.day ?? 0} · {formatCompact(latest?.active ?? 0)} ACTIVE
         </span>
         <span>
-          BEDS {formatCompact(capacity)} · {formatCompact(latest?.hospitalized ?? 0)} HOSP
+          BEDS {formatCompact(capacity)} · {formatCompact(latest?.hospitalized ?? 0)} HOSPITALIZED
         </span>
         <span>DEATHS {formatCompact(latest?.deaths ?? 0)}</span>
       </div>

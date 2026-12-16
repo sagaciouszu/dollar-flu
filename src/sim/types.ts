@@ -1,3 +1,6 @@
+import type { CastDeathDecl, CastVoiceId } from "@/sim/model/cast";
+import type { EventDocumentKind } from "@/sim/model/documents";
+
 export type Level = 0 | 1 | 2;
 
 /**
@@ -81,7 +84,11 @@ export type InterventionKind =
   | "depositGuarantee"
   | "reassurance"
   | "guardDeployment"
-  | "mandatoryVax";
+  | "mandatoryVax"
+  | "darkZone"
+  | "utilityRepair"
+  | "utilityRequisition"
+  | "mutualAid";
 
 export type DirectiveId =
   | "suspend-intl-travel"
@@ -144,7 +151,31 @@ export type DirectiveId =
   | "restore-the-water"
   | "open-the-emergency-courts"
   | "recall-the-guard"
-  | "publish-the-ward-list";
+  | "publish-the-ward-list"
+  | "declare-dark-zone"
+  | "send-supplies"
+  | "pull-people-out"
+  | "tighten-the-seal"
+  | "look-away"
+  | "dispatch-the-crews"
+  | "requisition-the-generators"
+  | "sign-the-mutual-aid"
+  | "publish-the-weekly-count"
+  | "hold-the-weekly-count"
+  | "renew-the-morgue-contract"
+  | "take-the-trailers"
+  | "open-the-docket"
+  | "seal-the-docket"
+  | "keep-the-crews"
+  | "pull-the-crews"
+  | "keep-the-ward"
+  | "consolidate-the-ward"
+  | "open-the-exits"
+  | "hold-the-exits"
+  | "mandate-the-booster"
+  | "end-the-campaign"
+  | "end-the-emergency"
+  | "extend-the-emergency";
 
 /**
  * How hard a measure presses on daily life, separate from its strength.
@@ -235,6 +266,7 @@ export interface EventEffects {
 export interface EventRecord {
   id: string;
   day: number;
+  hour?: number;
   level: Level;
   patch?: PatchId;
   poi?: string;
@@ -248,6 +280,7 @@ export interface EventRecord {
   topic?: string;
   chapter?: string;
   archiveId?: string;
+  deadlineDays?: number;
   related?: string[];
   actions?: DirectiveId[];
   effects?: EventEffects;
@@ -257,4 +290,7 @@ export interface EventRecord {
   act?: ActId;
   voice?: EventVoice;
   attribution?: string;
+  document?: EventDocumentKind;
+  castVoice?: CastVoiceId;
+  castDeath?: CastDeathDecl;
 }

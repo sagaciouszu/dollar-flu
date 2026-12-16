@@ -18,23 +18,20 @@ const renderTip = () =>
     </TooltipProvider>,
   );
 
-it("nests a second explanation inside the first", async () => {
+it("adds the second explanation to the first tooltip", async () => {
   renderTip();
   await userEvent.hover(screen.getByRole("button", { name: /strain/i }));
-  // jsdom has no pointer position, so the hover chain from the outer tip into
-  // the nested trigger is verified in a browser. Here: the second layer is
-  // rendered inside the first, with its own accessible name.
-  expect(await screen.findByRole("button", { name: /restrictions/i })).toBeInTheDocument();
+  // The detail is plain text inside the first tooltip, not a second trigger:
+  // focus cannot reach a tooltip inside a tooltip.
+  expect(await screen.findByText(/enforcement orders add strain/i)).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /restrictions/i })).not.toBeInTheDocument();
 });
 
-it("exposes the nested explanation to assistive tech", async () => {
+it("keeps the second explanation in the reading order", async () => {
   renderTip();
   await userEvent.hover(screen.getByRole("button", { name: /strain/i }));
-  // The nested trigger is a pointer affordance; the text itself must be
-  // announced to a keyboard or screen-reader user who cannot reach it.
-  expect(
-    await screen.findByText(/enforcement orders add strain/i, { selector: ".sr-only" }),
-  ).toBeInTheDocument();
+  const detail = await screen.findByText(/enforcement orders add strain/i);
+  expect(detail.className).not.toContain("sr-only");
 });
 
 it("shows the plain hint when there is no detail", async () => {

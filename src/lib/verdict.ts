@@ -39,8 +39,8 @@ export interface RunStats {
   totalDeaths: number;
   daysByCondition: Record<ConditionId, number>;
   directives: number;
-  strainPeak: number;
-  vaccineCoverage: number;
+  finalStrain: number;
+  immuneShare: number;
   levels: Array<{ level: Level; deaths: number; peakActive: number }>;
 }
 
@@ -104,6 +104,15 @@ export function endReasonFor(input: {
 }
 
 /**
+ * Immune share of the survivors: recovered over everyone still alive.
+ * Deaths leave the denominator, so a run that stays with the outbreak can
+ * reach the protected threshold instead of being capped by the toll.
+ */
+export function immuneShareOf(state: PatchEpi): number {
+  return state.r / Math.max(1, epiTotal(state) - state.d);
+}
+
+/**
  * A snapshot stores the fixed aggregates itself; the tree is the fallback for
  * any id it does not carry (the same rule the series readout uses).
  */
@@ -121,8 +130,8 @@ function capacityOf(state: PatchEpi, config: RunConfig, day: number): number {
  * The run in numbers, read from the stored history frames. Peaks and the toll
  * come from the WORLD aggregate, the per-level block from US and NYC, and the
  * condition buckets are reconstructed day by day: history keeps the epi state
- * only, so trust, strain and cash reuse the run config's values (strain is
- * cumulative, so its run-end value is its peak) and the rest - bed load,
+ * only, so trust, strain and cash reuse the run config's values (strain
+ * decays, so its run-end value is reported as the final strain) and the rest - bed load,
  * deaths, active measures - is re-derived from each day's snapshot.
  */
 export function runStats(input: RunStatsInput): RunStats {
@@ -190,10 +199,10 @@ export function runStats(input: RunStatsInput): RunStats {
     totalDeaths,
     daysByCondition,
     directives: directives.length,
-    strainPeak: Math.round(config.strain ?? 0),
-    // Proxy: the recovered share stands in for the mass-vaccinated coverage
-    // until the engine tracks doses; see the task ruling.
-    vaccineCoverage: world.r / Math.max(1, epiTotal(world)),
+    finalStrain: Math.round(config.strain ?? 0),
+    // The recovered share of the survivors is the immune share; the engine
+    // does not track doses, and the dead cannot be protected.
+    immuneShare: immuneShareOf(world),
     levels: LEVELS.map((level) => ({
       level,
       deaths: deathsByLevel[level],
@@ -210,8 +219,8 @@ export function statsToCsv(stats: RunStats): string {
     ["peak_hospital", stats.peakHospital],
     ["total_deaths", stats.totalDeaths],
     ["directives", stats.directives],
-    ["strain_peak", stats.strainPeak],
-    ["vaccine_coverage", Number(stats.vaccineCoverage.toFixed(4))],
+    ["final_strain", stats.finalStrain],
+    ["immune_share", Number(stats.immuneShare.toFixed(4))],
     ...CONDITION_IDS.map((id): [string, number] => [`days_${id}`, stats.daysByCondition[id]]),
     ...stats.levels.flatMap(
       (entry): Array<[string, number]> => [

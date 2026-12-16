@@ -192,7 +192,7 @@ export function ArchiveIndex({
       </div>
       {filtered.length === 0 ? (
         <div className="flex flex-col items-start gap-2 py-4">
-          <p className="hud-title text-sm font-semibold">NO ENTRIES MATCH “{query.trim()}”</p>
+          <p className="hud-title text-sm font-semibold">No entries match "{query.trim()}"</p>
           <p className="text-sm text-muted-foreground">
             Search ids, titles and entry text, or clear the filter.
           </p>
@@ -200,80 +200,97 @@ export function ArchiveIndex({
             CLEAR SEARCH
           </BracketButton>
         </div>
+      ) : view === "graph" ? (
+        <div
+          data-testid="archive-graph-layout"
+          className="flex min-w-0 flex-col gap-4 xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] xl:items-start"
+        >
+          <ArchiveGraph
+            entries={sorted}
+            chapters={orderedChapters}
+            selectedId={selected?.id}
+            onSelect={onSelect}
+          />
+          <div
+            data-testid="archive-graph-detail"
+            className="max-h-56 min-w-0 overflow-y-auto border-border/60 border-t pt-3 xl:max-h-[70vh] xl:border-t-0 xl:border-l xl:pl-4"
+          >
+            {selected && <ArchiveCard entry={selected} onOpen={onSelect} activated={activated} />}
+          </div>
+        </div>
       ) : (
         <div className="grid min-w-0 gap-6 md:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]">
-          {view === "graph" ? (
-            <ArchiveGraph entries={sorted} selectedId={selected?.id} onSelect={onSelect} />
-          ) : (
-            <div ref={listRef} className="flex min-w-0 flex-col gap-4">
-              {sort === "chronology" ? (
-                <ul aria-label="Chronology" className="flex flex-col">
-                  {sorted.map((entry) => (
-                    <EntryButton
-                      key={entry.id}
-                      entry={entry}
-                      marked={entry.id === selected?.id}
-                      onSelect={onSelect}
-                      onKeyDown={handleEntryKeyDown}
-                    />
-                  ))}
-                </ul>
-              ) : (
-                <>
-                  {orderedChapters.map((chapter) => {
-                    const chapterEntries = byChapter.get(chapter.id) ?? [];
-                    return (
-                      <section
-                        key={chapter.id}
-                        aria-labelledby={`archive-chapter-${chapter.id}`}
-                        className="flex flex-col gap-1"
+          <div ref={listRef} className="flex min-w-0 flex-col gap-4">
+            {sort === "chronology" ? (
+              <ul aria-label="Chronology" className="flex flex-col">
+                {sorted.map((entry) => (
+                  <EntryButton
+                    key={entry.id}
+                    entry={entry}
+                    marked={entry.id === selected?.id}
+                    onSelect={onSelect}
+                    onKeyDown={handleEntryKeyDown}
+                  />
+                ))}
+              </ul>
+            ) : (
+              <>
+                {orderedChapters.map((chapter) => {
+                  const chapterEntries = byChapter.get(chapter.id) ?? [];
+                  // A chapter stays sealed until something in it unlocks: an
+                  // empty heading is a spoiler and a dead end.
+                  if (chapterEntries.length === 0) return null;
+                  return (
+                    <section
+                      key={chapter.id}
+                      aria-labelledby={`archive-chapter-${chapter.id}`}
+                      className="flex flex-col gap-1"
+                    >
+                      <h4
+                        id={`archive-chapter-${chapter.id}`}
+                        className="hud-title text-sm font-semibold"
                       >
-                        <h4
-                          id={`archive-chapter-${chapter.id}`}
-                          className="hud-title text-sm font-semibold"
-                        >
-                          {chapter.title}
-                        </h4>
-                        {chapter.summary && (
-                          <p className="text-xs text-muted-foreground">{chapter.summary}</p>
-                        )}
-                        {chapterEntries.length === 0 ? (
-                          <p className="text-xs text-muted-foreground">No entries</p>
-                        ) : (
-                          <ul className="flex flex-col">
-                            {chapterEntries.map((entry) => (
-                              <EntryButton
-                                key={entry.id}
-                                entry={entry}
-                                marked={entry.id === selected?.id}
-                                onSelect={onSelect}
-                                onKeyDown={handleEntryKeyDown}
-                              />
-                            ))}
-                          </ul>
-                        )}
-                      </section>
-                    );
-                  })}
-                  {orphanChapters.map((chapterId) => (
-                    <section key={chapterId} className="flex flex-col gap-1">
-                      <ul className="flex flex-col">
-                        {(byChapter.get(chapterId) ?? []).map((entry) => (
-                          <EntryButton
-                            key={entry.id}
-                            entry={entry}
-                            marked={entry.id === selected?.id}
-                            onSelect={onSelect}
-                            onKeyDown={handleEntryKeyDown}
-                          />
-                        ))}
-                      </ul>
+                        {chapter.title}
+                      </h4>
+                      {chapter.summary && (
+                        <p className="text-xs text-muted-foreground">{chapter.summary}</p>
+                      )}
+                      {chapterEntries.length === 0 ? (
+                        <p className="text-xs text-muted-foreground">No entries</p>
+                      ) : (
+                        <ul className="flex flex-col">
+                          {chapterEntries.map((entry) => (
+                            <EntryButton
+                              key={entry.id}
+                              entry={entry}
+                              marked={entry.id === selected?.id}
+                              onSelect={onSelect}
+                              onKeyDown={handleEntryKeyDown}
+                            />
+                          ))}
+                        </ul>
+                      )}
                     </section>
-                  ))}
-                </>
-              )}
-            </div>
-          )}
+                  );
+                })}
+                {orphanChapters.map((chapterId) => (
+                  <section key={chapterId} className="flex flex-col gap-1">
+                    <ul className="flex flex-col">
+                      {(byChapter.get(chapterId) ?? []).map((entry) => (
+                        <EntryButton
+                          key={entry.id}
+                          entry={entry}
+                          marked={entry.id === selected?.id}
+                          onSelect={onSelect}
+                          onKeyDown={handleEntryKeyDown}
+                        />
+                      ))}
+                    </ul>
+                  </section>
+                ))}
+              </>
+            )}
+          </div>
           <div className="min-w-0">
             {selected && <ArchiveCard entry={selected} onOpen={onSelect} activated={activated} />}
           </div>

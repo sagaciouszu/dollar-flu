@@ -78,6 +78,16 @@ it("hospital surge reduces deaths at the same seed", () => {
   expect(surge.aggregate("WORLD").d).toBeLessThan(base.aggregate("WORLD").d);
 });
 
+it("event capacity reads the surged capacity", () => {
+  const tree = buildPatchTree(POPULATION_ROWS, PATCH_META);
+  const base = new OutbreakEngine(tree, { ...TEST_CONFIG, interventions: [] });
+  const surge = new OutbreakEngine(tree, {
+    ...TEST_CONFIG,
+    interventions: [{ kind: "surge", startDay: 0, strength: 1 }],
+  });
+  expect(surge.eventCapacity("US-NY-NYC", 10)).toBeGreaterThan(base.eventCapacity("US-NY-NYC", 10));
+});
+
 it("seeds the chosen patch", () => {
   const tree = buildPatchTree(POPULATION_ROWS, PATCH_META);
   const engine = new OutbreakEngine(tree, {
@@ -89,4 +99,18 @@ it("seeds the chosen patch", () => {
   expect(bx.i.reduce((a, b) => a + b, 0)).toBe(300);
   const mn = engine.patchState("US-NY-NYC-MN");
   expect(mn.i.reduce((a, b) => a + b, 0)).toBe(0);
+});
+
+it("seeds exactly the configured infections across the NYC leaves", () => {
+  const tree = buildPatchTree(POPULATION_ROWS, PATCH_META);
+  const boroughs = ["MN", "BX", "BK", "QN", "SI"] as const;
+  for (const initialInfections of [10, 100, 1_000]) {
+    const engine = new OutbreakEngine(tree, { ...TEST_CONFIG, initialInfections });
+    const total = boroughs.reduce(
+      (sum, borough) =>
+        sum + engine.patchState(`US-NY-NYC-${borough}`).i.reduce((a, b) => a + b, 0),
+      0,
+    );
+    expect(total).toBe(initialInfections);
+  }
 });

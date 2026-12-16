@@ -29,4 +29,11 @@ describe("content volume", () => {
   it("keeps 150 or more archive entries", () => {
     expect(ARCHIVE_ENTRIES.length).toBeGreaterThanOrEqual(150);
   });
+
+  it("keeps the endgame populated through the second half of the year", () => {
+    const late = [...SPINE_EVENTS, ...MIRROR_EVENTS].filter((event) => (event.minDay ?? 0) >= 151);
+    expect(late.length).toBeGreaterThanOrEqual(25);
+    for (const event of late) expect(event.act, event.id).toBe(5);
+    expect(Math.max(...late.map((event) => event.minDay ?? 0))).toBeGreaterThanOrEqual(330);
+  });
 });

@@ -6,9 +6,29 @@ import { INTERRUPT_BUDGET_KEY } from "@/lib/settings";
 import { MAX_ACTIVE_PROMISES, RENEGOTIATION_DAYS, recordChoice } from "@/lib/threads";
 import { DEFAULT_INTERRUPT_BUDGET, shouldAutoPause } from "@/lib/triage";
 import { combinedModifier } from "@/sim/interventions";
+import { castMember, createCast } from "@/sim/model/cast";
 import { PRESETS } from "@/sim/presets";
 import { resolveTrust } from "@/sim/resources";
-import { createSandboxStore } from "@/store/sandbox";
+import type { EventRecord } from "@/sim/types";
+import {
+  createSandboxStore,
+  handledEventIds,
+  ordersOf,
+  type SandboxState,
+  selectArchiveActivated,
+} from "@/store/sandbox";
+
+const orders = (state: SandboxState) => ordersOf(state.resolutions);
+
+const archiveEvent = (archiveId: string): EventRecord => ({
+  id: `archive-${archiveId}`,
+  day: 0,
+  level: 2,
+  title: archiveId,
+  body: "",
+  severity: "info",
+  archiveId,
+});
 
 it("starts, steps, and clamps seek", () => {
   const store = createSandboxStore();
@@ -18,7 +38,7 @@ it("starts, steps, and clamps seek", () => {
   store.getState().seek(-5);
   expect(store.getState().day).toBe(0);
   store.getState().seek(10_000);
-  expect(store.getState().day).toBe(720);
+  expect(store.getState().day).toBe(365);
   expect(store.getState().history.at(0)).not.toBeNull();
 });
 
@@ -29,6 +49,34 @@ it("cannot lift the inoculation mandate once ordered", () => {
   expect(store.getState().config.interventions.some((i) => i.kind === "mandatoryVax")).toBe(true);
   store.getState().toggleIntervention("mandatoryVax", 0);
   expect(store.getState().config.interventions.some((i) => i.kind === "mandatoryVax")).toBe(true);
+});
+
+it("cannot lift the Dark Zone once declared", () => {
+  const store = createSandboxStore({ seed: () => 5 });
+  store.getState().start(PRESETS.canon);
+  store.getState().issueDirective("declare-dark-zone", { eventId: "evt-dark-zone", level: 2 });
+  const declared = () => store.getState().config.interventions.some((i) => i.kind === "darkZone");
+  expect(declared()).toBe(true);
+  store.getState().toggleIntervention("darkZone", 0);
+  expect(declared()).toBe(true);
+});
+
+it("lets the inoculation mandate act for its court window before it can be struck", () => {
+  const store = createSandboxStore({ seed: () => 5 });
+  store.getState().start(PRESETS.canon);
+  store.getState().issueDirective("order-mandatory-vax", { eventId: "evt-mandate", level: 1 });
+  const start = store
+    .getState()
+    .config.interventions.find((entry) => entry.kind === "mandatoryVax")?.startDay;
+  expect(start).toBeDefined();
+  const standing = () =>
+    store.getState().config.interventions.some((entry) => entry.kind === "mandatoryVax");
+  while (store.getState().day < (start ?? 0) + 14) store.getState().stepOnce();
+  expect(store.getState().day).toBe((start ?? 0) + 14);
+  expect(standing()).toBe(true);
+  store.getState().stepOnce();
+  expect(store.getState().day).toBe((start ?? 0) + 15);
+  expect(standing()).toBe(false);
 });
 
 it("introduces a system once, staged, and never repeats it", () => {
@@ -160,8 +208,8 @@ it("issues a directive at the live day and logs it", () => {
   store.getState().start(PRESETS.canon);
   expect(store.getState().issueDirective("close-schools", { eventId: "e1", level: 2 })).toBe(true);
   expect(store.getState().config.interventions.some((i) => i.kind === "schoolClosure")).toBe(true);
-  expect(store.getState().directives).toHaveLength(1);
-  expect(store.getState().directives[0]?.eventId).toBe("e1");
+  expect(orders(store.getState())).toHaveLength(1);
+  expect(orders(store.getState())[0]?.eventId).toBe("e1");
 });
 
 it("refuses a directive while reviewing a past day", () => {
@@ -170,7 +218,37 @@ it("refuses a directive while reviewing a past day", () => {
   store.getState().advanceDays(5);
   store.getState().seek(2);
   expect(store.getState().issueDirective("mask-up", { eventId: "e2", level: 2 })).toBe(false);
-  expect(store.getState().directives).toHaveLength(0);
+  expect(orders(store.getState())).toHaveLength(0);
+});
+
+it("refuses a directive past its response window", () => {
+  const store = createSandboxStore();
+  store.getState().start(PRESETS.canon);
+  const today = store.getState().engine.day;
+  expect(
+    store.getState().issueDirective("mask-up", {
+      eventId: "e-late",
+      level: 2,
+      day: today - 3,
+      deadlineDays: 2,
+    }),
+  ).toBe(false);
+  expect(orders(store.getState())).toHaveLength(0);
+});
+
+it("accepts a directive on the deadline day", () => {
+  const store = createSandboxStore();
+  store.getState().start(PRESETS.canon);
+  const today = store.getState().engine.day;
+  expect(
+    store.getState().issueDirective("mask-up", {
+      eventId: "e-edge",
+      level: 2,
+      day: today - 2,
+      deadlineDays: 2,
+    }),
+  ).toBe(true);
+  expect(orders(store.getState())).toHaveLength(1);
 });
 
 it("clears the directive log when the run restarts", () => {
@@ -178,7 +256,7 @@ it("clears the directive log when the run restarts", () => {
   store.getState().start(PRESETS.canon);
   store.getState().issueDirective("mask-up", { eventId: "e2", level: 2 });
   store.getState().start(PRESETS.canon);
-  expect(store.getState().directives).toHaveLength(0);
+  expect(orders(store.getState())).toHaveLength(0);
 });
 
 it("allows one directive per event", () => {
@@ -186,7 +264,7 @@ it("allows one directive per event", () => {
   store.getState().start(PRESETS.canon);
   expect(store.getState().issueDirective("close-schools", { eventId: "e1", level: 2 })).toBe(true);
   expect(store.getState().issueDirective("mask-up", { eventId: "e1", level: 2 })).toBe(false);
-  expect(store.getState().directives).toHaveLength(1);
+  expect(orders(store.getState())).toHaveLength(1);
   expect(store.getState().issueDirective("mask-up", { eventId: "e2", level: 2 })).toBe(true);
 });
 
@@ -196,7 +274,7 @@ it("pays a directive's cost in government trust", () => {
   const before = resolveTrust(store.getState().config, "contact");
   store.getState().issueDirective("close-schools", { eventId: "e1", level: 2 });
   expect(resolveTrust(store.getState().config, "contact")).toBeLessThan(before);
-  expect(store.getState().directives[0].trustTarget).toBe("government");
+  expect(orders(store.getState())[0].trustTarget).toBe("government");
 });
 
 it("lets a reassuring directive raise government trust", () => {
@@ -215,7 +293,7 @@ it("pays a medical directive's cost in public-health trust only", () => {
   store.getState().issueDirective("isolate-cases", { eventId: "e1", level: 2 });
   expect(resolveTrust(store.getState().config, "medical")).toBeLessThan(medBefore);
   expect(resolveTrust(store.getState().config, "contact")).toBe(govBefore);
-  expect(store.getState().directives[0].trustTarget).toBe("publicHealth");
+  expect(orders(store.getState())[0].trustTarget).toBe("publicHealth");
 });
 
 it("sets a trust reservoir on the engine, clamped", () => {
@@ -273,6 +351,14 @@ it("reveals queued arrivals one at a time", () => {
   store.getState().dismissArrivals();
   expect(store.getState().arrivalQueue).toHaveLength(0);
 });
+it("refuses an order for a world-level event", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  const before = store.getState().config.interventions.length;
+  const issued = store.getState().issueDirective("mask-up", { eventId: "world-1", level: 0 });
+  expect(issued).toBe(false);
+  expect(store.getState().resolutions).toHaveLength(0);
+  expect(store.getState().config.interventions).toHaveLength(before);
+});
 it("never lifts a guard deployment", () => {
   const store = createSandboxStore({ seed: () => 7 });
   const beforeTrust = store.getState().config.trustGovernment ?? 0.5;
@@ -302,7 +388,7 @@ it("records a deliberate hold and charges it to trust and strain", () => {
   const store = createSandboxStore({ seed: () => 7 });
   const before = store.getState().config;
   store.getState().holdEvent("e1");
-  expect(store.getState().heldEvents.has("e1")).toBe(true);
+  expect(handledEventIds(store.getState().resolutions).has("e1")).toBe(true);
   expect(store.getState().config.trustGovernment).toBeLessThan(
     before.trustGovernment ?? before.trust ?? 0.5,
   );
@@ -462,8 +548,8 @@ it("ends a run at the horizon and opens the verdict", () => {
     trustPublicHealth: 1,
     interventions: [],
   });
-  store.getState().advanceDays(720);
-  expect(store.getState().day).toBe(720);
+  store.getState().advanceDays(365);
+  expect(store.getState().day).toBe(365);
   expect(store.getState().runEnd).toBe("horizon");
   expect(store.getState().verdictOpen).toBe(true);
 });
@@ -478,7 +564,7 @@ it("offers contained after fourteen zero-active days without forcing the end", (
   // Declining the offer keeps the run going and does not re-offer every day.
   store.getState().dismissPendingEnd();
   store.getState().advanceDays(1);
-  expect(store.getState().pendingEnd).toBeNull();
+  expect(store.getState().pendingEnd).toBe("dismissed");
 });
 
 it("offers a protected end above the coverage threshold", () => {
@@ -531,8 +617,8 @@ it("opens the horizon verdict even while an early end is offered", () => {
     params: { ...PRESETS.mild.params, initialImmuneFraction: 0.8 },
   });
   // The protected offer is up for the whole run; the horizon still ends it.
-  store.getState().advanceDays(720);
-  expect(store.getState().day).toBe(720);
+  store.getState().advanceDays(365);
+  expect(store.getState().day).toBe(365);
   expect(store.getState().pendingEnd).toBeNull();
   expect(store.getState().runEnd).toBe("horizon");
   expect(store.getState().verdictOpen).toBe(true);
@@ -542,7 +628,7 @@ it("opens the horizon verdict when an offer is declined at the horizon", () => {
   const store = createSandboxStore({ seed: () => 7 });
   // The state a declined offer can leave behind on the last day: the clock
   // cannot advance, so declining must land the horizon verdict itself.
-  store.setState({ day: 720, pendingEnd: "protected" });
+  store.setState({ day: 365, pendingEnd: "protected" });
   store.getState().dismissPendingEnd();
   expect(store.getState().pendingEnd).toBeNull();
   expect(store.getState().runEnd).toBe("horizon");
@@ -552,43 +638,45 @@ it("opens the horizon verdict when an offer is declined at the horizon", () => {
 it("activates archive entries as archive-linked events arrive", () => {
   const store = createSandboxStore({ seed: () => 7 });
   // Day zero files only the briefing; more entries arrive with the outbreak.
-  const start = store.getState().archiveActivated.size;
+  const start = selectArchiveActivated(store.getState().events).size;
   let elapsed = 0;
-  while (elapsed < 10 && store.getState().archiveActivated.size === start) {
+  while (elapsed < 10 && selectArchiveActivated(store.getState().events).size === start) {
     store.getState().advanceDays(1);
     elapsed += 1;
   }
   const linked = store.getState().events.filter((event) => event.archiveId);
   expect(linked.length).toBeGreaterThan(0);
   for (const event of linked) {
-    expect(store.getState().archiveActivated.has(event.archiveId!)).toBe(true);
+    expect(selectArchiveActivated(store.getState().events).has(event.archiveId!)).toBe(true);
   }
 });
 
 it("resets activated entries when a new scenario starts", () => {
   const store = createSandboxStore({ seed: () => 7 });
-  store.setState({ archiveActivated: new Set(["GP-06-04"]) });
+  store.setState({ events: [...store.getState().events, archiveEvent("AFT-DOC-004")] });
+  expect(selectArchiveActivated(store.getState().events).has("AFT-DOC-004")).toBe(true);
   store.getState().applyPreset("canon");
-  expect(store.getState().archiveActivated.has("GP-06-04")).toBe(false);
+  expect(selectArchiveActivated(store.getState().events).has("AFT-DOC-004")).toBe(false);
 });
 
 it("activates archive entries as their events arrive", () => {
   const store = createSandboxStore({ seed: () => 7 });
   store.getState().start(PRESETS.canon);
-  const before = new Set(store.getState().archiveActivated);
+  const before = new Set(selectArchiveActivated(store.getState().events));
   store.getState().advanceDays(5);
   const linked = store
     .getState()
     .events.find((event) => event.day > 0 && event.archiveId && !before.has(event.archiveId));
   expect(linked).toBeDefined();
-  expect(store.getState().archiveActivated.has(linked!.archiveId!)).toBe(true);
+  expect(selectArchiveActivated(store.getState().events).has(linked!.archiveId!)).toBe(true);
 });
 
 it("resets activated entries when the config restarts the run", () => {
   const store = createSandboxStore({ seed: () => 7 });
-  store.setState({ archiveActivated: new Set(["GP-06-04"]) });
+  store.setState({ events: [...store.getState().events, archiveEvent("AFT-DOC-004")] });
+  expect(selectArchiveActivated(store.getState().events).has("AFT-DOC-004")).toBe(true);
   store.getState().updateConfig({ initialInfections: 12 });
-  expect(store.getState().archiveActivated.has("GP-06-04")).toBe(false);
+  expect(selectArchiveActivated(store.getState().events).has("AFT-DOC-004")).toBe(false);
 });
 
 it("opens the newest interrupt-tier arrival in the dossier when autoplay pauses", () => {
@@ -655,7 +743,7 @@ it("advances one day after a hold", () => {
   const store = createSandboxStore({ seed: () => 7 });
   store.getState().holdEvent("e1");
   expect(store.getState().day).toBe(1);
-  expect(store.getState().lastStep?.cause).toEqual({ kind: "hold", label: "NO ORDER" });
+  expect(store.getState().lastStep?.cause).toEqual({ kind: "hold", label: "HELD" });
 });
 
 it("holds the post-decision step until the clock is released", () => {
@@ -732,10 +820,37 @@ it("delivers a scheduled follow-up on its due day, names the choice, and never r
   ).toHaveLength(1);
 });
 
+it("keeps the event log in arrival order across delivered follow-ups", () => {
+  const store = createSandboxStore({ seed: () => 7 });
+  store.getState().start(PRESETS.extrapolated);
+  store.setState({
+    threads: recordChoice(store.getState().threads, {
+      flagId: "ordered-measure",
+      label: "Ordered measure",
+      day: 0,
+      duration: { kind: "permanent" },
+      sourceEventId: "e-ordered",
+      followUps: [
+        {
+          id: "ordered-follow-up",
+          afterDays: 1,
+          title: "Filed on time",
+          body: "",
+          severity: "info",
+          level: 2,
+        },
+      ],
+    }),
+  });
+  store.getState().advanceDays(5);
+  const days = store.getState().events.map((entry) => entry.day);
+  expect(days).toEqual([...days].sort((a, b) => a - b));
+});
+
 it("unlocks the archive entry of a delivered follow-up", () => {
   const store = createSandboxStore({ seed: () => 7 });
   store.getState().start(PRESETS.canon);
-  store.setState({ archiveActivated: new Set() });
+  const before = selectArchiveActivated(store.getState().events).size;
   store.setState({
     threads: recordChoice(store.getState().threads, {
       flagId: "archive-measure",
@@ -751,13 +866,15 @@ it("unlocks the archive entry of a delivered follow-up", () => {
           body: "",
           severity: "info",
           level: 2,
-          archiveId: "GP-05-04",
+          archiveId: "RSP-ANL-004",
         },
       ],
     }),
   });
   store.getState().advanceDays(1);
-  expect(store.getState().archiveActivated.has("GP-05-04")).toBe(true);
+  const activated = selectArchiveActivated(store.getState().events);
+  expect(activated.size).toBeGreaterThan(before);
+  expect(activated.has("RSP-ANL-004")).toBe(true);
 });
 
 it("counts a delivered follow-up in the day report", () => {
@@ -853,9 +970,7 @@ it("opens promises with owner and deadline, caps the count, and renegotiates", (
   const oldest = promises[0];
   expect(oldest?.owner).toBe("Department of Health");
   expect(oldest?.deadlineDay).toBe(6);
-  const event = store
-    .getState()
-    .events.find((entry) => entry.id === `thread-${oldest?.followUpId}`);
+  const event = store.getState().events.find((entry) => entry.id === `thread-${oldest?.id}`);
   expect(event?.stats).toEqual(
     expect.arrayContaining([
       { label: "OWNER", value: "Department of Health" },
@@ -897,4 +1012,38 @@ it("never auto-opens a delivered follow-up over an interrupting event", () => {
   expect(
     store.getState().arrivalQueue.some((entry) => entry.id === "thread-test-decision-follow-up"),
   ).toBe(true);
+});
+
+it("seeds the cast with the run and keeps it across a seek", () => {
+  const store = createSandboxStore();
+  store.getState().start(PRESETS.canon);
+  expect(store.getState().cast.members).toHaveLength(24);
+  expect(store.getState().cast).toEqual(createCast(PRESETS.canon.seed));
+  const seeded = store.getState().cast;
+  store.getState().stepOnce();
+  store.getState().seek(0);
+  expect(store.getState().cast).toBe(seeded);
+});
+
+it("keeps a dead cast member dead when the clock is sought back", () => {
+  const store = createSandboxStore();
+  store.getState().start(PRESETS.canon);
+  while (store.getState().day < 25) store.getState().stepOnce();
+  const cast = store.getState().cast;
+  const death = castMember(cast, "er-nurse").death;
+  expect(death).toBeDefined();
+  const reported = store.getState().events.find((event) => event.castDeath?.voice === "er-nurse");
+  expect(reported).toBeDefined();
+  expect(reported?.body).not.toContain("{{cast:");
+  expect(reported?.body).toContain(castMember(cast, "er-nurse").name.display);
+  expect(reported?.attribution?.startsWith(castMember(cast, "security-guard").name.display)).toBe(
+    true,
+  );
+  store.getState().seek(0);
+  expect(store.getState().day).toBe(0);
+  expect(castMember(store.getState().cast, "er-nurse").death).toEqual(death);
+  store.getState().seek(8);
+  expect(castMember(store.getState().cast, "er-nurse").death).toEqual(death);
+  store.getState().seek(death?.day ?? 0);
+  expect(castMember(store.getState().cast, "er-nurse").death).toEqual(death);
 });

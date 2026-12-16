@@ -1,16 +1,25 @@
-import { type ReactNode, useEffect, useMemo } from "react";
+import { type ReactNode, useMemo } from "react";
 import { useSituationReadout } from "@/components/command/ConditionInstrument";
-import { DossierBody } from "@/components/dashboard/EventDossier";
+import { useFileNav } from "@/components/command/useFileNav";
 import { LogBody } from "@/components/dashboard/LogBody";
-import { BracketButton, Dossier, TabStrip, type TabStripTab } from "@/components/shd/kit";
+import { BracketButton, TabStrip, type TabStripTab } from "@/components/shd/kit";
 import { SEVERITY_META } from "@/components/shd/kit/TransmissionFeed";
+import { mergeArchiveUnlocks } from "@/lib/archive-unlocks";
+import { visibleArchive } from "@/lib/archive-view";
 import { eventKey } from "@/lib/event-key";
 import { mergeFeed } from "@/lib/feed";
 import { loadInterruptBudget } from "@/lib/settings";
 import { MAX_ACTIVE_PROMISES, MAX_RENEGOTIATIONS } from "@/lib/threads";
 import { categoryOf, type TriageCategory, tierOf } from "@/lib/triage";
+import { ARCHIVE_ENTRIES, CHAPTERS } from "@/sim/model/archive";
 import type { EventRecord } from "@/sim/types";
-import { type RailTab, useSandbox } from "@/store/sandbox";
+import {
+  handledEventIds,
+  ordersOf,
+  type RailTab,
+  useArchiveActivated,
+  useSandbox,
+} from "@/store/sandbox";
 
 /** Fixed inbox group order; collapse is a condition, never an event category. */
 const CATEGORY_ORDER: TriageCategory[] = [
@@ -50,7 +59,7 @@ function EmptyState({ title, body, action }: { title: string; body: string; acti
  */
 function useQueuedEvents(): EventRecord[] {
   const events = useSandbox((s) => s.events);
-  const directives = useSandbox((s) => s.directives);
+  const resolutions = useSandbox((s) => s.resolutions);
   const day = useSandbox((s) => s.day);
   const level = useSandbox((s) => s.level);
   const { condition } = useSituationReadout();
@@ -60,8 +69,7 @@ function useQueuedEvents(): EventRecord[] {
     void budgetRevision;
     return loadInterruptBudget();
   }, [budgetRevision]);
-  const heldEvents = useSandbox((s) => s.heldEvents);
-  const handled = new Set([...directives.map((entry) => entry.eventId), ...heldEvents]);
+  const handled = handledEventIds(resolutions);
   return events
     .filter(
       (event) =>
@@ -78,7 +86,7 @@ function useQueuedEvents(): EventRecord[] {
  * owner and deadline. The count is capped; an overdue promise is settled or
  * bought time for, never re-delivered as the same transmission.
  */
-function PromisePanel({ idPrefix = "inbox" }: { idPrefix?: string }) {
+export function PromisePanel({ idPrefix = "inbox" }: { idPrefix?: string }) {
   const promises = useSandbox((s) => s.threads.promises);
   const closures = useSandbox((s) => s.threads.closures);
   const day = useSandbox((s) => s.day);
@@ -93,12 +101,12 @@ function PromisePanel({ idPrefix = "inbox" }: { idPrefix?: string }) {
       className="flex flex-col border-b border-border pb-2"
     >
       {promises.length > 0 && (
-        <h3 id={`${idPrefix}-promise-ledger`} className="hud-meta hud-meta-sub py-1">
+        <h2 id={`${idPrefix}-promise-ledger`} className="hud-meta hud-meta-sub py-1">
           Promises{" "}
           <span className="hud-value tabular-nums">
             {promises.length}/{MAX_ACTIVE_PROMISES}
           </span>
-        </h3>
+        </h2>
       )}
       <ul className="flex flex-col">
         {promises.map((promise) => {
@@ -141,9 +149,9 @@ function PromisePanel({ idPrefix = "inbox" }: { idPrefix?: string }) {
       </ul>
       {closures.length > 0 && (
         <>
-          <h3 id={`${idPrefix}-closed-ledger`} className="hud-meta hud-meta-sub py-1">
+          <h2 id={`${idPrefix}-closed-ledger`} className="hud-meta hud-meta-sub py-1">
             Closed <span className="hud-value tabular-nums">{closures.length}</span>
-          </h3>
+          </h2>
           <ul className="flex flex-col">
             {closures.map((entry) => (
               <li
@@ -176,6 +184,7 @@ function PromisePanel({ idPrefix = "inbox" }: { idPrefix?: string }) {
 export function InboxPanel({ idPrefix = "inbox" }: { idPrefix?: string } = {}) {
   const openDossier = useSandbox((s) => s.openDossier);
   const setRailTab = useSandbox((s) => s.setRailTab);
+  const nav = useFileNav();
   const queued = useQueuedEvents();
   const promiseCount = useSandbox((s) => s.threads.promises.length);
   const closureCount = useSandbox((s) => s.threads.closures.length);
@@ -200,6 +209,20 @@ export function InboxPanel({ idPrefix = "inbox" }: { idPrefix?: string } = {}) {
 
   return (
     <div className="flex flex-col">
+      {nav.behind && (
+        <div
+          data-testid="inbox-now"
+          className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-border py-1 font-data text-xs tracking-widest uppercase"
+        >
+          <span className="shrink-0 border border-primary px-1 text-primary">NOW</span>
+          <span className="min-w-0 flex-1 truncate text-muted-foreground">
+            {nav.currentEvent?.title ?? "Live watch"}
+          </span>
+          <BracketButton size="sm" variant="bracket" onClick={nav.returnToLive}>
+            Return to live
+          </BracketButton>
+        </div>
+      )}
       <PromisePanel idPrefix={idPrefix} />
       {groups.map((group) => (
         <section
@@ -207,7 +230,7 @@ export function InboxPanel({ idPrefix = "inbox" }: { idPrefix?: string } = {}) {
           aria-labelledby={`${idPrefix}-${group.category}`}
           className="flex flex-col"
         >
-          <h3
+          <h2
             id={`${idPrefix}-${group.category}`}
             className="hud-meta hud-meta-sub border-b border-border/60 py-1"
           >
@@ -215,13 +238,19 @@ export function InboxPanel({ idPrefix = "inbox" }: { idPrefix?: string } = {}) {
             <span className="hud-value tabular-nums">
               {String(group.events.length).padStart(2, "0")}
             </span>
-          </h3>
+          </h2>
           <ul className="flex flex-col">
             {group.events.map((event) => {
               const severity = SEVERITY_META[event.severity];
+              const key = eventKey(event);
+              const current = key === nav.currentKey;
+              const open = key === nav.openKey;
               return (
                 <li
-                  key={eventKey(event)}
+                  key={key}
+                  data-current={current || undefined}
+                  data-open={open || undefined}
+                  aria-current={open || current ? "true" : undefined}
                   className="flex items-start gap-2 border-b border-border py-2 last:border-b-0"
                 >
                   <span aria-hidden="true" className={`shrink-0 pt-0.5 text-xs ${severity.text}`}>
@@ -229,9 +258,21 @@ export function InboxPanel({ idPrefix = "inbox" }: { idPrefix?: string } = {}) {
                   </span>
                   <span className="sr-only">{event.severity}</span>
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span className="hud-title text-sm font-semibold">{event.title}</span>
+                    <span className="flex min-w-0 flex-wrap items-baseline gap-1">
+                      <span className="hud-title min-w-0 text-sm font-semibold">{event.title}</span>
+                      {current && (
+                        <span className="shrink-0 border border-primary px-1 font-data text-xs text-primary uppercase">
+                          NOW
+                        </span>
+                      )}
+                      {open && (
+                        <span className="shrink-0 border border-border px-1 font-data text-xs text-muted-foreground uppercase">
+                          OPEN
+                        </span>
+                      )}
+                    </span>
                     <span className="font-data text-xs uppercase tracking-widest text-muted-foreground">
-                      DAY {event.day}
+                      D{event.day}
                     </span>
                     {event.attribution && (
                       <span className="font-data text-xs uppercase tracking-widest text-muted-foreground">
@@ -258,50 +299,98 @@ export function InboxPanel({ idPrefix = "inbox" }: { idPrefix?: string } = {}) {
 }
 
 /**
- * The permanent left rail: one dossier at a time behind DOSSIER / INBOX / LOG
- * tabs. The rail itself never unmounts - below lg the shell moves it under the
- * map - and every panel's empty state carries the action that gets it going
+ * The archive as the rail browses it: the activated entries by chapter, each
+ * one opening the archive overlay at its card. Finding is the rail's job;
+ * reading a long entry stays in the overlay.
+ */
+function ArchivePanel({ idPrefix = "archive" }: { idPrefix?: string }) {
+  const openArchive = useSandbox((s) => s.openArchive);
+  const activated = mergeArchiveUnlocks(useArchiveActivated());
+  const visible = visibleArchive(ARCHIVE_ENTRIES, activated);
+  if (visible.length === 0) {
+    return (
+      <EmptyState
+        title="No archive entries"
+        body="Entries file as events unfold."
+        action={
+          <BracketButton size="sm" variant="bracket" onClick={() => openArchive()}>
+            OPEN ARCHIVE
+          </BracketButton>
+        }
+      />
+    );
+  }
+  return (
+    <div className="flex flex-col">
+      {[...CHAPTERS]
+        .sort((a, b) => a.order - b.order)
+        .map((chapter) => {
+          const entries = visible.filter((entry) => entry.chapter === chapter.id);
+          if (entries.length === 0) return null;
+          return (
+            <section
+              key={chapter.id}
+              aria-labelledby={`${idPrefix}-${chapter.id}`}
+              className="flex flex-col"
+            >
+              <h2
+                id={`${idPrefix}-${chapter.id}`}
+                className="hud-meta hud-meta-sub border-b border-border/60 py-1"
+              >
+                {chapter.title} <span className="hud-value tabular-nums">{entries.length}</span>
+              </h2>
+              <ul className="flex flex-col">
+                {entries.map((entry) => (
+                  <li key={entry.id} className="border-b border-border/60 last:border-b-0">
+                    <button
+                      type="button"
+                      onClick={() => openArchive(entry.id)}
+                      className="flex w-full min-w-0 items-baseline gap-2 py-1.5 text-left transition-colors hover:text-primary focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
+                    >
+                      <span className="shrink-0 font-data text-xs text-muted-foreground">
+                        {entry.id}
+                      </span>
+                      <span className="min-w-0 flex-1 truncate text-sm">{entry.title}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          );
+        })}
+    </div>
+  );
+}
+
+/**
+ * The permanent left rail: browsing only, behind INBOX / LOG / ARCHIVE tabs.
+ * The rail never unmounts - below the board the shell stacks it under the
+ * tape - and every panel's empty state carries the action that gets it going
  * again. Inbox counts are queued arrivals only. The log is one component in
- * one place at a time: this tab while no decision is open, the decision page
- * while one is.
+ * one place: this tab. The file record on the live page is the file's own
+ * memory, not a second log, so the LOG tab is kept rather than pointed at it.
  */
 export function DossierRail() {
   const events = useSandbox((s) => s.events);
-  const directives = useSandbox((s) => s.directives);
-  const dossierEvent = useSandbox((s) => s.dossierEvent);
+  const resolutions = useSandbox((s) => s.resolutions);
   const day = useSandbox((s) => s.day);
-  const openDossier = useSandbox((s) => s.openDossier);
   const stepPrimary = useSandbox((s) => s.stepPrimary);
-  const openBriefing = useSandbox((s) => s.openBriefing);
-  const closeDossier = useSandbox((s) => s.closeDossier);
   const level = useSandbox((s) => s.level);
   const tab = useSandbox((s) => s.railTab);
   const setTab = useSandbox((s) => s.setRailTab);
-  const arrivalQueue = useSandbox((s) => s.arrivalQueue);
-  const revealNext = useSandbox((s) => s.revealNext);
-  const dismissArrivals = useSandbox((s) => s.dismissArrivals);
   const queued = useQueuedEvents();
-  const promiseCount = useSandbox((s) => s.threads.promises.length);
-
-  // Opening a dossier from the map, the feed or the inbox brings the rail to it.
-  useEffect(() => {
-    if (dossierEvent) setTab("dossier");
-  }, [dossierEvent, setTab]);
-
-  const selectedEvent = events.find((entry) => eventKey(entry) === dossierEvent);
-  const latest = events.filter((entry) => entry.day <= day).slice(-1)[0];
 
   const tabs: TabStripTab[] = [
-    { id: "dossier", label: "DOSSIER" },
     { id: "inbox", label: `INBOX ${queued.length}` },
     {
       id: "log",
       label:
         "LOG " +
-        mergeFeed(events, directives).filter((entry) =>
+        mergeFeed(events, ordersOf(resolutions)).filter((entry) =>
           entry.event ? entry.event.level <= level && entry.event.day <= day : true,
         ).length,
     },
+    { id: "archive", label: "ARCHIVE" },
   ];
 
   return (
@@ -312,83 +401,6 @@ export function DossierRail() {
         value={tab}
         onValueChange={(id) => setTab(id as RailTab)}
       >
-        {arrivalQueue.length > 0 && (
-          <div className="flex items-center gap-2 border border-border/60 px-2 py-1 font-data text-xs uppercase tracking-widest">
-            <span aria-hidden="true" className="text-warning">
-              ▲
-            </span>
-            <span className="min-w-0 flex-1 truncate text-muted-foreground">
-              {arrivalQueue.length} TRANSMISSION{arrivalQueue.length === 1 ? "" : "S"} PENDING
-            </span>
-            <BracketButton size="sm" variant="bracket" onClick={revealNext}>
-              NEXT
-            </BracketButton>
-            <BracketButton size="sm" variant="ghost" onClick={dismissArrivals}>
-              DISMISS
-            </BracketButton>
-          </div>
-        )}
-
-        {promiseCount > 0 && (
-          <div className="flex items-center gap-2 border border-border/60 px-2 py-1 font-data text-xs uppercase tracking-widest">
-            <span aria-hidden="true" className="text-info">
-              ◈
-            </span>
-            <span className="min-w-0 flex-1 truncate text-muted-foreground">
-              {promiseCount} PROMISE{promiseCount === 1 ? "" : "S"} ACTIVE / {MAX_ACTIVE_PROMISES}
-            </span>
-            <BracketButton size="sm" variant="bracket" onClick={() => setTab("inbox")}>
-              REVIEW
-            </BracketButton>
-          </div>
-        )}
-
-        {tab === "dossier" && (
-          <div
-            key={`dossier-${dossierEvent ?? (latest ? eventKey(latest) : "empty")}`}
-            className="kit-anim-wipe min-h-0 flex-1 overflow-y-auto px-1 pt-2 pb-1"
-          >
-            {selectedEvent ? (
-              // The open event's order card lives on the decision page; the
-              // rail keeps the dossier read-only for browsing.
-              <DossierBody event={selectedEvent} showOrders={false} />
-            ) : latest ? (
-              <Dossier
-                title={latest.title}
-                meta={`D${latest.day} · ${latest.severity} · ${latest.patch ?? "aggregate"}`}
-                attribution={
-                  [latest.chapter, latest.topic].filter(Boolean).join(" · ") || undefined
-                }
-              >
-                <p className="text-sm text-muted-foreground">{latest.body}</p>
-                <BracketButton
-                  size="sm"
-                  variant="bracket"
-                  className="self-start"
-                  onClick={() => openDossier(eventKey(latest))}
-                >
-                  OPEN FULL DOSSIER
-                </BracketButton>
-              </Dossier>
-            ) : (
-              <EmptyState
-                title="No dossier on file"
-                body="No transmissions received."
-                action={
-                  <div className="flex flex-wrap gap-2">
-                    <BracketButton size="sm" variant="bracket" onClick={stepPrimary}>
-                      ADVANCE DAY
-                    </BracketButton>
-                    <BracketButton size="sm" variant="ghost" onClick={openBriefing}>
-                      READ BRIEFING
-                    </BracketButton>
-                  </div>
-                }
-              />
-            )}
-          </div>
-        )}
-
         {tab === "inbox" && (
           <div key="inbox" className="kit-anim-wipe min-h-0 flex-1 overflow-y-auto pt-2 pb-1">
             <InboxPanel />
@@ -397,27 +409,21 @@ export function DossierRail() {
 
         {tab === "log" && (
           <div key="log" className="kit-anim-wipe min-h-0 flex-1 pt-2">
-            {selectedEvent ? (
-              <EmptyState
-                title="Log is on the board"
-                body="The open decision page carries the one log stream."
-                action={
-                  <BracketButton size="sm" variant="bracket" onClick={closeDossier}>
-                    CLOSE DECISION
-                  </BracketButton>
-                }
-              />
-            ) : (
-              <LogBody
-                virtualize
-                className="min-h-0 flex-1"
-                emptyAction={
-                  <BracketButton size="sm" variant="bracket" onClick={stepPrimary}>
-                    ADVANCE DAY
-                  </BracketButton>
-                }
-              />
-            )}
+            <LogBody
+              virtualize
+              className="min-h-0 flex-1"
+              emptyAction={
+                <BracketButton size="sm" variant="bracket" onClick={stepPrimary}>
+                  ADVANCE DAY
+                </BracketButton>
+              }
+            />
+          </div>
+        )}
+
+        {tab === "archive" && (
+          <div key="archive" className="kit-anim-wipe min-h-0 flex-1 overflow-y-auto pt-2 pb-1">
+            <ArchivePanel />
           </div>
         )}
       </TabStrip>

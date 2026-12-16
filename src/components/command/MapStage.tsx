@@ -8,17 +8,18 @@ import { eventKey } from "@/lib/event-key";
 import { levelForRegion } from "@/lib/regions";
 import { roadFlowShares } from "@/lib/roads";
 import { sumLeaves } from "@/sim/aggregate";
-import { TRAVEL_SCALE } from "@/sim/engine";
 import { activeKinds, combinedModifier } from "@/sim/interventions";
 import { resolveTrust } from "@/sim/resources";
-import { buildTravelMatrix, HUB_BOOST, TRAVEL_CALIBRATION } from "@/sim/travel";
+import { buildTravelMatrix, HUB_BOOST, TRAVEL_CALIBRATION, TRAVEL_SCALE } from "@/sim/travel";
 import type { PatchEpi, PatchId } from "@/sim/types";
-import { PATCH_TREE, useCapacityPer100k, useSandbox } from "@/store/sandbox";
+import { PATCH_TREE, useCapacityPer100k, useLastArrival, useSandbox } from "@/store/sandbox";
 
 export interface MapStageProps {
   /** Map focus: the shell clears the board so the map owns the middle area. */
   focused?: boolean;
   onToggleFocus?: () => void;
+  /** Decision mode: the scope is a glance, so the map chrome compacts. */
+  compact?: boolean;
 }
 
 /**
@@ -26,7 +27,7 @@ export interface MapStageProps {
  * MapPanel wiring, extracted from App unchanged. It also keeps the URL in
  * step with the selected region and level, so a shared link reopens the view.
  */
-export function MapStage({ focused = false, onToggleFocus }: MapStageProps = {}) {
+export function MapStage({ focused = false, onToggleFocus, compact = false }: MapStageProps = {}) {
   const engine = useSandbox((s) => s.engine);
   const history = useSandbox((s) => s.history);
   const day = useSandbox((s) => s.day);
@@ -37,7 +38,7 @@ export function MapStage({ focused = false, onToggleFocus }: MapStageProps = {})
   const events = useSandbox((s) => s.events);
   const focusedEvent = useSandbox((s) => s.focusedEvent);
   const dossierEvent = useSandbox((s) => s.dossierEvent);
-  const lastArrival = useSandbox((s) => s.lastArrival);
+  const lastArrival = useLastArrival();
   const focusEvent = useSandbox((s) => s.focusEvent);
   const selected = useSandbox((s) => s.selectedPatch);
   const setLevel = useSandbox((s) => s.setLevel);
@@ -171,11 +172,13 @@ export function MapStage({ focused = false, onToggleFocus }: MapStageProps = {})
       trust={resolveTrust(config, "contact")}
       strain={config.strain ?? 0}
       militarized={activeKinds(config, day).includes("guardDeployment")}
+      darkZone={activeKinds(config, day).includes("darkZone")}
       selected={selected}
       onSelect={selectPatch}
       onLevelChange={setLevel}
       focused={focused}
-      onToggleFocus={onToggleFocus}
+      onToggleFocus={compact ? undefined : onToggleFocus}
+      compact={compact}
       links={travelLinks}
       roadFlow={roadFlow}
       milestones={milestones}

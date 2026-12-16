@@ -267,6 +267,22 @@ describe("mirror reachability", () => {
       vaccineReleased: true,
       vaccineEfficacy: 0.05,
     }),
+    context({
+      day: 320,
+      active: 1e5,
+      deaths: 2e6,
+      hospital: 2e5,
+      capacity: 1e6,
+      rt: 0.2,
+      strain: 10,
+      government: 0.6,
+      publicHealth: 0.7,
+      recovered: usPopulation * 0.6,
+      entries: [entry("massVax")],
+      vaccineReleased: true,
+      vaccineEfficacy: 0.5,
+      falling: true,
+    }),
   ];
 
   it("can fire every mirror event from a plausible context", () => {

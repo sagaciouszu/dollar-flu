@@ -1,21 +1,58 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, vi } from "vitest";
+import { axe } from "vitest-axe";
 import App from "@/App";
+import { BRIEFING_SEEN_KEY } from "@/lib/settings";
+import { clearTelemetry, dumpTelemetry } from "@/lib/telemetry";
 import { PRESETS } from "@/sim/presets";
 import type { EventRecord } from "@/sim/types";
 import { useSandbox } from "@/store/sandbox";
+import { useWatch } from "@/store/watch";
 
 beforeEach(() => {
   // jsdom has no layout: the log calls scrollIntoView on the focused row.
   Element.prototype.scrollIntoView = vi.fn();
+  // The briefing opens on first load; tests other than that one start past it.
+  window.localStorage.setItem(BRIEFING_SEEN_KEY, "1");
+  useSandbox.getState().closeBriefing();
   useSandbox.getState().closeDossier();
-  useSandbox.setState({ lastArrival: null });
+  useSandbox.setState({ lastArrivalKey: null });
 });
 
 it("renders the brand", () => {
   render(<App />);
-  expect(screen.getByText("Dollar Flu")).toBeInTheDocument();
-  expect(screen.getByText(/Outbreak Simulation/)).toBeInTheDocument();
+  expect(screen.getByText(/Dollar Flu/i)).toBeInTheDocument();
+  expect(screen.getByText(/Dollar Flu/i)).toBeInTheDocument();
+});
+
+it("records playtest telemetry when a decision opens", () => {
+  clearTelemetry();
+  const event: EventRecord = { ...ONE_FEED_EVENT, id: "telemetry-event", title: "Telemetry event" };
+  useSandbox.setState({ events: [event], dossierEvent: null, focusedEvent: null, day: 1 });
+  const view = render(<App />);
+  act(() => useSandbox.getState().openDossier("telemetry-event"));
+  const entries = dumpTelemetry();
+  expect(
+    entries.some((entry) => entry.kind === "dossier-open" && entry.detail.id === "telemetry-event"),
+  ).toBe(true);
+  view.unmount();
+  clearTelemetry();
+});
+
+it("opens the field briefing once, on the first load", () => {
+  window.localStorage.removeItem(BRIEFING_SEEN_KEY);
+  const first = render(<App />);
+  expect(screen.getByText("FIELD BRIEFING")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: /close briefing/i }));
+  expect(screen.queryByText("FIELD BRIEFING")).not.toBeInTheDocument();
+  first.unmount();
+  render(<App />);
+  expect(screen.queryByText("FIELD BRIEFING")).not.toBeInTheDocument();
+});
+
+it("has no detectable accessibility violations on the board", async () => {
+  const { container } = render(<App />);
+  expect(await axe(container)).toHaveNoViolations();
 });
 
 it("links the build number to its commit", () => {
@@ -42,14 +79,30 @@ it("opens the event page in decision mode when a dossier opens", () => {
     dossierEvent: "decision-event",
     focusedEvent: "decision-event",
     day: 1,
-    railTab: "dossier",
+    railTab: "inbox",
   });
   render(<App />);
-  // The hero owns the order card; the rail keeps the read-only dossier.
+  // The bay owns the order card; the archive is reached from the run menu.
   expect(screen.getByTestId("order-card")).toBeInTheDocument();
-  // One log stream sits under the decision page.
-  expect(screen.getByRole("tab", { name: /^all/i })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /run menu/i })).toBeInTheDocument();
+  // The log is not mounted a second time under the decision page.
+  expect(screen.queryAllByRole("tablist", { name: /filter transmissions/i })).toHaveLength(0);
   useSandbox.getState().closeDossier();
+});
+
+it("moves focus into the decision and back to its invoker", () => {
+  useSandbox.getState().start(PRESETS.canon);
+  const event: EventRecord = { ...ONE_FEED_EVENT, id: "focus-event", title: "Focus event" };
+  useSandbox.setState({ events: [event], dossierEvent: null, focusedEvent: null, day: 1 });
+  const opener = document.createElement("button");
+  document.body.appendChild(opener);
+  opener.focus();
+  render(<App />);
+  act(() => useSandbox.getState().openDossier("focus-event"));
+  expect(document.activeElement?.id).toBe("decision-title");
+  act(() => useSandbox.getState().closeDossier());
+  expect(document.activeElement).toBe(opener);
+  opener.remove();
 });
 
 const ONE_FEED_EVENT: EventRecord = {
@@ -62,32 +115,30 @@ const ONE_FEED_EVENT: EventRecord = {
   severity: "warning",
 };
 
-it("mounts the one feed in the rail when no decision is open", () => {
+it("mounts the aging tray when no decision is open", () => {
   useSandbox.getState().start(PRESETS.canon);
   useSandbox.setState({
     events: [ONE_FEED_EVENT],
     dossierEvent: null,
     focusedEvent: null,
     day: 1,
-    railTab: "log",
   });
   render(<App />);
-  expect(screen.getAllByRole("tablist", { name: /filter transmissions/i })).toHaveLength(1);
+  expect(screen.getByRole("complementary", { name: /queue/i })).toBeInTheDocument();
+  expect(screen.getByTestId("idle-bay")).toBeInTheDocument();
 });
 
-it("moves the one feed to the board when a decision is open", () => {
+it("keeps the aging tray beside the decision when a decision is open", () => {
   useSandbox.getState().start(PRESETS.canon);
   useSandbox.setState({
     events: [ONE_FEED_EVENT],
     dossierEvent: "one-feed-event",
     focusedEvent: "one-feed-event",
     day: 1,
-    railTab: "dossier",
   });
   render(<App />);
-  expect(screen.getAllByRole("tablist", { name: /filter transmissions/i })).toHaveLength(1);
-  fireEvent.click(screen.getByRole("tab", { name: /^log/i }));
-  expect(screen.getAllByRole("tablist", { name: /filter transmissions/i })).toHaveLength(1);
+  expect(screen.getByTestId("event-hero")).toBeInTheDocument();
+  expect(screen.getByRole("complementary", { name: /queue/i })).toBeInTheDocument();
   useSandbox.getState().closeDossier();
 });
 
@@ -108,12 +159,45 @@ it("closes the dossier after a digit order and keeps the record", () => {
     dossierEvent: "digit-event",
     focusedEvent: "digit-event",
     day: 1,
-    railTab: "dossier",
+    railTab: "inbox",
   });
   render(<App />);
   fireEvent.keyDown(window, { key: "1" });
+  expect(useSandbox.getState().dossierEvent).not.toBeNull();
+  expect(useSandbox.getState().selectedOrder).toBe("surge-beds");
+  fireEvent.keyDown(window, { key: "Enter" });
   expect(useSandbox.getState().dossierEvent).toBeNull();
-  expect(useSandbox.getState().directives).toHaveLength(1);
+  expect(useSandbox.getState().resolutions).toHaveLength(1);
+});
+
+it("does not issue an order or a hold at world level", () => {
+  window.history.replaceState({}, "", "/");
+  useSandbox.getState().start(PRESETS.canon);
+  const digitEvent: EventRecord = {
+    id: "digit-event",
+    day: 1,
+    level: 2,
+    patch: "US-NY-NYC-MN",
+    title: "ER overwhelmed",
+    body: "Beds are full.",
+    severity: "danger",
+    actions: ["surge-beds"],
+  };
+  useSandbox.setState({
+    level: 0,
+    events: [digitEvent],
+    dossierEvent: "digit-event",
+    focusedEvent: "digit-event",
+    day: 1,
+    railTab: "inbox",
+  });
+  render(<App />);
+  fireEvent.keyDown(window, { key: "1" });
+  fireEvent.keyDown(window, { key: "0" });
+  expect(useSandbox.getState().dossierEvent).not.toBeNull();
+  expect(useSandbox.getState().resolutions).toHaveLength(0);
+  useSandbox.setState({ level: 2, dossierEvent: null });
+  window.history.replaceState({}, "", "/");
 });
 
 it("closes the dossier after a hold shortcut", () => {
@@ -133,23 +217,69 @@ it("closes the dossier after a hold shortcut", () => {
     dossierEvent: "digit-event",
     focusedEvent: "digit-event",
     day: 1,
-    railTab: "dossier",
+    railTab: "inbox",
   });
   render(<App />);
   fireEvent.keyDown(window, { key: "0" });
   expect(useSandbox.getState().dossierEvent).toBeNull();
-  expect(useSandbox.getState().heldEvents.has("digit-event")).toBe(true);
+  expect(
+    useSandbox
+      .getState()
+      .resolutions.some((entry) => entry.eventId === "digit-event" && entry.kind === "hold"),
+  ).toBe(true);
 });
 
-it("holds the clock with Space and resumes on the next press", () => {
-  useSandbox.getState().advanceDays(8);
-  useSandbox.setState({ playing: false, held: false });
+it("advances the day with Space only once the decision is stamped", () => {
+  useSandbox.getState().start(PRESETS.canon);
+  const digitEvent: EventRecord = {
+    id: "space-event",
+    day: 1,
+    level: 2,
+    patch: "US-NY-NYC-MN",
+    title: "ER overwhelmed",
+    body: "Beds are full.",
+    severity: "danger",
+    actions: ["surge-beds"],
+  };
+  useSandbox.setState({
+    events: [digitEvent],
+    dossierEvent: "space-event",
+    focusedEvent: "space-event",
+    day: 1,
+    autoAdvance: false,
+  });
   render(<App />);
+  const before = useSandbox.getState().engine.day;
   fireEvent.keyDown(window, { key: " " });
-  expect(useSandbox.getState().playing).toBe(true);
+  expect(useSandbox.getState().engine.day).toBe(before);
+
+  act(() => {
+    useSandbox.getState().holdEvent("space-event");
+  });
+  fireEvent.keyDown(window, { key: " " });
+  expect(useSandbox.getState().engine.day).toBe(before + 1);
+  useSandbox.getState().closeDossier();
+  useSandbox.setState({ autoAdvance: true });
+});
+
+it("rewinds an ended run in place with R", () => {
+  useSandbox.getState().start(PRESETS.canon);
+  useSandbox.getState().advanceDays(3);
+  useSandbox.setState({ runEnd: "horizon", verdictOpen: false });
+  render(<App />);
+  fireEvent.keyDown(window, { key: "r" });
+  expect(useSandbox.getState().day).toBe(0);
+  expect(useSandbox.getState().runEnd).toBeNull();
+  expect(useSandbox.getState().verdictOpen).toBe(false);
+});
+
+it("walks the watch line with Space instead of toggling the clock", () => {
+  useSandbox.getState().advanceDays(8);
+  useSandbox.setState({ playing: false, held: false, dossierEvent: null });
+  render(<App />);
+  const before = useSandbox.getState().day * 24 + useWatch.getState().hour;
   fireEvent.keyDown(window, { key: " " });
   expect(useSandbox.getState().playing).toBe(false);
-  expect(useSandbox.getState().held).toBe(true);
-  useSandbox.getState().play();
-  useSandbox.setState({ playing: false });
+  const after = useSandbox.getState().day * 24 + useWatch.getState().hour;
+  expect(after).toBeGreaterThan(before);
 });

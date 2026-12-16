@@ -29,10 +29,15 @@ export function gravityWeight(
   return (massA * massB) / distance ** (opts.distanceExponent ?? DEFAULT_DISTANCE_EXPONENT);
 }
 
+export const TRAVEL_SCALE: Record<Level, number> = {
+  0: 9_000_000,
+  1: 2_500_000,
+  2: 3_000_000,
+};
+
 export const HUB_BOOST: Record<Level, ReadonlyMap<PatchId, number>> = {
   0: new Map([
     ["AE", 4.0],
-    ["SG", 3.5],
     ["QA", 4.0],
     ["IS", 5.0],
     ["NL", 2.0],
@@ -106,6 +111,21 @@ export function arrivalQuarantineScaleFor(level: Level, strength: number): numbe
   return level === 2 ? 1 : arrivalQuarantineScale(strength);
 }
 
+/** The Dark Zone cordon: a permanent seal on movement in and out of the line. */
+export function cordonTravelScale(strength: number): number {
+  const clamped = Math.max(0, Math.min(1, strength));
+  return 1 - (MEASURES.darkZone.travelAtFull ?? 0) * clamped;
+}
+
+/**
+ * The cordon at a given level and strength. Like arrival quarantine it acts
+ * on arrivals at levels 0 and 1; level 2 is local commuting, which the
+ * cordon's contact effect already covers.
+ */
+export function cordonTravelScaleFor(level: Level, strength: number): number {
+  return level === 2 ? 1 : cordonTravelScale(strength);
+}
+
 export function travelScaleFor(level: Level, strength: number): number {
   if (level === 2) return 1;
   const cap = level === 0 ? TRAVEL_REDUCTION_CAPS.border : TRAVEL_REDUCTION_CAPS.lockdown;
@@ -136,7 +156,7 @@ function keepHubRoutes(
     const [, a, b] = pair;
     const countA = kept.get(a) ?? 0;
     const countB = kept.get(b) ?? 0;
-    if (countA >= maxRoutesPerNode && countB >= maxRoutesPerNode) continue;
+    if (countA >= maxRoutesPerNode || countB >= maxRoutesPerNode) continue;
     kept.set(a, countA + 1);
     kept.set(b, countB + 1);
     out.push(pair);

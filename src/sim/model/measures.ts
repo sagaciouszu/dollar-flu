@@ -43,7 +43,7 @@ export const MEASURES: Record<InterventionKind, MeasureDef> = {
     evidence: {
       provenance: "research",
       confidence: "medium",
-      source: ".research/human-behaviour.md (NPI evidence)",
+      source: "docs/research/pandemic-measures/02-npi-effectiveness.md",
       note: "Separate known cases and their contacts so they cannot pass the virus on.",
     },
   },
@@ -56,7 +56,7 @@ export const MEASURES: Record<InterventionKind, MeasureDef> = {
     evidence: {
       provenance: "research",
       confidence: "medium",
-      source: ".research/human-behaviour.md (NPI evidence)",
+      source: "docs/research/pandemic-measures/02-npi-effectiveness.md",
       note: "Vaccinate contacts around each known case; one-off vaccination holds.",
     },
   },
@@ -69,7 +69,7 @@ export const MEASURES: Record<InterventionKind, MeasureDef> = {
     evidence: {
       provenance: "research",
       confidence: "medium",
-      source: ".research/human-behaviour.md (NPI evidence)",
+      source: "docs/research/pandemic-measures/02-npi-effectiveness.md",
       note: "Vaccinate the general population at scale; one-off vaccination holds.",
     },
   },
@@ -82,8 +82,8 @@ export const MEASURES: Record<InterventionKind, MeasureDef> = {
     evidence: {
       provenance: "research",
       confidence: "medium",
-      source: ".research/human-behaviour.md (NPI evidence)",
-      note: "Compulsory coverage removes susceptibility by force. Modelled under voluntary mass vaccination because refusal and evasion persist.",
+      source: "docs/research/pandemic-measures/02-npi-effectiveness.md",
+      note: "Compulsory coverage removes susceptibility by force. A separate 30% contact cut that stacks with mass vaccination; refusal and evasion persist.",
     },
   },
   schoolClosure: {
@@ -95,7 +95,7 @@ export const MEASURES: Record<InterventionKind, MeasureDef> = {
     evidence: {
       provenance: "research",
       confidence: "high",
-      source: ".research/human-behaviour.md (NPI evidence)",
+      source: "docs/research/pandemic-measures/02-npi-effectiveness.md",
       note: "38% Rt reduction (schools + universities closed) [16-54].",
     },
   },
@@ -108,7 +108,7 @@ export const MEASURES: Record<InterventionKind, MeasureDef> = {
     evidence: {
       provenance: "research",
       confidence: "medium",
-      source: ".research/human-behaviour.md (NPI evidence)",
+      source: "docs/research/pandemic-measures/02-npi-effectiveness.md",
       note: "18% for high-risk businesses, 27% for most non-essential ones.",
     },
   },
@@ -122,7 +122,7 @@ export const MEASURES: Record<InterventionKind, MeasureDef> = {
     evidence: {
       provenance: "research",
       confidence: "medium",
-      source: ".research/human-behaviour.md (NPI evidence)",
+      source: "docs/research/pandemic-measures/02-npi-effectiveness.md",
       note: "~40% wearer efficacy; mandates cut 8-week incidence 29-43%. Mask wearing rose while distancing fell (05 3.1).",
     },
   },
@@ -253,7 +253,7 @@ export const MEASURES: Record<InterventionKind, MeasureDef> = {
     evidence: {
       provenance: "research",
       confidence: "medium",
-      source: ".research/human-behaviour.md (travel)",
+      source: "docs/research/pandemic-measures/04-mobility-travel.md",
       note: "No direct contact effect; slows spread to new cities on the travel stage.",
     },
   },
@@ -266,7 +266,7 @@ export const MEASURES: Record<InterventionKind, MeasureDef> = {
     evidence: {
       provenance: "research",
       confidence: "medium",
-      source: ".research/human-behaviour.md (travel)",
+      source: "docs/research/pandemic-measures/04-mobility-travel.md",
       note: "No direct contact effect; slows seeding of new countries on the travel stage.",
     },
   },
@@ -305,7 +305,7 @@ export const MEASURES: Record<InterventionKind, MeasureDef> = {
     evidence: {
       provenance: "research",
       confidence: "medium",
-      source: ".research/human-behaviour.md (NPI evidence)",
+      source: "docs/research/pandemic-measures/02-npi-effectiveness.md",
       note: "Add beds, staff and equipment so hospitals cope for longer; no contact effect.",
     },
   },
@@ -318,7 +318,7 @@ export const MEASURES: Record<InterventionKind, MeasureDef> = {
     evidence: {
       provenance: "placeholder",
       confidence: "low",
-      source: ".research/human-behaviour.md (1933 bank holiday; Greece 2015)",
+      source: "docs/research/pandemic-measures/05-civic-response.md",
       note: "Mostly narrative: branches, queues and armoured carriers. Kept weak on purpose. Retained as placeholder after the 2026-12-10 balance pass: the corpus gives confidence-event evidence (1933 hoarding +33%) but no contact-reduction estimate for a bank holiday; 08-game-mapping §2 keeps the current value.",
     },
   },
@@ -331,7 +331,7 @@ export const MEASURES: Record<InterventionKind, MeasureDef> = {
     evidence: {
       provenance: "research",
       confidence: "low",
-      source: ".research/human-behaviour.md (banking cascade)",
+      source: "docs/research/pandemic-measures/05-civic-response.md",
       note: "Confidence only; it has no direct contact effect.",
     },
   },
@@ -348,6 +348,20 @@ export const MEASURES: Record<InterventionKind, MeasureDef> = {
       note: "Troops on the street suppress unrest and add strain every day; it is never lifted.",
     },
   },
+  darkZone: {
+    kind: "darkZone",
+    label: "Dark Zone",
+    family: "containment",
+    contactAtFull: 0.5,
+    travelAtFull: 0.9,
+    fatigueHalfLifeDays: Number.POSITIVE_INFINITY,
+    evidence: {
+      provenance: "placeholder",
+      confidence: "low",
+      source: "06-severe-reactions.md (enforcement and strain)",
+      note: "A cordon that never comes down: contacts inside the line halve, travel in and out nearly stops, and the strain of holding it accrues every day. Placeholder calibration for the permanent order.",
+    },
+  },
   reassurance: {
     kind: "reassurance",
     label: "Public address",
@@ -359,6 +373,45 @@ export const MEASURES: Record<InterventionKind, MeasureDef> = {
       confidence: "low",
       source: "05-civic-response.md (trust as the compliance lever)",
       note: "No contact effect by design: it buys legitimacy and eases strain, nothing else.",
+    },
+  },
+  utilityRepair: {
+    kind: "utilityRepair",
+    label: "Utility repair",
+    family: "logistics",
+    contactAtFull: 0,
+    fatigueHalfLifeDays: Number.POSITIVE_INFINITY,
+    evidence: {
+      provenance: "placeholder",
+      confidence: "low",
+      source: "Utilities model, 2026-12-15",
+      note: "No contact effect by design: crews restore grid integrity, which lowers the failure-driven contact and capacity penalties. The order is priced in strain and a small trust move.",
+    },
+  },
+  utilityRequisition: {
+    kind: "utilityRequisition",
+    label: "Emergency requisition",
+    family: "logistics",
+    contactAtFull: 0,
+    fatigueHalfLifeDays: Number.POSITIVE_INFINITY,
+    evidence: {
+      provenance: "placeholder",
+      confidence: "low",
+      source: "Utilities model, 2026-12-15",
+      note: "No contact effect by design: generators and fuel relieve grid pressure while the order runs. Paid for in trust and strain because the plant is taken rather than borrowed.",
+    },
+  },
+  mutualAid: {
+    kind: "mutualAid",
+    label: "Mutual-aid compact",
+    family: "logistics",
+    contactAtFull: 0,
+    fatigueHalfLifeDays: Number.POSITIVE_INFINITY,
+    evidence: {
+      provenance: "placeholder",
+      confidence: "low",
+      source: "Utilities model, 2026-12-15",
+      note: "No contact effect by design: outside crews share the load across all three systems for longer than a repair, and the compact itself is a visible cost.",
     },
   },
 };

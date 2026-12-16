@@ -1,8 +1,8 @@
 import { ArchiveIndex, BracketButton, Keycap, TerminalDialog } from "@/components/shd/kit";
-import { loadArchiveUnlocks } from "@/lib/archive-unlocks";
+import { mergeArchiveUnlocks } from "@/lib/archive-unlocks";
 import { visibleArchive } from "@/lib/archive-view";
 import { ARCHIVE_ENTRIES, type ArchiveEntry, CHAPTERS, type Chapter } from "@/sim/model/archive";
-import { useSandbox } from "@/store/sandbox";
+import { useArchiveActivated, useSandbox } from "@/store/sandbox";
 
 export interface ArchiveOverlayProps {
   /** Defaults to the full registry; injectable so the empty state is testable. */
@@ -25,12 +25,12 @@ export function ArchiveOverlay({
 }: ArchiveOverlayProps) {
   const archiveOpen = useSandbox((s) => s.archiveOpen);
   const archiveEntry = useSandbox((s) => s.archiveEntry);
-  const archiveActivated = useSandbox((s) => s.archiveActivated);
+  const archiveActivated = useArchiveActivated();
   const openArchive = useSandbox((s) => s.openArchive);
   const closeArchive = useSandbox((s) => s.closeArchive);
-  // The codex is cross-run: entries filed by earlier runs stay readable, and
-  // the current run's activations merge on top.
-  const activated = new Set([...loadArchiveUnlocks(), ...archiveActivated]);
+  // The codex is cross-run: reading the archive merges this run's activations
+  // into what earlier runs filed, so the run needs no separate archive state.
+  const activated = mergeArchiveUnlocks(archiveActivated);
   const visible = visibleArchive(entries, activated);
 
   return (

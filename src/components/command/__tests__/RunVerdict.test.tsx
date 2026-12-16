@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { RunVerdict } from "@/components/command/RunVerdict";
 import { decodeShareCode } from "@/lib/scenario";
 import type { RunStats } from "@/lib/verdict";
+import type { EventRecord } from "@/sim/types";
 import { useSandbox } from "@/store/sandbox";
 
 beforeEach(() => {
@@ -33,7 +34,7 @@ it("keeps the run going when the offer is declined", async () => {
   useSandbox.setState({ pendingEnd: "protected" });
   render(<RunVerdict />);
   await userEvent.click(screen.getByRole("button", { name: "CONTINUE" }));
-  expect(useSandbox.getState().pendingEnd).toBeNull();
+  expect(useSandbox.getState().pendingEnd).toBe("dismissed");
   expect(useSandbox.getState().runEnd).toBeNull();
 });
 
@@ -50,8 +51,9 @@ it("shows the reason word, the verdict line and the statistics", () => {
 
 it("lands the story: rank, coaching line, ledger, who paid and measures", () => {
   useSandbox.setState({
-    directives: [
+    resolutions: [
       {
+        kind: "order",
         key: "mask-up-1-0",
         directiveId: "mask-up",
         day: 1,
@@ -66,6 +68,8 @@ it("lands the story: rank, coaching line, ledger, who paid and measures", () => 
   openVerdict();
   render(<RunVerdict />);
   expect(screen.getByTestId("verdict-rank")).toHaveTextContent(/RANK/);
+  expect(screen.getByTestId("verdict-goals")).toHaveTextContent(/PUBLIC SAFETY/);
+  expect(screen.getByTestId("verdict-goals")).toHaveTextContent(/STOP THE SPREAD/);
   expect(screen.getByText(/Next run:/i)).toBeInTheDocument();
   expect(screen.getByText("DIRECTIVES LEDGER")).toBeInTheDocument();
   expect(screen.getByText("Mandate masks")).toBeInTheDocument();
@@ -98,10 +102,19 @@ it("continues in aftermath from a collapse verdict", async () => {
 });
 
 it("lists the archive entries activated by the run", () => {
-  useSandbox.setState({ archiveActivated: new Set(["GP-01-02"]) });
+  const entry: EventRecord = {
+    id: "archive-test",
+    day: 0,
+    level: 2,
+    title: "Archive test",
+    body: "",
+    severity: "info",
+    archiveId: "BNK-DOC-002",
+  };
+  useSandbox.setState({ events: [...useSandbox.getState().events, entry] });
   openVerdict();
   render(<RunVerdict />);
-  expect(screen.getByText("GP-01-02")).toBeInTheDocument();
+  expect(screen.getByText("BNK-DOC-002")).toBeInTheDocument();
   expect(screen.getByText(/cash processing facility/i)).toBeInTheDocument();
 });
 
@@ -126,8 +139,8 @@ it("renders NO DATA when the level breakdown is empty", () => {
     totalDeaths: 0,
     daysByCondition: { stable: 0, strained: 0, critical: 0, imminent: 0, collapsed: 0 },
     directives: 0,
-    strainPeak: 0,
-    vaccineCoverage: 0,
+    finalStrain: 0,
+    immuneShare: 0,
     levels: [],
   };
   openVerdict();

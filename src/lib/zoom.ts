@@ -39,9 +39,46 @@ export function clampPan(view: ZoomView, frame: [number, number]): ZoomView {
   };
 }
 
+/**
+ * Pans the view the shortest distance that puts a frame point inside the
+ * window, keeping a margin from the edges. Zoom is untouched, and the result
+ * is clamped to the same pan limits as a drag.
+ */
+export function panToInclude(
+  view: ZoomView,
+  point: [number, number],
+  frame: [number, number],
+  margin = 0,
+): ZoomView {
+  const [sx, sy] = viewToFrame(view, frame, point);
+  const mx = Math.min(Math.max(0, margin), frame[0] / 2);
+  const my = Math.min(Math.max(0, margin), frame[1] / 2);
+  const dx = sx < mx ? mx - sx : sx > frame[0] - mx ? frame[0] - mx - sx : 0;
+  const dy = sy < my ? my - sy : sy > frame[1] - my ? frame[1] - my - sy : 0;
+  if (dx === 0 && dy === 0) return view;
+  return clampPan({ ...view, x: view.x + dx, y: view.y + dy }, frame);
+}
+
 export function zoomTransform(view: ZoomView, frame: [number, number]): string {
   const [cx, cy] = [frame[0] / 2, frame[1] / 2];
   return `translate(${view.x} ${view.y}) translate(${cx} ${cy}) scale(${view.k}) translate(${-cx} ${-cy})`;
+}
+
+/** The viewBox rectangle the zoomed frame shows, grown by a margin. */
+export function visibleFrame(
+  view: ZoomView,
+  frame: [number, number],
+  margin = 0,
+): { minX: number; minY: number; maxX: number; maxY: number } {
+  const [cx, cy] = [frame[0] / 2, frame[1] / 2];
+  const unmapped = (shown: number, centre: number, offset: number) =>
+    (shown - centre - offset) / view.k + centre;
+  return {
+    minX: unmapped(0, cx, view.x) - margin,
+    maxX: unmapped(frame[0], cx, view.x) + margin,
+    minY: unmapped(0, cy, view.y) - margin,
+    maxY: unmapped(frame[1], cy, view.y) + margin,
+  };
 }
 
 /** The viewBox point a map point lands on after the zoom view is applied. */

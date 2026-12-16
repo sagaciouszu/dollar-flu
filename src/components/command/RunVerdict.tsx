@@ -7,8 +7,10 @@ import {
   SectionHeader,
   TerminalDialog,
 } from "@/components/shd/kit";
+import { copyText } from "@/lib/clipboard";
 import { CONDITION_META } from "@/lib/condition";
 import { downloadCsv } from "@/lib/export";
+import { goalsFromHistory, goalsLine } from "@/lib/goals";
 import { encodeShareCode, scenarioFromConfig } from "@/lib/scenario";
 import { formatCompact } from "@/lib/series";
 import {
@@ -25,7 +27,13 @@ import {
 } from "@/lib/verdict";
 import { archiveById } from "@/sim/model/archive";
 import type { Level } from "@/sim/types";
-import { PATCH_TREE, useSandbox } from "@/store/sandbox";
+import {
+  handledEventIds,
+  ordersOf,
+  PATCH_TREE,
+  useArchiveActivated,
+  useSandbox,
+} from "@/store/sandbox";
 
 const REASON_COPY: Record<RunEndReason, { word: string; line: string }> = {
   horizon: {
@@ -38,7 +46,7 @@ const REASON_COPY: Record<RunEndReason, { word: string; line: string }> = {
   },
   protected: {
     word: "PROTECTED",
-    line: "The mass of the populace carries protection. The wave has nowhere left to burn.",
+    line: "Most of the population is immune. The wave has nowhere left to burn.",
   },
   collapsed: {
     word: "COLLAPSED",
@@ -46,7 +54,7 @@ const REASON_COPY: Record<RunEndReason, { word: string; line: string }> = {
   },
   abandoned: {
     word: "ABANDONED",
-    line: "The operator stood down. The record ends unfinished.",
+    line: "The analyst stood down. The record ends unfinished.",
   },
 };
 
@@ -68,14 +76,14 @@ function statRows(stats: RunStats): StatRow[] {
   return [
     { id: "days", label: "Days elapsed", value: String(stats.days) },
     { id: "peak-active", label: "Peak active", value: formatCompact(stats.peakActive) },
-    { id: "peak-hospital", label: "Peak hospitalised", value: formatCompact(stats.peakHospital) },
+    { id: "peak-hospital", label: "Peak hospitalized", value: formatCompact(stats.peakHospital) },
     { id: "deaths", label: "Total deaths", value: formatCompact(stats.totalDeaths) },
     { id: "directives", label: "Directives issued", value: String(stats.directives) },
-    { id: "strain", label: "Strain peak", value: String(stats.strainPeak) },
+    { id: "strain", label: "Final strain", value: String(stats.finalStrain) },
     {
       id: "coverage",
-      label: "Vaccine coverage",
-      value: `${Math.round(stats.vaccineCoverage * 100)}%`,
+      label: "Immune share",
+      value: `${Math.round(stats.immuneShare * 100)}%`,
     },
     ...(Object.keys(CONDITION_META) as Array<keyof typeof CONDITION_META>).map((id) => ({
       id: `days-${id}`,
@@ -101,14 +109,16 @@ export function RunVerdict({ stats: injectedStats }: RunVerdictProps = {}) {
   const verdictOpen = useSandbox((s) => s.verdictOpen);
   const aftermath = useSandbox((s) => s.aftermath);
   const pendingEnd = useSandbox((s) => s.pendingEnd);
+  const pendingOffer = pendingEnd === "dismissed" ? null : pendingEnd;
   const history = useSandbox((s) => s.history);
   const config = useSandbox((s) => s.config);
   const initialConfig = useSandbox((s) => s.initialConfig);
-  const directives = useSandbox((s) => s.directives);
-  const heldEvents = useSandbox((s) => s.heldEvents);
+  const resolutions = useSandbox((s) => s.resolutions);
   const events = useSandbox((s) => s.events);
-  const archiveActivated = useSandbox((s) => s.archiveActivated);
+  const directives = useMemo(() => ordersOf(resolutions), [resolutions]);
+  const archiveActivated = useArchiveActivated();
   const endRun = useSandbox((s) => s.endRun);
+  const rewind = useSandbox((s) => s.rewind);
   const dismissPendingEnd = useSandbox((s) => s.dismissPendingEnd);
   const closeVerdict = useSandbox((s) => s.closeVerdict);
   const continueAftermath = useSandbox((s) => s.continueAftermath);
@@ -127,6 +137,7 @@ export function RunVerdict({ stats: injectedStats }: RunVerdictProps = {}) {
     () => (stats ? runRanking({ stats, config, population }) : null),
     [stats, config, population],
   );
+  const goals = useMemo(() => goalsFromHistory({ history, config }), [history, config]);
   const ledger = useMemo(
     () => (verdictOpen ? directiveLedger({ history, tree: PATCH_TREE, directives }) : []),
     [verdictOpen, history, directives],
@@ -138,12 +149,12 @@ export function RunVerdict({ stats: injectedStats }: RunVerdictProps = {}) {
   // Unanswered decision traffic: what the run was warned about and let pass.
   const missed = useMemo(() => {
     if (!verdictOpen) return [];
-    const handled = new Set([...directives.map((entry) => entry.eventId), ...heldEvents]);
+    const handled = handledEventIds(resolutions);
     return events
       .filter((event) => (event.actions?.length ?? 0) > 0 && !handled.has(event.id))
       .sort((a, b) => a.day - b.day)
       .slice(0, 5);
-  }, [verdictOpen, events, directives, heldEvents]);
+  }, [verdictOpen, events, resolutions]);
   const measures = useMemo(() => (verdictOpen ? measuresUsed(config) : []), [verdictOpen, config]);
   const shareCode = useMemo(
     () => encodeShareCode(scenarioFromConfig("Run start", initialConfig)),
@@ -170,30 +181,26 @@ export function RunVerdict({ stats: injectedStats }: RunVerdictProps = {}) {
   const rows = useMemo(() => (stats ? statRows(stats) : []), [stats]);
 
   const copyShare = () => {
-    void navigator.clipboard
-      ?.writeText(shareCode)
-      .then(() => setCopied(true))
-      .catch(() => setCopied(false));
+    void copyText(shareCode).then(setCopied);
   };
 
   return (
     <>
-      {pendingEnd !== null && !verdictOpen && (
+      {pendingOffer !== null && !verdictOpen && (
         <div
-          role="status"
           data-testid="end-offer"
           className={`mx-2 mt-2 flex min-w-0 flex-wrap items-center gap-2 border px-3 py-1.5 font-data text-xs uppercase tracking-[0.14em] ${
-            OFFER_TONE[pendingEnd] ?? "border-border text-foreground"
+            OFFER_TONE[pendingOffer] ?? "border-border text-foreground"
           }`}
         >
           <span aria-hidden="true" className="shrink-0 text-sm leading-none">
             ◈
           </span>
-          <span className="min-w-0 truncate">
-            {`${REASON_COPY[pendingEnd].word} OFFER // END THE RUN EARLY?`}
+          <span className="min-w-0 truncate" role="status" aria-live="polite">
+            {`${REASON_COPY[pendingOffer].word} OFFER // END THE RUN EARLY?`}
           </span>
           <div className="ml-auto flex shrink-0 items-center gap-2">
-            <BracketButton variant="solid" size="sm" onClick={() => endRun(pendingEnd)}>
+            <BracketButton variant="solid" size="sm" onClick={() => endRun(pendingOffer)}>
               END RUN
             </BracketButton>
             <BracketButton variant="ghost" size="sm" onClick={dismissPendingEnd}>
@@ -224,6 +231,15 @@ export function RunVerdict({ stats: injectedStats }: RunVerdictProps = {}) {
                 CONTINUE IN AFTERMATH
               </BracketButton>
             ) : null}
+            <BracketButton
+              variant="bracket"
+              size="sm"
+              className="h-auto max-w-full whitespace-normal text-left"
+              aria-label="Rewind the run to its start"
+              onClick={rewind}
+            >
+              REWIND
+            </BracketButton>
             <BracketButton
               variant="bracket"
               size="sm"
@@ -270,6 +286,21 @@ export function RunVerdict({ stats: injectedStats }: RunVerdictProps = {}) {
                 </p>
               </div>
             )}
+
+            <div data-testid="verdict-goals" className="flex flex-col gap-1">
+              <span className="hud-meta hud-meta-sub">Objectives</span>
+              <span className="font-data text-xs uppercase tracking-widest text-foreground">
+                {goalsLine(goals)}
+              </span>
+              <div className="flex flex-col gap-0.5 font-data text-xs text-muted-foreground">
+                {goals.map((goal) => (
+                  <span key={goal.id}>
+                    {goal.label} {"//"} <span className="text-foreground">{goal.score}</span> ·{" "}
+                    {goal.note}
+                  </span>
+                ))}
+              </div>
+            </div>
 
             <section aria-label="Epidemic curve" className="flex flex-col gap-1">
               <EpidemicCurve />

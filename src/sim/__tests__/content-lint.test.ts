@@ -4,10 +4,14 @@ import { ACT_ZERO_WINDOW } from "@/lib/pacing";
 import type { BranchDef } from "@/lib/threads";
 import { DEFAULT_EVENTS, type EventDef } from "@/sim/events";
 import { AMBIENT_EVENTS } from "@/sim/events/ambient";
+import { DARK_ZONE_EVENTS } from "@/sim/events/dark-zone";
 import { DECISION_EVENTS } from "@/sim/events/decisions";
 import { MIRROR_EVENTS } from "@/sim/events/mirror";
 import { SPINE_EVENTS } from "@/sim/events/spine";
+import { UTILITY_EVENTS } from "@/sim/events/utilities";
 import { archiveById } from "@/sim/model/archive";
+import { STORIES } from "@/sim/stories";
+import type { ActId } from "@/sim/types";
 
 type FollowUp = BranchDef["followUps"][number];
 
@@ -16,6 +20,8 @@ const REGISTRY: EventDef[] = [
   ...MIRROR_EVENTS,
   ...AMBIENT_EVENTS,
   ...DECISION_EVENTS,
+  ...DARK_ZONE_EVENTS,
+  ...UTILITY_EVENTS,
 ];
 
 const findRequiresCycle = (events: readonly EventDef[]): string[] | undefined => {
@@ -55,6 +61,7 @@ const lintEvents = (events: readonly EventDef[]): string[] => {
   for (const event of events) {
     if (event.title.trim().length === 0) errors.push("event " + event.id + ": empty title");
     if (event.body.trim().length === 0) errors.push("event " + event.id + ": empty body");
+    if (!event.archiveId) errors.push("event " + event.id + ": missing archive link");
     if (event.archiveId !== undefined && !archiveById(event.archiveId))
       errors.push("event " + event.id + ": unknown archive " + event.archiveId);
     if (!event.topic) errors.push("event " + event.id + ": missing topic");
@@ -65,6 +72,11 @@ const lintEvents = (events: readonly EventDef[]): string[] => {
     for (const required of event.requires ?? [])
       if (!byId.has(required))
         errors.push("event " + event.id + ": unknown requirement " + required);
+    if (
+      event.hour !== undefined &&
+      (!Number.isInteger(event.hour) || event.hour < 0 || event.hour > 23)
+    )
+      errors.push("event " + event.id + ": hour out of range " + event.hour);
     if (event.actions?.length) {
       if (!event.archiveId) errors.push("event " + event.id + ": actions without archive link");
       for (const error of choiceLint(event.actions))
@@ -118,6 +130,60 @@ const lintMirror = (events: readonly EventDef[]): string[] => {
       errors.push("mirror threshold without a cause: " + event.id);
     if ((event.minDay ?? 0) <= ACT_ZERO_WINDOW.lastDay)
       errors.push("mirror threshold inside the act-0 window: " + event.id);
+  }
+  return errors;
+};
+
+const ACT_CHAPTER: Record<ActId, string> = {
+  0: "Chapter I: Bank Notes",
+  1: "Chapter II: The Seal",
+  2: "Chapter III: The Dark Zone",
+  3: "Chapter IV: Collapse",
+  4: "Chapter V: Response",
+  5: "Chapter VI: Aftermath",
+};
+
+const DAY_BANDS: { act: ActId; first: number; last: number }[] = [
+  { act: 0, first: 0, last: 7 },
+  { act: 1, first: 8, last: 14 },
+  { act: 2, first: 15, last: 30 },
+  { act: 3, first: 31, last: 60 },
+  { act: 4, first: 61, last: 120 },
+  { act: 5, first: 121, last: 365 },
+];
+
+const lintActBand = (events: readonly EventDef[]): string[] => {
+  const errors: string[] = [];
+  const darkZone = new Set(DARK_ZONE_EVENTS.map((event) => event.id));
+  for (const event of events) {
+    if (darkZone.has(event.id)) continue;
+    const day = event.atDay ?? event.minDay;
+    if (day === undefined) {
+      errors.push("event " + event.id + ": no day for an act");
+      continue;
+    }
+    const band = DAY_BANDS.find((entry) => day >= entry.first && day <= entry.last);
+    if (!band) {
+      errors.push("event " + event.id + ": day " + day + " outside the year");
+      continue;
+    }
+    if (event.act !== band.act)
+      errors.push(
+        "event " + event.id + ": act " + event.act + " on day " + day + " (band " + band.act + ")",
+      );
+    const chapter = ACT_CHAPTER[band.act];
+    if (event.chapter !== chapter)
+      errors.push(
+        "event " +
+          event.id +
+          ": chapter " +
+          event.chapter +
+          " on day " +
+          day +
+          " (" +
+          chapter +
+          ")",
+      );
   }
   return errors;
 };
@@ -185,6 +251,11 @@ describe("event registry", () => {
   it("keeps one event per idea", () => {
     expect(lintDistinct(REGISTRY)).toEqual([]);
   });
+
+  it("keeps every act and chapter on its day band", () => {
+    const beats = Object.values(STORIES).flatMap((story) => story.beats);
+    expect(lintActBand([...REGISTRY, ...beats])).toEqual([]);
+  });
 });
 
 describe("branch follow-up registry", () => {
@@ -223,14 +294,19 @@ describe("content lint negative cases", () => {
     expect(errors).toContain("event seeded-bad-event: empty body");
   });
 
+  it("catches a registry event without an archive link", () => {
+    const errors = lintEvents([...REGISTRY, seeded({ archiveId: undefined })]);
+    expect(errors).toContain("event seeded-bad-event: missing archive link");
+  });
+
   it("catches an unresolvable archive link", () => {
-    const errors = lintEvents([...REGISTRY, seeded({ archiveId: "GP-99-99" })]);
-    expect(errors).toContain("event seeded-bad-event: unknown archive GP-99-99");
+    const errors = lintEvents([...REGISTRY, seeded({ archiveId: "RSP-ANL-999" })]);
+    expect(errors).toContain("event seeded-bad-event: unknown archive RSP-ANL-999");
   });
 
   it("catches an unresolvable related id", () => {
-    const errors = lintEvents([...REGISTRY, seeded({ related: ["GP-98-98"] })]);
-    expect(errors).toContain("event seeded-bad-event: unknown related archive GP-98-98");
+    const errors = lintEvents([...REGISTRY, seeded({ related: ["RSP-DOC-998"] })]);
+    expect(errors).toContain("event seeded-bad-event: unknown related archive RSP-DOC-998");
   });
 
   it("catches a requirement that does not exist", () => {
@@ -312,7 +388,7 @@ describe("opening lint negative cases", () => {
   it("catches two act-0 beats on one day", () => {
     const errors = lintOpening([
       ...SPINE_EVENTS,
-      seeded({ id: "seeded-opening", act: 0, minDay: 2, archiveId: "GP-01-01" }),
+      seeded({ id: "seeded-opening", act: 0, minDay: 2, archiveId: "BNK-ANL-001" }),
     ]);
     expect(errors).toContain("act-0 day 2 carries two beats: index-cluster, seeded-opening");
   });
@@ -324,7 +400,7 @@ describe("opening lint negative cases", () => {
         id: "seeded-early-decision",
         act: 0,
         minDay: 1,
-        archiveId: "GP-01-01",
+        archiveId: "BNK-ANL-001",
         actions: ["mask-up"],
       }),
     ]);

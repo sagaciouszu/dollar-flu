@@ -67,7 +67,7 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     id: "close-schools",
     label: "Close schools and universities",
     description:
-      "Agency-wide: close schools and universities - contacts down 14% at first, fading toward 6% as adherence slips",
+      "Agency-wide: close schools and universities - contacts down 27% at first, fading as adherence slips",
     scope: "agency",
     intervention: { kind: "schoolClosure", strength: 0.7 },
   },
@@ -75,7 +75,7 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     id: "close-workplaces",
     label: "Close non-essential workplaces",
     description:
-      "Agency-wide: close non-essential workplaces - contacts down about 10%, fading toward 4%",
+      "Agency-wide: close non-essential workplaces - contacts down about 15%, fading as adherence slips",
     scope: "agency",
     intervention: { kind: "workplace", strength: 0.7 },
   },
@@ -83,7 +83,7 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     id: "mask-up",
     label: "Mandate masks",
     description:
-      "Agency-wide: mandate masks in public - contacts down about 10%, and masks do not fatigue",
+      "Agency-wide: mandate masks in public - contacts down about 21%, and masks do not fatigue",
     scope: "agency",
     intervention: { kind: "masking", strength: 0.7 },
   },
@@ -117,12 +117,12 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
       "Agency-wide: back every deposit. The guarantee ends the bank run and draws hoarded cash back into circulation. The promise steadies the queue and leaves the desk holding the bill",
     scope: "agency",
     intervention: { kind: "depositGuarantee", strength: 1 },
-    trustDelta: 0.05,
+    trustDelta: 0.09,
     severity: { restriction: 1, enforcement: 0, legality: 1, coverage: 0.6 },
   },
   "address-city-major": {
     id: "address-city-major",
-    label: "Address the nation",
+    label: "Prime-time address",
     description:
       "Agency-wide: a prime-time address - a real restoration of trust and release of strain, still no contact effect",
     scope: "agency",
@@ -151,6 +151,57 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     trustDelta: -0.2,
     strainDelta: 12,
     severity: { restriction: 3, enforcement: 3, legality: 3, coverage: 0.9 },
+  },
+  "declare-dark-zone": {
+    id: "declare-dark-zone",
+    label: "Declare the Dark Zone",
+    description:
+      "Agency-wide: seal the heart of the city for good - contacts inside the line fall by half, travel is cut, and trust and strain pay for the rest of the run. Closes the normal-borough response arc and cannot be undone",
+    scope: "agency",
+    intervention: { kind: "darkZone", strength: 1 },
+    trustDelta: -0.3,
+    strainDelta: 15,
+    severity: { restriction: 4, enforcement: 2, legality: 2, coverage: 1 },
+  },
+  "send-supplies": {
+    id: "send-supplies",
+    label: "Send supplies",
+    description:
+      "Agency-wide: water, insulin and batteries cross the line under JTF escort. Trust rises a little. The strain of feeding a sealed population stays with the desk",
+    scope: "agency",
+    intervention: { kind: "reassurance", strength: 1, days: 1 },
+    trustDelta: 0.02,
+    strainDelta: 6,
+  },
+  "pull-people-out": {
+    id: "pull-people-out",
+    label: "Pull people out",
+    description:
+      "Agency-wide: take the named out on the last armoured run. Separates the extracted cases and costs the gate its trust with everyone left behind",
+    scope: "agency",
+    intervention: { kind: "isolation", strength: 0.5, days: 7 },
+    trustDelta: -0.05,
+    strainDelta: 3,
+  },
+  "tighten-the-seal": {
+    id: "tighten-the-seal",
+    label: "Tighten the seal",
+    description:
+      "Agency-wide: a curfew and a Guard presence on the landings. Unrest is suppressed while it holds, and trust falls at once",
+    scope: "agency",
+    intervention: { kind: "curfew", strength: 0.5 },
+    trustDelta: -0.07,
+    strainDelta: 8,
+  },
+  "look-away": {
+    id: "look-away",
+    label: "Look away",
+    description:
+      "Agency-wide: a short statement that says nothing, and no new order. The zone is left to its own government. Strain and trust both pay",
+    scope: "agency",
+    intervention: { kind: "reassurance", strength: 1, days: 1 },
+    trustDelta: -0.08,
+    strainDelta: 10,
   },
   "public-address": {
     id: "public-address",
@@ -208,7 +259,7 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     id: "guard-the-cordon",
     label: "Put the Guard on the line",
     description:
-      "Agency-wide: troops hold the cordon where staff could not. Unrest is suppressed while they stand. Trust falls at once and strain rises behind it",
+      "Agency-wide: troops hold the cordon where staff could not. Unrest is suppressed while they stand. Trust falls at once and strain rises behind it. Cannot be undone",
     scope: "agency",
     intervention: { kind: "guardDeployment", strength: 0.7 },
     trustDelta: -0.1,
@@ -347,7 +398,7 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     id: "replace-the-morgue-staff",
     label: "Replace the morgue staff",
     description:
-      "Agency-wide: put the Guard on the morgue doors and work the crews under escort. Unrest is suppressed while they stand. Trust falls and the crews are told they are a liability",
+      "Agency-wide: put the Guard on the morgue doors and work the crews under escort. Unrest is suppressed while they stand. Trust falls and the crews are told they are a liability. Cannot be undone",
     scope: "agency",
     intervention: { kind: "guardDeployment", strength: 0.5 },
     trustDelta: -0.08,
@@ -389,7 +440,7 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     id: "guard-the-market",
     label: "Guard the market",
     description:
-      "Agency-wide: keep the market open behind a Guard line and check the stalls. Unrest is suppressed while they stand. Trust falls and the crowd at the barrier grows",
+      "Agency-wide: keep the market open behind a Guard line and check the stalls. Unrest is suppressed while they stand. Trust falls and the crowd at the barrier grows. Cannot be undone",
     scope: "agency",
     intervention: { kind: "guardDeployment", strength: 0.5 },
     trustDelta: -0.07,
@@ -474,6 +525,7 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     intervention: { kind: "reassurance", strength: 1 },
     trustDelta: 0.03,
     strainDelta: 4,
+    severity: { restriction: 1, enforcement: 0, legality: 0, coverage: 0.3 },
   },
   "take-in-the-family": {
     id: "take-in-the-family",
@@ -509,7 +561,7 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     id: "guard-the-block",
     label: "Guard the block",
     description:
-      "Agency-wide: set a Guard checkpoint at both ends of the block and hold it. Unrest is suppressed while they stand. Trust falls and the quiet is the reason it stays",
+      "Agency-wide: set a Guard checkpoint at both ends of the block and hold it. Unrest is suppressed while they stand. Trust falls and the quiet is the reason it stays. Cannot be undone",
     scope: "agency",
     intervention: { kind: "guardDeployment", strength: 0.5 },
     trustDelta: -0.09,
@@ -519,7 +571,7 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     id: "open-hotel-wards",
     label: "Requisition hotel rooms",
     description:
-      "Agency-wide: convert 1,400 hotel rooms into step-down wards and staff them from the hospital pool. Capacity rises about 55%. The owners will send a bill and the neighbours will notice",
+      "Agency-wide: convert 1,400 hotel rooms into step-down wards and staff them from the hospital pool. Capacity rises about 83%. The owners will send a bill and the neighbours will notice",
     scope: "agency",
     intervention: { kind: "surge", strength: 0.55 },
     trustDelta: -0.04,
@@ -529,7 +581,7 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     id: "fund-the-clinics",
     label: "Fund the community clinics",
     description:
-      "Agency-wide: pay the clinics that stayed open to take overflow, with oxygen and staff. Capacity rises about 40%. The money is fast and the oversight is not",
+      "Agency-wide: pay the clinics that stayed open to take overflow, with oxygen and staff. Capacity rises about 60%. The money is fast and the oversight is not",
     scope: "agency",
     intervention: { kind: "surge", strength: 0.4 },
     trustDelta: 0.05,
@@ -563,6 +615,7 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     intervention: { kind: "reassurance", strength: 0.5 },
     trustDelta: 0.08,
     strainDelta: -10,
+    severity: { restriction: 2, enforcement: 1, legality: 1, coverage: 0.15 },
   },
   "amnesty-the-checkpoints": {
     id: "amnesty-the-checkpoints",
@@ -580,7 +633,7 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     description:
       "Agency-wide: send the next allocation to the boroughs with the highest attack rate instead of the best sites. Coverage rises where the outbreak is. The sites that lose doses will say so",
     scope: "agency",
-    intervention: { kind: "massVax", strength: 0.5 },
+    intervention: { kind: "massVax", strength: 0.35 },
     trustDelta: 0.03,
   },
   "deputise-the-pharmacists": {
@@ -596,11 +649,40 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     id: "restore-the-water",
     label: "Restore the water",
     description:
-      "Agency-wide: put the utility crews on the broken mains and the pump stations. Capacity rises about 30% as the wards stop losing beds to closures. The repair is slow and visible",
+      "Agency-wide: put the utility crews on the broken mains and the pump stations. Capacity rises about 45% as the wards stop losing beds to closures. The repair is slow and visible",
     scope: "agency",
     intervention: { kind: "surge", strength: 0.3 },
     trustDelta: 0.04,
     strainDelta: -5,
+  },
+  "dispatch-the-crews": {
+    id: "dispatch-the-crews",
+    label: "Dispatch the utility crews",
+    description:
+      "Agency-wide: send the crews into the failing grid, heat and water plant. Integrity recovers and deferred upkeep clears while they work; the crews are exposed and the escort pulls on the wards",
+    scope: "agency",
+    intervention: { kind: "utilityRepair", strength: 1, days: 12 },
+    strainDelta: 3,
+  },
+  "requisition-the-generators": {
+    id: "requisition-the-generators",
+    label: "Requisition the generators",
+    description:
+      "Agency-wide: take generators, fuel and pump capacity where they stand. Pressure drops at once for ten days, and the reserve outlasts the order: every system off nominal keeps recovering while the generators stay in city hands; the owners and the public price the seizure in trust",
+    scope: "agency",
+    intervention: { kind: "utilityRequisition", strength: 1, days: 10 },
+    trustDelta: -0.05,
+    strainDelta: 4,
+  },
+  "sign-the-mutual-aid": {
+    id: "sign-the-mutual-aid",
+    label: "Sign the mutual-aid compact",
+    description:
+      "Agency-wide: bind the city to other agencies and boroughs for shared crews. All three systems recover slowly for twenty days; the coordination is visible and the shared load eases strain",
+    scope: "agency",
+    intervention: { kind: "mutualAid", strength: 1, days: 20 },
+    trustDelta: -0.02,
+    strainDelta: -2,
   },
   "open-the-emergency-courts": {
     id: "open-the-emergency-courts",
@@ -609,7 +691,7 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
       "Agency-wide: convene the emergency docket in the boroughs and publish every ruling. Confidence rises because the orders can be contested. Some orders will be struck down",
     scope: "agency",
     intervention: { kind: "reassurance", strength: 0.6 },
-    trustDelta: 0.05,
+    trustDelta: 0.06,
   },
   "recall-the-guard": {
     id: "recall-the-guard",
@@ -628,7 +710,160 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
       "Agency-wide: publish beds, oxygen and deaths by ward every day. Confidence rises because the numbers can be checked. The numbers will also be read aloud by people who want the desk gone",
     scope: "agency",
     intervention: { kind: "reassurance", strength: 0.35 },
-    trustDelta: 0.07,
+    trustDelta: 0.05,
+  },
+  "publish-the-weekly-count": {
+    id: "publish-the-weekly-count",
+    label: "Publish the weekly count",
+    description:
+      "Agency-wide: one total every Friday with the backlog line beside it. Two clerks keep it honest and the number is read as a trend, not a day",
+    scope: "agency",
+    intervention: { kind: "reassurance", strength: 0.4 },
+    trustDelta: 0.05,
+  },
+  "hold-the-weekly-count": {
+    id: "hold-the-weekly-count",
+    label: "Hold the weekly count",
+    description:
+      "Agency-wide: keep the number inside the agencies until the backlog clears. The quiet is bought, and the press will price it",
+    scope: "agency",
+    intervention: { kind: "reassurance", strength: 0.2 },
+    trustDelta: -0.04,
+    strainDelta: 2,
+  },
+  "renew-the-morgue-contract": {
+    id: "renew-the-morgue-contract",
+    label: "Renew the morgue contract",
+    description:
+      "Agency-wide: keep the contractor and its trailers for six months. The intake stays continuous and the city owns none of it",
+    scope: "agency",
+    intervention: { kind: "surge", strength: 0.3 },
+    trustDelta: -0.02,
+  },
+  "take-the-trailers": {
+    id: "take-the-trailers",
+    label: "Take the trailers",
+    description:
+      "Agency-wide: buy the last four refrigerated trailers and hire the crew. The city owns the cold chain and pays for it in staff",
+    scope: "agency",
+    intervention: { kind: "surge", strength: 0.5 },
+    trustDelta: -0.05,
+    strainDelta: 3,
+  },
+  "open-the-docket": {
+    id: "open-the-docket",
+    label: "Open the docket",
+    description:
+      "Agency-wide: hear every petition and keep the record public. The court costs the vaccine site its floor and gains nothing visible",
+    scope: "agency",
+    intervention: { kind: "reassurance", strength: 0.5 },
+    trustDelta: 0.06,
+  },
+  "seal-the-docket": {
+    id: "seal-the-docket",
+    label: "Seal the docket",
+    description:
+      "Agency-wide: hear the mandate cases only and hold the quarantine filings. The vaccine keeps its floor and the court stops being the last door",
+    scope: "agency",
+    intervention: { kind: "curfew", strength: 0.4 },
+    trustDelta: -0.06,
+    strainDelta: 4,
+  },
+  "keep-the-crews": {
+    id: "keep-the-crews",
+    label: "Keep the crews on the grid",
+    description:
+      "Agency-wide: hold the utility crews to the grid and the feeders. The lights stay scheduled and the heat list waits for winter",
+    scope: "agency",
+    intervention: { kind: "utilityRepair", strength: 0.8 },
+    strainDelta: 3,
+  },
+  "pull-the-crews": {
+    id: "pull-the-crews",
+    label: "Send the crews to the boilers",
+    description:
+      "Agency-wide: move the crews to the boilers and the water plant before the cold. The heat comes back and the grid is scheduled again",
+    scope: "agency",
+    intervention: { kind: "reassurance", strength: 0.3 },
+    trustDelta: 0.02,
+    strainDelta: -4,
+  },
+  "keep-the-ward": {
+    id: "keep-the-ward",
+    label: "Keep the ward open",
+    description:
+      "Agency-wide: staff the six wards with what is left. Beds stay and the night shift is one nurse to nine patients",
+    scope: "agency",
+    intervention: { kind: "surge", strength: 0.4 },
+    strainDelta: 2,
+  },
+  "consolidate-the-ward": {
+    id: "consolidate-the-ward",
+    label: "Consolidate the wards",
+    description:
+      "Agency-wide: one service, 214 staffed beds, six wards closed. The staff who stay get sleep and the beds do not come back this year",
+    scope: "agency",
+    intervention: { kind: "surge", strength: 0.15 },
+    trustDelta: 0.02,
+    strainDelta: -3,
+  },
+  "open-the-exits": {
+    id: "open-the-exits",
+    label: "Open the exits",
+    description:
+      "Agency-wide: let the convoys leave with the test they have. Four thousand people get out and the counties get a fight",
+    scope: "agency",
+    intervention: { kind: "reassurance", strength: 0.5 },
+    trustDelta: 0.04,
+  },
+  "hold-the-exits": {
+    id: "hold-the-exits",
+    label: "Hold the exits",
+    description:
+      "Agency-wide: keep the convoys inside until the counties agree. The list waits and grows, and the bridges stay orderly",
+    scope: "agency",
+    intervention: { kind: "lockdown", strength: 0.5 },
+    trustDelta: -0.06,
+    strainDelta: 5,
+  },
+  "mandate-the-booster": {
+    id: "mandate-the-booster",
+    label: "Mandate the booster",
+    description:
+      "Agency-wide: a standing order that every eligible resident take the booster. It cannot be lifted once signed. It reaches the unwilling and spends the last of the trust",
+    scope: "agency",
+    intervention: { kind: "mandatoryVax", strength: 0.5 },
+    trustDelta: -0.12,
+    strainDelta: 10,
+    severity: { restriction: 3, enforcement: 2, legality: 3, coverage: 0.8 },
+  },
+  "end-the-campaign": {
+    id: "end-the-campaign",
+    label: "End the campaign",
+    description:
+      "Agency-wide: stop the mass campaign and keep the doses for the clinics. The willing keep coming and nobody is ordered",
+    scope: "agency",
+    intervention: { kind: "massVax", strength: 0 },
+    trustDelta: -0.02,
+  },
+  "end-the-emergency": {
+    id: "end-the-emergency",
+    label: "End the emergency",
+    description:
+      "Agency-wide: sign the definition and let the emergency orders expire. The city returns to its own budget and the surge beds to their owners",
+    scope: "agency",
+    intervention: { kind: "reassurance", strength: 0.6 },
+    trustDelta: 0.08,
+  },
+  "extend-the-emergency": {
+    id: "extend-the-emergency",
+    label: "Extend the emergency",
+    description:
+      "Agency-wide: keep the orders and the emergency money for four more months. The hospital keeps its surge and the courts keep their list",
+    scope: "agency",
+    intervention: { kind: "curfew", strength: 0.6 },
+    trustDelta: -0.05,
+    strainDelta: 3,
   },
 };
 

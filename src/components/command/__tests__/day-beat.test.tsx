@@ -18,6 +18,7 @@ const ARRIVAL: EventRecord = {
 
 const STEP = {
   day: 3,
+  hour: 9,
   active: 120,
   activeDelta: 12,
   hospitalized: 8,
@@ -51,7 +52,7 @@ beforeEach(() => {
     autoAdvance: true,
     lastStep: null,
     lastCallout: null,
-    lastArrival: null,
+    lastArrivalKey: null,
   });
 });
 
@@ -70,20 +71,19 @@ it("resolves exactly one day after an order and names the order in the beat", ()
     label: "Close schools and universities",
   });
   render(<DayBeat />);
-  expect(screen.getByText(`T+${before + 1}`)).toBeInTheDocument();
+  expect(screen.getByText(new RegExp(`D${before + 1} \\d{2}:\\d{2}`))).toBeInTheDocument();
   expect(screen.getByText("ORDER")).toBeInTheDocument();
   expect(screen.getByText("Close schools and universities")).toBeInTheDocument();
 });
 
-it("resolves one day after a hold and says no order was given", () => {
+it("resolves one day after a hold and says it was held", () => {
   act(() => {
     useSandbox.getState().holdEvent("e1");
   });
   expect(useSandbox.getState().day).toBe(1);
-  expect(useSandbox.getState().lastStep?.cause).toEqual({ kind: "hold", label: "NO ORDER" });
+  expect(useSandbox.getState().lastStep?.cause).toEqual({ kind: "hold", label: "HELD" });
   render(<DayBeat />);
-  expect(screen.getByText("HOLD")).toBeInTheDocument();
-  expect(screen.getByText("NO ORDER")).toBeInTheDocument();
+  expect(screen.getByText("HELD")).toBeInTheDocument();
 });
 
 it("does not step or open the beat while the clock is held", () => {
@@ -112,16 +112,18 @@ it("resolves one decision once: a second order on the same event never steps aga
 
 it("announces the beat once, in order: arrival, callout, report", () => {
   useSandbox.setState({
-    lastArrival: ARRIVAL,
+    events: [...useSandbox.getState().events, ARRIVAL],
+    lastArrivalKey: ARRIVAL.id,
     lastCallout: { day: 3, text: "Condition strained.", tone: "warning" },
     lastStep: STEP,
   });
   render(<DayBeat />);
   expect(screen.getAllByRole("status")).toHaveLength(1);
-  const arrival = screen.getByLabelText("Incoming transmission");
+  const live = screen.getByRole("status");
+  expect(live).toHaveTextContent(/ER overwhelmed/i);
   const callout = screen.getByText("Condition strained.");
   const report = screen.getByLabelText("Day resolution");
-  expect(arrival.compareDocumentPosition(callout) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(live.compareDocumentPosition(callout) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   expect(callout.compareDocumentPosition(report) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 });
 
@@ -156,6 +158,31 @@ it("drops the day sweep under reduced motion", () => {
   setReducedMotion(true);
   render(<App />);
   expect(document.querySelector(".day-sweep")).toBeNull();
+});
+
+it("keeps controls out of the live region", () => {
+  useSandbox.setState({
+    lastStep: STEP,
+    lastCallout: { day: 3, text: "Condition strained.", tone: "warning" },
+    events: [
+      ...useSandbox.getState().events,
+      {
+        id: "a1",
+        day: 3,
+        level: 2,
+        title: "A transmission",
+        body: "Body.",
+        severity: "warning",
+      },
+    ],
+    lastArrivalKey: "a1",
+  });
+  render(<DayBeat />);
+  const live = document.querySelector('[role="status"]');
+  expect(live).not.toBeNull();
+  expect(live?.querySelector("button")).toBeNull();
+  expect(live?.textContent).toMatch(/a transmission/i);
+  expect(live?.textContent).toMatch(/resolved/i);
 });
 
 it("restarts the day sweep on a new day", () => {

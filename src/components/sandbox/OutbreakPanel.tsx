@@ -177,10 +177,6 @@ export function OutbreakPanel() {
           onChange={(value) => updateConfig({ panicBehavior: value })}
         />
       </SettingRow>
-
-      <p className="text-xs text-muted-foreground">
-        Changing a parameter restarts the run from day 0.
-      </p>
     </div>
   );
 }

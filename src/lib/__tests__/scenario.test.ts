@@ -89,6 +89,24 @@ function payloadOf(code: string): Record<string, unknown> {
   return JSON.parse(atob(padded));
 }
 
+it("survives a document that denies storage", () => {
+  const original = Object.getOwnPropertyDescriptor(window, "localStorage");
+  Object.defineProperty(window, "localStorage", {
+    configurable: true,
+    get() {
+      throw new DOMException("denied", "SecurityError");
+    },
+  });
+  try {
+    expect(listScenarios()).toEqual([]);
+    expect(() => saveScenario(SCENARIO)).not.toThrow();
+    expect(loadScenario(SCENARIO.name)).toBeNull();
+    expect(() => deleteScenario(SCENARIO.name)).not.toThrow();
+  } finally {
+    if (original) Object.defineProperty(window, "localStorage", original);
+  }
+});
+
 it("migrates a v1 code carrying an app tag to the current version", () => {
   const tagged = shareCodeFor({
     v: 1,
@@ -127,7 +145,7 @@ it("rejects a future schema version with a typed, helpful error", () => {
   expect(() => decodeShareCode(future)).toThrow(ShareCodeError);
   expect(() => decodeShareCode(future)).toThrow(/version/i);
   expect(() => decodeShareCode(future)).toThrow(/99/);
-  expect(() => decodeShareCode(future)).toThrow(/supported.*1/i);
+  expect(() => decodeShareCode(future)).toThrow(/update the terminal/i);
 });
 
 it("rejects corrupt payloads without crashing", () => {

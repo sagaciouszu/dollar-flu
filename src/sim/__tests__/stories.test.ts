@@ -92,6 +92,33 @@ it("fills both tracks with a full arc of documented beats", () => {
   }
 });
 
+it("fires every atDay beat on its day, in day order, even with no cadence budget left", () => {
+  for (const story of Object.values(STORIES)) {
+    const defs = eventDefsFor({ ...TEST_CONFIG, story: story.id });
+    const beatIds = new Set(story.beats.map((beat) => beat.id));
+    const memory: EventMemory = { fired: new Set(), lastDay: new Map(), counts: new Map() };
+    const fired: { id: string; day: number }[] = [];
+    const lastDay = Math.max(...story.beats.map((beat) => beat.atDay ?? 0));
+    for (let day = 0; day <= lastDay; day++) {
+      const ctx: EventContext = {
+        day,
+        tree: { nodes: new Map(), leaves: [], worldId: "WORLD" },
+        aggregate: () => emptyEpi(),
+        capacity: () => 0,
+        interventions: new Set(),
+      };
+      // Zero budget: only beats exempt from the shared cadence can fire.
+      for (const record of evaluateEvents(defs, ctx, memory, 0)) {
+        if (beatIds.has(record.id)) fired.push({ id: record.id, day: record.day });
+      }
+    }
+    const expected = [...story.beats]
+      .sort((a, b) => (a.atDay ?? 0) - (b.atDay ?? 0))
+      .map((beat) => ({ id: beat.id, day: beat.atDay }));
+    expect(fired, story.id).toEqual(expected);
+  }
+});
+
 it("carries a beat's lore and actions onto the event record", () => {
   const beat = STORIES.canon.beats[0]!;
   const ctx: EventContext = {

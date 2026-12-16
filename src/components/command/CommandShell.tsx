@@ -2,122 +2,86 @@ import type { ReactNode } from "react";
 
 export interface CommandShellProps {
   bar: ReactNode;
-  forecast: ReactNode;
-  dossier: ReactNode;
-  /** The open event's page. Its presence puts the board in decision mode. */
-  decision?: ReactNode;
-  /** The queue under the decision page. */
-  queue?: ReactNode;
-  /** The one log stream under the decision page. */
-  log?: ReactNode;
-  map: ReactNode;
-  status: ReactNode;
-  operations: ReactNode;
+  /** The year ruler: the working row and the whole-year overview. */
+  ruler: ReactNode;
+  /** The aging tray, beside the ruler from the board width up. */
+  tray: ReactNode;
+  /** The hour gate: the advance control and what it names. */
+  gate: ReactNode;
+  /** The open file page: transmission, idle, report or return. */
+  file: ReactNode;
+  /** The order bank, telegraph and issue control. */
+  orders: ReactNode;
+  /** The situation scope: the map instrument. */
+  scope: ReactNode;
+  /** The instrument readings. */
+  instruments: ReactNode;
+  /** The session tape. */
+  tape: ReactNode;
   keys: ReactNode;
   /** Map focus: clears the board so the map owns the whole middle area. */
   focused?: boolean;
 }
 
 /**
- * The five-zone command board frame: bar and forecast across the top, the
- * dossier / map / status middle, then the operations deck and keycap footer.
- * It only places slots - every zone component owns its own data and chrome.
+ * The watch line frame: the bar, the year band (ruler and tray), the hour
+ * gate, then the deck - the file column on the left and the decision rail on
+ * the right at board width - and the key footer.
  *
- * With no event open the map is the hero. When an event is open the board
- * reflows into decision mode: the event page owns the wide centre-left
- * column, the map and status move to the context column on the right, and
- * the queue and log sit under the decision page. The left rail keeps its
- * browsing tabs in both modes. Below the board breakpoint the decision page
- * stacks above the map in one column; the status rail stays hidden because
- * its condition line lives in the command bar as a chip. While the map is
- * focused every other slot is dropped and the map takes the whole middle
- * area; the bar, forecast and keys stay.
+ * The deck is one grid. The file comes first in the DOM because the page is
+ * the work; below the board width the order bank follows it, and at board
+ * width the bank moves to the top of the right column while the rail keeps
+ * the scope, the instruments and the tape. The rail is a landmark at every
+ * width, reached last.
  */
 export function CommandShell({
   bar,
-  forecast,
-  dossier,
-  decision,
-  queue,
-  log,
-  map,
-  status,
-  operations,
+  ruler,
+  tray,
+  gate,
+  file,
+  orders,
+  scope,
+  instruments,
+  tape,
   keys,
   focused = false,
 }: CommandShellProps) {
-  const deciding = decision !== undefined;
-
   return (
-    <div className="flex min-h-dvh flex-col gap-2 p-2">
+    <div className="wl-app flex min-h-dvh flex-col">
       {bar}
-      <div className="shrink-0">{forecast}</div>
       {focused ? (
         <main id="main" className="grid min-h-0 flex-1 grid-cols-1 grid-rows-1">
-          <div className="order-1 flex min-h-0 flex-col">{map}</div>
-        </main>
-      ) : deciding ? (
-        <main
-          id="main"
-          className="grid min-h-0 flex-1 grid-cols-1 gap-2 board:min-h-[360px] board:grid-cols-[minmax(280px,340px)_minmax(0,1fr)_minmax(260px,320px)] board:grid-rows-[minmax(0,1.4fr)_auto_minmax(0,1fr)]"
-        >
-          <div
-            data-zone="decision"
-            className="order-1 flex min-h-0 flex-col board:order-2 board:col-start-2 board:row-start-1"
-          >
-            {decision}
-          </div>
-          <div
-            data-zone="context"
-            className="order-2 flex min-h-[260px] flex-col gap-2 board:order-3 board:col-start-3 board:row-start-1 board:min-h-0 board:border-l board:border-border/60 board:pl-3"
-          >
-            <div className="relative flex min-h-[240px] flex-1 flex-col board:min-h-0">{map}</div>
-            <aside
-              aria-label="Status"
-              className="hidden max-h-[45%] min-h-0 flex-col overflow-y-auto board:flex"
-            >
-              {status}
-            </aside>
-          </div>
-          {queue !== undefined && (
-            <div
-              data-zone="queue"
-              className="order-3 flex min-h-0 flex-col border-t border-border/60 pt-2 board:order-4 board:col-span-2 board:col-start-2 board:row-start-2"
-            >
-              {queue}
-            </div>
-          )}
-          {log !== undefined && (
-            <div
-              data-zone="log"
-              className="order-4 flex h-64 min-h-0 flex-col border-t border-border/60 pt-2 board:order-5 board:col-span-2 board:col-start-2 board:row-start-3 board:h-auto"
-            >
-              {log}
-            </div>
-          )}
-          <div
-            data-zone="dossier"
-            className="relative order-5 flex min-h-[360px] flex-col board:order-1 board:col-start-1 board:row-span-3 board:row-start-1 board:min-h-0"
-          >
-            {dossier}
-          </div>
+          <div className="order-1 flex min-h-0 flex-col">{scope}</div>
         </main>
       ) : (
-        <main
-          id="main"
-          className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(240px,55%)_minmax(0,1fr)] board:min-h-[360px] board:grid-cols-[minmax(280px,360px)_minmax(0,1fr)_minmax(220px,280px)] board:grid-rows-1"
-        >
-          <div className="relative order-2 flex min-h-0 flex-col board:order-1">{dossier}</div>
-          <div className="order-1 flex min-h-0 flex-col board:order-2">{map}</div>
-          <aside
-            aria-label="Status"
-            className="order-3 hidden min-h-0 flex-col board:flex board:border-l board:border-border/60 board:pl-3"
-          >
-            {status}
-          </aside>
-        </main>
+        <>
+          <div data-zone="band" className="wl-band">
+            <div data-zone="ruler" className="wl-ruler-slot">
+              {ruler}
+            </div>
+            <aside data-zone="tray" aria-label="Aging tray" className="wl-tray-slot">
+              {tray}
+            </aside>
+          </div>
+          <div data-zone="gate" className="wl-gate-slot">
+            {gate}
+          </div>
+          <main id="main" className="wl-deck">
+            <div data-zone="file" className="wl-file-col">
+              {file}
+            </div>
+            <div data-zone="orders" className="wl-orders-slot">
+              {orders}
+            </div>
+            <aside data-zone="rail" aria-label="Instrument rail" className="wl-rail">
+              <div className="wl-rail-scope">{scope}</div>
+              <div className="wl-rail-instruments">{instruments}</div>
+              <div className="wl-rail-tape">{tape}</div>
+            </aside>
+          </main>
+        </>
       )}
-      {!focused && operations}
       {keys}
     </div>
   );

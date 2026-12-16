@@ -53,6 +53,7 @@ export const PRESETS: Record<PresetId, RunConfig> = {
       hospFraction: 0.3,
       hospDays: 10,
       initialImmuneFraction: 0.05,
+      presymptomaticInfectiousness: 0.3,
       vaccineEfficacy: 0,
     },
   },

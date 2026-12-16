@@ -78,9 +78,33 @@ it("maps each directive to its intervention kind", () => {
     "share-the-doses": "massVax",
     "deputise-the-pharmacists": "massVax",
     "restore-the-water": "surge",
+    "dispatch-the-crews": "utilityRepair",
+    "requisition-the-generators": "utilityRequisition",
+    "sign-the-mutual-aid": "mutualAid",
     "open-the-emergency-courts": "reassurance",
     "recall-the-guard": "reassurance",
     "publish-the-ward-list": "reassurance",
+    "send-supplies": "reassurance",
+    "pull-people-out": "isolation",
+    "tighten-the-seal": "curfew",
+    "look-away": "reassurance",
+    "declare-dark-zone": "darkZone",
+    "publish-the-weekly-count": "reassurance",
+    "hold-the-weekly-count": "reassurance",
+    "renew-the-morgue-contract": "surge",
+    "take-the-trailers": "surge",
+    "open-the-docket": "reassurance",
+    "seal-the-docket": "curfew",
+    "keep-the-crews": "utilityRepair",
+    "pull-the-crews": "reassurance",
+    "keep-the-ward": "surge",
+    "consolidate-the-ward": "surge",
+    "open-the-exits": "reassurance",
+    "hold-the-exits": "lockdown",
+    "mandate-the-booster": "mandatoryVax",
+    "end-the-campaign": "massVax",
+    "end-the-emergency": "reassurance",
+    "extend-the-emergency": "curfew",
   });
   expect(DIRECTIVES["bank-holiday"].intervention.days).toBe(14);
 });
@@ -91,6 +115,14 @@ it("makes the inoculation mandate a one-way door with real moral cost", () => {
   expect(directiveCost(mandate).trust).toBeGreaterThan(0.1);
   expect(directiveCost(mandate).strain).toBeGreaterThanOrEqual(10);
   expect(mandate.severity?.legality).toBeGreaterThanOrEqual(3);
+});
+
+it("makes the Dark Zone a one-way door with real moral cost", () => {
+  const darkZone = directiveById("declare-dark-zone");
+  expect(darkZone.intervention.kind).toBe("darkZone");
+  expect(directiveCost(darkZone).trust).toBeGreaterThan(0.1);
+  expect(directiveCost(darkZone).strain).toBeGreaterThanOrEqual(10);
+  expect(darkZone.severity?.restriction).toBeGreaterThanOrEqual(4);
 });
 
 it("prices every order at a quarter of its positive effect", () => {

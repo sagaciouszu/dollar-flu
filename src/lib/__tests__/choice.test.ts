@@ -8,7 +8,7 @@ it("previews effect, cost and forecast for a measure", () => {
   const preview = previewDirective("close-schools", PRESETS.canon);
   expect(preview.effect).toMatch(/contact/i);
   expect(preview.cost).toMatch(/trust/i);
-  expect(preview.forecast).toMatch(/days?/i);
+  expect(preview.forecast).toMatch(/half-life/i);
   expect(preview.permanent).toBe(false);
 });
 
@@ -20,6 +20,14 @@ it("marks a standing order permanent", () => {
 it("hold-to-confirms the inoculation mandate as a standing order", () => {
   expect(STANDING_ORDERS.has("order-mandatory-vax")).toBe(true);
   expect(previewDirective("order-mandatory-vax", PRESETS.canon).permanent).toBe(true);
+});
+
+it("hold-to-confirms the Dark Zone as a standing order", () => {
+  expect(STANDING_ORDERS.has("declare-dark-zone")).toBe(true);
+  const preview = previewDirective("declare-dark-zone", PRESETS.canon);
+  expect(preview.permanent).toBe(true);
+  expect(preview.effect).toMatch(/travel/i);
+  expect(preview.effect).toMatch(/contact/i);
 });
 
 describe("rtPreview", () => {

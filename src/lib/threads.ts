@@ -1,3 +1,4 @@
+import { defaultHour } from "@/sim/time";
 import type {
   DirectiveId,
   EventRecord,
@@ -58,7 +59,6 @@ export interface ScheduledTransmission {
 /** One obligation a delivered follow-up opened, tracked until settled or renegotiated. */
 export interface PromiseRecord {
   id: string;
-  followUpId: string;
   flagId: string;
   title: string;
   owner: string;
@@ -77,26 +77,40 @@ export interface ClosedTransmission {
   day: number;
 }
 
+/** One follow-up that arrived: what the echo names as its promise, door and record. */
+export interface ReturnRecord {
+  /** The transmission id, which is also the delivered event's suffix. */
+  id: string;
+  day: number;
+  title: string;
+  /** The branch flag the follow-up belongs to: the record it made. */
+  flagId: string;
+  /** The promise opened by this return, if a slot was free. */
+  promiseId?: string;
+  /** The flag that gated delivery, and whether it held the door open or shut. */
+  door?: { flagId: string; state: "held" | "closed" };
+}
+
 export interface ThreadState {
   flags: ChoiceFlag[];
   scheduled: ScheduledTransmission[];
   /** Follow-up ids already delivered this run; a second day step cannot repeat one. */
   delivered: string[];
-  /** Follow-up ids resolved undelivered because a gate failed on their due day. */
-  precluded: string[];
-  /** The precluded follow-ups with the choice that closed each one. */
+  /** The follow-ups resolved undelivered, with the choice that closed each one. */
   closures: ClosedTransmission[];
   /** Open obligations from delivered follow-ups; capped at MAX_ACTIVE_PROMISES. */
   promises: PromiseRecord[];
+  /** Delivered follow-ups, kept so the echo can name its promise, door and record. */
+  returns: ReturnRecord[];
 }
 
 export const EMPTY_THREADS: ThreadState = {
   flags: [],
   scheduled: [],
   delivered: [],
-  precluded: [],
   closures: [],
   promises: [],
+  returns: [],
 };
 
 export const MAX_ACTIVE_PROMISES = 3;
@@ -156,10 +170,15 @@ export function recordChoice(state: ThreadState, choice: ChoiceInput): ThreadSta
     flags,
     scheduled,
     delivered: state.delivered,
-    precluded: state.precluded,
     closures: state.closures,
     promises: state.promises,
+    returns: state.returns,
   };
+}
+
+/** Follow-up ids resolved without delivery: the closures as an id set. */
+export function precludedIds(state: ThreadState): Set<string> {
+  return new Set(state.closures.map((entry) => entry.id));
 }
 
 /** Flags still in force on `day`: permanent ones, and counted ones before expiry. */
@@ -211,7 +230,7 @@ export interface DeliveryResult {
  * arrives as a transmission, but is not tracked twice.
  */
 export function deliverDue(state: ThreadState, day: number): DeliveryResult {
-  const resolved = new Set([...state.delivered, ...state.precluded]);
+  const resolved = new Set([...state.delivered, ...precludedIds(state)]);
   const due = state.scheduled
     .filter((entry) => entry.dueDay <= day && !resolved.has(entry.id))
     .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
@@ -225,13 +244,13 @@ export function deliverDue(state: ThreadState, day: number): DeliveryResult {
   const flags = new Map(state.flags.map((flag) => [flag.id, flag]));
   const active = new Set(activeFlags(state, day).map((flag) => flag.id));
   const promises = [...state.promises];
+  const returns = [...state.returns];
   const delivered: DeliveredTransmission[] = [];
   for (const transmission of deliverable) {
     let promise: PromiseRecord | undefined;
     if (transmission.expects !== undefined && promises.length < MAX_ACTIVE_PROMISES) {
       promise = {
         id: transmission.id,
-        followUpId: transmission.id,
         flagId: transmission.flagId,
         title: transmission.title,
         owner: transmission.expects.owner,
@@ -241,6 +260,20 @@ export function deliverDue(state: ThreadState, day: number): DeliveryResult {
       };
       promises.push(promise);
     }
+    const door =
+      transmission.requiresFlag !== undefined
+        ? { flagId: transmission.requiresFlag, state: "held" as const }
+        : transmission.excludesFlag !== undefined
+          ? { flagId: transmission.excludesFlag, state: "closed" as const }
+          : undefined;
+    returns.push({
+      id: transmission.id,
+      day,
+      title: transmission.title,
+      flagId: transmission.flagId,
+      ...(promise === undefined ? {} : { promiseId: promise.id }),
+      ...(door === undefined ? {} : { door }),
+    });
     delivered.push({ transmission, flag: flags.get(transmission.flagId), promise });
   }
   return {
@@ -248,7 +281,6 @@ export function deliverDue(state: ThreadState, day: number): DeliveryResult {
       flags: state.flags,
       scheduled: state.scheduled.filter((entry) => !dueIds.has(entry.id)),
       delivered: [...state.delivered, ...deliverableIds],
-      precluded: [...state.precluded, ...precluded.map((entry) => entry.id)],
       closures: [
         ...state.closures,
         ...precluded.map((entry) => {
@@ -271,6 +303,7 @@ export function deliverDue(state: ThreadState, day: number): DeliveryResult {
         }),
       ],
       promises,
+      returns,
     },
     delivered,
   };
@@ -320,6 +353,7 @@ export function deliveredEvent(entry: DeliveredTransmission, day: number): Event
   return {
     id: `thread-${transmission.id}`,
     day,
+    hour: defaultHour(transmission.id),
     level: transmission.level,
     ...(transmission.patch === undefined ? {} : { patch: transmission.patch }),
     title: transmission.title,

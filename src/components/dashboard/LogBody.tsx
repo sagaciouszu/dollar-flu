@@ -14,7 +14,7 @@ import { directiveCostLine, filterFeed, mergeFeed } from "@/lib/feed";
 import { levelForRegion } from "@/lib/regions";
 import { cn } from "@/lib/utils";
 import type { Level } from "@/sim/types";
-import { useSandbox } from "@/store/sandbox";
+import { ordersOf, useSandbox } from "@/store/sandbox";
 
 const LEVEL_FILTERS: Array<{ id: Level | "all"; label: string }> = [
   { id: "all", label: "All" },
@@ -28,6 +28,11 @@ type SeverityFilter = "all" | "alerts" | "info";
 export interface LogBodyProps {
   /** Virtualise the list once it is long; the caller must bound the height. */
   virtualize?: boolean;
+  /**
+   * A tape collapsed to a line on the smallest width: the filter strip yields
+   * below sm so the feed keeps the height it has.
+   */
+  compact?: boolean;
   /** Action for the no-transmissions empty state; defaults to running the outbreak. */
   emptyAction?: ReactNode;
   className?: string;
@@ -38,9 +43,14 @@ export interface LogBodyProps {
  * feed itself. The command rail's LOG tab and the decision page's log both
  * read the same stream with the same filter semantics.
  */
-export function LogBody({ virtualize = false, emptyAction, className }: LogBodyProps = {}) {
+export function LogBody({
+  virtualize = false,
+  compact = false,
+  emptyAction,
+  className,
+}: LogBodyProps = {}) {
   const events = useSandbox((s) => s.events);
-  const directives = useSandbox((s) => s.directives);
+  const resolutions = useSandbox((s) => s.resolutions);
   const level = useSandbox((s) => s.level);
   const day = useSandbox((s) => s.day);
   const playing = useSandbox((s) => s.playing);
@@ -56,7 +66,7 @@ export function LogBody({ virtualize = false, emptyAction, className }: LogBodyP
   const feedRef = useRef<HTMLDivElement>(null);
 
   // The feed shows what has happened by the displayed day, not the future.
-  const visible = mergeFeed(events, directives).filter((entry) => {
+  const visible = mergeFeed(events, ordersOf(resolutions)).filter((entry) => {
     const entryLevel = entry.event?.level ?? entry.directive?.level ?? 0;
     return entryLevel <= level && entry.day <= day;
   });
@@ -121,6 +131,22 @@ export function LogBody({ virtualize = false, emptyAction, className }: LogBodyP
     const event = entry.event;
     if (!event) return [];
     const stats = (event.stats ?? []).map((stat) => `${stat.label} ${stat.value}`).join(" · ");
+    if (event.document) {
+      return [
+        {
+          key: entry.key,
+          day: entry.day,
+          severity: event.severity,
+          title: event.title,
+          body: event.body,
+          document: event.document,
+          ...(stats ? { stats } : {}),
+          ...(event.attribution === undefined ? {} : { attribution: event.attribution }),
+          level: event.level,
+          kind: "event" as const,
+        },
+      ];
+    }
     const body = [event.body, stats].filter(Boolean).join("  ");
     return [
       {
@@ -138,51 +164,59 @@ export function LogBody({ virtualize = false, emptyAction, className }: LogBodyP
 
   return (
     <div className={cn("flex min-h-0 flex-col gap-2", className)}>
-      <FeedFilter
-        counts={{ all: visible.length, alerts, info: visible.length - alerts }}
-        value={severity}
-        onChange={setSeverity}
-      />
+      <div
+        className={cn(
+          "flex min-w-0 items-center gap-2 overflow-x-auto",
+          compact && "max-[599px]:hidden",
+        )}
+      >
+        <FeedFilter
+          className="shrink-0"
+          counts={{ all: visible.length, alerts, info: visible.length - alerts }}
+          value={severity}
+          onChange={setSeverity}
+        />
 
-      <div className="flex flex-wrap items-center font-data text-xs uppercase tracking-widest">
-        {LEVEL_FILTERS.map((entry, index) => (
-          <span key={entry.id} className="flex items-center">
-            {index > 0 && <span className="px-1 text-muted-foreground/60">/</span>}
-            <Button
-              size="xs"
-              variant="ghost"
-              aria-pressed={levelFilter === entry.id}
-              className={levelFilter === entry.id ? "text-primary" : "text-muted-foreground"}
-              onClick={() => setLevelFilter(entry.id)}
-            >
-              {entry.label}
-            </Button>
-          </span>
-        ))}
+        <div className="flex shrink-0 flex-wrap items-center font-data text-xs uppercase tracking-widest">
+          {LEVEL_FILTERS.map((entry, index) => (
+            <span key={entry.id} className="flex items-center">
+              {index > 0 && <span className="px-1 text-muted-foreground/60">/</span>}
+              <Button
+                size="xs"
+                variant="ghost"
+                aria-pressed={levelFilter === entry.id}
+                className={levelFilter === entry.id ? "text-primary" : "text-muted-foreground"}
+                onClick={() => setLevelFilter(entry.id)}
+              >
+                {entry.label}
+              </Button>
+            </span>
+          ))}
+        </div>
+
+        {topics.length > 1 && (
+          <Select
+            items={[
+              { value: "all", label: "All topics" },
+              ...topics.map((name) => ({ value: name, label: name })),
+            ]}
+            value={activeTopic}
+            onValueChange={(value) => setTopic((value as string) ?? "all")}
+          >
+            <SelectTrigger size="sm" aria-label="Filter by topic" className="shrink-0">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All topics</SelectItem>
+              {topics.map((name) => (
+                <SelectItem key={name} value={name}>
+                  {name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
       </div>
-
-      {topics.length > 1 && (
-        <Select
-          items={[
-            { value: "all", label: "All topics" },
-            ...topics.map((name) => ({ value: name, label: name })),
-          ]}
-          value={activeTopic}
-          onValueChange={(value) => setTopic((value as string) ?? "all")}
-        >
-          <SelectTrigger size="sm" aria-label="Filter by topic">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All topics</SelectItem>
-            {topics.map((name) => (
-              <SelectItem key={name} value={name}>
-                {name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      )}
 
       {shown.length === 0 ? (
         <div className="flex min-h-32 flex-1 flex-col items-center justify-center gap-2 text-center">
@@ -192,7 +226,7 @@ export function LogBody({ virtualize = false, emptyAction, className }: LogBodyP
           <p className="text-xs text-muted-foreground">
             {visible.length === 0
               ? playing
-                ? "Listening for the first event…"
+                ? "Listening for the first transmission…"
                 : "Nothing has happened yet."
               : "Switch back to All to see every entry."}
           </p>

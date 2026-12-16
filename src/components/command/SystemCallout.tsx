@@ -15,7 +15,7 @@ export function SystemCallout() {
     <div
       key={callout.day}
       className={cn(
-        "flex min-w-0 items-center gap-2 border border-border/60 px-2 py-1 font-data text-xs uppercase tracking-[0.14em]",
+        "flex min-w-0 items-center gap-2 border-b border-dotted border-border px-2.5 py-0.5 font-data text-xs uppercase tracking-[0.14em]",
         reduced ? null : "kit-anim-flicker beat-callout",
         callout.tone === "danger"
           ? "text-destructive"

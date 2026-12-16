@@ -1,18 +1,12 @@
-import { type Container, Graphics, Text, TextStyle } from "pixi.js";
+import { type Container, Graphics } from "pixi.js";
 import { HEIGHT, type MapData, WIDTH } from "@/components/map/useMapData";
-import {
-  DARK_ZONE_SECTORS,
-  DARK_ZONE_ZONE,
-  DIVISION_PLAYSPACE,
-  DIVISION_ZONES,
-  WEST_SIDE_PIER,
-} from "@/data/division";
+import { DARK_ZONE_ZONE } from "@/data/division";
 import interstates from "@/data/interstates.json";
-import { formatCoord } from "@/lib/coords";
 import { groupLinesByState } from "@/lib/roads";
 import { activeOf } from "@/sim/aggregate";
 import type { Level, PatchId, PatchTree } from "@/sim/types";
 import { geoContext } from "./geo-context";
+import { drawableScale } from "./pixi-registry";
 
 const LINES = interstates as [number, number][][];
 
@@ -88,92 +82,26 @@ function drawArcs(target: Container, data: MapData): void {
   target.addChild(graphics);
 }
 
-function drawDivision(target: Container, data: MapData, scale: number): void {
-  const { projection } = data;
-  const shapes: Array<{
-    points: [number, number][];
-    fill: number;
-    fillAlpha: number;
-    stroke: number;
-    strokeAlpha: number;
-  }> = [
-    {
-      points: DIVISION_PLAYSPACE.points,
-      fill: 0xff7a00,
-      fillAlpha: 0.06,
-      stroke: 0xff7a00,
-      strokeAlpha: 0.35,
-    },
-    {
-      points: WEST_SIDE_PIER.points,
-      fill: 0xff7a00,
-      fillAlpha: 0.06,
-      stroke: 0xff7a00,
-      strokeAlpha: 0.35,
-    },
-    ...DARK_ZONE_SECTORS.map((sector) => ({
-      points: sector.points,
-      fill: 0xff3300,
-      fillAlpha: 0.05,
-      stroke: 0xff3300,
-      strokeAlpha: 0.28,
-    })),
-    { points: DARK_ZONE_ZONE.points, fill: 0, fillAlpha: 0, stroke: 0xff3300, strokeAlpha: 0.5 },
-  ];
-  for (const shape of shapes) {
-    const graphics = new Graphics();
-    projection.contextPath(
-      geoContext({
-        beginPath: () => {},
-        moveTo: (x, y) => graphics.moveTo(x, y),
-        lineTo: (x, y) => graphics.lineTo(x, y),
-        closePath: () => graphics.closePath(),
-        arc: (x, y, radius) => graphics.circle(x, y, radius),
-      }),
-    )(polygon(shape.points));
-    if (shape.fillAlpha > 0) {
-      graphics.setFillStyle({ color: shape.fill, alpha: shape.fillAlpha });
-      graphics.fill();
-    }
-    graphics.setStrokeStyle({ width: 0.7, color: shape.stroke, alpha: shape.strokeAlpha });
-    graphics.stroke();
-    target.addChild(graphics);
-  }
-  for (const zone of DIVISION_ZONES) {
-    const point = projection(zone.label);
-    if (!point) continue;
-    const text = new Text({
-      text: zone.short,
-      style: new TextStyle({
-        fontFamily: "Borda, sans-serif",
-        fontSize: 12 / scale,
-        fontWeight: "600",
-        letterSpacing: 1.2 / scale,
-        fill: 0xd8dee2,
-      }),
-    });
-    text.anchor.set(0.5);
-    text.position.set(point[0], point[1] - 5 / scale);
-    target.addChild(text);
-    // The stamp under the name: the same place as a coordinate. Diegetic, and
-    // the one label a player can read back into a report.
-    const coord = new Text({
-      text: formatCoord(zone.label[0], zone.label[1]),
-      style: new TextStyle({
-        fontFamily: "Share Tech Mono, monospace",
-        fontSize: 9 / scale,
-        letterSpacing: 0.8 / scale,
-        fill: 0x9aa2a8,
-      }),
-    });
-    coord.anchor.set(0.5);
-    coord.position.set(point[0], point[1] + 6 / scale);
-    target.addChild(coord);
-  }
+function drawDivision(target: Container, data: MapData): void {
+  const graphics = new Graphics();
+  data.projection.contextPath(
+    geoContext({
+      beginPath: () => {},
+      moveTo: (x, y) => graphics.moveTo(x, y),
+      lineTo: (x, y) => graphics.lineTo(x, y),
+      closePath: () => graphics.closePath(),
+      arc: (x, y, radius) => graphics.circle(x, y, radius),
+    }),
+  )(polygon(DARK_ZONE_ZONE.points));
+  graphics.setStrokeStyle({ width: 0.7, color: 0xff3300, alpha: 0.5 });
+  graphics.stroke();
+  target.addChild(graphics);
 }
 
 function drawReticle(target: Container, data: MapData, selected: PatchId, scale: number): void {
-  const point = data.centroids.get(selected);
+  const centroid = data.centroids.get(selected);
+  if (!centroid) return;
+  const point = data.projection(centroid);
   if (!point) return;
   const r = 10 / scale;
   const tick = 4 / scale;
@@ -266,9 +194,11 @@ export function drawPixiOverlays({
   selected,
   tree,
 }: PixiOverlaysInput): void {
+  const drawScale = drawableScale(scale);
+  if (drawScale === 0) return;
   if (level === 1) drawRoads(container, data, tree);
   drawArcs(container, data);
-  drawFrontline(container, data, scale, tree);
-  if (level === 2) drawDivision(container, data, scale);
-  if (selected) drawReticle(container, data, selected, scale);
+  drawFrontline(container, data, drawScale, tree);
+  if (level === 2 && data.darkZone) drawDivision(container, data);
+  if (selected) drawReticle(container, data, selected, drawScale);
 }

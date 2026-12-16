@@ -1,14 +1,20 @@
 import type { ReactNode } from "react";
 import { lensColor, lensDef, type MapLens } from "@/components/map/lenses";
 import {
-  HotspotGlyph,
-  MarkerSwatch,
+  gaugeFraction,
+  HOTSPOT,
+  hotspotCore,
+  hotspotRing,
+  type MarkerShape,
   POI_COLOR,
+  POI_KINDS,
   POI_SHAPE,
   SEVERITY_COLOR,
   SEVERITY_SHAPE,
-} from "@/components/map/markers";
+} from "@/components/map/pixi/marker-shapes";
 import { BracketButton, MapInstrument } from "@/components/shd/kit";
+import { POI_KIND_LABEL, type Poi } from "@/data/pois";
+import { type ResourceConcept, ResourceGlyph } from "@/lib/resource-glyphs";
 import type { Level } from "@/sim/types";
 
 export interface MapLegendProps {
@@ -31,21 +37,131 @@ export interface MapLegendProps {
   hotspots?: { count: number; growing: number; over: number };
 }
 
-/** One sample of the hotspot glyph at a given size and load. */
+/** The lens a glyph names, so the scale key and the painted fill say the same thing. */
+const LENS_CONCEPT: Record<MapLens, ResourceConcept> = {
+  infection: "activeCases",
+  capacity: "beds",
+  compliance: "trust",
+  unrest: "unrest",
+  vaccine: "vaccine",
+};
+
+/** One marker shape as a DOM/CSS swatch, so the legend needs no SVG. */
+function MarkerSwatch({
+  shape,
+  color,
+  label,
+}: {
+  shape: MarkerShape;
+  color: string;
+  label: string;
+}) {
+  return (
+    <span className="flex items-center gap-1">
+      <span className="flex size-2.5 items-center justify-center" aria-hidden="true">
+        <MarkerShapeCss shape={shape} color={color} />
+      </span>
+      {label}
+    </span>
+  );
+}
+
+function PoiKey({ kind }: { kind: Poi["kind"] }) {
+  return (
+    <span data-testid={`poi-key-${kind}`} className="flex items-center gap-1">
+      <MarkerShapeCss shape={POI_SHAPE[kind]} color={POI_COLOR[kind]} />
+      {POI_KIND_LABEL[kind]}
+    </span>
+  );
+}
+
+function MarkerShapeCss({ shape, color }: { shape: MarkerShape; color: string }) {
+  const key = { "data-marker-shape": shape, "data-marker-color": color } as const;
+  switch (shape) {
+    case "circle":
+      return <span {...key} className="size-2 rounded-full" style={{ backgroundColor: color }} />;
+    case "square":
+      return <span {...key} className="size-2" style={{ backgroundColor: color }} />;
+    case "diamond":
+      return <span {...key} className="size-2 rotate-45" style={{ backgroundColor: color }} />;
+    case "triangle":
+      return (
+        <span
+          {...key}
+          className="h-0 w-0 border-x-[4px] border-b-[7px] border-x-transparent"
+          style={{ borderBottomColor: color }}
+        />
+      );
+    case "cross":
+      return (
+        <span {...key} className="relative size-2.5">
+          <span
+            className="absolute top-0 left-1/2 h-full w-0.5 -translate-x-1/2"
+            style={{ backgroundColor: color }}
+          />
+          <span
+            className="absolute top-1/2 left-0 h-0.5 w-full -translate-y-1/2"
+            style={{ backgroundColor: color }}
+          />
+        </span>
+      );
+  }
+}
+
+/** One sample of the hotspot glyph at a given size and load, drawn in CSS. */
 function HotspotSample({
   active,
   pressure,
+  growing = false,
   label,
 }: {
   active: number;
   pressure: number;
+  growing?: boolean;
   label?: string;
 }) {
+  const color =
+    pressure > 1
+      ? SEVERITY_COLOR.danger
+      : pressure >= 0.8
+        ? SEVERITY_COLOR.warning
+        : SEVERITY_COLOR.success;
+  const core = hotspotCore(active);
+  const ring = hotspotRing(core);
+  const arc = gaugeFraction(pressure) * 360;
+  const mask =
+    "radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1.5px))";
   return (
     <span className="flex flex-col items-center gap-0.5">
-      <svg viewBox="-22 -24 44 46" width="18" height="18" aria-hidden="true">
-        <HotspotGlyph active={active} pressure={pressure} growing={false} />
-      </svg>
+      <span className="relative" style={{ width: ring * 2, height: ring * 2 }} aria-hidden="true">
+        <span
+          className="absolute inset-0 rounded-full border"
+          style={{ borderColor: color, opacity: HOTSPOT.baseRingAlpha }}
+        />
+        <span
+          className="absolute inset-0 rounded-full"
+          style={{
+            background: `conic-gradient(from -90deg, ${color} 0deg ${arc}deg, transparent ${arc}deg 360deg)`,
+            mask,
+            WebkitMask: mask,
+          }}
+        />
+        {growing && (
+          <span
+            className="absolute top-0 left-1/2 h-0 w-0 -translate-x-1/2 -translate-y-full border-x-transparent"
+            style={{
+              borderLeftWidth: HOTSPOT.triangleHalfWidth,
+              borderRightWidth: HOTSPOT.triangleHalfWidth,
+              borderBottomWidth: HOTSPOT.triangleHeight,
+              borderBottomColor: SEVERITY_COLOR.danger,
+            }}
+          />
+        )}
+        <span
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#ff7f00] ring-1 ring-[#202226]"
+          style={{ width: core, height: core }}
+        />
+      </span>
       {label && <span className="font-data text-xs leading-none">{label}</span>}
     </span>
   );
@@ -108,7 +224,7 @@ export function MapLegend({
         aria-pressed={!off}
         onClick={() => onToggle(kind)}
         className={`col-span-2 grid grid-cols-[auto_1fr] items-start gap-x-2 text-left transition-colors hover:text-foreground ${
-          off ? "opacity-40" : ""
+          off ? "text-muted-foreground line-through" : ""
         }`}
       >
         <span className="flex w-4 justify-center pt-0.5">{swatch}</span>
@@ -154,7 +270,10 @@ export function MapLegend({
           </section>
         )}
         <div className="flex flex-col gap-1">
-          <span className="hud-meta hud-meta-sub">Scale</span>
+          <span className="flex items-center gap-1 hud-meta hud-meta-sub">
+            <ResourceGlyph concept={LENS_CONCEPT[shownLens]} />
+            Scale
+          </span>
           <div className="flex">
             {ramp.map((stop) => (
               <span key={stop.label} className="flex w-10 flex-col items-center">
@@ -163,6 +282,20 @@ export function MapLegend({
               </span>
             ))}
           </div>
+          {shown.criticalAt !== undefined && (
+            <span className="flex items-center gap-1.5 font-data text-xs text-muted-foreground">
+              <span
+                className="relative inline-block size-3 border border-foreground/70"
+                style={{ backgroundColor: lensColor(shownLens, shown.criticalAt) }}
+                aria-hidden="true"
+              >
+                <span className="absolute inset-[2px] border border-foreground" />
+              </span>
+              <span>
+                <span className="text-foreground">RING</span> = CRITICAL at {shown.criticalLabel}
+              </span>
+            </span>
+          )}
         </div>
         {hotspots && (
           <span className="font-data text-xs uppercase tracking-widest">
@@ -174,13 +307,14 @@ export function MapLegend({
         <div className="grid grid-cols-2 items-center gap-x-2 gap-y-1.5">
           {row(
             "hotspots",
-            <svg viewBox="-22 -24 44 46" width="14" height="14" aria-hidden="true">
-              <HotspotGlyph active={100} pressure={0.5} growing />
-            </svg>,
+            <HotspotSample active={100} pressure={0.5} growing />,
             <span className="flex flex-col gap-1">
               <span>
-                hotspots - <span className="text-foreground">size</span> = active cases,{" "}
-                <span className="text-foreground">arc</span> = hospital load, ▲ Rt &gt; 1
+                hotspots. <span className="text-foreground">Size</span> is active cases,{" "}
+                <span className="text-foreground">arc</span> is hospital load,{" "}
+                <span className="inline-flex items-center gap-0.5">
+                  <ResourceGlyph concept="rising" /> Rt above 1
+                </span>
               </span>
               <span className="flex items-end gap-3">
                 <HotspotSample active={1} pressure={0.2} label="1" />
@@ -214,18 +348,22 @@ export function MapLegend({
             row(
               "travel",
               <span className="h-px w-3 bg-info" aria-hidden="true" />,
-              <>travel routes - thicker = more passengers</>,
+              <>travel routes, thicker for more passengers</>,
             )}
           {hasMilestones &&
             row(
               "milestones",
-              <MarkerSwatch shape={SEVERITY_SHAPE.danger} color={SEVERITY_COLOR.danger} label="" />,
+              <MarkerSwatch
+                shape={SEVERITY_SHAPE.danger}
+                color={SEVERITY_COLOR.danger}
+                label="danger"
+              />,
               <span className="flex flex-wrap items-center gap-x-2">
                 events
                 <MarkerSwatch
                   shape={SEVERITY_SHAPE.warning}
                   color={SEVERITY_COLOR.warning}
-                  label="warn"
+                  label="warning"
                 />
                 <MarkerSwatch
                   shape={SEVERITY_SHAPE.info}
@@ -237,24 +375,27 @@ export function MapLegend({
           {level === 2 &&
             row(
               "pois",
-              <MarkerSwatch shape={POI_SHAPE.airport} color={POI_COLOR.airport} label="" />,
+              <span className="grid grid-cols-2 gap-0.5" aria-hidden="true">
+                {POI_KINDS.map((kind) => (
+                  <MarkerShapeCss key={kind} shape={POI_SHAPE[kind]} color={POI_COLOR[kind]} />
+                ))}
+              </span>,
               <span className="flex flex-wrap items-center gap-x-2">
                 POIs
-                <MarkerSwatch shape={POI_SHAPE.airport} color={POI_COLOR.airport} label="airport" />
-                <MarkerSwatch shape={POI_SHAPE.hub} color={POI_COLOR.hub} label="transit" />
-                <MarkerSwatch
-                  shape={POI_SHAPE.hospital}
-                  color={POI_COLOR.hospital}
-                  label="hospital"
-                />
-                <MarkerSwatch shape={POI_SHAPE.vault} color={POI_COLOR.vault} label="cash" />
+                {POI_KINDS.map((kind) => (
+                  <PoiKey key={kind} kind={kind} />
+                ))}
+                <span className="flex items-center gap-0.5">
+                  <ResourceGlyph concept="cash" />
+                  cash
+                </span>
               </span>,
             )}
           {level === 2 &&
             row(
               "division",
               <span className="size-2 border border-primary/70 bg-primary/10" aria-hidden="true" />,
-              <>Division overlay - playspace, Dark Zone</>,
+              <>Division overlay. Playspace and Dark Zone.</>,
             )}
         </div>
       </div>

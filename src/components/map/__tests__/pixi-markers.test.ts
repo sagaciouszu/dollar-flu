@@ -1,4 +1,5 @@
 import type { Container } from "pixi.js";
+import { Graphics } from "pixi.js";
 import { describe, expect, it, vi } from "vitest";
 
 // jsdom has no canvas, so Pixi's Text cannot measure: the cluster count only
@@ -16,15 +17,16 @@ vi.mock("pixi.js", async (importOriginal) => {
   return { ...actual, Text };
 });
 
-import { SEVERITY_SHAPE } from "@/components/map/markers";
+import { SEVERITY_SHAPE, shapePoints } from "@/components/map/pixi/marker-shapes";
 import {
   arcPoints,
   drawPixiMarkers,
   hotspotRadius,
+  labelledPois,
   markerDetail,
+  POI_LABEL_ZOOM,
   pressureColor,
   pressureStep,
-  shapePoints,
 } from "@/components/map/pixi/pixi-markers";
 import type { MapData } from "@/components/map/useMapData";
 import { NYC_POIS } from "@/data/pois";
@@ -41,6 +43,30 @@ describe("hotspotRadius", () => {
   it("stays positive and clamped", () => {
     expect(hotspotRadius(-5)).toBeGreaterThan(0);
     expect(hotspotRadius(1e9)).toBeLessThanOrEqual(13);
+  });
+});
+
+describe("labelledPois", () => {
+  const item = (id: string, x: number) => ({
+    id,
+    name: "Times Sq",
+    at: [x, 100] as [number, number],
+  });
+
+  it("keeps the distance view icons only", () => {
+    expect(labelledPois(POI_LABEL_ZOOM - 0.5, [item("a", 100)]).size).toBe(0);
+    expect(labelledPois(POI_LABEL_ZOOM, [item("a", 100)]).get("a")).toBe("right");
+  });
+
+  it("moves a crowded name to the other side, then drops it", () => {
+    const close = labelledPois(8, [item("a", 100), item("b", 110)]);
+    expect(close.get("a")).toBe("right");
+    expect(close.get("b")).toBe("left");
+    const crowded = labelledPois(8, [item("a", 100), item("b", 110), item("c", 120)]);
+    expect(crowded.has("c")).toBe(false);
+    const far = labelledPois(8, [item("a", 100), item("b", 300)]);
+    expect(far.get("a")).toBe("right");
+    expect(far.get("b")).toBe("right");
   });
 });
 
@@ -237,6 +263,54 @@ describe("drawPixiMarkers", () => {
     expect(container.children.length).toBe(3);
   });
 
+  it("keeps the gauge open, drops inactive hotspots, labels the value and stays tappable", () => {
+    const onSelect = vi.fn();
+    const container = fakeContainer();
+    const ghost = {
+      id: "US-NY",
+      name: "New York",
+      point: [50, 50] as [number, number],
+      active: 0,
+      pressure: 0.4,
+      growing: false,
+    };
+    drawPixiMarkers({
+      container: container as unknown as Container,
+      data: { ...data, hotspots: [ghost, data.hotspots[0]] } as unknown as MapData,
+      level: 2 as Level,
+      scale: 1,
+      selected: null,
+      onSelect,
+    });
+    // The inactive hotspot is not drawn: one hotspot, one milestone, eight POIs.
+    expect(container.children.length).toBe(2 + 8);
+    const glyph = container.children[0] as Container;
+    type Instruction = {
+      action: string;
+      data: { path?: { instructions: { action: string }[] } };
+    };
+    const gauge = glyph.children
+      .filter((child): child is Graphics => child instanceof Graphics)
+      .flatMap((graphic) => graphic.context.instructions as unknown as Instruction[])
+      .find(
+        (instruction) =>
+          (instruction.data.path?.instructions.filter((entry) => entry.action === "lineTo")
+            .length ?? 0) > 5,
+      );
+    const actions = gauge?.data.path?.instructions.map((entry) => entry.action) ?? [];
+    expect(actions[0]).toBe("moveTo");
+    expect(actions).not.toContain("closePath");
+    expect(glyph.hitArea).toBeTruthy();
+    (glyph as unknown as { emit: (event: string) => void }).emit("pointertap");
+    expect(onSelect).toHaveBeenCalledWith("US-NY");
+    const label = glyph.children.find(
+      (child) => (child as unknown as { options?: { text?: string } }).options?.text === "120",
+    );
+    expect(label).toBeTruthy();
+    // Growing keeps one static triangle: no expanding corona on the hotspot.
+    expect(glyph.children.some((child) => (child.label ?? "").includes("corona"))).toBe(false);
+  });
+
   it("clears the previous frame before drawing", () => {
     const container = fakeContainer();
     const input = {
@@ -250,5 +324,56 @@ describe("drawPixiMarkers", () => {
     const first = container.children.length;
     drawPixiMarkers(input);
     expect(container.children.length).toBe(first);
+  });
+
+  it("keeps every map label at its intended screen size at any zoom", () => {
+    const fit = 0.375;
+    const dpr = 2;
+    type TextChild = {
+      scale: { x: number };
+      options?: { text?: string; resolution?: number; style?: { fontSize?: number } };
+    };
+    type Glyph = { scale: { x: number }; children: TextChild[] };
+    const screenPx = (label: TextChild, glyph: Glyph, stage: number): number =>
+      stage * glyph.scale.x * label.scale.x * (label.options?.style?.fontSize ?? 0);
+    for (const k of [1, 3, 8]) {
+      const stage = fit * k;
+      const container = fakeContainer();
+      drawPixiMarkers({
+        container: container as unknown as Container,
+        data,
+        level: 2 as Level,
+        scale: stage,
+        zoom: k,
+        pixelRatio: dpr,
+        selected: null,
+      });
+      const hotspot = container.children[0] as unknown as Glyph;
+      const value = hotspot.children.find((child) => child.options?.text === "120");
+      expect(value).toBeTruthy();
+      expect(screenPx(value as TextChild, hotspot, stage)).toBeCloseTo(12, 5);
+      expect(value?.options?.resolution).toBeGreaterThanOrEqual(dpr);
+      const poi = container.children[2] as unknown as Glyph;
+      const name = poi.children.find((child) => child.options?.text);
+      if (name) {
+        expect(screenPx(name, poi, stage)).toBeCloseTo(12, 5);
+        expect(name.options?.resolution).toBeGreaterThanOrEqual(dpr);
+      }
+    }
+    const cluster = fakeContainer();
+    drawPixiMarkers({
+      container: cluster as unknown as Container,
+      data: clustered,
+      level: 1 as Level,
+      scale: fit * 8,
+      zoom: 8,
+      pixelRatio: dpr,
+      selected: null,
+    });
+    const group = cluster.children[1] as unknown as Glyph;
+    const count = group.children.find((child) => child.options?.text === "2");
+    expect(count).toBeTruthy();
+    expect(screenPx(count as TextChild, group, fit * 8)).toBeCloseTo(12, 5);
+    expect(count?.options?.resolution).toBeGreaterThanOrEqual(dpr);
   });
 });

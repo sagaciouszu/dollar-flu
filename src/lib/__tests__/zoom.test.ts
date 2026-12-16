@@ -1,6 +1,25 @@
-import { clampPan, IDENTITY_ZOOM, viewBoxPoint, viewToFrame, zoomAt } from "@/lib/zoom";
+import {
+  clampPan,
+  IDENTITY_ZOOM,
+  panToInclude,
+  viewBoxPoint,
+  viewToFrame,
+  visibleFrame,
+  zoomAt,
+} from "@/lib/zoom";
 
 const FRAME: [number, number] = [960, 540];
+
+it("visibleFrame is the whole frame at rest and shrinks as it zooms", () => {
+  expect(visibleFrame(IDENTITY_ZOOM, FRAME)).toEqual({ minX: 0, minY: 0, maxX: 960, maxY: 540 });
+  expect(visibleFrame({ k: 2, x: 0, y: 0 }, FRAME)).toEqual({
+    minX: 240,
+    minY: 135,
+    maxX: 720,
+    maxY: 405,
+  });
+  expect(visibleFrame({ k: 2, x: 0, y: 0 }, FRAME, 10)).toMatchObject({ minX: 230, maxY: 415 });
+});
 
 it("zooming at the frame centre keeps the pan", () => {
   expect(zoomAt(IDENTITY_ZOOM, 2, [480, 270], FRAME)).toEqual({ k: 2, x: 0, y: 0 });
@@ -49,6 +68,27 @@ it("maps client points through the letterboxed fit", () => {
   expect(point?.[0]).toBeCloseTo(480, 6);
   expect(point?.[1]).toBeCloseTo(270, 6);
   expect(viewBoxPoint({ left: 0, top: 0, width: 0, height: 0 }, 0, 0, FRAME)).toBeNull();
+});
+
+it("leaves the view alone when the point is already in the window", () => {
+  const view = { k: 2, x: 0, y: 0 };
+  expect(panToInclude(view, [480, 270], FRAME, 40)).toEqual(view);
+});
+
+it("pans the shortest distance that brings an off-window point inside the margin", () => {
+  // At zoom 2 about the centre, x = 900 lands at 1320: far past the right edge.
+  const target = panToInclude({ k: 2, x: 0, y: 0 }, [900, 270], FRAME, 40);
+  expect(viewToFrame(target, FRAME, [900, 270])).toEqual([FRAME[0] - 40, 270]);
+});
+
+it("brings a point in from the top-left corner", () => {
+  const target = panToInclude({ k: 3, x: 0, y: 0 }, [300, 150], FRAME, 40);
+  expect(viewToFrame(target, FRAME, [300, 150])).toEqual([40, 40]);
+});
+
+it("clamps the pan when the margin cannot be honoured", () => {
+  const target = panToInclude({ k: 2, x: 0, y: 0 }, [0, 0], FRAME, 40);
+  expect(target).toEqual({ k: 2, x: 480, y: 270 });
 });
 
 it("maps a point through the zoom view", () => {

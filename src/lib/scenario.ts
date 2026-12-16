@@ -22,10 +22,6 @@ export class ShareCodeError extends Error {
   }
 }
 
-function supportedVersions(targetVersion: number = CURRENT_VERSION): string {
-  return Array.from({ length: targetVersion }, (_, index) => index + 1).join(", ");
-}
-
 export function migrateSharePayload(
   payload: SharePayload,
   targetVersion: number = CURRENT_VERSION,
@@ -37,7 +33,7 @@ export function migrateSharePayload(
   }
   if (version > targetVersion) {
     throw new ShareCodeError(
-      `Unsupported share code version: ${version} (supported: ${supportedVersions(targetVersion)})`,
+      `This share code is from a newer version of the terminal (code ${version}). Update the terminal and try again.`,
     );
   }
   let migrated = payload;
@@ -45,7 +41,7 @@ export function migrateSharePayload(
     const migrate = migrations[from];
     if (!migrate) {
       throw new ShareCodeError(
-        `No migration from share code version ${from} (supported: ${supportedVersions(targetVersion)})`,
+        `This share code cannot be read by this terminal (code ${from}). Ask the sender for a fresh code.`,
       );
     }
     migrated = migrate(migrated);
@@ -111,6 +107,10 @@ const InterventionSchema = z.object({
     "reassurance",
     "guardDeployment",
     "mandatoryVax",
+    "darkZone",
+    "utilityRepair",
+    "utilityRequisition",
+    "mutualAid",
   ]),
   startDay: z.number(),
   endDay: z.number().optional(),
@@ -180,6 +180,30 @@ const DirectiveIdSchema = z.enum([
   "open-the-emergency-courts",
   "recall-the-guard",
   "publish-the-ward-list",
+  "declare-dark-zone",
+  "send-supplies",
+  "pull-people-out",
+  "tighten-the-seal",
+  "look-away",
+  "dispatch-the-crews",
+  "requisition-the-generators",
+  "sign-the-mutual-aid",
+  "publish-the-weekly-count",
+  "hold-the-weekly-count",
+  "renew-the-morgue-contract",
+  "take-the-trailers",
+  "open-the-docket",
+  "seal-the-docket",
+  "keep-the-crews",
+  "pull-the-crews",
+  "keep-the-ward",
+  "consolidate-the-ward",
+  "open-the-exits",
+  "hold-the-exits",
+  "mandate-the-booster",
+  "end-the-campaign",
+  "end-the-emergency",
+  "extend-the-emergency",
 ]);
 
 const ScriptedBeatSchema = z.object({
@@ -271,8 +295,13 @@ export function decodeShareCode(code: string): Scenario {
   return parseScenario(migrateSharePayload(parsed as SharePayload));
 }
 
-function storageOrDefault(storage?: Storage): Storage {
-  return storage ?? window.localStorage;
+function storageOrDefault(storage?: Storage): Storage | null {
+  if (storage) return storage;
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
 }
 
 export function listScenarios(storage?: Storage): Scenario[] {
@@ -290,9 +319,11 @@ export function listScenarios(storage?: Storage): Scenario[] {
 
 /** Raw stored entries, readable or not: a newer version's entry must survive a save. */
 function readEntries(storage?: Storage): unknown[] {
-  const raw = storageOrDefault(storage).getItem(STORAGE_KEY);
-  if (!raw) return [];
+  const store = storageOrDefault(storage);
+  if (!store) return [];
   try {
+    const raw = store.getItem(STORAGE_KEY);
+    if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed : [];
   } catch {
@@ -301,7 +332,13 @@ function readEntries(storage?: Storage): unknown[] {
 }
 
 function writeEntries(entries: unknown[], storage?: Storage): void {
-  storageOrDefault(storage).setItem(STORAGE_KEY, JSON.stringify(entries));
+  const store = storageOrDefault(storage);
+  if (!store) return;
+  try {
+    store.setItem(STORAGE_KEY, JSON.stringify(entries));
+  } catch {
+    return;
+  }
 }
 
 /** The name of a stored entry, if it has one, without trusting its shape. */

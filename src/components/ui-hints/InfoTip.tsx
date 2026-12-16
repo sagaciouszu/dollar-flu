@@ -10,7 +10,7 @@ interface InfoTipProps {
   side?: "top" | "bottom" | "left" | "right";
 }
 
-/** The hint with its first mention of the detail term turned into its own tip. */
+/** The hint with its first mention of the detail term, and the detail as plain text after it. */
 function HintWithDetail({
   hint,
   detail,
@@ -23,13 +23,9 @@ function HintWithDetail({
   return (
     <>
       {hint.slice(0, at)}
-      <InfoTip hint={detail.hint} side="bottom">
-        {detail.term}
-      </InfoTip>
-      {hint.slice(at + detail.term.length)}
-      {/* Focus cannot reach a tooltip inside a tooltip, so the same text is
-          exposed to assistive tech here, not only behind the nested trigger. */}
-      <span className="sr-only"> {detail.hint}</span>
+      <span className="text-foreground">{detail.term}</span>
+      {hint.slice(at + detail.term.length)}{" "}
+      <span className="text-muted-foreground">{detail.hint}</span>
     </>
   );
 }

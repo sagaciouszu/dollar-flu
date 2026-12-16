@@ -4,13 +4,13 @@ import { loadArchiveUnlocks, mergeArchiveUnlocks } from "@/lib/archive-unlocks";
 beforeEach(() => localStorage.removeItem("dollar-flu:archive-unlocked"));
 
 it("files ids across calls", () => {
-  mergeArchiveUnlocks(["GP-01-01"]);
-  mergeArchiveUnlocks(["GP-02-01"]);
-  expect([...loadArchiveUnlocks()].sort()).toEqual(["GP-01-01", "GP-02-01"]);
+  mergeArchiveUnlocks(["BNK-ANL-001"]);
+  mergeArchiveUnlocks(["SEL-ANL-001"]);
+  expect([...loadArchiveUnlocks()].sort()).toEqual(["BNK-ANL-001", "SEL-ANL-001"]);
 });
 
 it("reads empty from corrupt storage", () => {
   localStorage.setItem("dollar-flu:archive-unlocked", "{oops");
   expect(loadArchiveUnlocks().size).toBe(0);
-  expect(mergeArchiveUnlocks(["GP-01-01"]).has("GP-01-01")).toBe(true);
+  expect(mergeArchiveUnlocks(["BNK-ANL-001"]).has("BNK-ANL-001")).toBe(true);
 });

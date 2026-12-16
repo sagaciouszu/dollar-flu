@@ -51,7 +51,7 @@ describe("adversarial: store extremes", () => {
     store.getState().seek(-50);
     expect(store.getState().day).toBe(0);
     store.getState().seek(99_999);
-    expect(store.getState().day).toBeLessThanOrEqual(720);
+    expect(store.getState().day).toBeLessThanOrEqual(365);
   });
 
   it("cannot lift the guard, however often it is asked", () => {
@@ -83,11 +83,11 @@ describe("adversarial: store extremes", () => {
   it("reaches the horizon once and stays there", () => {
     const store = createSandboxStore({ seed: () => 7 });
     store.getState().advanceDays(900);
-    expect(store.getState().day).toBe(720);
+    expect(store.getState().day).toBe(365);
     // A canon run may collapse long before the horizon; either way the run has ended.
     expect(store.getState().runEnd).not.toBeNull();
     store.getState().advanceDays(10);
-    expect(store.getState().day).toBe(720);
+    expect(store.getState().day).toBe(365);
   });
 });
 

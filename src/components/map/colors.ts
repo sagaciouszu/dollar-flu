@@ -17,8 +17,13 @@ export function rampColor(t: number, ramp: RampId = "amber"): string {
   return stops[Math.round(clamped * (stops.length - 1))];
 }
 
+/** Where active cases per 100k sit on the sequential ramp: log scale, saturating at 10k. */
+export function prevalenceT(per100k: number): number {
+  const value = Math.log10(1 + Math.max(0, per100k));
+  return Math.max(0, Math.min(1, value / 4));
+}
+
 /** Sequential ramp for active cases per 100k (log scale, saturating around 10k). */
 export function prevalenceColor(per100k: number): string {
-  const value = Math.log10(1 + Math.max(0, per100k));
-  return rampColor(value / 4);
+  return rampColor(prevalenceT(per100k));
 }

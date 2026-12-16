@@ -1,28 +1,26 @@
 import type { ReactNode } from "react";
+import { useSlips } from "@/components/command/AgingTray";
+import { useFileNav } from "@/components/command/useFileNav";
 import { ChevronLeft, ChevronRight, Play, X } from "@/components/shd/icons";
 import {
   BracketButton,
+  DocumentBody,
   Dossier,
-  HoldButton,
-  Keycap,
+  Prose,
   StatLine,
-  StatusTag,
   TextLink,
 } from "@/components/shd/kit";
-import { previewDirective, rtPreview } from "@/lib/choice";
+import { SEVERITY_META } from "@/components/shd/kit/TransmissionFeed";
+import { responseWindow } from "@/lib/deadline";
 import { eventKey } from "@/lib/event-key";
 import { levelForRegion } from "@/lib/regions";
-import { statusOfSeverity } from "@/lib/status";
+import { type ResourceConcept, ResourceGlyph, statConcept } from "@/lib/resource-glyphs";
+import { shiftTime } from "@/lib/shift";
 import { archiveById } from "@/sim/model/archive";
-import type { EventRecord, EventSeverity } from "@/sim/types";
-import { HOLD_STRAIN_COST, HOLD_TRUST_COST, useSandbox } from "@/store/sandbox";
-
-const ASSESSMENT: Record<EventSeverity, string> = {
-  info: "informational - no immediate action required",
-  warning: "conditions degrading - monitor and prepare",
-  danger: "hostile conditions - immediate response advised",
-  success: "situation improving - hold the line",
-};
+import { hourOf } from "@/sim/time";
+import type { EventRecord } from "@/sim/types";
+import { PATCH_TREE, useSandbox } from "@/store/sandbox";
+import { EndingBeat, FileRecord, IssueBar, NowBracket, OrderLadder } from "./LiveBeat";
 
 const LEVEL_LABEL = { 0: "WORLD", 1: "US", 2: "NYC" } as const;
 
@@ -47,185 +45,7 @@ const PIVOTAL_IDS = new Set([
  * so the same anatomy serves the rail and the decision page hero.
  */
 export function OrderCard({ event }: { event: EventRecord }) {
-  const issueDirective = useSandbox((s) => s.issueDirective);
-  const directives = useSandbox((s) => s.directives);
-  const heldEvents = useSandbox((s) => s.heldEvents);
-  const holdEvent = useSandbox((s) => s.holdEvent);
-  const config = useSandbox((s) => s.config);
-  const day = useSandbox((s) => s.day);
-  const engine = useSandbox((s) => s.engine);
-  const closeDossier = useSandbox((s) => s.closeDossier);
-
-  // A displayed day behind the live engine day is a review of the past: the
-  // order would land at the wrong point in the run, so the store refuses it.
-  const reviewing = day < engine.day;
-  const actions = event.actions ?? [];
-  // Every action's anatomy is computed once: effect, cost, forecast, commitment.
-  const previews = actions.map((id) => previewDirective(id, config));
-  // Exact immediate Rt move per option, on the live US aggregate.
-  const usState = engine.aggregate("US");
-  const usPopulation = engine.tree.nodes.get("US")?.population ?? 1;
-  const rtPreviews = actions.map((id) => rtPreview(id, config, engine.day, usState, usPopulation));
-  const issued = directives.find((entry) => entry.eventId === event.id);
-  const held = heldEvents.has(event.id);
-  const orderClass =
-    "h-auto min-h-7 min-w-0 shrink justify-start whitespace-normal px-0 py-1 text-left text-sm text-primary hover:text-primary";
-
-  if (actions.length === 0 && !issued && !held && !reviewing) return null;
-
-  return (
-    <div
-      data-testid="order-card"
-      className="flex min-w-0 flex-col gap-2 border-t border-border/60 pt-2"
-    >
-      {actions.length > 0 && (
-        <div className="flex min-w-0 flex-col gap-2">
-          <div className="flex items-baseline justify-between gap-2 border-b border-border/60 pb-1">
-            <span className="hud-title text-sm font-semibold tracking-[0.2em] text-foreground uppercase">
-              Your move
-            </span>
-            <span className="hud-meta hud-meta-sub">
-              {issued ? "ORDER ISSUED" : held ? "HELD" : actions.length + " OPTIONS"}
-            </span>
-          </div>
-          {(issued !== undefined || held) && (
-            <div className="flex items-center gap-2 py-2">
-              <StatusTag status={issued ? "nominal" : "standby"}>
-                {issued ? "ISSUED" : "HELD"}
-              </StatusTag>
-              <span className="hud-title min-w-0 truncate text-sm">
-                {issued?.label ?? "No order"}
-              </span>
-            </div>
-          )}
-          {issued === undefined &&
-            !held &&
-            actions.map((id, actionIndex) => {
-              const preview = previews[actionIndex];
-              const rt = rtPreviews[actionIndex];
-              const disabled = reviewing || issued !== undefined || preview.disabledReason !== null;
-              const issue = () => {
-                // Close first: the post-decision step may auto-open a new
-                // interrupt, which must not be closed with the old dossier.
-                closeDossier();
-                issueDirective(id, {
-                  eventId: event.id,
-                  level: event.level,
-                  patch: event.patch,
-                });
-              };
-              return (
-                <div
-                  key={id}
-                  data-directive-id={id}
-                  className="flex min-w-0 flex-col gap-1 border-b border-border/40 py-2 transition-colors last:border-b-0 hover:bg-primary/5"
-                >
-                  <div className="flex min-w-0 items-start justify-between gap-2">
-                    <span
-                      aria-hidden="true"
-                      className="flex size-5 shrink-0 items-center justify-center border border-primary/50 font-data text-xs text-primary"
-                    >
-                      {actionIndex + 1}
-                    </span>
-                    {preview.permanent ? (
-                      <HoldButton
-                        variant="ghost"
-                        size="sm"
-                        className={orderClass}
-                        data-hold-id={id}
-                        disabled={disabled}
-                        onConfirm={issue}
-                        reason="A standing order changes the run's rules and cannot be re-decided. Hold to confirm."
-                      >
-                        {preview.label}
-                      </HoldButton>
-                    ) : (
-                      <BracketButton
-                        variant="ghost"
-                        size="sm"
-                        className={orderClass}
-                        disabled={disabled}
-                        onClick={issue}
-                      >
-                        {preview.label}
-                      </BracketButton>
-                    )}
-                  </div>
-                  <span className="flex min-w-0 flex-wrap gap-x-2 font-data text-xs uppercase tracking-widest">
-                    <span className="text-foreground">{preview.effect}</span>
-                    <span className="text-warning">{preview.cost}</span>
-                    <span className="text-muted-foreground">{preview.forecast}</span>
-                    {rt && (
-                      <span className="text-muted-foreground">
-                        RT {rt.before.toFixed(2)} {"→"}{" "}
-                        <span className={rt.after < rt.before ? "text-success" : "text-warning"}>
-                          {rt.after.toFixed(2)}
-                        </span>
-                      </span>
-                    )}
-                  </span>
-                  <span className="text-xs text-muted-foreground">
-                    {preview.permanent
-                      ? "Standing order - cannot be re-decided"
-                      : "Measure - temporary, can be renewed or lifted"}
-                  </span>
-                  {preview.disabledReason && (
-                    <span className="font-data text-xs uppercase tracking-widest text-warning">
-                      {preview.disabledReason}
-                    </span>
-                  )}
-                </div>
-              );
-            })}
-          {reviewing && (
-            <p className="text-xs uppercase tracking-widest text-muted-foreground">
-              Past day. Return to live to issue.
-            </p>
-          )}
-        </div>
-      )}
-
-      {(issued || held || reviewing) && (
-        <div className="flex flex-wrap items-center gap-2">
-          <StatusTag status={statusOfSeverity(event.severity)}>{event.severity}</StatusTag>
-          {issued && <StatusTag status="nominal">Issued</StatusTag>}
-          {held && <StatusTag status="standby">Held</StatusTag>}
-          {reviewing && <StatusTag status="standby">Reviewing</StatusTag>}
-        </div>
-      )}
-
-      {/* Doing nothing is only a choice when there is something else to
-          choose. A read-only transmission is presented as the warning it is. */}
-      {actions.length > 0 && issued === undefined && !held && (
-        <div className="flex min-w-0 flex-col gap-1 border-t border-border/60 pt-1">
-          <div className="flex items-center justify-between gap-2">
-            <BracketButton
-              variant="ghost"
-              size="sm"
-              className="h-auto min-h-7 min-w-0 shrink justify-start whitespace-normal px-0 py-1 text-left text-sm text-muted-foreground hover:text-foreground"
-              disabled={reviewing || issued !== undefined || held}
-              onClick={() => holdEvent(event.id)}
-            >
-              Do nothing
-            </BracketButton>
-            <Keycap>0</Keycap>
-          </div>
-          <span className="font-data text-xs uppercase tracking-widest text-muted-foreground">
-            No order {"//"} trust and strain still move {"//"} situation continues
-          </span>
-          <span className="text-xs text-muted-foreground">
-            {"Consequence: trust -" +
-              Math.round(HOLD_TRUST_COST * 100) +
-              "%, strain +" +
-              HOLD_STRAIN_COST +
-              ". " +
-              ASSESSMENT[event.severity] +
-              ". The event is logged as held."}
-          </span>
-        </div>
-      )}
-    </div>
-  );
+  return <OrderLadder event={event} />;
 }
 
 /**
@@ -237,11 +57,19 @@ export function OrderCard({ event }: { event: EventRecord }) {
 export function DossierBody({
   event,
   showOrders = true,
+  showStats = true,
+  showRelated = true,
+  showArchive = true,
   orderSlot,
+  titleId,
 }: {
   event: EventRecord;
   showOrders?: boolean;
+  showStats?: boolean;
+  showRelated?: boolean;
+  showArchive?: boolean;
   orderSlot?: ReactNode;
+  titleId?: string;
 }) {
   const events = useSandbox((s) => s.events);
   const openDossier = useSandbox((s) => s.openDossier);
@@ -279,50 +107,50 @@ export function DossierBody({
     .slice(-4)
     .reverse();
 
-  const breadcrumb = [event.chapter, event.topic].filter(Boolean).join(" · ");
+  // Topic only: a chapter name would tell the player where they are in a story
+  // the run is not following.
+  const breadcrumb = event.topic;
   // Turning points are marked in-world as priority traffic, not labelled as plot.
   const pivotal = (event.actions?.length ?? 0) > 0 || PIVOTAL_IDS.has(event.id);
-  const meta =
-    "D" +
-    event.day +
-    " · " +
-    event.severity +
-    " · " +
-    (event.patch ?? "aggregate") +
-    (pivotal ? " · PRIORITY" : "");
+  const place = event.patch
+    ? (PATCH_TREE.nodes.get(event.patch)?.name ?? event.patch)
+    : "aggregate";
+  const meta = `D${event.day} · ${SEVERITY_META[event.severity].word} · ${place}${pivotal ? " · PRIORITY" : ""}`;
   const attribution = breadcrumb || event.attribution || undefined;
   const archiveEntry = event.archiveId ? archiveById(event.archiveId) : undefined;
+  // One glyph per concept: a dossier that names the same pressure twice
+  // marks it once, and the second row keeps its plain label.
+  const seenConcepts = new Set<ResourceConcept>();
 
   return (
     <Dossier
       title={event.title}
+      titleId={titleId}
       meta={meta}
       attribution={attribution}
       className={pivotal ? "border-l-2 border-primary/70 pl-2" : undefined}
       level={`LEVEL ${event.level}: ${LEVEL_LABEL[event.level] ?? "WORLD"}`}
     >
       {/* Pertinent read first: what happened, before any action or colour. */}
-      <p className="text-sm text-muted-foreground">{event.body}</p>
+      {event.document ? (
+        <DocumentBody kind={event.document} text={event.body} />
+      ) : (
+        <Prose text={event.body} />
+      )}
 
-      <p className="flex flex-wrap items-baseline gap-x-2 text-xs text-muted-foreground">
-        <span className="hud-meta text-foreground">Stakes</span>
-        <span>{ASSESSMENT[event.severity]}.</span>
-      </p>
-
+      {orderSlot}
       {showOrders && <OrderCard event={event} />}
 
       {event.lore && (
         <div className="flex flex-col gap-1 border-t border-border/60 pt-2">
-          <span className="hud-meta hud-meta-sub">
-            {`Assessment // ${event.attribution ?? attribution ?? "ISAC"}`}
-          </span>
+          <span className="hud-meta hud-meta-sub">{"Assessment // SHD desk"}</span>
           <p className="border-l border-border/60 pl-2 font-data text-xs text-muted-foreground">
             {event.lore}
           </p>
         </div>
       )}
 
-      {archiveEntry && (
+      {showArchive && archiveEntry && (
         <TextLink
           kind="archive"
           className="w-full flex-wrap items-baseline gap-x-1 border border-border/60 px-2 py-1 font-display text-xs tracking-wide hover:border-primary/60"
@@ -336,15 +164,25 @@ export function DossierBody({
         </TextLink>
       )}
 
-      {event.stats !== undefined && event.stats.length > 0 && (
+      {showStats && event.stats !== undefined && event.stats.length > 0 && (
         <div className="flex flex-col gap-1">
-          {event.stats.map((stat) => (
-            <StatLine key={stat.label} label={stat.label} value={stat.value} />
-          ))}
+          {event.stats.map((stat) => {
+            const concept = statConcept(stat.label);
+            const first = concept !== null && !seenConcepts.has(concept);
+            if (first) seenConcepts.add(concept);
+            return (
+              <StatLine
+                key={stat.label}
+                label={stat.label}
+                value={stat.value}
+                icon={first ? <ResourceGlyph concept={concept} /> : undefined}
+              />
+            );
+          })}
         </div>
       )}
 
-      {related.length > 0 && (
+      {showRelated && related.length > 0 && (
         <div className="flex flex-col gap-1 border-t border-border/60 pt-2">
           <span className="text-xs uppercase tracking-widest text-muted-foreground">
             Related transmissions
@@ -363,11 +201,8 @@ export function DossierBody({
         </div>
       )}
 
-      {orderSlot}
-
-      {/* One control bar, pinned to the bottom of the reading column. */}
-      <div aria-hidden="true" className="h-10 shrink-0" />
-      <div className="sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t border-border/60 bg-background/95 px-2 py-1 backdrop-blur">
+      {/* One control bar, closing the reading column. */}
+      <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t border-border/60 px-2 py-1">
         <BracketButton
           size="sm"
           variant="ghost"
@@ -416,14 +251,258 @@ export function DossierBody({
 }
 
 /**
- * The open event's decision page: the full dossier readout with the order
- * card at full width beneath it. The shell gives it the wide centre-left
- * column; the map and status keep the context column.
+ * The evidence plate: what the desk can prove about the open slip - the filed
+ * figures, the real archive entry, where it happened, the ids it touches and
+ * the stamp. It never repeats the page; it is the facing recto of the file.
  */
-export function EventHero({ event }: { event: EventRecord }) {
+function EvidencePlate({ event }: { event: EventRecord }) {
+  const day = useSandbox((s) => s.day);
+  const archiveEntry = event.archiveId ? archiveById(event.archiveId) : undefined;
+  const place = event.patch
+    ? (PATCH_TREE.nodes.get(event.patch)?.name ?? event.patch)
+    : "aggregate";
+  const window = responseWindow(event.day, event.deadlineDays, day);
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-1 pb-1">
-      <DossierBody event={event} showOrders={false} orderSlot={<OrderCard event={event} />} />
+    <div data-testid="evidence-plate" className="flex min-w-0 flex-col gap-3">
+      <div className="flex items-baseline justify-between gap-2 border-b border-border pb-1.5 font-data text-xs tracking-[0.1em] text-muted-foreground">
+        <span>EVIDENCE</span>
+        <span>{event.archiveId ?? "UNFILED"}</span>
+      </div>
+      {event.stats !== undefined && event.stats.length > 0 && (
+        <section aria-label="Field figures">
+          <h3 className="mb-1 border-b border-border pb-0.5 font-display text-xs tracking-[0.16em] text-muted-foreground uppercase">
+            Field figures
+          </h3>
+          <dl className="flex flex-col">
+            {event.stats.map((stat) => (
+              <div
+                key={stat.label}
+                className="flex items-baseline justify-between gap-3 border-b border-border/60 py-1"
+              >
+                <dt className="font-data text-xs tracking-[0.08em] text-muted-foreground uppercase">
+                  {stat.label}
+                </dt>
+                <dd className="font-data text-sm tabular-nums text-foreground">{stat.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
+      {archiveEntry && (
+        <section aria-label="Archive entry" className="arch">
+          <h3 className="mb-1 border-b border-border pb-0.5 font-display text-xs tracking-[0.16em] text-muted-foreground uppercase">
+            Archive
+          </h3>
+          <h4 className="font-sans text-sm leading-snug font-medium">{archiveEntry.title}</h4>
+          <p className="mt-0.5 font-data text-xs tracking-[0.04em] text-muted-foreground">
+            {archiveEntry.id} · {archiveEntry.register.toUpperCase()}
+          </p>
+          <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+            {archiveEntry.body}
+          </p>
+        </section>
+      )}
+      <section aria-label="Location">
+        <h3 className="mb-1 border-b border-border pb-0.5 font-display text-xs tracking-[0.16em] text-muted-foreground uppercase">
+          Location
+        </h3>
+        <p className="font-data text-xs text-foreground">{place}</p>
+        <p className="font-data text-xs text-muted-foreground">
+          {event.patch ?? "US aggregate"} · LEVEL {event.level}
+        </p>
+      </section>
+      {event.related !== undefined && event.related.length > 0 && (
+        <section aria-label="Related ids">
+          <h3 className="mb-1 border-b border-border pb-0.5 font-display text-xs tracking-[0.16em] text-muted-foreground uppercase">
+            Related
+          </h3>
+          <ul className="flex flex-wrap gap-1">
+            {event.related.map((id) => (
+              <li
+                key={id}
+                className="border border-border px-1.5 py-0.5 font-data text-xs text-muted-foreground"
+              >
+                {id}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <section aria-label="Response window">
+        <h3 className="mb-1 border-b border-border pb-0.5 font-display text-xs tracking-[0.16em] text-muted-foreground uppercase">
+          Window
+        </h3>
+        <p className="font-data text-xs text-foreground">
+          {window === null
+            ? "OPEN · NO DEADLINE"
+            : window.closed
+              ? `PAST D${window.deadlineDay}`
+              : `ORDER BY D${window.deadlineDay}`}
+        </p>
+        <p className="font-data text-xs text-muted-foreground">
+          RECEIVED D{event.day} · {shiftTime(event.day, hourOf(event))}
+        </p>
+      </section>
+      <div
+        aria-hidden="true"
+        className="mt-2 inline-block self-start border border-border px-1.5 py-1 font-data text-xs tracking-[0.08em] text-muted-foreground"
+        style={{ transform: "rotate(-2deg)" }}
+      >
+        FILED D{day} · {shiftTime(day, hourOf(event))} · SHD-ISAC
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The memo: the issued order's echo, clipped to its stamp, with the returns
+ * still ahead of the run. Its promise is on the wall in the rail.
+ */
+export function ResolutionMemo({
+  resolution,
+  returns,
+}: {
+  resolution: { kind: string; label: string; day: number };
+  returns: readonly { id: string; title: string; dueDay: number }[];
+}) {
+  return (
+    <section
+      data-testid="resolution-memo"
+      aria-label="Memo clipped to the stamp"
+      className="relative mx-3 mb-3 flex flex-col gap-1 border border-border border-l-2 border-l-primary bg-foreground/[0.018] px-3 py-2"
+    >
+      <div className="flex items-baseline justify-between gap-2 font-data text-xs tracking-[0.08em] text-primary">
+        <span>MEMO · CLIPPED TO THE STAMP</span>
+        <span className="text-muted-foreground">ISAC</span>
+      </div>
+      <h3 className="font-sans text-sm font-medium">
+        {resolution.kind === "hold" ? "HELD" : "ISSUED"} · {resolution.label.toUpperCase()}
+      </h3>
+      <p className="text-sm leading-relaxed text-muted-foreground">
+        Stamped D{resolution.day}. The order is in force; the desk keeps the file open until the
+        return.
+      </p>
+      {returns.length > 0 && (
+        <details className="font-data text-xs">
+          <summary className="cursor-pointer tracking-[0.08em] text-muted-foreground">
+            SCHEDULED RETURN · {returns.length}
+          </summary>
+          <ul className="mt-1 flex flex-col gap-0.5 border-t border-dotted border-border pt-1">
+            {returns.map((entry) => (
+              <li key={entry.id} className="flex items-baseline justify-between gap-2">
+                <span className="min-w-0 truncate text-foreground">RETURN SCHEDULED</span>
+                <span className="shrink-0 text-muted-foreground">D{entry.dueDay}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+      <p className="border-t border-border pt-1 font-data text-xs tracking-[0.04em] text-muted-foreground">
+        PROMISE ON THE WALL · THE RAIL KEEPS IT
+      </p>
+    </section>
+  );
+}
+
+/**
+ * The readout bay: the bay head, the bound file (page verso, evidence recto),
+ * the order bank docked above the issue bar, and the memo once an order is
+ * stamped. The page is the work; the dock keeps the decision in view.
+ */
+export function EventHero({
+  event,
+  showDecisions = true,
+}: {
+  event: EventRecord;
+  /** The board composes the decision bank as its own slot; a whole bay keeps it inline. */
+  showDecisions?: boolean;
+}) {
+  const day = useSandbox((s) => s.day);
+  const events = useSandbox((s) => s.events);
+  const slips = useSlips();
+  const nav = useFileNav();
+  const queue = slips.filter((slip) => slip.disposition !== "ISSUED").length;
+  const index = events
+    .filter((entry) => entry.day <= day && entry.level <= event.level)
+    .sort((a, b) => a.day - b.day)
+    .findIndex((entry) => eventKey(entry) === eventKey(event));
+  const place = event.patch
+    ? (PATCH_TREE.nodes.get(event.patch)?.name ?? event.patch)
+    : "AGGREGATE";
+  return (
+    <div data-testid="event-hero" data-readout="file" className="bay flex min-h-0 flex-1 flex-col">
+      <div className="flex flex-wrap items-center gap-x-2.5 border-b border-border bg-card px-3 py-1.5 font-data text-xs tracking-[0.06em] text-muted-foreground">
+        <span className="hud-meta">TRANSMISSION</span>
+        {nav.behind && (
+          <BracketButton
+            size="sm"
+            variant="bracket"
+            onClick={nav.returnToLive}
+            aria-label="Return to the live file"
+          >
+            NOW
+          </BracketButton>
+        )}
+        <span className="ml-auto hud-meta">
+          QUEUE <b className="font-normal text-foreground">{queue}</b>
+        </span>
+      </div>
+      <div className="bay-page">
+        <article className="bay-verso" data-measure="read">
+          <NowBracket day={event.day} hour={hourOf(event)} />
+          <div className="mt-1.5 flex flex-wrap items-baseline justify-between gap-x-2 border-b border-border pb-1.5 font-data text-xs tracking-[0.06em] text-muted-foreground">
+            <span className="min-w-0 truncate">
+              {`SLIP ${String(index + 1).padStart(3, "0")} · ${place.toUpperCase()} · ${(event.voice ?? "isac").toUpperCase()}`}
+            </span>
+            <span className={SEVERITY_META[event.severity].text}>
+              {SEVERITY_META[event.severity].glyph} {SEVERITY_META[event.severity].word}
+            </span>
+          </div>
+          <DossierBody
+            event={event}
+            showOrders={false}
+            showStats={false}
+            showRelated={false}
+            showArchive={false}
+            titleId="decision-title"
+          />
+          <FileRecord />
+          <EndingBeat />
+        </article>
+        <aside className="bay-recto" aria-label="Evidence">
+          <EvidencePlate event={event} />
+        </aside>
+      </div>
+      {showDecisions && <DecisionBank event={event} />}
+    </div>
+  );
+}
+
+/**
+ * The decision bank for one file: the issued memo, the order ladder with its
+ * telegraph and the issue control. At board width it opens the right rail; on
+ * narrower screens it follows the file, with the issue control pinned.
+ */
+export function DecisionBank({ event }: { event: EventRecord }) {
+  const resolutions = useSandbox((s) => s.resolutions);
+  const scheduled = useSandbox((s) => s.threads.scheduled);
+  const day = useSandbox((s) => s.day);
+  const resolution = resolutions.find((entry) => entry.eventId === event.id);
+  const returns = scheduled.filter((entry) => entry.dueDay >= day).slice(0, 4);
+  return (
+    <div data-decisions className="flex min-w-0 flex-col">
+      {resolution !== undefined && <ResolutionMemo resolution={resolution} returns={returns} />}
+      <section
+        aria-label="Orders"
+        data-testid="orders-block"
+        data-readout="orders"
+        className="flex flex-col"
+      >
+        <OrderLadder event={event} />
+      </section>
+      <div className="bay-issue wl-issue-slot">
+        <IssueBar event={event} />
+      </div>
     </div>
   );
 }

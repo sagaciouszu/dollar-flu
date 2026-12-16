@@ -4,7 +4,12 @@ import { AGGREGATE_IDS, emptyEpi, sumLeaves } from "@/sim/aggregate";
 import { surgedCapacityPer100k, surgeOf } from "@/sim/capacity";
 import { stepPatch } from "@/sim/disease";
 import { type EventContext, type EventDef, type EventMemory, evaluateEvents } from "@/sim/events";
-import { activeInterventions, activeModifiers, combinedModifier } from "@/sim/interventions";
+import {
+  activeInterventions,
+  activeModifiers,
+  clampVaccineEfficacy,
+  combinedModifier,
+} from "@/sim/interventions";
 import { cashPressureFactor, cashRelieved } from "@/sim/money";
 import { resolveTrust, type TrustTarget } from "@/sim/resources";
 import { type Attribution, attribution, patchRt } from "@/sim/rt";
@@ -14,8 +19,10 @@ import {
   applyTravel,
   arrivalQuarantineScaleFor,
   buildTravelMatrix,
+  cordonTravelScaleFor,
   HUB_BOOST,
   TRAVEL_CALIBRATION,
+  TRAVEL_SCALE,
   type TravelMatrix,
   travelScaleFor,
   voluntaryTravelScale,
@@ -31,13 +38,18 @@ import type {
   RunConfig,
   Snapshot,
 } from "@/sim/types";
+import {
+  advanceUtilities,
+  initialUtilities,
+  type UtilitiesReading,
+  type UtilitiesState,
+  utilitiesReading,
+  utilityCapacityMultiplier,
+  utilityContactMultiplier,
+} from "@/sim/utilities";
 
-/** Daily travellers modelled at each level: world air, US domestic, NYC metro. */
-export const TRAVEL_SCALE: Record<Level, number> = {
-  0: 9_000_000,
-  1: 2_500_000,
-  2: 3_000_000,
-};
+export const PANIC_CONTACT_CAP = 0.3;
+export const PANIC_DEATH_SCALE = 300;
 
 export class OutbreakEngine {
   readonly tree: PatchTree;
@@ -54,6 +66,7 @@ export class OutbreakEngine {
   private currentDay = 0;
   private interventions: Intervention[];
   private prevWorldActive: number | undefined;
+  private utilitiesState: UtilitiesState = initialUtilities();
 
   constructor(tree: PatchTree, config: RunConfig) {
     this.tree = tree;
@@ -107,8 +120,7 @@ export class OutbreakEngine {
       day,
       tree: this.tree,
       aggregate: (id) => this.aggregate(id),
-      capacity: (id) =>
-        (this.config.params.capacityPer100k * (this.tree.nodes.get(id)?.population ?? 0)) / 1e5,
+      capacity: (id) => this.eventCapacity(id, day),
       rt: (id) =>
         patchRt(
           this.aggregate(id),
@@ -120,11 +132,12 @@ export class OutbreakEngine {
       // for detectors (misinformation, vaccine shock, protest-unrest).
       interventions: new Set(entries.map((entry) => entry.kind)),
       strain: this.config.strain ?? 0,
+      utilities: utilitiesReading(this.utilitiesState),
       trustGovernment: resolveTrust(this.config, "contact"),
       trustPublicHealth: resolveTrust(this.config, "medical"),
       entries,
       vaccineReleased: entries.some((entry) => entry.kind === "massVax"),
-      vaccineEfficacy: this.config.params.vaccineEfficacy ?? 1,
+      vaccineEfficacy: clampVaccineEfficacy(this.config.params.vaccineEfficacy),
       worldActiveDelta,
       worldActiveCasesFalling: worldActiveDelta < 0,
       recentlyEndedEntries: this.interventions.filter(
@@ -225,6 +238,27 @@ export class OutbreakEngine {
     if (next !== (this.config.strain ?? 0)) this.setStrain(next);
   }
 
+  private stepUtilities(day: number): void {
+    const runConfig = { ...this.config, interventions: this.interventions };
+    const nyc = "US-NY-NYC";
+    const activePatch = (this.tree.nodes.get(nyc)?.population ?? 0) > 0 ? nyc : "WORLD";
+    const active = this.aggregate(activePatch);
+    const activeCases =
+      active.e.reduce((acc, value) => acc + value, 0) +
+      active.i.reduce((acc, value) => acc + value, 0) +
+      active.h;
+    const population = this.tree.nodes.get(activePatch)?.population ?? 1;
+    this.utilitiesState = advanceUtilities(this.utilitiesState, {
+      day,
+      hospitalLoad: this.rawHospitalLoad(day),
+      activeShare: activeCases / Math.max(1, population),
+      usDeaths: this.aggregate("US").d,
+      trust: resolveTrust(this.config, "contact"),
+      strain: this.config.strain ?? 0,
+      kinds: activeInterventions(runConfig, day).map((entry) => entry.kind),
+    });
+  }
+
   private seed(): void {
     const target = this.config.seedLocation ? this.patches.get(this.config.seedLocation) : null;
     if (target) {
@@ -238,16 +272,29 @@ export class OutbreakEngine {
       (acc, id) => acc + (this.tree.nodes.get(id)?.population ?? 0),
       0,
     );
-    let remaining = this.config.initialInfections;
-    for (const id of nycLeaves) {
+    const seedTotal = this.config.initialInfections;
+    const quotas = nycLeaves.map((id) => {
       const share = total > 0 ? (this.tree.nodes.get(id)?.population ?? 0) / total : 0;
-      const count = Math.round(this.config.initialInfections * share);
+      return { id, exact: seedTotal * share };
+    });
+    const counts = new Map(quotas.map((quota) => [quota.id, Math.floor(quota.exact)]));
+    let remaining = seedTotal - [...counts.values()].reduce((acc, count) => acc + count, 0);
+    const byRemainder = quotas
+      .slice()
+      .sort((a, b) => (b.exact % 1) - (a.exact % 1) || a.id.localeCompare(b.id));
+    for (const quota of byRemainder) {
+      if (remaining <= 0) break;
+      counts.set(quota.id, (counts.get(quota.id) ?? 0) + 1);
+      remaining -= 1;
+    }
+    for (const id of nycLeaves) {
       const state = this.patches.get(id);
       if (!state) continue;
+      const count = counts.get(id) ?? 0;
       const placed = Math.min(count, Math.max(0, state.s));
       state.i[0] += placed;
       state.s -= placed;
-      remaining -= placed;
+      remaining += count - placed;
     }
     if (remaining > 0 && nycLeaves.length > 0) {
       const largest = nycLeaves.reduce((best, id) =>
@@ -277,10 +324,6 @@ export class OutbreakEngine {
     this.config = { ...this.config, interventions: [...interventions] };
   }
 
-  setTrust(trust: number): void {
-    this.config = { ...this.config, trust: Math.max(0, Math.min(1, trust)) };
-  }
-
   setTrustReservoir(target: TrustTarget, value: number): void {
     const clamped = Math.max(0, Math.min(1, value));
     this.config =
@@ -297,7 +340,7 @@ export class OutbreakEngine {
     if (!this.config.panicBehavior) return 1;
     const deaths = this.aggregate("US").d;
     const population = this.tree.nodes.get("US")?.population ?? 1;
-    return 1 - Math.min(0.3, (deaths / population) * 300);
+    return 1 - Math.min(PANIC_CONTACT_CAP, (deaths / population) * PANIC_DEATH_SCALE);
   }
 
   /**
@@ -316,7 +359,12 @@ export class OutbreakEngine {
     });
   }
 
-  private effectiveParams(day: number): DiseaseParams {
+  eventCapacity(id: string, day: number): number {
+    const population = this.tree.nodes.get(id)?.population ?? 0;
+    return (this.effectiveParams(day).capacityPer100k * population) / 1e5;
+  }
+
+  private surgeParams(day: number): DiseaseParams {
     const surge = surgeOf({ ...this.config, interventions: this.interventions }, day);
     if (surge <= 0) return this.config.params;
     return {
@@ -325,12 +373,27 @@ export class OutbreakEngine {
     };
   }
 
-  private hospitalLoad(day: number): number {
+  private effectiveParams(day: number): DiseaseParams {
+    const params = this.surgeParams(day);
+    const scale = utilityCapacityMultiplier(this.utilitiesState);
+    if (scale === 1) return params;
+    return { ...params, capacityPer100k: params.capacityPer100k * scale };
+  }
+
+  private loadFor(params: DiseaseParams): number {
     const population = this.tree.nodes.get("US")?.population ?? 0;
     if (population <= 0) return 0;
-    const capacity = (this.effectiveParams(day).capacityPer100k * population) / 1e5;
+    const capacity = (params.capacityPer100k * population) / 1e5;
     const hospitalized = this.aggregate("US").h;
     return capacity > 0 ? hospitalized / capacity : hospitalized > 0 ? Number.POSITIVE_INFINITY : 0;
+  }
+
+  private rawHospitalLoad(day: number): number {
+    return this.loadFor(this.surgeParams(day));
+  }
+
+  private hospitalLoad(day: number): number {
+    return this.loadFor(this.effectiveParams(day));
   }
 
   /**
@@ -338,11 +401,11 @@ export class OutbreakEngine {
    * restrictions or a lockdown, which fatigues) with the voluntary scale and
    * any active arrival quarantine stacked multiplicatively on top.
    *
-   * Arrival quarantine applies at levels 0 and 1 only (international and
-   * interstate arrivals), never at level 2 (local commuting): local
-   * movement is covered by contact measures, so cutting it here would
-   * double-count. The travel exchange is two-way, so holding arrivals
-   * also slows the return leg at levels 0/1.
+   * Arrival quarantine and the Dark Zone cordon apply at levels 0 and 1
+   * only (international and interstate arrivals), never at level 2 (local
+   * commuting): local movement is covered by contact measures, so cutting
+   * it here would double-count. The travel exchange is two-way, so holding
+   * arrivals also slows the return leg at levels 0/1.
    */
   private travelScale(level: Level, voluntaryScale: number): number {
     const runConfig = { ...this.config, interventions: this.interventions };
@@ -351,12 +414,19 @@ export class OutbreakEngine {
     const quarantineScale = activeInterventions(runConfig, this.currentDay)
       .filter((entry) => entry.kind === "travelQuarantine")
       .reduce((scale, entry) => scale * arrivalQuarantineScaleFor(level, entry.strength), 1);
-    return travelScaleFor(level, strength) * voluntaryScale * quarantineScale;
+    const cordonScale = activeInterventions(runConfig, this.currentDay)
+      .filter((entry) => entry.kind === "darkZone")
+      .reduce((scale, entry) => scale * cordonTravelScaleFor(level, entry.strength), 1);
+    return travelScaleFor(level, strength) * voluntaryScale * quarantineScale * cordonScale;
   }
 
   step(): void {
     const day = this.currentDay;
-    const contactModifier = this.interventionModifier() * this.panicModifier();
+    this.stepUtilities(day);
+    const contactModifier =
+      this.interventionModifier() *
+      this.panicModifier() *
+      utilityContactMultiplier(this.utilitiesState);
     const cashFactor = this.cashPressureFactorFor(day);
     for (const leaf of this.tree.leaves) {
       const population = this.tree.nodes.get(leaf)?.population ?? 0;
@@ -413,6 +483,10 @@ export class OutbreakEngine {
 
   events(): readonly EventRecord[] {
     return this.records;
+  }
+
+  utilities(): UtilitiesReading {
+    return utilitiesReading(this.utilitiesState);
   }
 
   attribution(): Attribution[] {

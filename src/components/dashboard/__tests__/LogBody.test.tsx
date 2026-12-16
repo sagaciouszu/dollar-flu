@@ -11,7 +11,7 @@ beforeEach(() => {
     day: 0,
     playing: false,
     events: [],
-    directives: [],
+    resolutions: [],
     focusedEvent: null,
     dossierEvent: null,
   });
@@ -88,8 +88,9 @@ it("opens the dossier in one click", () => {
 it("renders an issued directive as its own row", () => {
   useSandbox.setState({
     events: [],
-    directives: [
+    resolutions: [
       {
+        kind: "order",
         key: "d1",
         directiveId: "deploy-guard",
         day: 0,
@@ -122,8 +123,9 @@ it("does not open a dossier from a directive row", () => {
         severity: "danger",
       },
     ],
-    directives: [
+    resolutions: [
       {
+        kind: "order",
         key: "d1",
         directiveId: "mask-up",
         day: 0,
@@ -168,7 +170,7 @@ it("offers a topic filter only when there is more than one topic", () => {
   };
   useSandbox.setState({
     events: [base],
-    directives: [],
+    resolutions: [],
     focusedEvent: null,
     dossierEvent: null,
   });
@@ -193,13 +195,36 @@ it("shows event stats in the transmission body", () => {
         stats: [{ label: "Cases", value: "42" }],
       },
     ],
-    directives: [],
+    resolutions: [],
     focusedEvent: null,
     dossierEvent: null,
   });
   render(<LogBody />);
   expect(screen.getByText(/Cases 42/)).toBeInTheDocument();
   expect(screen.getByText("T000")).toBeInTheDocument();
+});
+
+it("renders a document event in its own form in the log", () => {
+  useSandbox.setState({
+    events: [
+      {
+        id: "e-doc",
+        day: 0,
+        level: 2,
+        title: "Wall at 161st",
+        body: "ELEVEN BLOCKS DARK\nTHE DEPOT TOO",
+        severity: "warning",
+        voice: "human",
+        document: "graffiti",
+      },
+    ],
+    resolutions: [],
+    focusedEvent: null,
+    dossierEvent: null,
+  });
+  const { container } = render(<LogBody />);
+  expect(container.querySelector('[data-document="graffiti"]')).not.toBeNull();
+  expect(screen.getByText("ELEVEN BLOCKS DARK")).toBeInTheDocument();
 });
 
 it("keeps a long log bounded and virtualised", () => {

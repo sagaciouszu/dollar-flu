@@ -11,8 +11,10 @@ import { BriefingDialog } from "@/components/command/BriefingDialog";
 import { CommandShell } from "@/components/command/CommandShell";
 import { KeycapSheet } from "@/components/command/KeycapSheet";
 import { ArchiveOverlay } from "@/components/dashboard/ArchiveOverlay";
+import { AboutDialog } from "@/components/sandbox/AboutDialog";
 import { ControlsDialog } from "@/components/sandbox/ControlsDialog";
 import { ARCHIVE_ENTRIES } from "@/sim/model/archive";
+import type { EventRecord } from "@/sim/types";
 import { useSandbox } from "@/store/sandbox";
 
 const WIDTHS = [320, 600, 1008, 1280];
@@ -74,14 +76,14 @@ beforeEach(() => {
 it("keeps every shell zone inside each supported width", () => {
   const slots = {
     bar: <div>bar</div>,
-    forecast: <div>forecast</div>,
-    dossier: <div>dossier</div>,
-    decision: <div>decision</div>,
-    queue: <div>queue</div>,
-    log: <div>log</div>,
-    map: <div>map</div>,
-    status: <div>status</div>,
-    operations: <div>operations</div>,
+    ruler: <div>ruler</div>,
+    tray: <div>tray</div>,
+    gate: <div>gate</div>,
+    file: <div>file</div>,
+    orders: <div>orders</div>,
+    scope: <div>scope</div>,
+    instruments: <div>instruments</div>,
+    tape: <div>tape</div>,
     keys: <div>keys</div>,
   };
   for (const width of WIDTHS) {
@@ -92,10 +94,19 @@ it("keeps every shell zone inside each supported width", () => {
 });
 
 it("keeps the archive overlay inside a narrow viewport", () => {
+  const events: EventRecord[] = ARCHIVE_ENTRIES.map((entry) => ({
+    id: `archive-${entry.id}`,
+    day: 0,
+    level: 2,
+    title: entry.id,
+    body: "",
+    severity: "info",
+    archiveId: entry.id,
+  }));
   useSandbox.setState({
     archiveOpen: true,
-    archiveEntry: "GP-01-01",
-    archiveActivated: new Set(ARCHIVE_ENTRIES.map((entry) => entry.id)),
+    archiveEntry: "BNK-ANL-001",
+    events,
   });
   const { container } = render(<ArchiveOverlay />);
   const popup = screen.getByRole("dialog");
@@ -108,6 +119,15 @@ it("keeps the briefing inside a narrow viewport", () => {
   useSandbox.setState({ briefingOpen: true });
   const { container } = render(<BriefingDialog />);
   expect(screen.getByRole("dialog").className).toContain("w-[calc(100%-2rem)]");
+  lintWidths(container, 320);
+});
+
+it("keeps the about dialog inside a narrow viewport on both views", async () => {
+  const user = userEvent.setup();
+  const { container } = render(<AboutDialog open onOpenChange={() => {}} />);
+  expect(screen.getByRole("dialog").className).toContain("w-[calc(100%-2rem)]");
+  lintWidths(container, 320);
+  await user.click(screen.getByRole("tab", { name: /attribution/i }));
   lintWidths(container, 320);
 });
 

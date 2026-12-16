@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { CommandBar } from "@/components/command/CommandBar";
 import { CommandShell } from "@/components/command/CommandShell";
@@ -16,11 +16,14 @@ function shell() {
   return (
     <CommandShell
       bar={<div />}
-      forecast={<div />}
-      dossier={<aside aria-label="Dossier" />}
-      map={<main />}
-      status={<aside aria-label="Status" />}
-      operations={<div />}
+      ruler={<div />}
+      tray={<div />}
+      gate={<div />}
+      file={<div />}
+      orders={<div />}
+      scope={<div />}
+      instruments={<div />}
+      tape={<div />}
       keys={<div />}
     />
   );
@@ -66,29 +69,26 @@ beforeAll(() => {
 
 it("keeps the dossier present in the narrow layout", () => {
   render(shell());
-  expect(screen.getByRole("complementary", { name: /dossier/i })).toBeInTheDocument();
+  expect(screen.getByRole("complementary", { name: /instrument rail/i })).toBeInTheDocument();
 });
 
-it("selects a map pin with the keyboard", async () => {
+it("selects a region from the map index with the keyboard", async () => {
   useSandbox.setState({ selectedPatch: null });
   render(<MapStage />);
-  const pin = screen.getAllByRole("button", { name: /pin|marker|region/i })[0];
-  expect(pin).toHaveAttribute("aria-label");
-  // Region name + status + trend travel in the name, never colour alone.
-  expect(pin.getAttribute("aria-label")).toMatch(/nominal|alert|critical/i);
-  expect(pin.getAttribute("aria-label")).toMatch(/rising|steady|falling/i);
-  pin.focus();
+  const chip = within(screen.getByLabelText("Region index")).getAllByRole("button")[0];
+  chip.focus();
   await userEvent.keyboard("{Enter}");
   expect(useSandbox.getState().selectedPatch).not.toBeNull();
 });
 
-it("shows the same map detail on focus as on hover", () => {
+it("points the index at a region on focus, like hover", () => {
   render(<MapStage />);
-  const pin = screen.getAllByRole("button", { name: /pin/i })[0];
-  fireEvent.focus(pin);
-  expect(screen.getByText("Active")).toBeInTheDocument();
-  fireEvent.blur(pin);
-  expect(screen.queryByText("Active")).not.toBeInTheDocument();
+  const chip = within(screen.getByLabelText("Region index")).getAllByRole("button")[0];
+  const classes = () => new Set(chip.className.split(/\s+/));
+  fireEvent.focus(chip);
+  expect(classes().has("border-foreground/40")).toBe(true);
+  fireEvent.blur(chip);
+  expect(classes().has("border-foreground/40")).toBe(false);
 });
 
 it("honours reduced motion", () => {
@@ -97,13 +97,7 @@ it("honours reduced motion", () => {
   const guarded = [...css.matchAll(/@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n\}/g)]
     .map((match) => match[1])
     .join("\n");
-  for (const animation of [
-    "hotspot-pulse",
-    "travel-arc",
-    "map-scanline",
-    "reticle-ring",
-    "kit-anim",
-  ]) {
+  for (const animation of ["map-scanline", "kit-anim"]) {
     expect(guarded).toContain(animation);
   }
 });
@@ -132,9 +126,9 @@ it("wraps the order card instead of scrolling sideways", () => {
   render(<EventHero event={ORDER_EVENT} />);
   const card = screen.getByTestId("order-card");
   expect(card.className).toContain("min-w-0");
-  const order = screen.getByRole("button", { name: /surge hospital beds/i });
-  expect(order.className).toContain("whitespace-normal");
-  expect(order.className).not.toContain("whitespace-nowrap");
+  const order = card.querySelector('[data-order-id="surge-beds"]');
+  expect(order?.className).toContain("whitespace-normal");
+  expect(order?.className).not.toContain("whitespace-nowrap");
 });
 
 it("keeps the hold shortcut target in the order card", () => {
@@ -143,17 +137,16 @@ it("keeps the hold shortcut target in the order card", () => {
   expect(document.querySelector('[data-hold-id="order-lockdown"]')).not.toBeNull();
 });
 
-it("announces the condition once per change", () => {
+it("keeps the rail condition readout out of the live regions", () => {
   const { rerender } = render(<ConditionInstrument condition={CALM} />);
-  const live = screen.getByText("STABLE").closest("[aria-live]");
-  expect(live).toHaveAttribute("aria-live", "polite");
-  expect(live).toHaveAttribute("aria-atomic", "true");
-  // A re-render with the same condition keeps one live region and one word.
+  const word = screen.getByText("STABLE");
+  expect(word.closest("[aria-live]")).toBeNull();
+  // A re-render with the same condition keeps one word.
   rerender(<ConditionInstrument condition={CALM} />);
   expect(screen.getAllByText("STABLE")).toHaveLength(1);
-  // A change updates that same region in place instead of remounting it.
+  // A change updates that same node in place instead of remounting it.
   rerender(<ConditionInstrument condition={STRAINED} />);
-  expect(screen.getByText("STRAINED")).toBe(live);
+  expect(screen.getByText("STRAINED")).toBe(word);
 });
 
 it("keeps the bar condition readout visible while the map is focused", () => {
@@ -162,7 +155,8 @@ it("keeps the bar condition readout visible while the map is focused", () => {
   // Precise: no display-hiding utility, while overflow-hidden is allowed.
   expect(chip.className).not.toContain("min-[600px]:hidden");
   expect(chip.className).not.toContain("board:hidden");
-  expect(chip.querySelector("[aria-live='polite']")).not.toBeNull();
+  // The day beat owns announcements; the chip stays a static readout.
+  expect(chip.querySelector("[aria-live='polite']")).toBeNull();
 });
 
 it("hides the bar condition chip at the board breakpoint while the status rail is mounted", () => {
@@ -170,14 +164,19 @@ it("hides the bar condition chip at the board breakpoint while the status rail i
   expect(screen.getByTestId("condition-chip").className).toContain("min-[600px]:hidden");
 });
 
-it("puts the three-column board at the 1008px board breakpoint", () => {
+it("puts the two-column watch line at the 1008px board breakpoint", () => {
   // The breakpoint value only exists in the stylesheet; everything else is
   // asserted on what renders.
-  const css = readFileSync("src/index.css", "utf8");
+  const css = readFileSync("src/index.css", "utf8") + readFileSync("src/watch-line.css", "utf8");
   expect(css).toMatch(/--breakpoint-board:\s*1008px/);
   render(shell());
   const main = document.querySelector("main#main");
-  expect(main?.className).toContain("board:grid-cols-");
+  expect(main?.className).toContain("wl-deck");
+  // The deck's two columns are declared at the board breakpoint: the file
+  // column keeps the left, the decision rail the right.
+  expect(css).toMatch(
+    /@media \(min-width: 1008px\)[\s\S]*grid-template-columns: minmax\(0, 1fr\) 320px/,
+  );
   // The board is the only shape that moves: the rest of the app keeps lg.
   expect(main?.className).not.toMatch(/\blg:/);
 });

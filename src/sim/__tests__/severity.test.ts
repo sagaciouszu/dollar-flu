@@ -112,7 +112,7 @@ describe("strain accrual and detectors in the engine", () => {
   it("fires a protest when strain is high and government trust is low, costing trust", () => {
     // Start clear of the 60 threshold: strain now decays 0.25/day.
     const engine = makeEngine({ strain: 70, trustGovernment: 0.2 });
-    engine.runTo(16);
+    engine.runTo(18);
     const protests = engine.events().filter((e) => e.id === "protest");
     expect(protests.length).toBeGreaterThanOrEqual(1);
     expect(engine.configRef.trustGovernment).toBeLessThan(0.2);
@@ -128,9 +128,9 @@ describe("strain accrual and detectors in the engine", () => {
   });
 
   it("invalidates a legality-3 entry once per entry, costing trust", () => {
-    const doomed = entry({ restriction: 3, enforcement: 1, legality: 3, coverage: 1 });
+    const doomed = entry({ restriction: 3, enforcement: 1, legality: 3, coverage: 0 });
     const engine = makeEngine({ interventions: [doomed], trustGovernment: 0.5 });
-    engine.runTo(8);
+    engine.runTo(15);
     const court = engine.events().filter((e) => e.id === "court-invalidation");
     expect(court).toHaveLength(1);
     expect(court[0]?.repeatKey).toBe("court-invalidation:workplace:0");
@@ -139,15 +139,15 @@ describe("strain accrual and detectors in the engine", () => {
   });
 
   it("invalidates each legality-3 entry separately", () => {
-    const a = entry({ restriction: 3, enforcement: 1, legality: 3, coverage: 1 });
+    const a = entry({ restriction: 3, enforcement: 1, legality: 3, coverage: 0 });
     const b: Intervention = {
       kind: "schoolClosure",
       startDay: 1,
       strength: 1,
-      severity: { restriction: 3, enforcement: 1, legality: 3, coverage: 1 },
+      severity: { restriction: 3, enforcement: 1, legality: 3, coverage: 0 },
     };
     const engine = makeEngine({ interventions: [a, b], trustGovernment: 0.5 });
-    engine.runTo(8);
+    engine.runTo(16);
     const court = engine.events().filter((e) => e.id === "court-invalidation");
     expect(court).toHaveLength(2);
     expect(engine.configRef.trustGovernment).toBeCloseTo(0.4);

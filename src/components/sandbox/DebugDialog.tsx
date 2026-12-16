@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { Copy, Trash2 } from "@/components/shd/icons";
 import { StatusTag, TerminalDialog } from "@/components/shd/kit";
 import { Button } from "@/components/ui/button";
+import { copyText } from "@/lib/clipboard";
 import { type DebugLevel, debugLog } from "@/lib/debug-log";
 import type { StatusKind } from "@/lib/status";
 import { balanceRows } from "@/sim/model/balance";
@@ -41,10 +42,11 @@ export function DebugDialog({ open, onOpenChange }: DebugDialogProps) {
           size="xs"
           variant="outline"
           onClick={() => {
-            navigator.clipboard
-              .writeText(debugLog.toJSONL())
-              .then(() => toast.success("Debug log copied as JSONL"))
-              .catch(() => toast.error("Clipboard unavailable"));
+            void copyText(debugLog.toJSONL()).then((ok) =>
+              ok
+                ? toast.success("Debug log copied as JSONL")
+                : toast.error("Clipboard unavailable"),
+            );
           }}
         >
           <Copy aria-hidden="true" /> Copy JSONL
@@ -53,10 +55,11 @@ export function DebugDialog({ open, onOpenChange }: DebugDialogProps) {
           size="xs"
           variant="outline"
           onClick={() => {
-            navigator.clipboard
-              .writeText(JSON.stringify(balanceRows(), null, 2))
-              .then(() => toast.success("Balance table copied as JSON"))
-              .catch(() => toast.error("Clipboard unavailable"));
+            void copyText(JSON.stringify(balanceRows(), null, 2)).then((ok) =>
+              ok
+                ? toast.success("Balance table copied as JSON")
+                : toast.error("Clipboard unavailable"),
+            );
           }}
         >
           <Copy aria-hidden="true" /> Copy balance

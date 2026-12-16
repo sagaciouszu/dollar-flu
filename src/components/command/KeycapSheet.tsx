@@ -2,6 +2,7 @@ import { BracketButton, Keycap, TerminalDialog } from "@/components/shd/kit";
 import { eventKey } from "@/lib/event-key";
 import { keybindsFor } from "@/lib/keybinds";
 import { useSandbox } from "@/store/sandbox";
+import { useFileNav } from "./useFileNav";
 
 /**
  * The keycap sheet for widths where the footer is hidden: the same keybinds,
@@ -13,6 +14,8 @@ export function KeycapSheet({ mapFocused }: { mapFocused: boolean }) {
   const selected = useSandbox((s) => s.selectedPatch);
   const dossierEvent = useSandbox((s) => s.dossierEvent);
   const events = useSandbox((s) => s.events);
+  const runEnd = useSandbox((s) => s.runEnd);
+  const nav = useFileNav();
   const dossier = dossierEvent
     ? events.find((entry) => eventKey(entry) === dossierEvent)
     : undefined;
@@ -20,6 +23,8 @@ export function KeycapSheet({ mapFocused }: { mapFocused: boolean }) {
     mapFocused,
     selected,
     hasOrders: (dossier?.actions?.length ?? 0) > 0,
+    canRewind: runEnd !== null,
+    reviewing: nav.behind,
   });
   return (
     <>

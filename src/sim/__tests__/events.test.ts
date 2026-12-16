@@ -29,6 +29,13 @@ it("opens with the briefing on day 0", () => {
   expect(cluster?.day).toBe(2);
 });
 
+it("offers the Dark Zone declaration once the cordon water point has broken", () => {
+  const event = DEFAULT_EVENTS.find((def) => def.actions?.includes("declare-dark-zone"));
+  expect(event).toBeDefined();
+  expect(event?.requires).toContain("cordon-water");
+  expect(event?.archiveId).toBe("DRK-ANL-010");
+});
+
 it("offers the inoculation mandate once mass vaccination is under way", () => {
   const engine = makeEngine({
     interventions: [{ kind: "massVax", startDay: 0, strength: 1 }],
@@ -141,6 +148,18 @@ const beatDef: EventDef = {
 it("fires a scripted beat on its day regardless of state", () => {
   expect(evaluateEvents([beatDef], makeCtx({ day: 4 }), memory())).toHaveLength(0);
   expect(evaluateEvents([beatDef], makeCtx({ day: 5 }), memory())[0]?.id).toBe("beat");
+});
+
+it("carries a response deadline onto the event record", () => {
+  const urgent = { ...beatDef, deadlineDays: 3 };
+  const [record] = evaluateEvents([urgent], makeCtx({ day: 5 }), memory());
+  expect(record?.deadlineDays).toBe(3);
+});
+
+it("carries a document form onto the event record", () => {
+  const wall = { ...beatDef, voice: "human" as const, document: "graffiti" as const };
+  const [record] = evaluateEvents([wall], makeCtx({ day: 5 }), memory());
+  expect(record?.document).toBe("graffiti");
 });
 
 it("lets a condition fire a scripted beat early", () => {

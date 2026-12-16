@@ -22,6 +22,10 @@ export const STRAIN_DECAY_PER_DAY = 0.25;
 
 export const TRUST_DRIFT_PER_DAY = 0.0015;
 
+export const HOLD_TRUST_COST = 0.07;
+
+export const HOLD_STRAIN_COST = 3;
+
 export function strainPerDay(entry: Pick<Intervention, "severity">): number {
   const severity = entry.severity;
   if (!severity) return 0;

@@ -87,6 +87,26 @@ describe("new measure kinds", () => {
     expect(decodeShareCode(encodeShareCode(scenario))).toMatchObject(scenario);
   });
 
+  it("round-trips the Dark Zone order through a share code", () => {
+    const config = {
+      ...PRESETS.extrapolated,
+      interventions: [{ kind: "darkZone" as const, startDay: 0, strength: 1 }],
+      script: [
+        {
+          id: "dark-zone",
+          day: 30,
+          level: 2 as const,
+          title: "The line",
+          body: "Sealed.",
+          severity: "danger" as const,
+          actions: ["declare-dark-zone"] as DirectiveId[],
+        },
+      ],
+    };
+    const scenario = scenarioFromConfig("dark-zone", config);
+    expect(decodeShareCode(encodeShareCode(scenario))).toMatchObject(scenario);
+  });
+
   it("maps each directive to its headline rung effect exactly", () => {
     const headlines: Array<[string, string, number]> = [
       ["limit-gatherings", "gatheringLimit", 0.42],

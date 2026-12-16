@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { PATCH_META, POPULATION_ROWS } from "@/data/populations";
 import { BRANCHES, branchFor } from "@/data/threads";
-import { deliverDue, EMPTY_THREADS, recordChoice, type ThreadState } from "@/lib/threads";
+import {
+  deliverDue,
+  EMPTY_THREADS,
+  precludedIds,
+  recordChoice,
+  type ThreadState,
+} from "@/lib/threads";
 import { emptyEpi } from "@/sim/aggregate";
 import { type EventContext, type EventMemory, evaluateEvents } from "@/sim/events";
 import { DECISION_EVENTS } from "@/sim/events/decisions";
@@ -77,6 +83,12 @@ describe("decision chains", () => {
     }
   });
 
+  it("opens at least eight decisions in the endgame", () => {
+    const endgame = DECISION_EVENTS.filter((event) => (event.minDay ?? 0) >= 151);
+    expect(endgame.length).toBeGreaterThanOrEqual(8);
+    for (const event of endgame) expect(event.act, event.id).toBe(5);
+  });
+
   it("drops a later transmission once a rival path is chosen", () => {
     const dayOne = choose(EMPTY_THREADS, "hold-the-cordon", 10);
     const first = deliverDue(dayOne, 18);
@@ -85,6 +97,6 @@ describe("decision chains", () => {
     expect(later.delivered.map((entry) => entry.transmission.id)).not.toContain(
       "cordon-held-memorial",
     );
-    expect(later.state.precluded).toContain("cordon-held-memorial");
+    expect(precludedIds(later.state).has("cordon-held-memorial")).toBe(true);
   });
 });

@@ -55,7 +55,7 @@ describe("LensStrip", () => {
 
   it("cancels the comparison when the pointer leaves the chip", () => {
     const { onCompare } = setup();
-    const chip = screen.getByRole("button", { name: "CIVIL ORDER" });
+    const chip = screen.getByRole("button", { name: "UNREST" });
     fireEvent.pointerDown(chip);
     vi.advanceTimersByTime(HOLD_MS);
     fireEvent.pointerLeave(chip);

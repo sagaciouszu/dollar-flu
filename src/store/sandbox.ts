@@ -2,14 +2,23 @@ import { create } from "zustand";
 import { PATCH_META, POPULATION_ROWS } from "@/data/populations";
 import { branchFor } from "@/data/threads";
 import { firstIntro } from "@/lib/advisor";
-import { mergeArchiveUnlocks } from "@/lib/archive-unlocks";
 import { autoResponseStep, isDetected } from "@/lib/auto-response";
+import { resolveCastEvents, withCastDeaths } from "@/lib/cast";
 import { type ConditionInput, conditionOf } from "@/lib/condition";
+import { responseWindow } from "@/lib/deadline";
 import { debugLog } from "@/lib/debug-log";
 import { eventKey } from "@/lib/event-key";
 import { applyIntervention, removeIntervention } from "@/lib/interventions";
 import { inActZero } from "@/lib/pacing";
 import { levelForRegion } from "@/lib/regions";
+import {
+  RUMOUR_VERIFY_DAYS,
+  type RumourRecord,
+  rumourFor,
+  rumourId,
+  rumourOutcome,
+  rumourUnresolved,
+} from "@/lib/rumours";
 import { cloneConfig, newSeed, withFreshSeed } from "@/lib/run-identity";
 import { kpis } from "@/lib/series";
 import { loadAutoAdvance, loadInterruptBudget, saveAutoAdvance } from "@/lib/settings";
@@ -24,17 +33,19 @@ import {
   type ThreadState,
 } from "@/lib/threads";
 import { tierOf } from "@/lib/triage";
-import { endReasonFor, PROTECTED_THRESHOLD, type RunEndReason } from "@/lib/verdict";
+import { endReasonFor, immuneShareOf, PROTECTED_THRESHOLD, type RunEndReason } from "@/lib/verdict";
 import { activeOf, emptyEpi } from "@/sim/aggregate";
 import { surgedCapacityPer100k, surgeOf } from "@/sim/capacity";
 import { directiveById, directiveCost } from "@/sim/directives";
-import { epiTotal } from "@/sim/disease";
 import { OutbreakEngine } from "@/sim/engine";
 import { History } from "@/sim/history";
 import { activeKinds, HORIZON_DAYS } from "@/sim/interventions";
+import { type Cast, createCast } from "@/sim/model/cast";
 import { cashPressure, cashRelieved } from "@/sim/money";
 import { PRESETS, type PresetId } from "@/sim/presets";
 import { resolveTrust, type TrustTarget } from "@/sim/resources";
+import { HOLD_STRAIN_COST, HOLD_TRUST_COST } from "@/sim/severity";
+import { hourOf } from "@/sim/time";
 import { buildPatchTree } from "@/sim/tree";
 import type {
   AutoResponse,
@@ -47,23 +58,24 @@ import type {
   RunConfig,
   SeverityProfile,
 } from "@/sim/types";
+import type { UtilitiesReading } from "@/sim/utilities";
 
 export const PATCH_TREE = buildPatchTree(POPULATION_ROWS, PATCH_META);
 
 export type Speed = 1 | 4 | 16 | 64;
 
 /** What an unanswered event costs: government trust and social strain. */
-export const HOLD_TRUST_COST = 0.07;
-export const HOLD_STRAIN_COST = 3;
+export { HOLD_STRAIN_COST, HOLD_TRUST_COST };
 
 /** Measures that can never be lifted once enacted: the run keeps their scars. */
 export const PERMANENT_KINDS: ReadonlySet<InterventionKind> = new Set([
   "guardDeployment",
   "mandatoryVax",
+  "darkZone",
 ]);
 
-/** Which dossier-rail panel is showing. The log mounts here or on the board, never both. */
-export type RailTab = "dossier" | "inbox" | "log";
+/** Which browsing panel is showing in the rail. The log mounts here only. */
+export type RailTab = "inbox" | "log" | "archive";
 
 export interface ScenarioLike {
   config: RunConfig;
@@ -77,7 +89,7 @@ export interface SystemCallout {
 }
 
 const CALLOUT: Record<string, string> = {
-  stable: "Condition nominal.",
+  stable: "Condition stable.",
   strained: "Condition strained.",
   critical: "Condition critical.",
   imminent: "Collapse imminent.",
@@ -93,6 +105,7 @@ export interface StepCause {
 /** What one resolved day changed, read from the WORLD aggregate either side of the step. */
 export interface StepDelta {
   day: number;
+  hour: number;
   active: number;
   activeDelta: number;
   hospitalized: number;
@@ -116,29 +129,61 @@ export interface DirectiveRecord {
   trustTarget?: TrustTarget;
 }
 
+/** An order the player issued for an event. */
+export type OrderResolution = DirectiveRecord & { kind: "order" };
+
+/** A deliberate hold: no order, no measure, the event stops queueing. */
+export interface HoldResolution {
+  kind: "hold";
+  key: string;
+  eventId: string;
+  day: number;
+  label: string;
+}
+
+/** One event the player resolved, by an order or by a hold. */
+export type Resolution = OrderResolution | HoldResolution;
+
+/** Every event the player has resolved: the one handled set. */
+export function handledEventIds(resolutions: readonly Resolution[]): Set<string> {
+  return new Set(resolutions.map((entry) => entry.eventId));
+}
+
+/** Just the issued orders, in the shape the feed and the ledger read. */
+export function ordersOf(resolutions: readonly Resolution[]): OrderResolution[] {
+  return resolutions.filter((entry): entry is OrderResolution => entry.kind === "order");
+}
+
+/** The resolution recorded for an event, order or hold, if any. */
+export function resolutionOf(
+  resolutions: readonly Resolution[],
+  eventId: string,
+): Resolution | undefined {
+  return resolutions.find((entry) => entry.eventId === eventId);
+}
+
 interface RunState {
   config: RunConfig;
   /** The config the run started from; never mutated by the run. */
   initialConfig: RunConfig;
+  /** The run's cast, seeded once, with every death it has taken. */
+  cast: Cast;
   engine: OutbreakEngine;
   history: History;
   day: number;
   events: EventRecord[];
-  directives: DirectiveRecord[];
-  /** Events the player deliberately left unanswered; the inbox treats them as handled. */
-  heldEvents: ReadonlySet<string>;
-  /** Archive entries unlocked by events in this run; resets with the run. */
-  archiveActivated: ReadonlySet<string>;
+  /** Events the player resolved, by an order or a hold; the inbox treats them as handled. */
+  resolutions: Resolution[];
   /** Choice flags, scheduled follow-ups and open promises; resets with the run. */
   threads: ThreadState;
-  /** Follow-ups already delivered as events, merged after the engine's own. */
-  threadEvents: EventRecord[];
+  /** Unverified talk raised around hot regions, seeded from the run. */
+  rumours: RumourRecord[];
   /** The last resolved day's deltas for the post-step report; cleared by dismiss. */
   lastStep: StepDelta | null;
   /** New arrivals not yet read in the dossier, oldest first; the log keeps all. */
   arrivalQueue: EventRecord[];
-  /** The newest arrival, announced once by the transmission beat and then cleared. */
-  lastArrival: EventRecord | null;
+  /** Key of the newest arrival, announced once by the transmission beat and then cleared. */
+  lastArrivalKey: string | null;
   /** The last rung change, announced once in ISAC voice. */
   lastCallout: SystemCallout | null;
   /** Systems the desk voice has already introduced this run. */
@@ -149,12 +194,15 @@ interface RunState {
   verdictOpen: boolean;
   /** The run continues after a collapse; the verdict stays re-openable. */
   aftermath: boolean;
-  /** An early end (contained/protected) offered but not yet accepted. */
-  pendingEnd: RunEndReason | null;
+  /**
+   * An early end (contained/protected) offered but not yet accepted, or
+   * "dismissed" once the player declined it; null when no offer applies.
+   */
+  pendingEnd: RunEndReason | "dismissed" | null;
   /** First day WORLD active hit zero, or null while cases remain. */
   zeroActiveSince: number | null;
-  /** The player declined the pending offer; re-armed when the reason clears. */
-  pendingDismissed: boolean;
+  /** Event keys opened this run: the aging tray tells unread from read by it. */
+  openedEvents: Set<string>;
 }
 
 export interface SandboxState extends RunState {
@@ -175,8 +223,11 @@ export interface SandboxState extends RunState {
   focusEvent: (id: string | null) => void;
   /** Expanded intel dossier for an event; open pauses the run. */
   dossierEvent: string | null;
+  /** The order the ladder has selected: 1-3 select, Enter commits. */
+  selectedOrder: DirectiveId | null;
   openDossier: (id: string) => void;
   closeDossier: () => void;
+  selectOrder: (id: DirectiveId | null) => void;
   /** Archive overlay visibility/entry. UI-only: never part of a run config or share code. */
   archiveOpen: boolean;
   archiveEntry: string | null;
@@ -225,6 +276,8 @@ export interface SandboxState extends RunState {
   endRun: (reason: RunEndReason) => void;
   /** Close the run as abandoned and open the verdict. */
   abandonRun: () => void;
+  /** Reset the run to its start config in place, without a reload. */
+  rewind: () => void;
   /** Re-open the verdict after the run ended. */
   openVerdict: () => void;
   closeVerdict: () => void;
@@ -242,10 +295,24 @@ export interface SandboxState extends RunState {
   toggleIntervention: (kind: InterventionKind, startDay?: number) => void;
   issueDirective: (
     directiveId: DirectiveId,
-    source: { eventId: string; level: Level; patch?: PatchId },
+    source: {
+      eventId: string;
+      level: Level;
+      patch?: PatchId;
+      day?: number;
+      deadlineDays?: number;
+    },
   ) => boolean;
   /** Record a deliberate hold: no order, no state change, the event stops queueing. */
   holdEvent: (eventId: string) => void;
+  /** Raise the day's rumour for a patch from unverified talk, if none exists. */
+  raiseRumour: (patch: PatchId, activeShare: number, pressure: number) => void;
+  /** Act on a rumour: mark it and pay or bank its outcome. */
+  actOnRumour: (id: string) => void;
+  /** Ask for confirmation: the truth clears after RUMOUR_VERIFY_DAYS. */
+  verifyRumour: (id: string) => void;
+  /** Let a rumour go: the hot spot carries the risk. */
+  ignoreRumour: (id: string) => void;
   /** Record a branch's flag and schedule its follow-ups for this run. */
   recordThread: (branch: BranchDef, day: number, sourceEventId: string) => void;
   /** Buy an open promise more time: its deadline moves, the count does not. */
@@ -263,40 +330,52 @@ function freshRun(config: RunConfig): RunState {
   const history = new History(PATCH_TREE.leaves, HORIZON_DAYS + 1);
   history.record(0, engine.snapshot());
   const events = [...engine.events()];
-  const archiveActivated = new Set(
-    events.flatMap((event) => (event.archiveId ? [event.archiveId] : [])),
-  );
-  // The codex is cross-run: file the opening entries too, so a later run keeps them.
-  mergeArchiveUnlocks(archiveActivated);
   return {
     config,
     initialConfig: cloneConfig(config),
+    cast: createCast(config.seed),
     engine,
     history,
     day: 0,
     events,
-    directives: [],
-    heldEvents: new Set<string>(),
-    // Day-0 events are already in the run, so their archive links are active
-    // from the start; advanceOneDay grows the set from later arrivals.
-    archiveActivated,
+    resolutions: [],
     threads: EMPTY_THREADS,
-    threadEvents: [],
+    rumours: [],
     arrivalQueue: [],
-    lastArrival: null,
+    lastArrivalKey: null,
     lastCallout: null,
     introduced: new Set(),
+    openedEvents: new Set(),
     lastStep: null,
     runEnd: null,
     verdictOpen: false,
     aftermath: false,
     pendingEnd: null,
     zeroActiveSince: null,
-    pendingDismissed: false,
   };
 }
 
 const clampDay = (day: number): number => Math.max(0, Math.min(HORIZON_DAYS, Math.round(day)));
+
+const archiveSets = new WeakMap<readonly EventRecord[], ReadonlySet<string>>();
+
+/** The newest arrival, read back from the event log by key. */
+export function selectLastArrival(state: {
+  events: readonly EventRecord[];
+  lastArrivalKey: string | null;
+}): EventRecord | null {
+  if (state.lastArrivalKey === null) return null;
+  return state.events.find((event) => eventKey(event) === state.lastArrivalKey) ?? null;
+}
+
+/** Archive entries the event log has activated, memoised per log snapshot. */
+export function selectArchiveActivated(events: readonly EventRecord[]): ReadonlySet<string> {
+  const cached = archiveSets.get(events);
+  if (cached !== undefined) return cached;
+  const activated = new Set(events.flatMap((event) => (event.archiveId ? [event.archiveId] : [])));
+  archiveSets.set(events, activated);
+  return activated;
+}
 
 export const createSandboxStore = (options: { seed?: () => number } = {}) =>
   create<SandboxState>()((set, get) => {
@@ -348,11 +427,68 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
     const openInterrupt = (event: EventRecord): void => {
       // Never yank an open dossier away from the player.
       if (get().dossierEvent !== null) return;
-      set({ dossierEvent: eventKey(event), focusedEvent: eventKey(event) });
+      set({
+        dossierEvent: eventKey(event),
+        focusedEvent: eventKey(event),
+        selectedOrder: event.actions?.[0] ?? null,
+      });
       if (event.patch) {
         get().selectPatch(event.patch);
         get().setLevel(levelForRegion(event.patch));
       }
+    };
+    // The store config is the React bridge; the engine owns the live copy of
+    // the simulation fields. Every write goes through here, so the two cannot
+    // drift: only what changed is pushed, and engine-owned drift is kept.
+    const commitConfig = (next: RunConfig): void => {
+      const previous = get().config;
+      const { engine } = get();
+      if (next.interventions !== previous.interventions) {
+        engine.setInterventions(next.interventions);
+      }
+      if (next.params !== previous.params) engine.setParams(next.params);
+      if ((next.strain ?? 0) !== (previous.strain ?? 0)) engine.setStrain(next.strain ?? 0);
+      const government = resolveTrust(next, "contact");
+      if (government !== resolveTrust(previous, "contact")) {
+        engine.setTrustReservoir("government", government);
+      }
+      const medical = resolveTrust(next, "medical");
+      if (medical !== resolveTrust(previous, "medical")) {
+        engine.setTrustReservoir("publicHealth", medical);
+      }
+      set({ config: next });
+    };
+    // The one read back from the engine after a step: live fields the player
+    // never set, such as accrued strain and drifted trust.
+    const syncConfigFromEngine = (): void => {
+      const live = get().engine.configRef;
+      set({
+        config: {
+          ...get().config,
+          strain: live.strain,
+          trust: live.trust,
+          trustGovernment: live.trustGovernment,
+          trustPublicHealth: live.trustPublicHealth,
+          params: live.params,
+          interventions: live.interventions,
+        },
+      });
+    };
+    // A rumour's price lands on one trust reservoir and on strain, the same
+    // fields an order moves, so the instruments see it without a new channel.
+    const applyRumourOutcome = (outcome: ReturnType<typeof rumourOutcome>): void => {
+      const config = get().config;
+      const target = outcome.trustTarget === "government" ? "contact" : "medical";
+      const current = resolveTrust(config, target);
+      const trust = Math.max(0, Math.min(1, current + outcome.trust));
+      const strain = Math.max(0, (config.strain ?? 0) + outcome.strain);
+      commitConfig({
+        ...config,
+        ...(outcome.trustTarget === "government"
+          ? { trustGovernment: trust }
+          : { trustPublicHealth: trust }),
+        strain,
+      });
     };
     const advanceOneDay = (cause?: StepCause): void => {
       const { engine, history } = get();
@@ -366,18 +502,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
       // Strain (and any event-driven trust/invalidation) accrues in the
       // engine's run config; mirror just those live fields back so the store
       // config stays live without reverting store-only settings.
-      const live = engine.configRef;
-      set({
-        config: {
-          ...get().config,
-          strain: live.strain,
-          trust: live.trust,
-          trustGovernment: live.trustGovernment,
-          trustPublicHealth: live.trustPublicHealth,
-          params: live.params,
-          interventions: live.interventions,
-        },
-      });
+      syncConfigFromEngine();
       const snapshot = engine.snapshot();
       history.record(engine.day, snapshot);
       const worldAfter = snapshot.aggregates.get("WORLD") ?? emptyEpi();
@@ -386,12 +511,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
       // Branch follow-ups come due on the engine day: deliver each id once,
       // drop it from the pending list, and queue it beside the day's arrivals.
       const delivery = deliverDue(get().threads, engine.day);
-      const threadEvents = delivery.delivered.map((entry) => deliveredEvent(entry, engine.day));
-      const archiveActivated = new Set(get().archiveActivated);
-      for (const event of [...arrived, ...threadEvents]) {
-        if (event.archiveId) archiveActivated.add(event.archiveId);
-      }
-      mergeArchiveUnlocks(archiveActivated);
+      const followUps = delivery.delivered.map((entry) => deliveredEvent(entry, engine.day));
       for (const event of arrived) {
         debugLog.info("event", `${event.id}: ${event.title}`, {
           day: event.day,
@@ -406,13 +526,12 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
       const step = autoResponseStep(get().config, engine.day, snapshot, detectedDay);
       if (step) {
         const config = applyIntervention(get().config, step.kind, step.startDay, step.strength);
-        engine.setInterventions(config.interventions);
         debugLog.info("response", "auto-response enacted", {
           kind: step.kind,
           strength: step.strength,
           day: engine.day,
         });
-        set({ config });
+        commitConfig(config);
       }
       const input = conditionInput();
       const condition = conditionOf(input);
@@ -427,17 +546,20 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         ? null
         : firstIntro({ strain: input.strain, cash: input.cash }, get().introduced);
       const active = activeOf(worldAfter);
-      const freshArrivals = [...arrived, ...threadEvents];
-      const announced = freshArrivals[freshArrivals.length - 1] ?? null;
+      const freshArrivals = [...arrived, ...followUps].sort(
+        (a, b) => a.day - b.day || hourOf(a) - hourOf(b),
+      );
+      const cast = withCastDeaths(get().cast, freshArrivals);
+      const arrivals = resolveCastEvents(cast, freshArrivals);
+      const announced = arrivals[arrivals.length - 1] ?? null;
       set({
         day: engine.day,
-        events: [...engine.events(), ...get().threadEvents, ...threadEvents],
-        threadEvents: [...get().threadEvents, ...threadEvents],
+        cast,
+        events: [...get().events, ...arrivals],
         threads: delivery.state,
         detectedDay,
-        archiveActivated,
-        arrivalQueue: [...get().arrivalQueue, ...freshArrivals],
-        lastArrival: announced ?? get().lastArrival,
+        arrivalQueue: [...get().arrivalQueue, ...arrivals],
+        lastArrivalKey: announced ? eventKey(announced) : get().lastArrivalKey,
         ...(announced?.patch && get().dossierEvent === null
           ? { selectedPatch: announced.patch }
           : {}),
@@ -459,13 +581,14 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         introduced: intro ? new Set([...get().introduced, intro.id]) : get().introduced,
         lastStep: {
           day: engine.day,
+          hour: arrivals.length === 0 ? 0 : hourOf(arrivals[arrivals.length - 1]),
           active,
           activeDelta: active - activeOf(worldBefore),
           hospitalized: worldAfter.h,
           hospitalizedDelta: worldAfter.h - worldBefore.h,
           deaths: worldAfter.d,
           deathsDelta: worldAfter.d - worldBefore.d,
-          newEvents: arrived.length + threadEvents.length,
+          newEvents: arrived.length + followUps.length,
           ...(cause === undefined ? {} : { cause }),
         },
       });
@@ -473,14 +596,13 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
       // End states: zero-active runs are tracked from the day the world first
       // cleared, and the condition ladder decides collapse. The horizon opens
       // the verdict on its own; an early end is only offered as a banner.
-      const population = Math.max(1, epiTotal(worldAfter));
       const zeroActiveSince = active === 0 ? (get().zeroActiveSince ?? engine.day) : null;
       const reason = endReasonFor({
         day: engine.day,
         horizon: HORIZON_DAYS,
         active,
         zeroActiveSince,
-        immuneFraction: worldAfter.r / population,
+        immuneFraction: immuneShareOf(worldAfter),
         protectedThreshold: PROTECTED_THRESHOLD,
         collapsed: condition.id === "collapsed",
       });
@@ -496,16 +618,15 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
           end.playing = false;
         } else if (reason === "horizon" || engine.day >= HORIZON_DAYS) {
           // The horizon ends the run whatever early-end condition is also true:
-          // an offer must never hold the clock past day 720.
+          // an offer must never hold the clock past the horizon.
           end.runEnd = "horizon";
           end.verdictOpen = true;
           end.pendingEnd = null;
           end.playing = false;
         } else if (reason !== null) {
-          if (!get().pendingDismissed) end.pendingEnd = reason;
+          if (get().pendingEnd !== "dismissed") end.pendingEnd = reason;
         } else {
           end.pendingEnd = null;
-          end.pendingDismissed = false;
         }
       }
       set(end);
@@ -555,9 +676,10 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
       presetId: "canon",
       focusedEvent: null,
       dossierEvent: null,
+      selectedOrder: null,
       archiveOpen: false,
       archiveEntry: null,
-      railTab: "dossier",
+      railTab: "inbox",
       budgetRevision: 0,
       bumpBudget: () => set((state) => ({ budgetRevision: state.budgetRevision + 1 })),
       briefingOpen: false,
@@ -573,17 +695,18 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
           get().selectPatch(event.patch);
           get().setLevel(levelForRegion(event.patch));
         }
-        // Opening a dossier is also a navigation: the rail must show it,
-        // even when the player located it from the inbox, and an arrival that
-        // has been opened stops queueing.
+        // An arrival that has been opened stops queueing. The rail keeps
+        // browsing: opening a file never switches its tab.
         set({
           dossierEvent,
           focusedEvent: dossierEvent,
-          railTab: "dossier",
+          selectedOrder: event?.actions?.[0] ?? null,
+          openedEvents: new Set([...get().openedEvents, dossierEvent]),
           arrivalQueue: get().arrivalQueue.filter((entry) => eventKey(entry) !== dossierEvent),
         });
       },
-      closeDossier: () => set({ dossierEvent: null }),
+      closeDossier: () => set({ dossierEvent: null, selectedOrder: null }),
+      selectOrder: (selectedOrder) => set({ selectedOrder }),
       openArchive: (id) => {
         get().pause();
         set({ archiveOpen: true, ...(id === undefined ? {} : { archiveEntry: id }) });
@@ -600,6 +723,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
           playing: false,
           held: false,
           detectedDay: null,
+          selectedOrder: null,
           presetId: id,
         });
       },
@@ -610,7 +734,13 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
           interventions: config.interventions.length,
           initialInfections: config.initialInfections,
         });
-        set({ ...freshRun(config), playing: false, held: false, detectedDay: null });
+        set({
+          ...freshRun(config),
+          playing: false,
+          held: false,
+          detectedDay: null,
+          selectedOrder: null,
+        });
       },
       play: () => {
         debugLog.debug("playback", "play");
@@ -704,13 +834,31 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         set({ arrivalQueue: get().arrivalQueue.filter((entry) => eventKey(entry) !== key) });
         get().openDossier(key);
       },
-      dismissArrivals: () => set({ arrivalQueue: [], lastArrival: null }),
-      clearArrival: () => set({ lastArrival: null }),
+      dismissArrivals: () => set({ arrivalQueue: [], lastArrivalKey: null }),
+      clearArrival: () => set({ lastArrivalKey: null }),
       endRun: (reason) => {
         debugLog.info("run", "ended", { reason });
         set({ runEnd: reason, verdictOpen: true, pendingEnd: null, playing: false });
       },
       abandonRun: () => get().endRun("abandoned"),
+      rewind: () => {
+        debugLog.info("run", "rewound in place");
+        set({
+          ...freshRun(get().initialConfig),
+          playing: false,
+          held: false,
+          detectedDay: null,
+          verdictOpen: false,
+          aftermath: false,
+          pendingEnd: null,
+          dossierEvent: null,
+          selectedOrder: null,
+          lastStep: null,
+          lastCallout: null,
+          lastArrivalKey: null,
+          arrivalQueue: [],
+        });
+      },
       openVerdict: () => {
         // Only an ended run has a verdict to show; the menu hides the item
         // before then, and this guard keeps a stray call harmless.
@@ -724,7 +872,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         set({ verdictOpen: false, aftermath: true });
       },
       dismissPendingEnd: () => {
-        set({ pendingEnd: null, pendingDismissed: true });
+        set({ pendingEnd: "dismissed" });
         // An offer can be up on the last day (the clock cannot advance), so
         // declining it must land the horizon verdict rather than silence.
         if (get().runEnd === null && get().day >= HORIZON_DAYS) get().endRun("horizon");
@@ -744,7 +892,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         const { dossierEvent, events } = get();
         const entry =
           dossierEvent === null ? undefined : events.find((e) => eventKey(e) === dossierEvent);
-        if (entry && target < entry.day) set({ dossierEvent: null });
+        if (entry && target < entry.day) set({ dossierEvent: null, selectedOrder: null });
       },
       advanceDays: (days) => advance(days),
       updateConfig: (partial) => {
@@ -763,6 +911,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
           playing: false,
           held: false,
           detectedDay: null,
+          selectedOrder: null,
           presetId: null,
         });
       },
@@ -779,8 +928,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
           entry.endDay,
           entry.severity,
         );
-        get().engine.setInterventions(next.interventions);
-        set({ config: next });
+        commitConfig(next);
       },
       setLevel: (level) => {
         debugLog.debug("view", "level", { level });
@@ -796,7 +944,14 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
           ...config,
           params: { ...config.params, [key]: value },
         };
-        set({ ...freshRun(next), playing: false, held: false, detectedDay: null, presetId: null });
+        set({
+          ...freshRun(next),
+          playing: false,
+          held: false,
+          detectedDay: null,
+          selectedOrder: null,
+          presetId: null,
+        });
       },
       toggleIntervention: (kind, startDay) => {
         // A permanent measure is a one-way door: no toggle can undo it.
@@ -820,16 +975,24 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         const next = live
           ? removeIntervention(config, kind, from)
           : applyIntervention(config, kind, from, 0.7, endDay, rememberedSeverity.get(kind));
-        get().engine.setInterventions(next.interventions);
-        set({ config: next });
+        commitConfig(next);
       },
       issueDirective: (directiveId, source) => {
-        const { engine, config, directives } = get();
+        const { engine, config, resolutions } = get();
+        // The world level is intelligence only: a world-level event carries no
+        // order, and no order can be issued for it.
+        if (source.level === 0) return false;
         // Reviewing a past day: the live run has moved on, so the order would
         // land in the wrong place. Refuse and let the caller explain why.
         if (get().day < engine.day) return false;
+        // A past response window refuses the order the same way a past day does.
+        if (
+          source.day !== undefined &&
+          responseWindow(source.day, source.deadlineDays, engine.day)?.closed
+        )
+          return false;
         // One decision per event: the choice is the game, so it cannot be redone.
-        if (directives.some((entry) => entry.eventId === source.eventId)) return false;
+        if (resolutions.some((entry) => entry.eventId === source.eventId)) return false;
         const day = engine.day;
         const directive = directiveById(directiveId);
         const { kind, strength, days } = directive.intervention;
@@ -854,17 +1017,15 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
             : trustTarget === "government"
               ? { ...next, trustGovernment: trust }
               : { ...next, trustPublicHealth: trust };
-        engine.setInterventions(withCost.interventions);
-        if (trust !== current) engine.setTrustReservoir(trustTarget, trust);
         // Some orders also move strain: reassurance eases it, enforcement adds it.
         const strainBefore = withCost.strain ?? 0;
         const strainAfter = Math.max(0, strainBefore + (cost.strain ?? 0));
-        if (strainAfter !== strainBefore) engine.setStrain(strainAfter);
         const priced =
           strainAfter === strainBefore ? withCost : { ...withCost, strain: strainAfter };
         debugLog.info("response", "directive issued", { directiveId, patch: source.patch });
-        const record: DirectiveRecord = {
-          key: `${directiveId}-${day}-${directives.length}`,
+        const record: OrderResolution = {
+          kind: "order",
+          key: `${directiveId}-${day}-${resolutions.length}`,
           directiveId,
           day,
           level: source.level,
@@ -873,7 +1034,8 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
           eventId: source.eventId,
           trustTarget,
         };
-        set({ config: priced, directives: [...directives, record] });
+        commitConfig(priced);
+        set({ resolutions: [...resolutions, record], selectedOrder: null });
         const branch = branchFor(directiveId);
         if (branch) get().recordThread(branch, day, source.eventId);
         get().resolveAfterDecision({ kind: "order", label: directive.label });
@@ -905,7 +1067,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
       },
       setAutoResponse: (autoResponse) => {
         debugLog.info("response", "auto-response mode", { autoResponse });
-        set({ config: { ...get().config, autoResponse } });
+        commitConfig({ ...get().config, autoResponse });
       },
       loadScenario: (scenario) => {
         debugLog.info("scenario", "loaded", { seed: scenario.config.seed });
@@ -914,29 +1076,80 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
           playing: false,
           held: false,
           detectedDay: null,
+          selectedOrder: null,
           presetId: null,
         });
       },
       holdEvent: (eventId) => {
-        // A hold is recorded once: repeating it must not charge twice or step a second day.
-        if (get().heldEvents.has(eventId)) return;
-        const held = new Set(get().heldEvents);
-        held.add(eventId);
-        const { engine, config } = get();
+        // One decision per event: a hold is recorded once and cannot follow an order.
+        if (resolutionOf(get().resolutions, eventId) !== undefined) return;
+        const { engine, config, resolutions } = get();
         // Holding is a decision with a price: doing nothing erodes the
         // government's standing and adds social strain, which is what later
         // turns into unrest. It is not a free skip.
         const current = resolveTrust(config, "contact");
         const trust = Math.max(0, current - HOLD_TRUST_COST);
         const strain = (config.strain ?? 0) + HOLD_STRAIN_COST;
-        if (trust !== current) engine.setTrustReservoir("government", trust);
-        engine.setStrain(strain);
         debugLog.info("response", "event held", { eventId, trust, strain });
         set({
-          heldEvents: held,
-          config: { ...config, trustGovernment: trust, strain },
+          resolutions: [
+            ...resolutions,
+            {
+              kind: "hold",
+              key: `hold-${eventId}-${resolutions.length}`,
+              eventId,
+              day: engine.day,
+              label: "HELD",
+            },
+          ],
+          selectedOrder: null,
         });
-        get().resolveAfterDecision({ kind: "hold", label: "NO ORDER" });
+        commitConfig({ ...config, trustGovernment: trust, strain });
+        get().resolveAfterDecision({ kind: "hold", label: "HELD" });
+      },
+      raiseRumour: (patch, activeShare, pressure) => {
+        const { rumours, day, config } = get();
+        const id = rumourId(patch, day);
+        if (rumours.some((entry) => entry.id === id)) return;
+        const raised = rumourFor({ seed: config.seed, patch, day, activeShare, pressure });
+        if (!raised) return;
+        debugLog.info("response", "rumour raised", { patch, day });
+        set({ rumours: [...rumours, raised] });
+      },
+      actOnRumour: (id) => {
+        const record = get().rumours.find((entry) => entry.id === id);
+        if (!record || !rumourUnresolved(record)) return;
+        const outcome = rumourOutcome(record.truth, "act");
+        debugLog.info("response", "rumour acted on", { id, outcome: outcome.id });
+        applyRumourOutcome(outcome);
+        set({
+          rumours: get().rumours.map((entry) =>
+            entry.id === id ? { ...entry, status: "acted", outcome: outcome.id } : entry,
+          ),
+        });
+      },
+      verifyRumour: (id) => {
+        const record = get().rumours.find((entry) => entry.id === id);
+        if (record?.status !== "open") return;
+        const verifyDay = get().day + RUMOUR_VERIFY_DAYS;
+        debugLog.info("response", "rumour verification requested", { id, verifyDay });
+        set({
+          rumours: get().rumours.map((entry) =>
+            entry.id === id ? { ...entry, status: "verifying", verifyDay } : entry,
+          ),
+        });
+      },
+      ignoreRumour: (id) => {
+        const record = get().rumours.find((entry) => entry.id === id);
+        if (!record || !rumourUnresolved(record)) return;
+        const outcome = rumourOutcome(record.truth, "ignore");
+        debugLog.info("response", "rumour ignored", { id, outcome: outcome.id });
+        applyRumourOutcome(outcome);
+        set({
+          rumours: get().rumours.map((entry) =>
+            entry.id === id ? { ...entry, status: "ignored", outcome: outcome.id } : entry,
+          ),
+        });
       },
       setCompare: (a, b) => {
         debugLog.info("compare", "runs set", { a: a.seed, b: b.seed });
@@ -948,12 +1161,33 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
 
 export const useSandbox = createSandboxStore();
 
+/** The run's activated archive entries, derived from the one event log. */
+export function useArchiveActivated(): ReadonlySet<string> {
+  return useSandbox((state) => selectArchiveActivated(state.events));
+}
+
+/** The newest arrival, derived from the one event log. */
+export function useLastArrival(): EventRecord | null {
+  return useSandbox(selectLastArrival);
+}
+
 /**
- * Bed capacity per 100k after hospital-surge measures, straight from the store
- * so every readout uses the same number as the engine.
+ * The utilities ladder at the run's current day: integrity, pressure, the
+ * named cause and the failure multipliers, read from the engine.
+ */
+export function useUtilities(): UtilitiesReading {
+  const engine = useSandbox((s) => s.engine);
+  useSandbox((s) => s.day);
+  return engine.utilities();
+}
+
+/**
+ * Bed capacity per 100k after hospital-surge measures and utility failures,
+ * straight from the store so every readout uses the same number as the engine.
  */
 export function useCapacityPer100k(): number {
   const config = useSandbox((s) => s.config);
   const day = useSandbox((s) => s.day);
-  return surgedCapacityPer100k(config.params, surgeOf(config, day));
+  const utilities = useUtilities();
+  return surgedCapacityPer100k(config.params, surgeOf(config, day)) * utilities.capacityMultiplier;
 }

@@ -9,6 +9,7 @@ import {
   hasFlag,
   MAX_RENEGOTIATIONS,
   pickVariant,
+  precludedIds,
   RENEGOTIATION_DAYS,
   recordChoice,
   renegotiatePromise,
@@ -105,7 +106,7 @@ it("resolves a precluded transmission instead of leaving it pending", () => {
   const result = deliverDue(state, 5);
   expect(result.delivered).toHaveLength(0);
   expect(result.state.scheduled).toHaveLength(0);
-  expect(result.state.precluded).toEqual(["excluded"]);
+  expect([...precludedIds(result.state)]).toEqual(["excluded"]);
 });
 
 it("delivers an excluded variant once the excluding flag has lapsed", () => {
@@ -129,7 +130,7 @@ it("delivers an excluded variant once the excluding flag has lapsed", () => {
   });
   const result = deliverDue(state, 8);
   expect(result.delivered.map((entry) => entry.transmission.id)).toEqual(["after-lapse"]);
-  expect(result.state.precluded).toEqual([]);
+  expect(precludedIds(result.state).size).toBe(0);
 });
 
 it("names the choice that caused a delivered follow-up", () => {

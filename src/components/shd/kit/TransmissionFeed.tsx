@@ -2,7 +2,9 @@ import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { type ReactNode, useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
+import type { EventDocumentKind } from "@/sim/model/documents";
 import type { EventSeverity, Level } from "@/sim/types";
+import { DocumentBody } from "./DocumentBody";
 
 export interface TransmissionFeedEntry {
   key: string;
@@ -10,6 +12,8 @@ export interface TransmissionFeedEntry {
   severity: EventSeverity;
   title: string;
   body: string;
+  document?: EventDocumentKind;
+  stats?: string;
   /** The in-world source or the choice that caused this entry, on its own line. */
   attribution?: string;
   level: Level;
@@ -74,7 +78,7 @@ function TransmissionRow({
       <span aria-hidden="true" className={cn("shrink-0 pt-0.5 text-xs", meta.text)}>
         {meta.glyph}
       </span>
-      <span className="flex min-w-0 flex-col gap-0.5">
+      <div className="flex min-w-0 flex-col gap-0.5">
         <span className="sr-only">{entry.severity}</span>
         {onOpen && entry.kind !== "directive" ? (
           <ButtonPrimitive
@@ -90,13 +94,20 @@ function TransmissionRow({
         ) : (
           <span className={titleClass}>{entry.title}</span>
         )}
-        {entry.body ? <span className="text-sm text-muted-foreground">{entry.body}</span> : null}
+        {entry.document ? (
+          <DocumentBody kind={entry.document} text={entry.body} />
+        ) : entry.body ? (
+          <span className="text-sm text-muted-foreground">{entry.body}</span>
+        ) : null}
+        {entry.stats ? (
+          <span className="font-data text-xs text-muted-foreground">{entry.stats}</span>
+        ) : null}
         {entry.attribution ? (
           <span className="font-data text-xs uppercase tracking-widest text-muted-foreground">
             {entry.attribution}
           </span>
         ) : null}
-      </span>
+      </div>
     </>
   );
 }

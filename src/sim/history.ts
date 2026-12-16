@@ -1,4 +1,5 @@
 import { AGGREGATE_IDS } from "@/sim/aggregate";
+import { HORIZON_DAYS } from "@/sim/interventions";
 import type { PatchEpi, PatchId, Snapshot } from "@/sim/types";
 
 const FIELDS = 10; // s, e0-e2, i0-i2, h, r, d
@@ -30,7 +31,7 @@ function readEpi(source: Float64Array, offset: number): PatchEpi {
 /**
  * Bounded per-day snapshot store for timeline scrubbing and charts.
  * Frames are columnar Float64Arrays (~20 KB/day for the full tree), so a
- * 720-day run costs tens of MB at worst, not hundreds. Old frames are
+ * year-long run costs tens of MB at worst, not hundreds. Old frames are
  * dropped once maxDays is exceeded.
  */
 export class History {
@@ -39,7 +40,7 @@ export class History {
   private readonly frames = new Map<number, Float64Array>();
   private order: number[] = [];
 
-  constructor(leafIds: PatchId[], maxDays = 720) {
+  constructor(leafIds: PatchId[], maxDays = HORIZON_DAYS) {
     this.leafIds = leafIds;
     this.maxDays = maxDays;
   }

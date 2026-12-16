@@ -22,6 +22,10 @@ export interface MapLensDef {
   title: string;
   /** Legend stops, low to high. */
   stops: ReadonlyArray<MapLensStop>;
+  /** Value from which a patch is critical: the map adds a ring, the legend keys it. */
+  criticalAt?: number;
+  /** The critical threshold as the legend writes it, with its unit. */
+  criticalLabel?: string;
 }
 
 export const MAP_LENSES: ReadonlyArray<MapLensDef> = [
@@ -31,10 +35,14 @@ export const MAP_LENSES: ReadonlyArray<MapLensDef> = [
     title: "Active per 100k",
     stops: [
       { label: "0", value: 0 },
+      { label: "10", value: 10 },
       { label: "100", value: 100 },
       { label: "1k", value: 1_000 },
+      { label: "5k", value: 5_000 },
       { label: "10k+", value: 10_000 },
     ],
+    criticalAt: 5_000,
+    criticalLabel: "5k/100k",
   },
   {
     id: "capacity",
@@ -46,10 +54,12 @@ export const MAP_LENSES: ReadonlyArray<MapLensDef> = [
       { label: "100%", value: 1 },
       { label: "150%+", value: 1.5 },
     ],
+    criticalAt: 1,
+    criticalLabel: "100%",
   },
   {
     id: "compliance",
-    label: "COMPLIANCE",
+    label: "TRUST",
     title: "Government trust",
     stops: [
       { label: "0%", value: 0 },
@@ -59,7 +69,7 @@ export const MAP_LENSES: ReadonlyArray<MapLensDef> = [
   },
   {
     id: "unrest",
-    label: "CIVIL ORDER",
+    label: "UNREST",
     title: "Unrest",
     stops: [
       { label: "calm", value: 0 },
@@ -67,11 +77,13 @@ export const MAP_LENSES: ReadonlyArray<MapLensDef> = [
       { label: "protest", value: 0.55 },
       { label: "riot", value: 0.75 },
     ],
+    criticalAt: 0.55,
+    criticalLabel: "protest",
   },
   {
     id: "vaccine",
-    label: "VACCINE",
-    title: "World recovered",
+    label: "IMMUNITY",
+    title: "Immune share",
     stops: [
       { label: "0%", value: 0 },
       { label: "50%", value: 0.5 },

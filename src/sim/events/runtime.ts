@@ -1,7 +1,10 @@
 import { unrestOf } from "@/lib/unrest";
 import { activeOf } from "@/sim/aggregate";
+import type { CastDeathDecl, CastVoiceId } from "@/sim/model/cast";
+import type { EventDocumentKind } from "@/sim/model/documents";
 import { type CashPressure, cashPressure, cashRelieved } from "@/sim/money";
 import { DEFAULT_TRUST } from "@/sim/resources";
+import { hourOf } from "@/sim/time";
 import type {
   ActId,
   DirectiveId,
@@ -18,6 +21,7 @@ import type {
   PatchId,
   PatchTree,
 } from "@/sim/types";
+import type { UtilitiesReading } from "@/sim/utilities";
 
 export interface EventContext {
   day: number;
@@ -27,6 +31,7 @@ export interface EventContext {
   rt?: (id: PatchId) => number;
   interventions: ReadonlySet<InterventionKind>;
   strain?: number;
+  utilities?: UtilitiesReading;
   trustGovernment?: number;
   trustPublicHealth?: number;
   entries?: Intervention[];
@@ -39,6 +44,7 @@ export interface EventContext {
 
 export interface EventDef {
   id: string;
+  hour?: number;
   level: Level;
   patch?: PatchId;
   poi?: string;
@@ -56,6 +62,7 @@ export interface EventDef {
   topic?: string;
   chapter?: string;
   archiveId?: string;
+  deadlineDays?: number;
   related?: string[];
   actions?: DirectiveId[];
   effects?: EventEffects;
@@ -65,6 +72,9 @@ export interface EventDef {
   act?: ActId;
   voice?: EventVoice;
   attribution?: string;
+  document?: EventDocumentKind;
+  castVoice?: CastVoiceId;
+  castDeath?: CastDeathDecl;
 }
 
 export const ACT_LABELS: Record<ActId, string> = {
@@ -106,10 +116,12 @@ export function evaluateEvents(
   let spent = 0;
   let cashSeen = false;
   for (const def of defs) {
+    const actions = def.level === 0 ? undefined : def.actions;
     const exempt =
       def.instances !== undefined ||
       def.cashTransition !== undefined ||
-      def.effects?.measure !== undefined;
+      def.effects?.measure !== undefined ||
+      def.atDay !== undefined;
     if (!exempt && spent >= budget) continue;
     if (def.minDay !== undefined && ctx.day < def.minDay) continue;
     if (def.cashTransition !== undefined) {
@@ -123,6 +135,7 @@ export function evaluateEvents(
       out.push({
         id: def.id,
         day: ctx.day,
+        hour: hourOf(def),
         level: def.level,
         patch: def.patch,
         poi: def.poi,
@@ -136,12 +149,16 @@ export function evaluateEvents(
         topic: def.topic,
         chapter: def.chapter,
         archiveId: def.archiveId,
+        deadlineDays: def.deadlineDays,
         related: def.related,
-        actions: def.actions,
+        actions,
         effects: def.effects,
         act: def.act,
         voice: def.voice,
         attribution: def.attribution,
+        document: def.document,
+        castVoice: def.castVoice,
+        castDeath: def.castDeath,
       });
       spent += 1;
       continue;
@@ -169,6 +186,7 @@ export function evaluateEvents(
           out.push({
             id: def.id,
             day: ctx.day,
+            hour: hourOf(def),
             level: def.level,
             patch: def.patch,
             poi: def.poi,
@@ -182,12 +200,16 @@ export function evaluateEvents(
             topic: def.topic,
             chapter: def.chapter,
             archiveId: def.archiveId,
+            deadlineDays: def.deadlineDays,
             related: def.related,
-            actions: def.actions,
+            actions,
             effects: def.effects,
             act: def.act,
             voice: def.voice,
             attribution: def.attribution,
+            document: def.document,
+            castVoice: def.castVoice,
+            castDeath: def.castDeath,
             instanceKey: key,
             invalidatesInstance: def.invalidatesInstance,
           });
@@ -206,6 +228,7 @@ export function evaluateEvents(
     out.push({
       id: def.id,
       day: ctx.day,
+      hour: hourOf(def),
       level: def.level,
       patch: def.patch,
       poi: def.poi,
@@ -219,16 +242,21 @@ export function evaluateEvents(
       topic: def.topic,
       chapter: def.chapter,
       archiveId: def.archiveId,
+      deadlineDays: def.deadlineDays,
       related: def.related,
-      actions: def.actions,
+      actions,
       effects: def.effects,
       act: def.act,
       voice: def.voice,
       attribution: def.attribution,
+      document: def.document,
+      castVoice: def.castVoice,
+      castDeath: def.castDeath,
     });
   }
   if (currentRegime !== undefined && (cashSeen || spent < budget))
     memory.cashPressure = currentRegime;
+  out.sort((a, b) => hourOf(a) - hourOf(b));
   return out;
 }
 

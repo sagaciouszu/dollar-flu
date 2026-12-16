@@ -7,6 +7,8 @@ import {
   arrivalQuarantineScale,
   arrivalQuarantineScaleFor,
   buildTravelMatrix,
+  cordonTravelScale,
+  cordonTravelScaleFor,
   gravityWeight,
   TRAVEL_CALIBRATION,
   TRAVEL_REDUCTION_CAPS,
@@ -25,6 +27,17 @@ it("builds a symmetric matrix", () => {
   const pair = m.get("US")?.get("GB");
   expect(pair).toBeGreaterThan(0);
   expect(m.get("GB")?.get("US")).toBeCloseTo(pair!, 6);
+});
+
+it("caps routes per node", () => {
+  const t = tree();
+  const m = buildTravelMatrix(t, 0, patchCentroids(t), {
+    totalDailyTravelers: 1_000_000,
+    maxRoutesPerNode: 2,
+  });
+  for (const [id, row] of m) {
+    expect([...row.values()].filter((flow) => flow > 0).length, id).toBeLessThanOrEqual(2);
+  }
 });
 
 it("travel conserves every compartment", () => {
@@ -164,6 +177,14 @@ describe("travel split", () => {
     expect(arrivalQuarantineScaleFor(1, 0.5)).toBeCloseTo(0.6, 12);
     expect(arrivalQuarantineScaleFor(2, 0.5)).toBe(1);
     expect(arrivalQuarantineScaleFor(2, 0)).toBe(1);
+  });
+
+  it("seals travel under the Dark Zone cordon at levels 0 and 1", () => {
+    expect(cordonTravelScale(0)).toBe(1);
+    expect(cordonTravelScale(1)).toBeCloseTo(0.1, 12);
+    expect(cordonTravelScaleFor(0, 1)).toBeCloseTo(0.1, 12);
+    expect(cordonTravelScaleFor(1, 1)).toBeCloseTo(0.1, 12);
+    expect(cordonTravelScaleFor(2, 1)).toBe(1);
   });
 });
 

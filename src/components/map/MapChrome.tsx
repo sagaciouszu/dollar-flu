@@ -1,12 +1,14 @@
-import type { ReactNode, RefObject } from "react";
+import { type ReactNode, type RefObject, useLayoutEffect, useRef } from "react";
 import { useSituationReadout } from "@/components/command/ConditionInstrument";
 import { SectionHeading } from "@/components/dashboard/SectionHeading";
 import { LensStrip } from "@/components/map/LensStrip";
 import { lensCompareEnabled } from "@/components/map/lens-compare-flag";
 import { MAP_LENSES, type MapLens } from "@/components/map/lenses";
 import { MapLegend } from "@/components/map/MapLegend";
+import { RegionDetail } from "@/components/map/RegionDetail";
 import { RegionIndexStrip } from "@/components/map/RegionIndexStrip";
 import { type RegionIndexEntry, topRegions } from "@/components/map/region-index";
+import { tooltipPosition } from "@/components/map/tooltip-position";
 import { LEVEL_LABELS, type MapData } from "@/components/map/useMapData";
 import { Map as MapIcon, Maximize, Minimize, Minus, Plus, Scan } from "@/components/shd/icons";
 import { FrameHeader, FramePanel, Keycap, StatusTag, TabStrip } from "@/components/shd/kit";
@@ -52,7 +54,13 @@ export interface MapChromeProps {
   highlightedRegion?: PatchId | null;
   onRegionHover?: (id: PatchId | null) => void;
   onSelectRegion?: (id: PatchId) => void;
+  /** The region whose detail is open, and the switch that closes it. */
+  selectedRegion?: PatchId | null;
+  detailOpen?: boolean;
+  onCloseDetail?: () => void;
   alert?: ReactNode;
+  /** Decision mode: the scope is a glance, so the chrome compacts to the field. */
+  compact?: boolean;
   children: ReactNode;
 }
 
@@ -67,7 +75,7 @@ export function cashCue(cash: CashPressure): CashCue | null {
   return { status: cash === "run" ? "critical" : "alert", label: "CASH: " + cash.toUpperCase() };
 }
 
-/** Map chrome only: header, level tabs, zoom controls, tooltip, legend and focus title. The SVG arrives as children. */
+/** Map chrome only: header, level tabs, zoom controls, tooltip, legend and focus title. The map field arrives as children. */
 export function MapChrome({
   level,
   onLevelChange,
@@ -96,7 +104,11 @@ export function MapChrome({
   highlightedRegion = null,
   onRegionHover,
   onSelectRegion,
+  selectedRegion = null,
+  detailOpen = false,
+  onCloseDetail,
   alert,
+  compact = false,
   children,
 }: MapChromeProps) {
   const {
@@ -133,16 +145,54 @@ export function MapChrome({
   // Hospital load state for the readout tag: glyph plus word, never colour alone.
   const hoveredStatus =
     hovered && hoveredCapacity > 0 ? statusOfLoad(hovered.state.h / hoveredCapacity) : null;
+  // The readout is clamped with its real size: the first paint uses the
+  // nominal box, then the layout effect measures the rendered tooltip.
+  const tooltipRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const element = tooltipRef.current;
+    if (!element || !hover) return;
+    const at = tooltipPosition(
+      hover,
+      {
+        width: containerRef.current?.clientWidth ?? 640,
+        height: containerRef.current?.clientHeight ?? 380,
+      },
+      { width: element.offsetWidth || 220, height: element.offsetHeight || 170 },
+    );
+    element.style.left = `${at.left}px`;
+    element.style.top = `${at.top}px`;
+  }, [hover, containerRef]);
+  const tooltipAt = hover
+    ? tooltipPosition(
+        hover,
+        {
+          width: containerRef.current?.clientWidth ?? 640,
+          height: containerRef.current?.clientHeight ?? 380,
+        },
+        { width: 220, height: 170 },
+      )
+    : { left: 0, top: 0 };
   return (
     <>
-      <FrameHeader>
-        <div className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">
-          <SectionHeading icon={MapIcon} title="Outbreak Map" />
-          <div className="min-w-0 justify-self-center">{alert}</div>
-        </div>
-      </FrameHeader>
+      {compact ? (
+        alert ? (
+          <div className="px-2 pt-1">{alert}</div>
+        ) : null
+      ) : (
+        <FrameHeader>
+          <div className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">
+            <SectionHeading icon={MapIcon} title="Outbreak Map" />
+            <div className="min-w-0 justify-self-center">{alert}</div>
+          </div>
+        </FrameHeader>
+      )}
       <FramePanel className="flex min-h-0 flex-1 flex-col gap-3">
-        <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1">
+        <div
+          className={
+            "flex min-w-0 items-center justify-between gap-x-4 overflow-x-auto" +
+            (compact ? " hidden" : "")
+          }
+        >
           <TabStrip
             className="min-w-0"
             tabs={[
@@ -178,7 +228,7 @@ export function MapChrome({
         ) : (
           <div
             ref={containerRef}
-            className="map-field relative min-h-0 flex-1 border border-border/40"
+            className="map-field shift-soften relative min-h-0 flex-1 border border-border/40"
           >
             <span className="shd-corner hud-map-corner shd-corner-tl" aria-hidden="true" />
             <span className="shd-corner hud-map-corner shd-corner-tr" aria-hidden="true" />
@@ -241,17 +291,9 @@ export function MapChrome({
 
             {hovered && hover && (
               <div
+                ref={tooltipRef}
                 className="pointer-events-none absolute z-10 w-52 border-l-2 border-primary bg-background/80 p-2 text-xs backdrop-blur-sm"
-                style={{
-                  left: Math.max(
-                    0,
-                    Math.min(hover.x + 12, (containerRef.current?.clientWidth ?? 640) - 220),
-                  ),
-                  top: Math.max(
-                    0,
-                    Math.min(hover.y + 12, (containerRef.current?.clientHeight ?? 380) - 170),
-                  ),
-                }}
+                style={{ left: tooltipAt.left, top: tooltipAt.top }}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="font-display text-sm font-semibold uppercase tracking-tight">
@@ -316,7 +358,20 @@ export function MapChrome({
             </div>
           </div>
         )}
-        {onSelectRegion && (
+        {detailOpen && selectedRegion && onCloseDetail && (
+          <RegionDetail
+            patch={selectedRegion}
+            name={tree.nodes.get(selectedRegion)?.name ?? selectedRegion}
+            state={epiFor(selectedRegion)}
+            population={Math.max(1, tree.nodes.get(selectedRegion)?.population ?? 1)}
+            params={params}
+            contactModifier={contactModifier}
+            growing={hotspots.filter((spot) => spot.growing).length}
+            regions={nodes.length}
+            onClose={onCloseDetail}
+          />
+        )}
+        {onSelectRegion && !compact && (
           <RegionIndexStrip
             entries={regionIndex}
             highlighted={highlightedRegion}

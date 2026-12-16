@@ -4,7 +4,7 @@ import { TEST_CONFIG, TEST_PARAMS } from "@/sim/__tests__/helpers";
 import { emptyEpi } from "@/sim/aggregate";
 import { stepPatch } from "@/sim/disease";
 import { OutbreakEngine } from "@/sim/engine";
-import { combinedModifier } from "@/sim/interventions";
+import { clampVaccineEfficacy, combinedModifier } from "@/sim/interventions";
 import { PRESETS } from "@/sim/presets";
 import { buildPatchTree } from "@/sim/tree";
 import type { PatchEpi, RunConfig } from "@/sim/types";
@@ -160,12 +160,20 @@ describe("vaccineEfficacy", () => {
     expect(combinedModifier(withVax("massVax"), 10)).toBeCloseTo(1 - 0.35, 10);
     expect(combinedModifier(withVax("ringVax"), 10)).toBeCloseTo(1 - 0.15, 10);
   });
+
+  it("clamps efficacy to the unit interval", () => {
+    expect(clampVaccineEfficacy(5)).toBe(1);
+    expect(clampVaccineEfficacy(-2)).toBe(0);
+    expect(clampVaccineEfficacy(undefined)).toBe(1);
+    expect(combinedModifier(withVax("massVax", 5), 10)).toBeCloseTo(1 - 0.35, 10);
+  });
 });
 
 describe("canon preset and share schema", () => {
-  it("sets canon hospDays, initial immunity and zero vaccine efficacy", () => {
+  it("sets canon hospDays, initial immunity, presymptomatic share and zero vaccine efficacy", () => {
     expect(PRESETS.canon.params.hospDays).toBe(10);
     expect(PRESETS.canon.params.initialImmuneFraction).toBe(0.05);
+    expect(PRESETS.canon.params.presymptomaticInfectiousness).toBe(0.3);
     expect(PRESETS.canon.params.vaccineEfficacy).toBe(0);
     // Other presets leave the new params at their runtime defaults.
     expect(PRESETS.extrapolated.params.initialImmuneFraction).toBeUndefined();

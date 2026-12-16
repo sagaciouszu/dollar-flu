@@ -1,15 +1,13 @@
 import type { Feature, FeatureCollection, MultiLineString, MultiPolygon } from "geojson";
 import { type ReactNode, useMemo } from "react";
 import type { EventArc } from "@/components/map/event-arc";
-import type { HotspotMarker } from "@/components/map/HotspotLayer";
+import { simplifyPath } from "@/components/map/path";
 import {
   nycProjection,
   type ProjectedMap,
   usProjection,
   worldProjection,
 } from "@/components/map/projection";
-import type { ArcLink } from "@/components/map/TravelArcs";
-import { DIVISION_ZONES } from "@/data/division";
 import { nycBoroughFeatures, patchCentroids, usStateFeatures, worldFeatures } from "@/data/geo";
 import nycBasemap from "@/data/nyc-basemap.json";
 import { NYC_POIS, POI_KIND_LABEL } from "@/data/pois";
@@ -19,8 +17,8 @@ import {
   type MapLabel,
   type MapLabelKind,
   prioritizeLabelIds,
+  regionLabelOptions,
 } from "@/lib/regions";
-import { formatCompact } from "@/lib/series";
 import { viewToFrame, type ZoomView } from "@/lib/zoom";
 import { activeOf } from "@/sim/aggregate";
 import { patchRt } from "@/sim/rt";
@@ -36,6 +34,25 @@ import type {
 
 export const WIDTH = 960;
 export const HEIGHT = 540;
+
+/** One projected hotspot: the marker's data, shared by the Pixi layer and the chrome. */
+export interface HotspotMarker {
+  id: PatchId;
+  name: string;
+  point: [number, number];
+  active: number;
+  /** Hospital load, 0..1+ of capacity. */
+  pressure: number;
+  /** Rt above 1: the outbreak is growing here. */
+  growing: boolean;
+}
+
+/** One projected travel route, for the arc overlay. */
+export interface ArcLink {
+  from: [number, number];
+  to: [number, number];
+  weight: number;
+}
 
 export interface LonLatLink {
   from: [number, number];
@@ -68,6 +85,8 @@ export interface MapPanelProps {
   strain?: number;
   /** Guard deployment stands: suppresses the civil-order read while active. */
   militarized?: boolean;
+  /** The Dark Zone order is in force: the sealed outline is drawn. */
+  darkZone?: boolean;
   /** Centred in the map heading: the collapse warning and its kin. */
   alert?: ReactNode;
   selected: PatchId | null;
@@ -86,6 +105,8 @@ export interface MapPanelProps {
   /** Full-screen map state: hides the surrounding layout and shows the title stack. */
   focused?: boolean;
   onToggleFocus?: () => void;
+  /** Decision mode: the scope is a glance, so the map chrome compacts. */
+  compact?: boolean;
 }
 
 export const LEVEL_LABELS: Record<Level, string> = {
@@ -133,6 +154,7 @@ export interface UseMapDataProps {
   epiFor: (id: PatchId) => PatchEpi;
   params?: DiseaseParams;
   contactModifier?: number;
+  darkZone?: boolean;
   links?: LonLatLink[];
   roadFlow?: ReadonlyMap<PatchId, number>;
   milestones?: MapMilestone[];
@@ -167,6 +189,8 @@ export interface MapData {
   arcLinks: ArcLink[];
   visibleMilestones: MapMilestone[];
   eventArc: ProjectedEventArc | null;
+  /** The Dark Zone order is in force: the sealed outline is drawn. */
+  darkZone: boolean;
   nodeStats: { id: PatchId; active: number; population: number }[];
 }
 
@@ -176,6 +200,7 @@ export function useMapData({
   epiFor,
   params,
   contactModifier = 1,
+  darkZone = false,
   links = [],
   roadFlow = EMPTY_FLOW,
   milestones = [],
@@ -248,12 +273,14 @@ export function useMapData({
   const graticulePath = useMemo(() => projection.graticule(), [projection]);
   const basemap = useMemo(() => {
     if (level !== 2) return null;
+    // Projected first, then simplified at half a pixel: the tolerance is in
+    // screen units, and sub-pixel harbour islands are dropped.
     return {
-      land: BASEMAP.land.features.map((feature) => projection.path(feature)),
-      water: projection.path(BASEMAP.water),
-      countyBorders: projection.path(BASEMAP.countyBorders),
-      stateBorders: projection.path(BASEMAP.stateBorders),
-      roads: projection.path(BASEMAP.roads),
+      land: BASEMAP.land.features.map((feature) => simplifyPath(projection.path(feature), 0.5)),
+      water: simplifyPath(projection.path(BASEMAP.water), 0.5),
+      countyBorders: simplifyPath(projection.path(BASEMAP.countyBorders), 0.5),
+      stateBorders: simplifyPath(projection.path(BASEMAP.stateBorders), 0.5),
+      roads: simplifyPath(projection.path(BASEMAP.roads), 0.5),
       labels: BASEMAP.labels.flatMap((label) => {
         const point = projection([label.lon, label.lat]);
         return point ? [{ ...label, point }] : [];
@@ -264,13 +291,7 @@ export function useMapData({
   // Same labeling convention at every level: name what the view actually shows
   // - the busiest regions first, then the most populous - plus the origin.
   const labelIds: PatchId[] = useMemo(
-    () =>
-      level < 2
-        ? prioritizeLabelIds(nodeStats, {
-            cap: (level === 0 ? 8 : 12) * (view.k >= 1.6 ? 2 : 1),
-            origin: level === 0 ? "US" : "US-NY",
-          })
-        : [],
+    () => prioritizeLabelIds(nodeStats, regionLabelOptions(level, view.k)),
     [level, nodeStats, view.k],
   );
 
@@ -351,21 +372,6 @@ export function useMapData({
       });
     }
 
-    if (view.k >= 2) {
-      for (const spot of hotspots.slice(0, 6)) {
-        const [x, y] = at(spot.point);
-        inputs.push({
-          id: spot.id,
-          kind: "hotspot",
-          x: x + 18 * u,
-          y,
-          text: formatCompact(spot.active),
-          fontPx: labelFont,
-          anchor: "start",
-        });
-      }
-    }
-
     if (level === 2) {
       for (const poi of [...NYC_POIS].sort(
         (a, b) => (POI_PRIORITY[a.kind] ?? 9) - (POI_PRIORITY[b.kind] ?? 9),
@@ -383,20 +389,6 @@ export function useMapData({
           anchor: "start",
         });
       }
-      for (const zone of DIVISION_ZONES) {
-        const projected = projection(zone.label);
-        if (!projected) continue;
-        const [x, y] = at(projected);
-        inputs.push({
-          id: zone.id,
-          kind: "division",
-          x,
-          y,
-          text: zone.short,
-          fontPx: labelFont,
-          anchor: "middle",
-        });
-      }
     }
 
     return layoutMapLabels(inputs);
@@ -412,7 +404,6 @@ export function useMapData({
     inverse,
     visibleMilestones,
     focusedMilestone,
-    hotspots,
   ]);
 
   const arcLinks: ArcLink[] = useMemo(
@@ -456,6 +447,7 @@ export function useMapData({
     arcLinks,
     visibleMilestones,
     eventArc: projectedEventArc,
+    darkZone,
     nodeStats,
   };
 }

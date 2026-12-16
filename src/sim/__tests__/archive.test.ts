@@ -140,4 +140,62 @@ describe("archive registry", () => {
       expect(unlock?.chapter).toBe(chapter.id);
     }
   });
+
+  it("uses CAT-MED-NNN ids that match the entry chapter and register", () => {
+    const chapterCode: Record<string, string> = {
+      "01-bank-notes": "BNK",
+      "02-seal": "SEL",
+      "03-dark-zone": "DRK",
+      "04-collapse": "COL",
+      "05-response": "RSP",
+      "06-aftermath": "AFT",
+    };
+    const registerCode: Record<string, string> = {
+      isac: "ISC",
+      analyst: "ANL",
+      human: "DOC",
+    };
+    const sequence = new Map<string, number[]>();
+    for (const entry of ARCHIVE_ENTRIES) {
+      expect(entry.id, entry.title).toMatch(/^(BNK|SEL|DRK|COL|RSP|AFT)-(ISC|ANL|DOC)-\d{3}$/);
+      const [chapter, register, number] = entry.id.split("-");
+      expect(chapter, entry.id).toBe(chapterCode[entry.chapter]);
+      expect(register, entry.id).toBe(registerCode[entry.register]);
+      const numbers = sequence.get(chapter) ?? [];
+      numbers.push(Number(number));
+      sequence.set(chapter, numbers);
+    }
+    for (const [chapter, numbers] of sequence) {
+      expect(
+        numbers.sort((a, b) => a - b),
+        chapter,
+      ).toEqual(numbers.map((_, index) => index + 1));
+    }
+  });
+
+  it("does not unlock an archive entry more than two acts ahead", () => {
+    const kept: Record<string, string> = {
+      "cera-field-memo":
+        "CERA's rumour-control memo is documented only in Response; no Dark Zone entry covers it.",
+      "vaccination-queue":
+        "Vaccination-site records begin in Response; no earlier document describes the sites opening.",
+    };
+    const unclaimed = new Set(Object.keys(kept));
+    for (const event of DEFAULT_EVENTS) {
+      if (!event.archiveId || event.act === undefined) continue;
+      const entry = archiveById(event.archiveId);
+      expect(entry, event.id).toBeDefined();
+      if (!entry) continue;
+      const chapter = CHAPTERS.find((c) => c.id === entry.chapter);
+      expect(chapter, entry.id).toBeDefined();
+      if (!chapter) continue;
+      const floorGated = event.when !== undefined && event.atDay === undefined;
+      if (floorGated) continue;
+      const ahead = chapter.order - event.act;
+      if (ahead <= 2) continue;
+      expect(kept[event.id], `${event.id} opens ${entry.id}, ${ahead} acts ahead`).toBeDefined();
+      unclaimed.delete(event.id);
+    }
+    expect([...unclaimed]).toEqual([]);
+  });
 });

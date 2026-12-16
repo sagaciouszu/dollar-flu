@@ -1,16 +1,22 @@
-import { Container, Graphics, Text, TextStyle } from "pixi.js";
+import { Circle, Container, Graphics, Text, TextStyle } from "pixi.js";
+import type { MapData, MapMilestone } from "@/components/map/useMapData";
+import { NYC_POIS } from "@/data/pois";
+import { markerPx } from "@/lib/regions";
+import { formatCompact } from "@/lib/series";
+import { type LoadStatusKind, statusOfLoad } from "@/lib/status";
+import type { CashPressure } from "@/sim/money";
+import type { Level, PatchId } from "@/sim/types";
 import {
-  type MarkerShape,
+  gaugeFraction,
+  HOTSPOT,
+  hotspotCore,
+  hotspotRing,
   POI_COLOR,
   POI_SHAPE,
   SEVERITY_COLOR,
   SEVERITY_SHAPE,
-} from "@/components/map/markers";
-import type { MapData, MapMilestone } from "@/components/map/useMapData";
-import { NYC_POIS } from "@/data/pois";
-import { type LoadStatusKind, statusOfLoad } from "@/lib/status";
-import type { CashPressure } from "@/sim/money";
-import type { Level, PatchId } from "@/sim/types";
+  shapePoints,
+} from "./marker-shapes";
 import {
   type ClusterCandidate,
   type ClusterGroup,
@@ -24,6 +30,10 @@ export interface PixiMarkersInput {
   level: Level;
   /** viewBox-to-screen scale of the stage, for keeping glyphs a constant screen size. */
   scale: number;
+  /** Shared map zoom, so markers grow with detail like the legend's samples. */
+  zoom?: number;
+  /** Device pixels per CSS pixel, so text textures match their magnification. */
+  pixelRatio?: number;
   selected: PatchId | null;
   onSelect?: (id: PatchId) => void;
   /** Opens the milestone's event, the same action the SVG marker carries. */
@@ -45,7 +55,7 @@ export function hexToNumber(hex: string): number {
 
 /** Core radius: log across four orders of magnitude, like the SVG glyph. */
 export function hotspotRadius(active: number): number {
-  return 3 + Math.min(10, Math.log10(Math.max(0, active) + 1) * 3);
+  return hotspotCore(active);
 }
 
 export function pressureStep(pressure: number): LoadStatusKind {
@@ -60,51 +70,17 @@ export function pressureColor(pressure: number): number {
   return PRESSURE_COLOR[pressureStep(pressure)];
 }
 /** Gauge arc from 12 o'clock, clockwise, clamped to a visible minimum. */
-export function arcPoints(radius: number, fraction: number, segments = 20): [number, number][] {
-  const span = Math.PI * 2 * Math.min(1, Math.max(0.08, fraction));
+export function arcPoints(
+  radius: number,
+  fraction: number,
+  segments = HOTSPOT.gaugeSegments,
+): [number, number][] {
+  const span = Math.PI * 2 * gaugeFraction(fraction);
   const start = -Math.PI / 2;
   return Array.from({ length: segments + 1 }, (_, i) => {
     const angle = start + (span * i) / segments;
     return [Math.cos(angle) * radius, Math.sin(angle) * radius] as [number, number];
   });
-}
-
-function polygon(sides: number, radius: number, rotation = 0): [number, number][] {
-  return Array.from({ length: sides }, (_, i) => {
-    const angle = rotation + (Math.PI * 2 * i) / sides;
-    return [Math.cos(angle) * radius, Math.sin(angle) * radius] as [number, number];
-  });
-}
-
-/** Vertices for each marker shape, so state reads as shape as well as colour. */
-export function shapePoints(shape: MarkerShape, size: number): [number, number][] {
-  switch (shape) {
-    case "circle":
-      return polygon(12, size * 0.55);
-    case "square":
-      return polygon(4, size * 0.68, Math.PI / 4);
-    case "diamond":
-      return polygon(4, size * 0.72, -Math.PI / 2);
-    case "triangle":
-      return polygon(3, size * 0.65, -Math.PI / 2);
-    case "cross": {
-      const t = size * 0.18;
-      return [
-        [-t, -size * 0.55],
-        [t, -size * 0.55],
-        [t, -t],
-        [size * 0.55, -t],
-        [size * 0.55, t],
-        [t, t],
-        [t, size * 0.55],
-        [-t, size * 0.55],
-        [-t, t],
-        [-size * 0.55, t],
-        [-size * 0.55, -t],
-        [-t, -t],
-      ];
-    }
-  }
 }
 
 /** Trace a closed polygon into a graphics path. */
@@ -114,6 +90,14 @@ function trace(g: Graphics, points: [number, number][], dx = 0, dy = 0): void {
   g.moveTo(first[0] + dx, first[1] + dy);
   for (const [x, y] of rest) g.lineTo(x + dx, y + dy);
   g.closePath();
+}
+
+/** Trace an open polyline: no closePath, so an arc never gains a chord. */
+function traceOpen(g: Graphics, points: [number, number][], dx = 0, dy = 0): void {
+  const [first, ...rest] = points;
+  if (!first) return;
+  g.moveTo(first[0] + dx, first[1] + dy);
+  for (const [x, y] of rest) g.lineTo(x + dx, y + dy);
 }
 
 function glyphAt(at: [number, number], inverse: number): Container {
@@ -134,26 +118,64 @@ export function markerDetail(level: Level): "icon" | "full" {
 
 function drawHotspots(input: PixiMarkersInput, inverse: number): void {
   const detail = markerDetail(input.level);
+  // A marker's screen size grows with zoom up to a cap, like the legend key.
+  const growth = markerPx(input.zoom ?? 1) / HOTSPOT.basePx;
   for (const spot of input.data.hotspots) {
-    const glyph = glyphAt(spot.point, inverse);
+    if (spot.active <= 0) continue;
+    const glyph = glyphAt(spot.point, inverse * growth);
     const g = new Graphics();
     const core = hotspotRadius(spot.active);
-    const ring = core + 4;
+    const ring = hotspotRing(core);
     const color = pressureColor(spot.pressure);
     if (detail === "full") {
-      trace(g, arcPoints(ring, spot.pressure));
-      g.setStrokeStyle({ width: 1.6, color, alpha: 0.95 });
+      g.circle(0, 0, ring);
+      g.setStrokeStyle({ width: HOTSPOT.baseRingWidth, color, alpha: HOTSPOT.baseRingAlpha });
+      g.stroke();
+      traceOpen(g, arcPoints(ring, spot.pressure));
+      g.setStrokeStyle({
+        width: HOTSPOT.gaugeWidth,
+        color,
+        alpha: 1,
+        cap: "butt",
+        join: "round",
+      });
       g.stroke();
     }
     if (spot.growing) {
-      trace(g, shapePoints("triangle", 5), 0, -(ring + 4));
+      const base = ring + HOTSPOT.triangleGap;
+      g.moveTo(0, -(base + HOTSPOT.triangleHeight));
+      g.lineTo(-HOTSPOT.triangleHalfWidth, -base);
+      g.lineTo(HOTSPOT.triangleHalfWidth, -base);
+      g.closePath();
       g.setFillStyle({ color: hexToNumber(SEVERITY_COLOR.danger), alpha: 1 });
       g.fill();
     }
     g.circle(0, 0, core);
     g.setFillStyle({ color: spot.id === input.selected ? 0xffffff : 0xff7f00, alpha: 0.95 });
     g.fill();
+    g.setStrokeStyle({ width: 0.8, color: 0x202226 });
+    g.stroke();
     glyph.addChild(g);
+    if (detail === "full") {
+      const label = new Text({
+        text: formatCompact(spot.active),
+        resolution: input.pixelRatio ?? 1,
+        style: new TextStyle({
+          fontFamily: "Share Tech Mono, monospace",
+          fontSize: HOTSPOT.labelPx,
+          fill: 0xc8cfd4,
+        }),
+      });
+      label.anchor.set(0, 0.5);
+      label.position.set(ring + HOTSPOT.labelGap, 0);
+      // The glyph grows with zoom; the value stays at the 12px screen floor.
+      label.scale.set(1 / growth);
+      glyph.addChild(label);
+    }
+    glyph.eventMode = "static";
+    glyph.cursor = "pointer";
+    glyph.hitArea = new Circle(0, 0, HOTSPOT.hitRadius);
+    glyph.on("pointertap", () => input.onSelect?.(spot.id));
     input.container.addChild(glyph);
   }
 }
@@ -172,7 +194,7 @@ function drawPin(
   const color = hexToNumber(SEVERITY_COLOR[milestone.severity]);
   const fresh = milestone.fresh === true;
   const focused = milestone.patch === input.selected;
-  trace(g, shapePoints(SEVERITY_SHAPE[milestone.severity], 10));
+  trace(g, shapePoints(SEVERITY_SHAPE[milestone.severity], markerPx(input.zoom ?? 1)));
   g.setFillStyle({ color, alpha: fresh || focused ? 1 : 0.85 });
   g.fill();
   const width = fresh || focused ? 1.4 : 0.8;
@@ -182,8 +204,8 @@ function drawPin(
   if (milestone.id === input.pulseMilestone) {
     const pulse = new Graphics();
     pulse.label = "arrival-pulse";
-    pulse.circle(0, 0, 16);
-    pulse.setStrokeStyle({ width: 1.4, color, alpha: 0.9 });
+    pulse.circle(0, 0, markerPx(input.zoom ?? 1) * 1.7);
+    pulse.setStrokeStyle({ width: 1.2, color, alpha: 0.9 });
     pulse.stroke();
     glyph.addChild(pulse);
   }
@@ -219,6 +241,7 @@ function drawCluster(
   glyph.addChild(ring);
   const count = new Text({
     text: String(group.members.length),
+    resolution: input.pixelRatio ?? 1,
     style: new TextStyle({
       fontFamily: "Share Tech Mono, monospace",
       fontSize: 12,
@@ -264,16 +287,85 @@ function drawMilestones(input: PixiMarkersInput, inverse: number): void {
     else drawCluster(input, group, inverse);
   }
 }
+/** POI names appear only once the map is close enough to hold them. */
+export const POI_LABEL_ZOOM = 3;
+/** The 12px type floor; POI names never go below it. */
+export const POI_LABEL_PX = 12;
+const POI_LABEL_GAP = 4;
+/** Share Tech Mono at 12px plus its letter spacing. */
+const POI_LABEL_CHAR = 7.4;
+
+export type PoiLabelSide = "right" | "left";
+
+/**
+ * Where each POI name fits at this zoom without touching one already placed:
+ * to the right of its icon when free, otherwise to the left, otherwise not at
+ * all. Boxes are measured in screen pixels: the glyph is inverse-scaled, so a
+ * name's local size is its screen size.
+ */
+export function labelledPois(
+  zoom: number,
+  items: Array<{ id: string; name: string; at: [number, number] }>,
+): Map<string, PoiLabelSide> {
+  const labelled = new Map<string, PoiLabelSide>();
+  if (zoom < POI_LABEL_ZOOM) return labelled;
+  const offset = markerPx(zoom) * 0.85 + POI_LABEL_GAP;
+  const boxes: Array<{ left: number; top: number; right: number; bottom: number }> = [];
+  const fits = (box: { left: number; top: number; right: number; bottom: number }) =>
+    !boxes.some(
+      (other) =>
+        box.left < other.right &&
+        box.right > other.left &&
+        box.top < other.bottom &&
+        box.bottom > other.top,
+    );
+  for (const item of items) {
+    const width = item.name.length * POI_LABEL_CHAR;
+    const top = item.at[1] - POI_LABEL_PX / 2;
+    const bottom = item.at[1] + POI_LABEL_PX / 2;
+    const right = { left: item.at[0] + offset, right: item.at[0] + offset + width, top, bottom };
+    const left = { left: item.at[0] - offset - width, right: item.at[0] - offset, top, bottom };
+    const side: PoiLabelSide | null = fits(right) ? "right" : fits(left) ? "left" : null;
+    if (!side) continue;
+    boxes.push(side === "right" ? right : left);
+    labelled.set(item.id, side);
+  }
+  return labelled;
+}
+
 function drawPois(input: PixiMarkersInput, inverse: number): void {
+  const zoom = input.zoom ?? 1;
+  const placed = NYC_POIS.flatMap((poi) => {
+    const at = input.data.projection([poi.lon, poi.lat]);
+    return at ? [{ id: poi.id, name: poi.name, at }] : [];
+  });
+  const labelled = labelledPois(zoom, placed);
   for (const poi of NYC_POIS) {
     const at = input.data.projection([poi.lon, poi.lat]);
     if (!at) continue;
     const glyph = glyphAt(at, inverse);
     const g = new Graphics();
-    trace(g, shapePoints(POI_SHAPE[poi.kind], 9));
+    trace(g, shapePoints(POI_SHAPE[poi.kind], markerPx(zoom) * 0.85));
     g.setFillStyle({ color: hexToNumber(POI_COLOR[poi.kind]), alpha: 0.9 });
     g.fill();
     glyph.addChild(g);
+    const side = labelled.get(poi.id);
+    if (side) {
+      const label = new Text({
+        text: poi.name,
+        resolution: input.pixelRatio ?? 1,
+        style: new TextStyle({
+          fontFamily: "Share Tech Mono, monospace",
+          fontSize: POI_LABEL_PX,
+          letterSpacing: 0.6,
+          fill: 0x9aa2a8,
+        }),
+      });
+      const offset = markerPx(zoom) * 0.85 + POI_LABEL_GAP;
+      label.anchor.set(side === "right" ? 0 : 1, 0.5);
+      label.position.set(side === "right" ? offset : -offset, 0);
+      glyph.addChild(label);
+    }
     if (poi.kind === "vault" && input.cash && input.cash !== "normal") {
       const run = input.cash === "run";
       const ring = new Graphics();

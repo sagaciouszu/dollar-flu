@@ -1,6 +1,6 @@
 import { geoArea, geoBounds, geoContains } from "d3-geo";
 import type { Feature } from "geojson";
-import { DARK_ZONE_OUTLINE, DARK_ZONE_SECTORS, DIVISION_PLAYSPACE } from "@/data/division";
+import { DARK_ZONE_OUTLINE } from "@/data/division";
 import { anchorPoint, nycBoroughFeatures, usStateFeatures, worldFeatures } from "@/data/geo";
 
 /**
@@ -22,19 +22,32 @@ describe("map geometry", () => {
   });
 
   it("winds every Division ring as a small interior, never the sphere", () => {
-    const rings = [
-      DIVISION_PLAYSPACE.points,
-      DARK_ZONE_OUTLINE,
-      ...DARK_ZONE_SECTORS.map((sector) => sector.points),
-    ];
+    const rings = [DARK_ZONE_OUTLINE];
     for (const ring of rings) {
       expect(ringArea(ring)).toBeLessThan(2 * Math.PI);
     }
   });
 
-  it("derives the Dark Zone outline exactly from its sectors", () => {
-    const sectors = DARK_ZONE_SECTORS.reduce((sum, sector) => sum + ringArea(sector.points), 0);
-    expect(ringArea(DARK_ZONE_OUTLINE)).toBeCloseTo(sectors, 8);
+  it("has no doubling-back spike in any Division ring", () => {
+    // A vertex that lies on its neighbours' line and reverses direction draws
+    // a zero-area sliver that reads as a loop.
+    const hasSpike = (ring: [number, number][]): boolean => {
+      for (let i = 0; i < ring.length; i++) {
+        const prev = ring[(i - 1 + ring.length) % ring.length];
+        const at = ring[i];
+        const next = ring[(i + 1) % ring.length];
+        const ux = at[0] - prev[0];
+        const uy = at[1] - prev[1];
+        const vx = next[0] - at[0];
+        const vy = next[1] - at[1];
+        const scale = Math.hypot(ux, uy) * Math.hypot(vx, vy);
+        if (ux * vx + uy * vy < 0 && Math.abs(ux * vy - uy * vx) < scale * 1e-6) return true;
+      }
+      return false;
+    };
+    for (const ring of [DARK_ZONE_OUTLINE]) {
+      expect(hasSpike(ring), JSON.stringify(ring.slice(0, 3))).toBe(false);
+    }
   });
 
   it("anchors markers on the feature, never in a hole or open water", () => {

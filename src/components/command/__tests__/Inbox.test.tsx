@@ -11,14 +11,14 @@ beforeEach(() => {
   window.localStorage.clear();
   useSandbox.setState({
     events: [],
-    directives: [],
+    resolutions: [],
     dossierEvent: null,
     focusedEvent: null,
     day: 0,
     level: 2,
     selectedPatch: "US-NY-NYC-MN",
     playing: false,
-    railTab: "dossier",
+    railTab: "inbox",
     autoPause: true,
   });
 });
@@ -139,7 +139,9 @@ it("reads the saved budget into the rows", () => {
 
 it("locks collapse on with the reason", () => {
   render(<InterruptSettings />);
-  expect(screen.getByText("COLLAPSE ALWAYS INTERRUPTS")).toBeInTheDocument();
+  expect(
+    screen.getByText("Always interrupts. A collapse cannot wait in the queue."),
+  ).toBeInTheDocument();
   const collapse = screen.getByRole("group", { name: /collapse/i });
   expect(within(collapse).getByRole("button", { name: "On" })).toHaveAttribute(
     "aria-pressed",
@@ -153,4 +155,24 @@ it("toggles auto-pause from the settings", async () => {
   const autoPause = screen.getByRole("group", { name: /auto-pause/i });
   await userEvent.click(within(autoPause).getByRole("button", { name: "Off" }));
   expect(useSandbox.getState().autoPause).toBe(false);
+});
+
+it("marks the live file as NOW and the open file as OPEN", () => {
+  useSandbox.setState({
+    events: [
+      { id: "new", day: 1, level: 2, title: "Newest queued", body: "", severity: "warning" },
+      { id: "old", day: 0, level: 2, title: "Older queued", body: "", severity: "warning" },
+    ],
+    day: 1,
+    dossierEvent: "old",
+  });
+  render(<InboxPanel />);
+  // The NOW strip and the row name the same file; the row carries the tags.
+  expect(screen.getByTestId("inbox-now")).toHaveTextContent("Newest queued");
+  const nowRow = document.querySelector("li[data-current]");
+  expect(nowRow).toHaveTextContent("Newest queued");
+  expect(nowRow).toHaveTextContent("NOW");
+  const openRow = document.querySelector("li[data-open]");
+  expect(openRow).toHaveTextContent("Older queued");
+  expect(openRow).toHaveTextContent("OPEN");
 });
