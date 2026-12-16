@@ -2,7 +2,7 @@
 
 All notable changes to Dollar Flu. The format follows Keep a Changelog, and the project follows Semantic Versioning.
 
-## [Unreleased]
+## [0.6.0] - 2026-12-16
 
 ### Added
 
