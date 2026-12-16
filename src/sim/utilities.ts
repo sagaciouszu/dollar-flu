@@ -62,7 +62,7 @@ export const UTILITY_DEMAND_WEIGHTS: Record<
   { load: number; active: number; deaths: number }
 > = {
   power: { load: 0.6, active: 0.4, deaths: 0 },
-  heating: { load: 0.3, active: 0.2, deaths: 0.5 },
+  heating: { load: 0.3, active: 0.2, deaths: 0.3 },
   plumbing: { load: 0.5, active: 0.5, deaths: 0 },
 };
 
