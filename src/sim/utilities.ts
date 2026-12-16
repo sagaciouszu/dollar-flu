@@ -253,7 +253,9 @@ export function advanceUtilities(state: UtilitiesState, input: UtilityStepInput)
     const warned = before.warned || rung === "failing" || rung === "down";
     const failed = before.failed || rung === "down";
     let recoveredOn = before.recoveredOn;
-    if (rung === "nominal" && recoveredOn === null && warned) recoveredOn = input.day;
+    if (rung !== "failing" && rung !== "down" && recoveredOn === null && before.warned) {
+      recoveredOn = input.day;
+    }
     if (rung === "failing" || rung === "down") recoveredOn = null;
     systems[id] = { integrity, maintenance, pressure, terms, warned, failed, recoveredOn };
   }
