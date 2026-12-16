@@ -712,6 +712,159 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     intervention: { kind: "reassurance", strength: 0.35 },
     trustDelta: 0.05,
   },
+  "publish-the-weekly-count": {
+    id: "publish-the-weekly-count",
+    label: "Publish the weekly count",
+    description:
+      "Agency-wide: one total every Friday with the backlog line beside it. Two clerks keep it honest and the number is read as a trend, not a day",
+    scope: "agency",
+    intervention: { kind: "reassurance", strength: 0.4 },
+    trustDelta: 0.05,
+  },
+  "hold-the-weekly-count": {
+    id: "hold-the-weekly-count",
+    label: "Hold the weekly count",
+    description:
+      "Agency-wide: keep the number inside the agencies until the backlog clears. The quiet is bought, and the press will price it",
+    scope: "agency",
+    intervention: { kind: "reassurance", strength: 0.2 },
+    trustDelta: -0.04,
+    strainDelta: 2,
+  },
+  "renew-the-morgue-contract": {
+    id: "renew-the-morgue-contract",
+    label: "Renew the morgue contract",
+    description:
+      "Agency-wide: keep the contractor and its trailers for six months. The intake stays continuous and the city owns none of it",
+    scope: "agency",
+    intervention: { kind: "surge", strength: 0.3 },
+    trustDelta: -0.02,
+  },
+  "take-the-trailers": {
+    id: "take-the-trailers",
+    label: "Take the trailers",
+    description:
+      "Agency-wide: buy the last four refrigerated trailers and hire the crew. The city owns the cold chain and pays for it in staff",
+    scope: "agency",
+    intervention: { kind: "surge", strength: 0.5 },
+    trustDelta: -0.05,
+    strainDelta: 3,
+  },
+  "open-the-docket": {
+    id: "open-the-docket",
+    label: "Open the docket",
+    description:
+      "Agency-wide: hear every petition and keep the record public. The court costs the vaccine site its floor and gains nothing visible",
+    scope: "agency",
+    intervention: { kind: "reassurance", strength: 0.5 },
+    trustDelta: 0.06,
+  },
+  "seal-the-docket": {
+    id: "seal-the-docket",
+    label: "Seal the docket",
+    description:
+      "Agency-wide: hear the mandate cases only and hold the quarantine filings. The vaccine keeps its floor and the court stops being the last door",
+    scope: "agency",
+    intervention: { kind: "curfew", strength: 0.4 },
+    trustDelta: -0.06,
+    strainDelta: 4,
+  },
+  "keep-the-crews": {
+    id: "keep-the-crews",
+    label: "Keep the crews on the grid",
+    description:
+      "Agency-wide: hold the utility crews to the grid and the feeders. The lights stay scheduled and the heat list waits for winter",
+    scope: "agency",
+    intervention: { kind: "utilityRepair", strength: 0.8 },
+    strainDelta: 3,
+  },
+  "pull-the-crews": {
+    id: "pull-the-crews",
+    label: "Send the crews to the boilers",
+    description:
+      "Agency-wide: move the crews to the boilers and the water plant before the cold. The heat comes back and the grid is scheduled again",
+    scope: "agency",
+    intervention: { kind: "reassurance", strength: 0.3 },
+    trustDelta: 0.02,
+    strainDelta: -4,
+  },
+  "keep-the-ward": {
+    id: "keep-the-ward",
+    label: "Keep the ward open",
+    description:
+      "Agency-wide: staff the six wards with what is left. Beds stay and the night shift is one nurse to nine patients",
+    scope: "agency",
+    intervention: { kind: "surge", strength: 0.4 },
+    strainDelta: 2,
+  },
+  "consolidate-the-ward": {
+    id: "consolidate-the-ward",
+    label: "Consolidate the wards",
+    description:
+      "Agency-wide: one service, 214 staffed beds, six wards closed. The staff who stay get sleep and the beds do not come back this year",
+    scope: "agency",
+    intervention: { kind: "surge", strength: 0.15 },
+    trustDelta: 0.02,
+    strainDelta: -3,
+  },
+  "open-the-exits": {
+    id: "open-the-exits",
+    label: "Open the exits",
+    description:
+      "Agency-wide: let the convoys leave with the test they have. Four thousand people get out and the counties get a fight",
+    scope: "agency",
+    intervention: { kind: "reassurance", strength: 0.5 },
+    trustDelta: 0.04,
+  },
+  "hold-the-exits": {
+    id: "hold-the-exits",
+    label: "Hold the exits",
+    description:
+      "Agency-wide: keep the convoys inside until the counties agree. The list waits and grows, and the bridges stay orderly",
+    scope: "agency",
+    intervention: { kind: "lockdown", strength: 0.5 },
+    trustDelta: -0.06,
+    strainDelta: 5,
+  },
+  "mandate-the-booster": {
+    id: "mandate-the-booster",
+    label: "Mandate the booster",
+    description:
+      "Agency-wide: a standing order that every eligible resident take the booster. It cannot be lifted once signed. It reaches the unwilling and spends the last of the trust",
+    scope: "agency",
+    intervention: { kind: "mandatoryVax", strength: 0.5 },
+    trustDelta: -0.12,
+    strainDelta: 10,
+    severity: { restriction: 3, enforcement: 2, legality: 3, coverage: 0.8 },
+  },
+  "end-the-campaign": {
+    id: "end-the-campaign",
+    label: "End the campaign",
+    description:
+      "Agency-wide: stop the mass campaign and keep the doses for the clinics. The willing keep coming and nobody is ordered",
+    scope: "agency",
+    intervention: { kind: "massVax", strength: 0 },
+    trustDelta: -0.02,
+  },
+  "end-the-emergency": {
+    id: "end-the-emergency",
+    label: "End the emergency",
+    description:
+      "Agency-wide: sign the definition and let the emergency orders expire. The city returns to its own budget and the surge beds to their owners",
+    scope: "agency",
+    intervention: { kind: "reassurance", strength: 0.6 },
+    trustDelta: 0.08,
+  },
+  "extend-the-emergency": {
+    id: "extend-the-emergency",
+    label: "Extend the emergency",
+    description:
+      "Agency-wide: keep the orders and the emergency money for four more months. The hospital keeps its surge and the courts keep their list",
+    scope: "agency",
+    intervention: { kind: "curfew", strength: 0.6 },
+    trustDelta: -0.05,
+    strainDelta: 3,
+  },
 };
 
 export function directiveById(id: DirectiveId): Directive {

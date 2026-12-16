@@ -159,7 +159,23 @@ export type DirectiveId =
   | "look-away"
   | "dispatch-the-crews"
   | "requisition-the-generators"
-  | "sign-the-mutual-aid";
+  | "sign-the-mutual-aid"
+  | "publish-the-weekly-count"
+  | "hold-the-weekly-count"
+  | "renew-the-morgue-contract"
+  | "take-the-trailers"
+  | "open-the-docket"
+  | "seal-the-docket"
+  | "keep-the-crews"
+  | "pull-the-crews"
+  | "keep-the-ward"
+  | "consolidate-the-ward"
+  | "open-the-exits"
+  | "hold-the-exits"
+  | "mandate-the-booster"
+  | "end-the-campaign"
+  | "end-the-emergency"
+  | "extend-the-emergency";
 
 /**
  * How hard a measure presses on daily life, separate from its strength.

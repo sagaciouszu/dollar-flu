@@ -41,6 +41,7 @@ export const STANDING_ORDERS: ReadonlySet<DirectiveId> = new Set([
   "deploy-guard",
   "order-mandatory-vax",
   "declare-dark-zone",
+  "mandate-the-booster",
 ]);
 
 const TRAVEL_KINDS: ReadonlySet<InterventionKind> = new Set([

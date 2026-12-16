@@ -89,6 +89,22 @@ it("maps each directive to its intervention kind", () => {
     "tighten-the-seal": "curfew",
     "look-away": "reassurance",
     "declare-dark-zone": "darkZone",
+    "publish-the-weekly-count": "reassurance",
+    "hold-the-weekly-count": "reassurance",
+    "renew-the-morgue-contract": "surge",
+    "take-the-trailers": "surge",
+    "open-the-docket": "reassurance",
+    "seal-the-docket": "curfew",
+    "keep-the-crews": "utilityRepair",
+    "pull-the-crews": "reassurance",
+    "keep-the-ward": "surge",
+    "consolidate-the-ward": "surge",
+    "open-the-exits": "reassurance",
+    "hold-the-exits": "lockdown",
+    "mandate-the-booster": "mandatoryVax",
+    "end-the-campaign": "massVax",
+    "end-the-emergency": "reassurance",
+    "extend-the-emergency": "curfew",
   });
   expect(DIRECTIVES["bank-holiday"].intervention.days).toBe(14);
 });

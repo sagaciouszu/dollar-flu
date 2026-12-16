@@ -20,7 +20,7 @@ describe("balance table", () => {
         .map((row) => row.id.split(".")[1]),
     );
     const orders = new Set(DECISION_EVENTS.flatMap((event) => event.actions ?? []));
-    expect(orders.size).toBe(52);
+    expect(orders.size).toBe(68);
     for (const id of orders) {
       expect(listed.has(id)).toBe(true);
       expect(balanceRows().some((row) => row.id === `decision.${id}.trust`)).toBe(true);
