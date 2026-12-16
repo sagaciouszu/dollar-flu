@@ -50,6 +50,8 @@ import {
   UTILITY_RECOVERY_PER_DAY,
   UTILITY_RELIEF_CAP,
   UTILITY_RELIEF_CREDIT,
+  UTILITY_REQUISITION_RESERVE_DAYS,
+  UTILITY_REQUISITION_RESERVE_PER_DAY,
   UTILITY_RUNG_THRESHOLDS,
 } from "@/sim/utilities";
 
@@ -534,6 +536,18 @@ export function balanceRows(): BalanceRow[] {
       evidence: UTILITY_EVIDENCE,
     });
   }
+  rows.push({
+    id: "utility.requisition.reserveDays",
+    value: UTILITY_REQUISITION_RESERVE_DAYS,
+    unit: "days of reserve after the generators are requisitioned",
+    evidence: UTILITY_EVIDENCE,
+  });
+  rows.push({
+    id: "utility.requisition.reservePerDay",
+    value: UTILITY_REQUISITION_RESERVE_PER_DAY,
+    unit: "integrity per off-nominal system per reserve day",
+    evidence: UTILITY_EVIDENCE,
+  });
   rows.push({
     id: "adherence.floor",
     value: ADHERENCE_FLOOR,

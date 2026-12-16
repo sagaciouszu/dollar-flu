@@ -49,6 +49,10 @@ export const UTILITY_REPAIR_PER_DAY: Partial<Record<InterventionKind, number>> =
   mutualAid: 0.01,
 };
 
+export const UTILITY_REQUISITION_RESERVE_DAYS = 30;
+
+export const UTILITY_REQUISITION_RESERVE_PER_DAY = 0.018;
+
 export const UTILITY_CONTACT_AT_FULL: Record<UtilitySystemId, number> = {
   power: 0.12,
   heating: 0.1,
@@ -190,6 +194,7 @@ export interface UtilitySystemState {
 
 export interface UtilitiesState {
   day: number;
+  reserveUntil: number;
   systems: Record<UtilitySystemId, UtilitySystemState>;
 }
 
@@ -206,6 +211,7 @@ const INITIAL_SYSTEM: UtilitySystemState = {
 export function initialUtilities(): UtilitiesState {
   return {
     day: 0,
+    reserveUntil: 0,
     systems: {
       power: { ...INITIAL_SYSTEM, terms: { ...INITIAL_SYSTEM.terms } },
       heating: { ...INITIAL_SYSTEM, terms: { ...INITIAL_SYSTEM.terms } },
@@ -227,6 +233,10 @@ export interface UtilityStepInput {
 export function advanceUtilities(state: UtilitiesState, input: UtilityStepInput): UtilitiesState {
   const relief = utilityRelief(input.kinds);
   const repair = utilityRepairRate(input.kinds);
+  const reserveUntil = input.kinds.includes("utilityRequisition")
+    ? Math.max(state.reserveUntil, input.day + 1 + UTILITY_REQUISITION_RESERVE_DAYS)
+    : state.reserveUntil;
+  const reserve = input.day < reserveUntil ? UTILITY_REQUISITION_RESERVE_PER_DAY : 0;
   const upkeep =
     repair > 0
       ? -UTILITY_MAINTENANCE_REPAIR_PER_DAY
@@ -246,8 +256,13 @@ export function advanceUtilities(state: UtilitiesState, input: UtilityStepInput)
     const pressure = clamp01(terms.demand + terms.maintenance + terms.distrust - terms.relief);
     const above = Math.max(0, pressure - UTILITY_PRESSURE_FLOOR);
     const below = Math.max(0, UTILITY_PRESSURE_FLOOR - pressure);
+    const rungBefore = utilityRung(before.integrity);
     const integrity = clamp01(
-      before.integrity - UTILITY_DECAY_PER_DAY * above + UTILITY_RECOVERY_PER_DAY * below + repair,
+      before.integrity -
+        UTILITY_DECAY_PER_DAY * above +
+        UTILITY_RECOVERY_PER_DAY * below +
+        repair +
+        (rungBefore === "nominal" ? 0 : reserve),
     );
     const rung = utilityRung(integrity);
     const warned = before.warned || rung === "failing" || rung === "down";
@@ -259,7 +274,7 @@ export function advanceUtilities(state: UtilitiesState, input: UtilityStepInput)
     if (rung === "failing" || rung === "down") recoveredOn = null;
     systems[id] = { integrity, maintenance, pressure, terms, warned, failed, recoveredOn };
   }
-  return { day: input.day, systems };
+  return { day: input.day, reserveUntil, systems };
 }
 
 export function utilityContactMultiplier(state: UtilitiesState): number {

@@ -668,7 +668,7 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     id: "requisition-the-generators",
     label: "Requisition the generators",
     description:
-      "Agency-wide: take generators, fuel and pump capacity where they stand. Grid pressure drops at once for ten days; the owners and the public price the seizure in trust",
+      "Agency-wide: take generators, fuel and pump capacity where they stand. Pressure drops at once for ten days, and the reserve outlasts the order: every system off nominal keeps recovering while the generators stay in city hands; the owners and the public price the seizure in trust",
     scope: "agency",
     intervention: { kind: "utilityRequisition", strength: 1, days: 10 },
     trustDelta: -0.05,

@@ -146,6 +146,13 @@ describe("utility state", () => {
     expect(repaired.systems.power.maintenance).toBeLessThan(strained.systems.power.maintenance);
   });
 
+  it("keeps the requisition reserve recovering after the order ends", () => {
+    const baseline = runDays(30);
+    const requisitioned = runDays(30, withWindow("utilityRequisition", 10, 10));
+    expect(requisitioned.reserveUntil).toBeGreaterThan(20);
+    expect(requisitioned.systems.power.integrity).toBeGreaterThan(baseline.systems.power.integrity);
+  });
+
   it("marks a warning before a failure, and a recovery after it", () => {
     let state = initialUtilities();
     let warnedDay = -1;
