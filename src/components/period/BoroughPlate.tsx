@@ -5,7 +5,7 @@ import { nycBoroughFeatures } from "@/data/geo";
 import { eventKey } from "@/lib/event-key";
 import { levelForRegion } from "@/lib/regions";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
-import { useSandbox } from "@/store/sandbox";
+import { PATCH_TREE, useSandbox } from "@/store/sandbox";
 import { patchCode } from "./periodChrome";
 
 const WIDTH = 1000;
@@ -85,7 +85,7 @@ export function BoroughPlate() {
 
   const focus = selected ?? openPatch ?? null;
   const focusCode = focus ? patchCode(focus) : null;
-  const focusName = focusCode ? BORO_NAME[focusCode] : "New York City";
+  const focusName = (focus ? PATCH_TREE.nodes.get(focus)?.name : undefined) ?? "New York City";
   const onFile = slips.filter(
     (slip) => slip.disposition !== "ISSUED" && slip.disposition !== "READ",
   ).length;
@@ -156,7 +156,7 @@ export function BoroughPlate() {
       <div className="op-map-cap">
         <b>
           {focusName.toUpperCase()}
-          {focusCode ? ` · US-NY-NYC-${focusCode}` : ""}
+          {focus ? ` · ${focus}` : " · 5 PATCHES"}
         </b>{" "}
         · {onFile} signals on file
       </div>

@@ -338,12 +338,12 @@ export function FileSheet() {
           <ReturnPage returnKey={view.key} cause={view.cause} />
         </article>
       ) : event ? (
-        <article className="op-sheet" data-testid="event-hero" data-readout="file">
+        <article className="op-sheet op-paper-scope" data-testid="event-hero" data-readout="file">
           <SheetHead event={event} day={event.day} hour={hour} />
           <SheetFoot event={event} />
         </article>
       ) : (
-        <article className="op-sheet" data-readout="file">
+        <article className="op-sheet op-paper-scope" data-readout="file">
           <ClearSheet />
         </article>
       )}

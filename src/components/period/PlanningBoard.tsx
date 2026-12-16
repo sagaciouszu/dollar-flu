@@ -66,7 +66,7 @@ export function PlanningBoard() {
         {rows.map((row) => (
           <div className="op-obj" key={row.id}>
             <span className="oname">
-              {row.name} <span style={{ color: "var(--op-dim)" }}>· {row.target}</span>
+              {row.name} <span style={{ color: "var(--op-muted)" }}>· {row.target}</span>
             </span>
             <span className={`ostate ${row.state}`}>{row.word}</span>
             <span className="obar">

@@ -64,6 +64,7 @@ export function QueueColumn() {
         `D${pad3(slip.event.day)}`,
         `AGE ${slip.ageHours}H`,
         windowWord,
+        slip.deadlineDay !== null ? `DUE D${pad3(slip.deadlineDay)}` : "NO WINDOW",
       ],
       state: slip.disposition,
       due: slip.overdue,
@@ -93,6 +94,7 @@ export function QueueColumn() {
       day: entry.dueDay,
       hour: hourOf(entry),
       meta: [
+        entry.patch ? patchCode(entry.patch) : "SHD",
         `D${pad3(entry.dueDay)} · ${pad2(hourOf(entry))}:00`,
         due ? "DUE" : `${Math.max(0, Math.ceil((dueAbs - headAbs) / 24))}D AHEAD`,
       ],
@@ -158,9 +160,11 @@ export function QueueColumn() {
                 <span className="op-qmain">
                   <span className="op-qtitle">{row.title}</span>
                   <span className="op-qmeta">
-                    {row.meta.map((part) => (
-                      <span key={part}>{part}</span>
-                    ))}
+                    {row.meta
+                      .map((part, index) => ({ id: `${row.key}-${index}`, part }))
+                      .map((meta) => (
+                        <span key={meta.id}>{meta.part}</span>
+                      ))}
                     <span className={row.due ? "due" : "re"}>{row.state}</span>
                   </span>
                 </span>
