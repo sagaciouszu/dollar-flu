@@ -202,6 +202,25 @@ it("names the promise, door and record on a returned echo and strikes what it pr
   expect(struck).toHaveTextContent(/Queens surge/);
 });
 
+it("offers the deliberate no-order as the last option, not a footnote", async () => {
+  const now = nowEvent();
+  reset({ events: [now], dossierEvent: "now", focusedEvent: "now", day: 3 });
+  render(<EventHero event={now} />);
+  const hold = document.querySelector("[data-hold-row]");
+  expect(hold).not.toBeNull();
+  expect(hold?.tagName).toBe("BUTTON");
+  expect(hold?.closest("fieldset[aria-label='Orders']")).not.toBeNull();
+  const options = document.querySelectorAll("fieldset[aria-label='Orders'] > button");
+  expect(options[options.length - 1]).toBe(hold);
+  expect(hold?.textContent).toMatch(/no order/i);
+  fireEvent.click(hold as HTMLElement);
+  expect(
+    useSandbox
+      .getState()
+      .resolutions.some((entry) => entry.kind === "hold" && entry.eventId === "now"),
+  ).toBe(true);
+});
+
 it("prices every order once and keeps one telegraph for the selected order", () => {
   const now = nowEvent();
   reset({
