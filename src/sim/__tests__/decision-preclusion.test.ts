@@ -83,6 +83,12 @@ describe("decision chains", () => {
     }
   });
 
+  it("opens at least eight decisions in the endgame", () => {
+    const endgame = DECISION_EVENTS.filter((event) => (event.minDay ?? 0) >= 151);
+    expect(endgame.length).toBeGreaterThanOrEqual(8);
+    for (const event of endgame) expect(event.act, event.id).toBe(5);
+  });
+
   it("drops a later transmission once a rival path is chosen", () => {
     const dayOne = choose(EMPTY_THREADS, "hold-the-cordon", 10);
     const first = deliverDue(dayOne, 18);

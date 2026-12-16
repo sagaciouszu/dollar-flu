@@ -816,8 +816,8 @@ export const DECISION_EVENTS: EventDef[] = [
   },
   {
     id: "ward-consolidation",
-    minDay: 222,
-    when: (ctx) => ctx.day >= 222,
+    minDay: 228,
+    when: (ctx) => ctx.day >= 228,
     act: 5,
     voice: "analyst",
     topic: "Response",
@@ -828,7 +828,7 @@ export const DECISION_EVENTS: EventDef[] = [
     level: 2,
     patch: "US-NY-NYC-MN",
     title: "The ward or the staff",
-    body: "The two hospitals can operate as one service with 214 staffed beds, or keep six more wards open with the staff they have, which is a nurse for every nine patients on nights. The administrator supports consolidation. The chief of service does not, and her letter is one page with 48 signatures on the back.\n\nKeeping the wards means the staff who remain work nights until they leave, and the leave rate is nine a month. Consolidating means 426 beds close and the staff who stay get a night off between shifts for the first time since January.\n\nKeep the ward, or consolidate and keep the people. The administrator's memo is careful not to promise the beds reopen. The chief's letter is careful not to promise the staff stay.",
+    body: "The administrator's memorandum went out yesterday: one service, 214 staffed beds, six wards closed by the first. The chief of service has appealed to the desk, and her letter is one page with 48 signatures on the back. She wants the six wards kept open with the staff they have, which is a nurse for every nine patients on nights.\n\nKeeping the wards means the staff who remain work nights until they leave, and the leave rate is nine a month. Consolidating means 426 beds close and the staff who stay get a night off between shifts for the first time since January.\n\nUphold the consolidation, or order the wards kept open. The administrator has not promised the beds reopen. The chief has not promised the staff stay.",
     severity: "warning",
     requires: ["hospital-consolidates"],
     stats: () => [
