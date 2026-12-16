@@ -25,6 +25,8 @@ export interface MapLayersProps {
   onHover: (id: PatchId | null, event?: MouseEvent) => void;
   /** The active lens fill for one region. */
   fillFor: (id: PatchId, state: PatchEpi, population: number) => string;
+  /** Critical regions get a ring over the fill, so the state is never colour alone. */
+  criticalFor?: (id: PatchId, state: PatchEpi, population: number) => boolean;
   view: MapZoom["view"];
   onPanBy: (dx: number, dy: number) => void;
   onZoomBy: (factor: number) => void;
@@ -53,6 +55,7 @@ export function MapLayers({
   onSelect: select,
   onHover: handleHover,
   fillFor,
+  criticalFor,
   view,
   onPanBy,
   onZoomBy,
@@ -68,6 +71,7 @@ export function MapLayers({
         epiFor={data.epiFor}
         projection={data.projection}
         fillFor={fillFor}
+        criticalFor={criticalFor}
         selected={selected}
         highlighted={highlighted}
         onSelect={select}

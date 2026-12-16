@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { lensFillFor } from "@/components/map/lens-fill";
+import { lensCriticalFor, lensFillFor } from "@/components/map/lens-fill";
 import type { MapLens } from "@/components/map/lenses";
 import { MapChrome } from "@/components/map/MapChrome";
 import { MapLayers } from "@/components/map/MapLayers";
@@ -58,11 +58,12 @@ export function MapPanel({
   const world = epiFor(tree.worldId);
   const recoveredShare = world.r / Math.max(1, epiTotal(world));
   const capacityPer100k = params?.capacityPer100k ?? 0;
-  const fillFor = useMemo(
-    () =>
-      lensFillFor({ lens: shownLens, capacityPer100k, trust, recoveredShare, strain, militarized }),
+  const lensInput = useMemo(
+    () => ({ lens: shownLens, capacityPer100k, trust, recoveredShare, strain, militarized }),
     [shownLens, capacityPer100k, trust, recoveredShare, strain, militarized],
   );
+  const fillFor = useMemo(() => lensFillFor(lensInput), [lensInput]);
+  const criticalFor = useMemo(() => lensCriticalFor(lensInput), [lensInput]);
   const data = useMapData({
     tree,
     level,
@@ -128,6 +129,7 @@ export function MapPanel({
           onSelect={onSelect}
           onHover={handleHover}
           fillFor={fillFor}
+          criticalFor={criticalFor}
           view={zoom.view}
           onPanBy={zoom.panBy}
           onZoomBy={zoom.zoomBy}

@@ -282,6 +282,20 @@ export function MapLegend({
               </span>
             ))}
           </div>
+          {shown.criticalAt !== undefined && (
+            <span className="flex items-center gap-1.5 font-data text-xs text-muted-foreground">
+              <span
+                className="relative inline-block size-3 border border-foreground/70"
+                style={{ backgroundColor: lensColor(shownLens, shown.criticalAt) }}
+                aria-hidden="true"
+              >
+                <span className="absolute inset-[2px] border border-foreground" />
+              </span>
+              <span>
+                <span className="text-foreground">RING</span> = CRITICAL at {shown.criticalLabel}
+              </span>
+            </span>
+          )}
         </div>
         {hotspots && (
           <span className="font-data text-xs uppercase tracking-widest">

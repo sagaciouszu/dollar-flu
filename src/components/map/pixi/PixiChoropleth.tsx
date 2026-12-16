@@ -51,6 +51,8 @@ export interface PixiChoroplethProps {
   epiFor: (id: PatchId) => PatchEpi;
   projection: ProjectedMap;
   fillFor: (id: PatchId, state: PatchEpi, population: number) => string;
+  /** Critical regions are ringed as well as filled: never colour alone. */
+  criticalFor?: (id: PatchId, state: PatchEpi, population: number) => boolean;
   selected: PatchId | null;
   /** The region the index strip points at: a brighter hairline, not a selection. */
   highlighted?: PatchId | null;
@@ -449,10 +451,17 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
         }
         const active = region.patchId === current.selected;
         const pointed = region.patchId === current.highlighted;
+        const regionEpi = current.epiFor(region.patchId);
         graphics.setFillStyle({
-          color: current.fillFor(region.patchId, current.epiFor(region.patchId), region.population),
+          color: current.fillFor(region.patchId, regionEpi, region.population),
         });
         graphics.fill();
+        // Critical: a bright inner ring over the fill, so severity reads as
+        // shape as well as colour. The path is still active after fill().
+        if (current.criticalFor?.(region.patchId, regionEpi, region.population)) {
+          graphics.setStrokeStyle({ width: 1.5, color: 0xffffff, alpha: 0.85, alignment: 1 });
+          graphics.stroke();
+        }
         // The globe re-projects every turn, so its rings stay with the shape.
         // Flat levels draw rings in the cached layers above the fills.
         if (globeProjection) {
@@ -902,12 +911,22 @@ export function PixiChoropleth(props: PixiChoroplethProps) {
     // Draw reads the latest props through a ref; these names make the redraw
     // triggers explicit (a day step changes the fills, selection the stroke).
     void props.fillFor;
+    void props.criticalFor;
     void props.epiFor;
     void props.selected;
     void props.highlighted;
     void props.view;
     draw();
-  }, [ready, draw, props.fillFor, props.epiFor, props.selected, props.highlighted, props.view]);
+  }, [
+    ready,
+    draw,
+    props.fillFor,
+    props.criticalFor,
+    props.epiFor,
+    props.selected,
+    props.highlighted,
+    props.view,
+  ]);
 
   const mapData = props.mapData;
   const baseLabels = mapData
