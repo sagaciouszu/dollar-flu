@@ -1,14 +1,7 @@
 import { DayReportPage } from "@/components/command/DayReport";
 import { ReturnPage } from "@/components/command/ReturnPage";
 import { DecisionBank } from "@/components/dashboard/EventDossier";
-import {
-  Archive,
-  ArrowRight,
-  Biohazard,
-  BookOpen,
-  Map as MapIcon,
-  Radio,
-} from "@/components/shd/icons";
+import { Archive, Biohazard, BookOpen, Map as MapIcon, Radio } from "@/components/shd/icons";
 import { DocumentBody, Prose } from "@/components/shd/kit";
 import { branchFor } from "@/data/threads";
 import { previewDirective } from "@/lib/choice";
@@ -227,24 +220,15 @@ function SheetFoot({ event }: { event: EventRecord }) {
 }
 
 function ClearSheet() {
-  const day = useSandbox((s) => s.day);
-  const walk = useWatch((s) => s.walk);
   return (
     <div className="op-clear" data-testid="idle-bay">
       <Radio className="op-ico op-lg" aria-hidden="true" />
       <div className="op-lbl">Desk clear</div>
       <h1 className="op-sh-title">No open transmission</h1>
       <p className="op-sh-body">
-        Day <b>{pad3(day)}</b> is quiet. The queue holds what is unanswered and the promises hold
-        what is owed. Advance walks to the earliest of them.
+        The queue holds what is unanswered and the promises hold what is owed. SPACE in the head
+        walks to the earliest of them.
       </p>
-      <div className="op-signbar">
-        <button className="op-btn primary" type="button" onClick={walk}>
-          <ArrowRight className="op-ico" aria-hidden="true" />
-          Advance
-          <kbd className="op-kbd">SPACE</kbd>
-        </button>
-      </div>
     </div>
   );
 }

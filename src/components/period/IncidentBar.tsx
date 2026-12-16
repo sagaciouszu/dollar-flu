@@ -28,7 +28,7 @@ export function IncidentBar() {
       <span className="ib-num">
         <b>{num(active)}</b> ACTIVE · <b>{num(deaths)}</b> DEAD
       </span>
-      <span className="op-isac">{isac}</span>
+      {isac && <span className="op-isac">{isac}</span>}
     </div>
   );
 }

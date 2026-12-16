@@ -3,7 +3,6 @@ import { useSituationReadout } from "@/components/command/ConditionInstrument";
 import { Gauge } from "@/components/shd/icons";
 import { nextHorizon } from "@/lib/horizon";
 import { useSandbox } from "@/store/sandbox";
-import { useWatch } from "@/store/watch";
 import { BoroughPlate } from "./BoroughPlate";
 import { InstrumentWall } from "./InstrumentWall";
 import { PlanningBoard } from "./PlanningBoard";
@@ -22,7 +21,6 @@ export function ContextColumn() {
   const day = useSandbox((s) => s.day);
   const config = useSandbox((s) => s.config);
   const scheduled = useSandbox((s) => s.threads.scheduled);
-  const hour = useWatch((s) => s.hour);
   const slips = useSlips();
   const { condition } = useSituationReadout();
   const next = nextHorizon({
@@ -42,9 +40,6 @@ export function ContextColumn() {
       <section className="op-ctx-sec">
         <div className="op-col-head">
           <h2>Watch</h2>
-          <span className="op-ctx-note">
-            {pad2(hour)}:00 · PERIOD {pad2(day * 2 + (hour >= 12 ? 1 : 0) + 1)}
-          </span>
         </div>
         <TimeInstrument />
       </section>
@@ -52,22 +47,9 @@ export function ContextColumn() {
         <div className="op-col-head">
           <Gauge className="op-ico" aria-hidden="true" />
           <h2>Condition</h2>
-          <span className="op-ctx-note">PRICED {pad2(hour)}:00</span>
         </div>
         <div className="op-condline">
-          <span
-            className="op-cond-word hud-primary"
-            data-level={
-              condition.id === "stable"
-                ? "holding"
-                : condition.id === "strained"
-                  ? "strained"
-                  : "critical"
-            }
-          >
-            {condition.label}
-          </span>
-          <span className="op-cond-sub">
+          <span className="op-cond-sub hud-primary">
             {pending > 0 ? `▲ ${pad2(pending)} IN QUEUE` : "DESK CLEAR"} · NEXT HORIZON D
             {pad3(next ? day + next.days : 365)}
           </span>

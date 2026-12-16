@@ -64,7 +64,7 @@ export function QueueColumn() {
         `D${pad3(slip.event.day)}`,
         `AGE ${slip.ageHours}H`,
         windowWord,
-        slip.deadlineDay !== null ? `DUE D${pad3(slip.deadlineDay)}` : "NO WINDOW",
+        ...(slip.deadlineDay !== null ? [`DUE D${pad3(slip.deadlineDay)}`] : []),
       ],
       state: slip.disposition,
       due: slip.overdue,

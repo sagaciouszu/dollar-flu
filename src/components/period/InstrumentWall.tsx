@@ -100,7 +100,7 @@ function Track({
  * projection riding the same tracks as an amber ghost.
  */
 export function InstrumentWall() {
-  const { rt, hospitalLoad, trustGovernment, trustPublicHealth, strain, deaths, cash } =
+  const { rt, hospitalLoad, trustGovernment, trustPublicHealth, strain, cash } =
     useSituationReadout();
   const projection = useOrderProjection();
   const priced = projection.orderId !== null;
@@ -175,12 +175,6 @@ export function InstrumentWall() {
         <div className="ik">
           <span className="ik-n">Cash</span>
           <span className="iv">{cash.toUpperCase()}</span>
-        </div>
-      </div>
-      <div className="op-inst">
-        <div className="ik">
-          <span className="ik-n">Deaths</span>
-          <span className="iv">{deaths.toLocaleString("en-US")}</span>
         </div>
       </div>
       {priced && projection.line && (

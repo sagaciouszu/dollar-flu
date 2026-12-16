@@ -15,8 +15,6 @@ export interface SystemCell {
   filled: number;
 }
 
-const STATE_WORD: Record<SysState, string> = { order: "ORDER", watch: "WATCH", ok: "NOMINAL" };
-
 /**
  * One real state per system the desk reads, and the single ISAC line that
  * names the worst state on the wall. The utilities come from their own
@@ -136,9 +134,9 @@ export function useSystems(): { cells: SystemCell[]; isac: string; worst: System
   const watchCount = cells.filter((cell) => cell.state === "watch").length;
   const isac =
     orderCount > 0
-      ? `${worst.name.toUpperCase()} // ${STATE_WORD[worst.state]} · ${worst.value} · ${orderCount} SYSTEM${orderCount === 1 ? "" : "S"} AT ORDER`
+      ? `${orderCount} AT ORDER${watchCount > 0 ? ` · ${watchCount} ON WATCH` : ""}`
       : watchCount > 0
-        ? `${watchCount} SYSTEM${watchCount === 1 ? "" : "S"} ON WATCH · NONE AT ORDER`
-        : "ALL SYSTEMS NOMINAL · NO ORDER STANDING";
+        ? `${watchCount} ON WATCH`
+        : "";
   return { cells, isac, worst };
 }
