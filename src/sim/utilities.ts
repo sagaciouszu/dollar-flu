@@ -45,7 +45,7 @@ export const UTILITY_RELIEF_CREDIT: Partial<Record<InterventionKind, number>> = 
 };
 
 export const UTILITY_REPAIR_PER_DAY: Partial<Record<InterventionKind, number>> = {
-  utilityRepair: 0.025,
+  utilityRepair: 0.018,
   mutualAid: 0.01,
 };
 
