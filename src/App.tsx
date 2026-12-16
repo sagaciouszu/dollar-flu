@@ -1,38 +1,32 @@
 import { useEffect, useRef, useState } from "react";
-import { AgingTray, useSlips } from "@/components/command/AgingTray";
 import { BriefingDialog } from "@/components/command/BriefingDialog";
-import { CommandBar } from "@/components/command/CommandBar";
 import { CommandErrorBoundary } from "@/components/command/CommandErrorBoundary";
-import { CommandShell } from "@/components/command/CommandShell";
-import { useSituationReadout } from "@/components/command/ConditionInstrument";
-import { DayBeat, DayReportPage } from "@/components/command/DayReport";
-import { HourGate } from "@/components/command/HourGate";
-import { MapStage } from "@/components/command/MapStage";
-import { ReturnPage } from "@/components/command/ReturnPage";
+import { KeycapSheet } from "@/components/command/KeycapSheet";
+import { RunMenu } from "@/components/command/OperationsDeck";
 import { RunVerdict } from "@/components/command/RunVerdict";
-import { SessionTape } from "@/components/command/SessionTape";
-import { StatusRail } from "@/components/command/StatusRail";
 import { ThemeShift } from "@/components/command/ThemeShift";
 import { useAudioEffects } from "@/components/command/useAudioEffects";
-import { useFileNav } from "@/components/command/useFileNav";
-import { YearRuler } from "@/components/command/YearRuler";
 import { ArchiveOverlay } from "@/components/dashboard/ArchiveOverlay";
-import { DecisionBank, EventHero, ResolutionMemo } from "@/components/dashboard/EventDossier";
-import { BracketButton, HudOverlay, isKitRoute, KeycapBar, KitGallery } from "@/components/shd/kit";
+import { ContextColumn } from "@/components/period/ContextColumn";
+import { FileSheet } from "@/components/period/FileSheet";
+import { IncidentBar } from "@/components/period/IncidentBar";
+import { PeriodHead } from "@/components/period/PeriodHead";
+import { PeriodKeys } from "@/components/period/PeriodKeys";
+import { PeriodShell } from "@/components/period/PeriodShell";
+import { QueueColumn } from "@/components/period/QueueColumn";
+import { ControlsDialog } from "@/components/sandbox/ControlsDialog";
+import { HudOverlay, isKitRoute, KitGallery } from "@/components/shd/kit";
 import { Toaster } from "@/components/ui/sonner";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { appConfig } from "@/config/app";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { previewDirective } from "@/lib/choice";
 import { responseWindow } from "@/lib/deadline";
 import { eventKey } from "@/lib/event-key";
-import { keybindsFor } from "@/lib/keybinds";
 import { PlaybackLoop } from "@/lib/playback";
 import { levelForRegion } from "@/lib/regions";
 import { decodeShareCode } from "@/lib/scenario";
 import { loadBriefingSeen } from "@/lib/settings";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { useTelemetry } from "@/lib/use-telemetry";
-import { activeOf } from "@/sim/aggregate";
 import { HORIZON_DAYS } from "@/sim/interventions";
 import type { Level } from "@/sim/types";
 import { PATCH_TREE, useSandbox } from "@/store/sandbox";
@@ -97,18 +91,7 @@ function AppShell() {
 
   const level = useSandbox((s) => s.level);
   const selected = useSandbox((s) => s.selectedPatch);
-  const fileNav = useFileNav();
   const dossierEventId = useSandbox((s) => s.dossierEvent);
-  const runEnd = useSandbox((s) => s.runEnd);
-  const runEvents = useSandbox((s) => s.events);
-  const reportDay = useWatch((s) => s.reportDay);
-  const watchView = useWatch((s) => s.view);
-  const walkLines = useWatch((s) => s.walkLines);
-  // With a decision open, 1-3 are orders and 4 is the only speed key left.
-  const dossierRecord = dossierEventId
-    ? runEvents.find((entry) => eventKey(entry) === dossierEventId)
-    : undefined;
-  const openOrders = (dossierRecord?.actions?.length ?? 0) > 0;
 
   // The field briefing opens itself once, on the first load. Closing it files
   // the fact, so a reload does not repeat it.
@@ -275,76 +258,20 @@ function AppShell() {
         Skip to main content
       </a>
       <RunVerdict />
-      <CommandShell
-        focused={mapFocused}
-        bar={<CommandBar mapFocused={mapFocused} />}
-        ruler={<YearRuler />}
-        tray={<AgingTray />}
-        gate={<HourGate />}
-        file={
-          reportDay !== null ? (
-            <DayReportPage day={reportDay} />
-          ) : watchView.kind === "return" ? (
-            <ReturnPage returnKey={watchView.key} cause={watchView.cause} />
-          ) : dossierRecord ? (
-            <EventHero event={dossierRecord} showDecisions={false} />
-          ) : (
-            <IdleBay />
-          )
-        }
-        orders={dossierRecord && reportDay === null ? <DecisionBank event={dossierRecord} /> : null}
-        scope={
-          <ScopeSection
-            compact={dossierRecord !== undefined}
-            focused={mapFocused && dossierRecord === undefined}
-            onToggleFocus={() => setMapFocused((value) => !value)}
-          />
-        }
-        instruments={<StatusRail />}
-        tape={
-          <div className="flex min-h-0 flex-1 flex-col">
-            {walkLines.map((line) => (
-              <p
-                key={line}
-                className="border-b border-border px-2 py-1 font-data text-xs tracking-[0.04em] text-muted-foreground"
-              >
-                {line}
-              </p>
-            ))}
-            <DayBeat />
-            <SessionTape />
-          </div>
-        }
+      <PeriodShell
+        bar={<PeriodHead />}
+        incident={<IncidentBar />}
+        queue={<QueueColumn />}
+        file={<FileSheet />}
+        context={<ContextColumn />}
         keys={
-          <KeycapBar
-            className="mt-auto hidden shrink-0 min-[600px]:flex"
-            items={keybindsFor({
-              mapFocused,
-              selected,
-              hasOrders: openOrders,
-              canRewind: runEnd !== null,
-              reviewing: fileNav.behind,
-            })}
+          <PeriodKeys
             trailing={
-              <Tooltip>
-                <TooltipTrigger
-                  render={
-                    <a
-                      href={`${appConfig.repoUrl}/commit/${__GIT_COMMIT__.replace(/\+$/, "")}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="transition-colors hover:text-foreground"
-                    />
-                  }
-                >
-                  v{appConfig.version}
-                </TooltipTrigger>
-                <TooltipContent>
-                  Built from commit {__GIT_COMMIT__}
-                  {__GIT_COMMIT__.endsWith("+") ? " with uncommitted changes" : ""} ·{" "}
-                  {appConfig.repoUrl.replace("https://", "")}
-                </TooltipContent>
-              </Tooltip>
+              <span className="flex items-center gap-1">
+                <ControlsDialog />
+                <KeycapSheet mapFocused={mapFocused} />
+                <RunMenu label="···" />
+              </span>
             }
           />
         }
@@ -356,109 +283,6 @@ function AppShell() {
   );
 }
 
-/**
- * The situation scope: the map instrument in the body column, with the scope's
- * own head and foot. It is a permanent contextual instrument, never the hero
- * while a file is open.
- */
-function ScopeSection({
-  compact,
-  focused,
-  onToggleFocus,
-}: {
-  compact: boolean;
-  focused: boolean;
-  onToggleFocus: () => void;
-}) {
-  const engine = useSandbox((s) => s.engine);
-  const selected = useSandbox((s) => s.selectedPatch);
-  const level = useSandbox((s) => s.level);
-  const day = useSandbox((s) => s.day);
-  const reducedMotion = useReducedMotion();
-  const { rt } = useSituationReadout();
-  const world = engine.aggregate("WORLD");
-  const nyc = engine.aggregate("US-NY-NYC");
-  const us = engine.aggregate("US");
-  const focus = selected ?? (level === 0 ? "WORLD" : level === 1 ? "US" : "US-NY-NYC");
-  return (
-    <section
-      aria-label="Situation scope"
-      data-readout="scope"
-      className="flex min-h-0 flex-1 flex-col border-t border-border"
-    >
-      <div className="flex items-baseline justify-between gap-2 border-b border-border px-2.5 py-1 font-data text-xs tracking-[0.08em] text-muted-foreground">
-        <span className="min-w-0 truncate">
-          SITUATION SCOPE · <b className="font-normal text-foreground">{focus}</b>
-        </span>
-        <span className="shrink-0">Rt {rt.toFixed(2)}</span>
-      </div>
-      <div className="relative flex min-h-0 flex-1 flex-col px-2 pt-1">
-        <MapStage focused={focused} compact={compact} onToggleFocus={onToggleFocus} />
-        {reducedMotion ? null : <div key={day} className="day-sweep" aria-hidden="true" />}
-      </div>
-      <div className="flex flex-wrap gap-x-3 gap-y-0.5 border-t border-border px-2.5 py-1 font-data text-xs text-muted-foreground">
-        <span>
-          WORLD{" "}
-          <b className="font-normal text-foreground">{activeOf(world).toLocaleString("en-US")}</b>{" "}
-          ACTIVE
-        </span>
-        <span>
-          NYC <b className="font-normal text-foreground">{activeOf(nyc).toLocaleString("en-US")}</b>
-        </span>
-        <span>
-          HOSP <b className="font-normal text-foreground">{us.h.toLocaleString("en-US")}</b>
-        </span>
-      </div>
-    </section>
-  );
-}
-
-/** The bay with no slip open: the last memo, then a designed empty page that hands the queue back. */
-function IdleBay() {
-  const slips = useSlips();
-  const arrivalQueue = useSandbox((s) => s.arrivalQueue);
-  const revealArrival = useSandbox((s) => s.revealArrival);
-  const openDossier = useSandbox((s) => s.openDossier);
-  const resolutions = useSandbox((s) => s.resolutions);
-  const scheduled = useSandbox((s) => s.threads.scheduled);
-  const day = useSandbox((s) => s.day);
-  const last = resolutions[resolutions.length - 1];
-  const returns = scheduled.filter((entry) => entry.dueDay >= day).slice(0, 4);
-  const next =
-    slips.find((slip) => slip.disposition === "ESCALATED") ??
-    slips.find((slip) => slip.disposition === "UNREAD") ??
-    slips[0];
-  const open = (): void => {
-    if (!next) return;
-    const queued = arrivalQueue.some((entry) => eventKey(entry) === next.key);
-    if (queued) revealArrival(next.key);
-    else openDossier(next.key);
-  };
-  return (
-    <div data-testid="idle-bay" data-readout="file" className="bay flex min-h-0 flex-1 flex-col">
-      <div className="flex items-center gap-2.5 border-b border-border bg-card px-3 py-1.5 font-data text-xs tracking-[0.06em] text-muted-foreground">
-        <span className="hud-meta">TRANSMISSION</span>
-        <span className="ml-auto hud-meta">
-          QUEUE <b className="font-normal text-foreground">{slips.length}</b>
-        </span>
-      </div>
-      <div className="flex min-h-0 flex-1 flex-col items-start gap-3 overflow-y-auto py-3">
-        {last !== undefined && <ResolutionMemo resolution={last} returns={returns} />}
-        <span className="hud-meta hud-meta-sub px-4">No slip open</span>
-        <h2 className="hud-title px-4 text-xl font-semibold">The bay is clear</h2>
-        <p className="hud-secondary max-w-prose px-4">
-          The tray holds the queue. Open a slip to read it at full length; its orders wait at the
-          foot of the page and its evidence faces it.
-        </p>
-        {next && (
-          <BracketButton variant="bracket" size="sm" className="mx-4" onClick={open}>
-            Open · {next.event.title}
-          </BracketButton>
-        )}
-      </div>
-    </div>
-  );
-}
 export default function App() {
   if (typeof window !== "undefined" && isKitRoute(window.location.search)) {
     return (
