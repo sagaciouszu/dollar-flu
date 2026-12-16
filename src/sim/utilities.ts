@@ -17,7 +17,7 @@ export const UTILITY_EVIDENCE: EvidenceRef = {
   provenance: "placeholder",
   confidence: "low",
   source: "Utilities model, 2026-12-15",
-  note: "Transposed from the cash-pressure model in src/sim/money.ts: acute demand takes the deaths weight, deferred maintenance takes the strain weight, distrust keeps its own. No corpus number exists for grid integrity; the contract and sweep are in balance-utilities-2026-12-15.md.",
+  note: "Transposed from the cash-pressure model in src/sim/money.ts: acute demand takes the deaths weight, deferred maintenance takes the strain weight, distrust keeps its own. Audited the nine reports in docs/research on 2026-12-16: none holds a grid, water or heat outage statistic, only the canon rolling blackout that made the Dark Zone, so every magnitude is a design placeholder. The qualitative ordering follows COL-ANL-029 (power most immediate, heating upkeep-bound, water hospital-bound) and the timing follows the decision-window contract in balance-utilities-2026-12-15.md; a future anchor needs real outage or hospital-generator reliability data, which this repo does not have.",
 };
 
 export const UTILITY_PRESSURE_WEIGHTS = { demand: 0.5, maintenance: 0.3, distrust: 0.2 } as const;
