@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { eventKey } from "@/lib/event-key";
+import { fileNavOf } from "@/lib/file-nav";
 import {
   DEFAULT_SPAN,
   dayHasActivity,
@@ -34,6 +35,8 @@ export interface WatchState {
   walk: () => void;
   openReturn: (key: string, cause?: string) => void;
   closeReturn: () => void;
+  /** Put the head and the file back on the live edge's current file. */
+  returnToLive: () => void;
 }
 
 const horizonHours = HORIZON_DAYS * HOURS_PER_DAY;
@@ -89,6 +92,31 @@ export const useWatch = create<WatchState>()((set, get) => ({
     set({ windowStart: Math.max(0, Math.min(horizonHours, Math.round(start))) }),
   openReturn: (key, cause) => set({ view: { kind: "return", key, cause }, reportDay: null }),
   closeReturn: () => set({ view: { kind: "file" } }),
+  returnToLive: () => {
+    const s = useSandbox.getState();
+    const nav = fileNavOf({
+      events: s.events,
+      resolutions: s.resolutions,
+      level: s.level,
+      day: s.day,
+      engineDay: s.engine.day,
+      openKey: s.dossierEvent,
+    });
+    // Move the head first: seeking back closes a dossier the target predates,
+    // and the live file is opened after it, never before.
+    if (s.day !== nav.liveDay) s.seek(nav.liveDay);
+    if (nav.currentKey === null) {
+      s.closeDossier();
+      set({ hour: 0, reportDay: null, view: { kind: "file" } });
+      return;
+    }
+    s.openDossier(nav.currentKey);
+    set({
+      hour: nav.currentEvent === null ? 0 : hourOf(nav.currentEvent),
+      reportDay: null,
+      view: { kind: "file" },
+    });
+  },
   walk: () => {
     const first = get();
     if (first.reportDay !== null) set({ reportDay: null, view: { kind: "file" }, walkLines: [] });

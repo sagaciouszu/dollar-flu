@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSlips } from "@/components/command/AgingTray";
 import { branchFor } from "@/data/threads";
+import type { Slip } from "@/lib/aging";
 import { eventKey } from "@/lib/event-key";
-import { buildSessionTape } from "@/lib/session-tape";
+import { buildSessionTape, type TapePip } from "@/lib/session-tape";
+import type { ScheduledTransmission } from "@/lib/threads";
 import {
   absHourOf,
   dayOfHour,
@@ -111,6 +113,7 @@ export function YearRuler() {
   const selectedOrder = useSandbox((s) => s.selectedOrder);
   const arrivalQueue = useSandbox((s) => s.arrivalQueue);
   const config = useSandbox((s) => s.config);
+  const openDossier = useSandbox((s) => s.openDossier);
   const slips = useSlips();
   const hour = useWatch((s) => s.hour);
   const span = useWatch((s) => s.span);
@@ -126,6 +129,7 @@ export function YearRuler() {
   const [trackRef, trackWidth] = useTrackWidth<HTMLDivElement>();
   const [overviewRef, overviewWidth] = useTrackWidth<HTMLDivElement>();
   const [dragging, setDragging] = useState(false);
+  const [readout, setReadout] = useState<string | null>(null);
   const drag = useRef<{ startX: number; startAbs: number } | null>(null);
 
   const stops = useMemo(
@@ -208,6 +212,8 @@ export function YearRuler() {
 
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>): void => {
     if (event.button !== 0) return;
+    // Marks own their click: a press on one never starts a scrub.
+    if ((event.target as Element).closest("button")) return;
     event.currentTarget.setPointerCapture(event.pointerId);
     drag.current = { startX: event.clientX, startAbs: headAbs };
     setDragging(true);
@@ -224,6 +230,7 @@ export function YearRuler() {
   };
 
   const onOverviewPointer = (event: React.PointerEvent<HTMLDivElement>): void => {
+    if ((event.target as Element).closest("button")) return;
     const rect = event.currentTarget.getBoundingClientRect();
     if (rect.width <= 0) return;
     const ratio = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
@@ -237,6 +244,60 @@ export function YearRuler() {
     event.preventDefault();
     const direction = event.key === "ArrowRight" ? 1 : -1;
     scrubTo(headAbs + direction * (event.shiftKey ? HOURS_PER_DAY : 1));
+  };
+
+  const announce = (line: string): void => setReadout(line);
+
+  /** A mark that opens a file: move the head to its hour first, then open. */
+  const openPip = (pip: TapePip): void => {
+    // The head moves only for a mark that has happened: seeking a future hour
+    // would advance the run, and the future stays sealed.
+    if (pip.state !== "future") scrubTo(absHourOf(pip.day, pip.hour));
+    if (pip.kind === "echo") {
+      // An echo points back at the decision that opened it, even sealed.
+      const target =
+        pip.arcTo === null ? undefined : tape.pips.find((entry) => entry.id === pip.arcTo);
+      const key = target?.fileKey ?? pip.fileKey;
+      if (key !== null) openDossier(key);
+      announce(
+        `D${pip.day} · ECHO · ${pip.state === "future" ? "SEALED" : pip.precluded ? "PRECLUDED" : "RETURNED"}${pip.cause === null ? "" : ` · ${pip.cause}`}`,
+      );
+      return;
+    }
+    if (pip.state === "future") {
+      // The future stays sealed: the hour and the kind, never the title.
+      announce(`D${pip.day} · SCHEDULED ${pip.kind.toUpperCase()} · AWAITING SWEEP`);
+      return;
+    }
+    if (pip.fileKey !== null) openDossier(pip.fileKey);
+    announce(`D${pip.day} · ${pip.kind === "decision" ? "ORDER" : "FILE"} · ${pip.label}`);
+  };
+
+  const jumpAct = (band: ActBand): void => {
+    const abs = band.from * HOURS_PER_DAY;
+    scrubTo(abs);
+    announce(`ACT ${band.act + 1} · ${band.label} · JUMPED TO ${stampOf(abs)}`);
+  };
+
+  const openSlip = (slip: Slip): void => {
+    scrubTo(absHourOf(slip.receivedDay, hourOf(slip.event)));
+    openDossier(slip.key);
+    announce(
+      `D${slip.receivedDay} · WINDOW · ${slip.event.title}${slip.deadlineDay === null ? "" : ` · DUE D${slip.deadlineDay}`}`,
+    );
+  };
+
+  const openPromise = (promise: ScheduledTransmission): void => {
+    const flag = threads.flags.find((entry) => entry.id === promise.flagId);
+    const source =
+      flag === undefined ? undefined : events.find((entry) => entry.id === flag.sourceEventId);
+    // A promise still ahead of the run is never fast-forwarded to: only its
+    // decision opens, and the head stays where it is.
+    if (promise.dueDay <= engineDay) scrubTo(absHourOf(promise.dueDay, hourOf(promise)));
+    if (source !== undefined) openDossier(eventKey(source));
+    announce(
+      `D${promise.dueDay} · PROMISE DUE · ${source === undefined ? "AWAITING RETURN" : "OPENING THE DECISION"}`,
+    );
   };
 
   const windowHours = window.end - window.start;
@@ -311,20 +372,26 @@ export function YearRuler() {
         ref={trackRef}
         className="wl-track-wrap"
         data-dragging={dragging}
-        role="slider"
-        tabIndex={0}
-        aria-label="Run position in hours"
-        aria-valuemin={0}
-        aria-valuemax={HORIZON_HOURS}
-        aria-valuenow={headAbs}
-        aria-valuetext={`Day ${day}, ${pad(hour, 2)}:00`}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
-        onKeyDown={onSliderKey}
       >
         <div className="wl-track">
+          {/* The scrub handle is the slider; the marks over it are buttons,
+              and a slider may not own focusable children. */}
+          <div
+            className="wl-slider"
+            role="slider"
+            tabIndex={0}
+            aria-label="Run position in hours"
+            aria-valuemin={0}
+            aria-valuemax={HORIZON_HOURS}
+            aria-valuenow={headAbs}
+            aria-valuetext={`Day ${day}, ${pad(hour, 2)}:00`}
+            onKeyDown={onSliderKey}
+            data-testid="ruler-slider"
+          />
           <div className="wl-months" aria-hidden="true">
             {months.map((month) => {
               const x = xOf(month.day * HOURS_PER_DAY);
@@ -336,16 +403,26 @@ export function YearRuler() {
               );
             })}
           </div>
-          <div className="wl-acts" aria-hidden="true">
-            {acts.map((band) => (
-              <span
-                key={band.act}
-                className="wl-act-line"
-                style={{ left: `${xOf(band.from * HOURS_PER_DAY)}px` }}
-              >
-                <span>{band.label}</span>
-              </span>
-            ))}
+          <div className="wl-acts">
+            {acts.map((band) => {
+              const left = xOf(band.from * HOURS_PER_DAY);
+              const width = Math.max(0, xOf(band.to * HOURS_PER_DAY) - left);
+              return (
+                <button
+                  key={band.act}
+                  type="button"
+                  className="wl-act-line"
+                  data-testid="ruler-act"
+                  data-act={band.act}
+                  style={{ left: `${left}px`, width: `${width}px` }}
+                  aria-label={`Act ${band.act + 1}, ${band.label}: jump to ${stampOf(band.from * HOURS_PER_DAY)}`}
+                  title={`ACT ${band.act + 1} · ${band.label.toUpperCase()} · JUMP TO ${stampOf(band.from * HOURS_PER_DAY)}`}
+                  onClick={() => jumpAct(band)}
+                >
+                  <span aria-hidden="true">{band.label}</span>
+                </button>
+              );
+            })}
           </div>
           <div
             className="wl-grid"
@@ -354,6 +431,7 @@ export function YearRuler() {
             aria-hidden="true"
           />
           <svg className="wl-curve" width={trackWidth} height={26} aria-hidden="true">
+            <title>Active cases across the year, log scale</title>
             <path
               d={curvePath}
               fill="none"
@@ -362,15 +440,22 @@ export function YearRuler() {
               opacity={0.55}
             />
           </svg>
-          <div className="wl-pips" aria-hidden="true">
+          <div className="wl-pips">
             {tape.pips.map((pip) => {
               const abs = absHourOf(pip.day, pip.hour);
               if (abs < window.start || abs > window.end) return null;
               const height = pip.kind === "echo" ? 8 : pip.kind === "decision" ? 18 : 12;
+              const label =
+                pip.state === "future"
+                  ? `D${pip.day} · SCHEDULED ${pip.kind.toUpperCase()} · AWAITING SWEEP`
+                  : `D${pip.day} · ${pip.kind.toUpperCase()} · ${pip.label}${pip.cause === null ? "" : ` · ${pip.cause}`}${pip.precluded ? " · PRECLUDED" : ""}`;
               return (
-                <span
+                <button
                   key={pip.id}
+                  type="button"
                   className="wl-pip"
+                  data-testid="ruler-pip"
+                  data-pip={pip.id}
                   data-kind={pip.kind}
                   data-state={
                     pip.kind === "echo"
@@ -394,6 +479,9 @@ export function YearRuler() {
                       : undefined
                   }
                   data-precluded={pip.precluded || undefined}
+                  aria-label={label}
+                  title={label}
+                  onClick={() => openPip(pip)}
                   style={{ left: `${xOf(abs)}px`, "--h": `${height}px` } as React.CSSProperties}
                 />
               );
@@ -403,13 +491,19 @@ export function YearRuler() {
               .map((entry) => {
                 const abs = absHourOf(entry.day, entry.hour);
                 if (abs < window.start || abs > window.end) return null;
+                const label = `D${entry.day} · SCHEDULED · AWAITING SWEEP`;
                 return (
-                  <span
+                  <button
                     key={entry.id}
+                    type="button"
                     className="wl-pip"
-                    data-kind="event"
+                    data-testid="ruler-scheduled"
+                    data-kind="scheduled"
                     data-state={abs <= headAbs ? "past" : "pending"}
                     data-major={entry.major || undefined}
+                    aria-label={label}
+                    title={label}
+                    onClick={() => announce(label)}
                     style={
                       {
                         left: `${xOf(abs)}px`,
@@ -420,44 +514,56 @@ export function YearRuler() {
                 );
               })}
           </div>
-          <div className="wl-marks" aria-hidden="true">
+          <div className="wl-marks">
             {slips.map((slip) => {
               const from = absHourOf(slip.receivedDay, hourOf(slip.event));
               const to = slip.deadlineDay === null ? null : absHourOf(slip.deadlineDay, 23);
               if (to === null || to < window.start || from > window.end) return null;
               const color = slip.overdue ? "var(--wl-red)" : "var(--wl-yellow)";
+              const left = xOf(from);
+              const label = `Response window: ${slip.event.title}${slip.deadlineDay === null ? "" : `, due D${slip.deadlineDay}`}${slip.overdue ? ", overdue" : ""}`;
               return (
-                <span key={slip.key} style={{ color }}>
-                  <span className="wl-window-mark" style={{ left: `${xOf(to)}px` }} />
+                <button
+                  key={slip.key}
+                  type="button"
+                  className="wl-window-hit"
+                  data-testid="ruler-window"
+                  style={{ left: `${left}px`, width: `${Math.max(24, xOf(to) - left)}px`, color }}
+                  aria-label={label}
+                  title={label}
+                  onClick={() => openSlip(slip)}
+                >
+                  <span className="wl-window-bar" />
                   <span
-                    className="wl-window-bar"
-                    style={{
-                      left: `${xOf(from)}px`,
-                      width: `${Math.max(0, xOf(to) - xOf(from))}px`,
-                    }}
+                    className="wl-window-mark"
+                    style={{ left: `${Math.max(0, xOf(to) - left)}px` }}
                   />
-                </span>
+                </button>
               );
             })}
           </div>
           {projection && projection.length > 0 && (
-            <div
-              className="wl-proj-band"
-              style={{
-                left: `${xOf(absHourOf(openEvent?.day ?? day, hourOf(openEvent ?? { id: "x" })))}px`,
-                width: `${Math.max(0, xOf(projection[projection.length - 1].absHour) - xOf(absHourOf(openEvent?.day ?? day, hourOf(openEvent ?? { id: "x" }))))}px`,
-              }}
-              aria-hidden="true"
-            />
+            <>
+              <div
+                className="wl-proj-band"
+                title="Projected follow-ups after your order - no detail until they land"
+                style={{
+                  left: `${xOf(absHourOf(openEvent?.day ?? day, hourOf(openEvent ?? { id: "x" })))}px`,
+                  width: `${Math.max(0, xOf(projection[projection.length - 1].absHour) - xOf(absHourOf(openEvent?.day ?? day, hourOf(openEvent ?? { id: "x" }))))}px`,
+                }}
+                aria-hidden="true"
+              />
+              {projection.map((entry) => (
+                <span
+                  key={entry.id}
+                  className="wl-proj-dia"
+                  style={{ left: `${xOf(entry.absHour)}px` }}
+                  title="Projected follow-up - files when it lands"
+                  aria-hidden="true"
+                />
+              ))}
+            </>
           )}
-          {projection?.map((entry) => (
-            <span
-              key={entry.id}
-              className="wl-proj-dia"
-              style={{ left: `${xOf(entry.absHour)}px` }}
-              aria-hidden="true"
-            />
-          ))}
           <svg className="wl-threads" width={trackWidth} height={18} aria-hidden="true">
             {tape.arcs
               .filter((arc) => !arc.precluded)
@@ -473,7 +579,13 @@ export function YearRuler() {
                       className="wl-thread"
                       d={`M${x1},18 Q${mid},${18 - Math.min(16, Math.abs(x2 - x1) / 3)} ${x2},18`}
                       data-solid={arc.future ? "false" : "true"}
-                    />
+                    >
+                      <title>
+                        {arc.future
+                          ? "Echo thread · sealed"
+                          : "Echo thread · return to its decision"}
+                      </title>
+                    </path>
                     <rect className="wl-thread-cap" x={x1 - 1} y={17} width={2} height={2} />
                   </g>
                 );
@@ -493,30 +605,37 @@ export function YearRuler() {
         </div>
       </div>
 
-      <div
-        ref={overviewRef}
-        className="wl-overview"
-        role="slider"
-        tabIndex={0}
-        aria-label="The run, whole year"
-        aria-valuemin={0}
-        aria-valuemax={HORIZON_DAYS}
-        aria-valuenow={day}
-        aria-valuetext={`Day ${day}`}
-        onPointerDown={onOverviewPointer}
-        onKeyDown={onSliderKey}
-      >
+      <div ref={overviewRef} className="wl-overview">
+        <div
+          className="wl-ov-slider"
+          role="slider"
+          tabIndex={0}
+          aria-label="The run, whole year"
+          aria-valuemin={0}
+          aria-valuemax={HORIZON_DAYS}
+          aria-valuenow={day}
+          aria-valuetext={`Day ${day}`}
+          onKeyDown={onSliderKey}
+          onPointerDown={onOverviewPointer}
+          data-testid="overview-slider"
+        />
         {acts.map((band) => (
-          <span
+          <button
             key={band.act}
+            type="button"
             className="wl-ov-act"
+            data-testid="overview-act"
+            data-act={band.act}
             style={{
               left: `${(band.from / HORIZON_DAYS) * 100}%`,
               width: `${((band.to - band.from) / HORIZON_DAYS) * 100}%`,
             }}
+            aria-label={`Act ${band.act + 1}, ${band.label}: jump to day ${band.from}`}
+            title={`ACT ${band.act + 1} · ${band.label.toUpperCase()} · JUMP TO D${band.from}`}
+            onClick={() => jumpAct(band)}
           >
-            <span>{band.label}</span>
-          </span>
+            <span aria-hidden="true">{band.label}</span>
+          </button>
         ))}
         <svg
           className="wl-ov-density"
@@ -524,6 +643,7 @@ export function YearRuler() {
           preserveAspectRatio="none"
           aria-hidden="true"
         >
+          <title>Transmission density across the year</title>
           <path
             d={overviewCurve}
             fill="color-mix(in srgb, var(--foreground) 8%, transparent)"
@@ -532,30 +652,56 @@ export function YearRuler() {
           />
         </svg>
         {slips.map((slip) => (
-          <span
+          <button
             key={slip.key}
+            type="button"
             className="wl-ov-mark"
+            data-testid="overview-window"
             style={{ left: `${((slip.deadlineDay ?? slip.receivedDay) / HORIZON_DAYS) * 100}%` }}
+            aria-label={`Response window: ${slip.event.title}${slip.deadlineDay === null ? "" : `, due D${slip.deadlineDay}`}`}
+            title={`RESPONSE WINDOW · ${slip.event.title}${slip.deadlineDay === null ? "" : ` · DUE D${slip.deadlineDay}`}`}
+            onClick={() => openSlip(slip)}
           />
         ))}
         {promises.map((promise) => (
-          <span
+          <button
             key={promise.id}
+            type="button"
             className="wl-ov-dia"
+            data-testid="overview-promise"
             data-filled={threads.returns.some((entry) => entry.id === promise.id) || undefined}
             style={{ left: `${(promise.dueDay / HORIZON_DAYS) * 100}%` }}
+            aria-label={`Promise due day ${promise.dueDay}: open the decision that made it`}
+            title={`PROMISE DUE · D${promise.dueDay} · OPENS THE DECISION`}
+            onClick={() => openPromise(promise)}
           />
         ))}
         <span
           className="wl-ov-window"
+          title="The working row's window"
           style={{
             left: `${(window.start / HORIZON_HOURS) * 100}%`,
             width: `${(windowHours / HORIZON_HOURS) * 100}%`,
           }}
         />
-        <span className="wl-ov-head" style={{ left: `${(headAbs / HORIZON_HOURS) * 100}%` }} />
-        <span className="wl-ov-horizon" />
+        <span className="wl-ov-head" title={nowLabel} />
+        <span className="wl-ov-horizon" title={`Horizon D${HORIZON_DAYS}`} />
       </div>
+
+      <ul className="wl-legend" aria-label="Ruler key">
+        {[
+          "PIP OPENS ITS FILE",
+          "ECHO AND THREAD SHOW ITS DECISION",
+          "PROMISE JUMPS TO ITS HOUR",
+          "BAR IS THE RESPONSE WINDOW",
+          "CURVE IS ACTIVE CASES",
+          "ACT WORD JUMPS TO ITS START",
+          "DIAMOND PROJECTS A FOLLOW-UP",
+          "SCHEDULED STAYS SEALED",
+        ].map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
 
       <div className="wl-ruler-meta">
         <span>
@@ -566,6 +712,14 @@ export function YearRuler() {
         </span>
         <span>
           WINDOW <b>{windowLabel}</b>
+        </span>
+        <span
+          role="status"
+          aria-live="polite"
+          data-testid="ruler-readout"
+          className={readout === null ? "sr-only" : "basis-full text-foreground"}
+        >
+          {readout}
         </span>
       </div>
     </section>

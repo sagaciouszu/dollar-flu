@@ -329,3 +329,28 @@ it("pulses the NOW bracket once on arrival and keeps it still under reduced moti
   ).not.toContain("kit-anim-flicker");
   Reflect.deleteProperty(window, "matchMedia");
 });
+
+it("returns from a past file to the live file with the NOW action", () => {
+  const live = nowEvent({ id: "live", day: 4, title: "Live at the desk" });
+  const old = oldEvent("old-1", 1, "Index cluster");
+  reset({ events: [old, live], dossierEvent: "old-1", focusedEvent: "old-1", day: 4 });
+  render(<EventHero event={old} />);
+  const bracket = screen.getByTestId("now-bracket");
+  expect(bracket).toHaveTextContent(/PAST/);
+  fireEvent.click(within(bracket).getByRole("button", { name: /return to the live file/i }));
+  expect(useSandbox.getState().dossierEvent).toBe("live");
+  expect(screen.getByTestId("now-bracket")).toHaveTextContent(/NOW/);
+});
+
+it("marks the live entry in the file record and makes every line a link", () => {
+  const live = nowEvent({ id: "live", day: 4, title: "Live at the desk" });
+  const old = oldEvent("old-1", 1, "Index cluster");
+  reset({ events: [old, live], dossierEvent: "old-1", focusedEvent: "old-1", day: 4 });
+  render(<EventHero event={old} />);
+  const record = screen.getByTestId("file-record");
+  const lines = within(record).getAllByTestId("record-line");
+  expect(lines.length).toBeGreaterThan(0);
+  for (const line of lines) expect(line.tagName).toBe("BUTTON");
+  expect(within(record).getByText("NOW")).toBeInTheDocument();
+  expect(within(record).getByRole("button", { name: /return to live/i })).toBeInTheDocument();
+});

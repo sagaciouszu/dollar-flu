@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { useSlips } from "@/components/command/AgingTray";
+import { useFileNav } from "@/components/command/useFileNav";
 import { ChevronLeft, ChevronRight, Play, X } from "@/components/shd/icons";
 import {
   BracketButton,
@@ -419,6 +420,7 @@ export function EventHero({
   const day = useSandbox((s) => s.day);
   const events = useSandbox((s) => s.events);
   const slips = useSlips();
+  const nav = useFileNav();
   const queue = slips.filter((slip) => slip.disposition !== "ISSUED").length;
   const index = events
     .filter((entry) => entry.day <= day && entry.level <= event.level)
@@ -431,6 +433,16 @@ export function EventHero({
     <div data-testid="event-hero" data-readout="file" className="bay flex min-h-0 flex-1 flex-col">
       <div className="flex flex-wrap items-center gap-x-2.5 border-b border-border bg-card px-3 py-1.5 font-data text-xs tracking-[0.06em] text-muted-foreground">
         <span className="hud-meta">TRANSMISSION</span>
+        {nav.behind && (
+          <BracketButton
+            size="sm"
+            variant="bracket"
+            onClick={nav.returnToLive}
+            aria-label="Return to the live file"
+          >
+            NOW
+          </BracketButton>
+        )}
         <span className="ml-auto hud-meta">
           QUEUE <b className="font-normal text-foreground">{queue}</b>
         </span>

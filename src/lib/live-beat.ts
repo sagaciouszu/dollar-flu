@@ -183,6 +183,10 @@ export function buildFileRecord(input: FileRecordInput): FileRecordModel {
   }
 
   for (const entry of threads.closures) {
+    // A struck follow-up still points at the file that decided it: the flag
+    // remembers the event that opened the door, so the line is never dead.
+    const flag = threads.flags.find((item) => item.id === entry.flagId);
+    const source = flag === undefined ? undefined : eventByRawId.get(flag.sourceEventId);
     candidates.push({
       id: `precluded-${entry.id}`,
       day: entry.day,
@@ -190,7 +194,7 @@ export function buildFileRecord(input: FileRecordInput): FileRecordModel {
       kind: "precluded",
       title: entry.title,
       figure: "STRUCK",
-      openKey: null,
+      openKey: source === undefined ? null : eventKey(source),
       expanded: false,
       slips: closureSlips(threads, entry.title, entry.flagId, entry.cause),
     });

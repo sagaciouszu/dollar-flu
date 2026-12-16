@@ -14,6 +14,7 @@ import { SessionTape } from "@/components/command/SessionTape";
 import { StatusRail } from "@/components/command/StatusRail";
 import { ThemeShift } from "@/components/command/ThemeShift";
 import { useAudioEffects } from "@/components/command/useAudioEffects";
+import { useFileNav } from "@/components/command/useFileNav";
 import { YearRuler } from "@/components/command/YearRuler";
 import { ArchiveOverlay } from "@/components/dashboard/ArchiveOverlay";
 import { DecisionBank, EventHero, ResolutionMemo } from "@/components/dashboard/EventDossier";
@@ -96,6 +97,7 @@ function AppShell() {
 
   const level = useSandbox((s) => s.level);
   const selected = useSandbox((s) => s.selectedPatch);
+  const fileNav = useFileNav();
   const dossierEventId = useSandbox((s) => s.dossierEvent);
   const runEnd = useSandbox((s) => s.runEnd);
   const runEvents = useSandbox((s) => s.events);
@@ -236,6 +238,11 @@ function AppShell() {
         if (state.runEnd === null) return;
         event.preventDefault();
         state.rewind();
+      } else if (event.key === "n" || event.key === "N") {
+        // NOW is idempotent: from a past file it returns, from the live file
+        // it only reopens the current one.
+        event.preventDefault();
+        useWatch.getState().returnToLive();
       } else if (event.key === "0") {
         const dossier = state.dossierEvent
           ? state.events.find((entry) => eventKey(entry) === state.dossierEvent)
@@ -316,6 +323,7 @@ function AppShell() {
               selected,
               hasOrders: openOrders,
               canRewind: runEnd !== null,
+              reviewing: fileNav.behind,
             })}
             trailing={
               <Tooltip>

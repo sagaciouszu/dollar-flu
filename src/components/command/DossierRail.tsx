@@ -1,5 +1,6 @@
 import { type ReactNode, useMemo } from "react";
 import { useSituationReadout } from "@/components/command/ConditionInstrument";
+import { useFileNav } from "@/components/command/useFileNav";
 import { LogBody } from "@/components/dashboard/LogBody";
 import { BracketButton, TabStrip, type TabStripTab } from "@/components/shd/kit";
 import { SEVERITY_META } from "@/components/shd/kit/TransmissionFeed";
@@ -183,6 +184,7 @@ export function PromisePanel({ idPrefix = "inbox" }: { idPrefix?: string }) {
 export function InboxPanel({ idPrefix = "inbox" }: { idPrefix?: string } = {}) {
   const openDossier = useSandbox((s) => s.openDossier);
   const setRailTab = useSandbox((s) => s.setRailTab);
+  const nav = useFileNav();
   const queued = useQueuedEvents();
   const promiseCount = useSandbox((s) => s.threads.promises.length);
   const closureCount = useSandbox((s) => s.threads.closures.length);
@@ -207,6 +209,20 @@ export function InboxPanel({ idPrefix = "inbox" }: { idPrefix?: string } = {}) {
 
   return (
     <div className="flex flex-col">
+      {nav.behind && (
+        <div
+          data-testid="inbox-now"
+          className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-border py-1 font-data text-xs tracking-widest uppercase"
+        >
+          <span className="shrink-0 border border-primary px-1 text-primary">NOW</span>
+          <span className="min-w-0 flex-1 truncate text-muted-foreground">
+            {nav.currentEvent?.title ?? "Live watch"}
+          </span>
+          <BracketButton size="sm" variant="bracket" onClick={nav.returnToLive}>
+            Return to live
+          </BracketButton>
+        </div>
+      )}
       <PromisePanel idPrefix={idPrefix} />
       {groups.map((group) => (
         <section
@@ -226,9 +242,15 @@ export function InboxPanel({ idPrefix = "inbox" }: { idPrefix?: string } = {}) {
           <ul className="flex flex-col">
             {group.events.map((event) => {
               const severity = SEVERITY_META[event.severity];
+              const key = eventKey(event);
+              const current = key === nav.currentKey;
+              const open = key === nav.openKey;
               return (
                 <li
-                  key={eventKey(event)}
+                  key={key}
+                  data-current={current || undefined}
+                  data-open={open || undefined}
+                  aria-current={open || current ? "true" : undefined}
                   className="flex items-start gap-2 border-b border-border py-2 last:border-b-0"
                 >
                   <span aria-hidden="true" className={`shrink-0 pt-0.5 text-xs ${severity.text}`}>
@@ -236,7 +258,19 @@ export function InboxPanel({ idPrefix = "inbox" }: { idPrefix?: string } = {}) {
                   </span>
                   <span className="sr-only">{event.severity}</span>
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span className="hud-title text-sm font-semibold">{event.title}</span>
+                    <span className="flex min-w-0 flex-wrap items-baseline gap-1">
+                      <span className="hud-title min-w-0 text-sm font-semibold">{event.title}</span>
+                      {current && (
+                        <span className="shrink-0 border border-primary px-1 font-data text-xs text-primary uppercase">
+                          NOW
+                        </span>
+                      )}
+                      {open && (
+                        <span className="shrink-0 border border-border px-1 font-data text-xs text-muted-foreground uppercase">
+                          OPEN
+                        </span>
+                      )}
+                    </span>
                     <span className="font-data text-xs uppercase tracking-widest text-muted-foreground">
                       D{event.day}
                     </span>

@@ -255,8 +255,13 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 1px;
-  background: var(--wl-line2);
+  border: 0;
+  border-left: 1px solid var(--wl-line2);
+  padding: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 .wl-act-line span {
   position: absolute;
@@ -268,6 +273,15 @@
   color: var(--wl-dim);
   white-space: nowrap;
   text-transform: uppercase;
+  pointer-events: none;
+}
+.wl-act-line:hover span,
+.wl-act-line:focus-visible span {
+  color: var(--wl-ink);
+}
+.wl-act-line:focus-visible {
+  outline: 1px solid var(--wl-amber);
+  outline-offset: -1px;
 }
 .wl-grid {
   position: absolute;
@@ -290,15 +304,30 @@
   left: 0;
   top: 30px;
   height: 26px;
-  pointer-events: none;
+  cursor: help;
+  z-index: 1;
 }
 .wl-pips {
   position: absolute;
   left: 0;
   right: 0;
   top: 30px;
-  bottom: 18px;
+  bottom: 0;
   pointer-events: none;
+  z-index: 3;
+}
+/* The slider is the scrub handle and owns the arrow keys; it is the first
+   focus stop in the track and never a parent of the mark buttons. */
+.wl-slider {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  outline: none;
+  cursor: grab;
+}
+.wl-slider:focus-visible {
+  outline: 1px solid var(--wl-amber);
+  outline-offset: -1px;
 }
 .wl-marks {
   position: absolute;
@@ -307,38 +336,67 @@
   top: 30px;
   bottom: 16px;
   pointer-events: none;
+  z-index: 2;
+}
+.wl-window-hit {
+  position: absolute;
+  bottom: 0;
+  height: 24px;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.wl-window-hit:focus-visible {
+  outline: 1px solid var(--wl-amber);
+  outline-offset: 1px;
 }
 .wl-pip {
   position: absolute;
   bottom: 0;
-  width: 5px;
-  margin-left: -2px;
+  width: 24px;
+  margin-left: -12px;
   height: 100%;
+  border: 0;
+  padding: 0;
   background: none;
   color: var(--wl-muted);
+  cursor: pointer;
+  pointer-events: auto;
 }
+.wl-pip:focus-visible {
+  outline: 1px solid var(--wl-amber);
+  outline-offset: -1px;
+}
+/* The visual stays a hairline at the axis; the button around it is the
+   target. Bottom 18px keeps the old mark band above the thread arcs. */
 .wl-pip::before {
   content: "";
   position: absolute;
-  bottom: 0;
-  left: 2px;
+  bottom: 18px;
+  left: 50%;
+  margin-left: -0.5px;
   width: 1px;
   height: var(--h, 8px);
   background: currentColor;
   opacity: 0.9;
+  pointer-events: none;
 }
 .wl-pip::after {
   content: "";
   position: absolute;
-  bottom: var(--h, 8px);
-  left: 0;
+  bottom: calc(18px + var(--h, 8px));
+  left: calc(50% - 2.5px);
   width: 5px;
   height: 5px;
   background: currentColor;
   opacity: 0;
+  pointer-events: none;
 }
 .wl-pip[data-major="true"]::before {
   width: 2px;
+  margin-left: -1px;
   background: var(--wl-ink);
 }
 .wl-pip[data-major="true"]::after {
@@ -366,7 +424,8 @@
   transform: rotate(45deg);
   width: 4px;
   height: 4px;
-  bottom: calc(var(--h, 8px) - 2px);
+  left: calc(50% - 2px);
+  bottom: calc(18px + var(--h, 8px) - 2px);
 }
 .wl-pip[data-kind="echo"][data-state="done"]::after {
   background: var(--wl-amber);
@@ -428,6 +487,7 @@
   stroke-width: 1;
   opacity: 0.8;
   stroke-dasharray: 3 3;
+  pointer-events: stroke;
 }
 .wl-thread[data-solid="true"] {
   stroke-dasharray: none;
@@ -453,7 +513,7 @@
   margin-left: -2.5px;
   border: 1px solid var(--wl-amber);
   transform: rotate(45deg);
-  pointer-events: none;
+  cursor: help;
 }
 .wl-proj-dia[data-filled="true"] {
   background: var(--wl-amber);
@@ -500,7 +560,7 @@
 
 .wl-overview {
   position: relative;
-  height: 20px;
+  height: 24px;
   margin-top: 4px;
   border-top: 1px solid var(--wl-line);
   border-bottom: 1px solid var(--wl-line);
@@ -508,12 +568,48 @@
   overflow: hidden;
   touch-action: none;
 }
+.wl-ov-slider {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  outline: none;
+  cursor: pointer;
+}
+.wl-ov-slider:focus-visible {
+  outline: 1px solid var(--wl-amber);
+  outline-offset: -1px;
+}
 .wl-ov-act {
   position: absolute;
   top: 0;
   bottom: 0;
+  border: 0;
   border-left: 1px solid var(--wl-line);
+  padding: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
   overflow: hidden;
+  cursor: pointer;
+  pointer-events: none;
+}
+/* The band's word is the control; the rest of the band stays a scrubber. */
+.wl-ov-act::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 24px;
+  pointer-events: auto;
+}
+.wl-ov-act:hover span,
+.wl-ov-act:focus-visible span {
+  color: var(--wl-ink);
+}
+.wl-ov-act:focus-visible {
+  outline: 1px solid var(--wl-amber);
+  outline-offset: -1px;
 }
 .wl-ov-act:first-child {
   border-left: 0;
@@ -535,6 +631,7 @@
   inset: 0;
   width: 100%;
   height: 100%;
+  pointer-events: none;
 }
 .wl-ov-window {
   position: absolute;
@@ -551,28 +648,60 @@
   bottom: 0;
   width: 1px;
   background: var(--wl-amber);
-  pointer-events: none;
+  pointer-events: auto;
 }
 .wl-ov-mark {
   position: absolute;
   bottom: 0;
+  width: 24px;
+  height: 100%;
+  margin-left: -12px;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+}
+.wl-ov-mark::before {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
   width: 1px;
+  height: 100%;
   background: var(--wl-red);
   opacity: 0.8;
-  pointer-events: none;
+}
+.wl-ov-mark:focus-visible {
+  outline: 1px solid var(--wl-amber);
+  outline-offset: -1px;
 }
 .wl-ov-dia {
   position: absolute;
+  bottom: 0;
+  width: 24px;
+  height: 100%;
+  margin-left: -12px;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+}
+.wl-ov-dia::before {
+  content: "";
+  position: absolute;
+  left: calc(50% - 2px);
   bottom: 2px;
   width: 4px;
   height: 4px;
-  margin-left: -2px;
   border: 1px solid var(--wl-amber);
   transform: rotate(45deg);
-  pointer-events: none;
 }
-.wl-ov-dia[data-filled="true"] {
+.wl-ov-dia[data-filled="true"]::before {
   background: var(--wl-amber);
+}
+.wl-ov-dia:focus-visible {
+  outline: 1px solid var(--wl-amber);
+  outline-offset: -1px;
 }
 .wl-ov-horizon {
   position: absolute;
@@ -582,7 +711,28 @@
   width: 5px;
   border: 1px solid var(--wl-muted);
   border-left: 0;
-  pointer-events: none;
+  pointer-events: auto;
+}
+.wl-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-data);
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  color: var(--wl-dim);
+  text-transform: uppercase;
+}
+.wl-legend li {
+  white-space: nowrap;
+}
+.wl-legend li + li::before {
+  content: "·";
+  margin-right: 10px;
+  color: var(--wl-line2);
 }
 .wl-ruler-meta {
   display: flex;

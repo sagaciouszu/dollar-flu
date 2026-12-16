@@ -10,6 +10,8 @@ export interface KeybindInput {
   hasOrders: boolean;
   /** Whether the run has ended and R can rewind it in place. */
   canRewind?: boolean;
+  /** Whether the head or the open file stands behind the live edge, so N returns. */
+  reviewing?: boolean;
 }
 
 /**
@@ -23,6 +25,7 @@ export function keybindsFor({
   selected,
   hasOrders,
   canRewind = false,
+  reviewing = false,
 }: KeybindInput): Keybind[] {
   const orderKeys = hasOrders
     ? [
@@ -34,6 +37,7 @@ export function keybindsFor({
   return [
     { key: "SPACE", label: hasOrders ? "ADVANCE DAY" : "HOLD CLOCK" },
     ...(canRewind ? [{ key: "R", label: "REWIND" }] : []),
+    ...(reviewing ? [{ key: "N", label: "RETURN TO LIVE" }] : []),
     ...orderKeys,
     mapFocused
       ? { key: "ESC", label: "EXIT FOCUS" }

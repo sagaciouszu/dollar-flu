@@ -156,3 +156,23 @@ it("toggles auto-pause from the settings", async () => {
   await userEvent.click(within(autoPause).getByRole("button", { name: "Off" }));
   expect(useSandbox.getState().autoPause).toBe(false);
 });
+
+it("marks the live file as NOW and the open file as OPEN", () => {
+  useSandbox.setState({
+    events: [
+      { id: "new", day: 1, level: 2, title: "Newest queued", body: "", severity: "warning" },
+      { id: "old", day: 0, level: 2, title: "Older queued", body: "", severity: "warning" },
+    ],
+    day: 1,
+    dossierEvent: "old",
+  });
+  render(<InboxPanel />);
+  // The NOW strip and the row name the same file; the row carries the tags.
+  expect(screen.getByTestId("inbox-now")).toHaveTextContent("Newest queued");
+  const nowRow = document.querySelector("li[data-current]");
+  expect(nowRow).toHaveTextContent("Newest queued");
+  expect(nowRow).toHaveTextContent("NOW");
+  const openRow = document.querySelector("li[data-open]");
+  expect(openRow).toHaveTextContent("Older queued");
+  expect(openRow).toHaveTextContent("OPEN");
+});

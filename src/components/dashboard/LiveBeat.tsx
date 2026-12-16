@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useFileNav } from "@/components/command/useFileNav";
 import { useOrderProjection } from "@/components/command/useOrderProjection";
 import { BracketButton, HoldButton, Keycap, StatusTag } from "@/components/shd/kit";
 import { HOLD_TO_CONFIRM_MS } from "@/components/shd/kit/HoldButton";
@@ -21,34 +22,55 @@ const SLIP_GLYPH = {
 } as const;
 
 /**
- * The NOW bracket: the one full-weight beat on the file. Everything older is
- * a file record line, so the page never has two live transmissions at once.
+ * The position bracket: the one full-weight beat on the file. It says where
+ * the open file stands against the live edge - NOW for the current file, PAST
+ * for an earlier one - and, from anywhere behind it, carries the one action
+ * that returns: RETURN TO LIVE. Everything older is a file record line, so
+ * the page never has two live transmissions at once.
  */
 export function NowBracket({ day, hour = 0 }: { day: number; hour?: number }) {
   const lastArrivalKey = useSandbox((s) => s.lastArrivalKey);
   const dossierEvent = useSandbox((s) => s.dossierEvent);
   const reduced = useReducedMotion();
+  const nav = useFileNav();
   // The arrival's one-shot attention pulse lives here now: it replays once
   // per new arrival, and only while this file is that arrival.
   const arriving = lastArrivalKey !== null && lastArrivalKey === dossierEvent;
+  // The word describes the file; the action appears whenever the head too is
+  // behind, so a current file on a reviewed day still offers the way back.
+  const past = nav.fileBehind;
+  const behind = nav.behind;
   return (
     <div
       data-testid="now-bracket"
-      className="flex items-center gap-2 font-data text-xs tracking-widest uppercase"
+      data-live={past ? "false" : "true"}
+      className="flex flex-wrap items-center gap-x-2 gap-y-1 font-data text-xs tracking-widest uppercase"
     >
       <span
         key={arriving ? lastArrivalKey : "now"}
         data-arriving={arriving ? "true" : undefined}
         className={cn(
-          "border border-primary px-1 text-primary",
+          "border px-1",
+          past ? "border-warning text-warning" : "border-primary text-primary",
           arriving && !reduced && "kit-anim-flicker",
         )}
       >
-        NOW
+        {past ? "PAST" : "NOW"}
       </span>
       <span className="text-muted-foreground">
-        D{day} {shiftTime(day, hour)} · open file
+        D{day} {shiftTime(day, hour)} · {past ? "filed record" : "open file"}
       </span>
+      {behind && (
+        <BracketButton
+          size="sm"
+          variant="bracket"
+          className="ml-auto"
+          onClick={nav.returnToLive}
+          aria-label="Return to the live file"
+        >
+          Return to live <Keycap>N</Keycap>
+        </BracketButton>
+      )}
     </div>
   );
 }
@@ -84,20 +106,51 @@ function EchoSlips({ slips }: { slips: EchoSlip[] }) {
   );
 }
 
-function RecordLine({ entry, onOpen }: { entry: BeatEntry; onOpen: () => void }) {
+function RecordLine({
+  entry,
+  current,
+  onOpen,
+}: {
+  entry: BeatEntry;
+  current: boolean;
+  onOpen: () => void;
+}) {
   const kind =
     entry.kind === "transmission"
       ? "TRANSMISSION"
       : entry.kind === "echo" || entry.kind === "precluded"
         ? "ECHO"
         : entry.kind.toUpperCase();
-  const body = (
-    <>
+  return (
+    <button
+      type="button"
+      data-testid="record-line"
+      data-entry={entry.id}
+      aria-current={current ? "true" : undefined}
+      aria-label={`${current ? "Now: " : ""}D${entry.day} ${shiftTime(entry.day, entry.hour)} · ${entry.title} · ${entry.openKey === null ? "opens the log" : "opens the file"}`}
+      onClick={onOpen}
+      className="group flex w-full min-w-0 items-baseline gap-2 py-0.5 text-left text-xs transition-colors hover:text-primary focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
+    >
+      <span aria-hidden="true" className="shrink-0 text-primary">
+        ▸
+      </span>
       <span className="shrink-0 tabular-nums text-muted-foreground">
         D{entry.day} {shiftTime(entry.day, entry.hour)}
       </span>
       <span className="shrink-0 text-muted-foreground">{kind}</span>
-      <span className="min-w-0 flex-1 truncate text-foreground">{entry.title}</span>
+      {current && (
+        <span data-now className="shrink-0 border border-primary px-1 text-primary">
+          NOW
+        </span>
+      )}
+      <span
+        className={cn(
+          "min-w-0 flex-1 truncate text-foreground underline decoration-muted-foreground/40 decoration-dotted underline-offset-2 group-hover:decoration-solid",
+          entry.kind === "precluded" && "line-through",
+        )}
+      >
+        {entry.title}
+      </span>
       <span
         data-figure
         className={cn(
@@ -109,18 +162,6 @@ function RecordLine({ entry, onOpen }: { entry: BeatEntry; onOpen: () => void })
       >
         {entry.figure}
       </span>
-    </>
-  );
-  if (entry.openKey === null) {
-    return <span className="flex min-w-0 items-baseline gap-2 py-0.5 text-xs">{body}</span>;
-  }
-  return (
-    <button
-      type="button"
-      onClick={onOpen}
-      className="flex w-full min-w-0 items-baseline gap-2 py-0.5 text-left text-xs transition-colors hover:text-primary focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
-    >
-      {body}
     </button>
   );
 }
@@ -138,6 +179,8 @@ export function FileRecord() {
   const day = useSandbox((s) => s.day);
   const dossierEvent = useSandbox((s) => s.dossierEvent);
   const openDossier = useSandbox((s) => s.openDossier);
+  const setRailTab = useSandbox((s) => s.setRailTab);
+  const nav = useFileNav();
   const record = useMemo(
     () =>
       buildFileRecord({
@@ -149,6 +192,20 @@ export function FileRecord() {
       }),
     [events, resolutions, threads, day, dossierEvent],
   );
+  const open = (entry: BeatEntry): void => {
+    // Every line is a link: a beat with a file opens it, and a beat filed
+    // without one hands the player to the log that still holds it.
+    if (entry.openKey !== null) openDossier(entry.openKey);
+    else setRailTab("log");
+  };
+  // One entry is NOW even when a file left several lines (a transmission and
+  // its order share a key): the newest line is the live one.
+  const currentEntryId =
+    nav.currentKey === null
+      ? null
+      : ([...record.entries].reverse().find((entry) => entry.openKey === nav.currentKey)?.id ??
+        null);
+  const isCurrent = (entry: BeatEntry): boolean => entry.id === currentEntryId;
 
   return (
     <section
@@ -156,9 +213,16 @@ export function FileRecord() {
       data-testid="file-record"
       className="flex flex-col gap-1 border-t border-border/60 pt-2"
     >
-      <div className="flex items-baseline justify-between gap-2 font-data text-xs tracking-widest uppercase">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 font-data text-xs tracking-widest uppercase">
         <span className="text-foreground">File record</span>
-        <span className="text-muted-foreground tabular-nums">{record.total} entries</span>
+        <span className="flex items-center gap-2">
+          {nav.behind && (
+            <BracketButton size="sm" variant="bracket" onClick={nav.returnToLive}>
+              Return to live
+            </BracketButton>
+          )}
+          <span className="text-muted-foreground tabular-nums">{record.total} entries</span>
+        </span>
       </div>
       {record.entries.length === 0 ? (
         <div className="flex min-h-40 flex-col items-center justify-center gap-2 border border-border/40 py-6 text-center">
@@ -178,33 +242,56 @@ export function FileRecord() {
                 data-echo={entry.id}
                 className="flex flex-col gap-1 border-b border-border/60 py-1 last:border-b-0"
               >
-                <div className="flex min-w-0 items-baseline gap-2 text-xs">
+                <button
+                  type="button"
+                  aria-current={isCurrent(entry) ? "true" : undefined}
+                  aria-label={`D${entry.day} ${shiftTime(entry.day, entry.hour)} · ${entry.title} · opens the file`}
+                  onClick={() => open(entry)}
+                  className="group flex w-full min-w-0 items-baseline gap-2 text-left text-xs transition-colors hover:text-primary focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
+                >
+                  <span aria-hidden="true" className="shrink-0 text-primary">
+                    ▸
+                  </span>
                   <span className="shrink-0 tabular-nums text-muted-foreground">
                     D{entry.day} {shiftTime(entry.day, entry.hour)}
                   </span>
                   <span className="shrink-0 text-primary">ECHO</span>
-                  <span className="min-w-0 flex-1 truncate text-foreground">{entry.title}</span>
+                  {isCurrent(entry) && (
+                    <span data-now className="shrink-0 border border-primary px-1 text-primary">
+                      NOW
+                    </span>
+                  )}
+                  <span className="min-w-0 flex-1 truncate text-foreground underline decoration-muted-foreground/40 decoration-dotted underline-offset-2 group-hover:decoration-solid">
+                    {entry.title}
+                  </span>
                   <span data-figure className="shrink-0 font-data text-xs text-muted-foreground">
                     {entry.figure}
                   </span>
-                </div>
+                </button>
                 {entry.slips && <EchoSlips slips={entry.slips} />}
               </li>
             ) : (
               <li key={entry.id} className="border-b border-border/40 last:border-b-0">
-                <RecordLine
-                  entry={entry}
-                  onOpen={() => entry.openKey && openDossier(entry.openKey)}
-                />
+                <RecordLine entry={entry} current={isCurrent(entry)} onOpen={() => open(entry)} />
               </li>
             ),
           )}
         </ol>
       )}
       {record.hidden > 0 && (
-        <p className="font-data text-xs tracking-widest text-muted-foreground uppercase">
+        <button
+          type="button"
+          onClick={() => setRailTab("log")}
+          className="group flex items-center gap-2 self-start font-data text-xs tracking-widest text-muted-foreground uppercase transition-colors hover:text-primary focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
+        >
+          <span aria-hidden="true" className="text-primary">
+            ▸
+          </span>
           {record.hidden} earlier on the tape
-        </p>
+          <span className="underline decoration-muted-foreground/40 decoration-dotted underline-offset-2 group-hover:decoration-solid">
+            open the log
+          </span>
+        </button>
       )}
     </section>
   );
