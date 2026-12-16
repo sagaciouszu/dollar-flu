@@ -2,6 +2,7 @@ import {
   CAST_VOICES,
   castMember,
   createCast,
+  fillCastNames,
   killCastMember,
   livingCast,
   nameFor,
@@ -100,5 +101,12 @@ describe("cast", () => {
     const cast = createCast(SEED);
     expect(() => killCastMember(cast, cast.members[0].id, { day: -1, cause: "x" })).toThrow();
     expect(() => killCastMember(cast, cast.members[0].id, { day: 1.5, cause: "x" })).toThrow();
+  });
+
+  it("fills a cast token with the run's own name", () => {
+    const cast = createCast(SEED);
+    const nurse = castMember(cast, "er-nurse").name.display;
+    expect(fillCastNames("Signed, {{cast:er-nurse}}.", cast)).toBe("Signed, " + nurse + ".");
+    expect(() => fillCastNames("{{cast:nobody}}", cast)).toThrow();
   });
 });

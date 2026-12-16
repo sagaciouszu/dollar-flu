@@ -3,6 +3,7 @@ import { PATCH_META, POPULATION_ROWS } from "@/data/populations";
 import { branchFor } from "@/data/threads";
 import { firstIntro } from "@/lib/advisor";
 import { autoResponseStep, isDetected } from "@/lib/auto-response";
+import { resolveCastEvents, withCastDeaths } from "@/lib/cast";
 import { type ConditionInput, conditionOf } from "@/lib/condition";
 import { responseWindow } from "@/lib/deadline";
 import { debugLog } from "@/lib/debug-log";
@@ -39,6 +40,7 @@ import { directiveById, directiveCost } from "@/sim/directives";
 import { OutbreakEngine } from "@/sim/engine";
 import { History } from "@/sim/history";
 import { activeKinds, HORIZON_DAYS } from "@/sim/interventions";
+import { type Cast, createCast } from "@/sim/model/cast";
 import { cashPressure, cashRelieved } from "@/sim/money";
 import { PRESETS, type PresetId } from "@/sim/presets";
 import { resolveTrust, type TrustTarget } from "@/sim/resources";
@@ -163,6 +165,8 @@ interface RunState {
   config: RunConfig;
   /** The config the run started from; never mutated by the run. */
   initialConfig: RunConfig;
+  /** The run's cast, seeded once, with every death it has taken. */
+  cast: Cast;
   engine: OutbreakEngine;
   history: History;
   day: number;
@@ -328,6 +332,7 @@ function freshRun(config: RunConfig): RunState {
   return {
     config,
     initialConfig: cloneConfig(config),
+    cast: createCast(config.seed),
     engine,
     history,
     day: 0,
@@ -543,13 +548,16 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
       const freshArrivals = [...arrived, ...followUps].sort(
         (a, b) => a.day - b.day || hourOf(a) - hourOf(b),
       );
-      const announced = freshArrivals[freshArrivals.length - 1] ?? null;
+      const cast = withCastDeaths(get().cast, freshArrivals);
+      const arrivals = resolveCastEvents(cast, freshArrivals);
+      const announced = arrivals[arrivals.length - 1] ?? null;
       set({
         day: engine.day,
-        events: [...get().events, ...freshArrivals],
+        cast,
+        events: [...get().events, ...arrivals],
         threads: delivery.state,
         detectedDay,
-        arrivalQueue: [...get().arrivalQueue, ...freshArrivals],
+        arrivalQueue: [...get().arrivalQueue, ...arrivals],
         lastArrivalKey: announced ? eventKey(announced) : get().lastArrivalKey,
         ...(announced?.patch && get().dossierEvent === null
           ? { selectedPatch: announced.patch }
@@ -572,7 +580,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         introduced: intro ? new Set([...get().introduced, intro.id]) : get().introduced,
         lastStep: {
           day: engine.day,
-          hour: freshArrivals.length === 0 ? 0 : hourOf(freshArrivals[freshArrivals.length - 1]),
+          hour: arrivals.length === 0 ? 0 : hourOf(arrivals[arrivals.length - 1]),
           active,
           activeDelta: active - activeOf(worldBefore),
           hospitalized: worldAfter.h,

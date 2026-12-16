@@ -1012,3 +1012,13 @@ it("never auto-opens a delivered follow-up over an interrupting event", () => {
     store.getState().arrivalQueue.some((entry) => entry.id === "thread-test-decision-follow-up"),
   ).toBe(true);
 });
+
+it("seeds the cast with the run and keeps it across a seek", () => {
+  const store = createSandboxStore();
+  store.getState().start(PRESETS.canon);
+  expect(store.getState().cast.members).toHaveLength(24);
+  const seeded = store.getState().cast;
+  store.getState().stepOnce();
+  store.getState().seek(0);
+  expect(store.getState().cast).toBe(seeded);
+});

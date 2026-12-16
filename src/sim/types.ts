@@ -1,3 +1,4 @@
+import type { CastDeathDecl, CastVoiceId } from "@/sim/model/cast";
 import type { EventDocumentKind } from "@/sim/model/documents";
 
 export type Level = 0 | 1 | 2;
@@ -268,4 +269,6 @@ export interface EventRecord {
   voice?: EventVoice;
   attribution?: string;
   document?: EventDocumentKind;
+  castVoice?: CastVoiceId;
+  castDeath?: CastDeathDecl;
 }

@@ -108,6 +108,11 @@ export interface CastDeath {
   cause: string;
 }
 
+export interface CastDeathDecl {
+  voice: CastVoiceId;
+  cause: string;
+}
+
 export interface CastMember {
   id: CastVoiceId;
   name: CastName;
@@ -422,6 +427,15 @@ export function castMember(cast: Cast, id: CastVoiceId): CastMember {
 
 export function livingCast(cast: Cast): readonly CastMember[] {
   return cast.members.filter((member) => member.death === undefined);
+}
+
+const CAST_TOKEN = /\{\{cast:([a-z-]+)\}\}/g;
+
+export function fillCastNames(text: string, cast: Cast): string {
+  return text.replace(
+    CAST_TOKEN,
+    (_token, id: string) => castMember(cast, id as CastVoiceId).name.display,
+  );
 }
 
 export function killCastMember(cast: Cast, id: CastVoiceId, death: CastDeath): Cast {

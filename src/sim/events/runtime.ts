@@ -1,5 +1,6 @@
 import { unrestOf } from "@/lib/unrest";
 import { activeOf } from "@/sim/aggregate";
+import type { CastDeathDecl, CastVoiceId } from "@/sim/model/cast";
 import type { EventDocumentKind } from "@/sim/model/documents";
 import { type CashPressure, cashPressure, cashRelieved } from "@/sim/money";
 import { DEFAULT_TRUST } from "@/sim/resources";
@@ -70,6 +71,8 @@ export interface EventDef {
   voice?: EventVoice;
   attribution?: string;
   document?: EventDocumentKind;
+  castVoice?: CastVoiceId;
+  castDeath?: CastDeathDecl;
 }
 
 export const ACT_LABELS: Record<ActId, string> = {
@@ -152,6 +155,8 @@ export function evaluateEvents(
         voice: def.voice,
         attribution: def.attribution,
         document: def.document,
+        castVoice: def.castVoice,
+        castDeath: def.castDeath,
       });
       spent += 1;
       continue;
@@ -201,6 +206,8 @@ export function evaluateEvents(
             voice: def.voice,
             attribution: def.attribution,
             document: def.document,
+            castVoice: def.castVoice,
+            castDeath: def.castDeath,
             instanceKey: key,
             invalidatesInstance: def.invalidatesInstance,
           });
@@ -241,6 +248,8 @@ export function evaluateEvents(
       voice: def.voice,
       attribution: def.attribution,
       document: def.document,
+      castVoice: def.castVoice,
+      castDeath: def.castDeath,
     });
   }
   if (currentRegime !== undefined && (cashSeen || spent < budget))
