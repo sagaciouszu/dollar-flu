@@ -58,6 +58,7 @@ import type {
   RunConfig,
   SeverityProfile,
 } from "@/sim/types";
+import type { UtilitiesReading } from "@/sim/utilities";
 
 export const PATCH_TREE = buildPatchTree(POPULATION_ROWS, PATCH_META);
 
@@ -1171,11 +1172,22 @@ export function useLastArrival(): EventRecord | null {
 }
 
 /**
- * Bed capacity per 100k after hospital-surge measures, straight from the store
- * so every readout uses the same number as the engine.
+ * The utilities ladder at the run's current day: integrity, pressure, the
+ * named cause and the failure multipliers, read from the engine.
+ */
+export function useUtilities(): UtilitiesReading {
+  const engine = useSandbox((s) => s.engine);
+  useSandbox((s) => s.day);
+  return engine.utilities();
+}
+
+/**
+ * Bed capacity per 100k after hospital-surge measures and utility failures,
+ * straight from the store so every readout uses the same number as the engine.
  */
 export function useCapacityPer100k(): number {
   const config = useSandbox((s) => s.config);
   const day = useSandbox((s) => s.day);
-  return surgedCapacityPer100k(config.params, surgeOf(config, day));
+  const utilities = useUtilities();
+  return surgedCapacityPer100k(config.params, surgeOf(config, day)) * utilities.capacityMultiplier;
 }

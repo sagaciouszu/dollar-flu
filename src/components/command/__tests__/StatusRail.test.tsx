@@ -72,6 +72,17 @@ describe("HorizonInstrument", () => {
   });
 });
 
+describe("UtilitiesReadout", () => {
+  it("shows one ladder row per system with a rung word, not colour alone", () => {
+    render(<StatusRail />);
+    const section = screen.getByRole("region", { name: "Utilities" });
+    for (const label of ["POWER", "HEATING", "PLUMBING"]) {
+      expect(within(section).getByText(label)).toBeInTheDocument();
+    }
+    expect(within(section).getAllByText(/NOMINAL|STRAINED|FAILING|DOWN/).length).toBe(3);
+  });
+});
+
 describe("ConditionInstrument", () => {
   it("names the cause and the projected days to failure", () => {
     render(<ConditionInstrument condition={imminent} />);

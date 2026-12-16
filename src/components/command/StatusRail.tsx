@@ -5,7 +5,8 @@ import { unrestOf } from "@/lib/unrest";
 import { activeInterventions } from "@/sim/interventions";
 import { MEASURES } from "@/sim/model/measures";
 import type { CashPressure } from "@/sim/money";
-import { useSandbox } from "@/store/sandbox";
+import { UTILITY_SYSTEMS, type UtilityRung } from "@/sim/utilities";
+import { useSandbox, useUtilities } from "@/store/sandbox";
 import { ConditionInstrument, useSituationReadout } from "./ConditionInstrument";
 import { HorizonInstrument } from "./HorizonInstrument";
 import { InstrumentTrack } from "./InstrumentTrack";
@@ -24,6 +25,13 @@ const CASH_WORD: Record<CashPressure, string> = {
   normal: "NORMAL",
   hoarding: "HOARDING",
   run: "BANK RUN",
+};
+
+const RUNG_TONE: Record<UtilityRung, string> = {
+  nominal: "text-success",
+  strained: "text-warning",
+  failing: "text-warning",
+  down: "text-destructive",
 };
 
 function Readout({
@@ -77,6 +85,7 @@ export function StatusRail() {
   const config = useSandbox((s) => s.config);
   const day = useSandbox((s) => s.day);
   const active = activeInterventions(config, day);
+  const utilities = useUtilities();
   const promises = useSandbox((s) => s.threads.promises.length);
   const closures = useSandbox((s) => s.threads.closures.length);
   const ghosting = projection.orderId !== null;
@@ -111,6 +120,30 @@ export function StatusRail() {
             </span>
           </div>
         ))}
+      </section>
+
+      <section
+        aria-label="Utilities"
+        className="flex flex-col gap-1 border-y border-border/60 py-1.5"
+      >
+        <span className="hud-meta">Utilities</span>
+        {UTILITY_SYSTEMS.map((id) => {
+          const system = utilities.systems[id];
+          return (
+            <div key={id} className="flex items-baseline justify-between gap-2 font-data text-xs">
+              <span className="hud-meta shrink-0">{system.label.toUpperCase()}</span>
+              <span className="flex min-w-0 items-baseline gap-1.5">
+                <span className="truncate text-muted-foreground">{system.causeLine}</span>
+                <span aria-hidden="true" className={RUNG_TONE[system.rung]}>
+                  {system.glyph}
+                </span>
+                <b className={`shrink-0 font-normal ${RUNG_TONE[system.rung]}`}>
+                  {system.rungWord}
+                </b>
+              </span>
+            </div>
+          );
+        })}
       </section>
 
       <div className="instrument-grid flex flex-col">
