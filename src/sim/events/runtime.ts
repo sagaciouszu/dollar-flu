@@ -1,5 +1,6 @@
 import { unrestOf } from "@/lib/unrest";
 import { activeOf } from "@/sim/aggregate";
+import type { EventDocumentKind } from "@/sim/model/documents";
 import { type CashPressure, cashPressure, cashRelieved } from "@/sim/money";
 import { DEFAULT_TRUST } from "@/sim/resources";
 import { hourOf } from "@/sim/time";
@@ -68,6 +69,7 @@ export interface EventDef {
   act?: ActId;
   voice?: EventVoice;
   attribution?: string;
+  document?: EventDocumentKind;
 }
 
 export const ACT_LABELS: Record<ActId, string> = {
@@ -149,6 +151,7 @@ export function evaluateEvents(
         act: def.act,
         voice: def.voice,
         attribution: def.attribution,
+        document: def.document,
       });
       spent += 1;
       continue;
@@ -197,6 +200,7 @@ export function evaluateEvents(
             act: def.act,
             voice: def.voice,
             attribution: def.attribution,
+            document: def.document,
             instanceKey: key,
             invalidatesInstance: def.invalidatesInstance,
           });
@@ -236,6 +240,7 @@ export function evaluateEvents(
       act: def.act,
       voice: def.voice,
       attribution: def.attribution,
+      document: def.document,
     });
   }
   if (currentRegime !== undefined && (cashSeen || spent < budget))

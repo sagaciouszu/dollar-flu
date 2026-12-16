@@ -156,6 +156,12 @@ it("carries a response deadline onto the event record", () => {
   expect(record?.deadlineDays).toBe(3);
 });
 
+it("carries a document form onto the event record", () => {
+  const wall = { ...beatDef, voice: "human" as const, document: "graffiti" as const };
+  const [record] = evaluateEvents([wall], makeCtx({ day: 5 }), memory());
+  expect(record?.document).toBe("graffiti");
+});
+
 it("lets a condition fire a scripted beat early", () => {
   const early = { ...beatDef, when: (ctx: EventContext) => ctx.day >= 3 };
   expect(evaluateEvents([early], makeCtx({ day: 3 }), memory())).toHaveLength(1);

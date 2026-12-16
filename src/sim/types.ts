@@ -1,3 +1,5 @@
+import type { EventDocumentKind } from "@/sim/model/documents";
+
 export type Level = 0 | 1 | 2;
 
 /**
@@ -265,4 +267,5 @@ export interface EventRecord {
   act?: ActId;
   voice?: EventVoice;
   attribution?: string;
+  document?: EventDocumentKind;
 }

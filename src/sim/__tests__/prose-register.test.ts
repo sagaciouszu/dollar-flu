@@ -3,6 +3,7 @@ import { DECISION_EVENTS } from "@/sim/events/decisions";
 import { MIRROR_EVENTS } from "@/sim/events/mirror";
 import { SPINE_EVENTS } from "@/sim/events/spine";
 import { ARCHIVE_ENTRIES } from "@/sim/model/archive";
+import { lintDocument } from "@/sim/model/documents";
 
 const events = [...AMBIENT_EVENTS, ...DECISION_EVENTS, ...MIRROR_EVENTS, ...SPINE_EVENTS];
 
@@ -71,6 +72,10 @@ for (const event of events) {
   if (voice === "analyst") {
     if (words(body) > 300) fail(event.id, 5, "analyst body over 300 words");
     if (/\b(I|my|me)\b/.test(body)) fail(event.id, 2, "analyst first person");
+  }
+  if (event.document) {
+    if (voice !== "human") fail(event.id, 11, "document outside the human register");
+    for (const error of lintDocument(event.document, body)) fail(event.id, 11, error);
   }
 
   const first = sentences(body)[0] ?? "";
