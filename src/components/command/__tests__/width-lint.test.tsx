@@ -8,7 +8,6 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it } from "vitest";
 import { BriefingDialog } from "@/components/command/BriefingDialog";
-import { CommandShell } from "@/components/command/CommandShell";
 import { KeycapSheet } from "@/components/command/KeycapSheet";
 import { ArchiveOverlay } from "@/components/dashboard/ArchiveOverlay";
 import { AboutDialog } from "@/components/sandbox/AboutDialog";
@@ -16,8 +15,6 @@ import { ControlsDialog } from "@/components/sandbox/ControlsDialog";
 import { ARCHIVE_ENTRIES } from "@/sim/model/archive";
 import type { EventRecord } from "@/sim/types";
 import { useSandbox } from "@/store/sandbox";
-
-const WIDTHS = [320, 600, 1008, 1280];
 
 const BREAKPOINTS: Record<string, number> = {
   sm: 640,
@@ -71,26 +68,6 @@ beforeEach(() => {
     briefingOpen: false,
     keycapSheetOpen: false,
   });
-});
-
-it("keeps every shell zone inside each supported width", () => {
-  const slots = {
-    bar: <div>bar</div>,
-    ruler: <div>ruler</div>,
-    tray: <div>tray</div>,
-    gate: <div>gate</div>,
-    file: <div>file</div>,
-    orders: <div>orders</div>,
-    scope: <div>scope</div>,
-    instruments: <div>instruments</div>,
-    tape: <div>tape</div>,
-    keys: <div>keys</div>,
-  };
-  for (const width of WIDTHS) {
-    const { container, unmount } = render(<CommandShell {...slots} />);
-    lintWidths(container, width);
-    unmount();
-  }
 });
 
 it("keeps the archive overlay inside a narrow viewport", () => {

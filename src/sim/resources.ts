@@ -12,19 +12,6 @@ export type TrustUse = "contact" | "medical";
 
 export type TrustTarget = "government" | "publicHealth";
 
-/**
- * The run's depletable stocks, carried on the run config as optional fields
- * with runtime defaults so old share codes keep decoding: two trust
- * reservoirs (government for contact measures, public health for medical
- * ones), accumulated social strain, and the vaccine-dose stockpile.
- */
-export interface Resources {
-  trustGovernment?: number;
-  trustPublicHealth?: number;
-  strain?: number;
-  vaccineDoses?: number;
-}
-
 export function resolveTrust(config: RunConfig, use: TrustUse): number {
   const reservoir = use === "contact" ? config.trustGovernment : config.trustPublicHealth;
   return reservoir ?? config.trust ?? DEFAULT_TRUST;

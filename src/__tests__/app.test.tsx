@@ -124,7 +124,7 @@ it("mounts the aging tray when no decision is open", () => {
     day: 1,
   });
   render(<App />);
-  expect(screen.getByRole("complementary", { name: /queue/i })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /^queue\b/i })).toBeInTheDocument();
   expect(screen.getByTestId("idle-bay")).toBeInTheDocument();
 });
 
@@ -138,7 +138,7 @@ it("keeps the aging tray beside the decision when a decision is open", () => {
   });
   render(<App />);
   expect(screen.getByTestId("event-hero")).toBeInTheDocument();
-  expect(screen.getByRole("complementary", { name: /queue/i })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /^queue\b/i })).toBeInTheDocument();
   useSandbox.getState().closeDossier();
 });
 

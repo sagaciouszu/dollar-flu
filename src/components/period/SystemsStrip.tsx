@@ -1,36 +1,32 @@
+import { UTILITY_SYSTEMS } from "@/sim/utilities";
 import { useSystems } from "./useSystems";
 
 /**
- * The systems strip: one cell per system the desk actually reads, each with a
- * roundel, a line track and one state. The single ISAC line lives on the
- * incident strip, where the desk speaks.
+ * The systems line: the utility ladder, civil order and cash, one state each.
+ * The outbreak numbers are on the instrument line and are not repeated here.
  */
 export function SystemsStrip() {
   const { cells } = useSystems();
+  const utility = new Set<string>(UTILITY_SYSTEMS);
+  const shown = cells.filter(
+    (cell) => utility.has(cell.id) || cell.id === "civil" || cell.id === "cash",
+  );
+  const rank = { order: 0, watch: 1, ok: 2 } as const;
+  const groups = new Map<string, { state: "order" | "watch" | "ok"; names: string[] }>();
+  for (const cell of shown) {
+    const group = groups.get(cell.value) ?? { state: cell.state, names: [] };
+    if (rank[cell.state] < rank[group.state]) group.state = cell.state;
+    group.names.push(cell.name);
+    groups.set(cell.value, group);
+  }
+  const rows = [...groups.entries()].sort((a, b) => rank[a[1].state] - rank[b[1].state]);
   return (
-    <div className="op-systems">
-      {cells.map((cell) => (
-        <span
-          className="op-sys"
-          key={cell.id}
-          data-state={cell.state}
-          title={`${cell.name} · ${cell.value}`}
-        >
-          <span className="op-roundel" aria-hidden="true">
-            {cell.roundel.slice(0, 2)}
-          </span>
-          <span className="op-ltrack" aria-hidden="true">
-            {Array.from({ length: cell.dots }, (_, index) => ({
-              id: `${cell.id}-dot-${index}`,
-              className: `${index === cell.dots - 1 ? "term" : index === 1 ? "xfer" : ""} ${index < cell.filled ? "on" : "dark"}`,
-            })).map((dot) => (
-              <i key={dot.id} className={dot.className} />
-            ))}
-          </span>
-          <b>{cell.name}</b>
-          <span>{cell.value}</span>
+    <span className="q-systems">
+      {rows.map(([value, group]) => (
+        <span key={value} className="q-sys" data-state={group.state}>
+          {group.names.join(" · ")} <b>{value}</b>
         </span>
       ))}
-    </div>
+    </span>
   );
 }

@@ -365,7 +365,7 @@ export function OrderLadder({ event }: { event: EventRecord }) {
           <div className="flex items-baseline justify-between gap-2 border-b border-border/60 pb-1">
             <span className="hud-meta">Your move</span>
             <span className="hud-meta hud-meta-sub">
-              {issued ? "ORDER ISSUED" : held ? "HELD" : actions.length + " OPTIONS"}
+              {issued ? "ORDER ISSUED" : held ? "HELD" : actions.length + 1 + " OPTIONS"}
             </span>
           </div>
           {window && (
@@ -436,6 +436,37 @@ export function OrderLadder({ event }: { event: EventRecord }) {
                   </button>
                 );
               })}
+              <button
+                type="button"
+                data-hold-row="true"
+                disabled={reviewing}
+                onClick={() => {
+                  const state = useSandbox.getState();
+                  state.closeDossier();
+                  state.holdEvent(event.id);
+                }}
+                className="flex min-w-0 flex-col gap-1 whitespace-normal py-2 text-left transition-colors last:border-b-0 hover:bg-primary/5 focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
+              >
+                <span className="flex min-w-0 items-center gap-2">
+                  <span
+                    aria-hidden="true"
+                    className="flex size-5 shrink-0 items-center justify-center border border-muted-foreground/50 font-data text-xs text-muted-foreground"
+                  >
+                    0
+                  </span>
+                  <span className="hud-title min-w-0 flex-1 truncate text-base text-muted-foreground">
+                    No order
+                  </span>
+                  <span className="shrink-0 font-data text-xs tracking-widest text-muted-foreground uppercase">
+                    Logged
+                  </span>
+                </span>
+                <span className="flex min-w-0 flex-wrap gap-x-2 font-data text-xs tracking-widest uppercase">
+                  <span className="text-warning">{`TRUST -${Math.round(HOLD_TRUST_COST * 100)}%`}</span>
+                  <span className="text-warning">{`STRAIN +${HOLD_STRAIN_COST}`}</span>
+                  <span className="text-muted-foreground">the situation continues</span>
+                </span>
+              </button>
             </fieldset>
           )}
           {selected !== null && preview !== null && issued === undefined && !held && (
@@ -569,33 +600,6 @@ export function OrderLadder({ event }: { event: EventRecord }) {
             {issued ? "Issued" : held ? "Held" : "Reviewing"}
           </StatusTag>
           {reviewing && !issued && !held && <StatusTag status="standby">Past day</StatusTag>}
-        </div>
-      )}
-
-      {actions.length > 0 && issued === undefined && !held && (
-        <div className="flex min-w-0 flex-col gap-1 border-t border-border/60 pt-1">
-          <div className="flex items-center justify-between gap-2">
-            <BracketButton
-              variant="ghost"
-              size="sm"
-              className="h-auto min-h-7 min-w-0 shrink justify-start whitespace-normal px-0 py-1 text-left text-sm text-muted-foreground hover:text-foreground"
-              disabled={reviewing}
-              onClick={() => {
-                const state = useSandbox.getState();
-                state.closeDossier();
-                state.holdEvent(event.id);
-              }}
-            >
-              Hold
-            </BracketButton>
-            <Keycap>0</Keycap>
-          </div>
-          <span className="font-data text-xs tracking-widest text-muted-foreground uppercase">
-            No order issued.
-          </span>
-          <span className="text-xs text-muted-foreground">
-            {`Consequence: trust -${Math.round(HOLD_TRUST_COST * 100)}%, strain +${HOLD_STRAIN_COST}. The event is logged as held.`}
-          </span>
         </div>
       )}
     </div>

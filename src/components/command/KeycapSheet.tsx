@@ -15,6 +15,7 @@ export function KeycapSheet({ mapFocused }: { mapFocused: boolean }) {
   const dossierEvent = useSandbox((s) => s.dossierEvent);
   const events = useSandbox((s) => s.events);
   const runEnd = useSandbox((s) => s.runEnd);
+  const playing = useSandbox((s) => s.playing);
   const nav = useFileNav();
   const dossier = dossierEvent
     ? events.find((entry) => eventKey(entry) === dossierEvent)
@@ -25,6 +26,7 @@ export function KeycapSheet({ mapFocused }: { mapFocused: boolean }) {
     hasOrders: (dossier?.actions?.length ?? 0) > 0,
     canRewind: runEnd !== null,
     reviewing: nav.behind,
+    playing,
   });
   return (
     <>

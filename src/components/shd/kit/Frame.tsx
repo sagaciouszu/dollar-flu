@@ -73,11 +73,6 @@ export function Frame({
   );
 }
 
-/** Legacy header row for screens composing FramePanel children. */
-export function FrameHeader({ className, ...props }: ComponentProps<"header">) {
-  return <header className={cn("shd-header flex flex-col px-3 py-1.5", className)} {...props} />;
-}
-
 /** Legacy inset panel: the bordered, filled body surface inside a Frame. */
 export function FramePanel({ className, ...props }: ComponentProps<"div">) {
   return (

@@ -141,13 +141,11 @@ export function PromiseLedger() {
   ).length;
 
   return (
-    <section className="op-ctx-sec promises-sec">
-      <div className="op-col-head">
-        <h2>Promises</h2>
-        <span className="op-ctx-note">
-          {tracked} TRACKED · {precluded} PRECLUDED
-        </span>
-      </div>
+    <section className="q-view" aria-label="Promises">
+      <p className="q-kicker">
+        PROMISES · {tracked} TRACKED · {precluded} PRECLUDED
+      </p>
+      <h1 className="q-title-idx">What the desk owes</h1>
       <ol className="op-promises">
         {items.length === 0 ? (
           <li className="op-p-empty">NO PROMISES ON THE WALL</li>

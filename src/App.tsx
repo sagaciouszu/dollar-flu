@@ -7,13 +7,14 @@ import { RunVerdict } from "@/components/command/RunVerdict";
 import { ThemeShift } from "@/components/command/ThemeShift";
 import { useAudioEffects } from "@/components/command/useAudioEffects";
 import { ArchiveOverlay } from "@/components/dashboard/ArchiveOverlay";
-import { ContextColumn } from "@/components/period/ContextColumn";
+import { DeskLines } from "@/components/period/DeskLines";
 import { FileSheet } from "@/components/period/FileSheet";
-import { IncidentBar } from "@/components/period/IncidentBar";
 import { PeriodHead } from "@/components/period/PeriodHead";
 import { PeriodKeys } from "@/components/period/PeriodKeys";
 import { PeriodShell } from "@/components/period/PeriodShell";
+import { PromiseLedger } from "@/components/period/PromiseLedger";
 import { QueueColumn } from "@/components/period/QueueColumn";
+import { SituationField } from "@/components/period/SituationField";
 import { ControlsDialog } from "@/components/sandbox/ControlsDialog";
 import { HudOverlay, isKitRoute, KitGallery } from "@/components/shd/kit";
 import { Toaster } from "@/components/ui/sonner";
@@ -92,6 +93,7 @@ function AppShell() {
   const level = useSandbox((s) => s.level);
   const selected = useSandbox((s) => s.selectedPatch);
   const dossierEventId = useSandbox((s) => s.dossierEvent);
+  const desk = useWatch((s) => s.desk);
 
   // The field briefing opens itself once, on the first load. Closing it files
   // the fact, so a reload does not repeat it.
@@ -107,6 +109,7 @@ function AppShell() {
     const open = dossierEventId !== null;
     if (open && !wasOpen.current) {
       previousFocus.current = document.activeElement as HTMLElement | null;
+      useWatch.getState().setDesk("file");
       document.getElementById("decision-title")?.focus();
     } else if (!open && wasOpen.current) {
       const target = previousFocus.current;
@@ -260,10 +263,17 @@ function AppShell() {
       <RunVerdict />
       <PeriodShell
         bar={<PeriodHead />}
-        incident={<IncidentBar />}
-        queue={<QueueColumn />}
-        file={<FileSheet />}
-        context={<ContextColumn />}
+        field={<SituationField />}
+        lines={<DeskLines />}
+        file={
+          desk === "queue" ? (
+            <QueueColumn />
+          ) : desk === "promises" ? (
+            <PromiseLedger />
+          ) : (
+            <FileSheet />
+          )
+        }
         keys={
           <PeriodKeys
             trailing={

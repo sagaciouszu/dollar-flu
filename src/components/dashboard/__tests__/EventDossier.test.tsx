@@ -50,11 +50,13 @@ it("shows the exact Rt move for a contact order and none for a capacity order", 
   expect(screen.getByTestId("telegraph").textContent).not.toMatch(/\d\.\d\d → \d\.\d\d/);
 });
 
-it("always offers Hold with its consequence", () => {
+it("always offers the no-order option with its price", () => {
   useSandbox.setState({ events: [event], dossierEvent: "e1", focusedEvent: "e1", day: 1 });
   render(<DossierBody event={event} />);
-  expect(screen.getByText(/consequence:/i)).toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: /^hold$/i }));
+  const hold = screen.getByRole("button", { name: /no order/i });
+  expect(hold).toHaveTextContent(/trust -7%/i);
+  expect(hold).toHaveTextContent(/strain \+3/i);
+  fireEvent.click(hold);
   expect(resolutionOf(useSandbox.getState().resolutions, "e1")?.kind).toBe("hold");
 });
 
@@ -82,7 +84,7 @@ it("closes the orders when the response window has passed but keeps the hold", (
   render(<EventHero event={urgent} />);
   expect(screen.getByText(/WINDOW CLOSED/)).toBeInTheDocument();
   expect(screen.getByRole("button", { name: /issue · surge hospital beds/i })).toBeDisabled();
-  const hold = screen.getByRole("button", { name: /^hold$/i });
+  const hold = screen.getByRole("button", { name: /no order/i });
   expect(hold).toBeEnabled();
   fireEvent.click(hold);
   expect(resolutionOf(useSandbox.getState().resolutions, "e1")?.kind).toBe("hold");

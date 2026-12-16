@@ -109,29 +109,7 @@ export function patchCentroids(tree: PatchTree): Map<PatchId, [number, number]> 
   return out;
 }
 
-let worldFc: FeatureCollection | null = null;
-let usFc: FeatureCollection | null = null;
 let nycFc: FeatureCollection | null = null;
-
-export function worldFeatures(): FeatureCollection {
-  if (!worldFc) {
-    worldFc = feature(
-      worldTopo as unknown as Topology<Record<string, GeometryCollection>>,
-      (worldTopo as unknown as Topology<Record<string, GeometryCollection>>).objects.countries,
-    ) as unknown as FeatureCollection;
-  }
-  return worldFc;
-}
-
-export function usStateFeatures(): FeatureCollection {
-  if (!usFc) {
-    usFc = feature(
-      usTopo as unknown as Topology<Record<string, GeometryCollection>>,
-      (usTopo as unknown as Topology<Record<string, GeometryCollection>>).objects.states,
-    ) as unknown as FeatureCollection;
-  }
-  return usFc;
-}
 
 const BORO_CODE: Record<number, string> = {
   1: "MN",

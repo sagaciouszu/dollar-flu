@@ -17,6 +17,9 @@ import { useSandbox } from "@/store/sandbox";
 
 export type WatchView = { kind: "file" } | { kind: "return"; key: string; cause?: string };
 
+/** Which desk page the file region carries when nothing is open. */
+export type DeskView = "file" | "queue" | "promises" | "archive";
+
 export interface WatchState {
   /** The head's hour inside the run's view day. */
   hour: number;
@@ -24,6 +27,8 @@ export interface WatchState {
   /** The working row's left edge in absolute hours; null follows the head. */
   windowStart: number | null;
   view: WatchView;
+  /** The page under the lines: the open file, or a system index. */
+  desk: DeskView;
   /** The day whose report is on the file, or null. */
   reportDay: number | null;
   /** The tape lines the last walk printed, newest first. */
@@ -35,6 +40,7 @@ export interface WatchState {
   walk: () => void;
   openReturn: (key: string, cause?: string) => void;
   closeReturn: () => void;
+  setDesk: (desk: DeskView) => void;
   /** Put the head and the file back on the live edge's current file. */
   returnToLive: () => void;
 }
@@ -75,6 +81,7 @@ export const useWatch = create<WatchState>()((set, get) => ({
   span: DEFAULT_SPAN,
   windowStart: null,
   view: { kind: "file" },
+  desk: "file",
   reportDay: null,
   walkLines: [],
   setHour: (hour) =>
@@ -85,13 +92,15 @@ export const useWatch = create<WatchState>()((set, get) => ({
     const clamped = Math.max(0, Math.min(maxAbs, Math.round(absHour)));
     const targetDay = dayOfHour(clamped);
     if (targetDay !== s.day) s.seek(targetDay);
-    set({ hour: hourOfAbs(clamped), reportDay: null, view: { kind: "file" } });
+    set({ hour: hourOfAbs(clamped), reportDay: null, view: { kind: "file" }, desk: "file" });
   },
   setSpan: (span) => set({ span }),
   dragWindow: (start) =>
     set({ windowStart: Math.max(0, Math.min(horizonHours, Math.round(start))) }),
-  openReturn: (key, cause) => set({ view: { kind: "return", key, cause }, reportDay: null }),
+  openReturn: (key, cause) =>
+    set({ view: { kind: "return", key, cause }, reportDay: null, desk: "file" }),
   closeReturn: () => set({ view: { kind: "file" } }),
+  setDesk: (desk) => set({ desk }),
   returnToLive: () => {
     const s = useSandbox.getState();
     const nav = fileNavOf({
@@ -107,7 +116,7 @@ export const useWatch = create<WatchState>()((set, get) => ({
     if (s.day !== nav.liveDay) s.seek(nav.liveDay);
     if (nav.currentKey === null) {
       s.closeDossier();
-      set({ hour: 0, reportDay: null, view: { kind: "file" } });
+      set({ hour: 0, reportDay: null, view: { kind: "file" }, desk: "file" });
       return;
     }
     s.openDossier(nav.currentKey);
@@ -115,11 +124,13 @@ export const useWatch = create<WatchState>()((set, get) => ({
       hour: nav.currentEvent === null ? 0 : hourOf(nav.currentEvent),
       reportDay: null,
       view: { kind: "file" },
+      desk: "file",
     });
   },
   walk: () => {
     const first = get();
-    if (first.reportDay !== null) set({ reportDay: null, view: { kind: "file" }, walkLines: [] });
+    if (first.reportDay !== null)
+      set({ reportDay: null, view: { kind: "file" }, desk: "file", walkLines: [] });
     const open = useSandbox
       .getState()
       .events.find((entry) => eventKey(entry) === useSandbox.getState().dossierEvent);
@@ -141,7 +152,7 @@ export const useWatch = create<WatchState>()((set, get) => ({
       // one stamped before the head (a day files its beats as it closes).
       const unread = unreadEvent();
       if (unread !== undefined) {
-        set({ hour: hourOf(unread), reportDay: null, view: { kind: "file" } });
+        set({ hour: hourOf(unread), reportDay: null, view: { kind: "file" }, desk: "file" });
         s.openDossier(eventKey(unread));
         return;
       }
@@ -165,7 +176,7 @@ export const useWatch = create<WatchState>()((set, get) => ({
           resolutions: after.resolutions,
           threads: after.threads,
         });
-        set({ hour: 0, view: { kind: "file" } });
+        set({ hour: 0, view: { kind: "file" }, desk: "file" });
         from = after.day * HOURS_PER_DAY;
         if (active) {
           set({

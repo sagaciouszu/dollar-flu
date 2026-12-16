@@ -1,0 +1,324 @@
+/* ── THE QUIET LEDGER ─────────────────────────────────────────────────────
+   One wide open document carries the whole desk: a mast with the time
+   instrument, one situation field, one quiet line per system, one open file.
+   No panels, no fills, no second copy of a fact. The rules here sit after
+   operational.css on purpose: they restate the layout, not the components. */
+
+.q-desk {
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+  background: var(--background);
+}
+.q-desk .op-app::before { opacity: 0.7; }
+.q-mast {
+  display: flex;
+  width: 100%;
+  max-width: 1160px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 24px;
+  margin: 0 auto;
+  padding: 16px clamp(16px, 4vw, 44px) 11px;
+}
+.q-brand {
+  font-family: var(--font-display);
+  font-size: calc(14px * var(--text-scale, 1));
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.q-brand b { font-weight: 500; color: var(--op-ink); }
+.q-brand i { padding: 0 0.3em; font-style: normal; color: var(--op-muted); }
+.q-ident {
+  overflow: hidden;
+  font-family: var(--font-data);
+  font-size: calc(12px * var(--text-scale, 1));
+  letter-spacing: 0.05em;
+  color: var(--op-muted);
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.q-mast .op-time {
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.q-act {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--op-ink);
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-size: calc(12px * var(--text-scale, 1));
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.q-act:hover { color: var(--op-amber); }
+.q-act:focus-visible { outline: 1px solid var(--op-amber); outline-offset: 3px; }
+.q-act:disabled { color: var(--op-dim); cursor: default; }
+.q-act kbd {
+  border: 1px solid var(--op-line2);
+  padding: 1px 4px 2px;
+  color: var(--op-muted);
+  font-family: var(--font-data);
+  font-size: calc(12px * var(--text-scale, 1));
+  letter-spacing: 0.04em;
+}
+
+.q-desk .q-doc {
+  display: flex;
+  width: 100%;
+  max-width: 1160px;
+  flex: 1;
+  flex-direction: column;
+  margin: 0 auto;
+  padding: 0 clamp(16px, 4vw, 44px) 14px;
+}
+
+/* ─ situation field ─ */
+.q-field {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 10px clamp(14px, 2.4vw, 26px);
+  border-top: 1px solid var(--op-line);
+  border-bottom: 1px solid var(--op-line);
+  padding: 12px 0 10px;
+}
+.q-map { position: relative; grid-column: 1; grid-row: 1; overflow: hidden; width: clamp(64px, 8vw, 110px); min-width: 0; }
+.q-map-svg { display: block; width: 100%; height: auto; }
+.q-boro {
+  fill: color-mix(in srgb, var(--foreground) 3%, transparent);
+  stroke: color-mix(in srgb, var(--foreground) 22%, transparent);
+  stroke-width: 1.1;
+  vector-effect: non-scaling-stroke;
+  cursor: pointer;
+  transition: fill 160ms var(--op-ease), stroke 160ms var(--op-ease);
+}
+.q-boro:hover { fill: color-mix(in srgb, var(--foreground) 8%, transparent); }
+.q-boro:focus-visible { outline: 1px solid var(--op-amber); outline-offset: 1px; }
+.q-boro.on { fill: color-mix(in srgb, var(--op-amber) 16%, transparent); stroke: var(--op-amber); }
+.q-dot { fill: var(--op-amber); stroke: none; pointer-events: none; }
+.q-boros {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-family: var(--font-data);
+  font-size: calc(12px * var(--text-scale, 1));
+  letter-spacing: 0.05em;
+  color: var(--op-muted);
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+.q-boros b { color: var(--op-ink); font-weight: 400; }
+.q-field-main { display: flex; grid-column: 2; grid-row: 1; min-width: 0; flex-direction: column; gap: 9px; }
+
+/* ─ the six instruments ─ */
+.q-instruments {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 4px clamp(14px, 3vw, 36px);
+}
+.q-inst { display: inline-flex; min-width: 56px; flex-direction: column; gap: 1px; }
+.q-inst .shrink-0 { width: 13px; height: 13px; }
+.q-inst-k {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-display);
+  font-size: calc(12px * var(--text-scale, 1));
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--op-muted);
+}
+.q-inst-v {
+  font-family: var(--font-data);
+  font-size: clamp(16px, 1.7vw, 20px);
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--op-ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.q-ghost {
+  font-family: var(--font-data);
+  font-size: calc(12px * var(--text-scale, 1));
+  font-style: normal;
+  line-height: 1.2;
+  color: var(--op-amber);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.q-projection {
+  flex-basis: 100%;
+  font-family: var(--font-data);
+  font-size: calc(12px * var(--text-scale, 1));
+  color: var(--op-muted);
+}
+.q-projection .q-inst-k { color: var(--op-amber); }
+
+/* ─ one reading line ─ */
+.q-readline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  margin: 0;
+  font-family: var(--font-data);
+  font-size: calc(12px * var(--text-scale, 1));
+  color: var(--op-muted);
+  text-transform: uppercase;
+}
+.q-readline b { color: var(--op-ink2); font-weight: 400; }
+.q-cond { display: inline-flex; align-items: center; gap: 5px; }
+.q-cond[data-level="critical"] { color: var(--op-red); }
+.q-cond[data-level="strained"] { color: var(--op-yellow); }
+.q-cond[data-level="holding"] { color: var(--op-green); }
+.q-cond .hud-primary { font: inherit; letter-spacing: 0.06em; }
+.q-systems { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; min-width: 0; }
+.q-sys { white-space: normal; }
+.q-sys b { color: var(--op-ink2); font-weight: 400; }
+.q-sys[data-state="order"] { color: var(--op-amber); }
+.q-sys[data-state="watch"] { color: var(--op-yellow); }
+.q-sys[data-state="ok"] { color: var(--op-muted); }
+.q-sep { padding: 0; font-style: normal; color: var(--op-dim); }
+
+/* ─ desk lines ─ */
+.q-lines {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px clamp(16px, 4vw, 48px);
+  border-bottom: 1px solid var(--op-line);
+  padding: 8px 0;
+}
+.q-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: none;
+  padding: 3px 0;
+  color: var(--op-muted);
+  cursor: pointer;
+  font-family: var(--font-data);
+  font-size: calc(12px * var(--text-scale, 1));
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: color 120ms linear;
+}
+.q-line:hover { color: var(--op-ink); }
+.q-line:focus-visible { outline: 1px solid var(--op-amber); outline-offset: 3px; }
+.q-line[aria-expanded="true"] { color: var(--op-amber); }
+.q-line b { color: var(--op-ink); font-weight: 400; }
+.q-line[aria-expanded="true"] b { color: var(--op-amber); }
+.q-tape {
+  align-self: center;
+  overflow: hidden;
+  min-width: 0;
+  margin-left: auto;
+  color: var(--op-muted);
+  font-family: var(--font-data);
+  font-size: calc(12px * var(--text-scale, 1));
+  letter-spacing: 0.03em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  .q-tape { display: none; }
+}
+
+/* ─ the one open file ─ */
+.q-file { display: flex; min-width: 0; flex: 1; flex-direction: column; padding: clamp(12px, 1.6vh, 16px) 0 6px; }
+.q-file > * { width: 100%; max-width: 880px; }
+.q-file .op-sheet {
+  max-width: 880px;
+  border: 0;
+  padding: 4px 0 6px;
+  background-image: none;
+}
+.q-file .op-sheet::before { display: none; }
+.q-file .op-sh-top { border-bottom-width: 1px; padding-bottom: 5px; }
+.q-file .op-seal { width: 20px; height: 20px; }
+.q-file .op-sh-agency .a-txt { font-size: calc(12px * var(--text-scale, 1)); letter-spacing: 0.1em; }
+.q-file .op-sh-ident {
+  margin: 4px 0 0;
+  font-family: var(--font-data);
+  font-size: calc(12px * var(--text-scale, 1));
+  letter-spacing: 0.03em;
+  color: var(--op-muted-paper);
+  text-transform: uppercase;
+}
+.q-file .op-sh-ident b { color: var(--op-ink-paper); font-weight: 400; }
+.q-file .op-sh-class {
+  margin: 2px 0 0;
+  font-family: var(--font-data);
+  font-size: calc(12px * var(--text-scale, 1));
+  letter-spacing: 0.03em;
+  color: var(--op-muted-paper);
+  text-transform: uppercase;
+}
+.q-file .op-stamp-row { margin-top: 6px; }
+.q-file .op-stamp { border: 0; padding: 0; transform: none; mix-blend-mode: normal; }
+.q-file .op-stamp b { font-size: calc(12px * var(--text-scale, 1)); }
+.q-file .op-sh-title { margin: 6px 0 4px; }
+.q-file .op-sh-meta { gap: 3px 9px; }
+.q-file .op-sh-body { margin-top: 9px; }
+.q-file .op-sh-stats { margin-top: 10px; }
+.q-file .op-sh-lore { margin-top: 9px; }
+.q-file .op-sh-links { margin-top: 8px; }
+.q-file .op-sh-sect { margin-top: 12px; }
+.q-file .op-annex { margin-top: 10px; }
+.q-file .op-keys { position: static; }
+
+/* the system views carry the same measure and voice as the file */
+.q-view { padding: 2px 0 6px; }
+.q-kicker {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: calc(12px * var(--text-scale, 1));
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--op-muted);
+}
+.q-title-idx {
+  margin: 6px 0 12px;
+  font-family: var(--font-display);
+  font-size: clamp(24px, 3vw, 34px);
+  font-weight: 400;
+  letter-spacing: 0.015em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.q-file .op-qfilter { border-bottom: 1px solid var(--op-line); padding: 7px 0; }
+.q-file .op-qrow { padding-left: 4px; padding-right: 4px; }
+.q-file .op-promise { padding-left: 0; padding-right: 0; }
+
+/* ─ the width ladder: the document stacks, never shrinks below its floor ─ */
+@media (max-width: 860px) {
+  .q-desk { height: auto; overflow: visible; }
+  .q-desk .q-doc { padding-bottom: 8px; }
+  .q-mast { padding-top: 12px; }
+  .q-mast .op-time { margin-left: 0; flex-basis: 100%; order: 3; }
+  .q-act { margin-left: auto; }
+  .q-field { align-items: flex-start; }
+  .q-map { width: 64px; }
+  .q-file { padding-top: 10px; }
+  .q-file .op-sheet { padding: 2px 0 4px; }
+}
+@media (max-width: 420px) {
+  .q-ident { display: none; }
+  .q-inst { min-width: 44px; }
+  .q-inst-v { font-size: calc(15px * var(--text-scale, 1)); }
+  .q-line { white-space: normal; }
+}
