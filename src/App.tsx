@@ -125,7 +125,7 @@ function AppShell() {
       document.getElementById("decision-title")?.focus();
     } else if (!open && wasOpen.current) {
       const target = previousFocus.current;
-      if (target && target.isConnected) target.focus();
+      if (target?.isConnected) target.focus();
     }
     wasOpen.current = open;
   }, [dossierEventId]);
