@@ -1,4 +1,6 @@
 import { PromisePanel } from "@/components/command/DossierRail";
+import { runGoals } from "@/lib/goals";
+import type { StatusKind } from "@/lib/status";
 import { unrestOf } from "@/lib/unrest";
 import { activeInterventions } from "@/sim/interventions";
 import { MEASURES } from "@/sim/model/measures";
@@ -10,6 +12,13 @@ import { InstrumentTrack } from "./InstrumentTrack";
 import { useOrderProjection } from "./useOrderProjection";
 
 const percent = (value: number): string => `${Math.round(value * 100)}%`;
+
+const GOAL_TONE: Record<StatusKind, string> = {
+  nominal: "text-success",
+  alert: "text-warning",
+  critical: "text-destructive",
+  standby: "text-muted-foreground",
+};
 
 const CASH_WORD: Record<CashPressure, string> = {
   normal: "NORMAL",
@@ -63,6 +72,7 @@ export function StatusRail() {
     militarized,
   } = useSituationReadout();
   const unrest = unrestOf({ strain, trustGovernment, activeShare, militarized });
+  const goals = runGoals({ hospitalLoad, unrest: unrest.score, rt, activeShare });
   const projection = useOrderProjection();
   const config = useSandbox((s) => s.config);
   const day = useSandbox((s) => s.day);
@@ -83,6 +93,25 @@ export function StatusRail() {
         <ConditionInstrument condition={condition} />
         <HorizonInstrument />
       </div>
+
+      <section
+        aria-label="Run objectives"
+        className="flex flex-col gap-1 border-y border-border/60 py-1.5"
+      >
+        <span className="hud-meta">Objectives</span>
+        {goals.map((goal) => (
+          <div
+            key={goal.id}
+            className="flex items-baseline justify-between gap-2 font-data text-xs"
+          >
+            <span className="hud-meta shrink-0">{goal.label}</span>
+            <span className="flex min-w-0 items-baseline gap-1.5">
+              <span className="truncate text-muted-foreground">{goal.note}</span>
+              <b className={`shrink-0 font-normal ${GOAL_TONE[goal.status]}`}>{goal.grade}</b>
+            </span>
+          </div>
+        ))}
+      </section>
 
       <div className="instrument-grid flex flex-col">
         <InstrumentTrack

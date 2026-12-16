@@ -10,6 +10,7 @@ import {
 import { copyText } from "@/lib/clipboard";
 import { CONDITION_META } from "@/lib/condition";
 import { downloadCsv } from "@/lib/export";
+import { goalsFromHistory, goalsLine } from "@/lib/goals";
 import { encodeShareCode, scenarioFromConfig } from "@/lib/scenario";
 import { formatCompact } from "@/lib/series";
 import {
@@ -136,6 +137,7 @@ export function RunVerdict({ stats: injectedStats }: RunVerdictProps = {}) {
     () => (stats ? runRanking({ stats, config, population }) : null),
     [stats, config, population],
   );
+  const goals = useMemo(() => goalsFromHistory({ history, config }), [history, config]);
   const ledger = useMemo(
     () => (verdictOpen ? directiveLedger({ history, tree: PATCH_TREE, directives }) : []),
     [verdictOpen, history, directives],
@@ -284,6 +286,21 @@ export function RunVerdict({ stats: injectedStats }: RunVerdictProps = {}) {
                 </p>
               </div>
             )}
+
+            <div data-testid="verdict-goals" className="flex flex-col gap-1">
+              <span className="hud-meta hud-meta-sub">Objectives</span>
+              <span className="font-data text-xs uppercase tracking-widest text-foreground">
+                {goalsLine(goals)}
+              </span>
+              <div className="flex flex-col gap-0.5 font-data text-xs text-muted-foreground">
+                {goals.map((goal) => (
+                  <span key={goal.id}>
+                    {goal.label} {"//"} <span className="text-foreground">{goal.score}</span> ·{" "}
+                    {goal.note}
+                  </span>
+                ))}
+              </div>
+            </div>
 
             <section aria-label="Epidemic curve" className="flex flex-col gap-1">
               <EpidemicCurve />

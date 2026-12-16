@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import { beforeEach } from "vitest";
 import { CollapseBanner } from "@/components/command/CollapseBanner";
 import { ConditionChip, ConditionInstrument } from "@/components/command/ConditionInstrument";
@@ -120,6 +120,16 @@ describe("StatusRail", () => {
     render(<ConditionChip condition={stable} />);
     const chip = screen.getByTestId("condition-chip");
     expect(chip.querySelector("[aria-live]")).toBeNull();
+  });
+
+  it("grades the two run objectives from the live numbers", () => {
+    render(<StatusRail />);
+    const objectives = screen.getByRole("region", { name: "Run objectives" });
+    expect(within(objectives).getByText("PUBLIC SAFETY")).toBeInTheDocument();
+    expect(within(objectives).getByText("STOP THE SPREAD")).toBeInTheDocument();
+    expect(objectives.textContent).toMatch(/HELD|PRESSED|FAILING/);
+    expect(objectives.textContent).toMatch(/unrest/);
+    expect(objectives.textContent).toMatch(/Rt/);
   });
 
   it("shows the condition and the instrument summary", () => {

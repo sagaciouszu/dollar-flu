@@ -68,6 +68,8 @@ it("lands the story: rank, coaching line, ledger, who paid and measures", () => 
   openVerdict();
   render(<RunVerdict />);
   expect(screen.getByTestId("verdict-rank")).toHaveTextContent(/RANK/);
+  expect(screen.getByTestId("verdict-goals")).toHaveTextContent(/PUBLIC SAFETY/);
+  expect(screen.getByTestId("verdict-goals")).toHaveTextContent(/STOP THE SPREAD/);
   expect(screen.getByText(/Next run:/i)).toBeInTheDocument();
   expect(screen.getByText("DIRECTIVES LEDGER")).toBeInTheDocument();
   expect(screen.getByText("Mandate masks")).toBeInTheDocument();
