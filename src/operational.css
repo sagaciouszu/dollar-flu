@@ -686,6 +686,7 @@ html { overflow-x: clip; }
 /* ─ context instruments ─ */
 .op-ctx-sec { border-bottom: 1px solid var(--op-line); }
 .op-condline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; padding: 9px 12px 0; }
+.op-condline .hud-primary { font-size: calc(14px * var(--text-scale, 1)); letter-spacing: 0.02em; }
 .op-cond-word { font-family: var(--font-display); font-size: calc(20px * var(--text-scale, 1)); letter-spacing: 0.12em; line-height: 1.1; }
 .op-cond-word[data-level="critical"] { color: var(--op-red); }
 .op-cond-word[data-level="holding"] { color: var(--op-green); }
@@ -794,6 +795,7 @@ html { overflow-x: clip; }
 .op-time b { font-weight: 400; color: var(--op-ink); }
 .op-time .sep { color: var(--op-dim); }
 .op-yearline { display: inline-flex; align-items: center; gap: 9px; vertical-align: -1px; }
+.op-year-k { color: var(--op-muted); letter-spacing: 0.14em; }
 .op-yearline .track { position: relative; width: 86px; height: 10px; border: 0; border-bottom: 1px solid var(--op-line2); background: none; padding: 0; cursor: pointer; }
 .op-yearline .track:focus-visible { outline: 1px solid var(--op-amber); outline-offset: 2px; }
 .op-yearline .track i { position: absolute; bottom: 0; width: 1px; height: 5px; background: var(--op-muted); }

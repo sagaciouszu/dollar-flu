@@ -134,7 +134,7 @@ export function ReturnPage({ returnKey, cause }: { returnKey: string; cause?: st
       <div className="wl-link-row">
         {planned?.archiveId && (
           <TextLink kind="archive" onClick={() => openArchive(planned.archiveId)}>
-            ARCHIVE {planned.archiveId}
+            Read the archive entry
           </TextLink>
         )}
         {promise && (

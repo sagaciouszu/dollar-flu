@@ -12,7 +12,7 @@ import { hourOf } from "@/sim/time";
 import type { EventRecord } from "@/sim/types";
 import { PATCH_TREE, useSandbox } from "@/store/sandbox";
 import { useWatch } from "@/store/watch";
-import { pad2, pad3, qrCells, SEV_WORD, stampWord } from "./periodChrome";
+import { pad2, pad3, SEV_WORD } from "./periodChrome";
 
 function periodOf(day: number, hour: number): number {
   return day * 2 + (hour >= 12 ? 1 : 0) + 1;
@@ -25,7 +25,7 @@ function controlOf(event: EventRecord): string {
   return `SHD-${String(h % 100000).padStart(5, "0")}`;
 }
 
-function SheetHead({ event, day, hour }: { event: EventRecord; day: number; hour: number }) {
+function SheetHead({ event }: { event: EventRecord }) {
   const patch = event.patch ?? "US-NY-NYC";
   const place = PATCH_TREE.nodes.get(patch)?.name ?? patch;
   const archiveEntry = event.archiveId ? archiveById(event.archiveId) : undefined;
@@ -39,80 +39,21 @@ function SheetHead({ event, day, hour }: { event: EventRecord; day: number; hour
         <div className="op-sh-agency">
           <Biohazard className="op-seal" aria-hidden="true" />
           <div className="a-txt">
-            New York City Department of Health and Mental Hygiene
-            <em>Incident Command · Situation Unit · Planning Section</em>
+            SHD {"//"} ISAC
+            <em>New York City Department of Health and Mental Hygiene</em>
           </div>
         </div>
-        <div className="op-sh-form">
-          ICS 209
-          <br />
-          <b>SITUATION REPORT</b>
-          <br />
-          REV. 2026-03
-        </div>
       </header>
-      <div className="op-sh-idrow">
-        <div className="id-l">
-          <span>
-            CTRL <b>{ctrl}</b>
-          </span>
-          <span>
-            DAY <b>{pad3(day)}</b>
-          </span>
-          <span>
-            PERIOD <b>{pad2(periodOf(day, hour))}</b>
-          </span>
-          <span>
-            PATCH <b>{patch}</b>
-          </span>
-        </div>
-        <div className="op-barcode" aria-hidden="true" />
-        <div className="op-qr" aria-hidden="true">
-          {qrCells(event.instanceKey ?? event.id)
-            .map((cell, index) => ({ id: `qr-${index}`, cell }))
-            .map(({ id, cell }) => (
-              <i key={id} className={cell} />
-            ))}
-        </div>
-      </div>
-      <div className="op-stamp-row">
-        <span className={`op-stamp sev-${event.severity}`}>
-          <b>{stampWord(event.severity, false)}</b>
-          <small>
-            {SEV_WORD[event.severity]} · {event.attribution ?? "SHD desk"}
-          </small>
-        </span>
-        <span className="op-sh-class">
-          FOUO {"//"} SHD EYES {"//"} {place.toUpperCase()}
-        </span>
-      </div>
       <h1 className="op-sh-title hud-title text-xl" id="decision-title" tabIndex={-1}>
         {event.title}
       </h1>
-      <div className="op-sh-meta">
-        <span>
-          <b>{event.topic ?? "SITUATION"}</b>
-        </span>
-        <span className="sep">/</span>
-        <span>
-          <Radio className="op-ico" aria-hidden="true" />
-          {event.attribution ?? "SHD desk"}
-        </span>
-        <span className="sep">/</span>
-        <span>
-          <MapIcon className="op-ico" aria-hidden="true" />
-          {place}
-        </span>
-        {event.archiveId && (
-          <>
-            <span className="sep">/</span>
-            <span>
-              <BookOpen className="op-ico" aria-hidden="true" />
-              ARCHIVE {event.archiveId}
-            </span>
-          </>
-        )}
-      </div>
+      <p className="op-sh-ident">
+        <b>{event.topic ?? "SITUATION"}</b> · {SEV_WORD[event.severity]} ·{" "}
+        {event.attribution ?? "SHD desk"} · {place}
+      </p>
+      <p className="op-sh-class">
+        FOUO {"//"} SHD EYES · {ctrl} · {patch}
+      </p>
       <div className="op-sh-body">
         {event.document ? (
           <DocumentBody kind={event.document} text={event.body} />
@@ -140,13 +81,13 @@ function SheetHead({ event, day, hour }: { event: EventRecord; day: number; hour
         {archiveEntry && (
           <button type="button" onClick={() => openArchive(event.archiveId)}>
             <Archive className="op-ico" aria-hidden="true" />
-            {event.archiveId} · SHD ARCHIVE
+            Read the archive entry
           </button>
         )}
         {(event.related ?? []).map((id) => (
           <button type="button" key={id} onClick={() => openArchive(id)}>
             <BookOpen className="op-ico" aria-hidden="true" />
-            {id}
+            Read the related file
           </button>
         ))}
         <button
@@ -159,7 +100,7 @@ function SheetHead({ event, day, hour }: { event: EventRecord; day: number; hour
           }}
         >
           <MapIcon className="op-ico" aria-hidden="true" />
-          PATCH {patch}
+          Set the map to {place}
         </button>
       </div>
     </>
@@ -173,47 +114,13 @@ function SheetFoot({ event }: { event: EventRecord }) {
   return (
     <>
       <div className="op-sh-sect">
-        <b>2</b>Actions requested<span>SIGN BELOW</span>
+        Orders requested
+        <span>
+          {actions.length} OPTIONS{holds > 0 ? ` · ${holds} HOLD` : ""}
+        </span>
       </div>
       <div className="op-annex">
-        <div className="op-annex-head">
-          <span>
-            ORDER ANNEX · <b>ICS 204A</b>
-          </span>
-          <span>
-            {actions.length} OPTIONS{holds > 0 ? ` · ${holds} HOLD` : ""}
-          </span>
-        </div>
         <DecisionBank event={event} />
-      </div>
-      <div className="op-sh-dist">
-        <span>DIST</span>
-        <span>
-          <b>■</b> IC
-        </span>
-        <span>
-          <b>■</b> OPS
-        </span>
-        <span>
-          <b>■</b> PLN
-        </span>
-        <span>
-          <b>□</b> LOG
-        </span>
-        <span>
-          <b>□</b> FIN
-        </span>
-        <span>
-          <b>□</b> PIO
-        </span>
-        <span>
-          <b>□</b> SHD
-        </span>
-      </div>
-      <div className="op-sh-foot">
-        <span>ICS 209 (v.2026) · PAGE 1 OF 1</span>
-        <span>PRINTER SITRM-HP-04 · COPIES 12</span>
-        <span>SIGNED: SITUATION UNIT LEAD</span>
       </div>
     </>
   );
@@ -310,7 +217,6 @@ export function FileSheet() {
   const reportDay = useWatch((s) => s.reportDay);
   const view = useWatch((s) => s.view);
   const event = dossierEvent ? events.find((entry) => eventKey(entry) === dossierEvent) : undefined;
-  const hour = event ? hourOf(event) : 0;
   return (
     <>
       {reportDay !== null ? (
@@ -323,7 +229,7 @@ export function FileSheet() {
         </article>
       ) : event ? (
         <article className="op-sheet op-paper-scope" data-testid="event-hero" data-readout="file">
-          <SheetHead event={event} day={event.day} hour={hour} />
+          <SheetHead event={event} />
           <SheetFoot event={event} />
         </article>
       ) : (

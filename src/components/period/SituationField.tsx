@@ -1,0 +1,48 @@
+import { useSituationReadout } from "@/components/command/ConditionInstrument";
+import { nextHorizon } from "@/lib/horizon";
+import { useSandbox } from "@/store/sandbox";
+import { BoroughPlate } from "./BoroughPlate";
+import { InstrumentWall } from "./InstrumentWall";
+import { ConditionGlyph, conditionLevel } from "./PeriodHead";
+import { pad3 } from "./periodChrome";
+import { SystemsStrip } from "./SystemsStrip";
+
+/**
+ * The situation field: the borough silhouette, the six live instruments and
+ * one reading line - condition, next horizon, systems. It is the only place
+ * the outbreak numbers are printed.
+ */
+export function SituationField() {
+  const day = useSandbox((s) => s.day);
+  const config = useSandbox((s) => s.config);
+  const scheduled = useSandbox((s) => s.threads.scheduled);
+  const { condition } = useSituationReadout();
+  const level = conditionLevel(condition.id);
+  const next = nextHorizon({ day, interventions: config.interventions, scheduled, condition });
+  return (
+    <section className="q-field" aria-label="Situation">
+      <BoroughPlate />
+      <div className="q-field-main">
+        <InstrumentWall />
+        <p className="q-readline">
+          <span className="q-cond" data-readout="condition" data-level={level}>
+            <ConditionGlyph level={level} />
+            <span className="hud-primary">{condition.label}</span>
+          </span>
+          <span className="q-sep" aria-hidden="true">
+            ·
+          </span>
+          <span>
+            Next horizon <b>D{pad3(next ? day + next.days : 365)}</b>
+          </span>
+          <span className="q-sep" aria-hidden="true">
+            ·
+          </span>
+          <span data-readout="status">
+            <SystemsStrip />
+          </span>
+        </p>
+      </div>
+    </section>
+  );
+}

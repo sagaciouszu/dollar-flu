@@ -31,21 +31,6 @@ export function controlNumber(seed: string): string {
   return `SHD-${String(h % 100000).padStart(5, "0")}`;
 }
 
-/** The 11x11 print block: finder corners plus a deterministic field. */
-export function qrCells(seed: string): string[] {
-  let h = 0;
-  for (const ch of seed) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  const cells: string[] = [];
-  for (let y = 0; y < 11; y += 1) {
-    for (let x = 0; x < 11; x += 1) {
-      const finder = (x < 3 && y < 3) || (x > 7 && y < 3) || (x < 3 && y > 7);
-      h = (h * 1103515245 + 12345) >>> 0;
-      cells.push(finder || (h >>> 16) % 3 === 0 ? "on" : "");
-    }
-  }
-  return cells;
-}
-
 const dateFormatter = new Intl.DateTimeFormat("en-US", {
   month: "short",
   day: "numeric",

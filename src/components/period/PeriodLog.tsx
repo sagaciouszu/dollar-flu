@@ -21,7 +21,7 @@ function wordOf(pip: TapePip): string {
  * The period log under the queue: the run's own tape, past and open marks
  * only, newest first. It is a reading of the tape, never a second copy.
  */
-export function PeriodLog() {
+export function PeriodLog({ compact = false }: { compact?: boolean }) {
   const events = useSandbox((s) => s.events);
   const resolutions = useSandbox((s) => s.resolutions);
   const threads = useSandbox((s) => s.threads);
@@ -48,6 +48,16 @@ export function PeriodLog() {
     .filter((pip) => pip.state !== "future")
     .sort((a, b) => b.day - a.day || b.hour - a.hour)
     .slice(0, 14);
+  if (compact) {
+    const newest = lines[0];
+    return (
+      <span className="q-tape" data-readout="tape">
+        {newest
+          ? `D${pad3(newest.day)} ${pad2(newest.hour)}:00 · ${wordOf(newest)} · ${newest.label}`
+          : "NO MARKS ON THE TAPE"}
+      </span>
+    );
+  }
   return (
     <div className="op-logblock" data-readout="tape">
       <div className="op-col-head op-small">

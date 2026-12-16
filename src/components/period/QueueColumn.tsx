@@ -1,12 +1,10 @@
 import { useState } from "react";
 import { useSlips } from "@/components/command/AgingTray";
-import { Radio } from "@/components/shd/icons";
 import { activeFlags } from "@/lib/threads";
 import { hourOf } from "@/sim/time";
 import type { EventSeverity } from "@/sim/types";
 import { useSandbox } from "@/store/sandbox";
 import { useWatch } from "@/store/watch";
-import { PeriodLog } from "./PeriodLog";
 import { pad2, pad3, patchCode, SEV_GLYPH } from "./periodChrome";
 
 type QueueFilter = "ALL" | "ALERTS" | "RETURNS";
@@ -121,11 +119,8 @@ export function QueueColumn() {
 
   return (
     <>
-      <div className="op-col-head">
-        <Radio className="op-ico" aria-hidden="true" />
-        <h2>Queue</h2>
-        <span className="op-count">{pad2(all.length)} ON FILE</span>
-      </div>
+      <p className="q-kicker">QUEUE · {pad2(all.length)} ON FILE · ONE OPEN AT A TIME</p>
+      <h1 className="q-title-idx">The queue</h1>
       <div className="op-qfilter" role="tablist" aria-label="Queue filters">
         {(["ALL", "ALERTS", "RETURNS"] as const).map((name) => (
           <button
@@ -173,7 +168,6 @@ export function QueueColumn() {
           ))
         )}
       </ol>
-      <PeriodLog />
     </>
   );
 }

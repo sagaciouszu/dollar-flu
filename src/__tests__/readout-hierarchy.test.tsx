@@ -34,11 +34,11 @@ beforeEach(() => {
 });
 
 it("fixes one scan order whose text weight never rises as the eye moves on", () => {
-  expect(READOUT_ORDER).toEqual(["condition", "file", "orders", "tape", "scope", "status"]);
+  expect(READOUT_ORDER).toEqual(["file", "orders", "condition", "status", "tape", "scope"]);
   const tiers = READOUT_ORDER.map((stop) => READOUT_TIER[stop]);
   expect(tiers).toEqual([...tiers].sort((a, b) => a - b));
-  expect(scanPosition("condition")).toBe(1);
-  expect(scanPosition("status")).toBe(READOUT_ORDER.length);
+  expect(scanPosition("file")).toBe(1);
+  expect(scanPosition("scope")).toBe(READOUT_ORDER.length);
 });
 
 it("puts every scan stop on the board", () => {

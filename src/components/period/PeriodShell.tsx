@@ -1,40 +1,32 @@
 import type { ReactNode } from "react";
 
 export interface PeriodShellProps {
-  /** The ICS head: identity, operational period, condition, clock, advance. */
+  /** The mast: identity, the year instrument, the advance control. */
   bar: ReactNode;
-  /** The incident strip: the active incident and the one ISAC line. */
-  incident: ReactNode;
-  /** The queue column, with the period log under it. */
-  queue: ReactNode;
-  /** The printed file column. */
+  /** The situation field: map, instruments, one reading line. */
+  field: ReactNode;
+  /** Every other system as one quiet line. */
+  lines: ReactNode;
+  /** The one open document. */
   file: ReactNode;
-  /** The context column: time, condition, systems, borough plate, promises, board. */
-  context: ReactNode;
   keys: ReactNode;
 }
 
 /**
- * The operational period frame: the ICS head over the incident strip, the
- * three-edge board (queue, printed file, context column), and the keys.
- * At 860 the board stacks: the queue becomes a tape, the file follows and
- * the context column lays out two-up below it.
+ * The operational period as one document: a mast, the situation field, the
+ * desk lines, one open file and the keys. Nothing is boxed; sections are
+ * separated by a hairline rule and whitespace.
  */
-export function PeriodShell({ bar, incident, queue, file, context, keys }: PeriodShellProps) {
+export function PeriodShell({ bar, field, lines, file, keys }: PeriodShellProps) {
   return (
-    <div className="op-app">
+    <div className="op-app q-desk">
       {bar}
-      {incident}
-      <main id="main" className="op-board">
-        <aside className="op-queue-col op-col" aria-label="Queue">
-          {queue}
-        </aside>
-        <section className="op-file-col op-col" id="file" tabIndex={-1} aria-label="Open file">
+      <main id="main" className="q-doc">
+        {field}
+        {lines}
+        <section id="file" className="q-file" tabIndex={-1} aria-label="Open file">
           {file}
         </section>
-        <aside className="op-ctx-col op-col" aria-label="Status and context">
-          {context}
-        </aside>
       </main>
       {keys}
     </div>
