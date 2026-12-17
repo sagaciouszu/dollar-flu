@@ -122,8 +122,8 @@ export const TEXT_SCALE_FACTOR: Record<TextScale, number> = {
 
 const TEXT_SCALES = Object.keys(TEXT_SCALE_FACTOR) as TextScale[];
 
-/** The project's default: 125% reads best overall. */
-export const DEFAULT_TEXT_SCALE: TextScale = "larger";
+/** The project's default: 100%, the player can step up in settings. */
+export const DEFAULT_TEXT_SCALE: TextScale = "default";
 
 /** The root attribute the CSS reads for the text scale. */
 export const TEXT_SCALE_ATTRIBUTE = "data-text-scale";

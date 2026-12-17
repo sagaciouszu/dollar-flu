@@ -47,8 +47,8 @@ describe("text scale settings", () => {
   afterEach(() => {
     document.documentElement.removeAttribute("data-text-scale");
   });
-  it("defaults to the 125% scale when nothing is stored", () => {
-    expect(loadTextScale()).toBe("larger");
+  it("defaults to the 100% scale when nothing is stored", () => {
+    expect(loadTextScale()).toBe("default");
   });
   it("round-trips every scale step", () => {
     for (const scale of ["large", "larger", "default"] as const) {
@@ -58,7 +58,7 @@ describe("text scale settings", () => {
   });
   it("treats an unrecognised stored value as the default", () => {
     window.localStorage.setItem(TEXT_SCALE_KEY, "enormous");
-    expect(loadTextScale()).toBe("larger");
+    expect(loadTextScale()).toBe("default");
   });
   it("applies the scale as a root attribute and clears it at the default", () => {
     applyTextScale("larger");
