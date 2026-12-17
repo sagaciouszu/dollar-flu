@@ -22,6 +22,7 @@ const ArchiveOverlay = lazy(() =>
 
 import { DeskLines } from "@/components/period/DeskLines";
 import { FileSheet } from "@/components/period/FileSheet";
+import { MapRail } from "@/components/period/MapRail";
 import { PeriodHead } from "@/components/period/PeriodHead";
 import { PeriodKeys } from "@/components/period/PeriodKeys";
 import { PeriodShell } from "@/components/period/PeriodShell";
@@ -129,11 +130,15 @@ function AppShell() {
   const wasOpen = useRef(false);
   useEffect(() => {
     const open = dossierEventId !== null;
-    if (open && !wasOpen.current) {
-      previousFocus.current = document.activeElement as HTMLElement | null;
+    if (open) {
+      if (!wasOpen.current) previousFocus.current = document.activeElement as HTMLElement | null;
+      // Every file, not only the first: a switch brings the file desk forward,
+      // focuses the new title and starts it at its top.
       useWatch.getState().setDesk("file");
       document.getElementById("decision-title")?.focus();
-    } else if (!open && wasOpen.current) {
+      const scroller = document.getElementById("file");
+      if (scroller) scroller.scrollTop = 0;
+    } else if (wasOpen.current) {
       const target = previousFocus.current;
       if (target?.isConnected) target.focus();
     }
@@ -291,6 +296,7 @@ function AppShell() {
         bar={<PeriodHead />}
         field={<SituationField />}
         lines={<DeskLines />}
+        rail={<MapRail />}
         file={
           desk === "queue" ? (
             <QueueColumn />

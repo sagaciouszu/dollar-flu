@@ -4,6 +4,7 @@ import { nycBoroughFeatures } from "@/data/geo";
 import { levelForRegion } from "@/lib/regions";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { activeOf } from "@/sim/aggregate";
+import type { PatchId } from "@/sim/types";
 import { PATCH_TREE, useSandbox } from "@/store/sandbox";
 
 const WIDTH = 1000;
@@ -23,7 +24,14 @@ const BORO_NAME: Record<string, string> = {
  * most active cases and one line of counts. Selecting a borough selects its
  * patch and raises the level, as the map always did.
  */
-export function BoroughPlate() {
+export function BoroughPlate({
+  pinCounts,
+  label = "Map scope",
+}: {
+  pinCounts?: ReadonlyMap<PatchId, number>;
+  /** The section's accessible name: two plates on one page must differ. */
+  label?: string;
+}) {
   const selected = useSandbox((s) => s.selectedPatch);
   const day = useSandbox((s) => s.day);
   const engine = useSandbox((s) => s.engine);
@@ -55,7 +63,7 @@ export function BoroughPlate() {
 
   return (
     <>
-      <section className="q-map" data-readout="scope" aria-label="Map scope">
+      <section className="q-map" data-readout="scope" aria-label={label}>
         {reducedMotion ? null : <div key={day} className="day-sweep" aria-hidden="true" />}
         <svg className="q-map-svg" viewBox={`0 0 ${WIDTH} ${HEIGHT}`}>
           <title>New York City borough plate</title>
@@ -85,6 +93,24 @@ export function BoroughPlate() {
             );
           })}
           {dot && <circle className="q-dot" cx={dot.centroid[0]} cy={dot.centroid[1]} r="14" />}
+          {shapes.map((shape) => {
+            const count = pinCounts?.get(`US-NY-NYC-${shape.code}`) ?? 0;
+            if (count === 0) return null;
+            return (
+              <g
+                key={`pin-${shape.code}`}
+                role="img"
+                aria-label={`${BORO_NAME[shape.code]}, ${count} ${count === 1 ? "pin" : "pins"}`}
+              >
+                <circle
+                  className="q-pin-dot"
+                  cx={shape.centroid[0]}
+                  cy={shape.centroid[1]}
+                  r={count > 1 ? 10 : 7}
+                />
+              </g>
+            );
+          })}
         </svg>
       </section>
       <p className="q-boros">

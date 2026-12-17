@@ -110,6 +110,7 @@
 .q-boro:focus-visible { outline: 1px solid var(--op-amber); outline-offset: 1px; }
 .q-boro.on { fill: color-mix(in srgb, var(--op-amber) 16%, transparent); stroke: var(--op-amber); }
 .q-dot { fill: var(--op-amber); stroke: none; pointer-events: none; }
+.q-pin-dot { fill: var(--op-amber); stroke: none; pointer-events: none; opacity: 0.85; }
 .q-boros {
   grid-column: 1 / -1;
   margin: 0;
@@ -121,7 +122,7 @@
   font-variant-numeric: tabular-nums;
 }
 .q-boros b { color: var(--op-ink); font-weight: 400; }
-.q-field-main { display: flex; grid-column: 2; grid-row: 1; min-width: 0; flex-direction: column; gap: 9px; }
+.q-field-main { display: flex; grid-column: 2; grid-row: 1; min-width: 0; flex-direction: column; gap: 14px; }
 
 /* ─ the six instruments ─ */
 .q-instruments {
@@ -241,7 +242,7 @@
 }
 
 /* ─ the one open file ─ */
-.q-file { display: flex; min-width: 0; min-height: 0; flex: 1; flex-direction: column; overflow-y: auto; padding: clamp(12px, 1.6vh, 16px) 0 6px; }
+.q-file { display: flex; min-width: 0; min-height: 0; flex: 1; flex-direction: column; overflow-y: auto; padding: clamp(16px, 2.2vh, 22px) 0 10px; }
 .q-file > * { width: 100%; max-width: 880px; }
 .q-file .op-sheet {
   max-width: 880px;
@@ -308,7 +309,9 @@
 
 /* ─ the width ladder: the document stacks, never shrinks below its floor ─ */
 @media (max-width: 860px) {
-  .q-desk { height: auto; overflow: visible; }
+  /* The shell stays one viewport tall on phones too: the file column scrolls
+     inside it (see .q-file), so nothing is ever out of reach. */
+  .q-desk { height: 100dvh; overflow: hidden; }
   .q-desk .q-doc { padding-bottom: 8px; }
   .q-mast { padding-top: 12px; }
   .q-mast .op-time { margin-left: 0; flex-basis: 100%; order: 3; }
@@ -332,3 +335,47 @@
   .q-instruments { display: none; }
   .q-map { width: 48px; }
 }
+
+/* ─ the map rail ─ */
+.q-rail { display: flex; min-height: 0; flex-direction: column; gap: 12px; overflow-y: auto; border-left: 1px solid var(--op-line); padding: 0 0 0 14px; }
+.q-rail-place { margin: 0; font-family: var(--font-display); font-size: calc(12px * var(--text-scale, 1)); letter-spacing: 0.14em; text-transform: uppercase; color: var(--op-ink); }
+.q-rail-count { margin: 0; font-family: var(--font-data); font-size: calc(12px * var(--text-scale, 1)); color: var(--op-muted); text-transform: uppercase; font-variant-numeric: tabular-nums; }
+.q-rail-empty { margin: 0; font-size: calc(13px * var(--text-scale, 1)); color: var(--op-muted); }
+.q-rail-pins { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.q-rail-pins li { border-top: 1px solid var(--op-line); }
+.q-rail-pin { display: flex; width: 100%; align-items: baseline; justify-content: space-between; gap: 8px; border: 0; background: none; padding: 8px 0; text-align: left; color: var(--op-ink); cursor: pointer; }
+.q-rail-pin .hud-meta { color: var(--op-muted); opacity: 1; }
+.q-rail-pin:hover { color: var(--op-amber); }
+.q-rail-pin-title { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(13px * var(--text-scale, 1)); }
+@media (max-width: 860px) {
+  .q-rail { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "map place" "map count" "pins pins"; align-items: center; column-gap: 12px; row-gap: 2px; overflow-y: auto; border-top: 1px solid var(--op-line); border-left: 0; padding: 8px 0 0; }
+  .q-rail > .q-map { grid-area: map; }
+  .q-rail .q-boros, .q-rail .sr-only { display: none; }
+  .q-rail-place { grid-area: place; }
+  .q-rail-count { grid-area: count; }
+  .q-rail-pins, .q-rail-empty { grid-area: pins; }
+  .q-rail-pins { flex-direction: row; overflow-x: auto; }
+  .q-rail-pins li { flex: none; border-top: 0; border-right: 1px solid var(--op-line); }
+  .q-rail-pin { gap: 6px; padding: 4px 8px 4px 0; white-space: nowrap; }
+  .q-rail-empty { padding: 2px 0 4px; }
+}
+
+/* At board width the rail is the right edge: the file keeps its measure. */
+@media (min-width: 861px) {
+  .q-desk .q-doc {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(220px, 24vw, 300px);
+    grid-template-areas: "field rail" "lines rail" "file rail";
+    align-content: start;
+    column-gap: 20px;
+  }
+  .q-doc > .q-field { grid-area: field; }
+  .q-doc > .q-lines { grid-area: lines; }
+  .q-doc > .q-file { grid-area: file; }
+  .q-doc > .q-rail { grid-area: rail; }
+  .q-rail .q-map { width: 100%; }
+}
+
+.q-rail-pins [data-fresh] { animation: pin-flicker 400ms var(--op-ease); }
+@keyframes pin-flicker { 0% { opacity: 0.3 } 100% { opacity: 1 } }
+@media (prefers-reduced-motion: reduce) { .q-rail-pins [data-fresh] { animation: none; } }
