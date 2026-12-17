@@ -33,5 +33,11 @@ export default defineConfig({
     // Full-horizon engine runs (a 720-day seek, two 365-day compare runs) take
     // 20-30s on a loaded machine; 20s made the suite flaky, not faster.
     testTimeout: 60_000,
+    // The floor recorded on 2026-12-17 (88.25 / 75.77 / 87.01 / 89.88), set a
+    // little below so the gate catches drops, not noise. Raise it as it climbs.
+    coverage: {
+      provider: "v8",
+      thresholds: { statements: 88, branches: 75, functions: 87, lines: 89 },
+    },
   },
 });

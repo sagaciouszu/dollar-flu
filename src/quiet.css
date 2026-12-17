@@ -324,3 +324,11 @@
   .q-inst-v { font-size: calc(15px * var(--text-scale, 1)); }
   .q-line { white-space: normal; }
 }
+
+/* At phone width the field is a band: the six instruments fold to the one
+   condition line, the horizon and the systems word. */
+@media (max-width: 480px) {
+  .q-field { padding: 6px 0; }
+  .q-instruments { display: none; }
+  .q-map { width: 48px; }
+}
