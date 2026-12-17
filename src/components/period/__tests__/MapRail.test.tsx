@@ -1,10 +1,13 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach } from "vitest";
+import { beforeEach, vi } from "vitest";
 import { MapRail } from "@/components/period/MapRail";
 import { PRESETS } from "@/sim/presets";
 import type { EventRecord } from "@/sim/types";
 import { useSandbox } from "@/store/sandbox";
+
+let reduced = false;
+vi.mock("@/lib/use-reduced-motion", () => ({ useReducedMotion: () => reduced }));
 
 const record = (id: string, patch?: EventRecord["patch"]): EventRecord => ({
   id,
@@ -36,4 +39,20 @@ it("says so when nothing has filed yet", () => {
   useSandbox.setState({ events: [] });
   render(<MapRail />);
   expect(screen.getByText(/no filed events/i)).toBeInTheDocument();
+});
+
+it("flickers once on the newest pin and not at all with reduced motion", async () => {
+  reduced = false;
+  useSandbox.setState({ events: [record("a", "US-NY-NYC-MN")] });
+  const { rerender } = render(<MapRail />);
+  useSandbox.setState({ events: [record("a", "US-NY-NYC-MN"), record("b", "US-NY-NYC-BK")] });
+  rerender(<MapRail />);
+  expect(await screen.findByRole("button", { name: /T b/i })).toHaveAttribute("data-fresh", "true");
+
+  reduced = true;
+  useSandbox.setState({
+    events: [record("a", "US-NY-NYC-MN"), record("b", "US-NY-NYC-BK"), record("c", "US-NY-NYC-QN")],
+  });
+  rerender(<MapRail />);
+  expect(await screen.findByRole("button", { name: /T c/i })).not.toHaveAttribute("data-fresh");
 });

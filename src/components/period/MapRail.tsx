@@ -1,4 +1,6 @@
+import { useEffect, useRef, useState } from "react";
 import { mapPins, pinsByPatch } from "@/lib/map-pins";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { PATCH_TREE, useSandbox } from "@/store/sandbox";
 import { BoroughPlate } from "./BoroughPlate";
 import { pad3 } from "./periodChrome";
@@ -16,6 +18,20 @@ export function MapRail() {
 
   const pins = mapPins(events);
   const counts = pinsByPatch(pins);
+
+  // One reaction per beat: the newest pin flickers once when it arrives.
+  const reducedMotion = useReducedMotion();
+  const newestKey = pins.length ? pins[pins.length - 1].key : null;
+  const lastSeen = useRef(newestKey);
+  const [freshKey, setFreshKey] = useState<string | null>(null);
+  useEffect(() => {
+    if (!newestKey || newestKey === lastSeen.current) return;
+    lastSeen.current = newestKey;
+    if (reducedMotion) return;
+    setFreshKey(newestKey);
+    const timer = setTimeout(() => setFreshKey(null), 400);
+    return () => clearTimeout(timer);
+  }, [newestKey, reducedMotion]);
   const place = (selectedPatch && PATCH_TREE.nodes.get(selectedPatch)?.name) || "New York City";
 
   return (
@@ -34,6 +50,7 @@ export function MapRail() {
               <button
                 type="button"
                 className="q-rail-pin"
+                data-fresh={pin.key === freshKey ? "true" : undefined}
                 onClick={() => {
                   selectPatch(pin.patch);
                   openDossier(pin.key);

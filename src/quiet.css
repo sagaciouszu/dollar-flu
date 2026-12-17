@@ -374,3 +374,7 @@
   .q-doc > .q-file { grid-area: file; }
   .q-doc > .q-rail { grid-area: rail; }
 }
+
+.q-rail-pins [data-fresh] { animation: pin-flicker 400ms var(--op-ease); }
+@keyframes pin-flicker { 0% { opacity: 0.3 } 100% { opacity: 1 } }
+@media (prefers-reduced-motion: reduce) { .q-rail-pins [data-fresh] { animation: none; } }
