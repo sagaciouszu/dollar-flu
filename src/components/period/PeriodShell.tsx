@@ -7,26 +7,26 @@ export interface PeriodShellProps {
   field: ReactNode;
   /** Every other system as one quiet line. */
   lines: ReactNode;
-  /** The map rail: the right edge at board width, a band on phones. */
-  rail: ReactNode;
-  /** The one open document. */
+  /** The day's tally and wire rows, under the field. */
+  wire: ReactNode;
+  /** The one open document, docked at the right edge. */
   file: ReactNode;
   keys: ReactNode;
 }
 
 /**
  * The operational period as one document: a mast, the situation field, the
- * desk lines, one open file and the keys. Nothing is boxed; sections are
- * separated by a hairline rule and whitespace.
+ * desk lines, the day wire, one open file and the keys. Nothing is boxed;
+ * sections are separated by a hairline rule and whitespace.
  */
-export function PeriodShell({ bar, field, lines, rail, file, keys }: PeriodShellProps) {
+export function PeriodShell({ bar, field, lines, wire, file, keys }: PeriodShellProps) {
   return (
     <div className="op-app q-desk">
       {bar}
       <main id="main" className="q-doc">
         {field}
         {lines}
-        {rail}
+        <div className="q-wire-slot">{wire}</div>
         <section id="file" className="q-file" tabIndex={-1} aria-label="Open file">
           {file}
         </section>

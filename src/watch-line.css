@@ -145,7 +145,7 @@
   }
 }
 
-/* ── the file pages (report and return) ──────────────────────────────── */
+/* ── the file pages (return) ─────────────────────────────────────────── */
 .wl-file {
   position: relative;
   min-width: 0;
@@ -286,52 +286,6 @@
 }
 .wl-key-hint {
   color: var(--wl-dim);
-}
-.wl-report-tally {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 16px;
-  margin-top: 10px;
-  padding-top: 7px;
-  border-top: 1px solid var(--wl-line);
-  font-family: var(--font-data);
-  font-size: 0.75rem;
-  color: var(--wl-muted);
-}
-.wl-report-tally b {
-  color: var(--wl-ink);
-  font-weight: 400;
-}
-.wl-isac-line {
-  margin-top: 10px;
-  font-family: var(--font-data);
-  font-size: 0.75rem;
-  color: var(--wl-teal);
-  letter-spacing: 0.04em;
-}
-.wl-report-wire {
-  margin-top: 10px;
-  border-top: 1px solid var(--wl-line);
-}
-.wl-wire-row {
-  display: grid;
-  grid-template-columns: max-content 2px minmax(0, 1fr);
-  gap: 8px;
-  padding: 4px 0;
-  border-bottom: 1px solid var(--wl-line);
-  font-family: var(--font-data);
-  font-size: 0.75rem;
-  color: var(--wl-muted);
-}
-.wl-wire-row .wl-wire-t {
-  color: var(--wl-dim);
-}
-.wl-wire-row .wl-rail-mark {
-  background: var(--wl-line2);
-}
-.wl-wire-row b {
-  color: var(--wl-ink);
-  font-weight: 400;
 }
 .wl-meta-row {
   display: flex;

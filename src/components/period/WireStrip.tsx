@@ -57,10 +57,11 @@ export function WireStrip() {
         {tally.wire.length === 0 ? (
           <li className="hud-meta">NO TRAFFIC ON THE WIRE</li>
         ) : (
-          tally.wire.map((row) => (
-            <li key={`${row.stamp} ${row.text}`} className="flex items-baseline gap-2">
+          tally.wire.map((row, index) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: rows have no id; the index only tells apart two rows that share a stamp and text
+            <li key={`${index}-${row.stamp}-${row.text}`} className="flex items-baseline gap-2">
               <span className="hud-meta">{row.stamp}</span>
-              <span className={cn("text-xs", row.tone)}>{row.text}</span>
+              <span className={cn("q-wire-row-text", row.tone)}>{row.text}</span>
             </li>
           ))
         )}

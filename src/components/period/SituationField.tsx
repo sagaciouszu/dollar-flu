@@ -1,5 +1,6 @@
 import { useSituationReadout } from "@/components/command/ConditionInstrument";
 import { nextHorizon } from "@/lib/horizon";
+import { mapPins, newestPinByPatch, pinsByPatch } from "@/lib/map-pins";
 import { useSandbox } from "@/store/sandbox";
 import { BoroughPlate } from "./BoroughPlate";
 import { InstrumentWall } from "./InstrumentWall";
@@ -16,12 +17,14 @@ export function SituationField() {
   const day = useSandbox((s) => s.day);
   const config = useSandbox((s) => s.config);
   const scheduled = useSandbox((s) => s.threads.scheduled);
+  const events = useSandbox((s) => s.events);
   const { condition } = useSituationReadout();
   const level = conditionLevel(condition.id);
   const next = nextHorizon({ day, interventions: config.interventions, scheduled, condition });
+  const pins = mapPins(events);
   return (
     <section className="q-field" aria-label="Situation">
-      <BoroughPlate />
+      <BoroughPlate pinCounts={pinsByPatch(pins)} pinKeys={newestPinByPatch(pins)} />
       <div className="q-field-main">
         <InstrumentWall />
         <p className="q-readline">

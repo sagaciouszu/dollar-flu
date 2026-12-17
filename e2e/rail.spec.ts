@@ -1,48 +1,70 @@
 import { expect, test } from "@playwright/test";
 
-test("the rail sits beside the file at board width and above it at phone width", async ({
-  page,
-}) => {
+const WIDTHS = [320, 600, 860, 861, 1008, 1280];
+
+async function box(page: import("@playwright/test").Page, selector: string) {
+  const value = await page.locator(selector).first().boundingBox();
+  if (!value) throw new Error(`no box for ${selector}`);
+  return value;
+}
+
+test("the dock sits beside the map at board width and below it on a phone", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/");
-  const rail = page.getByLabel("Map rail", { exact: true });
-  await expect(rail).toBeVisible();
-  const railBox = await rail.boundingBox();
-  const fileBox = await page.locator("#file").boundingBox();
-  if (!railBox || !fileBox) throw new Error("rail or file box missing");
-  expect(railBox.x).toBeGreaterThan(fileBox.x);
+
+  const map = await box(page, ".q-map");
+  const file = await box(page, "#file");
+  // The map is the hero on the left; the dock is the right edge.
+  expect(file.x).toBeGreaterThanOrEqual(map.x + map.width);
+  // The dock spans the map's full height.
+  expect(file.y).toBeLessThanOrEqual(map.y + 1);
+  expect(file.y + file.height).toBeGreaterThanOrEqual(map.y + map.height - 1);
+
   await page.setViewportSize({ width: 320, height: 760 });
-  await expect(rail).toBeVisible();
+  await expect
+    .poll(async () => {
+      const band = await box(page, ".q-map");
+      const dock = await box(page, "#file");
+      return dock.y - (band.y + band.height);
+    })
+    .toBeGreaterThanOrEqual(0);
 });
 
-test("a pin brings the file forward, resets its scroll, and the rail map fills the rail", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1280, height: 800 });
+test("a long document scrolls inside the dock, never the page", async ({ page }) => {
+  await page.addInitScript(() => window.localStorage.setItem("dollar-flu:text-scale", "larger"));
+  await page.setViewportSize({ width: 861, height: 600 });
   await page.goto("/");
+
   const briefing = page.getByRole("button", { name: "CLOSE BRIEFING" });
   if (await briefing.isVisible().catch(() => false)) await briefing.click();
-  const advance = page.getByRole("button", { name: /^advance/i }).first();
-  for (let i = 0; i < 6; i++) {
-    await advance.click();
-    await page.waitForTimeout(200);
-  }
+  // The closed dialog leaves the DOM after its exit: SPACE is ignored while it lingers.
+  await expect(page.locator("[role=dialog]")).toHaveCount(0);
 
-  // The rail's map is the rail's width, not the 102px field instrument.
-  const svgWidth = await page
-    .locator(".q-rail .q-map-svg")
-    .evaluate((el) => el.getBoundingClientRect().width);
-  expect(svgWidth).toBeGreaterThan(200);
-
-  const pins = page.locator(".q-rail-pin");
-  expect(await pins.count()).toBeGreaterThan(1);
-  await pins.first().click();
+  // SPACE in the head walks to the earliest open transmission and opens it.
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await page.keyboard.press("Space");
   await expect(page.locator("#decision-title")).toBeVisible();
 
-  // Switching to another pin starts the new file at its top.
-  await page.locator("#file").evaluate((el) => {
-    el.scrollTop = 200;
-  });
-  await pins.nth(1).click();
-  expect(await page.locator("#file").evaluate((el) => el.scrollTop)).toBe(0);
+  const dock = page.locator("#file");
+  const metrics = await dock.evaluate((el) => ({
+    scrollHeight: el.scrollHeight,
+    clientHeight: el.clientHeight,
+  }));
+  expect(metrics.scrollHeight).toBeGreaterThan(metrics.clientHeight);
+
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollHeight - document.documentElement.clientHeight,
+  );
+  expect(overflow).toBe(0);
 });
+
+for (const width of WIDTHS) {
+  test(`the shell does not scroll the page at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 760 });
+    await page.goto("/");
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollHeight - document.documentElement.clientHeight,
+    );
+    expect(overflow).toBe(0);
+  });
+}

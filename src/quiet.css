@@ -336,50 +336,58 @@
   .q-map { width: 48px; }
 }
 
-/* ─ the map rail ─ */
-.q-rail { display: flex; min-height: 0; flex-direction: column; gap: 12px; overflow-y: auto; border-left: 1px solid var(--op-line); padding: 0 0 0 14px; }
-.q-rail-place { margin: 0; font-family: var(--font-display); font-size: calc(12px * var(--text-scale, 1)); letter-spacing: 0.14em; text-transform: uppercase; color: var(--op-ink); }
-.q-rail-count { margin: 0; font-family: var(--font-data); font-size: calc(12px * var(--text-scale, 1)); color: var(--op-muted); text-transform: uppercase; font-variant-numeric: tabular-nums; }
-.q-rail-empty { margin: 0; font-size: calc(13px * var(--text-scale, 1)); color: var(--op-muted); }
-.q-rail-pins { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
-.q-rail-pins li { border-top: 1px solid var(--op-line); }
-.q-rail-pin { display: flex; width: 100%; align-items: baseline; justify-content: space-between; gap: 8px; border: 0; background: none; padding: 8px 0; text-align: left; color: var(--op-ink); cursor: pointer; }
-.q-rail-pin .hud-meta { color: var(--op-muted); opacity: 1; }
-.q-rail-pin:hover { color: var(--op-amber); }
-.q-rail-pin:focus-visible { outline: 1px solid var(--op-amber); outline-offset: 2px; }
-.q-rail-pin-title { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(13px * var(--text-scale, 1)); }
+/* ─ the pin strip under the map ─ */
+.q-pins { display: flex; min-height: 0; flex-direction: column; gap: 6px; border-top: 1px solid var(--op-line); padding: 8px 0 0; }
+.q-pins-place { margin: 0; font-family: var(--font-display); font-size: calc(12px * var(--text-scale, 1)); letter-spacing: 0.14em; text-transform: uppercase; color: var(--op-ink); }
+.q-pins-count { margin: 0; font-family: var(--font-data); font-size: calc(12px * var(--text-scale, 1)); color: var(--op-muted); text-transform: uppercase; font-variant-numeric: tabular-nums; }
+.q-pins-empty { margin: 0; font-size: calc(13px * var(--text-scale, 1)); color: var(--op-muted); }
+.q-pins-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.q-pins-list li { border-top: 1px solid var(--op-line); }
+.q-pin { display: flex; width: 100%; align-items: baseline; justify-content: space-between; gap: 8px; border: 0; background: none; padding: 6px 0; text-align: left; color: var(--op-ink); cursor: pointer; }
+.q-pin .hud-meta { color: var(--op-muted); opacity: 1; }
+.q-pin:hover { color: var(--op-amber); }
+.q-pin:focus-visible { outline: 1px solid var(--op-amber); outline-offset: 2px; }
+.q-pin-title { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(13px * var(--text-scale, 1)); }
 @media (max-width: 860px) {
-  .q-rail { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "map place" "map count" "pins pins"; align-items: center; column-gap: 12px; row-gap: 2px; overflow-y: auto; border-top: 1px solid var(--op-line); border-left: 0; padding: 8px 0 0; }
-  .q-rail > .q-map { grid-area: map; }
-  .q-rail .q-boros, .q-rail .sr-only { display: none; }
-  .q-rail-place { grid-area: place; }
-  .q-rail-count { grid-area: count; }
-  .q-rail-pins, .q-rail-empty { grid-area: pins; }
-  .q-rail-pins { flex-direction: row; overflow-x: auto; }
-  .q-rail-pins li { flex: none; border-top: 0; border-right: 1px solid var(--op-line); }
-  .q-rail-pin { gap: 6px; padding: 4px 8px 4px 0; white-space: nowrap; }
-  .q-rail-empty { padding: 2px 0 4px; }
+  .q-pins { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "place count" "pins pins"; align-items: baseline; column-gap: 12px; row-gap: 2px; padding: 6px 0 0; }
+  .q-pins-place { grid-area: place; }
+  .q-pins-count { grid-area: count; text-align: right; }
+  .q-pins-list, .q-pins-empty { grid-area: pins; }
+  .q-pins-list { flex-direction: row; overflow-x: auto; }
+  .q-pins-list li { flex: none; border-top: 0; border-right: 1px solid var(--op-line); }
+  .q-pin { gap: 6px; padding: 4px 8px 4px 0; white-space: nowrap; }
+  .q-pins-empty { padding: 2px 0 4px; }
 }
+.q-pins-list [data-fresh] { animation: pin-flicker 400ms var(--op-ease); }
+@keyframes pin-flicker { 0% { opacity: 0.3 } 100% { opacity: 1 } }
+@media (prefers-reduced-motion: reduce) { .q-pins-list [data-fresh] { animation: none; } }
 
-/* At board width the rail is the right edge: the file keeps its measure. */
+/* ─ the day wire ─ */
+.q-wire-slot { min-width: 0; padding: 6px 0 4px; }
+.q-wire-tally, .q-wire-step { margin: 0; }
+.q-wire .hud-meta { opacity: 1; }
+.q-wire-rows { margin: 0; padding: 0; max-height: calc(96px * var(--text-scale, 1)); overflow-y: auto; }
+.q-wire-row-text { font-family: var(--font-data); font-size: calc(12px * var(--text-scale, 1)); line-height: calc(16px * var(--text-scale, 1)); }
+
+/* At board width the map is the hero and the file is the right dock. */
 @media (min-width: 861px) {
   .q-desk .q-doc {
     display: grid;
-    /* The 1160 width was the file alone; add the rail and its gap so the
-       file still reaches its 880 measure beside it. */
     max-width: 1288px;
-    grid-template-columns: minmax(0, 1fr) clamp(220px, 24vw, 300px);
-    grid-template-areas: "field rail" "lines rail" "file rail";
-    align-content: start;
+    grid-template-columns: minmax(0, 1fr) clamp(380px, 32vw, 480px);
+    grid-template-areas:
+      "field dock"
+      "pins dock"
+      "lines dock"
+      "wire dock";
+    grid-template-rows: minmax(0, 1fr) auto auto auto;
     column-gap: 20px;
   }
-  .q-doc > .q-field { grid-area: field; }
+  .q-doc > .q-field { display: flex; grid-area: field; min-height: 0; flex-direction: column; align-items: stretch; gap: 10px; }
+  .q-doc > .q-field .q-map { width: 100%; min-height: 0; flex: 1; }
+  .q-doc > .q-field .q-map-svg { width: 100%; height: 100%; }
+  .q-doc > .q-pins { grid-area: pins; max-height: 26vh; overflow-y: auto; }
   .q-doc > .q-lines { grid-area: lines; }
-  .q-doc > .q-file { grid-area: file; }
-  .q-doc > .q-rail { grid-area: rail; }
-  .q-rail .q-map { width: 100%; }
+  .q-doc > .q-wire-slot { grid-area: wire; }
+  .q-doc > .q-file { grid-area: dock; border-left: 1px solid var(--op-line); padding-left: 16px; }
 }
-
-.q-rail-pins [data-fresh] { animation: pin-flicker 400ms var(--op-ease); }
-@keyframes pin-flicker { 0% { opacity: 0.3 } 100% { opacity: 1 } }
-@media (prefers-reduced-motion: reduce) { .q-rail-pins [data-fresh] { animation: none; } }
