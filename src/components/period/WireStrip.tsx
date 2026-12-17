@@ -1,0 +1,70 @@
+import { dayTally } from "@/lib/day-tally";
+import { cn } from "@/lib/utils";
+import { useSandbox } from "@/store/sandbox";
+
+/** A signed count: the sign is a character, never colour alone. */
+function signed(delta: number): string {
+  if (delta === 0) return "0";
+  return `${delta > 0 ? "+" : "-"}${Math.abs(delta)}`;
+}
+
+/**
+ * The wire strip: the day's tally and its wire rows, always under the map.
+ * One line of counts, the last step's deltas when a day just resolved, and a
+ * row per beat, order or return. The strip scrolls sideways rather than
+ * wrapping, so a long day never changes the board's height.
+ */
+export function WireStrip() {
+  const day = useSandbox((s) => s.day);
+  const events = useSandbox((s) => s.events);
+  const resolutions = useSandbox((s) => s.resolutions);
+  const threads = useSandbox((s) => s.threads);
+  const lastStep = useSandbox((s) => s.lastStep);
+  const level = useSandbox((s) => s.level);
+  const tally = dayTally(day, { events, resolutions, threads, lastStep, level });
+
+  const counts = [
+    ["BEATS", tally.beats],
+    ["ORDERS", tally.orders],
+    ["RETURNS", tally.returns],
+    ["PROMISES", tally.promises],
+    ["OPEN", tally.open],
+  ] as const;
+
+  return (
+    <section
+      aria-label="Day wire"
+      className="q-wire flex min-w-0 flex-col gap-1 overflow-x-auto whitespace-nowrap"
+    >
+      <p className="q-wire-tally hud-meta flex items-baseline gap-2">
+        {counts.map(([label, value], index) => (
+          <span key={label}>
+            {label} {value}
+            {index < counts.length - 1 ? " ·" : ""}
+          </span>
+        ))}
+      </p>
+      {lastStep ? (
+        <p className="q-wire-step hud-meta flex items-baseline gap-2 tabular-nums">
+          <span>
+            ACTIVE (NET) {signed(lastStep.activeDelta)} → {lastStep.active}
+          </span>
+          <span>HOSPITALIZED {signed(lastStep.hospitalizedDelta)}</span>
+          <span>DEATHS {signed(lastStep.deathsDelta)}</span>
+        </p>
+      ) : null}
+      <ol className="q-wire-rows flex list-none flex-col">
+        {tally.wire.length === 0 ? (
+          <li className="hud-meta">NO TRAFFIC ON THE WIRE</li>
+        ) : (
+          tally.wire.map((row) => (
+            <li key={`${row.stamp} ${row.text}`} className="flex items-baseline gap-2">
+              <span className="hud-meta">{row.stamp}</span>
+              <span className={cn("text-xs", row.tone)}>{row.text}</span>
+            </li>
+          ))
+        )}
+      </ol>
+    </section>
+  );
+}
