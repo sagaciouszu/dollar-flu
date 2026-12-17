@@ -346,9 +346,9 @@ html { overflow-x: clip; }
 }
 .op-sh-sect b { display: inline-grid; width: 15px; height: 15px; place-items: center; border: 1px solid currentColor; font-family: var(--font-data); font-size: calc(12px * var(--text-scale, 1)); font-weight: 400; line-height: 1; }
 .op-sh-sect span { margin-left: auto; font-family: var(--font-data); letter-spacing: 0.02em; color: var(--op-muted-paper); text-transform: none; }
-.op-sh-body { margin-top: 11px; max-width: 68ch; font-size: calc(14px * var(--text-scale, 1)); line-height: 1.62; color: #262218; }
+.op-sh-body { margin-top: 11px; max-width: 68ch; font-size: calc(14px * var(--text-scale, 1)); line-height: 1.7; color: #262218; }
 .op-sh-body p + p { margin-top: 0.68em; }
-.op-sh-body p { margin: 0; color: #262218; font-size: calc(14px * var(--text-scale, 1)); line-height: 1.62; }
+.op-sh-body p { margin: 0; color: #262218; font-size: calc(14px * var(--text-scale, 1)); line-height: 1.7; }
 .op-sh-body .isac { border-left: 2px solid var(--op-ink-paper); padding-left: 8px; font-family: var(--font-data); font-size: calc(13px * var(--text-scale, 1)); letter-spacing: 0.01em; color: #1c1a15; }
 .op-sh-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 13px 0 0; border-top: 1px solid var(--op-line-paper); border-bottom: 1px solid var(--op-line-paper); }
 .op-sh-stat { min-width: 0; border-right: 1px solid var(--op-line-paper); padding: 6px 10px 7px 0; }
