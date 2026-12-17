@@ -116,7 +116,7 @@ function SheetFoot({ event }: { event: EventRecord }) {
  * file is closed and the signature is today's, like a real receipt left on the
  * desk; the ledger keeps the rest.
  */
-function Receipt() {
+export function Receipt() {
   const resolutions = useSandbox((s) => s.resolutions);
   const events = useSandbox((s) => s.events);
   const threads = useSandbox((s) => s.threads);

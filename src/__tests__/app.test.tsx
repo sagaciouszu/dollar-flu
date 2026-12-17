@@ -144,6 +144,65 @@ it("keeps the aging tray beside the decision when a decision is open", () => {
   useSandbox.getState().closeDossier();
 });
 
+it("shows the watch instrument when nothing is open", () => {
+  useSandbox.getState().start(PRESETS.canon);
+  useSandbox.setState({
+    events: [ONE_FEED_EVENT],
+    dossierEvent: null,
+    focusedEvent: null,
+    day: 1,
+  });
+  useWatch.setState({ desk: "file", view: { kind: "file" } });
+  render(<App />);
+  expect(screen.getByLabelText("Watch instrument")).toBeInTheDocument();
+  expect(screen.queryByText(/desk clear/i)).not.toBeInTheDocument();
+});
+
+it("keeps a return page in the dock when no dossier is open", () => {
+  useSandbox.getState().start(PRESETS.canon);
+  useSandbox.setState({ events: [], dossierEvent: null, focusedEvent: null, day: 1 });
+  useWatch.setState({ desk: "file", view: { kind: "return", key: "return-missing" } });
+  render(<App />);
+  expect(screen.getByLabelText("Return")).toBeInTheDocument();
+  expect(screen.queryByLabelText("Watch instrument")).not.toBeInTheDocument();
+  useWatch.setState({ view: { kind: "file" } });
+});
+
+it("brings the open event back when the queue is toggled closed", () => {
+  useSandbox.getState().start(PRESETS.canon);
+  useSandbox.setState({
+    events: [ONE_FEED_EVENT],
+    dossierEvent: "one-feed-event",
+    focusedEvent: "one-feed-event",
+    day: 1,
+  });
+  useWatch.setState({ desk: "file", view: { kind: "file" } });
+  render(<App />);
+  const queue = screen.getByRole("button", { name: /^queue\b/i });
+  fireEvent.click(queue);
+  expect(screen.getByRole("heading", { name: "The queue" })).toBeInTheDocument();
+  fireEvent.click(queue);
+  expect(screen.getByTestId("event-hero")).toHaveTextContent("One feed");
+  useSandbox.getState().closeDossier();
+});
+
+it("brings the watch instrument back when the queue is toggled closed", () => {
+  useSandbox.getState().start(PRESETS.canon);
+  useSandbox.setState({
+    events: [ONE_FEED_EVENT],
+    dossierEvent: null,
+    focusedEvent: null,
+    day: 1,
+  });
+  useWatch.setState({ desk: "file", view: { kind: "file" } });
+  render(<App />);
+  const queue = screen.getByRole("button", { name: /^queue\b/i });
+  fireEvent.click(queue);
+  expect(screen.getByRole("heading", { name: "The queue" })).toBeInTheDocument();
+  fireEvent.click(queue);
+  expect(screen.getByLabelText("Watch instrument")).toBeInTheDocument();
+});
+
 it("closes the dossier after a digit order and keeps the record", () => {
   useSandbox.getState().start(PRESETS.canon);
   const digitEvent: EventRecord = {

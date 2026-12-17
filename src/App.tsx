@@ -21,7 +21,7 @@ const ArchiveOverlay = lazy(() =>
 );
 
 import { DeskLines } from "@/components/period/DeskLines";
-import { FileSheet } from "@/components/period/FileSheet";
+import { FileSheet, Receipt } from "@/components/period/FileSheet";
 import { MapRail } from "@/components/period/MapRail";
 import { PeriodHead } from "@/components/period/PeriodHead";
 import { PeriodKeys } from "@/components/period/PeriodKeys";
@@ -29,6 +29,7 @@ import { PeriodShell } from "@/components/period/PeriodShell";
 import { PromiseLedger } from "@/components/period/PromiseLedger";
 import { QueueColumn } from "@/components/period/QueueColumn";
 import { SituationField } from "@/components/period/SituationField";
+import { WatchInstrument } from "@/components/period/WatchInstrument";
 import { ControlsDialog } from "@/components/sandbox/ControlsDialog";
 import { HudOverlay, isKitRoute } from "@/components/shd/kit";
 
@@ -117,6 +118,7 @@ function AppShell() {
   const selected = useSandbox((s) => s.selectedPatch);
   const dossierEventId = useSandbox((s) => s.dossierEvent);
   const desk = useWatch((s) => s.desk);
+  const view = useWatch((s) => s.view);
 
   // The field briefing opens itself once, on the first load. Closing it files
   // the fact, so a reload does not repeat it.
@@ -302,8 +304,14 @@ function AppShell() {
             <QueueColumn />
           ) : desk === "promises" ? (
             <PromiseLedger />
-          ) : (
+          ) : view.kind === "return" || dossierEventId !== null ? (
             <FileSheet />
+          ) : (
+            <>
+              <WatchInstrument />
+              {/* The receipt is the dock's confirmation of the last order. */}
+              <Receipt />
+            </>
           )
         }
         keys={
