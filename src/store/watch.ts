@@ -128,9 +128,6 @@ export const useWatch = create<WatchState>()((set, get) => ({
     });
   },
   walk: () => {
-    const first = get();
-    if (first.reportDay !== null)
-      set({ reportDay: null, view: { kind: "file" }, desk: "file", walkLines: [] });
     const open = useSandbox
       .getState()
       .events.find((entry) => eventKey(entry) === useSandbox.getState().dossierEvent);
@@ -180,10 +177,8 @@ export const useWatch = create<WatchState>()((set, get) => ({
         from = after.day * HOURS_PER_DAY;
         if (active) {
           set({
-            reportDay: closedDay,
             walkLines: [`CLOSED · Day report filed · D${String(closedDay).padStart(3, "0")}`],
           });
-          return;
         }
         continue;
       }
