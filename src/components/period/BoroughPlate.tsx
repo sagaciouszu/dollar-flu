@@ -92,6 +92,7 @@ export function BoroughPlate({ pinCounts }: { pinCounts?: ReadonlyMap<PatchId, n
             return (
               <g
                 key={`pin-${shape.code}`}
+                role="img"
                 aria-label={`${BORO_NAME[shape.code]}, ${count} ${count === 1 ? "pin" : "pins"}`}
               >
                 <circle
