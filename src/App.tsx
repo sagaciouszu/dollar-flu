@@ -26,6 +26,7 @@ import { PeriodHead } from "@/components/period/PeriodHead";
 import { PeriodKeys } from "@/components/period/PeriodKeys";
 import { PeriodShell } from "@/components/period/PeriodShell";
 import { PromiseLedger } from "@/components/period/PromiseLedger";
+import { MapRail } from "@/components/period/MapRail";
 import { QueueColumn } from "@/components/period/QueueColumn";
 import { SituationField } from "@/components/period/SituationField";
 import { ControlsDialog } from "@/components/sandbox/ControlsDialog";
@@ -291,6 +292,7 @@ function AppShell() {
         bar={<PeriodHead />}
         field={<SituationField />}
         lines={<DeskLines />}
+        rail={<MapRail />}
         file={
           desk === "queue" ? (
             <QueueColumn />

@@ -309,7 +309,9 @@
 
 /* ─ the width ladder: the document stacks, never shrinks below its floor ─ */
 @media (max-width: 860px) {
-  .q-desk { height: auto; overflow: visible; }
+  /* The shell stays one viewport tall on phones too: the file column scrolls
+     inside it (see .q-file), so nothing is ever out of reach. */
+  .q-desk { height: 100dvh; overflow: hidden; }
   .q-desk .q-doc { padding-bottom: 8px; }
   .q-mast { padding-top: 12px; }
   .q-mast .op-time { margin-left: 0; flex-basis: 100%; order: 3; }
@@ -345,5 +347,29 @@
 .q-rail-pin:hover { color: var(--op-amber); }
 .q-rail-pin-title { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(13px * var(--text-scale, 1)); }
 @media (max-width: 860px) {
-  .q-rail { border-left: 0; border-top: 1px solid var(--op-line); padding: 10px 0 0; }
+  .q-rail { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "map place" "map count" "pins pins"; align-items: center; column-gap: 12px; row-gap: 2px; overflow-y: auto; border-top: 1px solid var(--op-line); border-left: 0; padding: 8px 0 0; }
+  .q-rail > .q-map { grid-area: map; }
+  .q-rail .q-boros, .q-rail .sr-only { display: none; }
+  .q-rail-place { grid-area: place; }
+  .q-rail-count { grid-area: count; }
+  .q-rail-pins, .q-rail-empty { grid-area: pins; }
+  .q-rail-pins { flex-direction: row; overflow-x: auto; }
+  .q-rail-pins li { flex: none; border-top: 0; border-right: 1px solid var(--op-line); }
+  .q-rail-pin { gap: 6px; padding: 4px 8px 4px 0; white-space: nowrap; }
+  .q-rail-empty { padding: 2px 0 4px; }
+}
+
+/* At board width the rail is the right edge: the file keeps its measure. */
+@media (min-width: 861px) {
+  .q-desk .q-doc {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(220px, 24vw, 300px);
+    grid-template-areas: "field rail" "lines rail" "file rail";
+    align-content: start;
+    column-gap: 20px;
+  }
+  .q-doc > .q-field { grid-area: field; }
+  .q-doc > .q-lines { grid-area: lines; }
+  .q-doc > .q-file { grid-area: file; }
+  .q-doc > .q-rail { grid-area: rail; }
 }

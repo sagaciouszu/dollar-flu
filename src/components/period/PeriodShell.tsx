@@ -7,6 +7,8 @@ export interface PeriodShellProps {
   field: ReactNode;
   /** Every other system as one quiet line. */
   lines: ReactNode;
+  /** The map rail: the right edge at board width, a band on phones. */
+  rail: ReactNode;
   /** The one open document. */
   file: ReactNode;
   keys: ReactNode;
@@ -17,13 +19,14 @@ export interface PeriodShellProps {
  * desk lines, one open file and the keys. Nothing is boxed; sections are
  * separated by a hairline rule and whitespace.
  */
-export function PeriodShell({ bar, field, lines, file, keys }: PeriodShellProps) {
+export function PeriodShell({ bar, field, lines, rail, file, keys }: PeriodShellProps) {
   return (
     <div className="op-app q-desk">
       {bar}
       <main id="main" className="q-doc">
         {field}
         {lines}
+        {rail}
         <section id="file" className="q-file" tabIndex={-1} aria-label="Open file">
           {file}
         </section>

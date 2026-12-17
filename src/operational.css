@@ -89,9 +89,9 @@ html { overflow-x: clip; }
 }
 
 /* ─ board ─ */
-@media (min-width: 861px) {
-  .op-app { height: 100dvh; overflow: hidden; }
-}
+/* The shell is always one viewport tall: whatever does not fit scrolls in
+   its own region (the file, the rail), never the page. */
+.op-app { height: 100dvh; overflow: hidden; }
 .op-col-head {
   display: flex;
   min-height: 38px;
