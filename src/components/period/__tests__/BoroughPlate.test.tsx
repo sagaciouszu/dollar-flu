@@ -36,7 +36,7 @@ it("opens the newest event on a borough with a pin, by pointer and by Enter", as
     selectedPatch: "US-NY-NYC-BK",
   });
   const { getByRole } = render(<BoroughPlate pinKeys={new Map([["US-NY-NYC-MN", "triage"]])} />);
-  const manhattan = getByRole("button", { name: /Manhattan patch/ });
+  const manhattan = getByRole("button", { name: /Manhattan patch.*opens T triage/ });
   await userEvent.click(manhattan);
   expect(useSandbox.getState().dossierEvent).toBe("triage");
   expect(useSandbox.getState().selectedPatch).toBe("US-NY-NYC-MN");

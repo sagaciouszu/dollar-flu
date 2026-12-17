@@ -115,7 +115,7 @@ const ONE_FEED_EVENT: EventRecord = {
   severity: "warning",
 };
 
-it("mounts the aging tray when no decision is open", () => {
+it("keeps the aging tray when the dock is empty", () => {
   useSandbox.getState().start(PRESETS.canon);
   useSandbox.setState({
     events: [ONE_FEED_EVENT],

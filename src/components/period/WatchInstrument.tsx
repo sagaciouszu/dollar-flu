@@ -10,9 +10,9 @@ import { ConditionGlyph, conditionLevel } from "./PeriodHead";
  * never advances it.
  */
 export function WatchInstrument() {
-  const { condition, hospitalLoad, activeShare, rt, strain, trustGovernment } =
+  const { condition, hospitalLoad, activeShare, rt, strain, trustGovernment, militarized } =
     useSituationReadout();
-  const unrest = unrestOf({ strain, trustGovernment, activeShare }).score;
+  const unrest = unrestOf({ strain, trustGovernment, activeShare, militarized }).score;
   const goals = runGoals({ hospitalLoad, unrest, rt, activeShare });
   const level = conditionLevel(condition.id);
   return (

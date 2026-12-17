@@ -12,13 +12,18 @@ test("the dock sits beside the map at board width and below it on a phone", asyn
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/");
 
+  const main = await box(page, "#main");
   const map = await box(page, ".q-map");
   const file = await box(page, "#file");
   // The map is the hero on the left; the dock is the right edge.
   expect(file.x).toBeGreaterThanOrEqual(map.x + map.width);
-  // The dock spans the map's full height.
-  expect(file.y).toBeLessThanOrEqual(map.y + 1);
-  expect(file.y + file.height).toBeGreaterThanOrEqual(map.y + map.height - 1);
+  // The dock spans the whole field column, from the top of main to its
+  // content bottom, so nothing in the field row can clip unseen.
+  const padBottom = await page
+    .locator("#main")
+    .evaluate((el) => Number.parseFloat(getComputedStyle(el).paddingBottom));
+  expect(file.y).toBeLessThanOrEqual(main.y + 1);
+  expect(file.y + file.height).toBeGreaterThanOrEqual(main.y + main.height - padBottom - 1);
 
   await page.setViewportSize({ width: 320, height: 760 });
   await expect
@@ -39,6 +44,14 @@ test("a long document scrolls inside the dock, never the page", async ({ page })
   if (await briefing.isVisible().catch(() => false)) await briefing.click();
   // The closed dialog leaves the DOM after its exit: SPACE is ignored while it lingers.
   await expect(page.locator("[role=dialog]")).toHaveCount(0);
+
+  // At the narrowest board width the field keeps real height and the wire
+  // tally stays inside the viewport instead of clipping below it.
+  const map = await box(page, ".q-map");
+  expect(map.height).toBeGreaterThan(0);
+  const tally = await box(page, ".q-wire-tally");
+  expect(tally.y).toBeGreaterThanOrEqual(0);
+  expect(tally.y + tally.height).toBeLessThanOrEqual(600);
 
   // SPACE in the head walks to the earliest open transmission and opens it.
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());

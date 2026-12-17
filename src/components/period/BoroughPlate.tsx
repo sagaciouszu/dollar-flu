@@ -1,6 +1,7 @@
 import { geoMercator, geoPath } from "d3-geo";
 import { useMemo } from "react";
 import { nycBoroughFeatures } from "@/data/geo";
+import { eventKey } from "@/lib/event-key";
 import { levelForRegion } from "@/lib/regions";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { activeOf } from "@/sim/aggregate";
@@ -37,6 +38,7 @@ export function BoroughPlate({
   label?: string;
 }) {
   const selected = useSandbox((s) => s.selectedPatch);
+  const events = useSandbox((s) => s.events);
   const day = useSandbox((s) => s.day);
   const engine = useSandbox((s) => s.engine);
   const reducedMotion = useReducedMotion();
@@ -74,15 +76,19 @@ export function BoroughPlate({
           <title>New York City borough plate</title>
           {shapes.map((shape) => {
             const patchId = `US-NY-NYC-${shape.code}`;
+            const pinKey = pinKeys?.get(patchId);
+            const pinned = pinKey ? events.find((entry) => eventKey(entry) === pinKey) : undefined;
             const choose = (): void => {
-              const key = pinKeys?.get(patchId);
-              if (key) {
-                openDossier(key);
+              if (pinKey) {
+                openDossier(pinKey);
                 return;
               }
               selectPatch(patchId);
               setLevel(levelForRegion(patchId));
             };
+            const name = `${BORO_NAME[shape.code]} patch, ${active[shape.code]} active${
+              pinKey ? `, opens ${pinned?.title ?? "newest filed event"}` : ""
+            }`;
             return (
               // biome-ignore lint/a11y/useSemanticElements: an SVG borough path cannot be a button
               <path
@@ -91,7 +97,7 @@ export function BoroughPlate({
                 d={shape.d}
                 role="button"
                 tabIndex={0}
-                aria-label={`${BORO_NAME[shape.code]} patch, ${active[shape.code]} active`}
+                aria-label={name}
                 onClick={choose}
                 onKeyDown={(event) => {
                   if (event.key === "Enter" || event.key === " ") {

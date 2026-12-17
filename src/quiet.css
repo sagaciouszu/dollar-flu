@@ -392,3 +392,9 @@
   .q-doc > .q-wire-slot { grid-area: wire; }
   .q-doc > .q-file { grid-area: dock; border-left: 1px solid var(--op-line); padding-left: 16px; }
 }
+
+/* A short board folds the six instruments to the condition line, as the
+   phone width does, so the map keeps real height instead of collapsing. */
+@media (min-width: 861px) and (max-height: 620px) {
+  .q-doc > .q-field .q-instruments { display: none; }
+}

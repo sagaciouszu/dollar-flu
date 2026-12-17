@@ -27,9 +27,9 @@ export function PeriodShell({ bar, field, lines, wire, file, keys }: PeriodShell
         {field}
         {lines}
         <div className="q-wire-slot">{wire}</div>
-        <section id="file" className="q-file" tabIndex={-1} aria-label="Open file">
+        <aside id="file" className="q-file" tabIndex={-1} aria-label="Desk dock">
           {file}
-        </section>
+        </aside>
       </main>
       {keys}
     </div>

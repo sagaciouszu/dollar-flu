@@ -71,7 +71,7 @@ function unreadEvent() {
 
 /**
  * The watch cursor: the hour inside the day, the working row's span and window,
- * the open return page and the filed report. It never owns run state - the
+ * the open return page. It never owns run state - the
  * sandbox is the run - it only owns where the head is standing.
  */
 export const useWatch = create<WatchState>()((set, get) => ({

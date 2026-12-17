@@ -1,4 +1,5 @@
 import { dayTally } from "@/lib/day-tally";
+import { formatCompact } from "@/lib/series";
 import { cn } from "@/lib/utils";
 import { useSandbox } from "@/store/sandbox";
 
@@ -47,7 +48,7 @@ export function WireStrip() {
       {lastStep ? (
         <p className="q-wire-step hud-meta flex items-baseline gap-2 tabular-nums">
           <span>
-            ACTIVE (NET) {signed(lastStep.activeDelta)} → {lastStep.active}
+            ACTIVE (NET) {signed(lastStep.activeDelta)} → {formatCompact(lastStep.active)}
           </span>
           <span>HOSPITALIZED {signed(lastStep.hospitalizedDelta)}</span>
           <span>DEATHS {signed(lastStep.deathsDelta)}</span>
