@@ -1,12 +1,11 @@
 import { DayReportPage } from "@/components/command/DayReport";
 import { ReturnPage } from "@/components/command/ReturnPage";
 import { DecisionBank } from "@/components/dashboard/EventDossier";
-import { Archive, Biohazard, BookOpen, Map as MapIcon, Radio } from "@/components/shd/icons";
+import { Archive, Biohazard, BookOpen, Radio } from "@/components/shd/icons";
 import { DocumentBody, Prose } from "@/components/shd/kit";
 import { branchFor } from "@/data/threads";
 import { previewDirective } from "@/lib/choice";
 import { eventKey } from "@/lib/event-key";
-import { levelForRegion } from "@/lib/regions";
 import { archiveById } from "@/sim/model/archive";
 import { hourOf } from "@/sim/time";
 import type { EventRecord } from "@/sim/types";
@@ -29,8 +28,6 @@ function SheetHead({ event }: { event: EventRecord }) {
   const patch = event.patch ?? "US-NY-NYC";
   const place = PATCH_TREE.nodes.get(patch)?.name ?? patch;
   const archiveEntry = event.archiveId ? archiveById(event.archiveId) : undefined;
-  const selectPatch = useSandbox((s) => s.selectPatch);
-  const setLevel = useSandbox((s) => s.setLevel);
   const openArchive = useSandbox((s) => s.openArchive);
   const ctrl = event.archiveId ?? controlOf(event);
   return (
@@ -90,18 +87,6 @@ function SheetHead({ event }: { event: EventRecord }) {
             Read the related file
           </button>
         ))}
-        <button
-          type="button"
-          onClick={() => {
-            if (event.patch) {
-              selectPatch(event.patch);
-              setLevel(levelForRegion(event.patch));
-            }
-          }}
-        >
-          <MapIcon className="op-ico" aria-hidden="true" />
-          Set the map to {place}
-        </button>
       </div>
     </>
   );
