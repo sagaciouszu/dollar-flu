@@ -276,6 +276,9 @@ it("rewinds an ended run in place with R", () => {
 it("walks the watch line with Space instead of toggling the clock", () => {
   useSandbox.getState().advanceDays(8);
   useSandbox.setState({ playing: false, held: false, dossierEvent: null });
+  // The head starts from a known hour: the walk may stop on a backlog event
+  // stamped at the hour it already sits on, which would not move it forward.
+  useWatch.getState().setHour(0);
   render(<App />);
   const before = useSandbox.getState().day * 24 + useWatch.getState().hour;
   fireEvent.keyDown(window, { key: " " });
