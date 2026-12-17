@@ -30,7 +30,7 @@ export function PeriodKeys({ trailing }: { trailing?: ReactNode }) {
   return (
     <footer className="op-keys">
       {keys.map((keybind) => (
-        <span className="grp" key={keybind.key + keybind.label}>
+        <span className={"grp" + (keybind.wide ? " wide" : "")} key={keybind.key + keybind.label}>
           <kbd className="op-kbd">{keybind.key}</kbd>
           {keybind.label}
         </span>

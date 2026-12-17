@@ -471,6 +471,7 @@ html { overflow-x: clip; }
   color: var(--op-muted);
 }
 .op-keys .grp { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+@media (max-width: 640px) { .op-keys .grp.wide { display: none; } }
 .op-keys-right { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-left: auto; font-family: var(--font-data); letter-spacing: 0; text-transform: none; color: var(--op-muted); text-overflow: ellipsis; white-space: nowrap; }
 .op-keys-right b { font-weight: 400; color: var(--op-muted); }
 .op-keys-trail { display: flex; flex: none; align-items: center; gap: 2px; margin-left: 4px; }

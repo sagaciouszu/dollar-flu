@@ -1,0 +1,142 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { TerminalDialog } from "@/components/shd/kit";
+import { mergeArchiveUnlocks } from "@/lib/archive-unlocks";
+import { visibleArchive } from "@/lib/archive-view";
+import { eventKey } from "@/lib/event-key";
+import { ARCHIVE_ENTRIES } from "@/sim/model/archive";
+import { PRESETS, type PresetId } from "@/sim/presets";
+import { useArchiveActivated, useSandbox } from "@/store/sandbox";
+
+interface PaletteItem {
+  group: string;
+  label: string;
+  detail?: string;
+  run: () => void;
+}
+
+/**
+ * The command palette: one filter over every place the terminal can go - the
+ * filed events, the activated archive entries and the presets - reached with
+ * Cmd/Ctrl+K. Keyboard first: arrows move, Enter runs, Escape is the dialog's.
+ * Sealed archive entries never enter it: only what the run has activated.
+ */
+export function CommandPalette() {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [active, setActive] = useState(0);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const events = useSandbox((s) => s.events);
+  const openDossier = useSandbox((s) => s.openDossier);
+  const openArchive = useSandbox((s) => s.openArchive);
+  const applyPreset = useSandbox((s) => s.applyPreset);
+  const activated = useArchiveActivated();
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "k") return;
+      event.preventDefault();
+      setOpen((current) => !current);
+      setQuery("");
+      setActive(0);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const items = useMemo<PaletteItem[]>(() => {
+    const archive = visibleArchive(ARCHIVE_ENTRIES, mergeArchiveUnlocks(activated));
+    return [
+      ...events.map((event) => ({
+        group: "FILES",
+        label: event.title,
+        detail: event.severity,
+        run: () => openDossier(eventKey(event)),
+      })),
+      ...archive.map((entry) => ({
+        group: "ARCHIVE",
+        label: entry.title,
+        detail: entry.id,
+        run: () => openArchive(entry.id),
+      })),
+      ...(Object.keys(PRESETS) as PresetId[]).map((id) => ({
+        group: "PRESETS",
+        label: id,
+        detail: "restart from this preset",
+        run: () => applyPreset(id),
+      })),
+    ];
+  }, [events, activated, openDossier, openArchive, applyPreset]);
+
+  const filtered = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    if (!needle) return items;
+    return items.filter((item) =>
+      (item.group + " " + item.label + " " + (item.detail ?? "")).toLowerCase().includes(needle),
+    );
+  }, [items, query]);
+
+  useEffect(() => setActive(0), [query]);
+
+  const choose = (item?: PaletteItem) => {
+    if (!item) return;
+    setOpen(false);
+    item.run();
+  };
+
+  return (
+    <TerminalDialog
+      open={open}
+      onOpenChange={setOpen}
+      title="COMMAND"
+      subtitle="Every place the terminal can go"
+      footer={<span className="hud-meta">ENTER RUN · ESC CLOSE</span>}
+    >
+      <div className="flex min-w-0 flex-col gap-2">
+        <input
+          ref={inputRef}
+          autoFocus
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "ArrowDown") {
+              event.preventDefault();
+              setActive((index) => Math.min(index + 1, filtered.length - 1));
+            } else if (event.key === "ArrowUp") {
+              event.preventDefault();
+              setActive((index) => Math.max(index - 1, 0));
+            } else if (event.key === "Enter") {
+              event.preventDefault();
+              choose(filtered[active]);
+            }
+          }}
+          aria-label="Command filter"
+          placeholder="Filter files, archive, presets"
+          className="hud-title w-full border border-border bg-transparent px-2 py-1.5 text-sm outline-none focus-visible:border-primary"
+        />
+        <ul className="flex max-h-[50vh] flex-col overflow-y-auto">
+          {filtered.length === 0 && (
+            <li className="hud-meta py-3 text-muted-foreground">NO MATCH</li>
+          )}
+          {filtered.map((item, index) => (
+            <li key={item.group + item.label + index}>
+              {(index === 0 || filtered[index - 1].group !== item.group) && (
+                <p className="hud-meta hud-meta-sub pt-2 pb-1">{item.group}</p>
+              )}
+              <button
+                type="button"
+                onClick={() => choose(item)}
+                onMouseEnter={() => setActive(index)}
+                aria-current={index === active}
+                className={`flex w-full items-baseline justify-between gap-3 border-b border-border/60 px-2 py-1.5 text-left text-sm ${index === active ? "bg-primary/10 text-foreground" : "text-muted-foreground"}`}
+              >
+                <span className="truncate">{item.label}</span>
+                {item.detail && <span className="hud-meta shrink-0">{item.detail}</span>}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </TerminalDialog>
+  );
+}

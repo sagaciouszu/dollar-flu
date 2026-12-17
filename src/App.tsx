@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { BriefingDialog } from "@/components/command/BriefingDialog";
 import { CommandErrorBoundary } from "@/components/command/CommandErrorBoundary";
+import { CommandPalette } from "@/components/command/CommandPalette";
 import { KeycapSheet } from "@/components/command/KeycapSheet";
 import { RunMenu } from "@/components/command/OperationsDeck";
 
@@ -317,6 +318,7 @@ function AppShell() {
         </Suspense>
       )}
       <BriefingDialog />
+      <CommandPalette />
       <Toaster />
     </TooltipProvider>
   );

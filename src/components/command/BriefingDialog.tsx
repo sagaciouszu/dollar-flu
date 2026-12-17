@@ -1,4 +1,5 @@
 import { BracketButton, Keycap, TerminalDialog } from "@/components/shd/kit";
+import { GOAL_BRIEFS } from "@/lib/goals";
 import { saveBriefingSeen } from "@/lib/settings";
 import { useSandbox } from "@/store/sandbox";
 
@@ -58,6 +59,10 @@ const SECTIONS: Section[] = [
         text: "Money carried it in, and a growing outbreak contaminates it. A bank holiday or guarantee calms it. The economy was never a separate crisis.",
       },
     ],
+  },
+  {
+    title: "Your objectives",
+    items: GOAL_BRIEFS.map((goal) => ({ label: goal.label, text: goal.text })),
   },
   {
     title: "The clock",

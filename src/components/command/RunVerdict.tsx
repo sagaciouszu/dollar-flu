@@ -10,7 +10,7 @@ import {
 import { copyText } from "@/lib/clipboard";
 import { CONDITION_META } from "@/lib/condition";
 import { downloadCsv } from "@/lib/export";
-import { goalsFromHistory, goalsLine } from "@/lib/goals";
+import { goalsFromHistory, goalsLine, objectivesMet } from "@/lib/goals";
 import { encodeShareCode, scenarioFromConfig } from "@/lib/scenario";
 import { formatCompact } from "@/lib/series";
 import {
@@ -291,6 +291,9 @@ export function RunVerdict({ stats: injectedStats }: RunVerdictProps = {}) {
               <span className="hud-meta hud-meta-sub">Objectives</span>
               <span className="font-data text-xs uppercase tracking-widest text-foreground">
                 {goalsLine(goals)}
+              </span>
+              <span className="hud-meta hud-meta-sub">
+                {objectivesMet(goals)} of {goals.length} objectives held
               </span>
               <div className="flex flex-col gap-0.5 font-data text-xs text-muted-foreground">
                 {goals.map((goal) => (

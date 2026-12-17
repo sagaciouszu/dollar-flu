@@ -4,9 +4,8 @@
  * Run: ~/.bun/bin/bun run scripts/check-bundle-size.ts (after bun run build)
  * This is a gate: it exits non-zero when the budget is exceeded.
  */
-import { readdirSync, statSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { gzipSync } from "node:zlib";
-import { readFileSync } from "node:fs";
 
 const RAW_BUDGET_KB = 2050;
 const GZIP_BUDGET_KB = 660;

@@ -1,6 +1,8 @@
 export interface Keybind {
   key: string;
   label: string;
+  /** Only shown where the footer has room; the keycap sheet lists it always. */
+  wide?: boolean;
 }
 
 export interface KeybindInput {
@@ -38,6 +40,7 @@ export function keybindsFor({
       ]
     : [{ key: "1-4", label: "SPEED" }];
   return [
+    { key: "MOD K", label: "COMMAND", wide: true },
     { key: "SPACE", label: hasOrders ? "ADVANCE DAY" : playing ? "HOLD CLOCK" : "ADVANCE" },
     ...(canRewind ? [{ key: "R", label: "REWIND" }] : []),
     ...(reviewing ? [{ key: "N", label: "RETURN TO LIVE" }] : []),

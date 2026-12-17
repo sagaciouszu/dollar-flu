@@ -14,6 +14,8 @@ export type LoadTrend = "rising" | "falling" | "flat";
 export interface SituationReadout {
   condition: ConditionState;
   hospitalLoad: number;
+  /** The same load counted against staffed beds only: the top of its range. */
+  hospitalLoadStaffed: number;
   loadTrend: LoadTrend;
   trustGovernment: number;
   trustPublicHealth: number;
@@ -59,6 +61,13 @@ export function useSituationReadout(): SituationReadout {
 
   const hospitalLoad =
     current && current.capacity > 0 ? current.hospitalized / current.capacity : 0;
+  // Surge beds are part of the denominator above; without them the load is
+  // higher. The two readings are the honest range of "how full are the wards".
+  const hospitalLoadStaffed =
+    current && current.capacity > 0 && config.params.capacityPer100k > 0
+      ? (current.hospitalized / current.capacity) *
+        (capacityPer100k / config.params.capacityPer100k)
+      : hospitalLoad;
   const loadYesterday =
     before && before.capacity > 0 ? before.hospitalized / before.capacity : null;
   const deaths = current?.deaths ?? 0;
@@ -104,6 +113,7 @@ export function useSituationReadout(): SituationReadout {
   return {
     condition,
     hospitalLoad,
+    hospitalLoadStaffed,
     loadTrend,
     trustGovernment,
     trustPublicHealth,

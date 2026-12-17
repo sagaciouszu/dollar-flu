@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { goalsLine, gradeOf, runGoals } from "@/lib/goals";
+import { GOAL_BRIEFS, goalsLine, gradeOf, objectivesMet, runGoals } from "@/lib/goals";
 
 const goal = (goals: ReturnType<typeof runGoals>, id: "safety" | "spread") =>
   goals.find((entry) => entry.id === id);
@@ -54,5 +54,27 @@ describe("runGoals", () => {
   it("writes both goals on one line for the verdict", () => {
     const line = goalsLine(runGoals({ hospitalLoad: 0, unrest: 0, rt: 0.5, activeShare: 0 }));
     expect(line).toBe("PUBLIC SAFETY HELD · STOP THE SPREAD HELD");
+  });
+});
+
+describe("objectivesMet", () => {
+  it("counts only the held objectives", () => {
+    expect(objectivesMet(runGoals({ hospitalLoad: 0, unrest: 0, rt: 0.6, activeShare: 0 }))).toBe(
+      2,
+    );
+    expect(
+      objectivesMet(runGoals({ hospitalLoad: 1.4, unrest: 1, rt: 4, activeShare: 0.05 })),
+    ).toBe(0);
+  });
+
+  it("briefs exactly the objectives the verdict grades", () => {
+    const goals = runGoals({ hospitalLoad: 0, unrest: 0, rt: 0.6, activeShare: 0 });
+    expect(GOAL_BRIEFS.map((brief) => brief.id).sort()).toEqual(
+      goals.map((goal) => goal.id).sort(),
+    );
+    for (const brief of GOAL_BRIEFS)
+      expect(goals.find((goal) => goal.id === brief.id)?.label.toLowerCase()).toBe(
+        brief.label.toLowerCase(),
+      );
   });
 });

@@ -134,3 +134,22 @@ export function goalsFromHistory({
 export function goalsLine(goals: readonly GoalReadout[]): string {
   return goals.map((goal) => `${goal.label} ${goal.grade}`).join(" · ");
 }
+
+/** What each objective watches, for the briefing: the same two the verdict grades. */
+export const GOAL_BRIEFS: Array<{ id: GoalId; label: string; text: string }> = [
+  {
+    id: "safety",
+    label: "Public safety",
+    text: "Ward load and civil calm. Full beds and unrest both press it, so a surge and a curfew each move it.",
+  },
+  {
+    id: "spread",
+    label: "Stop the spread",
+    text: "Rt and the active share of the city. Rt at or below 0.7 is containment; above it, the outbreak is still growing.",
+  },
+];
+
+/** How many objectives finished HELD: the one number the verdict leads with. */
+export function objectivesMet(goals: readonly GoalReadout[]): number {
+  return goals.filter((goal) => goal.grade === "HELD").length;
+}

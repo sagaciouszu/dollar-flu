@@ -10,6 +10,8 @@ interface Reading {
   label: string;
   value: string;
   ghost: string | null;
+  /** Low and high read of a value the model only bounds, as fractions. */
+  range?: [number, number] | null;
 }
 
 /**
@@ -18,8 +20,15 @@ interface Reading {
  * amber ghost. No arcs, no tracks, no repeats of what another line carries.
  */
 export function InstrumentWall() {
-  const { rt, hospitalLoad, trustGovernment, trustPublicHealth, strain, deaths } =
-    useSituationReadout();
+  const {
+    rt,
+    hospitalLoad,
+    hospitalLoadStaffed,
+    trustGovernment,
+    trustPublicHealth,
+    strain,
+    deaths,
+  } = useSituationReadout();
   const active = activeOf(useSandbox((s) => s.engine).aggregate("WORLD"));
   const projection = useOrderProjection();
   const priced = projection.orderId !== null;
@@ -39,6 +48,7 @@ export function InstrumentWall() {
       label: "Ward load",
       value: `${Math.round(hospitalLoad * 100)}%`,
       ghost: null,
+      range: hospitalLoadStaffed > hospitalLoad + 0.01 ? [hospitalLoad, hospitalLoadStaffed] : null,
     },
     {
       id: "deaths",
@@ -74,6 +84,14 @@ export function InstrumentWall() {
           <ResourceGlyph concept={reading.glyph} />
           <span className="q-inst-k">{reading.label}</span>
           <b className="q-inst-v">{reading.value}</b>
+          {reading.range && (
+            <em
+              className="q-inst-k"
+              title="Against staffed beds only, the load runs higher: surge beds are the difference."
+            >
+              ({Math.round(reading.range[0] * 100)}-{Math.round(reading.range[1] * 100)})
+            </em>
+          )}
           {reading.ghost !== null && <em className="q-ghost">→ {reading.ghost}</em>}
         </span>
       ))}
