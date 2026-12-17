@@ -177,7 +177,7 @@ export const useWatch = create<WatchState>()((set, get) => ({
         from = after.day * HOURS_PER_DAY;
         if (active) {
           set({
-            walkLines: [`CLOSED · Day report filed · D${String(closedDay).padStart(3, "0")}`],
+            walkLines: [`CLOSED · Day reconciled · D${String(closedDay).padStart(3, "0")}`],
           });
         }
         continue;
