@@ -379,7 +379,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
       src("section 4 (canon: hospitals overwhelmed; symptoms and course)"),
       src("section 9 (the sim's hospital-load model)"),
     ],
-    body: "Admissions lead confirmed deaths by 4 to 6 days at current rates. That gap is the single most reliable early warning available, and it is being ignored because bed occupancy reports count staffed beds, not unmet need. The city publishes staffed-bed figures. The figure that matters, unstaffed demand, is not tracked by any public source. Unknown: how many patients never reach a hospital door before they die. Read three numbers together and the picture stops flattering: oxygen saturation in triage, waiting-room headcount, and the internal sick-leave list. Any one of them in isolation makes the situation look better than it is. The lag means today's admissions are yesterday's deaths arriving.",
+    body: "Admissions lead confirmed deaths by 4 to 6 days at current rates. That gap is the single most reliable early warning available, and it is being ignored because bed occupancy reports count staffed beds, not unmet need. The city publishes staffed-bed figures. The figure that matters, unstaffed demand, is not tracked by any public source. Unknown: how many patients never reach a hospital door before they die. Read three numbers together and the aggregate no longer understates the strain: oxygen saturation in triage, waiting-room headcount, and the internal sick-leave list. Any one of them in isolation makes the situation look better than it is. The lag means today's admissions are yesterday's deaths arriving.",
   },
   {
     id: "SEL-DOC-022",

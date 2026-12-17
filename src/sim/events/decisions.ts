@@ -69,7 +69,7 @@ export const DECISION_EVENTS: EventDef[] = [
     patch: "US-NY-NYC-MN",
     poi: "Dark Zone line",
     title: "The line that stays up",
-    body: "The cordon has outlasted the water point in Midtown. The JTF commander wants a written ruling by 21:00: make the line permanent or take it down and run the sector like any other borough.\n\nA Dark Zone declaration is a legal fiction with real consequences. The evidence is high for contamination and low for the people inside. It moves the risk of entry from the agency to whoever walks in, and it drops the duty to pull them out. Inside the line the ordinary response ends. No court docket. No queue the desk answers for. No count it can check. What is unknown: the number of people inside. Nobody has a count.\n\nDeclare the zone and close the arc, or withdraw the line and keep the sector legible. The commander wants 1 of the 2, signed.",
+    body: "The cordon has outlasted the water point in Midtown. The JTF commander wants a written ruling by 21:00: make the line permanent or take it down and run the sector like any other borough.\n\nA Dark Zone declaration is a legal fiction with real consequences. The evidence is high for contamination and low for the people inside. It moves the risk of entry from the agency to whoever walks in, and it drops the duty to pull them out. Inside the line the ordinary response ends. No court docket. No queue the desk answers for. No count it can check. What is unknown: the number of people inside. Nobody has a count.\n\nDeclare the zone and terminate the cordon, or withdraw the line and keep the sector legible. The commander wants 1 of the 2, signed.",
     severity: "danger",
     requires: ["cordon-water"],
     stats: (ctx) => [
@@ -446,7 +446,7 @@ export const DECISION_EVENTS: EventDef[] = [
     level: 2,
     patch: "US-NY-NYC-BK",
     title: "The clinic that stayed open",
-    body: "Fourteen clinics kept their doors open through the whole outbreak. They are asking for oxygen, two nurses each, and the money to pay those nurses. They see 900 patients a day. Most of them are people who will not walk into a hospital until they literally cannot walk.\n\nFund them, or make the case to the city that these clinics are the hospital's front door. The door has beds this week and no beds next week. The letter is signed by all fourteen directors. The last page is a list of staff names next to the hours they are owed. Nobody has paid them yet.",
+    body: "Fourteen clinics kept their doors open through the whole outbreak. They are asking for oxygen, two nurses each, and the money to pay those nurses. They see 900 patients a day. Most of them are people who will not walk into a hospital until they literally cannot walk.\n\nFund them, or make the case to the city that these clinics are the only point of care for most patients. The clinics have beds this week and no beds next week. The letter is signed by all fourteen directors. The last page is a list of staff names next to the hours they are owed. Nobody has paid them yet.",
     severity: "warning",
     requires: ["nyc-emergency"],
     stats: (ctx) => [
@@ -499,7 +499,7 @@ export const DECISION_EVENTS: EventDef[] = [
     level: 1,
     patch: "US-NY-NYC-MN",
     title: "The press and the plate",
-    body: "Cash in hand is running 80 percent above pre-outbreak levels, and the clearing houses are settling trades on a two-day lag. Both numbers mean the same thing: the card is a promise and the note is a thing you can hold.\n\nTwo options are on the desk. A federal guarantee behind every deposit slows the run as long as the note holds belief. Printing fresh cash and moving it through the Reserve facility slows the run as long as the trucks get through. There is no data on which of the two the public believes for longer. The guarantee is faster to put in place. The trucks are visible on the street, and the street knows where they are going.\n\nPick one and name it in writing. Doing both at once is how a currency loses the argument with its own holders.",
+    body: "Cash in hand is running 80 percent above pre-outbreak levels, and the clearing houses are settling trades on a two-day lag. Both numbers mean the same thing: the card is a promise and the note is a thing you can hold.\n\nTwo options are on the desk. A federal guarantee behind every deposit slows the run as long as the note holds belief. Printing fresh cash and moving it through the Reserve facility slows the run as long as the trucks get through. There is no data on which of the two the public believes for longer. The guarantee is faster to put in place. The trucks are visible on the street, and the street knows where they are going.\n\nPick one and name it in writing. Doing both at once tells the holders the guarantee is hollow, and the run it was meant to stop accelerates instead.",
     severity: "warning",
     requires: ["cash-traceback"],
     stats: () => [

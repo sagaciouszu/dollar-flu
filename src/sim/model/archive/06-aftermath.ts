@@ -847,7 +847,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: hospitals under the response)"),
       "Research: staffed-bed capacity versus licensed beds",
     ],
-    body: "Hospital beds across the country are at six times staffed capacity. The Northeast is past ten to one; the Mountain states sit near two to one. That national number hides both ends. Beds keep dropping off as staff get sick or stop showing up. In the Northeast the binding constraint is oxygen, not the bed.\n\nWhat is unknown: how many of those patients could be pulled off a respirator and set in a chair that is not a hospital bed.\n\nAllocate by the local bed-to-staff ratio. Publish that ratio by patch. Treat the staff as the real constraint. A bed count with nobody in the room to run it describes furniture.",
+    body: "Hospital beds across the country are at six times staffed capacity. The Northeast is past ten to one; the Mountain states sit near two to one. That national number hides both ends. Beds keep dropping off as staff get sick or stop showing up. In the Northeast the binding constraint is oxygen, not the bed.\n\nWhat is unknown: how many of those patients could be pulled off a respirator and set in a chair that is not a hospital bed.\n\nAllocate by the local bed-to-staff ratio. Publish that ratio by patch. Treat the staff as the real constraint. Report staffed capacity, not bed count. An unstaffed bed is not operational capacity.",
   },
   {
     id: "AFT-DOC-052",

@@ -78,7 +78,7 @@ export const UTILITY_EVENTS: EventDef[] = [
     level: 2,
     patch: "US-NY-NYC-MN",
     title: "Pump pressure falling",
-    body: "Three mains broke in the last 48 hours and the pump stations are running on one feeder. Pressure in the upper floors is going up and down. The hospitals on the priority feed report normal supply and the dialysis units say that normal is a word the gauge does not use.\n\nThe desk models the plumbing as failing: hospital demand is the biggest term, deferred upkeep is the second, and the third is the tenants who do not call because they stopped believing a call goes anywhere. The desk does not know how many upper-floor units lost pressure overnight.\n\nGet crews on the mains or a mutual-aid compact in place before the hospitals lose sterilisation. The desk is moderately confident that the ordering holds and little in the dates.",
+    body: "Three mains broke in the last 48 hours and the pump stations are running on one feeder. Pressure in the upper floors is going up and down. The hospitals on the priority feed report normal supply and the dialysis units say that normal is a word the gauge does not use.\n\nThe desk models the plumbing as failing: hospital demand is the biggest term, deferred upkeep is the second, and the third is the tenants who do not call because they stopped believing a call goes anywhere. The desk does not know how many upper-floor units lost pressure overnight.\n\nGet crews on the mains or a mutual-aid compact in place before the hospitals lose sterilization. The desk is moderately confident that the ordering holds and little in the dates.",
     severity: "warning",
     when: (ctx) => rungOf(ctx, "plumbing") === "failing",
     stats: (ctx) => utilityStats(ctx, "plumbing"),
