@@ -373,6 +373,7 @@
   .q-doc > .q-lines { grid-area: lines; }
   .q-doc > .q-file { grid-area: file; }
   .q-doc > .q-rail { grid-area: rail; }
+  .q-rail .q-map { width: 100%; }
 }
 
 .q-rail-pins [data-fresh] { animation: pin-flicker 400ms var(--op-ease); }
