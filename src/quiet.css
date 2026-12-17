@@ -366,6 +366,7 @@
 .q-wire-slot { min-width: 0; padding: 6px 0 4px; }
 .q-wire-tally, .q-wire-step { margin: 0; }
 .q-wire .hud-meta { opacity: 1; }
+.q-watch .hud-meta { opacity: 1; }
 .q-wire-rows { margin: 0; padding: 0; max-height: calc(96px * var(--text-scale, 1)); overflow-y: auto; }
 .q-wire-row-text { font-family: var(--font-data); font-size: calc(12px * var(--text-scale, 1)); line-height: calc(16px * var(--text-scale, 1)); }
 

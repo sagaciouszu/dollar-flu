@@ -16,7 +16,7 @@ export function WatchInstrument() {
   const goals = runGoals({ hospitalLoad, unrest, rt, activeShare });
   const level = conditionLevel(condition.id);
   return (
-    <section aria-label="Watch instrument" className="flex flex-col gap-3">
+    <section aria-label="Watch instrument" className="q-watch flex flex-col gap-3">
       <p className="q-kicker">WATCH · NO FILE OPEN</p>
       <h1 className="q-title-idx">The watch</h1>
       <p className="q-readline">

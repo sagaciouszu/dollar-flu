@@ -470,16 +470,12 @@ export function OrderLadder({ event }: { event: EventRecord }) {
             </fieldset>
           )}
           {selected !== null && preview !== null && issued === undefined && !held && (
-            <dl
-              data-testid="telegraph"
-              aria-label="Order telegraph"
-              className="flex flex-col border border-border/60 font-data text-xs"
-            >
-              <div className="flex items-baseline justify-between gap-2 border-b border-border/40 px-2 py-1">
-                <dt className="tracking-widest text-muted-foreground uppercase">Telegraph</dt>
-                <dd className="min-w-0 truncate text-foreground">{preview.label}</dd>
-              </div>
-              <div className="wl-tel-grid">
+            <div className="wl-tel border border-border/60 font-data text-xs">
+              <dl data-testid="telegraph" aria-label="Order telegraph" className="wl-tel-grid">
+                <div className="col-span-full flex items-baseline justify-between gap-2 border-b border-border/40 px-2 py-1">
+                  <dt className="tracking-widest text-muted-foreground uppercase">Telegraph</dt>
+                  <dd className="min-w-0 truncate text-foreground">{preview.label}</dd>
+                </div>
                 <div className="wl-tel-cell">
                   <dt className="wl-tel-label">Rt</dt>
                   <dd className="wl-tel-value tabular-nums">
@@ -563,7 +559,7 @@ export function OrderLadder({ event }: { event: EventRecord }) {
                     </span>
                   </dd>
                 </div>
-              </div>
+              </dl>
               <div className="wl-tel-fore">
                 <span>
                   WINDOW{" "}
@@ -584,7 +580,7 @@ export function OrderLadder({ event }: { event: EventRecord }) {
                   <span className="wl-tel-refused">REFUSED {preview.disabledReason}</span>
                 )}
               </div>
-            </dl>
+            </div>
           )}
           {reviewing && (
             <p className="text-xs tracking-widest text-muted-foreground uppercase">

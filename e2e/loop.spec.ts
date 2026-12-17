@@ -6,6 +6,11 @@ test("a filed transmission opens, links its archive and the clock advances", asy
 
   const briefing = page.getByRole("button", { name: "CLOSE BRIEFING" });
   if (await briefing.isVisible().catch(() => false)) await briefing.click();
+  // The closed dialog leaves the DOM after its exit: SPACE is ignored while it lingers.
+  await expect(page.locator("[role=dialog]")).toHaveCount(0);
+
+  const left = page.locator(".op-yearline .left");
+  const before = await left.textContent();
 
   // Let a few days file some transmissions.
   const advance = page.getByRole("button", { name: /^advance/i }).first();
@@ -13,28 +18,24 @@ test("a filed transmission opens, links its archive and the clock advances", asy
     await advance.click();
     await page.waitForTimeout(300);
   }
+  await expect(left).not.toHaveText(before ?? "");
 
-  // SPACE in the head walks to the earliest open transmission.
+  // Clear whatever the walk left open, then SPACE walks to the next unread
+  // transmission and opens it. The walk crosses midnight now, so the open
+  // file is whichever transmission is next, not a fixed report-page stop.
+  await page.keyboard.press("Escape");
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   await page.keyboard.press("Space");
-  await expect(page.getByRole("heading", { name: /Triage note, Mount Sinai/i })).toBeVisible();
+  await expect(page.locator("#decision-title")).toBeVisible();
 
   // The open file links its archive entry.
   await page.getByRole("button", { name: "Read the archive entry" }).click();
-  await page.waitForTimeout(600);
-  const dialogs = await page.getByRole("dialog").allInnerTexts();
-  const sections = await page
-    .locator("section")
-    .evaluateAll((els) =>
-      els.map((el) => el.getAttribute("aria-label") ?? el.className.slice(0, 30)),
-    );
-  console.log("DIALOGS>>> " + JSON.stringify(dialogs.map((d) => (d ?? "").slice(0, 80))));
-  console.log("SECTIONS>>> " + JSON.stringify(sections));
-
-  // The clock moves: the year readout loses a day.
+  await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");
-  const left = page.locator(".op-yearline .left");
-  const before = await left.textContent();
+  await expect(page.locator("[role=dialog]")).toHaveCount(0);
+
+  // The clock keeps moving after the loop: one more advance loses a day.
+  const afterLoop = await left.textContent();
   await advance.click();
-  await expect(left).not.toHaveText(before ?? "");
+  await expect(left).not.toHaveText(afterLoop ?? "");
 });
