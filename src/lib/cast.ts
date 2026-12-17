@@ -16,7 +16,7 @@ export function resolveCastEvent(cast: Cast, event: EventRecord): EventRecord {
     author === undefined
       ? event.attribution
       : event.attribution
-        ? author + ", " + event.attribution
+        ? `${author}, ${event.attribution}`
         : author;
   if (body === event.body && attribution === event.attribution) return event;
   return { ...event, body, attribution };

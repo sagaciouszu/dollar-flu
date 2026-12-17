@@ -47,9 +47,9 @@ describe("run cast", () => {
       }),
     );
     expect(resolved.attribution).toBe(
-      castMember(cast, "er-nurse").name.display + ", Bellevue ward log",
+      `${castMember(cast, "er-nurse").name.display}, Bellevue ward log`,
     );
-    expect(resolved.body).toBe(castMember(cast, "morgue-technician").name.display + " logged it.");
+    expect(resolved.body).toBe(`${castMember(cast, "morgue-technician").name.display} logged it.`);
   });
 
   it("leaves a record without a cast author untouched", () => {

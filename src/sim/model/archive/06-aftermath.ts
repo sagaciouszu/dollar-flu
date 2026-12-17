@@ -592,7 +592,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 4 (canon: mutual aid and the neighbourhoods)"),
       "Inference: a volunteer roster after the surge of volunteers",
     ],
-    body: 'Evening shift, week 23. Pencil on the kitchen wall.\n\n288 volunteers on paper. Through the door: 74 Monday, 61 Wednesday, 88 Friday. The Friday number is mostly the church group from Flatbush, comes once a month, counts as one.\n\nStill here from the first month: 9. Someone else wrote underneath, different ink: "Four of the nine have buried someone in this building. Do not ask them about it on shift."\n\nMeals out: 1,140 Monday, 980 Wednesday, 1,210 Friday. Left oven is dead. Repair request went in April. Ticket says no access. Second oven donated in June, gas line still not approved. It is on the list at the borough office, page 6. If you are from the borough office: page 6.',
+    body: 'Evening shift, week 23. Pencil on the kitchen wall.\n\n288 volunteers on paper. Through the door: 74 Monday, 61 Wednesday, 88 Friday. The Friday number is mostly the church group from Flatbush, comes once a month, counts as one.\n\nStill here from the first month: 9. Someone else wrote underneath, different ink: "Four of the nine have buried someone in this building. Do not ask them about it on shift."\n\nMeals out: 1,140 Monday, 980 Wednesday, 1,210 Friday. Left oven is dead. Repair request went in April. Ticket says no access. Second oven donated in June, gas line still not approved. It is on the list at the borough office, page 6, under a hold note that just reads "revisit after the grant cycle." If you are from the borough office: page 6.',
   },
   {
     id: "AFT-DOC-035",

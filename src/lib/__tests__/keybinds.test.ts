@@ -20,7 +20,7 @@ describe("keybindsFor", () => {
     });
     expect(items.find((item) => item.key === "SPACE")?.label).toBe("ADVANCE DAY");
     expect(items.find((item) => item.key === "1-3")?.label).toBe("SELECT ORDER");
-    expect(items.find((item) => item.key === "ENTER")?.label).toBe("ISSUE / HOLD");
+    expect(items.find((item) => item.key === "ENTER")?.label).toBe("ISSUE ORDER");
     expect(items.find((item) => item.key === "R")?.label).toBe("REWIND");
   });
   it("labels Space by what it will do: advance when paused, hold when playing", () => {

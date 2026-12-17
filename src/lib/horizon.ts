@@ -28,12 +28,12 @@ export function nextHorizon(input: {
   if (condition.daysToFailure !== null) {
     items.push({
       days: condition.daysToFailure,
-      label: (condition.cause ?? "CONDITION") + " FAILURE",
+      label: `${condition.cause ?? "CONDITION"} FAILURE`,
     });
   }
   for (const entry of interventions) {
     if (entry.endDay !== undefined && entry.endDay > day) {
-      items.push({ days: entry.endDay - day, label: MEASURES[entry.kind].label + " ENDS" });
+      items.push({ days: entry.endDay - day, label: `${MEASURES[entry.kind].label} ENDS` });
     }
   }
   for (const entry of scheduled) {

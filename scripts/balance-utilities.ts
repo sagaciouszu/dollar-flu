@@ -124,7 +124,7 @@ for (const policy of policies) {
     outcomes.push({ policy: policy.name, seed, result: run(seed, policy.kind) });
 }
 
-const pct = (value: number): string => (value * 100).toFixed(1) + "%";
+const pct = (value: number): string => `${(value * 100).toFixed(1)}%`;
 const num = (value: number): string => Math.round(value).toLocaleString("en-US");
 const mean = (values: number[]): number => values.reduce((a, v) => a + v, 0) / values.length;
 const pick = (policy: string, day: number, field: (sample: Sample) => number): number =>
@@ -143,13 +143,13 @@ for (const id of UTILITY_SYSTEMS) {
       .filter((entry) => entry.policy === "none")
       .map((entry) => entry.result.first[id][rung])
       .filter((day): day is number => day !== undefined);
-    return days.length === 0 ? "-" : String(Math.round(mean(days))) + " (" + days.length + "/3)";
+    return days.length === 0 ? "-" : `${String(Math.round(mean(days)))} (${days.length}/3)`;
   });
-  console.log("| " + id + " | " + cells.join(" | ") + " |");
+  console.log(`| ${id} | ${cells.join(" | ")} |`);
 }
 
 for (const day of SAMPLE_DAYS) {
-  console.log("\n## Day " + day + " (mean over seeds)");
+  console.log(`\n## Day ${day} (mean over seeds)`);
   console.log(
     "| policy | active | US deaths | contact x | capacity x | power | heating | plumbing | peak load |",
   );
@@ -161,7 +161,7 @@ for (const day of SAMPLE_DAYS) {
         const value = entry.result.samples[day].rungs[id];
         counts.set(value, (counts.get(value) ?? 0) + 1);
       }
-      return [...counts.entries()].map(([rungId, count]) => rungId + " " + count).join(", ");
+      return [...counts.entries()].map(([rungId, count]) => `${rungId} ${count}`).join(", ");
     };
     console.log(
       "| " +
@@ -233,15 +233,15 @@ const earliestDown = Math.min(
 );
 console.log("| metric | value |");
 console.log("| --- | --- |");
-console.log("| worst contact multiplier at day 365 | " + worstContact.toFixed(3) + " |");
-console.log("| worst capacity multiplier at day 365 | " + worstCapacity.toFixed(3) + " |");
+console.log(`| worst contact multiplier at day 365 | ${worstContact.toFixed(3)} |`);
+console.log(`| worst capacity multiplier at day 365 | ${worstCapacity.toFixed(3)} |`);
 console.log(
-  "| earliest down crossing | " + (Number.isFinite(earliestDown) ? earliestDown : "never") + " |",
+  `| earliest down crossing | ${Number.isFinite(earliestDown) ? earliestDown : "never"} |`,
 );
 
 console.log("\n## Utility events fired over 365 days (sum over three seeds)");
-console.log("| policy | " + UTILITY_EVENT_IDS.join(" | ") + " |");
-console.log("| --- |" + UTILITY_EVENT_IDS.map(() => " --- |").join(""));
+console.log(`| policy | ${UTILITY_EVENT_IDS.join(" | ")} |`);
+console.log(`| --- |${UTILITY_EVENT_IDS.map(() => " --- |").join("")}`);
 for (const policy of policies) {
   const counts = UTILITY_EVENT_IDS.map((id) =>
     String(
@@ -250,5 +250,5 @@ for (const policy of policies) {
         .reduce((sum, entry) => sum + (entry.result.events[id] ?? 0), 0),
     ),
   );
-  console.log("| " + policy.name + " | " + counts.join(" | ") + " |");
+  console.log(`| ${policy.name} | ${counts.join(" | ")} |`);
 }

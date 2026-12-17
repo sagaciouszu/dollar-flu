@@ -11,13 +11,6 @@
 @font-face {
   font-family: "Borda";
   font-style: normal;
-  font-weight: 300;
-  font-display: swap;
-  src: url("./assets/fonts/Borda Light.woff") format("woff");
-}
-@font-face {
-  font-family: "Borda";
-  font-style: normal;
   font-weight: 400;
   font-display: swap;
   src: url("./assets/fonts/Borda.woff") format("woff");
@@ -49,13 +42,6 @@
   font-weight: 700;
   font-display: swap;
   src: url("./assets/fonts/Borda Bold.woff") format("woff");
-}
-@font-face {
-  font-family: "Borda";
-  font-style: normal;
-  font-weight: 800;
-  font-display: swap;
-  src: url("./assets/fonts/Borda ExtraBold.woff") format("woff");
 }
 
 @custom-variant dark (&:is(.dark *));

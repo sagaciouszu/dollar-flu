@@ -60,13 +60,13 @@ const POLICIES: Record<string, (store: Store, day: number) => void> = {
       state.config.trustPublicHealth ?? 0.5,
     );
     if (trust < 0.35) {
-      state.issueDirective("public-address", { eventId: "sweep-address-" + day, level: 2 });
+      state.issueDirective("public-address", { eventId: `sweep-address-${day}`, level: 2 });
     } else if (loadOf(store) > 0.85) {
-      state.issueDirective("surge-beds", { eventId: "sweep-surge-" + day, level: 2 });
+      state.issueDirective("surge-beds", { eventId: `sweep-surge-${day}`, level: 2 });
     } else if ((state.config.strain ?? 0) > 50) {
-      state.issueDirective("address-city-major", { eventId: "sweep-major-" + day, level: 2 });
+      state.issueDirective("address-city-major", { eventId: `sweep-major-${day}`, level: 2 });
     } else if (day % 15 === 0) {
-      state.issueDirective("isolate-cases", { eventId: "sweep-iso-" + day, level: 2 });
+      state.issueDirective("isolate-cases", { eventId: `sweep-iso-${day}`, level: 2 });
     }
   },
   lockdownOnly: (store, day) => {
@@ -131,7 +131,7 @@ function run(
   const finalSnapshot = end.history.at(end.day);
   return {
     seed,
-    policy: presetId + "/" + policyName,
+    policy: `${presetId}/${policyName}`,
     firstLoad80,
     peakLoad,
     firstUnrest,
@@ -150,7 +150,7 @@ for (const presetId of ["canon", "smallpox-realistic", "mild"] as const) {
   }
 }
 
-const pct = (value: number) => (value * 100).toFixed(0) + "%";
+const pct = (value: number) => `${(value * 100).toFixed(0)}%`;
 const cell = (value: number | null) => (value === null ? "-" : String(value));
 console.log(
   "| policy | seed | load80 | peak load | unrest | trust min | trust end | deaths | peak active |",
@@ -185,7 +185,7 @@ for (const directive of Object.values(DIRECTIVES)) {
     ],
   };
   const cut = 1 - combinedModifier(config, 1);
-  console.log("  " + directive.id.padEnd(24) + pct(cut) + (cut > 0.55 ? "  OVER CAP" : ""));
+  console.log(`  ${directive.id.padEnd(24)}${pct(cut)}${cut > 0.55 ? "  OVER CAP" : ""}`);
 }
 
 // Recovery: from an artificially low trust, two calming orders should help.
@@ -195,4 +195,4 @@ const before = recovery.getState().config.trustGovernment ?? 0.25;
 recovery.getState().issueDirective("public-address", { eventId: "recover-1", level: 2 });
 recovery.getState().issueDirective("address-city-major", { eventId: "recover-2", level: 2 });
 const after = recovery.getState().config.trustGovernment ?? 0.25;
-console.log("\nRecovery from 25% trust with two orders: " + pct(before) + " -> " + pct(after));
+console.log(`\nRecovery from 25% trust with two orders: ${pct(before)} -> ${pct(after)}`);

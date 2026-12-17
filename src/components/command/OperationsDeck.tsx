@@ -1,6 +1,10 @@
-import { useRef, useState } from "react";
+import { lazy, Suspense, useRef, useState } from "react";
 import { AboutDialog } from "@/components/sandbox/AboutDialog";
-import { ComparePanel } from "@/components/sandbox/ComparePanel";
+
+const ComparePanel = lazy(() =>
+  import("@/components/sandbox/ComparePanel").then((module) => ({ default: module.ComparePanel })),
+);
+
 import { DebugDialog } from "@/components/sandbox/DebugDialog";
 import { MoreHorizontal } from "@/components/shd/icons";
 import { BracketButton, Keycap, TerminalDialog } from "@/components/shd/kit";
@@ -87,7 +91,11 @@ export function RunMenu({ label }: { label?: string } = {}) {
         subtitle="Two scenarios, one seed: what the response changed"
         className="max-w-4xl"
       >
-        <ComparePanel />
+        {compareOpen && (
+          <Suspense fallback={null}>
+            <ComparePanel />
+          </Suspense>
+        )}
       </TerminalDialog>
     </DropdownMenu>
   );

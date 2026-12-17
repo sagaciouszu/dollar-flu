@@ -27,21 +27,21 @@ describe("adversarial: share codes", () => {
   });
 
   it("rejects garbage without crashing the caller", () => {
-    for (const code of ["", "DF1.", "DF1.not-base64!!", "DF2.eyJ2IjoyfQ", "DF1." + btoa("{}")]) {
+    for (const code of ["", "DF1.", "DF1.not-base64!!", "DF2.eyJ2IjoyfQ", `DF1.${btoa("{}")}`]) {
       expect(() => decodeShareCode(code), code).toThrow();
     }
   });
 
   it("rejects a code missing required fields", () => {
     const broken = btoa(JSON.stringify({ v: 1, name: "x", createdAt: "2026-12-12", config: {} }));
-    expect(() => decodeShareCode("DF1." + broken.replace(/=+$/, ""))).toThrow();
+    expect(() => decodeShareCode(`DF1.${broken.replace(/=+$/, "")}`)).toThrow();
   });
 });
 
 describe("adversarial: store extremes", () => {
   it("never drives trust below zero when every event is held", () => {
     const store = createSandboxStore({ seed: () => 7 });
-    for (let i = 0; i < 30; i += 1) store.getState().holdEvent("event-" + i);
+    for (let i = 0; i < 30; i += 1) store.getState().holdEvent(`event-${i}`);
     expect(store.getState().config.trustGovernment ?? 0).toBeGreaterThanOrEqual(0);
     expect(store.getState().config.strain ?? 0).toBeGreaterThanOrEqual(0);
   });

@@ -1,12 +1,24 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { BriefingDialog } from "@/components/command/BriefingDialog";
 import { CommandErrorBoundary } from "@/components/command/CommandErrorBoundary";
 import { KeycapSheet } from "@/components/command/KeycapSheet";
 import { RunMenu } from "@/components/command/OperationsDeck";
-import { RunVerdict } from "@/components/command/RunVerdict";
+
+// The verdict screen carries the charts: load it when a run ends.
+const RunVerdict = lazy(() =>
+  import("@/components/command/RunVerdict").then((module) => ({ default: module.RunVerdict })),
+);
+
 import { ThemeShift } from "@/components/command/ThemeShift";
 import { useAudioEffects } from "@/components/command/useAudioEffects";
-import { ArchiveOverlay } from "@/components/dashboard/ArchiveOverlay";
+
+// The archive carries every entry's text: load it when it is first opened.
+const ArchiveOverlay = lazy(() =>
+  import("@/components/dashboard/ArchiveOverlay").then((module) => ({
+    default: module.ArchiveOverlay,
+  })),
+);
+
 import { DeskLines } from "@/components/period/DeskLines";
 import { FileSheet } from "@/components/period/FileSheet";
 import { PeriodHead } from "@/components/period/PeriodHead";
@@ -16,7 +28,14 @@ import { PromiseLedger } from "@/components/period/PromiseLedger";
 import { QueueColumn } from "@/components/period/QueueColumn";
 import { SituationField } from "@/components/period/SituationField";
 import { ControlsDialog } from "@/components/sandbox/ControlsDialog";
-import { HudOverlay, isKitRoute, KitGallery } from "@/components/shd/kit";
+import { HudOverlay, isKitRoute } from "@/components/shd/kit";
+
+// The kit gallery is a design route (?kit), not part of the game: load it only
+// when that route is opened.
+const KitGallery = lazy(() =>
+  import("@/components/shd/kit/KitGallery").then((module) => ({ default: module.KitGallery })),
+);
+
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { previewDirective } from "@/lib/choice";
@@ -40,6 +59,8 @@ function AppShell() {
   useTelemetry();
   const reducedMotion = useReducedMotion();
   const playing = useSandbox((s) => s.playing);
+  const archiveOpen = useSandbox((s) => s.archiveOpen);
+  const verdictOpen = useSandbox((s) => s.verdictOpen);
   const loopRef = useRef<PlaybackLoop | null>(null);
   const urlInitRef = useRef(false);
   useEffect(() => {
@@ -260,7 +281,11 @@ function AppShell() {
       >
         Skip to main content
       </a>
-      <RunVerdict />
+      {verdictOpen && (
+        <Suspense fallback={null}>
+          <RunVerdict />
+        </Suspense>
+      )}
       <PeriodShell
         bar={<PeriodHead />}
         field={<SituationField />}
@@ -286,7 +311,11 @@ function AppShell() {
           />
         }
       />
-      <ArchiveOverlay />
+      {archiveOpen && (
+        <Suspense fallback={null}>
+          <ArchiveOverlay />
+        </Suspense>
+      )}
       <BriefingDialog />
       <Toaster />
     </TooltipProvider>
@@ -297,7 +326,9 @@ export default function App() {
   if (typeof window !== "undefined" && isKitRoute(window.location.search)) {
     return (
       <CommandErrorBoundary>
-        <KitGallery />
+        <Suspense fallback={null}>
+          <KitGallery />
+        </Suspense>
       </CommandErrorBoundary>
     );
   }

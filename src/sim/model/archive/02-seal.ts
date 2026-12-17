@@ -278,7 +278,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
       src("section 4 (canon: hospitals overwhelmed within days)"),
       src("section 6 (canon: JTF and CERA response structures)"),
     ],
-    body: "The memo is on the fridge in the break room, still warm from the copier. We are activating the emergency plan. Elective cases are cancelled. Discharge planning is now a bed function: if a patient can walk, they walk out the front door. Security will be at the emergency entrance. Staff are asked to take double shifts where the licence allows. Federal supplies have been requested and are, we have been told, in transit. The morgue has been asked to expand. I know what that sentence means. Nobody else in this building wants to say it out loud. Briefing at 18:00, whether or not I have anything new to say. I will stand there and say it anyway.",
+    body: "The memo is on the fridge in the break room, still warm from the copier. We are activating the emergency plan. Elective cases are cancelled. Discharge planning is now a bed function: if a patient can walk, they walk out the front door. Security will be at the emergency entrance. Staff are asked to take double shifts where the licence allows and where the schedule already fits without me rewriting three other wards. Federal supplies have been requested and are, we have been told, in transit. The morgue has been asked to expand. I know what that sentence means. Nobody else in this building wants to say it out loud. Briefing at 18:00, whether or not I have anything new to say. I will stand there and say it anyway.",
   },
   {
     id: "SEL-DOC-016",

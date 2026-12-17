@@ -21,6 +21,14 @@ bun run dev        # http://localhost:5173
 - `bun run typecheck` - `tsc -b`
 - `bun run check` - Biome
 
+Calibration and data scripts (run directly with bun, each has a header comment):
+
+- `scripts/balance-sweep.ts` - deterministic balance report: fixed-seed policies against the balance contract
+- `scripts/balance-utilities.ts`, `scripts/balance-utilities-round2.ts` - utilities ladder sweeps
+- `scripts/decision-sweep.ts` - compares both options of every decision event over a fixed horizon
+- `scripts/generate-country-rows.ts` - regenerates the country population rows
+- `scripts/build-nyc-basemap.ts` - regenerates the NYC basemap
+
 ## Mechanics
 
 - **Engine** (`src/sim/`) - patch tree with exact aggregation, counter-based RNG, staged

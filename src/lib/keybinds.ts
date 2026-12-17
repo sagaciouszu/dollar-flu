@@ -33,7 +33,7 @@ export function keybindsFor({
   const orderKeys = hasOrders
     ? [
         { key: "1-3", label: "SELECT ORDER" },
-        { key: "ENTER", label: "ISSUE / HOLD" },
+        { key: "ENTER", label: "ISSUE ORDER" },
         { key: "0", label: "HOLD" },
       ]
     : [{ key: "1-4", label: "SPEED" }];
