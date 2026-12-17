@@ -1,4 +1,4 @@
-import { mapPins, pinsByPatch } from "@/lib/map-pins";
+import { mapPins, newestPinByPatch, pinsByPatch } from "@/lib/map-pins";
 import type { EventRecord } from "@/sim/types";
 
 const record = (id: string, patch?: EventRecord["patch"]): EventRecord => ({
@@ -27,4 +27,16 @@ it("counts pins per patch", () => {
   );
   expect(counts.get("US-NY-NYC-MN")).toBe(2);
   expect(counts.get("US-NY-NYC-BK")).toBe(1);
+});
+
+it("keeps the newest event key per patch", () => {
+  const newest = newestPinByPatch(
+    mapPins([
+      record("a", "US-NY-NYC-MN"),
+      record("b", "US-NY-NYC-BK"),
+      record("c", "US-NY-NYC-MN"),
+    ]),
+  );
+  expect(newest.get("US-NY-NYC-MN")).toBe("c");
+  expect(newest.get("US-NY-NYC-BK")).toBe("b");
 });

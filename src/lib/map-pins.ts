@@ -33,3 +33,13 @@ export function pinsByPatch(pins: readonly MapPin[]): Map<PatchId, number> {
   for (const pin of pins) counts.set(pin.patch, (counts.get(pin.patch) ?? 0) + 1);
   return counts;
 }
+
+/**
+ * The newest pin on each patch, as patch -> event key. The pins come in
+ * arrival order, so the last one on a patch wins; a borough button opens it.
+ */
+export function newestPinByPatch(pins: readonly MapPin[]): Map<PatchId, string> {
+  const newest = new Map<PatchId, string>();
+  for (const pin of pins) newest.set(pin.patch, pin.key);
+  return newest;
+}

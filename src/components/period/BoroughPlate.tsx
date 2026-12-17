@@ -22,13 +22,17 @@ const BORO_NAME: Record<string, string> = {
  * The borough plate: the five NYC patches drawn from the real borough
  * geometry as a hairline silhouette, with one dot on the borough carrying the
  * most active cases and one line of counts. Selecting a borough selects its
- * patch and raises the level, as the map always did.
+ * patch and raises the level, as the map always did; a borough carrying a
+ * filed event opens its newest one instead.
  */
 export function BoroughPlate({
   pinCounts,
+  pinKeys,
   label = "Map scope",
 }: {
   pinCounts?: ReadonlyMap<PatchId, number>;
+  /** The newest filed event per patch: a borough with one opens it. */
+  pinKeys?: ReadonlyMap<PatchId, string>;
   /** The section's accessible name: two plates on one page must differ. */
   label?: string;
 }) {
@@ -38,6 +42,7 @@ export function BoroughPlate({
   const reducedMotion = useReducedMotion();
   const selectPatch = useSandbox((s) => s.selectPatch);
   const setLevel = useSandbox((s) => s.setLevel);
+  const openDossier = useSandbox((s) => s.openDossier);
 
   const features = nycBoroughFeatures();
   const projection = useMemo(() => geoMercator().fitSize([WIDTH, HEIGHT], features), [features]);
@@ -70,6 +75,11 @@ export function BoroughPlate({
           {shapes.map((shape) => {
             const patchId = `US-NY-NYC-${shape.code}`;
             const choose = (): void => {
+              const key = pinKeys?.get(patchId);
+              if (key) {
+                openDossier(key);
+                return;
+              }
               selectPatch(patchId);
               setLevel(levelForRegion(patchId));
             };

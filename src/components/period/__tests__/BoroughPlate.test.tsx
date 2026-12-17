@@ -1,5 +1,24 @@
 import { render } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach } from "vitest";
 import { BoroughPlate } from "@/components/period/BoroughPlate";
+import { PRESETS } from "@/sim/presets";
+import type { EventRecord } from "@/sim/types";
+import { useSandbox } from "@/store/sandbox";
+
+const record = (id: string, patch?: EventRecord["patch"]): EventRecord => ({
+  id,
+  day: 2,
+  level: 2,
+  title: "T " + id,
+  body: "",
+  severity: "info",
+  patch,
+});
+
+beforeEach(() => {
+  useSandbox.getState().start(PRESETS.canon);
+});
 
 it("marks the boroughs that carry filed events", () => {
   const { getByLabelText, rerender } = render(
@@ -8,4 +27,30 @@ it("marks the boroughs that carry filed events", () => {
   expect(getByLabelText("Manhattan, 2 pins")).toBeInTheDocument();
   rerender(<BoroughPlate />);
   expect(document.querySelectorAll(".q-pin-dot").length).toBe(0);
+});
+
+it("opens the newest event on a borough with a pin, by pointer and by Enter", async () => {
+  useSandbox.setState({
+    events: [record("triage", "US-NY-NYC-MN")],
+    dossierEvent: null,
+    selectedPatch: "US-NY-NYC-BK",
+  });
+  const { getByRole } = render(<BoroughPlate pinKeys={new Map([["US-NY-NYC-MN", "triage"]])} />);
+  const manhattan = getByRole("button", { name: /Manhattan patch/ });
+  await userEvent.click(manhattan);
+  expect(useSandbox.getState().dossierEvent).toBe("triage");
+  expect(useSandbox.getState().selectedPatch).toBe("US-NY-NYC-MN");
+
+  useSandbox.setState({ dossierEvent: null, selectedPatch: "US-NY-NYC-BK" });
+  manhattan.focus();
+  await userEvent.keyboard("{Enter}");
+  expect(useSandbox.getState().dossierEvent).toBe("triage");
+});
+
+it("selects the patch of a borough without a pin", async () => {
+  useSandbox.setState({ dossierEvent: null, selectedPatch: "US-NY-NYC-BK" });
+  const { getByRole } = render(<BoroughPlate />);
+  await userEvent.click(getByRole("button", { name: /Manhattan patch/ }));
+  expect(useSandbox.getState().selectedPatch).toBe("US-NY-NYC-MN");
+  expect(useSandbox.getState().dossierEvent).toBeNull();
 });
