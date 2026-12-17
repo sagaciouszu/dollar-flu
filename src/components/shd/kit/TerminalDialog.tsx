@@ -56,6 +56,7 @@ export function TerminalDialog({
           )}
           <div
             className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-3 py-3"
+            // biome-ignore lint/a11y/noNoninteractiveTabindex: the body scrolls, so keyboard users must be able to reach it (axe scrollable-region-focusable)
             tabIndex={0}
           >
             {children}

@@ -97,6 +97,7 @@ export function BoroughPlate({
             const count = pinCounts?.get(`US-NY-NYC-${shape.code}`) ?? 0;
             if (count === 0) return null;
             return (
+              // biome-ignore lint/a11y/noInteractiveElementToNoninteractiveRole: an SVG group is not interactive; role="img" names the pin mark
               <g
                 key={`pin-${shape.code}`}
                 role="img"

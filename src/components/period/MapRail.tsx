@@ -34,6 +34,7 @@ export function MapRail() {
   }, [newestKey, reducedMotion]);
   // A reaction nobody can see is no reaction: bring the fresh pin into the rail's view.
   useEffect(() => {
+    if (!freshKey) return;
     const el = freshPin.current;
     if (el && typeof el.scrollIntoView === "function") {
       el.scrollIntoView({ block: "nearest", inline: "nearest" });

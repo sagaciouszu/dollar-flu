@@ -9,7 +9,8 @@ test("the rail sits beside the file at board width and above it at phone width",
   await expect(rail).toBeVisible();
   const railBox = await rail.boundingBox();
   const fileBox = await page.locator("#file").boundingBox();
-  expect(railBox!.x).toBeGreaterThan(fileBox!.x);
+  if (!railBox || !fileBox) throw new Error("rail or file box missing");
+  expect(railBox.x).toBeGreaterThan(fileBox.x);
   await page.setViewportSize({ width: 320, height: 760 });
   await expect(rail).toBeVisible();
 });

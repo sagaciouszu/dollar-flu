@@ -76,7 +76,14 @@ export function CommandPalette() {
     );
   }, [items, query]);
 
+  // Reset the highlight when the filter changes; the dep is the intent, not a read.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: resetting on query is the point
   useEffect(() => setActive(0), [query]);
+
+  // The filter takes focus when the palette opens, without the autoFocus attribute.
+  useEffect(() => {
+    if (open) inputRef.current?.focus();
+  }, [open]);
 
   const choose = (item?: PaletteItem) => {
     if (!item) return;
@@ -95,7 +102,6 @@ export function CommandPalette() {
       <div className="flex min-w-0 flex-col gap-2">
         <input
           ref={inputRef}
-          autoFocus
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           onKeyDown={(event) => {
@@ -119,7 +125,7 @@ export function CommandPalette() {
             <li className="hud-meta py-3 text-muted-foreground">NO MATCH</li>
           )}
           {filtered.map((item, index) => (
-            <li key={item.group + item.label + index}>
+            <li key={item.group + "/" + item.label}>
               {(index === 0 || filtered[index - 1].group !== item.group) && (
                 <p className="hud-meta hud-meta-sub pt-2 pb-1">{item.group}</p>
               )}
