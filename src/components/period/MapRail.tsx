@@ -3,7 +3,7 @@ import { mapPins, pinsByPatch } from "@/lib/map-pins";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { PATCH_TREE, useSandbox } from "@/store/sandbox";
 import { BoroughPlate } from "./BoroughPlate";
-import { pad3 } from "./periodChrome";
+import { pad3, SEV_WORD } from "./periodChrome";
 
 /**
  * The map rail: the city at a glance on the right edge, every filed event as a
@@ -14,7 +14,6 @@ export function MapRail() {
   const events = useSandbox((s) => s.events);
   const selectedPatch = useSandbox((s) => s.selectedPatch);
   const openDossier = useSandbox((s) => s.openDossier);
-  const selectPatch = useSandbox((s) => s.selectPatch);
 
   const pins = mapPins(events);
   const counts = pinsByPatch(pins);
@@ -24,6 +23,7 @@ export function MapRail() {
   const newestKey = pins.length ? pins[pins.length - 1].key : null;
   const lastSeen = useRef(newestKey);
   const [freshKey, setFreshKey] = useState<string | null>(null);
+  const freshPin = useRef<HTMLButtonElement | null>(null);
   useEffect(() => {
     if (!newestKey || newestKey === lastSeen.current) return;
     lastSeen.current = newestKey;
@@ -32,6 +32,13 @@ export function MapRail() {
     const timer = setTimeout(() => setFreshKey(null), 400);
     return () => clearTimeout(timer);
   }, [newestKey, reducedMotion]);
+  // A reaction nobody can see is no reaction: bring the fresh pin into the rail's view.
+  useEffect(() => {
+    const el = freshPin.current;
+    if (el && typeof el.scrollIntoView === "function") {
+      el.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+  }, [freshKey]);
   const place = (selectedPatch && PATCH_TREE.nodes.get(selectedPatch)?.name) || "New York City";
 
   return (
@@ -51,14 +58,12 @@ export function MapRail() {
                 type="button"
                 className="q-rail-pin"
                 data-fresh={pin.key === freshKey ? "true" : undefined}
-                onClick={() => {
-                  selectPatch(pin.patch);
-                  openDossier(pin.key);
-                }}
+                ref={pin.key === freshKey ? freshPin : undefined}
+                onClick={() => openDossier(pin.key)}
               >
                 <span className="q-rail-pin-title">{pin.title}</span>
                 <span className="hud-meta">
-                  D{pad3(pin.day)} · {pin.severity}
+                  D{pad3(pin.day)} · {SEV_WORD[pin.severity]}
                 </span>
               </button>
             </li>

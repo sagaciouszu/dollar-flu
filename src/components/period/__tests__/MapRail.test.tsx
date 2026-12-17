@@ -30,6 +30,8 @@ it("lists a pin per filed event and opens its file on click", async () => {
     selectedPatch: "US-NY-NYC-BK",
   });
   render(<MapRail />);
+  // The meta reads in the app's words, not the raw token.
+  expect(screen.getByRole("button", { name: /T triage.*Information/i })).toBeInTheDocument();
   await userEvent.click(screen.getByRole("button", { name: /T triage/i }));
   expect(useSandbox.getState().dossierEvent).toBe("triage");
   expect(useSandbox.getState().selectedPatch).toBe("US-NY-NYC-MN");
@@ -45,9 +47,17 @@ it("flickers once on the newest pin and not at all with reduced motion", async (
   reduced = false;
   useSandbox.setState({ events: [record("a", "US-NY-NYC-MN")] });
   const { rerender } = render(<MapRail />);
+  // jsdom has no scrollIntoView; stub it to prove the fresh pin is brought into view.
+  const scrollSpy = vi.fn();
+  Object.defineProperty(HTMLElement.prototype, "scrollIntoView", {
+    value: scrollSpy,
+    configurable: true,
+  });
   useSandbox.setState({ events: [record("a", "US-NY-NYC-MN"), record("b", "US-NY-NYC-BK")] });
   rerender(<MapRail />);
   expect(await screen.findByRole("button", { name: /T b/i })).toHaveAttribute("data-fresh", "true");
+  expect(scrollSpy).toHaveBeenCalled();
+  Reflect.deleteProperty(HTMLElement.prototype, "scrollIntoView");
 
   reduced = true;
   useSandbox.setState({
