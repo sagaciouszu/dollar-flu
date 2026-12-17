@@ -110,6 +110,7 @@
 .q-boro:focus-visible { outline: 1px solid var(--op-amber); outline-offset: 1px; }
 .q-boro.on { fill: color-mix(in srgb, var(--op-amber) 16%, transparent); stroke: var(--op-amber); }
 .q-dot { fill: var(--op-amber); stroke: none; pointer-events: none; }
+.q-pin-dot { fill: var(--op-amber); stroke: none; pointer-events: none; opacity: 0.85; }
 .q-boros {
   grid-column: 1 / -1;
   margin: 0;
