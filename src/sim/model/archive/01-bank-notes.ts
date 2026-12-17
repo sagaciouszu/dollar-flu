@@ -16,7 +16,7 @@ export const BANK_NOTES_ENTRIES: ArchiveEntry[] = [
       src("section 1 (lore book p.11: banknote vector, seven-day incubation)"),
       src("section 3 (contaminated currency as definitive method)"),
     ],
-    body: "Three severe cases across two Manhattan hospitals within forty-eight hours, with no contact, address or flight linking any of them, evidence moderate. The one exposure all three share is cash handling, recorded at every site, which fits the banknote material better than a respiratory chain. The desk is moderately confident of the vector, because cash touches everyone in this city and the sample is three. No data on the index case, the release point, and whether the notes were coated before or after they entered circulation. Trace note lots through the three sites, hold the public announcement, and keep respiratory precautions in force while the vector work continues.",
+    body: "Three severe cases at two Manhattan hospitals within 48 hours, and nobody can name a link. No shared address, no shared flight, no contact traceable on the phone records. All three touched cash in the three to five days before onset, at three different sites. That points at the note material more than a respiratory chain, but three cases is thin ground for a city where everyone touches bills.\n\nUnknown: who fell ill first, where the release site was, whether the notes were coated before they hit circulation or after.\n\nImmediate actions: trace the note lots through all three sites, hold the public statement until the lots are named, keep respiratory precautions in the EDs until the vector work clears them. Every hour the lots stay unnamed the trail gets colder and the next cluster starts somewhere else.",
   },
   {
     id: "BNK-DOC-002",
@@ -42,7 +42,7 @@ export const BANK_NOTES_ENTRIES: ArchiveEntry[] = [
       src("section 1 (lore book p.11: banknotes coated with the virus, Manhattan retail)"),
       src("section 3 (packed Black Friday crowds amplified initial spread)"),
     ],
-    body: "ECHO fragment, cash-processing floor, Manhattan. Shutter noise, trays, a metro card still warm from someone's pocket. \"I keep thinking about the twenties. Not the bills themselves, the hands. Every bill that passed a till on Friday passed through this building by Monday, and nobody bagged them, nobody wore gloves, because who bags money? The testing crew came in suits like astronauts and still the queue outside the cafeteria was shoulder to shoulder. If the epidemiologists are right about the notes, then this room was the outbreak's waiting room, and we were all just staff.\"",
+    body: "The shutters are half down on the cash-processing floor and nobody moved the trays. They're stacked against the wall where they were left. There's a metro card still warm on the counter, somebody's pocket must have held it through the whole shift.\n\nIt's the twenties I keep thinking about. Not the bills. The hands. Every bill that went through a till on Friday is in this building by Monday, and nobody bagged them, nobody put on gloves, because who bags money? The machines ran all night. The testing crew came in dressed like astronauts and the line at the cafeteria was still shoulder to shoulder. Nobody told us to leave.\n\nIf they're right about the notes, this room was the waiting room and all of us were staff. I keep looking at my hands. I keep washing them and it doesn't feel like enough.",
   },
   {
     id: "BNK-ANL-003",
@@ -59,7 +59,7 @@ export const BANK_NOTES_ENTRIES: ArchiveEntry[] = [
       ),
       src("section 5 (Amherst stated goal: 90% mortality)"),
     ],
-    body: "The sequenced agent is a smallpox-based chimera carrying material from roughly a half-dozen other pathogens, evidence high. Amherst's stated design target was a 90% mortality rate, with the genome digitised and iterated in virtual space before synthesis. Two findings matter operationally. First, incubation was accelerated to seven days and the virus is assessed as infectious while still developing, unlike natural smallpox. Second, rapid genetic drift makes antibody recognition and drug targeting unreliable. No data on the exact passage list and the release quantity. The desk is moderately sure of design intent and unsure of exposure scale.",
+    body: "The agent is a smallpox-based chimera carrying material from roughly six other pathogens, confidence high. A recovered lab record states a design target of 90% mortality. The genome was digitised and iterated in virtual space before anything was synthesised, and the incubation clock sits at 7 days. The virus is assessed as infectious while it is still developing, which natural smallpox is not. A case sheds before the rash says so. Rapid drift makes antibody recognition and drug targeting unreliable on current models.\n\nUnknown: the exact passage list, the total mass released, and how many people were exposed before the first hospital flag went up. The desk is moderately sure of the design intent and has no hold at all on the exposure scale.\n\nTreat every case count as a floor, not a ceiling.",
   },
   {
     id: "BNK-DOC-004",
@@ -74,7 +74,7 @@ export const BANK_NOTES_ENTRIES: ArchiveEntry[] = [
       src("section 4 (canon: symptoms emerged across NYC 1-5 December; hospitals overwhelmed)"),
       src("section 1 (canon: seven-day incubation, banknote vector)"),
     ],
-    body: 'Intake note, Mount Sinai emergency department, first week of December, unsigned, hand-written on the triage sheet. "Three in one shift. Fever, rash, bleeding at the gums. One bank teller, one delivery driver, one student. They do not know each other. I asked twice. The resident wanted them in the waiting room and I said no. I have worked here eleven years and never argued with a resident. The rash does not blanch. I wrote that down before I wrote anything else." The bottom of the page is torn away. A second hand has added one word in the margin: "Isolate."',
+    body: "Three in one shift. Fever, rash, gums bleeding. A bank teller, a delivery driver, a student. They don't know each other and I asked twice, I made the student draw me a map of his whole week on the back of the triage sheet. The resident wanted them back in the waiting room and I said no. Eleven years in this department and I have never once argued with a resident.\n\nThe rash doesn't blanch. I wrote that down before I wrote anything else, and then I wrote it again, bigger. I keep looking at the three of them in the bay and thinking about Friday, about the cash register, about the teller's hands.\n\nSomebody get me gloves that fit.\n\nThe bottom of the page is torn off. In the margin, another hand, smaller print: Isolate.",
   },
   {
     id: "BNK-ANL-005",
@@ -89,7 +89,7 @@ export const BANK_NOTES_ENTRIES: ArchiveEntry[] = [
       src("section 1 (contaminated currency as the release route)"),
       src("section 3 (fomite transmission and cash handling)"),
     ],
-    body: "Households are pulling cash about a week ahead of the outbreak, and circulation is up eighty percent on the pre-outbreak weekly average, still climbing. They pull it when they lose confidence in the deposit, not in the banks' solvency. The pattern splits in two. In a hoard, card volume falls while the notes pile up. In a run, the queue at the ATM is a transmission site and the withdrawal limit is a public-health instrument. A deposit guarantee ends the run by changing what people believe. A bank holiday ends it by changing when the doors open. Neither cleans a note. Treat cash policy as outbreak policy.",
+    body: "Households are pulling cash about 1 week ahead of the outbreak onset, and circulation is up 80% on the pre-outbreak weekly average and still climbing. People withdraw because they have stopped trusting the deposit, not because they doubt the bank can pay. The pattern splits in two. In a hoard, card volume falls and notes pile up under mattresses. In a run, the ATM queue is a transmission site and the withdrawal limit is a public-health instrument. A deposit guarantee ends a run by changing what people believe. A bank holiday ends it by changing when the doors open. Neither one cleans a note. Cash policy is outbreak policy.\n\nUnknown: how many notes in circulation carry a viable dose, and how long a run lasts once the guarantee is announced. Count the queue, not the withdrawals.",
   },
   {
     id: "BNK-DOC-006",
@@ -104,7 +104,7 @@ export const BANK_NOTES_ENTRIES: ArchiveEntry[] = [
       src("section 4 (canon: symptoms emerged across NYC; hospitals overwhelmed)"),
       src("section 3 (canon: retail crowds and cash handling amplified spread)"),
     ],
-    body: 'Statement taken at Mount Sinai from a teller on a Broadway branch, recorded in her own words by an officer who gave only a badge number. "I counted the deposit on Friday. My hands were dry and the bills were damp, which is normal, money is damp. On Sunday my wrists hurt. On Monday the rash started where I wear the watchband and spread. I want to say I wear gloves. I do not wear gloves. Nobody wears gloves to count." The statement ends with a question in the officer\'s hand: "Was she the first?" No answer is recorded.',
+    body: 'Recorded at Mount Sinai from a teller at a Broadway branch, in her own words, by an officer who gave only a badge number. "I was counting the big Friday deposit and my hands were dry and the bills were all damp, and I thought, okay, money is always like that. The next Friday both my wrists ached, like I\'d slept on them wrong. Saturday the rash came under my watchband and I watched it crawl up my arm while I was on the phone with my sister, and I kept telling myself I probably wore gloves. I didn\'t. Nobody wears gloves to count cash. You wear the little rubber finger thing and you call yourself clean." The officer\'s handwriting at the bottom asks, "Was she the first?" No answer follows.',
   },
   {
     id: "BNK-DOC-007",
@@ -122,7 +122,7 @@ export const BANK_NOTES_ENTRIES: ArchiveEntry[] = [
       src("section 2 (canon: smallpox-based chimera; rapid genetic drift)"),
       src("section 1 (canon: seven-day incubation)"),
     ],
-    body: 'Bench note, viral sequencing room, second shift, initials P.N. "The sample arrived in a bag marked routine. It is not routine. The spine is smallpox and the pieces around it do not match anything in our reference set, which means the reference set is the problem or the sample is. I ran it twice. The machine agrees with me, which is not the same as being right. I have sent the reads upstairs and I have not gone home. If this is what it looks like, someone built it, and someone else put it on money."',
+    body: "Bench note, viral sequencing lab, second shift, initials P.N. \"The sample showed up in a bag that said routine. It is not routine. The backbone reads smallpox and the little pieces around it match nothing we have in the reference set, so either the set is wrong or this sample is. I ran it twice. The machine keeps agreeing with me, which is not the same thing as being right. It's past three in the morning, the reads are sitting upstairs, and I have not gone home. I called my supervisor and she asked if I'd checked the negative control. I checked it. If this is what it looks like, somebody built it, and somebody else got it onto money. I'm going to sit here with it a minute before I call the next person.\"",
   },
   {
     id: "BNK-ANL-008",
@@ -138,7 +138,7 @@ export const BANK_NOTES_ENTRIES: ArchiveEntry[] = [
       src("section 1 (lore book: Black Friday retail release, seven-day incubation)"),
       src("section 3 (packed crowds amplified initial spread)"),
     ],
-    body: "Black Friday through the Manhattan retail corridor is the release window, on moderate evidence. A seven-day incubation puts symptoms the following weekend and hospital flags eight to ten days later, which is the curve the city is now reporting. The release point is a guess: one site or several, seeded before or during the holiday crowds, none of it in the record. The useful consequence is that every estimate of the exposed population is at least a week behind the truth, and the hospitals will always see the wave before the models do.",
+    body: "Black Friday through the Manhattan retail corridor remains the release window, on moderate evidence. Seven days of incubation places symptoms at the following weekend, and hospital flags at 8 to 10 days after that, which is the curve the city is reporting now. The release point is a guess. One site or several, seeded before the crowds or during them, none of it in the record. The lag is what matters. Every estimate of the exposed population sits at least a week behind the actual count, and the hospitals see the wave before the models do. Unknown: the number of seeding sites and the dose per note. Plan against the hospitals' count, not the model's.",
   },
   {
     id: "BNK-DOC-009",
@@ -154,7 +154,7 @@ export const BANK_NOTES_ENTRIES: ArchiveEntry[] = [
       src("section 3 (canon: packed Black Friday crowds)"),
       src("section 4 (canon: symptoms across NYC; staff shortages)"),
     ],
-    body: 'Floor memo, Herald Square department store, posted in the break room. "Effective Monday: returns are suspended. Effective Tuesday: the fitting rooms are closed. Effective Wednesday: we are open. Corporate has asked that we not use the word closed in customer-facing material, so the sign will say reduced hours. Staff who call out with fever will need a note. I have been told there is no shortage of notes. I have also been told the store is a New York institution and institutions do not close for a bad flu season. Please keep the floor quiet and the registers staffed." Signed by the floor manager, initials only.',
+    body: 'Floor memo, Herald Square department store, taped to the break-room bulletin board. "Effective Monday: returns are suspended. Effective Tuesday: fitting rooms are closed. Effective Wednesday: we open. Corporate wants us to avoid the word closed on anything a customer sees, so the sign says reduced hours. If you call out sick you need a note, and I am told there is no shortage of notes. I am also told the store is a New York institution and institutions do not shut for a bad flu season. The Santa sets on three and four have been sent home. Do not talk about that on the floor. Keep it quiet, keep the registers staffed, and if a customer asks why the returns counter is dark you say system maintenance. You say it like you believe it." Signed by the floor manager, initials only.',
   },
   {
     id: "BNK-DOC-010",
@@ -170,7 +170,7 @@ export const BANK_NOTES_ENTRIES: ArchiveEntry[] = [
       src("section 1 (canon: banknote vector through Manhattan retail)"),
       src("section 3 (canon: contaminated currency as the spread method)"),
     ],
-    body: 'Route sheet, bicycle courier, Friday afternoon, fourteen stops in midtown. The handwriting is rushed and the signatures are a scatter of initials. Stops two, five and nine are bank branches, stop seven is a check-cashing counter, stop eleven is a pharmacy with an envelope marked urgent. In the margin, in pencil: "the cash stops weighed more than the envelopes and I remember that because my bag tore at 42nd." The final line records the courier\'s own delivery, a package to a hospital on First Avenue, signed for by someone whose name is illegible.',
+    body: 'Route sheet, bicycle courier, Friday afternoon, fourteen stops in midtown. The handwriting is rushed and the signatures are a scatter of initials. Stops two, five, and nine are bank branches. Stop seven is a check-cashing counter. Stop eleven is a pharmacy, envelope marked urgent. Pencil in the margin: "the cash stops weighed more than the envelopes, I remember because my bag tore at 42nd and I taped it with packing tape from a guy selling boxes on the corner." Last line is the courier\'s own drop, a package to a hospital on First Avenue, signed for by a name that can\'t be read. Beside it, in a different pen: "he was coughing at the desk."',
   },
   {
     id: "BNK-DOC-011",
@@ -185,7 +185,7 @@ export const BANK_NOTES_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: CERA as the relief agency in the response chain)"),
       src("section 4 (canon: symptoms and hospital pressure)"),
     ],
-    body: 'CERA bulletin 001, single sheet, printed before the agency had a name for the illness. "An outbreak of respiratory illness has been reported in Manhattan. Avoid crowded places. Wash your hands. Cover your mouth when you cough. Do not go to the emergency department unless you cannot breathe. If you have fever and a rash, call the number below and wait for instructions. The agency has opened three information points and one treatment site. Supplies are limited. The public is asked not to panic." The number at the bottom is already busy when the bulletin is posted, and someone has written next to it: "tried six times".',
+    body: "The bulletin went up on a pinboard outside the pharmacy on 43rd before noon. One sheet, pre-press, no agency logo because they had not settled on a name for the sickness yet. The text told you to stay out of crowds, wash your hands, cover your cough, and only go to the ER if you could not breathe. Fever and a rash meant you called the number at the bottom and waited. Three info points open. One treatment site. Supplies low. Do not panic.\n\nThe line was already dead when the sheet hit the board. Somebody had scribbled beside the number in blue ballpoint: tried six times. Underneath, smaller, the handwriting shaking: the rash one is the bad one. The pin holding the sheet up is the kind you find in a dollar bin.",
   },
   {
     id: "BNK-ANL-012",
@@ -201,7 +201,7 @@ export const BANK_NOTES_ENTRIES: ArchiveEntry[] = [
       src("section 2 (canon: engineered chimera, Amherst as designer)"),
       src("section 5 (canon: stated 90% target)"),
     ],
-    body: "Three origin accounts circulate and none is closed. The first is deliberate release of an engineered agent, which the sequence supports and which names Amherst. The second is a laboratory accident, which the sequence also supports and which no record corroborates. The third is natural mutation, which the drift data cannot rule out and which the construction makes unlikely. The desk is confident that the agent is engineered, moderately sure that the release was intentional and unsure of every name. No data on when the design became a weapon and who carried it. This desk does not resolve the question, and any document that claims to has stopped being a document.",
+    body: "Three accounts are open. One: deliberate release of an engineered agent. The sequence supports it. The name Amherst is attached to the design team, but no document links a person to the act. Two: laboratory accident. The sequence is consistent with a bench error, and no log from the facility confirms or denies it. Three: natural drift. The drift data cannot exclude it, but the construction makes it improbable.\n\nConfidence: the agent was engineered, high. The release was intentional, moderate. No name can be assigned with certainty.\n\nUnknown: the date the design became a weapon, the number of intermediaries between the lab and the first hospital, and the share of early cases traceable to currency versus direct contact. The curve for that split is not resolved.\n\nAny document that closes this question has left the evidentiary record and entered argument. This desk does not close it.",
   },
   {
     id: "BNK-DOC-013",
@@ -217,7 +217,7 @@ export const BANK_NOTES_ENTRIES: ArchiveEntry[] = [
       src("section 3 (canon: bridges and tunnels barricaded; airspace closed)"),
       src("section 6 (canon: JTF and agencies in the response)"),
     ],
-    body: 'Notice, Port Authority, posted at a terminal gate. "Service is reduced. Some trains and buses will not run. Do not pass through this facility if you have fever, cough or rash. If you become ill while travelling, speak to an officer. Travel documents will be checked at the gate. We regret the inconvenience." The ink is fresh and the notice is taped over another notice, which is taped over a third. The bottom layer advertises a holiday sale. In the corner, in marker: "they are not saying which trains."',
+    body: "Taped at the gate by the bus bays, over a holiday-sale ad that is still showing. The new notice says service is cut. Some trains will not run. Some buses will not run. If you have a fever or a cough or the rash, do not pass through. If you get sick on the platform, talk to an officer. They will check your travel papers at the gate. We regret the inconvenience.\n\nThe ink is still wet. The notice sits on top of two older ones, and the oldest is the ad. In the corner, someone wrote in marker, the letters thick and rushed: they're not saying which trains. Below that, pencil, a different hand, neater: ask the man with the clipboard. He knows. He won't say it.",
   },
   {
     id: "BNK-DOC-014",
@@ -233,7 +233,7 @@ export const BANK_NOTES_ENTRIES: ArchiveEntry[] = [
       src("section 4 (canon: symptoms and hospital pressure)"),
       src("section 8 (wiki survivor texture; the message is extrapolated)"),
     ],
-    body: "Voicemail, transcribed by the family, one message, forty-one seconds. \"It's me. I'm at the hospital, the one on Fifth. They said it's the rash, they said they have to keep me. My roommate should not come. Tell Mom I'm fine, tell her I'm in a bed, not the hallway. There was a man in the hallway.\" A pause of nine seconds. \"I don't think I'm coming home for break. I love you. Don't call the hospital, the line is\" The message cuts off. The family has written the time of the call at the top of the page and underlined it twice.",
+    body: "The family transcribed it from the phone, one message, forty-one seconds. The student is at the hospital on Fifth. They said it is the rash. They are keeping him, not letting him go home. He tells them his roommate should not come. Tell Mom he is in a bed, not the hallway. Then, quieter, almost to himself: there was a man in the hallway.\n\nNine seconds of nothing.\n\nI do not think I am coming home for break. I love you. Do not call the hospital, the line is\n\nThe message ends mid-sentence. The family wrote the time at the top of the page. Underlined it twice. The second underline is heavier, the pen pressing so hard the paper thinned.",
   },
   {
     id: "BNK-ANL-015",
@@ -248,7 +248,7 @@ export const BANK_NOTES_ENTRIES: ArchiveEntry[] = [
       src("section 1 (canon: banknote vector)"),
       "Research: fomite survival of enveloped viruses on paper and polymer",
     ],
-    body: "Paper money is a surface that travels, and this agent survives on surfaces long enough for the trip. A note handled at a till on Friday can be handled at a bank on Monday and at a pharmacy on Wednesday, which makes cash a slower but wider vector than breath. The desk is confident of the mechanism and unsure of the share of cases it explains. No data on how much of the current curve is cash and how much is droplets. The two controls that change behaviour fastest are a deposit guarantee, which stops the run, and a bank holiday, which stops the queue. Neither cleans a note.",
+    body: "Paper currency is a surface that moves. The agent persists on a note long enough to ride it across a week: a register on Friday, a bank teller on Monday, a pharmacy counter on Wednesday. That makes cash a slower vector than respiratory droplets and a wider one. The mechanism is well established. The share of cases it explains is not.\n\nUnknown: the proportion of the December curve attributable to currency versus direct contact. The two controls that move public behaviour fastest are a deposit guarantee, which stops the run, and a bank holiday, which stops the queue. Neither cleans a note. Hand hygiene at the point of handling is the only measure that addresses the note itself. The desk has no figure for either control's effect on the curve.",
   },
   {
     id: "BNK-DOC-016",
@@ -264,7 +264,7 @@ export const BANK_NOTES_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: JTF merged police, fire, Guard, military and CERA)"),
       src("section 4 (canon: hospitals overwhelmed)"),
     ],
-    body: 'JTF intake sheet, first responders, three lines filled. Name, unit, symptoms, exposure, disposition. Line one: an officer from the 13th precinct, fever, handled a sick prisoner, admitted. Line two: a firefighter, cough, no known exposure, sent home with instructions. Line three: a paramedic, rash, six calls in two days, held. At the bottom, under disposition, a fourth line has no name at all, only "unknown officer, found at post" and a time. The intake clerk has written in the margin: "we are running out of lines."',
+    body: 'Three lines on the intake form, Joint Task Force, first responders. Name, unit, symptoms, exposure, disposition. The pen pressure gets heavier on each one.\n\nLine one: officer, 13th precinct, fever, handled a sick prisoner, admitted. Line two: firefighter, cough, no known exposure, sent home with instructions. Line three: paramedic, rash, six calls in two days, held. Under disposition, a fourth line. No name. Just "unknown officer, found at post" and a time.\n\nThe clerk has written in the margin: "we are running out of lines." Pressed hard enough to tear the paper: "and the post is still manned."',
   },
   {
     id: "BNK-DOC-017",
@@ -280,6 +280,6 @@ export const BANK_NOTES_ENTRIES: ArchiveEntry[] = [
       src("section 3 (canon: shoppers and travellers carried it from ground zero)"),
       src("section 8 (wiki survivor texture; the diary is extrapolated)"),
     ],
-    body: 'Diary page, delivery driver, three entries on one sheet. "Tuesday: nine buildings, same as always. Wednesday: two doormen gone, one lobby with a notice on the door. Thursday: the hospital took the package at the loading dock and the man in the gown signed for it and I could see the rash on his wrist under the glove. I have a cough now. I am not going to the hospital. I am not going to sit in a room with sick people to be told I am sick. I am going to finish the route." The last line is written larger: "I do not know which door did it."',
+    body: "Three entries on one sheet, the ink running thin by Thursday.\n\nTuesday: nine buildings, same route, same as always. Wednesday: two doormen gone, one lobby with a notice taped to the door, and the elevator guy wouldn't get in with me.\n\nThursday: the hospital took the package at the loading dock. A man in a gown signed for it. I could see the rash on his wrist under the glove. He thanked me. I have a cough now. I'm not going to the hospital. I'm not sitting in a room full of sick people to be told I'm sick. I'm going to finish the route. Two more stops, one of them a pharmacy.\n\nThe last line, written larger: \"I don't know which door did it.\"",
   },
 ];

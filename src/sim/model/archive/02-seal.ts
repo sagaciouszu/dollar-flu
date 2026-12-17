@@ -26,7 +26,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
       src("section 1 (seven-day incubation; shoppers and travellers carried it from ground zero)"),
       src("section 3 (wiki characterisation: pre-quarantine travel seeding is inference-grade)"),
     ],
-    body: "Confirmation outside New York is consistent with a seven-day incubation, not with a second origin. Travellers carry the virus before symptoms force them home - the virus report says the chimera is infectious while it develops - so each export looks sudden and local only in hindsight. Evidence moderate: the incubation figure is documented, the export mechanism is reconstructed from travel patterns. Unknown whether border measures at this stage reduce seeding or merely delay its paperwork. Treat every confirmed export as the visible tip of an incubation cohort roughly one week deep, and resource tracing accordingly.",
+    body: "Cases are landing outside the five boroughs faster than any single count can track. The chimera runs seven days from exposure to symptom, and it is contagious the whole time. That means a person can walk into a terminal in Boston or Philadelphia still in day five, healthy looking, and seed a cluster before anyone thinks to check. The seven-day figure is on file. How the seed reached other cities is inferred from flight and rail patterns only. Unknown: how many introductions a checkpoint stops versus how many it only delays by days. Every confirmed case outside the city is the first visible head of a cohort already a week into incubation, not a lone straggler. Trace contacts on that assumption.",
   },
   {
     id: "SEL-DOC-002",
@@ -55,7 +55,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
       ),
       src("section 4 (wiki clinical staging; diary voice is extrapolated texture)"),
     ],
-    body: 'Diary page, undated, kept by Amara Okafor, borough hospital nurse, first week of December. "Day one it was fever and a rash that would not blanch. By day three they could not lift their heads. The doctors stopped saying the word they came in with. Influenza. It is not influenza when the ward smells like a drawer of pennies. We ran out of clean linen on Tuesday and nobody apologised, we just stopped folding sheets. I tell the families the same sentence now. We are doing everything. It still sounds like a lie in my own mouth."',
+    body: "It is the first week of December and the floor at the borough hospital has been running out of everything for two days. I am Amara Okafor, night nurse. They came in with fever and a rash that stayed red when you pressed it, and by morning they could not lift their heads. The doctors kept saying flu for two days, then they stopped saying it. Flu does not smell like this. The whole ward smells like a drawer of pennies, wet and cold. Tuesday we ran out of clean sheets and nobody said a word. We just stopped folding them. I tell every family at the door the same thing: we are doing everything we can. It comes out sounding like a lie. I say it anyway. What else is there.",
   },
   {
     id: "SEL-ANL-003",
@@ -70,7 +70,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
       src("section 3 (bridges and tunnels barricaded, airspace closed, waterways blockaded)"),
       src("section 6 (National Guard locked down NYC)"),
     ],
-    body: "The city perimeter is sealed and holding, evidence high. Bridges are barricaded, tunnels closed and waterways blockaded. The airspace is closed under federal order, the airports are shut, and subway service is cut to emergency routes. Shelter in place is in effect. Contact tracing and hospital capacity are both exceeded by a wide margin. No data on how many people crossed before the order and how many still cross on foot. The desk is confident of the order and unsure of its completeness. Treat the perimeter as a delay, not a wall, because a seven-day incubation was already inside the line when the line went up.",
+    body: "New York is sealed. Bridges are barricaded, tunnels shut, waterways blockaded. Airports closed by federal order, airspace with them. Subways run emergency routes only; shelter in place is in effect. Contact tracing and hospital capacity are exceeded by a wide margin. What is unknown: how many people crossed the line before the order went up, and how many still cross on foot through gaps the barricade crews have not reached. The order itself is documented. Whether the line holds is not. Treat the perimeter as a delay, not a wall. Seven days of incubation were already inside it when it went up, and those people are still walking the streets now.",
   },
   {
     id: "SEL-ANL-004",
@@ -86,7 +86,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
       src("section 4 (seven-day incubation; travellers exported cases before symptoms)"),
       src("section 1 (pre-quarantine travel established the exported pattern)"),
     ],
-    body: "The travel measure has expired and route capacity is restoring faster than surveillance. Bookings are up, arrival testing has been discontinued and quarantine staffing reassigned, all while the exporting regions remain infectious. Evidence: high on the schedule, low on the risk assessment behind it. The incubation interval means every restored route carries a week of cases that no screening will see. No data on how many introductions one route produces before anyone notices. Retain arrival monitoring and genomic sampling even if the quarantine lifts, and do not certify a border from booking data. Mobility is not immunity.",
+    body: "The travel measure has expired and route capacity is coming back faster than surveillance can track. Bookings are climbing on every corridor. Arrival testing was dropped last week; quarantine staff were reassigned to overflow wards. The regions exporting cases are still infectious. The timetable for reopening is known. The risk assessment behind it is not. With a seven-day incubation, every restored route carries a full week of cases no screening will catch. Unknown: how many introductions one route produces before a pattern becomes visible to the contact teams. Keep arrival monitoring and genomic sampling running even after quarantine lifts. Booking data is not a border check, and an open gate is not a clean one.",
   },
   {
     id: "SEL-DOC-005",
@@ -103,7 +103,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
       ),
       src("section 3 (canon: packed Black Friday crowds amplified initial spread)"),
     ],
-    body: 'Television transcript, undated, local evening broadcast, speaker identified as a field reporter outside a Manhattan emergency department. "They will not let us inside, so I am describing the outside. There are more ambulances than curb. A man in a paper mask keeps telling the camera there is no reason to panic, and behind him the doors open and close like something is being loaded, not admitted. The hospital will not confirm a diagnosis. The city will not confirm a number. What I can confirm is the line of people waiting to be told which line to stand in. Back to you."',
+    body: "They will not let us in, so I will tell you what I can see from the sidewalk. Ambulances are double-parked past the corner, engines still running. A man in a paper mask keeps telling my camera there is no reason to panic. Behind him the doors swing open and shut like a loading dock, all night, no break. The hospital will not confirm a diagnosis. The city will not confirm a number. I can confirm the queue. I can confirm that nobody in it knows which queue to join. The lady ahead of me has been waiting since four in the morning and she is holding a toddler who is not moving right. Back to you.",
   },
   {
     id: "SEL-DOC-006",
@@ -120,7 +120,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
         "section 3 (canon: bridges and tunnels barricaded, airspace closed, waterways blockaded)",
       ),
     ],
-    body: 'Cargo manifest, Port of Newark, page two of four. Entries for surgical masks, nitrile gloves, IV fluid and cold-chain crates are each marked delayed in the same block capitals. A handwritten margin note, initials illegible: "Clerk says the ship is anchored offshore. Clerk says the crew is not permitted ashore. Clerk says this is normal now. We are counting what arrived, not what was ordered, and what arrived is short by half." At the bottom, a reefer container is held pending inspection. No signature.',
+    body: "Second page of the Newark manifest, four pages total. Surgical masks, nitrile gloves, IV fluid, cold-chain crates: every line stamped DELAYED, same block letters, same pen, like whoever was doing it just kept going without looking. A note in the margin, initials I can't make out. The ship is still sitting past the hook. Nobody gets off. That's just how it is now. We count what came in, not what we ordered, and what came in is half. One reefer at the bottom is held pending inspection. No one signed off on it. No one signed off on the lot.",
   },
   {
     id: "SEL-DOC-007",
@@ -144,7 +144,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
       src("section 4 (canon: symptoms across NYC; community spread within days)"),
       src("section 8 (wiki survivor texture; the notice is extrapolated)"),
     ],
-    body: 'Notice taped inside the lobby door of a Queens apartment building, ruled on the back of a delivery invoice. Nine apartments, each with a surname and one word: fever, fever, hospital, fever, gone, hospital, fever, no answer, fever. At the bottom, in block capitals: "If your name is on this list, call me before you use the elevator. If your name is not on this list and should be, call me anyway. Do not knock. I will come up." The superintendent signs with an initial and a phone number written over twice.',
+    body: "Notice on the back of a delivery invoice, taped to the lobby door of a Queens apartment block. Nine apartments, a surname each, one word per line: fever, fever, hospital, fever, gone, hospital, fever, no answer, fever. Along the bottom in block capitals: 'If your name is on this list, call me before you use the elevator. If your name should be on this list and isn't, call me anyway. Don't knock. I'll come up.' The superintendent's initials at the bottom and a phone number gone over twice with the pen, like he kept filling it in and erasing and filling it in again.",
   },
   {
     id: "SEL-DOC-008",
@@ -159,7 +159,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
       src("section 4 (canon: symptoms across NYC; hospitals overwhelmed within days)"),
       src("section 8 (wiki survivor texture; the log is extrapolated)"),
     ],
-    body: '311 call log, hour six, four entries copied from the screen. 06:12, caller reports fever and a rash, can the patient breathe, yes, advised to go to the nearest emergency department. 06:14, same caller, asks which one, operator reads the list, caller says the nearest one has a line around the block, call logged as advised. 06:31, caller asks whether it is in the water. Operator reads the script: no information at this time. 06:47, caller is a nurse off shift, asks for the number the hospital is supposed to answer. The operator gives her the same number. A supervisor has added one line at the bottom: "Do not promise a bed."',
+    body: "Four entries copied off the 311 screen, hour six. 06:12, fever and rash, can the patient breathe, yes, advised to go to the nearest emergency department. 06:14, same caller, which one, operator reads the list, caller says the nearest one has a line around the block, logged as advised. 06:31, caller asks if it's in the water. Operator reads the script: no information at this time. 06:47, off-shift nurse asks for the number the hospital is supposed to answer. Operator gives her the same number. At the bottom, a supervisor's pen, one line: 'Don't promise a bed.'",
   },
   {
     id: "SEL-DOC-009",
@@ -184,7 +184,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
     },
     related: ["SEL-DOC-002", "SEL-DOC-007", "COL-ANL-001"],
     sources: [src("section 4 (symptoms and course)"), src("section 6 (response and hospitals)")],
-    body: 'Bed count sheet, 04:00, Elmhurst, signed A. Okafor. Medical: 214 staffed, 246 occupied. Surgical: 88 staffed, 91 occupied. ICU: 18 staffed, 31 occupied, 6 ventilated, 2 awaiting a ventilator. Corridor: 47. Boarding hours, longest: 19. Staff out sick: 62. Staff out because the schools closed and no one is home: 11. Oxygen pressure, west wing: low. Countersigned by no one. A note in the margin: "The numbers are accurate at 04:00. They are wrong by 05:00."',
+    body: "A. Okafor signed this at 04:00, Elmhurst. Medical: 214 staffed, 246 occupied. Surgical: 88 staffed, 91 occupied. ICU: 18 staffed, 31 occupied, 6 on ventilators, 2 waiting. Corridor: 47. Longest boarding in the ED: 19 hours. Staff out sick: 62. Staff out because the schools closed: 11. Oxygen pressure, west wing: low. No one countersigned. Margin note, same hand: 'These numbers are right at 04:00. They're wrong by 05:00.'",
   },
   {
     id: "SEL-DOC-010",
@@ -199,7 +199,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
       src("section 4 (containment and quarantine)"),
       src("section 8 (wiki survivor texture; the note is extrapolated)"),
     ],
-    body: 'Note taped to the door of 1186 East 116th, in three hands. "Day 9. Water truck came at 2. The line was four hours. The list of who cannot stand is on the back of this page. Please read it before you push." Below, in pencil: "My mother is 81 and she has not been outside. If someone from the city reads this, she needs her medicine and I need a number that answers." At the bottom, in a different hand: "The Guard asked for our papers today. We do not have papers. We have this door."',
+    body: "Note on the door of 1186 East 116th, three different hands. First: 'Day 9. Water truck came at 2. The line was four hours. The people who can't stand are listed on the back of this page. Read it before you push.' Below in pencil: 'My mother is 81 and hasn't been outside. If anyone from the city reads this, she needs her medicine and I need a number that answers.' Third hand at the bottom: 'The Guard asked for our papers today. We don't have papers. We have this door.'",
   },
   {
     id: "SEL-DOC-011",
@@ -215,7 +215,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
       src("section 3 (canon: airspace restrictions and travel measures)"),
       src("section 6 (canon: federal agencies in the response)"),
     ],
-    body: 'Notice, JFK, Terminal 4, posted at the security line before the airspace order. "The airport remains open. Some carriers have suspended service. Passengers should expect reduced capacity, long waits and changed gates. Do not travel if you have fever, cough or rash. Screening is in place at international arrivals. Domestic travellers are advised to check with their airline." Below, in marker, someone has written: "They are not screening anyone, they are asking." A second notice taped beside it lists four cancelled flights and one that left with a third of its seats empty.',
+    body: "The departure board in Terminal 4 is still running but half the flights are struck through. The official notice says the airport remains open, some carriers have suspended service, expect long waits and gate changes, do not travel with fever or cough or rash, screening is in place at international arrivals. The man at the checkpoint is not actually screening anyone. He is standing there with the detector switched off and a sheet of questions taped to the wall. Beside the notice, in thick marker: They are not checking you, they are asking. A second sheet lists four cancellations and one flight that took off with barely a third of the seats filled. The people at the gate are not talking anymore. They are watching the door the way you watch a phone when you know the call is going to be bad.",
   },
   {
     id: "SEL-DOC-012",
@@ -230,7 +230,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
       src("section 3 (canon: transit suspended and bridges barricaded)"),
       src("section 6 (canon: essential workers kept the city running)"),
     ],
-    body: 'MTA service bulletin, posted in a Brooklyn station. "Effective 04:00, service is cut on the following lines. Emergency routes will run every thirty minutes. Stations listed below will be closed until further notice. Do not enter the tracks. Do not attempt to move barricades." The list runs to eleven lines. At the bottom, a handwritten addition: "The night shift has no bus. If you work at the hospital and you live here, you walk." Someone has drawn a line through the word walk and written carry.',
+    body: "Posted in a Brooklyn station, the adhesive still wet. The printed part says service is cut on eleven lines as of 04:00, emergency routes will run every thirty minutes, and the stations listed below are closed until further notice. Do not enter the tracks. Do not move barricades. That is all the official text. Underneath, in blue ballpoint: Night shift has no bus. If you work at the hospital and you live here, you walk. Someone has crossed out walk. In its place, in a shakier hand, one word: carry. You look at the eleven lines and the thirty-minute spacing and you think about the long way around.",
   },
   {
     id: "SEL-DOC-013",
@@ -245,7 +245,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: National Guard locked down NYC)"),
       src("section 3 (canon: quarantine friction at the perimeter)"),
     ],
-    body: 'Order, New York National Guard, to company commanders. "You are mobilized for quarantine support. You will man checkpoints, not clinics. You will not enter the sealed zone without medical clearance. Rules of engagement: show of force is authorized, use of force is authorized only in defense of life. Detainees will be turned over to the JTF. Record every person who crosses. Record every person who asks to cross and is refused." Handwritten at the bottom by a captain: "They are asking to leave, not to enter. Nobody asked us what to tell them."',
+    body: "The order is photocopied and stapled to the clipboard at the front of the bus. It reads: You are mobilized for quarantine support. You will man checkpoints, not clinics. You will not enter the sealed zone without medical clearance. Show of force is authorized; use of force only in defence of life. Detainees go to the JTF. Record everyone who crosses. Record everyone who asks to cross and is refused. The last line is the one that sits. At the bottom, in a captain's handwriting, smaller and not quite level: They're asking to leave, not to enter. Nobody told us what to say. We just say it anyway.",
   },
   {
     id: "SEL-ANL-014",
@@ -260,7 +260,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
       src("section 3 (canon: bridges and tunnels barricaded)"),
       src("section 4 (canon: seven-day incubation)"),
     ],
-    body: "The decision to seal the city is defensible as a delay measure and indefensible as a containment measure, and both halves are true at once. Evidence: high that the seal reduces new introductions, low that it reduces cases inside the line. The seven-day incubation means the seal was always a week behind its own justification. No data on how much of the surrounding region's outbreak originated here and how much would have arrived anyway. The desk is moderately confident. Keep the seal if the goal is time for hospitals outside, and drop it if the goal is protecting the people inside, for whom it is a cage with a curfew.",
+    body: "The perimeter holds as a delay. It does not hold as containment, and both statements are true at the same time. New introductions from outside drop measurably within 72 hours of the seal. Cases inside the line are a different story. The 7-day incubation window meant the seal was a full week behind the people it was supposed to protect, from the first hour. What is unknown: the fraction of the surrounding outbreak that originated here versus the fraction that would have arrived on its own schedule. The numbers are clear. The purpose is not. Keep the seal if the objective is 14 days of breathing room for hospitals outside. Lift it if the objective is the people already inside, who are now behind a barricade with a curfew and no exit lane.",
   },
   {
     id: "SEL-DOC-015",
@@ -278,7 +278,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
       src("section 4 (canon: hospitals overwhelmed within days)"),
       src("section 6 (canon: JTF and CERA response structures)"),
     ],
-    body: 'Memo, hospital administration, all department heads. "We are activating the emergency plan. Elective cases are cancelled. Discharge planning is now a bed function: if a patient can leave, they leave. Security will be posted at the emergency entrance. Staff are asked to work double shifts where the license allows. We have requested federal supplies and been told they are in transit. The morgue has been asked to expand. I am aware of what that sentence means. I will hold a briefing at 18:00, whether or not I have anything new to say."',
+    body: "The memo is on the fridge in the break room, still warm from the copier. We are activating the emergency plan. Elective cases are cancelled. Discharge planning is now a bed function: if a patient can walk, they walk out the front door. Security will be at the emergency entrance. Staff are asked to take double shifts where the licence allows. Federal supplies have been requested and are, we have been told, in transit. The morgue has been asked to expand. I know what that sentence means. Nobody else in this building wants to say it out loud. Briefing at 18:00, whether or not I have anything new to say. I will stand there and say it anyway.",
   },
   {
     id: "SEL-DOC-016",
@@ -294,7 +294,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
       src("section 4 (canon: hospitals overwhelmed; clinical detail is wiki-grade)"),
       src("section 6 (canon: health workers and the response)"),
     ],
-    body: 'Ward diary, second entry, kept by Amara Okafor, night charge, Elmhurst. "The linen is gone so we are using paper gowns, and washing them is not the word. I have sixteen beds and thirty-one patients and a list of names on the wall for the people who have been moved to the hallway. The doctors are not wrong, they are just fewer than the ward. My neighbour\'s son is on the list. I am not supposed to have feelings about the list, but the list is the only place I can find him."',
+    body: "No linen since Tuesday, so everybody in this ward is in paper gowns and what we do to them at the end of a shift is not washing, it is throwing. Sixteen beds, thirty-one patients, and a list on the wall for the ones they have moved into the hallway. The doctors are not wrong, there are simply fewer of them than there are of us. My neighbour's son is on that list. I am Amara, night charge, Elmhurst. I am not supposed to have feelings about a list, but it is the only place I can find him, so that is where I look every time I walk past. I look at it and I count his number and I walk away and I come back.",
   },
   {
     id: "SEL-DOC-017",
@@ -312,7 +312,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: JTF consolidation at Farley; CERA supply distribution)"),
       src("section 3 (canon: waterways blockaded, supply corridors restricted)"),
     ],
-    body: 'Supply desk note, Farley, W. Pryce. "MASKS: 6 cases. GLOVES: 2 cases. IV FLUID: short. BODY BAGS: 400. The truck that was supposed to arrive at 06:00 did not. The truck after that was diverted to the field clinic. I have three hospitals calling and one line. This is on the back of the requisition because the pad is gone. If you are the next shift: the count is what is in the room, not what the system says. The system is a week behind."',
+    body: "Farley here, supply desk, W. Pryce. Six cases of masks, two of gloves, IV fluid is short and I do not know how short. Body bags: four hundred, and nobody wants to talk about why we need four hundred. The truck due at 06:00 did not come. The one after it went to the field clinic outside the line. Three hospitals on hold, one phone line, and the person on the other end is breathing heavy. I am writing this on the back of the requisition form because the pad is gone. Next shift: the count is what is in the room, not what the system says. The system is a week behind. Count what you can see.",
   },
   {
     id: "SEL-ANL-018",
@@ -327,7 +327,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
       src("section 4 (canon: seven-day incubation)"),
       src("section 3 (canon: pre-symptomatic spread)"),
     ],
-    body: "A quarantine buys exactly as many days as it takes the incubation period to play out, minus the days already spent. Seven-day incubation, one week of enforcement lag, and the delay is close to zero. Evidence: high on the arithmetic, moderate on compliance. What a seal does better is slow the movement of cases between regions, which matters outside the line more than inside it. No data on the share of the city already exposed when the order was signed. Set that expectation now, because the public will judge the seal by a curve it cannot bend.",
+    body: "A quarantine buys as many days as the incubation period allows, minus the days already spent inside it. Seven-day incubation, one week of enforcement lag, and the net gain comes out near zero days. The arithmetic is solid. Compliance is unmeasured and cannot be estimated from the data available. A seal does better work at slowing spread between regions, which matters more outside the line than inside it.\n\nWhat is unknown: the share of the city already exposed when the order was signed, and whether hospitals outside the sealed zone gained enough days to change outcomes. Both figures should be reported alongside the quarantine effect, or the seal will be credited with a result it did not produce.",
   },
   {
     id: "SEL-DOC-019",
@@ -343,7 +343,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
       src("section 1 (canon: travellers carried the virus out of New York)"),
       src("section 4 (canon: symptoms and hospital pressure)"),
     ],
-    body: 'Account, traveller, dictated to a hospital clerk. "I was in New York for the holiday and I flew out on Sunday. The plane was full. A man across the aisle coughed the whole way and the flight attendant gave him a mask and he took it off. When I landed I felt fine. On Thursday I had a fever and I went to my doctor and he asked where I had been and I told him. He stepped back from the table. That is the part I keep thinking about, not the cough. The stepping back."',
+    body: "I was in New York for the holiday and flew out Sunday. The plane was full, packed, and a man across the aisle coughed the whole way down. The attendant gave him a mask and he pulled it off before the doors opened. I landed and I felt fine, I swear I felt fine. Thursday the fever hit and I went to my doctor. He asked where I had been and I told him, New York, the holiday, the flight. He stepped back from the table. He just, he stepped back and he did not come forward again. That is the part I keep thinking about. Not the cough on the plane. The stepping back. I dictated this to a clerk because my hands would not hold the pen steady.",
   },
   {
     id: "SEL-DOC-020",
@@ -361,7 +361,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: schools closed in the response)"),
       src("section 4 (canon: community spread in the city)"),
     ],
-    body: 'Notice, Department of Education, sent to families. "All schools are closed until further notice. Instruction will continue by packet where possible. Children should not gather outside. Free meals will be available at the following sites. Parents who work in essential roles should contact their principal about childcare. Do not send your child to school if they have fever, rash or cough." Below the official text, a teacher has written in the margin of this copy: "They say packet as if a packet can see a child is sick."',
+    body: "All schools are closed until further notice. Instruction will continue by packet where possible. Children should not gather outside. Free meals will be available at the sites listed on the district website. Parents in essential roles should contact their principal about childcare. Do not send your child to school with fever, rash, or cough. This is the Department of Education, sent to every family this morning.\n\nIn the margin, in pencil, a teacher has written: They say packet. A packet does not see that a child is sick. A packet does not feel the fever. I have forty-two kids in my room and I do not know which ones to call home.",
   },
   {
     id: "SEL-ANL-021",
@@ -379,7 +379,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
       src("section 4 (canon: hospitals overwhelmed; symptoms and course)"),
       src("section 9 (the sim's hospital-load model)"),
     ],
-    body: "Admissions are running four to six days ahead of deaths, and that gap is the cleanest warning in the outbreak and the easiest to ignore. Evidence is high on the lag, and high that bed occupancy measures beds rather than need. The city reports staffed beds. The number that matters is unstaffed need, which nobody reports. No data on how many patients never reach a door. The desk is moderately confident. Read oxygen pressure, the waiting-room count and the staff sick list together. Any one of them alone is a number that flatters the situation.",
+    body: "Admissions lead confirmed deaths by 4 to 6 days at current rates. That gap is the single most reliable early warning available, and it is being ignored because bed occupancy reports count staffed beds, not unmet need. The city publishes staffed-bed figures. The figure that matters, unstaffed demand, is not tracked by any public source. Unknown: how many patients never reach a hospital door before they die. Read three numbers together and the picture stops flattering: oxygen saturation in triage, waiting-room headcount, and the internal sick-leave list. Any one of them in isolation makes the situation look better than it is. The lag means today's admissions are yesterday's deaths arriving.",
   },
   {
     id: "SEL-DOC-022",
@@ -395,7 +395,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
       src("section 4 (canon: hospitals overwhelmed)"),
       src("section 8 (wiki survivor texture; the fragment is extrapolated)"),
     ],
-    body: 'ECHO fragment, ambulance bay, Bellevue. "Unit four, we are holding. The bay is full, I mean full, there are rigs in the street and the drivers are sitting on the curb because there is nowhere to put the stretchers. We have a cardiac in unit two and he is not going anywhere. Dispatch keeps asking for an ETA and I keep saying the same thing. The hospital is a wall right now." [Sirens, a door, a voice off-mic: "Do not bring another one in here."]',
+    body: 'ECHO band recording, ambulance bay, Bellevue. "Unit four, we are holding, we cannot move. The bay is so full I can\'t even get a stretcher past the triage door. Rigs parked out on the street, drivers just sitting on the curb because there is nowhere, nowhere to put the patients. Cardiac in unit two, he is not going anywhere tonight. Dispatch on the radio keeps asking for ETA and I keep saying the same words back, I am so tired of saying them. The whole building is a wall. You hit it and that is where you stop." [Sirens, a door slamming, a voice off-mic, shaking: "Do not bring another one in here, I am begging you."]',
   },
   {
     id: "SEL-DOC-023",
@@ -413,7 +413,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: the city sealed and placed under emergency powers)"),
       src("section 3 (canon: quarantine friction)"),
     ],
-    body: 'Order, Office of the Mayor, shelter in place. "All residents are directed to remain in their homes except for essential work, medical care or supplies. Gatherings of more than ten are prohibited. Businesses not designated essential will close. This order is effective immediately and will remain in force until rescinded. Violation is a misdemeanor." A press aide\'s note is clipped to this copy: "The mayor wants to say that this is not martial law. Legal says we should not say that unless we can define it. The Guard is on the bridges."',
+    body: 'Order from the Office of the Mayor, shelter in place. "All residents are directed to remain at home except for essential work, medical care, or supplies. Gatherings of more than ten are prohibited. Non-essential businesses will close. This order is effective immediately and remains in force until rescinded. Violation is a misdemeanor." A press aide\'s note clipped to this copy, handwriting slanted and fast: "Mayor wants to say this is not martial law. Legal says not unless we can define it. The Guard is on the bridges and they are not taking questions. Someone in the back office was crying. I am not sure it was about the order."',
   },
   {
     id: "SEL-DOC-024",
@@ -431,7 +431,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
       src("section 4 (canon: hospitals overwhelmed; isolation practice is wiki-grade)"),
       src("section 6 (canon: health workers in the response)"),
     ],
-    body: 'Isolation ward note, A. Okafor. "We have four rooms and eleven patients who need one. The rule says one patient per room. The record should show that we broke the rule and why: two in the first room, three in the second, and the ones in the hallway are not counted as in a room at all. The infection control officer says we need the rule. I say the rule needs a bed. I am not going to pretend the count is the care."',
+    body: 'Isolation ward, A. Okafor, written on the back of a bed card. "Four rooms, eleven patients who need one. The rule is one patient per room and we broke it. Two in the first room, three in the second, and the ones in the hallway are not in a room at all, they are on a gurney with a sheet over them. Infection control said we need to follow the rule. I said the rule needs a bed. I will not pretend the count on the chart is the same as the care you get at three a.m. when there is one nurse for eleven. I am writing this so the record shows what was actually here."',
   },
   {
     id: "SEL-DOC-025",
@@ -447,7 +447,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: CERA supply distribution; PPE shortages)"),
       src("section 3 (canon: waterways blockaded)"),
     ],
-    body: 'Cargo manifest, Port of Newark, page three, annotated by W. Pryce. "Entered: 120 pallets of masks, 40 of gowns, 12 of gloves. Released: 60 pallets. Held: the rest, pending inspection. The inspector has no appointment and the dock has no room. The numbers go in the margin because the form has no line for waiting. Two refrigerated containers are running on generator. Fuel: eight hours. If the generator goes, the vaccine inside is the least of it."',
+    body: 'Cargo manifest, Port of Newark, page three, margin notes by W. Pryce. "Entered: 120 pallets of masks, 40 of gowns, 12 of gloves. Released: 60 pallets. Held: the rest, waiting on inspection. Inspector has no appointment, the dock has no room, the numbers go in the margin because the form has no line for waiting. Two reefers running on generator. Fuel: eight hours. If the generator dies, the vaccine inside is the least of what is in there. I wrote that for whoever finds this. I did not want it to be just a number on a form."',
   },
   {
     id: "SEL-ANL-026",
@@ -463,7 +463,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
       src("section 4 (canon: the outbreak spreads worldwide)"),
       src("section 1 (canon: seven-day incubation and travel)"),
     ],
-    body: "The export ledger is now longer than the New York ledger and less reliable. Evidence: high that cases are appearing on every continent, moderate that each is a separate introduction. The travel patterns fit a common source better than multiple ones, but the sequence data is too thin to prove it. No data on how many countries have stopped reporting and how many never started. The desk is unsure of the true global count and confident of the direction. Brief the numbers as a floor, because a floor is the only number that cannot be wrong upward.",
+    body: "The export ledger now runs longer than New York's own and is less reliable. Cases confirmed on every continent, high confidence. Each cluster likely a separate introduction, moderate. Travel data fit one source better than many, but sequence coverage sits under 200 samples worldwide. Too thin to call. What is unknown: how many of the 194 reporting nations have stopped submitting weekly tallies, and how many never started. The true global count stays unknown. Direction does not. Brief the numbers as a floor. A floor is the only figure that cannot be wrong upward.",
   },
   {
     id: "SEL-DOC-027",
@@ -479,7 +479,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
       src("section 3 (canon: quarantine friction at checkpoints)"),
       src("section 6 (canon: National Guard lockdown)"),
     ],
-    body: 'ECHO fragment, Queens checkpoint. "They have the barrier across the avenue and a line of cars that is not moving. A woman is out of her car with a child on her hip and she is asking the officer to let her through because the child has a fever and the hospital is on the other side. He is saying he cannot. She is saying her other child is at home alone. He is saying he cannot. I have been here forty minutes and I have heard the same words maybe twenty times. Nobody is shouting. That is the thing."',
+    body: "Barrier across the avenue, line of cars not moving. Woman out of her car, kid on her hip, talking to the officer. Child's got a fever, hospital's on the far side. He says he can't. She says the other kid is home alone. He says he can't. Forty minutes I've stood here and heard that sentence maybe twenty times. Nobody's shouting. That's what gets me. The quiet. The way everybody just... stands in their cars and waits and the line doesn't move and the sirens out there sound farther away every minute.",
   },
   {
     id: "SEL-DOC-028",
@@ -495,6 +495,6 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
       src("section 4 (canon: hospitals overwhelmed; deaths before the count)"),
       src("section 6 (canon: JTF and hospital administration)"),
     ],
-    body: 'Admissions tally, clerical desk, one page, W. Pryce. "06:00 to 14:00. Admitted: 96. Discharged: 11. Expired: 9. Left without being seen: 47. The last line is the one the administrator asked me to stop keeping. I am keeping it. Of the 47, twelve were noted as difficulty breathing and one was a child. The tally does not record names, only numbers, because names are in the other system and the other system is down."',
+    body: "06:00 to 14:00. Admitted: 96. Discharged: 11. Expired: 9. Left without being seen: 47. Last line's the one the administrator told me to stop keeping. Keeping it. Twelve of the 47 noted for difficulty breathing. One's a child. No names on this page, only numbers. Names are in the other system, and the other system's down. Ninety-six in, eleven out, nine gone, forty-seven who walked in and walked out and nobody looked at them.",
   },
 ];

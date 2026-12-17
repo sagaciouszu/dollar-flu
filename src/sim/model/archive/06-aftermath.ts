@@ -26,7 +26,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       ),
       src("section 8 (canon: by Division 2 the virus has mostly burned out)"),
     ],
-    body: "Active transmission is declining across most regions, evidence moderate. New detections are below the replacement threshold in most of the reporting world, and the city's curve has fallen for four weeks. Two explanations fit the data. Susceptible depletion is the strong one: serology and the death toll both describe a population that has already met the virus. Programmed burnout is the weak one: the lore suggests Amherst designed a fade, but no sequence or record proves a timer. No data on whether the decline is eradication or a trough, and what survives in animal or surface reservoirs. The desk is moderately sure of the direction and unsure of the cause. Certify neither, and keep sampling.",
+    body: "Cases are dropping in every zone that still files a report. The city line has held below replacement for four consecutive weeks. Two readings fit. The plain one: the susceptible pool is nearly empty, and the serology surveys and the body count both say the same thing. The other: the virus was engineered to burn hot and fast, and Amherst set the clock. Nothing in the recovered sequence or in the paper trail shows a clock. What is unknown: whether this is the end of the curve or a dip before the next wave, and what the virus is still doing in the rats, in the water, on the surfaces nobody disinfects anymore. Direction: fairly confident. Cause: no confidence at all. Certify neither. Keep the swab teams running and file the results even when the number is zero.",
   },
   {
     id: "AFT-DOC-002",
@@ -51,7 +51,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 8 (later canon: seasons, manhunts, a long war after the acute phase)"),
       src("section 4 (wiki survivor texture; diary voice extrapolated)"),
     ],
-    body: 'Diary fragment, later period, author unidentified, handwriting steadier than the early pages. "The emergency ended the way a song ends when the singer forgets the words. Nobody announced it; we just stopped. The checkpoints became furniture. The masks went into pockets and came out like handkerchiefs, for dust, for grief, for the smell of the river in summer. Then the boards went up again with new names and new photographs, and everyone pretended surprise at the exact shape of their own memory. We are not survivors. We are people who have not finished being tested, practising in between examinations."',
+    body: "The hand steadies on these pages, the last ones before the book runs out. Nobody told us the emergency was over. It just stopped being announced, and the checkpoints became furniture, the kind you stop seeing until you bump into them. We kept the masks in our pockets for dust, for funerals, for the river smell in July. Then the boards went up again, new names, new photographs, and everyone stood in front of them pretending to be shocked at how much they had forgotten.\n\nI do not call myself a survivor. I am a person with an appointment on Thursday, a test before it and another after. That is the whole shape of the thing now. Practice between exams.",
   },
   {
     id: "AFT-ANL-003",
@@ -77,7 +77,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
         "section 6 (canon: Directive 51 activation of the SHD; legal sequence beyond canon is inference)",
       ),
     ],
-    body: "Every authority operating after the acute phase inherits a Directive 51-shaped hole in its paperwork. The documented record is thin and must stay thin: President Waller ordered the seal, invoked the directive, and died in January, officially cardiac arrest, rumoured viral. What followed is reconstruction, not record: succession, judicial tolerance, the boundary between emergency order and statute. This assessment therefore hedges where the archive usually cannot: legality here is a decay function, not a verdict. No data on which orders a court would still recognise. The desk is not confident, and less so with every year the emergency powers remain unretired.",
+    body: "Every authority still running sits in a gap left by Directive 51. The record is thin, and the record is meant to stay thin. President Waller sealed it, invoked the directive, and was dead by January. The certificate lists cardiac arrest. The street says the virus did it. What comes after is reconstruction, not record: the succession question, the courts deciding how much to tolerate, the line between an emergency order and a statute redrawn by whoever holds the pen.\n\nLegality is decaying, not settled. Unknown: which of the standing orders a court would recognise if asked, and how many more will be signed before anyone asks. Confidence: low, and lower every year the emergency powers go unretired.",
   },
   {
     id: "AFT-DOC-004",
@@ -94,7 +94,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       ),
       src("section 3 (quarantine friction at borough checkpoints)"),
     ],
-    body: 'Handwritten notice, photographed at a checkpoint in the outer boroughs. "They raised the barriers again on Tuesday, so we raised the tents on Wednesday. Nobody here hates the sick. We bury our own and we count them. We hate being counted as the problem by people who left before the counting started. The curfew took the night shift, the closures took the rent, and now the forms want a signature in triplicate. Burn the forms or read them. We will be standing here either way, and we are done apologising for the noise."',
+    body: "Barriers went back up Tuesday, so the tents followed Wednesday. Nobody out here hates the sick. We bury our own. We do the counting. What we hate is being counted as the problem by people who left before the first wave hit. The curfew took the night shift. The closures took the rent. Now the forms want three signatures and a stamp, and the person at the tent does not care if you have a reason.\n\nRead them or burn them. We are right here either way, and we are done apologising for the noise.",
   },
   {
     id: "AFT-ANL-005",
@@ -120,7 +120,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       ),
       src("section 2 (canon: existing smallpox vaccines ineffective against the chimera)"),
     ],
-    body: "The recall notice reaches a population that queued for blocks: doses withdrawn from every site, lot numbers read aloud on the evening bulletins. The recall does more damage than the readout. Within days the rumours are that the vaccine caused the cases, that the trial was designed to fail, and that the doses were never vaccine at all. Attendance at every medical intervention collapses, vaccination included, and protests outside the sites turn into protests against them. No data on how much of the drop is the rumour and how much is a rational response to a product that did not work. The desk is moderately confident. Publish the null result in full, and do not ask this population to trust a second campaign on the strength of the same assurances.",
+    body: "The city queued for blocks to get the dose, and the recall hit on the evening bulletin, lot numbers read out like a weather warning. The recall does more damage than the result it reports. Within one week the story hardens: the shot caused it, the trial was rigged, the vials were empty from the start. Attendance falls across the board, every walk-in, every phone call. The queue outside the clinic becomes a queue facing it.\n\nUnknown: how much of that fall is rumour, and how much is the public being right about a product that did not do what was promised. Confidence: moderate. Publish the null result in full, with the trial arms and the sample sizes. This city should not be asked to trust a second campaign on the same assurances.",
   },
   {
     id: "AFT-DOC-006",
@@ -137,7 +137,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: CERA field clinics and supply distribution under JTF command)"),
       src("section 8 (later canon: checkpoints became furniture; the long war continues)"),
     ],
-    body: 'CERA field memorandum, Farley consolidation period, distributed to team leads. "Effective immediately: answer questions with numbers where numbers exist and with the word unknown where they do not. Do not repeat a rumour to deny it. Do not promise a date you have not been given. Do not identify a body before the family has been notified, and do not use the word stable for a patient who is not. The population is keeping score. Every correction we make will be compared to what we said first, so say less and say it carefully."',
+    body: 'Team leads, Farley, this is effective now. If the desk hands you a number, put the number on the board. If it does not, you write "unknown" and you stop. Do not repeat a rumour to kill it; the line remembers the rumour, not the correction. Do not promise a date that nobody in this building handed you. Do not stamp a chart "stable" when the alarms are going off. People outside are counting every word we say, and the second you fix something, they hold the first version against you. So say less. Say it plain. Say it the same way on the second pass.\n\nIf you do not know, the whole sentence is "we do not know yet." That is not a failure. That is the job right now.',
   },
   {
     id: "AFT-DOC-007",
@@ -153,7 +153,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 3 (quarantine friction at borough checkpoints)"),
       src("section 8 (later canon: checkpoints became furniture; the long war continues)"),
     ],
-    body: 'Photocopied note, found in the duty log. "You had three orders drafted by Tuesday and you issued none. We watched the checkpoints go unmanned and we watched the depot empty. I am not writing to blame the desk; I am writing because the men who stood down were told a decision was coming. It did not come. The crowd is not a weather event. It is a question, repeated, and the answer it keeps getting is silence. If this reaches the next shift: the cost of waiting is not zero. It is paid by someone, and it is usually not the person who waited."',
+    body: "Three orders sat in the draft pile all Tuesday. Not one of them went out. We watched the last two checkpoints go quiet and the depot get emptied, and nobody on the floor could tell us who had called the stand-down. They had been told a decision was coming. It did not come. The crowd out front is not a weather system. It is a question nobody answers, asked again and again until the glass starts to shake. To whoever picks up this log next: waiting is not free. Somebody pays for it, and it is almost never the person still sitting at the desk.",
   },
   {
     id: "AFT-ANL-008",
@@ -171,7 +171,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 3 (quarantine friction and unrest in the sealed city)"),
       src("section 8 (later canon: checkpoints became furniture; the long war continues)"),
     ],
-    body: "Civil order is reported as one index, not a mood. Four bands: calm, watch, protest, riot. The index weights accumulated strain and distrust of government most heavily, adds case density, and subtracts for troops on the street. That last term is the one to read carefully. A deployment lowers the index without lowering the cause; the strain and distrust it creates return through the other terms, usually after the troops are thanked. Band edges are administrative, not natural. A city does not become a riot at a number. The number is how we agree to see it.",
+    body: "The composite score we use to track civil order is a useful fiction. The scale has four bands: calm, watch, protest, riot. Weighing: strain and public distrust of the authorities carry the largest coefficient, confirmed case density is added, and the number of armed units on the street is subtracted. Read that last term carefully. A deployment drops the index and leaves the underlying cause untouched; strain and distrust return through the other terms, typically after the units have been publicly thanked. Band boundaries are administrative, not natural. No city crosses a fixed threshold and tips into riot. The score is how we agree to see the situation. Unknown: how much of the recent shift in the index is attributable to new cases versus street-level unrest. Confidence: moderate on band placement, low on individual term weights.",
   },
   {
     id: "AFT-ANL-009",
@@ -196,7 +196,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
     },
     related: ["AFT-ANL-001", "SEL-ANL-001"],
     sources: [src("section 3 (transmission)"), src("section 9 (the sim's canon preset)")],
-    body: "The reproduction number is a ratio, not a property. Rt is the average secondary infections per case at this moment, and it moves with the susceptible share, with behaviour, and with the measures in force. The same virus can read 3.0 in a crowded borough and 0.7 under a lockdown. The desk is at best moderately confident of the estimate: the denominator is modelled, the reporting delay is nine days, and the serology prior is a month old. Read the direction across three weeks, never a single day. The number is a compass, not a verdict.",
+    body: "Rt is a ratio, not a fixed property of the virus. It represents the average number of secondary cases generated by one infected individual right now. It shifts with the fraction of the population still susceptible, with behavioural changes, and with whatever control measures remain in force. The same circulating strain can produce an Rt of 3.0 cases-per-case in a densely populated borough and an Rt of 0.7 cases-per-case under full lockdown. Any single point estimate carries at best moderate confidence: the susceptible denominator is modelled, case reporting lags by approximately 9 days, and the serology prior used for calibration is one month out of date. Track the direction of change over a rolling 3-week window rather than reading any single daily value. Unknown: the true uncertainty band on the current estimate; the model output does not report it. Think of Rt as a compass heading, not a destination.",
   },
   {
     id: "AFT-ANL-010",
@@ -219,7 +219,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 2 (strain and virology)"),
       "Research: seroprevalence sampling and adjustment",
     ],
-    body: 'Serology summary, borough sample, week 30. Samples: 4,120. Seropositive: 9.8 percent, confidence interval 8.9 to 10.7. Vaccinated and excluded: 1,240. The sample is blood donors, who are healthier than the city and younger than its dead. The borough spread is threefold, from 4.1 percent in Staten Island to 12.6 in the Bronx. A note from the lab: "The sample over-represents people well enough to donate. The true figure is higher and we cannot say how much." Use the borough ordering, not the level.',
+    body: 'The week-30 borough serology sample returned 4,120 total specimens. Seropositive rate: 9.8 percent, 95 percent confidence interval 8.9 to 10.7 percent. Specimens flagged for prior vaccination: 1,240. The blood-donor pool skews healthier and younger than the general population, and younger still than the city\'s dead. Treat the point estimate as a floor, not a ceiling. Borough-to-borough spread runs roughly threefold: 4.1 percent on Staten Island up to 12.6 percent in the Bronx. Lab annotation, quoted: "The sample over-represents individuals well enough to donate blood. The true prevalence is higher. By how much is unknown." The relative ordering across boroughs is reliable. The absolute level is not. Unknown: the correction factor for donor-selection bias; no published adjustment exists for this population.',
   },
   {
     id: "AFT-DOC-011",
@@ -234,7 +234,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 6 (response and cure)"),
       "Research: emergency staff burnout and overtime surveys",
     ],
-    body: 'Strain ledger, night shift, week 12. Overtime hours: 1,940. Staff out: 88. Resignations: 14. Needlesticks: 3. Assaults: 2. The ledger is compiled by a nurse manager who has stopped signing her name. Under other she has written: "The curfew is the only thing keeping the waiting room half empty, and the waiting room is the only thing keeping people alive." The county compiles the same numbers as a workforce report. The workforce report has a chart. The ledger has the sentence.',
+    body: 'Overtime is at 1,940 hours by week 12 and it keeps climbing. Eighty eight staff out on the floor. Fourteen resignations this month. Three needlesticks, two assaults on the charge nurse. The woman who keeps this book stopped signing it three shifts ago. At the bottom, in blue pen, the letters getting smaller each time: "The curfew is the only thing keeping the waiting room half empty, and the waiting room is the only thing keeping people alive." The county took those numbers and made a chart. Clean chart, labeled axes, the works. This page has one sentence. The chart does not say it.',
   },
   {
     id: "AFT-DOC-012",
@@ -249,7 +249,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 6 (essential workers and the response)"),
       "Research: transit worker safety and union bargaining during epidemics",
     ],
-    body: 'Resolution of the transit local, adopted at a members\' meeting in a parking lot because the hall had no power. "The subway runs at 60 percent because we run it. Our demands are three: two masks per shift, a testing site at every depot, and a seat at the table where the orders are written. The agency has answered none. We are not asking to stop work. We are asking to be told what we are working in. Members who wish to be reassigned to the morgue crews may volunteer." Vote: 1,204 for, 89 against.',
+    body: 'The vote happened in a parking lot at the 18th street garage because the union hall had no power and had not for six days. Someone put a folding table on the hood of a cab and read it out loud. "The subway runs at 60 percent because we run it. Our demands: two masks a shift, a testing site at every depot, and a seat at the table where the orders get written. The agency has answered none of them. We are not asking to stop work. We are asking to be told what we are working in. Anyone who wants to run the morgue crews can volunteer and we will protect them."\n\nCarried 1,204 to 89. The eighty nine who voted no were not against the demands. They were against the volunteer line. The vote still passed. The cab driver who held the table up walked away and did not come back to work.',
   },
   {
     id: "AFT-DOC-013",
@@ -264,7 +264,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 4 (isolation and contact tracing)"),
       "Research: 311 systems and mutual aid in outbreaks",
     ],
-    body: '311 call log, one entry, quoted in full. "Caller reports a family on the third floor with a sick child, no answer at the door. Caller declines to give a name. Caller says the family is not refusing, the father works nights and the mother does not speak English. Caller says there is a list in the lobby of people who are alone and that she is on it. Caller asks for a doctor and not for a guard. Caller says the building has 62 people in it and the door has one key." Disposition: forwarded.',
+    body: 'One 311 call, quoted in full because it is the only thing in the file. "Caller reports a family on the third floor, sick child, nobody at the door. Caller will not give a name. Caller says it is not refusal: the father works nights at the plant, the mother does not speak English well enough to take a number. Caller says there is a list in the lobby, people who live alone, and her name is on it. Caller asks for a doctor, not a guard. Caller says sixty two people in the building and one key to the front door, and the child is the youngest."\n\nDisposition: forwarded to health, not police. The call took four minutes. The caller did not hang up.',
   },
   {
     id: "AFT-DOC-014",
@@ -276,7 +276,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
     unlocks: { eventIds: ["ration-line", "pharmacy-shutter"] },
     related: ["SEL-DOC-010", "AFT-DOC-013"],
     sources: [src("section 6 (civic response and supply; ration-point texture is extrapolated)")],
-    body: 'Distribution point log, Bronx, one page, pencil. "Truck late 40 minutes. Rice, no oil. 212 cards punched for 180 households; 61 people turned away with the wrong borough on the card. The woman who said there were six and had four punches did not argue. The man from the other borough came back to the end of the line and waited anyway. Children under five get one extra ration, which is a rule I did not make and cannot explain. If you are reading this at the next point, the line starts at 149th and it starts early. Bring water. The people who need it most cannot stand that long."',
+    body: 'One page of pencil at the Fordham distribution point. "Truck is forty minutes late and running. Rice, no oil. Two hundred twelve cards punched for one hundred eighty households. Sixty one people turned away because the card named the wrong borough. The woman who said she had six and showed four punches did not argue. She just held the paper up and let me look. The man from the other borough went to the back of the line and waited anyway. I did not make him. Children under five get an extra ration. That is not my rule and I cannot explain it to the parents who ask. Note to the next point: the line starts at 149th and it starts early, before the buses run. Bring water. The ones who need it most cannot stand that long in the cold."',
   },
   {
     id: "AFT-ANL-015",
@@ -294,7 +294,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       "Research: emergency staff burnout and attrition",
       src("section 6 (canon: health workers and the response)"),
     ],
-    body: "The people who leave are predictable, and the system is acting as if they are not. Staff illness, overtime and deaths per shift predict attrition, evidence high, and the vacancy rate is probably worse than the survey says. Hospitals report vacancies in licensed staff. They do not report the people who stayed and stopped sleeping. No data on how many will come back when this ends, or whether the system will notice the ones who do not. The desk is moderately confident. Measure absences and resignations weekly, and stop asking the staff who remain to describe their exhaustion in a wellness survey.",
+    body: "Attrition in the clinical workforce follows a measurable curve, and the system keeps acting as if the curve is flat. Illness per shift, overtime hours, and confirmed deaths on staff predict departure with high confidence. The true vacancy rate is worse than the quarterly survey shows because the survey counts empty licensed posts and not the people who remain and have stopped sleeping. Unknown: the return rate once conditions stabilize, and whether anyone will identify the staff who do not come back. Confidence: moderate. Recommendation: measure absences and resignations on a weekly cadence with unit counts in hours and staff. Stop asking remaining staff to self-report exhaustion on a wellness survey; the instrument is invalid under these conditions.",
   },
   {
     id: "AFT-DOC-016",
@@ -310,7 +310,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 8 (later canon: pirate radio and the long war)"),
       src("section 6 (canon: communications degraded)"),
     ],
-    body: 'Radio transcript, pirate broadcast, final transmission, Rick Valassi. "I have been on this frequency since the first week and I am going quiet because the generator is out of fuel and my voice is out of arguments. Before I go: the city is not dead. I have walked it. The checkpoints are furniture and the market on the corner is selling something. Whoever comes after me, keep the names. The numbers belong to the people who write the reports. The names belong to us. This is Valassi, signing off from somewhere you can no longer find me."',
+    body: "Generator's almost dead and so am I, so this is the last one I'm putting on the air. I walked from the river up to 59th this morning. A guy was selling batteries off his trunk, a woman was sweeping her stoop like nobody had told her to stop. The checkpoints are just sitting there now. No one's manning them, no one's tearing them down. They're wood and tape and old coffee cups. If you're hearing this, write down who you know. Say the names out loud in your head. The numbers, someone in a warm office is going to keep counting those. But the names are ours. Write them down before you forget. Valassi, off the air.",
   },
   {
     id: "AFT-DOC-017",
@@ -326,7 +326,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 2 (canon: strain and drift)"),
       "Research: seroprevalence sampling and adjustment",
     ],
-    body: 'Serology lab note. "The summary is unadjusted. Corrected for test sensitivity, the estimate is 11.2 percent. The sample is blood donors, which means it is younger and healthier than the city and almost certainly an undercount. We are asked to say whether this is herd immunity. It is not. It is a picture of who donated. The borough difference is not biology, it is who has a car and a day off. This note exists because the number will be quoted without me."',
+    body: "The summary went out wrong. Corrected for test sensitivity, the real number is 11.2 percent. Donors are younger and healthier than the rest of the city, so this is probably an undercount. We keep getting asked if it means herd immunity. It does not. It is a picture of who walked into a donation center with a car and a day off. The borough gap is not biology. I am writing this down because the number will get quoted without me in the room.",
   },
   {
     id: "AFT-ANL-018",
@@ -342,7 +342,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 2 (canon: drift and immunity)"),
       "Research: reinfection and waning immunity",
     ],
-    body: "The immunity question is open and this file should leave it open. Infection appears to protect for months; whether it protects for a year, and against the drift, is not known. Reinfection is reported rarely, which could mean rare or unrecorded. The declining curve could be susceptible depletion or viral burnout, and the serology so far can support either. What would settle it is blood from people who are no longer being tested, which is an argument for keeping the sampling running after the hospitals empty.",
+    body: "The question of whether a single infection confers durable protection remains unresolved. Observed protection appears to persist for a minimum of 4 months based on the available cohort. Whether that window extends to 12 months, or whether antigenic drift in the circulating strain would negate it, is unknown. Reinfection cases are underreported, which is consistent with either genuine rarity or the absence of systematic follow-up. The declining incidence curve is compatible with two models: susceptible pool depletion and pathogen attenuation. Serology data to date supports both. The discriminating dataset would be serum from the cohort that fell out of testing 3 to 6 months ago. That is the stated rationale for maintaining the sampling protocol beyond the acute hospital phase.",
   },
   {
     id: "AFT-DOC-019",
@@ -358,7 +358,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 8 (later canon: checkpoints became furniture)"),
       src("section 3 (quarantine friction)"),
     ],
-    body: 'Checkpoint ledger, month three. "Vehicles passed: 41,200. Vehicles turned: 310. Arrests: 9. Medical passes issued: 1,140. Complaints filed: 62. Complaints answered: 3. The barrier was repainted in April. A child\'s birthday party crossed at the bridge with a cake and was waved through after the cake was inspected. The officer\'s note says the cake was fine. The ledger is kept because the orders require it and the orders no longer say what the checkpoint is for." The final entry: "Request guidance."',
+    body: "41,200 vehicles through. 310 turned back. 9 arrests. 1,140 medical passes issued. 62 complaints filed, 3 answered. Barrier got a fresh coat of paint in April. A birthday party made it across the bridge with a whole cake, and after someone checked it we waved them through. Note at the bottom of the page: cake was fine. We keep filling this in because the orders say to. The orders stopped explaining what the checkpoint is for somewhere in month two. Last entry in the book: Request guidance.",
   },
   {
     id: "AFT-DOC-020",
@@ -374,7 +374,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: health workers and the response)"),
       "Research: clinical staff attrition",
     ],
-    body: 'Exit interview, A. Okafor, RN, eleven years of service. "Why am I leaving? Because I have been on nights for a year and the hospital still calls it temporary. Because the unit lost four nurses and replaced two. Because I can do the dying and I cannot do the meetings. What would bring me back? A number. Tell me how many are coming and staff for that number instead of for the budget. I am not burned out. I am angry, and angry is a thing you can fix. The form does not have a box for angry, so I wrote it here."',
+    body: "Why am I leaving? A year of nights and they still call it temporary. The unit lost four nurses and brought in two. I can do the dying. I cannot do the meetings. What would bring me back? A number. Tell me how many are coming and staff for that number, not for the budget line. I am not burned out. I am angry, and angry is something you can actually fix. The form has no box for angry, so I am putting it right here.",
   },
   {
     id: "AFT-DOC-021",
@@ -389,7 +389,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
     flavour: true,
     related: ["COL-DOC-017", "AFT-DOC-030"],
     sources: ["Research: public records retention", src("section 6 (canon: SHD archive function)")],
-    body: 'Records disposition memo, W. Pryce. "Retention schedule under emergency rule: death certificates, permanent. Quarantine orders, permanent. Checkpoint logs, seven years. Vaccination records, permanent. Internal emails, ninety days unless litigation hold. I am noting for whoever inherits this desk that the ninety-day rule will destroy more of the record than the fire did. I have filed a hold on the vaccine correspondence. The hold is one page and the correspondence is fourteen boxes. The boxes are in the basement and the basement flooded."',
+    body: "Death certificates, permanent. Quarantine orders, permanent. Checkpoint logs, seven years. Vaccination records, permanent. Internal email, ninety days unless there is a litigation hold. For whoever picks this up after me: the ninety-day rule will eat more of the record than the fire already did. I filed a hold on the vaccine correspondence. The hold is one page. The correspondence is fourteen boxes. The boxes are in the basement. The basement is under water. I am putting this in writing so someone knows where it is and who is responsible. I am putting it in writing so someone gets angry.",
   },
   {
     id: "AFT-DOC-022",
@@ -407,7 +407,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 7 (legal authority and emergency powers)"),
       "Research: judicial review of emergency orders",
     ],
-    body: "Opinion, Southern District, the long docket, excerpt. \"The emergency that justified these orders has receded and the orders have not. The court does not hold that the agency acted in bad faith. It holds that the agency has not shown why the curfew, the checkpoint and the detention authority should outlast the epidemic that produced them. The government's position is that the emergency continues. The government's evidence is that the emergency may continue. That is not the same sentence. The orders are vacated in sixty days absent a new showing.\" A notice of appeal is filed the same afternoon.",
+    body: "The court rules this afternoon, long docket: the emergency that brought these orders in has cooled off. The orders have not. No bad faith found. The agency has not shown why the curfew, the checkpoints, and the detention authority should outlive the epidemic that made them. The government says the emergency continues. The government's own numbers say it may continue. Those are two different sentences. The orders are vacated in sixty days unless the agency makes a new showing. Notice of appeal filed the same afternoon, before the courtroom was cleared.",
   },
   {
     id: "AFT-ANL-023",
@@ -423,7 +423,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: SHD archive and ISAC)"),
       src("section 7 (canon: Directive 51 and its records)"),
     ],
-    body: "The archive is now large enough to mislead by its own completeness. Evidence: high that the documents have gaps, high that the gaps cluster around the release and the countermeasure decisions, moderate that the clustering is concealment rather than chaos. The desk can name what is missing: the release record, the procurement chain, and the order that authorised the vaulting. No data on who held those papers and whether they still exist. The desk is not confident. Keep the archive open and keep the missing list in it. A file that admits its holes is worth more than a file that reads whole.",
+    body: "The file set now misleads because it is complete. Gaps are well evidenced, and they cluster around two windows: the release and the countermeasure decisions. Whether the clustering is concealment or plain chaos is not settled. The missing items can be named: the release record, the procurement chain, and the order that authorised the vaulting. Unknown: who held those papers, and whether they still exist. No count of pages, no count of boxes, no date of loss has been recovered for any of the three items. Confidence is low across all three. The archive should stay open. The missing list should sit inside it, not beside it. A file that names its holes is worth more than one that reads whole.",
   },
   {
     id: "AFT-DOC-024",
@@ -441,7 +441,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: schools and children in the response)"),
       src("section 8 (wiki survivor texture; the register is extrapolated)"),
     ],
-    body: 'Teacher\'s register, spring, Marisol Vega. "The school reopened for 214 of my 612. I have kept the register from the closed weeks in the back of the book, and I have started a second list for the ones who did not come back and a third for the ones who did. The district wants one number. I am giving them one number. I am keeping the three lists. The boy whose grandmother died came back and he is quiet and he draws masks on everything. I am not going to correct the drawings. Attendance: 214 present, 398 absent, 1 returned from the hospital."',
+    body: "The school reopened with 214 out of 612. I kept the closed weeks taped to the back of the register, all of them, because someone needs to know how long it was dark. Then I started a second list for the kids who never came back and a third for the ones who did. The district wants one number on the form. They can have the one number. I am keeping all three lists. The boy whose grandmother died in December came back. He sits in the back. He draws masks on everything, on his books, on his desk, on his own hand. I am not correcting the drawings. Attendance: 214 present (1 back from the hospital), 398 absent.",
   },
   {
     id: "AFT-DOC-025",
@@ -457,7 +457,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 8 (later canon: memorial and survivor networks)"),
       src("section 4 (canon: mass mortality)"),
     ],
-    body: 'ECHO fragment, the wall outside a hospital. "It is a wall of photographs and it is not official and nobody is in charge of it. Some have names and some have dates and some have only a unit number. A woman is standing in front of one photo and she has been there for twenty minutes. Another woman is taping up a new one and asking if anyone has a marker. A man in a guard uniform comes to move the crowd along and then he stops and reads the wall and he takes off his cap. Nobody says anything. It is the quietest place in the city."',
+    body: "It is photographs, floor to ceiling, and no one is in charge. Not official. Nobody put it up. Some have names written under them. Some have dates. Some have just a unit number, like 412-C. A woman has been standing in front of one for twenty minutes and she is not crying, she is just standing there. A man is taping up a new one and calling out, does anyone have a marker, a black marker. A guard comes to move the line along and stops and reads the wall and takes his cap off and holds it in front of his face. Nobody talks. It is the quietest place in the whole city, and you can hear the tape stretching.",
   },
   {
     id: "AFT-ANL-026",
@@ -470,7 +470,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
     flavour: true,
     related: ["AFT-ANL-018", "BNK-ANL-003"],
     sources: [src("section 2 (canon: rapid genetic drift)"), "Research: variant surveillance"],
-    body: "Reports of a second strain are unconfirmed and the archive should not close them. Evidence: low, from two laboratories and one clinical observation that the rash differs in a handful of cases. The drift the chimera shows in every sequence could produce a variant without a new release. No data on whether the reports are a new lineage, a sequencing artifact, or the same virus in a different host. The desk is not confident. Keep sampling and keep the word unconfirmed in front of every mention. The outbreak burned out once. A virus that drifted once can drift again.",
+    body: "Reports of a second strain remain unconfirmed; the archive will not close them on the strength of 2 laboratory observations and 1 clinician noting a different rash pattern in a small case cohort. The drift already visible across every sequenced isolate could spawn a variant with no new release event. Unknown: whether this signals a new lineage, a sequencing artifact, or the same virus expressing differently in a different host population. Confidence is low across all 3 readings. Protocol: keep sampling, keep the word unconfirmed attached to every downstream reference. The first wave peaked and fell. The sequences have not stopped drifting. That is the only solid fact in the file.",
   },
   {
     id: "AFT-DOC-027",
@@ -488,7 +488,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 8 (later canon: the long war and its communications)"),
       src("section 6 (canon: degraded communications)"),
     ],
-    body: 'Radio log, emergency band, last page. "18:00, no traffic. 18:30, a station in New Jersey reading weather. 19:00, a call from a ferry, no distress, just a man asking if anyone is alive on the other frequency. Operator answered yes. 19:10, the man said good and signed off. 20:00, the pirate frequency is silent. 21:00, nothing. 22:00, nothing." The operator\'s note at the bottom of the page: "I kept the log open for six months and tonight there was nothing to log. I am closing the book."',
+    body: "No traffic at 18:00. 18:30, some station in New Jersey reading the weather, like it is a normal Tuesday. 19:00, a call comes in from a ferry. Not a distress call. A man, just asking if anyone is alive on the other channel. The op said yes. 19:10, the man said, 'Okay. Good.' And signed off. 20:00, the pirate band goes quiet. 21:00, nothing. 22:00, nothing.\n\nPenciled at the bottom: 'Months with this log open and tonight there was nothing to write. I am closing the book. If you pick it up, start where I stopped. I don't know if there is a next page.'",
   },
   {
     id: "AFT-DOC-028",
@@ -501,7 +501,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
     flavour: true,
     related: ["COL-DOC-012", "AFT-DOC-025"],
     sources: [src("section 4 (canon: mass mortality)"), "Research: mass fatality demobilisation"],
-    body: 'Notice, morgue closure. "The temporary mortuary at First Avenue will close on the fifteenth. Families with unclaimed decedents should contact the office before that date. Identification services remain available by appointment. The city thanks the volunteers who served alongside the medical examiner\'s staff. The trailers will be decontaminated and returned." At the bottom, in pencil: "We ran out of numbers before we ran out of names. The last four came in together and we could only identify one. If you are reading this and you are waiting, call. The office is still open."',
+    body: "The temporary mortuary on First Avenue is shutting down on the 15th. If you are a family and you have someone we have not handed back, call the office before the 15th. Identification is still available by appointment. The city is grateful to the volunteers who stood next to the medical examiner's staff through all of this. The trailers will be decontaminated and sent back to wherever they came from.\n\nPenciled on the back, smaller handwriting: 'We ran out of numbers before we ran out of names. The last four came in together and we could only identify one. If you are reading this and you are waiting for a call, the office is still open. Come in. We will sit with you while you wait.'",
   },
   {
     id: "AFT-ANL-029",
@@ -517,7 +517,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: the SHD archive)"),
       src("section 7 (canon: Directive 51 and the open record)"),
     ],
-    body: "This archive cannot say who released the agent, why the countermeasure failed, or whether the transmission decline is the virus burning out or the population running out of susceptibles. Evidence: high that the documents exist for some of it, low that they are in SHD custody. The record is an archive of conflicting documents and not a verdict. What it can say is that the institutions were thin, the warnings were early, and the decisions were made by people at desks. The desk is confident of the last. Leave the questions open in the file rather than closing them with a guess.",
+    body: "The archive cannot say who released the agent on Black Friday. It cannot say why the currency countermeasure failed to contain the 7-day incubation window before transmission had already seeded every borough. It cannot say whether the current decline reflects the virus burning out or the susceptible population simply running thin. Documents that would answer any of this probably exist; their location is unknown, and the likelihood that they sit in SHD custody is low. What this archive holds is a set of conflicting papers, not a verdict. What can be stated with confidence: the institutions were under-resourced, the warnings issued in November preceded the collapse by weeks, and the decisions that followed were made by people at desks, not in the field. Leave the open questions in the file. Do not close them with a guess.",
   },
   {
     id: "AFT-DOC-030",
@@ -533,7 +533,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: SHD watch and archive)"),
       src("section 8 (later canon: the long war continues)"),
     ],
-    body: 'Letter from the watch desk, unsigned, left in the duty binder. "If you are reading this, the desk is yours now. Everything in the archive is true or it is not, and you will not be able to tell which from here. Read the sources. Keep the dates. Do not tidy the contradictions. The one thing I would ask you not to do is resolve the story to make it easier to file. It was not easy. It was a city. I have kept the watch for four years and I am handing it to you with the log open and the coffee cold."',
+    body: "Unsigned, left in the duty binder by the cold coffee cup. 'If you are reading this, the desk is yours now. Everything in the archive is either true or it is not, and from where you are sitting you will not be able to tell the difference. Read the sources. Keep the dates where they fall. Do not tidy up the contradictions to make the file look clean. One thing, and I will only say it once: do not resolve the story just because it is easier to file. It was not a story. It was a city. I have been on the watch for four years and I am handing it over with the log still open and the coffee still cold in the cup. I am sorry it is like this. I am sorry you are here.'",
   },
   {
     id: "AFT-DOC-031",
@@ -546,7 +546,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
     flavour: true,
     related: ["AFT-DOC-014", "AFT-DOC-020"],
     sources: [src("section 6 (civic response and supply; the scene is extrapolated)")],
-    body: 'Distribution log, the last truck, Bronx, W. Pryce. "Truck arrived 11:40, two hours late. Rice 400 cases, oil 60, water 1,200 gallons. Cards punched 1,410. Households served 1,120. Turned away 290, wrong borough. The driver asked if this was the last one and I said I did not know and he said nobody knows, that is the problem. He left the truck and walked back. I am closing the log at 18:00. If the truck comes back, the pen is on the clipboard."',
+    body: "Truck came in 11:40, two hours late. Counted it: 400 cases rice, 60 gallons oil, 1,200 gallons water. Punched 1,410 cards. 1,120 households served. 290 turned away, wrong borough. Driver leaned on the cab, asked if this was the last one. Told him I did not know. He said nobody knows, that is the whole problem. Walked back, sat in the cab a minute, then pulled out. Pen down, log closed 18:00. If the next truck comes around, the pen is still on the clipboard.",
   },
   {
     id: "AFT-DOC-032",
@@ -562,7 +562,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: health workers and the response)"),
       src("section 8 (wiki survivor texture; the page is extrapolated)"),
     ],
-    body: 'Diary page, last entry, A. Okafor. "I went back to the ward today as a visitor. The nurse who met me was one I trained, and she was tired in the way I remember being tired. She asked if I missed it and I said no, and she laughed, and then she asked me what I thought about the new vaccine and I said I thought about it more than I wanted to. On the way out I passed the wall of photographs. Somebody had taped mine up. I took it down. I am not dead yet."',
+    body: "Went back to the ward as a visitor today. The nurse who met me was one I trained. She looked tired the way I remember being tired, that deep kind where you stop noticing. She asked if I missed it. I said no. She laughed, then asked what I thought of the new vaccine. Told her I thought about it more than I wanted to. On the way out I passed the wall of photographs. Somebody had taped mine up, slightly crooked. I took it down. Pinned it back inside my coat. I am not dead yet.",
   },
   {
     id: "AFT-ANL-033",
@@ -577,7 +577,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 8 (later canon: the long war continues)"),
       "Research: public health reporting under emergency conditions",
     ],
-    body: "The city moved its public count from daily to weekly on day 155, citing staffing, evidence high. The daily series ran 140 days with a known undercount: deaths at home coded to other causes, boroughs filing late, and one four-day gap in January that was never explained. The weekly total is more complete per report and less useful per day, and both of those are true at once. No data on the backlog line, which was promised with the first weekly report and did not appear. The desk is confident the count will be read as a trend rather than a total. Recommend publishing the backlog beside the total and refusing to smooth either.",
+    body: "The city shifted its public count from daily to weekly on day 155, citing staffing. The evidence for that is strong. The daily series ran 154 days and undercounted the entire run: deaths at home coded to other causes, boroughs filing late, and a 4-day gap in January that was never explained. A weekly total is more complete per report and less useful per day. Both things are true. Unknown: the backlog line, promised with the first weekly report and missing from it. Confidence: high that the count will be read as a trend, not a total. Recommendation: publish the backlog beside the total. Smooth neither.",
   },
   {
     id: "AFT-DOC-034",
@@ -592,7 +592,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 4 (canon: mutual aid and the neighbourhoods)"),
       "Inference: a volunteer roster after the surge of volunteers",
     ],
-    body: 'Roster, evening shift, week 23, kept in pencil on the kitchen wall.\n\nOn paper: 288 volunteers. At the door: 74 Monday, 61 Wednesday, 88 Friday. The Friday number includes a church group from Flatbush that comes once a month and counts as one.\n\nStayed from the first month: 9. Under that, in another hand: "Four of the nine have lost someone in this building. Do not ask them to talk about it on shift."\n\nMeals out: 1,140 Monday, 980 Wednesday, 1,210 Friday. The left oven is dead. The repair request was filed in April and the ticket says no access. The second oven was donated in June and the gas line has not been approved. The line is on the list at the borough office, page 6.',
+    body: 'Evening shift, week 23. Pencil on the kitchen wall.\n\n288 volunteers on paper. Through the door: 74 Monday, 61 Wednesday, 88 Friday. The Friday number is mostly the church group from Flatbush, comes once a month, counts as one.\n\nStill here from the first month: 9. Someone else wrote underneath, different ink: "Four of the nine have buried someone in this building. Do not ask them about it on shift."\n\nMeals out: 1,140 Monday, 980 Wednesday, 1,210 Friday. Left oven is dead. Repair request went in April. Ticket says no access. Second oven donated in June, gas line still not approved. It is on the list at the borough office, page 6. If you are from the borough office: page 6.',
   },
   {
     id: "AFT-DOC-035",
@@ -607,7 +607,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 4 (canon: mass mortality and the mortuary response)"),
       "Research: mass fatality demobilisation",
     ],
-    body: 'Trailer log, First Avenue, final week, kept by the technician on detail.\n\nSix trailers. Four returned to the vendor Sunday. One held for the hospital, one for the borough.\n\nReceived: 11 Monday, 6 Tuesday, 3 Wednesday, 0 Thursday. The 0 is the ward closures and the funeral homes taking again.\n\nNine unidentified remain. Their names are in the book, and the book goes to the medical examiner, not the trailer. A family that calls about a missing person is routed to the book.\n\nAt the bottom: "I have been on this detail since November. I am writing the last line because someone should. The next line is a signature and I do not want it to be mine."',
+    body: 'Final week at the First Avenue trailers. Six total. Four went back to the vendor Sunday. One held for the hospital, one for the borough.\n\nReceived: 11 Monday, 6 Tuesday, 3 Wednesday, 0 Thursday. The 0 means the ward closures, funeral homes taking them again.\n\nNine unidentified still here. Their names are in the book. The book goes to the medical examiner, not the trailer. A family calls about a missing person, they get routed to the book.\n\nAt the bottom, in the technician\'s hand: "I have been on this detail since November. I am writing the last line because somebody should. The next line is a signature and I do not want it to be mine."',
   },
   {
     id: "AFT-DOC-036",
@@ -622,7 +622,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 7 (canon: the courts and the emergency record)"),
       "Inference: a court operating from temporary chambers",
     ],
-    body: "Docket log, temporary chambers, 68th Street gym.\n\nCalendar: 212 petitions. Heard today: 9. The judges sit at folding tables and the reporter has a battery and no charger.\n\nThe mandate cases are consolidated and the quarantine cases are not. A consolidated case is one lawyer for many people. A quarantine case is one person and a name spelled two ways: the clerk's office has one of him and the hospital has the other.\n\nLast line, in the clerk's hand: \"We are telling people to come back Thursday. Thursday is already longer than today. If you are reading this and you have a case, come anyway.\"",
+    body: "Walk in off 68th Street and the first thing is the sound. Folding tables where the bench bar was, judges already seated, sleeves rolled up. The court reporter taps the battery on her desk and stares at it like it might bite.\n\nTwo hundred twelve petitions on the docket. Nine heard today. Mandate cases lumped, one lawyer for the whole pile. Quarantine cases separate, one name per sheet, spelled two ways between the clerk's office and the hospital. Both are him. Both are the same man.\n\nBottom of the log, clerk's handwriting, slanting: We keep telling people Thursday. Thursday is longer than today. If you are holding this and you have a case, come anyway. We will find you a chair.",
   },
   {
     id: "AFT-ANL-037",
@@ -637,7 +637,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 8 (later canon: the long war after the acute phase)"),
       "Research: emergency management transition to recovery",
     ],
-    body: "At six months the shape is a falling outbreak and a rising administration, evidence moderate. Active cases fall in eleven of fourteen US patches. Deaths lag by three to five weeks and are still climbing. Hospital load is under the peak and over capacity. Government trust is 24 percent and public-health trust 41 percent, and the gap is the finding: people still believe the nurses and no longer believe the office that sends them. Orders renew in batches and the batch is signed without a read. Recommend a named list of what ends when. No data on whether any measure on the list can still be ended without a replacement. The desk should find out before it publishes the list.",
+    body: "At six months the pattern is a falling outbreak curve against a rising administrative one, confidence moderate. Active cases drop in eleven of fourteen US patches. Deaths lag the case curve by three to five weeks and have not peaked. Hospital load sits under the December peak but above stated capacity. Government trust reads 24 percent; public-health trust reads 41 percent. The gap is the signal: people still believe the nurses. They do not believe the office that sends them. Orders renew in batches, and the batch is signed without a read-through. Recommend a published list of what ends and when. Unknown: whether any measure on that list can end without a replacement already queued. Confirm before release.",
   },
   {
     id: "AFT-DOC-038",
@@ -652,7 +652,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: the rolling blackout and the Dark Zone)"),
       "Inference: utility crews under outbreak conditions",
     ],
-    body: "Splice log, Bronx, week 29.\n\nOutage schedule posted Thursday: two blocks on, four hours, then two blocks off. A schedule we can keep is new. The feeder that failed in March is still running on a jumper.\n\nCrews: six on days, two on nights. Two of the eight are out with fever, one on light duty after the stairwell. The escort is two officers from the 44th, the same two for a month.\n\nHeat is the one we cannot schedule. The failed boilers are in buildings where nobody answers the door, and we cannot enter without a key or a resident. The no-answer list is 41 pages. Somebody should go through it with a key, a warrant and a person who speaks.",
+    body: "I'm writing the splice log for the Bronx, week 29. Outage schedule went up on Thursday: two blocks on for four hours, two blocks off. A schedule we can actually keep is new here. The feeder that burned back in March is still running on a jumper nobody will sign off.\n\nCrew runs six days, two nights. Two of the eight are out with fever. One is on light duty after the stairwell. Escort is two officers from the 44th, same two for a month now.\n\nHeat we cannot schedule. The failed boilers are in buildings where nobody answers the door and we cannot go in without a key or a resident. The no-answer list is 41 pages long. Somebody needs to walk it with a key, a warrant, and somebody who speaks the language. That is not a crew job. I am writing it here because there is nowhere else.",
   },
   {
     id: "AFT-DOC-039",
@@ -667,7 +667,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 8 (wiki survivor texture: the long middle)"),
       "Inference: a relocation processing point",
     ],
-    body: "NOTICE, relocation processing, Pier 40, second floor.\n\nApplicants are seen by last name. Bring proof of a sponsor address, identification for each child, and a negative test taken within 72 hours. The test is free here. It is not free at the sites on the list, which are closed.\n\nChildren under twelve are exempt from the test. The receiving counties have been told and have not agreed.\n\nToday: 211 approved for the convoy, 4,112 on the list. The list is by application date and the date is the only thing that moves you up. Do not pay anyone on this line.\n\nIf you are leaving because of a person, say so on the form. There is a box. It does not change your place. It changes the count.",
+    body: "You stand in line and they call you by last name. Bring proof of a sponsor address, ID for each child, a negative test from the last 72 hours. The test is free on this floor. It is not free at the sites on the list. The sites on the list are closed.\n\nKids under twelve do not need the test. The counties taking people were told that. They have not agreed to it.\n\nToday: 211 approved for the convoy. 4,112 names on the list. The list goes by application date. The date is the only thing that moves you up. Nobody on this line pays anybody.\n\nIf you are leaving because of a person, say so on the form. There is a box. It will not move your place. It moves the count.",
   },
   {
     id: "AFT-DOC-040",
@@ -682,7 +682,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: hospitals under the response)"),
       "Research: hospital consolidation under emergency staffing loss",
     ],
-    body: "Memorandum, hospital administration, to all staff, both buildings.\n\nEffective the first, the two facilities operate as one service under one chief. Six wards close. Both emergency departments stay open. Beds kept: 214 of 640, which is the number we can staff.\n\nThere is no plan to reopen the closed wards this year. Equipment moves to the consolidated unit. Staff are offered transfer or separation; the separation package is eleven weeks. The eleven weeks was negotiated and is better than the county's.\n\nThe administrator's addendum, in her own hand: \"I have worked in both buildings. I am not going to tell you this is the best option. It is the one that leaves a hospital standing at the end.\"",
+    body: "Starting the first of the month, both buildings become one service under one chief. Six wards close. Both ERs stay open. We keep 214 beds out of 640. That is all we can staff. No one new is coming in.\n\nThe closed wards will not reopen this year. Equipment is already moving to the consolidated unit. You can transfer or take the separation package. The package is eleven weeks. We got eleven; it is better than the county's number. That is the best I can do.\n\nThe administrator wrote this last line in her own hand: I have worked in both buildings. I am not going to tell you this is the best option. It is the one that leaves a hospital standing at the end.",
   },
   {
     id: "AFT-ANL-041",
@@ -697,7 +697,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 8 (canon: the vaccine and its limits)"),
       "Research: vaccine effectiveness waning against a changing pathogen",
     ],
-    body: "Field efficacy against the current strain is near half, evidence moderate, and the trial was higher, evidence high. The difference is the trial's exclusions: the old, the already sick, the untested. Marginal doses now prevent fewer deaths than earlier doses, which is arithmetic and not a reason to stop. The campaign's reach has not moved in ten weeks; the resistant share is the constraint, not supply. What the vaccine does well is keep the vaccinated out of hospital. What it cannot do is end the outbreak, and the desk should say so in the same sentence it reports a success. Recommend continuing the campaign and withdrawing the promise. No data on whether a reformulated dose would raise the ceiling, or when one could be made.",
+    body: "Field efficacy against the circulating strain sits at 48%, evidence moderate. The trial figure was 72%, evidence high, and the gap is who the trial screened out: age over 65, preexisting conditions, those who missed the window. Each subsequent dose prevents fewer deaths than the one before; the arithmetic does not change the decision to keep dosing. Reach has not advanced in 70 days; the resistant share is the bottleneck, not supply. The vaccine keeps the vaccinated out of beds. It will not end the outbreak, and both facts belong in the same sentence. Continue the campaign. Withdraw the promise. Unknown: whether a reformulated dose raises the ceiling and when one could be manufactured.",
   },
   {
     id: "AFT-ANL-042",
@@ -712,7 +712,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 8 (wiki: the transmission decline is unexplained)"),
       "Research: case-based surveillance under testing decline",
     ],
-    body: "Daily detections fell below one thousand for the first time since November, evidence moderate for the count and low for the cause. Three explanations fit: susceptible depletion, the vaccine's partial effect, and a testing system that is now smaller than the outbreak. The desk can distinguish them only by serology and by admissions. Admissions are falling too, which supports the first two. The count is a count of tests, and the testing sites are down to nine. Recommend keeping the sites open through the quiet rather than closing them as a saving. A quiet week that closes its own instruments is how a decline becomes an absence of evidence.",
+    body: "Daily detections dropped under 1,000 cases for the first time since November. Evidence is moderate for the count, low for the cause. Three explanations fit: susceptible depletion, the vaccine's partial effect, and a testing apparatus now smaller than the outbreak. Only serology and admission data separate them. Admissions are falling too, which supports the first two. The count is a count of tests, and the active sites are down to 9. Keep those 9 sites open through the quiet instead of closing them to save budget. A quiet week that also closes its own instruments is how a decline turns into an absence of evidence. Unknown: whether true incidence is actually falling or whether 9 sites simply cannot see it anymore.",
   },
   {
     id: "AFT-DOC-043",
@@ -727,7 +727,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: schools and children in the response)"),
       "Inference: a district attendance record",
     ],
-    body: 'Attendance sheet, a school that did not close, Brooklyn.\n\nSeptember: 61 on the list. October: 39. November: 22. December: 14. January: 11.\n\nPresent today: 11, from four families. Staff present: one teacher, one paraprofessional, one lunch aide. The district has not sent a teacher since January and has sent four inspectors.\n\nIn the margin: "We do reading and the times tables and a circle. One boy says every day that his mother is better. She is not better. She is home. The district collects this sheet and I want it on the record that eleven was a decision we made every morning."\n\nThe sheet is stamped RECEIVED.',
+    body: 'Attendance, Brooklyn. The school that stayed open.\n\nSeptember: 61 names. October: 39. November: 22. December: 14. January: 11.\n\nPresent today: 11, from four families. In the building: one teacher, one paraprofessional, one lunch aide. The district has not sent a replacement since January. Four inspectors instead.\n\nMargin, pencil: "We do reading and the times tables and a circle. One boy tells me every morning his mother is better. She is not better. She is home on 63rd. I want it on the record that eleven was a choice we made every single day."\n\nStamped RECEIVED.',
   },
   {
     id: "AFT-ANL-044",
@@ -742,7 +742,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 7 (canon: the emergency powers and the open record)"),
       "Research: criteria for ending a public health emergency",
     ],
-    body: "The horizon committee's first meeting produced four definitions of the end and no agreement, evidence high. The health department wants a sustained Rt below one and load under capacity for thirty days. The city wants the last order to expire. The utility wants a stable grid. An ethicist asked what is owed to the people who died before any definition was met, and the minutes record the question unanswered. The desk's position is that a definition published after the fact can always be met. Recommend drafting it now, with a date and a named owner, and publishing it before the agencies end the emergency separately. No data on what each agency's separate ending would cost. The committee meets again in two weeks.",
+    body: "The horizon committee's first meeting produced 4 definitions of the end and no consensus, evidence high. The health department wants a sustained Rt below 1.0 and inpatient load under capacity for 30 days. The city wants the last order to expire. The utility wants a stable grid. An ethicist asked what is owed to the people who died before any definition was met. The minutes record the question unanswered. A definition written after the fact can always be satisfied. Draft it now, with a date and a named owner, and publish it before the agencies end the emergency on separate timelines. Unknown: what each agency's separate ending would cost in lives and in trust. The committee meets again in 14 days.",
   },
   {
     id: "AFT-DOC-045",
@@ -757,7 +757,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 4 (canon: mass mortality and the city's dead)"),
       "Inference: a parish memorial list built from names",
     ],
-    body: "Notice, church basement, Manhattan.\n\nThe list is 4,112 names and it is not complete. It is the names this parish could verify. The reading takes nine hours at four seconds a name, with a bell. The bell is a dinner bell from the kitchen. People take shifts.\n\nWe are not reading ranks or causes. We read names and the block they were from, where the block is known. Two families share a name and we read it twice.\n\nIf you have a name to add, the book is by the door and it stays by the door. The list will be longer next year. That is the only part of this I am sure of.",
+    body: "Church basement, Manhattan. The notice is up by the door.\n\n4,112 names and the list is not done. These are the ones this parish could check. At 8 seconds a name, with the bell between, the reading takes about 9 hours. The bell is the dinner bell from the kitchen. People are taking shifts on it.\n\nWe do not read ranks. We do not read causes. We read the name and the block when we know the block. Two families have the same name. We read it twice.\n\nIf you have a name to add, the book is by the door. It will stay by the door. Next year the list will be longer. I know that much.",
   },
   {
     id: "AFT-DOC-046",
@@ -772,7 +772,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: the SHD desk and its archive)"),
       "Inference: the desk at the end of the first year",
     ],
-    body: 'Inventory of the desk drawer, day 360, in the liaison\'s hand.\n\nOne notebook, full. Two pens, one working. A share-code pad with 14 sheets left. The 88.1 frequency card from the radio station. A photograph of the wall of photographs, with three faces circled and no names written.\n\nNine vaccination cards belonging to people who left them at the desk. The cards are a stack and the stack has a rubber band.\n\nA key to the 68th Street gym, which the court gave back.\n\nAt the bottom: "The next one should start the notebook at the front and not read mine until they have their own pages. I have left the drawer unlocked."',
+    body: "Day 360. I counted the drawer before they pulled me off the desk. My hands were shaking but I counted.\n\nOne notebook, full. Two pens, one still writes. A share-code pad, 14 sheets. The 88.1 card from the radio station. A photo of the wall of photos, three faces circled in pencil, no names.\n\nNine vaccination cards people left at the desk and walked out. A stack. Rubber band around them. I did not open it. Not yet.\n\nKey to the 68th Street gym. The court gave it back to us. I do not know what is in there anymore.\n\nAt the bottom, taped under the notebook: 'Whoever takes this next, start your notebook at the front. Do not read mine until you have pages of your own. The drawer is unlocked.'",
   },
   {
     id: "AFT-ANL-047",
@@ -787,7 +787,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 8 (later canon: the long war after the acute phase)"),
       "Research: case ascertainment when testing falls",
     ],
-    body: "Fifty million active in the United States, one in six, evidence high for the threshold and low for the denominator. Testing fell for four weeks while the positive share rose, so the true count is higher and the measured count is lower at the same time. Hospital load is the number to trust and it is rising. The model puts the peak within three weeks with wide margins. No data on how many of the fifty million are in a hospital and how many are in a bed. Recommend holding the measures and naming the one number the public should watch. A count wrong in a known direction is still usable if the direction is said out loud.",
+    body: "Fifty million active in the United States, roughly one in six. The evidence is mixed: high for the threshold, low for the denominator. Testing volume fell for four weeks while the positive share rose, so the true count sits above the measured count. Hospital load is the number to trust, and it is rising. The model places the peak within three weeks, with wide margins. Unknown: how many of the fifty million are in a hospital bed. Hold the current measures. Name the one number the public should track. A count wrong in a known direction remains usable if the direction is stated out loud.",
   },
   {
     id: "AFT-ANL-048",
@@ -802,7 +802,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 4 (canon: New York in the outbreak)"),
       "Research: urban case distribution by borough",
     ],
-    body: "Two million active in the city, about a quarter of the population, evidence moderate. Nine testing sites and two hospital networks make the count, and the sites are the smaller half. The boroughs are not even: the Bronx is highest per capita and lowest on tests. Hospital load is three times capacity and Javits is full. Recommend moving testing to the boroughs with the highest positive share rather than the sites with the most staff. No data on how many of the two million are in hospital. The desk is confident of the direction and not of the count, and the same was true last month with smaller numbers.",
+    body: "Two million active in the city, roughly a quarter of the population, evidence moderate. Nine testing sites and two hospital networks feed the count; the sites carry the smaller share. The boroughs are uneven. The Bronx is highest per capita and lowest on test volume. Hospital load is three times capacity. Javits is full. Move testing to the boroughs with the highest positive share, not to the sites with the most staff. Unknown: how many of the two million are in a hospital bed. Confidence is high on direction and low on the absolute count. The same gap held last month with smaller numbers.",
   },
   {
     id: "AFT-ANL-049",
@@ -817,7 +817,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 4 (canon: mass mortality)"),
       "Research: excess mortality against vital records",
     ],
-    body: "Reported deaths in the United States pass three million, a floor built from county vital records. Deaths at home are still coded to other causes and the counties with the fewest beds file last. Excess mortality is higher by a factor the desk will not quote until the worksheet is complete. No data on how many of the three million were counted twice, which the desk knows happened in two counties and has not corrected. Recommend publishing the floor with its lag, and keeping the county workbook open after the emergency ends. The last county will file months after the last death, and the archive should still be able to receive it.",
+    body: "Reported deaths in the United States pass three million. The figure is a floor built from county vital records. Deaths at home are still coded to other causes, and the counties with the fewest beds file last. Excess mortality runs higher by a factor this desk will not quote until the worksheet is complete. Unknown: how many of the three million were counted twice. It happened in two counties and has not been corrected. Publish the floor with its lag stated. Keep the county workbook open after the emergency ends. The last county will file months after the last death, and the archive must still be able to receive it.",
   },
   {
     id: "AFT-ANL-050",
@@ -832,7 +832,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 8 (later canon: the long war continues)"),
       "Research: global mortality reporting gaps",
     ],
-    body: "Reported deaths worldwide pass one hundred million. Three of the largest countries have not filed since spring, and their share is estimated from excess mortality in a sample of cities. The estimate is 40 percent above the report and the interval holds both. Deaths still rise while cases fall, because deaths lag. No data on the true total, and the desk will not pretend the floor is one. Recommend quoting the floor, naming the missing countries, and not revising the number downward when the reports resume. A count that shrinks is read as a correction even when it is only a filing.",
+    body: "Reported deaths worldwide pass one hundred million. Three of the largest countries have not filed since spring; their share is estimated from excess mortality in a sample of cities. The estimate sits 40 percent above the reported figure, and the interval holds both values. Deaths still rise while cases fall, because deaths lag cases. Unknown: the true total. This desk will not pretend the floor is the total. Quote the floor, name the missing countries, and do not revise the number downward when the reports resume. A count that shrinks gets read as a correction even when it is only a filing catching up.",
   },
   {
     id: "AFT-ANL-051",
@@ -847,7 +847,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: hospitals under the response)"),
       "Research: staffed-bed capacity versus licensed beds",
     ],
-    body: "Hospitalized cases are six times staffed capacity nationwide, evidence high. The Northeast is above ten and the Mountain states are near two; the national number hides both. Staffed beds fell again as staff were sick or left. Oxygen, not beds, is the binding constraint in the Northeast. No data on how many patients could be discharged to a bed that is not a chair. Recommend allocating by local ratio, publishing the ratio by patch, and treating staff as the constraint. A bed count without a staff count describes furniture.",
+    body: "Hospital beds across the country are at six times staffed capacity. The Northeast is past ten to one; the Mountain states sit near two to one. That national number hides both ends. Beds keep dropping off as staff get sick or stop showing up. In the Northeast the binding constraint is oxygen, not the bed.\n\nWhat is unknown: how many of those patients could be pulled off a respirator and set in a chair that is not a hospital bed.\n\nAllocate by the local bed-to-staff ratio. Publish that ratio by patch. Treat the staff as the real constraint. A bed count with nobody in the room to run it describes furniture.",
   },
   {
     id: "AFT-DOC-052",
@@ -862,7 +862,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: the hospital response)"),
       "Inference: a bed report from an overflow ward",
     ],
-    body: 'NYC hospital bed report, week 42.\n\nStaffed beds: 3,100. Patients: 9,300. Ratio 3.0.\n\nOxygen: 41 percent of requested flow. Ventilators in service: 41. Patients the staff would try on a ventilator: 112.\n\nWards: the gym, the hotel, the Javits hall, the courthouse lobby. The courthouse lobby was not planned and is the quietest.\n\nAppended by the chief resident: "We are using the same criteria in four buildings and the criteria are a paragraph long. The paragraph was written by people who have not been at a bedside this month. I am not refusing it. I am asking that it be read aloud to the people it applies to."\n\nTurned away before triage: not counted.',
+    body: "This is the bed report from the NYC hospitals, December.\n\nStaffed beds: 3,100. Patients: 9,300. Three patients per bed.\n\nOxygen: 41 percent of what was ordered. Ventilators in service: 41. Patients the staff would put on one: 112. So 71 of them are going to wait in a chair and breathe or not.\n\nThe wards are the gym, the hotel, the Javits hall and the courthouse lobby. Nobody planned the courthouse lobby. It is the quietest. Nobody talks in there.\n\nThe chief resident added this: Four buildings, one set of criteria, and the criteria are a paragraph. It was written by people who have not stood at a bedside this month. I am not refusing it. I am asking that somebody read it out loud to the people it applies to.\n\nTurned away before triage: not counted.",
   },
   {
     id: "AFT-ANL-053",
@@ -877,7 +877,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 8 (wiki: survivors and reinfection)"),
       "Research: seroprevalence and correlates of protection",
     ],
-    body: "Recovered share above forty percent, evidence moderate, with serology nearer half. The fifth of infections never counted is the usual gap. The recovered are the largest group now and are being treated as immune by employers and landlords. Two reinfection clusters exist and the desk cannot say what protection they had. Recommend treating recovery as exposure, keeping the campaign open to the recovered, and publishing what is known about reinfection. No data on duration of protection. The share rises whatever the desk does; what it means stays unknown, and saying so is more useful than a reassuring answer the desk cannot support.",
+    body: "Recovered share sits above 40 percent of confirmed cases, and the serology data puts it nearer 50 percent. The fifth of all infections that were never tested, never counted, still sits in the background. The recovered are the biggest group now, and landlords and employers are treating them like a vaccine card. Two reinfection clusters are on file and this desk cannot say what protection, if any, the recovered had.\n\nWhat is unknown: how long that protection lasts, and whether the two clusters share a common mechanism.\n\nTreat recovery as exposure, not immunity. Keep the vaccination campaign open to the recovered. Publish what is known about the reinfection clusters. The share of recovered keeps rising on its own. What that rise means stays unknown, and saying so is more useful than a reassurance this desk cannot back up.",
   },
   {
     id: "AFT-ANL-054",
@@ -892,7 +892,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 5 (canon: global spread of the agent)"),
       "Research: comparability of national case reports",
     ],
-    body: "Seven hundred and fifty million active worldwide, evidence moderate. The sum is not comparable across its parts: some countries test widely, some not at all, one has reported the same figure for eleven weeks. The excess-mortality estimate puts the true active count at three times the report. The measurable systems are the hospitals of the reporting world, and they are over capacity in the northern hemisphere. No data on the southern hemisphere, where the wave is later and the reporting thinner. Recommend publishing the estimate beside the report and naming the stale figures. A world count should say what is unknown in the same breath as what is known.",
+    body: "Seven hundred fifty million active cases worldwide, evidence moderate. The total does not hold up across its parts: some countries test in millions, some not at all, and one has printed the same figure for eleven straight weeks. The excess-mortality estimate puts the true active count at three times the reported number, about two billion and two hundred fifty million.\n\nThe systems that can be measured are the hospitals of the reporting world, and in the northern hemisphere they are past capacity. What is unknown: the southern hemisphere, where the wave lands later and the reporting is thinner, and the gap between tested and untested populations in every country on this list.\n\nPublish the excess-mortality estimate next to the reported count. Name the stale figures. A world count that does not say what is missing is not a count.",
   },
   {
     id: "AFT-ANL-055",
@@ -907,7 +907,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 8 (wiki: the transmission decline is unexplained)"),
       "Research: rebound after lifting non-pharmaceutical measures",
     ],
-    body: "Rt above three, evidence moderate, after four weeks below one. The rebound follows the withdrawal of four measures and a return to workplaces in three states. Rt is a ratio, not a forecast: at three, cases double in about four days, and hospital load follows in two to three weeks with no capacity to absorb it. The desk cannot say which measure mattered. It can say the withdrawal came first. Recommend reinstating the withdrawn measures and publishing which ones the rebound followed, and no stronger claim than that. A rebound is the one kind of failure that tells the desk exactly what it did not know before.",
+    body: "Rt is above three, evidence moderate, after four weeks of holding below one. The rebound tracks the withdrawal of four control measures and a return to workplaces in three states. At three, cases double in roughly four days, and the hospital load follows two to three weeks behind with no room left to absorb it.\n\nWhat is unknown: which of the four withdrawn measures actually held the curve, and whether the workplace return in those three states was the trigger or one of several pushes.\n\nReinstate the four withdrawn measures. Publish which ones the rebound followed, and when. No stronger claim than that. A rebound is the one failure that hands the desk the exact thing it did not know before: which lever mattered.",
   },
   {
     id: "AFT-DOC-056",
@@ -922,7 +922,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 7 (canon: the JTF and the checkpoints)"),
       "Inference: a post commander writing to a shift",
     ],
-    body: "Notice to all personnel, checkpoints, from the inspector.\n\nEffective immediately, no checkpoint will hold a line for a food or water truck. The trucks are to be passed without inspection and escorted if requested. The order comes after Thursday, when a queue at 116th pushed a truck, a sergeant drew a weapon, and a child was hurt in the press. The sergeant has been reassigned. The queue is the same size today.\n\nCurfew enforcement is reduced to a warning after 22:00 for people carrying food or medicine. This is a concession and it will be read as one. It is also the only order I can write that the officers will still follow on the night shift, and I would rather write one that is followed.\n\nStrain index today: 95.",
+    body: "Notice to all checkpoint personnel, from the inspector on duty.\n\nEffective now: you do not hold a food or water truck. Any post, any time. Let it through. Walk it to its destination if it asks. You are doing this because of Thursday. Queue at 116th, the crowd pushed a truck, a sergeant got his weapon out, and a kid went down in the crush. The sergeant is off this post. The line outside is the same size it was yesterday.\n\nAfter 22:00, people walking with food or medicine get a warning, not a stop. I know how that reads on paper. It is a concession. It is also the only order I can write that the night watch will still follow, and I would rather write one that gets followed than one that nobody reads.\n\nStrain index tonight: 95.",
   },
   {
     id: "AFT-ANL-057",
@@ -937,7 +937,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 7 (canon: legitimacy and the response)"),
       "Research: trust recovery after institutional failure",
     ],
-    body: "Government trust below three percent, evidence high. The last rung of the ladder. The polls stop telling the desk anything new: the remaining believers are people with a job in the response or a reason to need it. What still works is the specific promise, kept in public: a water point that opens, a court that answers, a line where the sign says it is. Recommend stopping general messaging and keeping only specific commitments, counted as kept or not. No data on recovery from this floor. The desk should behave as if it can recover and report if it does not.",
+    body: "Government trust is below 3 percent, evidence high. This is the last rung of the ladder. The polling stops telling the desk anything new: the remaining believers hold a job in the response or have a personal reason to keep believing. What still holds is the specific promise, kept in public: a water point that actually opens, a court that answers a filing, a line where the sign matches what is on the ground. General messaging is spent. Keep only specific commitments, logged as kept or not kept. Unknown: whether recovery from this floor is possible. Operate as if it is, and flag it if it is not.",
   },
   {
     id: "AFT-ANL-058",
@@ -952,7 +952,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 2 (canon: CERA and the public health response)"),
       "Research: institutional trust versus trust in clinicians",
     ],
-    body: "Public-health trust below five percent, evidence high. The nurses are still believed and the department is not. That distinction is the only asset left and every press conference in the department's name spends it. The campaign now reaches people a nurse asked, and almost nobody the city did. Recommend putting the department's name on nothing for sixty days, letting the hospitals and clinics speak, and publishing the mistakes without asking for credit. A trust floor is not a reason to stop working. It is a reason to stop talking.",
+    body: "Public-health trust is below 5 percent, evidence high. The nurses still carry credibility and the department does not. That gap is the only remaining asset, and every press conference issued in the department's name burns it. The outreach now reaches the people a nurse told, and almost none of the people the city's own communications did. Strip the department's name from every public channel for 60 days. Let the hospitals and clinics speak in their own names. Publish the errors without requesting credit for the correction. A trust floor is not a reason to stop working. It is a reason to stop talking.",
   },
   {
     id: "AFT-ANL-059",
@@ -967,7 +967,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 8 (wiki: the transmission decline is unexplained)"),
       "Research: post-epidemic surveillance",
     ],
-    body: "Rt below one half, evidence moderate, with the curve falling in every reporting patch. The descent is faster than susceptible-depletion models predict and slower than the vaccine models do. The desk does not know which one this is, and says so. A falling curve stops falling when people stop being careful, and the measures are being lifted on a schedule written before the fall. Recommend keeping surveillance, testing sites and hospital surge for sixty days after the last measure ends. No data on what the last sixty days will show. The outbreak the desk can see is ending; the desk is less sure about the one it cannot.",
+    body: "Rt is below 0.5, evidence moderate. The curve is falling in every reporting patch. The descent is faster than susceptible-depletion models predict and slower than the vaccine-rollout models project. Which regime this is, the desk does not know and states so. A falling curve stops falling when the public stops being careful, and the lifting schedule was set before the fall began. Hold surveillance, testing sites, and hospital surge capacity for 60 days after the last restriction ends. Unknown: what those 60 days will show. The outbreak the desk can track is ending. The one it cannot track is less certain.",
   },
   {
     id: "AFT-ANL-060",
@@ -982,7 +982,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 8 (later canon: the long war continues)"),
       "Research: crisis risk communication and uncertainty",
     ],
-    body: "The weekly count began on day 155 and the decision it forced was the backlog line. The desk's number is a floor: 240,110 deaths with a cause of death on file, 1,900 reports waiting, 41 deaths waiting on a cause. The press office wanted the floor without the line. The borough presidents wanted the line after the backlog cleared. The families wanted any number that included their person. Evidence high that the backlog clears in three weeks and moderate that a held number would leak, which it did. The desk's position: publish the floor and the line together, every Friday, and smooth neither. A count with its error beside it is the only kind the next analyst can use.",
+    body: "The weekly count started on day 155, and the decision it forced was whether to publish the backlog line. The desk's figure is a floor: 240,110 deaths with a confirmed cause, 1,900 reports still waiting, 41 deaths waiting on a cause assignment. The press office wanted the floor without the line. The borough presidents wanted the line held until the backlog cleared. The families wanted any number that included their person. Evidence is high that the backlog clears within 3 weeks, moderate that a held number will leak, which it did. Publish the floor and the line together, every Friday. Smooth neither. A count with its error printed beside it is the only kind the next analyst can build on.",
   },
   {
     id: "AFT-DOC-061",
@@ -997,7 +997,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 4 (canon: mass fatality response)"),
       "Inference: a city services contract under emergency procurement",
     ],
-    body: 'Mortuary services agreement, page 4, section 7.\n\nTerm: six months, renewable. Rate: unchanged. Equipment: four refrigerated trailers, licensed and maintained by the contractor, title retained by the contractor. Staffing: eleven, to be reduced by the contractor at its discretion with 14 days notice. Standby: billable at the full daily rate.\n\nClause 7.4: on termination the contractor will remove all equipment within 30 days. The city\'s obligations on removal are limited to access.\n\nHandwritten in the margin: "This is the clause. If they leave, the trailers leave. Ask about buying them. Ask what happens to the nine names if they do."',
+    body: 'Term: six months, renewable. Rate: unchanged. Equipment: four refrigerated trailers, licensed and kept by the contractor. Contractor keeps title. Staffing: eleven, and the contractor can cut it on 14 days notice. Standby: billed at the full daily rate.\n\nClause 7.4: when the term ends, the contractor pulls all equipment out within 30 days. The city\'s only obligation is access. That is the whole of it.\n\nSomeone wrote in the margin, in the cramped hand of somebody who did not sign: "This is the clause. They leave, the trailers leave. Ask about buying them. Ask what happens to the nine names if they do."',
   },
   {
     id: "AFT-ANL-062",
@@ -1012,7 +1012,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 7 (canon: the courts and the emergency record)"),
       "Research: judicial capacity during emergencies",
     ],
-    body: "The emergency docket is 212 petitions behind and the gym is needed as a vaccination site. The court can hear cases in a hallway with a phone for a record, or seal to the consolidated mandate cases and return the quarantine filings. Evidence high that each quarantine filing is one person and a week of judge time, and 41 have already been returned unopened. The record is the court's only product. A sealed docket still produces orders, and the orders are what a person receives. The desk's position: keep the record public, move the site, and publish the delay as the vaccine's cost rather than the court's failure.",
+    body: "The emergency docket sits 212 petitions behind schedule. The gym the court is using is the only flat, power-stable space within 2 miles that holds a vaccination line of 400 people per day. Option A: move hearings to the hallway, keep a phone for the record, lose the gym. Option B: seal the docket to the consolidated mandate cases, return the quarantine filings, get the gym back.\n\nEvidence: high confidence that each quarantine filing is 1 petitioner and roughly 1 judge-week of time. 41 of the 212 have already been returned unopened. What is unknown: whether a sealed docket still produces enforceable orders fast enough for a person standing in that hallway. The record is the court's only product. A sealed docket still produces orders, and the orders are what the person receives.\n\nRecommendation: keep the record public, move the vaccination line, and publish the delay as the vaccine's cost, not the court's failure.",
   },
   {
     id: "AFT-DOC-063",
@@ -1027,7 +1027,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: the rolling blackout and utility failure)"),
       "Inference: an operations chief writing to the desk",
     ],
-    body: "Dispatch note, Bronx, from the operations chief.\n\nWe have 34 crews. Six weeks on the grid cleared the feeders on fire in March. The boiler list is 400 jobs and the cold is two weeks out. If we move the crews now the lights go back on a schedule and the schedule is honest. If we stay, the heat list waits and the crews stay tired.\n\nThe crews asked me which one. I told them the company decides. They asked who at the company. I did not have an answer that was a person.\n\nTwo of the 34 are out with fever. One has not been home in nine days. Whatever the desk decides, write it down with a name on it.",
+    body: "Thirty-four crews on the grid. Six weeks got the feeders that burned in March cleared. The boiler list is 400 jobs and the cold is two weeks out. Move the crews now and the lights come back on a schedule you can actually keep. Stay on heat and the list waits and the crews come apart.\n\nThe crews asked me which one to start. I said the company decides. They asked who at the company. I did not have an answer that was a person's face.\n\nTwo of the thirty-four are out with fever. One has not been home in nine days. Whatever the desk decides, put a name on it. A name, not a code.",
   },
   {
     id: "AFT-DOC-064",
@@ -1042,7 +1042,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: hospitals under the response)"),
       "Research: nurse staffing ratios and attrition",
     ],
-    body: "Letter to the administrator, from the chief of service, signed by 48.\n\nYou propose one service and 214 beds. I propose six wards and 640, staffed at one nurse to nine on nights. Both of us are describing the same building.\n\nThe difference is what we do with the people. Your memo says the staff who stay will sleep. My wards are the reason they can sleep, and the beds are the reason they came. I have read your last line about leaving a hospital standing. A hospital with no beds is standing.\n\nI am not asking you to withdraw the memo. I am asking you to put the leave rate in it, and the night ratio, and the names of the nine who left last month.",
+    body: "You want one service and 214 beds. We want six wards and 640, at one nurse to nine on nights. We are both describing the same building. The difference is what happens to the people in it after you are done describing it.\n\nYour memo says the staff who stay will sleep. Our wards are why they sleep. The beds are why they came here in the first place.\n\nYou wrote that the plan leaves a hospital standing. A hospital with no beds is standing. It is just a building with lights. I read your line. I am asking you to read mine.\n\nI am not asking you to pull the memo. Put the leave rate in it. Put the night ratio in it. Put the names of the nine who left last month in it. Their names, not their numbers.",
   },
   {
     id: "AFT-DOC-065",
@@ -1057,7 +1057,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 8 (wiki survivor texture: the long middle)"),
       "Inference: a county executive answering a relocation plan",
     ],
-    body: "Letter to the city, from a county executive.\n\nWe will take 400 a week. We will not take children without a test. Our county has 41 hospital beds and 9 of them are free, and the last convoy brought 4 people who were positive and had paperwork saying they were not.\n\nThe organizers say the test is a three-day wait. We say a three-day wait is shorter than an outbreak in a county of 30,000 with nine free beds. We are not the ones in the trucks, and we know it.\n\nIf you open the bridges without us, we will close the county road. If you hold them, we will keep meeting. Send someone with a test machine and the authority to use it and we will take the convoy tomorrow.",
+    body: "We can take 400 a week. We cannot take children without a test. We have 41 hospital beds in this county and 9 of them are free. The last convoy sent us four people who were positive with paperwork that said they were not.\n\nThe organizers say the test takes three days to get. Three days is still shorter than an outbreak in a county of 30,000 with nine beds. You do the math. I have done it.\n\nWe are not the ones in the trucks. We know that. We are the ones who have to catch what is in them.\n\nOpen the bridges without us and we close the county road. Hold them and we keep meeting, keep counting, keep making it work with what we have. Send a test machine and somebody with the authority to run it, and we will take the convoy tomorrow.",
   },
   {
     id: "AFT-ANL-066",
@@ -1072,7 +1072,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 8 (canon: the vaccine and its limits)"),
       "Research: mandatory vaccination policy and trust",
     ],
-    body: "Field efficacy is near half, evidence moderate. Mandating the booster would reach people who will not come otherwise, and the order is permanent: 220,000 in ten days, a third first doses, 4 percent fewer beds occupied. The cost is the last 5 percent of public-health trust, plus resistance in two boroughs and one hospital system. Ending the campaign keeps 1.2 million doses for the willing and produces no order; admissions from the unvaccinated rise and the cold chain outlasts the campaign by months. The evidence does not settle it: the mandate works and cannot be undone. The desk's position: a permanent order needs a permanent justification, and this one is a half-effective countermeasure against a strain that is changing.",
+    body: "The booster reaches 41 percent of the target, and the evidence is moderate at best. Mandating it gets the 220,000 people who will not come on their own, a third of them first doses, and drops occupied beds by 4 percent. The cost is the last 5 percent of public-health trust, plus open resistance in two boroughs and one hospital system. Ending the campaign holds 1.2 million doses for the willing and produces no standing order. Admissions from the unvaccinated climb. The cold chain outlasts the campaign by months. What is unknown: whether the strain stops shifting. The mandate works and cannot be undone. A permanent order needs a permanent justification, and this one is a half-effective countermeasure against a pathogen still changing.",
   },
   {
     id: "AFT-ANL-067",
@@ -1087,6 +1087,6 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 7 (canon: emergency powers and the open record)"),
       "Research: ending emergency declarations",
     ],
-    body: "The definition says the emergency ends when Rt is below one and load is under capacity for thirty days, and both were true for eleven days when the decision came. Ending the emergency expires 41 orders with no replacement, returns the hospital line to the city budget at 60 percent, and gives the archive one box. Extending keeps the surge, the trailers and the court for four months, and keeps 38 orders, some already questioned. Evidence high that the definition was met and moderate that it would stay met. The administrator asked for the extension twice. The desk's position: an emergency extended after its own definition is met is a budget, and should be called one.",
+    body: "The definition ends the emergency when Rt drops below 1.0 and hospital load stays under capacity for 30 consecutive days. Both held for 11 days when the decision came. Ending it expires 41 orders with no replacement, returns the hospital line to the city budget at 60 percent, and hands the archive one box. Extending keeps the surge, the trailers, and the court in place for 4 months, and holds 38 orders, some already questioned. Evidence is moderate that the trajectory satisfied the definition; the 30-day window had not yet closed. It is moderate that it will stay met. The administrator asked for the extension twice. What is unknown: whether the surge will need to restart. An emergency that outlasts its own definition is a budget, and it should be called one.",
   },
 ];

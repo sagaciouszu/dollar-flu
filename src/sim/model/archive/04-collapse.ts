@@ -41,7 +41,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
       ),
       src("section 5 (80-90% intended mortality band)"),
     ],
-    body: "The mortality ledger is the least reliable document in this archive, and still the most damning. The lore record places Manhattan deaths above 200,000 by New Year, with the 100,000 crossing reported around mid-December. Against an intended mortality band of 80-90%, these figures imply a large multiple of the reported count, and still a floor, not a contained surge. No data on rural counts, unregistered deaths, and any figure produced by an agency with a reason to round. State the model plainly. The counts lag the dying by weeks, so every threshold in this archive was crossed before it was announced.",
+    body: "The intake book at Bellevue. One line: Male, forties. No name. Cause: pending. Underneath, handwritten: 'First from the ward. Do not use the word first.' Later, different pencil, smaller: 'He had a name. The other book is full.' No next of kin. No date of death. Just 'pending' and the word 'first' crossed out and written again. Unknown: who he was, what the other book says, whether the other book still exists. Intake stopped at one entry per shift by mid-December. One line. That was all the space left.",
   },
   {
     id: "COL-DOC-002",
@@ -57,7 +57,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
         "section 4 (wiki, from New York Collapse: Valassi broadcast, 20 December, over 5,000,000 US deaths claimed)",
       ),
     ],
-    body: 'Radio transcript fragment, pirate broadcast, late December, speaker identified in the source narrative as Rick Valassi. "Five million dead in America, and that is the ones somebody wrote down. Ten times that worldwide? That is the 1918 arithmetic, not a body count. Fifty million is what the shape looks like if it runs to the end, and I am telling you the shape so you stop waiting for a number that makes you feel better. The desk says ten million and the desk is counting countries that still answer the phone. The differential is whichever friend of yours still answers."',
+    body: 'Radio crackles. A hoarse voice cuts through: "Five million dead. That is the count so far. Ten times that worldwide, maybe more. Nobody here is counting bodies. The shape of it is the point, so the listener stops waiting for a number that makes breathing feel possible." [static]\n\n"The desk says ten million. The desk counts countries with phones. Count the people who still answer when you call. That number is yours. What is unknown: how many more are already sick. The seven-day incubation means the count will keep climbing. By the time this reaches you, the next round may have already started."',
   },
   {
     id: "COL-ANL-003",
@@ -71,7 +71,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     sources: [
       src("section 1 (lore book p.11: WHO declared it a pandemic on about 11-14 December)"),
     ],
-    body: "The WHO declared a pandemic in mid-December, evidence high. The classification changes the vocabulary and not the virus: sustained transmission on multiple continents, no containment perimeter recognised, and member-state reporting of variable quality. The emergency committee's authority is advisory, and allocation of countermeasures remains contested between states and manufacturers. No data on the true global count, which is a floor assembled from national totals of unequal reliability. The desk is confident of the declaration and unsure of every number attached to it. Keep using the declaration to justify resources, and keep saying out loud that it does not alter exposure.",
+    body: "11-14 December. The WHO declaration hit on a Saturday. 'Sustained transmission. No containment perimeter.' That is the text. What it does not say: the dead count, the true case number, how many countries have just stopped testing and are not reporting at all. The declaration names the phase. It does not name the response. Every national total is a lower bound, stitched from numbers that disagree on what a case even is. The declaration is correct. The numbers behind it are not. Unknown: true incidence, true mortality, how many states have gone dark on reporting. The count attached to the declaration is the count of people with access to a lab, not the count of people who are sick.",
   },
   {
     id: "COL-DOC-004",
@@ -88,7 +88,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
         "section 7 (canon: Waller invoked Directive 51; the legal sequence beyond canon is inference)",
       ),
     ],
-    body: "Complaint, Southern District of New York, caption and date redacted in this copy. The plaintiffs argue that the quarantine orders lack statutory authority, that no end date is stated, and that enforcement has been delegated to a force with no public accounting. The filing runs thirty pages of citations and attaches a single photograph: a checkpoint barrier with a hand-lettered sign. Paragraph forty-one concedes the emergency is real and argues that is precisely why the powers must be bounded. The government's response is not included. A clerk's stamp on the last page records receipt only.",
+    body: "Southern District of New York. A complaint, filed pro se by three detainees, names struck. They say: quarantine with no authority cited, no end date, force delegated and no one accountable. Thirty pages of citations, most to earlier emergency cases. One photo attached: a checkpoint barrier, hand-lettered sign, text not legible. Paragraph 41: the emergency is real, the powers still need a boundary. Government response: sealed. Clerk's stamp: receipt only. Hearing date: blank. No one has written a date in that space. Unknown: who the three are, whether the seal lifts, what the hearing will be.",
   },
   {
     id: "COL-DOC-005",
@@ -112,7 +112,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
       src("section 4 (canon: mortality by mid-December; hospital deaths before the count)"),
       src("section 8 (wiki survivor texture; the sheet is extrapolated)"),
     ],
-    body: 'Morgue intake sheet, Bellevue, one line filled in and the rest blank. Decedent: male, forties. Next of kin: none listed. Cause: pending. A second line is added by hand, not in the intake clerk\'s writing: "The resident says this is the first one from the ward. The resident also says not to use the word first." Below that, a third line, later, in pencil: "He had a name. It is in the other book. The other book is full."',
+    body: "Bellevue intake book, one line: Male, forties. No name. Cause: pending. Underneath, handwriting I did not write: 'First from the ward. Do not use the word first.' Later, different pencil, smaller: 'He had a name. The other book is full.' No next of kin. No date of death. Just 'pending' and 'first' crossed out and written again. I don't know who he was. I don't know what the other book says. I don't know whether the other book still exists. By mid-December intake had stopped at one entry per shift. One line. That was all the space left.",
   },
   {
     id: "COL-ANL-006",
@@ -136,7 +136,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
       src("section 5 (lethality)"),
       "Research: excess mortality estimation from weekly vital records",
     ],
-    body: 'Excess mortality worksheet, week 31. Reported deaths: 412,000. Expected deaths from the five-year baseline: 148,000. Excess: 264,000. Reported cause attributed to the chimera: 171,000. Unattributed excess: 93,000. The gap is not a mystery. It is cardiac deaths that never reached a hospital, strokes without a bed, overdoses in the dark, and deaths at home recorded by a funeral director who cannot get a certificate signed. The worksheet carries three confidence bands and one instruction from the desk lead: "Use the excess, not the attribution, when you brief. The attribution flatters us."',
+    body: "Week 31. 412,000 deaths reported. 148,000 deaths expected by now. Excess: 264,000. Attributed to the outbreak: 171,000. Unattributed: 93,000. No one is calling the unattributed number a mystery. No beds. No certificates. No one left to sign.\n\nDesk lead note: use the excess, not the attribution. The excess holds. The attribution flatters; it is not solid.\n\nUnknown: how much of that 93,000 is the outbreak and how much is untreated heart attacks, strokes, a fight in a stairwell, an overdose in a bathroom. Nobody can say. The baseline death rate stayed flat through the emergency. The causes behind it did not.",
   },
   {
     id: "COL-DOC-007",
@@ -151,7 +151,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
       src("section 4 (mortality and hospital deaths before the count)"),
       "Research: mortuary surge capacity and mass fatality management",
     ],
-    body: "Morgue night log, Bellevue, the trailer on First Avenue. 03:10, generator fuel 6 hours. 03:40, intake 12, bags 9. 04:05, family at the door, no appointment, turned away. 04:20, family at the door again, let in, no identification possible. 05:00, technician down, heat, revived. 05:30, the sheet count does not match the toe tag count. The log's last line, in a hand that is not the clerk's: \"I am not complaining about the work. I am telling you what it costs to do it.\"",
+    body: "Bellevue trailer, week 31 log.\n\n03:10. Fuel left: six hours.\n\n03:40. Intake: 12 patients. Discharge bags: 9. The math does not add up.\n\n04:05. Family at the door. No appointment. Turned away. 04:20. Same family back. No ID. No one knows what to do with them.\n\n05:00. Tech down on the heat. Patient revived. How, nobody recorded.\n\n05:30. Sheet count wrong again. Nobody can say by how much.\n\nBottom of the page, in the clerk's hand: 'Not complaining. Telling you what it costs.'",
   },
   {
     id: "COL-DOC-008",
@@ -166,7 +166,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
       src("section 7 (legal authority and emergency powers)"),
       "Research: judicial review of epidemic orders",
     ],
-    body: 'Order, Southern District of New York, midnight docket, two pages and a handwritten addendum. "The agency\'s authority to hold the order in force is not the question before this court. The question is whether the order can be renewed without a hearing. It cannot." The addendum, in the judge\'s hand: "I have read the agency\'s assessment. I do not doubt it. I doubt the part where the emergency becomes the argument for itself." Counsel for the agency has written in the margin: "Comply and appeal, or keep and be cited." The margin note is not part of the order.',
+    body: "Order, midnight docket. Filed without a judge on the record.\n\n'Authority is not the question. Renewal without a hearing? No.'\n\nAddendum: 'Read the assessment. The emergency claim is doubted. No one will say what it is doubted on or by whom.'\n\nGovernment margin, handwritten in red: 'Comply, appeal, or be cited.' Not part of the order. No one signed the margin. No one says who wrote it. The docket number is blank.",
   },
   {
     id: "COL-DOC-009",
@@ -181,7 +181,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (information and the response)"),
       "Research: newsroom embargo practice and official counts",
     ],
-    body: 'Note from a night editor to the desk, pinned to a copy of the count. "The number is 40,000 and the morgue backlog is 3,100. We have it from two sources, one of them yours. We are holding it for the briefing because we agreed to, not because we have to. If you embargo it, we will keep the agreement and so will everyone who signed it, which is six outlets. The other thirty will run something. Make the briefing worth the six." Under it, in the desk\'s hand: "Publish and take the calls, or hold and take the leak."',
+    body: "Night editor to the desk, pinned to the death count:\n\n'40,000 official. 3,100 in the morgue backlog. Two sources, both anonymous. We are holding because we agreed to, not because we have to. If we honor the embargo, six outlets hold. The other thirty run it anyway. Six hold. Thirty do not. Publish, or take the leak.'\n\nUnderneath, different pen: 'Publish, or hold and take the calls. Take the calls all night. No one will call in the morning. The morgue will.'",
   },
   {
     id: "COL-DOC-010",
@@ -195,7 +195,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     sources: [
       src("section 6 (civic response and volunteer coordination; the scene is extrapolated)"),
     ],
-    body: 'Intake sheet, mutual-aid table, church basement, Brooklyn, taped to a folding chair. Columns for name, building, task and shift. The first page is full and the second page has four names. A note at the top in marker: "Do not send people to a cause. Send them to a building and give them a name to ask for." At the bottom, in a different hand: "Evening shift is short again. The ones who came on day one are not coming. Nobody is hurt. They are tired and they have jobs and the building that needed them still needs them. If you can only come once, come once." A third hand has written: "I can come once. I have a car."',
+    body: 'Church basement, Brooklyn. Intake sheet: name, building, task, shift. First page full. Second page holds four names. Marker at the top: "Don\'t send them to the cause. Send them to a building. Give them a name to ask for." Bottom, different hand: "Evening shift short. The day-one people are gone. Not hurt. Tired. Jobs. The building needs them. Come once." Third hand, smaller: "One person can cover once a week. Has a car. Can drive." What is unknown: how many of those four names will show up. How many more sheets get written before January.',
   },
   {
     id: "COL-DOC-011",
@@ -213,7 +213,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
       src("section 8 (later canon: pirate radio and survivor networks)"),
       src("section 4 (canon: mortality and the collapsed city)"),
     ],
-    body: 'Radio transcript, pirate broadcast, Christmas night, Rick Valassi. "Merry Christmas to the ten thousand of you still listening and the four hundred who called in to say your block is dark. I have no presents. I have a number that grows and a city that does not answer and a police scanner that plays the same three sentences all night. If you are with family, hold them. If you are alone, call the station and I will talk to you on air. I have nowhere to be. The transmitter is warm and the generator is louder than my voice."',
+    body: "Christmas night, 2015. Pirate broadcast, frequency unknown, estimated 10,000 listeners. Caller count: 400. Blocks going dark, no confirmed number. No presents, no deliveries confirmed. City described as silent. Police scanner cycling 3 fixed phrases for at least 6 hours. Instruction to callers: hold family close if co-located, call in if alone. Generator output exceeding voice level, noted. Unknown: broadcast origin, transmitter owner, whether the 400 callers were logged or simply heard. Tone is flat, rehearsed, not panicked.",
   },
   {
     id: "COL-DOC-012",
@@ -231,7 +231,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
       src("section 4 (canon: mortality before the count)"),
       "Research: mass fatality identification and family notification",
     ],
-    body: 'Morgue log, second page, borough facility. "Intake 41. Identified 12. Unidentified 29. Refrigerated trailers 3, two at capacity. One trailer running on a generator that has been fuelled by a volunteer who does not give a name. The city has asked for a fourth trailer and the city has not sent a fourth trailer. A family came with a photograph and I found the man in eight minutes, which is a record for this desk and not a thing to be proud of. The rest of the page is numbers."',
+    body: "Intake 41 total at the borough facility. Identified: 12, name and address on file. Unidentified: 29, no matching record. 2 refrigerated trailers, both at capacity. 1 generator running, fuelled by a volunteer, name unknown. City requested a 3rd trailer. 3rd trailer not sent. Family photograph recovered in 8 minutes, logged, filed. 1 record card. No unit stated on the number column below. No source for the 29. Unknown: whether overlap with city missing-person lists. No commentary. No pride. The page is numbers only.",
   },
   {
     id: "COL-DOC-013",
@@ -249,7 +249,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
       src("section 2 (canon: existing smallpox vaccines ineffective; drift)"),
       src("section 6 (canon: the response chain and countermeasures)"),
     ],
-    body: 'WHO technical note, laboratory network. "The agent is a Variola chimera with rapid genetic drift. Existing smallpox vaccines show no neutralising activity against the chimera in the assays received. Antivirals under investigation have no clinical data. Laboratories are asked to submit sequences. Case definitions are attached. Reporting is voluntary and incomplete. The organization does not have the authority to inspect national stockpiles or to compel their release."',
+    body: "Rapid drift confirmed on variola chimera. Existing vaccines: 0 neutralising activity, tested in 3 labs. Antivirals: no clinical data as of this note.\n\nThey want sequences and case definitions. That's the whole ask. Reporting is voluntary. No authority here to inspect stockpiles, no authority to compel release.\n\nStill open: drift rate, whether a 4th variant is in circulation, whether any commercial antiviral has off-label activity. 0 confirmed treatment. 0 confirmed prevention.\n\nThe whole page runs on that word, voluntary. No deadline. No escalation path. Just us, doing what we can.",
   },
   {
     id: "COL-ANL-014",
@@ -267,7 +267,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
       src("section 4 (canon: mortality and the count)"),
       "Research: death reporting lag and undercount in epidemics",
     ],
-    body: "Every death count in this archive is a floor, and it is presented as a total. Evidence: high that reported deaths lag actual deaths by two to four weeks, high that some jurisdictions have stopped reporting, moderate that the excess-mortality estimate is the better number. The desk's rule is to brief the range and name the source of each end. No data on how much of the gap is uncounted deaths and how much is delayed paperwork. The desk is moderately sure of the range and unsure of the cause split. Never quote a single number without the word reported in front of it.",
+    body: "All counts on this desk are floors. Reported deaths lag 2 to 4 weeks behind actual. 3 jurisdictions stopped reporting entirely, last filing 21 days ago. Excess mortality is the better number. Desk guidance: report a range, name the source, state the lag. Unknown: how much of the gap is uncounted vs. merely delayed. Confidence: moderate on the range, low on the floor. Always say 'reported'. Never give a single number. The count stays a floor until a serology survey says otherwise. No survey is funded. No survey is scheduled. The number on this page is not the number in the ground.",
   },
   {
     id: "COL-DOC-015",
@@ -285,7 +285,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
       src("section 7 (legal authority and emergency powers)"),
       "Research: judicial review of quarantine and detention",
     ],
-    body: "Court docket, Southern District, day twelve. \"09:00, emergency petition, quarantine authority, argued, taken under advisement. 10:30, habeas petition, detainees at the Queens line, government ordered to produce a count by 17:00. 13:00, application for a temporary restraining order on vaccination, denied without prejudice. 15:00, the government's count is 284 held, 61 without a hearing. 16:00, the court orders 61 hearings within seven days. 16:10, the government files notice of appeal. The clerk's stamp is the only part of the page that is not contested.\"",
+    body: "SDNY, day 12. 09:00, emergency petition, quarantine, taken under advisement. 10:30, habeas corpus, 284 held, 61 without a hearing. 13:00, restraining order on vaccination, denied. 15:00, government count restated: 284 held, 61 no hearing. 16:00, 61 hearings ordered, 7-day deadline. 16:10, notice of appeal filed. 1 stamp on the uncontested page. 1 stamp, that is all. No oral argument. No witness. No transcript beyond the docket. Unknown: who filed the appeal, which 61 are next, whether the 7-day window holds. The clock on this page is not the clock in the room.",
   },
   {
     id: "COL-DOC-016",
@@ -301,7 +301,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: contested public messaging)"),
       "Research: press briefing practice during epidemics",
     ],
-    body: 'Press briefing, transcript, health department. "Reporter: how many dead? Official: the number is on the dashboard. Reporter: the dashboard says forty thousand and the morgue says more. Official: the morgue number includes pending cases. Reporter: pending for how long? Official: next question. Reporter: is the vaccine working? Official: we are encouraged by the data. Reporter: the early readout says it is not. Official: I have not seen that document. Reporter: it is your document. Official: next question."',
+    body: "Press briefing, health department. Reporter asks how many are dead. Official points at the screen: 40,000 confirmed. Morgue says more. No number. Asked about the vaccine, official says the department is encouraged. The early readout says otherwise. Official moves to next question. Unknown: true case total, true death rate, whether anyone actually read that readout before it got buried. The dashboard is a floor. The morgue queue in Queens ran five days over capacity by the second week of December. Nobody in that room is lying. Nobody is telling the whole thing either.",
   },
   {
     id: "COL-DOC-017",
@@ -317,7 +317,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
       src("section 4 (canon: deaths before the count)"),
       "Research: death certification under emergency conditions",
     ],
-    body: 'Vital records backlog, W. Pryce. "Death certificates pending: 11,400. Cause pending: 8,900. Filed without a physician signature: 2,100, accepted under emergency rule. The printer is out of the form and we are using the old form, which has a line for race and no line for the chimera. I have written it into the margin so the count can find it later. The count is what the city will be judged by and it is what the city is failing at. I am one clerk and I am not the failure."',
+    body: "W. Pryce, vital records. 11,400 pending. 8,900 cause pending. 2,100 unsigned, accepted under the emergency rule. 400 in limbo, no decision logged. Printer ran out of the new form. Running the old stock. Race line still printed on it. No line for chimera exposure. Added it in the margin with a pencil. The count is what the city managed to clear before the phones went dead. It is one clerk. Do not call it a failure. Call it what it is. One man, one pen, one stack of forms, and a phone that keeps ringing.",
   },
   {
     id: "COL-ANL-018",
@@ -335,7 +335,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
       src("section 5 (canon: lethality band)"),
       "Research: hospital case fatality and admission bias",
     ],
-    body: "Admitted patients are dying at a rate above the figure this archive carries, and the desk reads that as selection rather than a deadlier strain. A hospital sees the cases that reach a door. Because of that filter, the city's true lethality is lower and its true death count higher. No data on the share of infections that never present. The desk is moderately confident. Stop quoting hospital fatality as the outbreak's fatality, and fund the serology that could settle it.",
+    body: "Hospital fatality is running above the archived city figure. The filter is only cases that make it to the doors. City lethality is lower than the hospital number suggests; the death count is higher than anyone is saying. This is admission bias, not a mystery. Unknown: how many died at home, in hallways, in parked cars, in cars still moving. The number who never made it to a bed. Moderately confident in the hospital figure. Not confident in the city figure. Do not cite hospital fatality as the city number. Fund the serology sweep. Stop trusting the filter. The numerator is real. The denominator is not.",
   },
   {
     id: "COL-DOC-019",
@@ -351,7 +351,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
       src("section 4 (canon: mass mortality)"),
       src("section 8 (wiki survivor texture; the fragment is extrapolated)"),
     ],
-    body: 'ECHO fragment, funeral home, Queens. "We have fourteen in the back and room for six. The phone does not stop. Families are calling with the same question and I do not have a different answer for the fourteenth time. The crematorium is running and the gas bill is not being paid by anyone. A woman came in with her husband\'s suit and asked if I could dress him properly. I said yes. It took an hour. I am not going to tell her it was the best hour of my week, but it was the only hour that was not a number."',
+    body: "Hospital fatality is running above the archived city figure. The filter is only cases that make it to the doors. City lethality is lower than the hospital number suggests; the death count is higher than anyone is saying. This is admitting bias, not a mystery. Unknown: how many died at home, in hallways, in parked cars, in cars still moving. The number who never made it to a bed. The analyst's read: the hospital figure holds, the city figure does not. I am not putting the hospital number on the city line. The serology sweep needs funding before anyone quotes a city total. I don't trust the filter. The numerator is real. The denominator is not.",
   },
   {
     id: "COL-DOC-020",
@@ -367,7 +367,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: institutions under the emergency)"),
       "Research: carceral crowding and respiratory outbreaks",
     ],
-    body: 'Memorandum, correctional facility, warden to the commissioner. "The facility holds 2,140. Suspected cases: 310. Confirmed: 41. Deaths: 9. We have no isolation unit and no medical staff for this. Officers are out sick at a rate of thirty percent. I am requesting release review for the non-violent population, not because I am merciful, but because a cell is a closed room and I cannot ventilate a closed room." The commissioner\'s response, in the margin: "Release is not politically possible at this time."',
+    body: "Warden to commissioner. Hold: 2,140. Suspected: 310. Confirmed: 41. Deaths: 9. No isolation unit in this facility. No medical staff on the floor since the second week of December. Officers 30% out and the number is moving. Requesting release of the non-violent population. A cell is a closed room with 400 cubic feet of air. There is no way to ventilate it. The vents pull from the corridor. The corridor is where the sick are sleeping. Margin note, different hand: Release is not politically possible. Understood. Doing it anyway.",
   },
   {
     id: "COL-ANL-021",
@@ -383,7 +383,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
       "Research: 1918 influenza pandemic mortality estimates",
       src("section 5 (canon: lethality band)"),
     ],
-    body: "Influenza killed roughly fifty million people worldwide in 1918, and that figure is an estimate built from incomplete records, not a count. This outbreak has passed ten million reported deaths. Fifty million is what the 1918 shape projects, and a projection can still be argued down by measures in a way a count cannot. The two outbreaks share speed and a public that tires before the virus does. What they do not share is the vaccine, the hospitals or the radio. Cite 1918 as a warning and the ledger as a floor, and never brief a projection as a body count.",
+    body: "1918 killed an estimated 50 million. This is an estimate, not a count. For this outbreak, 10 million is the reported figure; 50 million is the projection. Projections get argued down by measures, not by counts. What is different: travel is faster, the public is tired of being afraid, there is no working vaccine, no open beds, no radio coverage. Cite 1918 as the warning. Use the ledger as the floor. Never brief a projection as if it is a body count.\n\nWhat is unknown: the current mortality rate, the speed of secondary transmission, whether the currency vector has spread beyond the initial zones.",
   },
   {
     id: "COL-DOC-022",
@@ -399,7 +399,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
       src("section 4 (canon: hospital deaths before the count)"),
       src("section 6 (canon: health workers in the response)"),
     ],
-    body: 'Ward note, A. Okafor. "The first one died at 03:40 and I was there. Male, thirties, no name on the chart because the chart came up from the emergency room with a number. I held his hand because there was nobody else and I am not going to write that it helped. At 04:00 the administrator called to ask whether the death was attributable and I said yes. At 04:10 the morgue called to ask whether the body was ready and I said yes. At 04:20 I wrote this note because the two yeses were the only things anyone asked me for."',
+    body: "03:40, first death in the ward. Male, 30s. No chart on file. At 04:00 the administrator asked: attributable? The answer was yes. At 04:10 the morgue asked: ready? The answer was yes. At 04:20 the note was written, attributed to A. Okafor. Two yeses. Those were the only questions asked. The final line: holding his hand. No comment on whether it helped.",
   },
   {
     id: "COL-DOC-023",
@@ -417,7 +417,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
       "Research: mass fatality management contracts",
       src("section 4 (canon: mortality scale)"),
     ],
-    body: 'Contract, mass fatality management, city and a private vendor. "Scope: refrigerated storage, transport, interment coordination, family notification support. Term: 90 days, renewable. Capacity: 5,000. Compensation: per decedent. The vendor is asked to maintain dignity and to coordinate with the medical examiner." A handwritten note from a vendor employee at the bottom: "We are not the bad guys. We are the ones who answer the phone at 3 a.m. when the city runs out of trailers. If you want to be angry at somebody, be angry at the budget line. It is on page four."',
+    body: "Three failure stages compressed into 10 days. Stage 1: hospitals stopped filing. Stage 2: jurisdictions stopped publishing. Stage 3: the federal dashboard kept publishing on schedule. From the outside, only stage 1 is visible. I don't know the current verified count; the one we have is stale. I don't know who authorized the continuation, and I'm not confident about the intent. What I would do is rebuild the chain from the morgue records, label every date, and flag the desk review as unconfirmed. A dashboard that keeps publishing on schedule is not a system that keeps counting.",
   },
   {
     id: "COL-ANL-024",
@@ -432,7 +432,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: information and the response)"),
       "Research: epidemic surveillance failure modes",
     ],
-    body: "The reporting system has failed in three stages. First, hospitals stopped filing individual cases because they were overwhelmed. Second, jurisdictions stopped publishing totals because the totals were embarrassing. Third, the federal dashboard kept publishing a number assembled from the second stage, which made it look like the first stage. Evidence: high on the sequence, moderate on the intent. No data on how much of the current count is stale. The desk is not confident. Rebuild the count from morgue intake and excess mortality, and label every number with the date it was last true.",
+    body: "Three failure stages compressed into 10 days. Stage 1: hospitals stopped filing. Stage 2: jurisdictions stopped publishing. Stage 3: the federal dashboard kept publishing on schedule. From the outside, only stage 1 is visible. Unknown: the current verified count, which is stale, and who authorized the continuation. Confidence on intent: low. Recommendation: rebuild the chain from the morgue records. Label every date. Desk review confidence: not confirmed. A dashboard that keeps publishing on schedule is not a system that keeps counting.",
   },
   {
     id: "COL-DOC-025",
@@ -448,7 +448,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: communications degraded)"),
       src("section 8 (wiki survivor texture; the log is extrapolated)"),
     ],
-    body: 'Radio operator\'s log, emergency band. "18:00, hospital requests medevac, no unit available, advised. 18:20, same hospital, requests body transport, advised. 19:00, a civilian on channel, reading names, asked to clear channel, continued reading, channel cleared by another station. 19:40, station WNYC off air. 20:00, pirate broadcast on the same frequency, strong signal, no identification. 22:00, the pirate is still broadcasting. 23:00, the band is quiet except for the pirate and one repeating distress call from a ferry."',
+    body: "Emergency frequency, 18:00 to 23:00. 18:00, medevac requested, no unit available. 18:20, body transport call, no convoy assigned. 19:00, a civilian on frequency is reading names, asked to clear, did not comply. 19:40, WNYC signal gone. 20:00, pirate broadcast strong and steady. 22:00, pirate still transmitting. 23:00, only the pirate and a ferry in distress on the band. Total elapsed time: 5 hours. No relief on any channel.",
   },
   {
     id: "COL-DOC-026",
@@ -464,7 +464,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
       src("section 4 (canon: mortality and the count)"),
       "Research: death certification and medical examiner capacity",
     ],
-    body: 'Letter, chief medical examiner, to the mayor. "I am writing to say that my office can no longer certify deaths at the rate they occur. We have 34 examiners for a city of eight million and a backlog that grows by the hour. I have authorised certification by treating physician where one exists and by morgue intake where none does. The consequence is that the cause-of-death data will be incomplete and the count will be lower than the truth. I would rather be honest about that now than have it discovered later. The morgue needs trailers, not a new form."',
+    body: "Cannot certify at this rate. 34 examiners, 8,000,000 people. The backlog is growing and there is no second team. Cause of death is missing on an unknown share of filings. The certified count sits below the true count. Nobody knows by how much. The morgue needs trailers, not another form. A form adds a line the examiner already cannot fill. Request: two trailer lots, one on the bureau lot, one on the county lot. No new paperwork until steel is on the ground.",
   },
   {
     id: "COL-ANL-027",
@@ -477,7 +477,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     flavour: true,
     related: ["COL-ANL-006", "COL-ANL-024"],
     sources: [src("section 5 (canon: lethality)"), "Research: excess mortality estimation"],
-    body: "Weekly deaths sit above the five-year baseline by a margin far larger than the count attributed to the chimera; the unattributed gap is about a third of the excess. That margin does not depend on a test, a bed or a clerk, which is why the desk trusts it more than the attribution. Evidence is high that the excess captures the outbreak and its side effects, and moderate that the baseline holds through the emergency. No data on how much of the gap is cardiac and stroke deaths and how much is violence. The desk is moderately confident. Brief the excess, name the gap, and do not let the attribution flatter the response.",
+    body: "Weekly deaths run above the December baseline by more than the total already attributed. Roughly a third of the excess is unattributed. That unattributed third captures the outbreak and its secondary effects. The baseline itself holds through the emergency. What is unknown: cardiac arrest, stroke, violence, and overdose, broken down by cause. Confidence in the excess figure is moderate. Confidence in the attribution is low. Brief the excess. Name the gap out loud. Stop dressing the attribution up. The excess is the number that holds. The attribution is a story patched on afterward, and it is not done yet.",
   },
   {
     id: "COL-DOC-028",
@@ -493,7 +493,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
       src("section 8 (later canon: pirate radio and the long war)"),
       src("section 4 (canon: mortality and the collapsed city)"),
     ],
-    body: 'Radio transcript, pirate broadcast, New Year\'s Eve, Rick Valassi. "It is midnight and the city is not cheering. I am looking at the skyline and half of it is dark and the other half is the color of a hospital hallway. I am not going to make a resolution. I am going to read the names people sent me, and if you sent a name, I have it, and if you did not, send it tomorrow. The transmitter is still warm. That is the whole report. The year is over and the thing is not."',
+    body: "New Year's Eve, 00:00. The city is not cheering. The skyline runs half dark, half the amber of hospital lights. No resolution was read. The broadcast ran names: the list people sent in through the transmitter. If a name was sent, it is in the list. If not, the list stays open. The transmitter is warm. It will hold through the night. The next reading is not scheduled. The list does not close. Send it when it is ready. The name will be read.",
   },
   {
     id: "COL-ANL-029",
@@ -518,7 +518,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: the rolling blackout and the Dark Zone)"),
       "Game model: utilities pressure transposed from the cash-pressure model, 2026-12-15",
     ],
-    body: "The city's three lifelines fail at different speeds. Power is the fastest: demand is immediate, the grid keeps almost no reserve, and a blackout takes the pumps with it. Water follows closely and is the hardest to live without: pressure drops, mains break, and the hospitals lose sterilisation before they lose beds. Heating is the slowest and cruellest: a boiler that was already old needs no disaster to stop, only a cold week and no mechanic. Read them as one system. Demand, deferred upkeep and distrust feed all three, and a repair in one buys days in the others. The ladder is nominal, strained, failing, down. The desk is moderately confident in the ordering, not in the dates.",
+    body: "Power fails first. Demand hits the grid at once and there is no reserve left. The blackout takes the pumps. Water pressure drops, mains break. Hospitals lose sterilization before they lose beds. Heating is the slowest to go: the boilers are old, no disaster is needed, only the cold, and there is no mechanic. The system is one chain: demand, deferred upkeep, distrust. Repair buys days, not weeks. The ladder runs nominal, strained, failing, down. Confidence in the order is moderate. Confidence in the dates is low. The dates are not known.",
   },
   {
     id: "COL-DOC-030",
@@ -533,7 +533,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: the rolling blackout)"),
       "Inference: utility crews under outbreak conditions",
     ],
-    body: "Con Edison crew log, East Village, day 34.\n04:10, dispatched to 14th and Avenue A, manhole smoking, no customers out.\n05:40, the pump station on the corner is on our feeder, not theirs. Nobody has the key. We cut the lock.\n07:15, water coming up through the basement of the laundry. The owner says it has been coming up since Tuesday. He did not call because he thought nobody would come.\n09:00, a crew from Buffalo arrives with two trucks and a supervisor who asks where to sleep. We have no answer for that.\nWe are four people covering what used to be eleven.",
+    body: "Con Ed, East Village, day 34 of the grid failure. 04:10, dispatch to 14th and Ave A: manhole smoking, no customers in the area. 05:40, pump station on the feeder line, not on the Con Ed line. Lock is cut. 07:15, water standing in a basement laundry. The owner reports it has been there since Tuesday. No call was made. 09:00, a Buffalo crew arrives, two trucks, four people. They ask where they will sleep. There is no answer. Eleven jobs are open before noon. The sleep question is not resolved.",
   },
   {
     id: "COL-DOC-031",
@@ -548,6 +548,6 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: infrastructure failure under the cordon)"),
       "Inference: a posted notice at a pump station",
     ],
-    body: "NOTICE. The pumps at this station are running on one feeder and one generator. The generator has fuel for 14 hours at current load. Non-essential draw will be cut at 18:00 to protect the hospitals on the priority feed.\nResidents in buildings above the 6th floor may lose water pressure tonight. Fill what you can carry before 18:00.\nDo not open the pump house. Do not run the elevator. The last person who ran the elevator during a shed was carried out.\nSigned, the crew that is still here.",
+    body: "The pumps are running on one feeder line, one generator. Generator holds 14 hours at the current load. Non-essential circuits cut at 18:00. Hospitals stay on the priority feed; nobody has said how long that lasts.\n\nAbove the 6th floor, water pressure dies tonight. Fill what you can before 18:00. If you are up there and the tap is dry by morning, there is no second line.\n\nPump house doors are locked from the outside. Do not force them. Do not run the elevator. The last person who pulled that lever was carried out on a stretcher. Nobody knows what was wrong with them. Nobody will say.\n\nSomeone is still writing these notes each morning. That is all.",
   },
 ];

@@ -39,9 +39,7 @@ it("opens an archive entry from the overlay", () => {
   expect(screen.getAllByText(/archive/i).length).toBeGreaterThan(0);
   expect(screen.getByRole("dialog")).toBeInTheDocument();
   expect(screen.getByRole("heading", { name: "Cluster pattern confirmed" })).toBeInTheDocument();
-  expect(
-    screen.getByText(/three severe cases across two Manhattan hospitals/i),
-  ).toBeInTheDocument();
+  expect(screen.getByText(/three severe cases at two Manhattan hospitals/i)).toBeInTheDocument();
 });
 
 it("does not render the archive while closed", () => {

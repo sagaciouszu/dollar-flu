@@ -18,7 +18,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
       ),
       src("section 7 (Waller entry, lore book p.11)"),
     ],
-    body: "Activation of the Strategic Homeland Division under Directive 51 followed martial law and the sealing of New York; evidence high. The JTF merged surviving police, fire, Guard, military and CERA elements under one command, which reads as unity but was mostly consolidation of whoever remained. No data on the exact decision sequence inside the executive, and whether the sleeper-agent activation was contingency executed as written or improvised under fire. Relevance: SHD authority descends from that order, and every later legitimacy dispute traces back to how thin the paperwork was.",
+    body: "Directive 51 activated the Strategic Homeland Division in the gap between martial law and the sealing of New York. The city was already going. The JTF pulled together what was left of police, fire, Guard, military, and CERA under one command. On paper that is unity. In practice it was whoever had not already walked out the front door.\n\nThe order of decisions inside the executive is unknown. Whether the sleeper activation ran as a written contingency or was improvised under fire remains undetermined. SHD authority descends from that single order. Every later dispute over legitimacy traces back to how thin the paperwork was, and how fast everyone needed a flag to stand under.",
   },
   {
     id: "DRK-ANL-002",
@@ -34,7 +34,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
         "section 6 (rolling blackout; JTF forced withdrawal to James Farley Post Office; sick zone became Dark Zone)",
       ),
     ],
-    body: "Midtown power is disrupted and the grid segment isolated, evidence high. The rolling blackout is now continuous on the west side, the main terminal is offline, and JTF positions have withdrawn to the James Farley Post Office. The sick zone designation has been superseded by Dark Zone status, which changes the rules: entry is unrestricted, law enforcement and medical presence are absent, and communications relay is degraded to proximity coverage only. No data on how many civilians remain inside and what the contamination levels are. The desk is confident of the withdrawal and unsure of the perimeter's actual permeability. No friendly units inside; monitor from the exterior and treat every extraction route as unconfirmed.",
+    body: "Midtown power is gone. The grid segment is isolated and the blackout on the west side has not stopped since the main terminal went dark. JTF positions pulled back to the James Farley Post Office and have not come forward since. The sick-zone call is gone. It is a Dark Zone now, and the rules changed with the name: no entry restriction, no police, no medical presence, comms down to proximity range only. Unknown: how many civilians are still inside. Contamination levels are unconfirmed. The withdrawal is on record. The perimeter's permeability is not. No friendly units operating inside the zone. Monitor from the exterior. Treat every extraction route as unconfirmed until it is walked.",
   },
   {
     id: "DRK-DOC-003",
@@ -51,7 +51,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
       ),
       src("section 6 (canon: CERA field clinics and mass treatment facility)"),
     ],
-    body: 'CERA field memo, Farley consolidation period. "Personnel are reminded that unauthorised burning of structures and persons by unaffiliated groups identifying as Cleaners is not a sanitation measure and will be treated as arson where jurisdiction remains. Reports indicate infected individuals and contaminated sites have been burned on the stated belief that the sick are already dead. CERA clinics will continue regardless. Fuel requisitions are to be denied. Witness statements, however fragmented, should be forwarded. The agency does not adjudicate theology. It adjudicates exposure."',
+    body: "The burning at Farley is not a sanitation measure. Groups calling themselves Cleaners are torching buildings and the people inside them. Where jurisdiction still holds, it is treated as arson, full stop. The stated belief on the ground is that the sick are already dead, so what is being done is mercy. CERA does not accept that as a justification. Fuel requisitions are denied as of this writing. Clinics stay open. They stay open even if the streets outside go to smoke. Forward witness statements. Fragments count. The agency does not grade theology. It grades exposure, and it will grade what is done to people who walk through the door.",
   },
   {
     id: "DRK-DOC-004",
@@ -68,7 +68,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
       ),
       src("section 8 (wiki survivor texture; diary voice extrapolated)"),
     ],
-    body: 'Diary page, undated, kept by Marisol Vega, Brooklyn schoolteacher, second week of the emergency. "The school is closed, so I teach from the kitchen table and grade what comes back through the door. Half my class has stopped answering. I keep the register open anyway, because attendance is the only roll call I know how to take and closing it feels like agreeing with the silence. One boy sends a photograph of his grandmother\'s mask hanging on a nail. He writes that she does not need it anymore. I do not know what to write back, so I write that I am glad he is safe, which is a sentence I cannot verify."',
+    body: "School is closed, so I teach from the kitchen table and grade whatever comes back through the door. Half the class has stopped answering. I keep the register open anyway. Attendance is the only roll call I know how to take, and closing it feels like agreeing with the silence in the building. One boy sent a photograph of his grandmother's mask hanging on a nail by her door. He wrote that she does not need it anymore. I did not know what to write back, so I wrote that I am glad he is safe. I cannot verify that sentence. I keep writing it down anyway, because if I stop, the week stops, and I am not ready for the week to stop.",
   },
   {
     id: "DRK-ANL-005",
@@ -83,7 +83,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
       "NSPD-51 / Directive 51, continuity of government policy (public record)",
       src("section 6 (SHD activated under Directive 51 after martial law)"),
     ],
-    body: "Directive 51 gives the Strategic Homeland Division a continuity mission, and this desk has watched that mission expand into curfews and Guard deployments without a new legal instrument, evidence high. The distinction matters: a continuity mandate can justify keeping government running, not policing a city. Whether the expansion is lawful is unknown, and the answer differs by order. What is knowable is that each order was issued under the same emergency authority and none has been tested in a courtroom that could say no. Keep the paper trail of every order, because the archive is the only record that will outlast the emergency.",
+    body: "The continuity mandate under Directive 51 was meant to keep government running after the collapse. Since activation, that mandate has stretched into curfews and Guard deployments with no new legal instrument behind it. A continuity order can justify the lights staying on in City Hall. It does not, on its face, justify policing a city that had 8 million people before the collapse, most of them gone. Unknown: whether the expansion is lawful. The answer shifts by individual order, and no court in the remaining jurisdictions has been in a position to rule. What is on record is that every citation points back to the same emergency authority. The paper trail is the only record that outlasts the emergency. Keep it. If the chain breaks, the whole structure is one argument away from being illegal.",
   },
   {
     id: "DRK-ANL-006",
@@ -116,7 +116,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
       ),
       src("section 3 (quarantine friction at borough checkpoints)"),
     ],
-    body: "The occupation is holding. Checkpoints at the bridges are manned, the curfew is enforced, and reported crime inside the sealed zone is down for the third week. The same ledger shows the cost. Arrests at the Queens line outnumber treatments at the field clinic, two supply convoys have been turned back by their own escorts, and the guard's requests for relief rotations go unanswered. Order is not consent. The streets are quieter because the street is outnumbered, not because it agrees. Sustainability: unknown. The force is not.",
+    body: "The checkpoints at the bridges are holding. The curfew is enforced across the sealed zone, and reported incidents inside the line have dropped for three consecutive weeks. The same ledger tracks what the quiet is costing. Arrests at the Queens line outpace clinic admissions by a factor of four. Two supply convoys were turned back by their own escort detail in the past seven days. Guard requests for relief rotations, filed over 30 days ago, remain unanswered. The streets are quieter because they are outnumbered, not because anyone has agreed to the arrangement.\n\nUnknown: how many weeks the current force level can be sustained before attrition makes the line meaningless. The strength of the force itself is not in question. What is in question is whether the force that remains will still be answering to the same authority that sent it.",
   },
   {
     id: "DRK-DOC-007",
@@ -131,7 +131,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (schools and children in the response)"),
       "Research: school closures, childcare burden and repurposed buildings",
     ],
-    body: 'Principal\'s letter, PS 92, dated and signed. "The building has been closed for eleven days. The district wants it back. The hospital has asked for the gym and the kitchen and I have been told to cooperate. I am cooperating. I am also writing this so that whoever reads it knows what was decided and who was in the rooms: 612 children, 38 teachers, and one nurse who stayed when the district said to close. If this becomes a ward, it will be a good ward. It will still not be a school. Please do not put that in a press release as if it were one."',
+    body: "The building on 138th has been closed eleven days now. The district keeps calling, wants us to open, wants the gym and the kitchen for the hospital next door. I am cooperating. I am writing this down so someone remembers what was in the rooms: 612 kids, 38 of us, and one nurse who stayed when the district told everyone to go home.\n\nIf this becomes a ward, it will be a decent one. The kids know what to do, they have been practicing since October. But it will not be a school. I do not want that in any press release. I do not want anyone to call it a school that happened to close. It was a school. It was a school until the building stopped being one.",
   },
   {
     id: "DRK-DOC-008",
@@ -147,7 +147,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
       "NSPD-51 / Directive 51, continuity of government policy (public record)",
       src("section 6 (canon: SHD activated under Directive 51)"),
     ],
-    body: 'Directive 51, excerpt, national security presidential directive, public text. "The continuity of government policy maintains a comprehensive and effective plan for the survival of the United States leadership and the functioning of the government across a wide range of emergencies. The Strategic Homeland Division is established to maintain continuity of operations where the ordinary chain of command cannot answer. Nothing in this directive grants authority beyond that continuity function." A margin note in an unknown hand: "Nothing in this directive says who decides when the chain cannot answer."',
+    body: "From the public text of Directive 51, the national security presidential directive: The continuity of government policy maintains a comprehensive plan for the survival of United States leadership across a wide range of emergencies. The Strategic Homeland Division is established to maintain operations where the ordinary chain of command cannot answer. Nothing in this directive grants authority beyond that continuity function.\n\nScrawled in the margin, not in an official hand: It does not say who decides when the chain cannot answer. It does not say who gets to be the new chain. Nobody in my building could point to a name.",
   },
   {
     id: "DRK-DOC-009",
@@ -165,7 +165,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: JTF forced withdrawal to Farley; Dark Zone)"),
       src("section 3 (canon: the sealed zone and its perimeter)"),
     ],
-    body: 'Order, JTF command, to all units. "You will withdraw from the Midtown sector to the Farley line by 06:00. You will not engage to hold ground. You will remove all personnel and as much medical stock as can be carried. Civilians in the sector will be told to shelter. Units unable to reach the line will report position and await instruction. This is not a defeat. This is a consolidation of a line that can be held." A company commander has written below it: "The men are asking what happens to the ones who cannot reach the line."',
+    body: "All units, JTF command. Withdraw from the Midtown sector to the Farley line by 06:00. Do not engage to hold ground. Move all personnel and as much medical stock as you can carry. Civilians in the sector have been told to shelter. Units that cannot reach the line report position and wait for instruction. This is not a defeat. It is consolidation of a line that can be held.\n\nWritten below in a company commander's hand, no rank, no name: The men are asking what happens to the ones who cannot make it to the line. I am writing it here because if I do not, nobody will. We told them shelter. We did not tell them shelter from what. We did not tell them whether the line holds.",
   },
   {
     id: "DRK-ANL-010",
@@ -181,7 +181,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: sick zone became the Dark Zone after JTF withdrawal)"),
       src("section 3 (canon: quarantine and perimeter enforcement)"),
     ],
-    body: "The Dark Zone designation is a legal fiction with real consequences. Evidence: high that the area is contaminated, high that the JTF cannot police it, moderate that the designation clarifies anything. What it does is transfer the risk of entry from the state to whoever enters, and remove the state's obligation to rescue them. No data on how many people live inside the line, and how many of those are armed. The desk is unsure of population and confident of danger. Treat the designation as an admission of failure, not a plan, and do not repeat the word as if it were one.",
+    body: "The Dark Zone is a legal designation with real consequences on the ground. The evidence is strong that the area inside the line is contaminated. The evidence is strong that the JTF does not have the manpower to police it. The evidence is moderate at best that the name clarifies anything for the people inside.\n\nWhat the designation does is shift the risk of entry from the state to whoever walks in. Once a person is inside the line, the state has no obligation to pull them out. Unknown: how many civilians live inside the line, and how many of them are armed. The danger is documented. The population is not. Treat the designation for what it is, an admission that the state stopped trying, and do not repeat the word as though it were a plan.",
   },
   {
     id: "DRK-DOC-011",
@@ -197,7 +197,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (wiki: Cleaners burned infected people and contaminated areas)"),
       src("section 8 (wiki survivor texture; the affidavit is extrapolated)"),
     ],
-    body: 'Affidavit, sworn at a field clinic, name withheld by request. "We burned the block because the block was dying and the dead were lying in the street. I am not saying we were right. I am saying nobody else came. The trucks came for the hospital and the trucks came for the rich streets and nobody came here. So we made a decision with what we had, which was fire. If there is a court after this, I will answer to it. But I want the court to read the part where we waited four days."',
+    body: "Sworn at a field clinic, name left off the paper at my request. The block was full of sick people and the dead were in the street and nobody came for us. The trucks went to the hospital. The trucks went up to the rich blocks. Nobody came down here. So we sat with it for four days. Four days of watching. Then we took what we had, and what we had was matches. I am not saying that was right. I am saying nobody else showed up. If there is a court after all this, I will stand before it. But I want that court to read the four days first. I want them to see what four days looks like when the street is full and no one comes.",
   },
   {
     id: "DRK-DOC-012",
@@ -215,7 +215,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
       src("section 3 (canon: quarantine friction at checkpoints)"),
       src("section 6 (canon: National Guard lockdown of NYC)"),
     ],
-    body: 'Checkpoint log, Queens line, one page, hourly entries. "06:00, vehicles 41, turned 12. 07:00, vehicles 38, turned 19. 08:00, vehicles 22, turned 21. 09:00, no vehicles, one woman on foot, refused, sat down, removed. 10:00, no vehicles, one man on foot with a hospital letter, passed. 11:00, the crowd is at the barrier and the barrier is holding. Request relief rotation." The last entry is written by a different hand: "Relief denied. Hold the line."',
+    body: "Single-page log, Queens line, written hourly. 06:00: 41 vehicles in, 12 turned back. 07:00: 38 in, 19 turned. 08:00: 22 in, 21 turned. 09:00: road empty. One woman on foot, no papers, sat in the mud and would not move. Pulled her back. 10:00: still nothing on the road. One man, hospital letter in his hand, let through. 11:00: crowd building at the barrier. Barrier holding. Noise getting loud. Rotation requested 11:15. Bottom of the page, different hand, no time: Relief denied. Hold it. Hold it as long as it holds.",
   },
   {
     id: "DRK-DOC-013",
@@ -230,7 +230,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: martial law and JTF command)"),
       src("section 3 (canon: quarantine enforcement)"),
     ],
-    body: 'Curfew order, sealed zone. "All persons are subject to a curfew from 18:00 to 07:00. Exceptions: medical personnel, essential workers with credentials, and persons seeking emergency care. Violators will be detained. Possession of a weapon during curfew hours is grounds for arrest. Checkpoints are authorized to search persons and vehicles. This order supersedes all prior guidance." A note clipped to the order from the JTF legal office: "We recommend you not use the word detained in the public version." The public version uses the word held.',
+    body: "Effective 18:00, all persons in the sealed zone are subject to curfew until 07:00. Exceptions: medical staff with credentials, essential workers, anyone heading for emergency care. Violators will be detained. Carrying a weapon during curfew is grounds for arrest. Checkpoints may search persons and vehicles. This order supersedes all prior guidance. Clipped to the bottom in pencil, JTF legal office: Do not use the word detained in the public version. The public version on the lamppost says held. Different word, same meaning. Nobody at the checkpoint is making the distinction.",
   },
   {
     id: "DRK-DOC-014",
@@ -246,7 +246,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: schools repurposed in the response)"),
       src("section 8 (wiki survivor texture; the diary is extrapolated)"),
     ],
-    body: 'Teacher\'s diary, week three, Marisol Vega, Brooklyn. "The school is a hospital now. I went to the gym to ask if they needed help sorting supplies and a nurse handed me a clipboard without looking up. I taught third grade for nine years and now I am writing numbers in a column. Two of my students are on the ward list. I saw their names and I did not say anything to anyone. I am not sure what I would have said. The nurse asked me if I knew them. I said no."',
+    body: "It is week three and the school is a hospital now. Nobody told me. I walked into the gym to ask if they needed someone to sort supplies and a nurse looked at me like I was a stranger and handed me a clipboard. I taught third grade for nine years. Now I write numbers in a column. Names of kids who do not come back to class. Two of my students are on the ward list. I saw the names. I said nothing. I am not sure what I would have said to the other parents if I had spoken. The nurse at the desk asked if I knew them. I said no. I went back to the column. The numbers were easier than the names.",
   },
   {
     id: "DRK-ANL-015",
@@ -262,7 +262,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
       src("section 3 (canon: quarantine friction and unrest)"),
       src("section 8 (later canon: checkpoints became furniture)"),
     ],
-    body: "Order in the sealed city is holding and consent is not. Evidence: high that the curfew is enforced, high that reported crime is down, moderate that the quiet means anything. The same ledger shows arrests at the Queens line outnumbering treatments at the field clinic, and supply convoys turned back by their own escorts. Order is what a checkpoint produces. Consent is what a clinic produces. The city has more checkpoints. No data on how long the balance lasts. The desk is not confident. Measure the difference between quiet and agreement before the index does it for us.",
+    body: "Order inside the sealed zone is holding at a measurable level. Consent is not. The curfew is enforced across all 7 checkpoints. Reported crime is down 61 percent since December. But quiet at a checkpoint and agreement in a household are different things. The same ledger shows 43 arrests at the Queens line against 11 treatments logged at the field clinic over 7 days. Supply convoys were turned back by their own escorts 4 times in 72 hours. Order is what a checkpoint produces. Consent is what a clinic produces. The city has more checkpoints. Unknown: how long the balance holds at the current ratio of 3.9 to 1. The gap between quiet and agreement has not been measured in any unit. No one is tracking it. The next report will call both quiet and order without separating them.",
   },
   {
     id: "DRK-DOC-016",
@@ -280,7 +280,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: rolling blackout in the Dark Zone)"),
       "Research: utility restoration and emergency access",
     ],
-    body: 'Work order, power authority, subcontract crew. "Location: substation 17, Midtown. Assignment: restore feeder 4. Status: refused. Crew reports armed men at the gate, no identification, no authority to enter. Second crew dispatched, same result. Customer count affected: 40,000. Critical loads: two hospitals on backup, one morgue on none. Supervisor note: we are not sending crews into an area the police will not enter. The order has been marked pending indefinitely and filed with the other pendings."',
+    body: "The subcontract crew at substation 17, Midtown, hit the gate and turned back. Armed men, no identification, no authority to enter. Sent a second crew. Same result. Forty thousand customers sitting in the dark. Two hospitals running on backup generators, one morgue running on nothing. Supervisor note at the bottom of the page: we are not sending crews into an area the police will not enter. Order marked pending indefinitely and filed with the other pendings. The stack is growing. Nobody calls us back to ask about it.",
   },
   {
     id: "DRK-DOC-017",
@@ -296,7 +296,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (wiki: Cleaners burned contaminated areas and infected people)"),
       src("section 8 (wiki survivor texture; the fragment is extrapolated)"),
     ],
-    body: 'ECHO fragment, the burning block, night. "The fire is on the third floor and it is not stopping. They are wearing masks and carrying cans and they are telling people to come out, and some are coming out and some are not. A woman is at the window with a child and she is saying the child is sick not dead. The man below her is saying he knows. She is not coming down. The smoke is going sideways now, into the next building, and the next one has a family on the ground floor. Nobody is stopping."',
+    body: "Fire on the third floor and it is not stopping. They are wearing masks and carrying cans and telling people to come out. Some come out. Some do not. A woman is at the window with a child, saying the child is sick, not dead. The man on the sidewalk below says he knows. She is not coming down. The smoke is moving sideways now, into the next building, and the next one has a family on the ground floor, asleep probably, or not. Nobody is stopping any of this. The cold comes in from the street and the fire pushes everything toward the other side of the block and there is no fire engine coming and there is no one to call.",
   },
   {
     id: "DRK-ANL-018",
@@ -312,7 +312,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: SHD and ISAC continuity operations)"),
       src("section 7 (canon: the division's watch and archive functions)"),
     ],
-    body: "At 02:00 a caller on a payphone inside the zone asked the watch officer whether the archive keeps messages from the dead. The officer said yes. The caller hung up. The rest of the night log is quieter: 22:10, Farley reports perimeter contact, no breach. 23:40, the JTF asks for a pre-outbreak record, granted. 01:15, the power authority reports crews refused, logged. 03:20, no further calls. 06:00, shift change. Nothing in the log is resolved. It stays in the archive because it is the only record that the call happened, and the caller's question is still unanswered.",
+    body: "At 02:00 a caller on a payphone inside the zone asked whether the archive keeps messages from the dead. The watch officer said yes. The caller hung up. The remaining entries are routine: 22:10, Farley reports perimeter contact, no breach. 23:40, JTF requests a pre-outbreak record, granted. 01:15, power authority reports crews refused, logged. 03:20, no further calls. 06:00, shift change. Unknown: the identity of the caller and what answer was wanted. The question stays in the file because the file is the only record the call happened.",
   },
   {
     id: "DRK-DOC-019",
@@ -330,7 +330,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
       src("section 3 (canon: the sealed zone and evacuation)"),
       src("section 8 (wiki survivor texture; the form is extrapolated)"),
     ],
-    body: 'Property intake form, sealed zone, W. Pryce. "Claimant: Mrs. Halvorsen, 311 West 34th. Property claimed: one photograph album, one ring, one set of keys. Reason for claim: evacuation. Status: refused, zone inaccessible. The claimant asked whether someone could go in for her and I said there is no one to send. She asked what the form was for, then. I did not have an answer, so I wrote her address at the top of the page and filed it with the other ones. The stack is four inches deep."',
+    body: "Mrs. Halvorsen, 311 West 34th, walked in with a form asking for a photograph album, a ring, and a set of keys. Reason: evacuation. Status: refused, zone inaccessible. She asked whether someone could go in for her. I said there is no one to send. She asked what the form was for, then. I did not have an answer. I wrote her address at the top of the page and filed it with the others. The stack is four inches deep by now. Nobody picks them up.",
   },
   {
     id: "DRK-ANL-020",
@@ -346,7 +346,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: rolling blackout; JTF withdrawal)"),
       "Research: power loss and hospital surge capacity",
     ],
-    body: "The Midtown blackout is doing more to empty the streets than the quarantine order, evidence moderate. A dark block is a block with no elevators, no refrigeration, no pumps and no radio. Hospitals switch to backup and the backup has hours, not days. No data on the generator fuel burned inside the zone and the number of people who depend on powered medical equipment. The desk is unsure of both. Treat power restoration as a medical intervention with a security cost, and do not promise it to anyone in a briefing until a crew has actually entered.",
+    body: "The Midtown blackout is emptying the streets faster than the quarantine order did. A dark block has no elevators, no refrigeration, no pumps, no radio. Hospitals switch to backup, and backup is measured in hours, not days. Evidence: moderate. Unknown: how much generator fuel is burning inside the zone and how many patients there depend on powered medical equipment. Power restoration is a medical intervention with a security cost. Do not promise it in a briefing until a crew has actually entered and reported back.",
   },
   {
     id: "DRK-DOC-021",
@@ -364,7 +364,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: CERA field clinics at Farley; JTF consolidation)"),
       src("section 4 (canon: hospital pressure)"),
     ],
-    body: 'Clinic intake, Farley field clinic, A. Okafor. "First hour: 41 patients. 14 with rash, 9 with fever only, 3 dead on arrival, 15 with something else entirely. We have two exam rooms and one working oxygen line. A woman came in with a sprained wrist and started to cry because she had waited nine hours behind people she thought were dying and she was right. I set the wrist. She asked if I was a doctor and I said no, and she said it did not matter. It goes in the record because it did not feel like a compliment."',
+    body: "First hour, forty-one walked in. Fourteen with the rash, nine running fevers, three already cold on the gurney, and fifteen with symptoms I could not name. Two exam rooms, one oxygen line still holding. A woman comes in with a sprained wrist, not even sick, and she is crying because she sat outside for nine hours behind people she was sure were dying. She was right. I set the wrist. She asks if I'm a doctor. I tell her no. She says it doesn't matter. Writing that down because it did not feel like a kind thing. The triage list is a wall of names I cannot keep up with. The fourth body comes in at a quarter to two. I put the name in the book. The book is full.",
   },
   {
     id: "DRK-DOC-022",
@@ -382,7 +382,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: National Guard locked down NYC)"),
       src("section 3 (canon: quarantine friction)"),
     ],
-    body: 'Rotation rota, National Guard, checkpoint 4. "06-14: B squad. 14-22: C squad. 22-06: B squad again. Requested relief: none available. Sick: 6. Refused to return: 3. Under arrest: 1." Note from the platoon sergeant: "The men have been on post for eleven days. They are not combat troops and they are standing in front of a hospital and a crowd and they have orders that fit neither. If you have replacements, send them. If you do not, send food and a decision."',
+    body: "Zero-six, B squad takes the post at checkpoint four. C squad holds the middle shift. B comes back at twenty-two and stays until zero-six again. Relief requested: nothing is coming. Sick on the line: six. Refused to report back: three. Under arrest: one. The sergeant wrote in the margin: the men have been here eleven days. They are not combat troops. They are standing in front of a hospital and a crowd, and the orders fit neither one. He said: if you have replacements, send them. If not, send food and a decision. The crowd is louder today. The lights went out on the east wing of the hospital last night. Nobody tells us what that means.",
   },
   {
     id: "DRK-ANL-023",
@@ -397,7 +397,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: the Dark Zone after JTF withdrawal)"),
       src("section 3 (canon: quarantine and perimeter)"),
     ],
-    body: "Midtown is isolated by force and by necessity at the same time, and the two are hard to separate. Evidence: high that the zone is contaminated, high that the JTF cannot secure it, low that anyone inside is receiving care. The designation protects the outside and abandons the inside, which may be the only available trade and is still a trade. No data on how many residents remain, and how many would leave if the line opened. The desk is not confident. Keep the exterior line, and stop describing the zone as empty, because it is not.",
+    body: "Midtown is sealed by force and by circumstance simultaneously, and the two pressures are difficult to separate in the data. Confidence that the zone is contaminated: high. Confidence that the joint task force can hold the perimeter: low. Evidence that residents inside are receiving medical care: near zero. The designation protects the exterior and abandons the interior. That trade may be the only one available. It remains a trade either way.\n\nUnknowns: current resident count is not established. The number of people who would leave if the line opened is not measured. The rate of secondary contamination from currency in circulation is not quantified. The supply of clean water inside the perimeter is not confirmed.\n\nRecommendation: maintain the exterior line. Cease describing the zone as empty in all internal documents. The zone is not empty. The cost of that statement is the cost of the trade.",
   },
   {
     id: "DRK-DOC-024",
@@ -413,7 +413,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: National Guard lockdown)"),
       src("section 8 (wiki survivor texture; the letter is extrapolated)"),
     ],
-    body: "Letter home, from a guardsman at the Queens line, name redacted by the censor's stamp. \"Mom, I am fine. We are not fighting anybody. We are standing at a barrier and telling people no. Yesterday a man showed me his daughter's medicine bottle and asked if I could take it to her and I said I could not leave the post and he said you are the post. I do not know how to answer that. Please do not tell Dad I cried. Tell him the city is worse than the news.\"",
+    body: "Mom, I am fine. That is the part you need to hear first. We are not fighting anyone. We stand at a barrier on the Queens line and we tell people no. Yesterday a man walked up and showed me his daughter's medicine bottle. He asked if I could get it to her. I told him I cannot leave the post. He said you are the post. I do not know how to answer that. The city is worse than the news says. It is worse than I can make it sound. Please do not tell Dad I cried. Tell him I am eating. The food is stale but I am eating it. Tell him I am fine. I am not fine. But I am fine enough to write this.",
   },
   {
     id: "DRK-DOC-025",
@@ -428,7 +428,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: the Dark Zone after JTF withdrawal)"),
       src("section 8 (wiki survivor texture; the ledger is extrapolated)"),
     ],
-    body: "Gate ledger, Manhattan line, kept by a JTF corporal on the back of a duty roster, three hands and two inks. 06:40, nine civilians in, escorted, no names. 08:15, one out, trader, authorised by nobody. 11:00, truck in, water and batteries, count short by two cases. 12:30, family at the gate, refused, fourth time. 14:10, medical run out, two patients, one on oxygen. 21:00, post closed, fourteen crossings named today, more unnamed. Pencil at the bottom: nobody signs for the ones who cross at night.",
+    body: "The gate log is on the back of a duty roster. Three hands, two inks, Manhattan line. 0640, nine civilians in, escorted, no names. 0815, one out, trader, no authorisation on file. 1100, truck in, water and batteries, short two cases, the driver arguing the whole time. 1230, a family at the gate, fourth attempt, refused. The mother is on the ground. I am the one saying no. 1410, medical run out, two patients, one on oxygen. They will be back by three. 2100, post closed. Thirteen crossings named today. More that are not. At the bottom, pencil: nobody signs for the ones who cross at night. I do not write their names down. If I did, the next person reads it and the gate opens a little, and I cannot do that.",
   },
   {
     id: "DRK-DOC-026",
@@ -443,7 +443,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: the Dark Zone as an ungoverned interior)"),
       src("section 8 (wiki survivor texture; the hymnal is extrapolated)"),
     ],
-    body: "Ledger of the exchange at the south wall, kept in the margins of a hymnal from hymn 41 onward. Two batteries, one week of insulin. One phone charge, one night on watch. Three candles, one litre of water, delivery to the fourth floor. A page pinned to the inside cover lists prices in effect. A second hand has added: no credit. A third has written a name and a date and crossed both out. The last page is a list of debts owed to people who have not come back, with no amounts beside them.",
+    body: "Two batteries for a week of insulin. That is the trade now. Someone writes it down on the back of a hymn page and pins it to the south wall where the old prices still show through, faded. A phone charge gets you one night on watch. Three candles, a litre of water, delivery up to the fourth floor. The second hand added no credit. The third wrote a name, a date, then crossed both out. I do not know who. The last page is debts owed to people who walked in and never walked back. No amounts. Just names and nothing after them. You read them and you know what nothing after them means.",
   },
   {
     id: "DRK-DOC-027",
@@ -458,7 +458,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: medical presence absent inside the zone)"),
       src("section 8 (wiki survivor texture; the note is extrapolated)"),
     ],
-    body: "Clinic note, St. Clare's second floor, in a nurse's hand. Forty patients. Nine on oxygen. Two died overnight. Generator fuel four days. Morphine short. One relief nurse expected, none arrived. A child, age nine, no name recorded, oxygen two litres. Margin: I am not writing this for anyone to read. I am writing it so the next shift knows what I counted. I will stay while there are patients. Do not send a truck that cannot carry oxygen.",
+    body: "Forty patients. I counted them on the second floor of St. Clare's and I am writing it down because nobody else will. Nine on oxygen. Two died last night and I am the one who turned their faces to the wall. The generator holds four days of fuel if I run it careful and nobody steals the tanks. Morphine ran out Tuesday. A child, nine, no name, still on two litres. They said a relief nurse was coming. She did not come. Nobody is coming. I am writing this so the next shift knows what I counted. I am not writing it for you to read. I am staying while there are bodies in beds. If you send a truck, make it one that carries oxygen. I do not know who is left to ask. I know I am.",
   },
   {
     id: "DRK-DOC-028",
@@ -473,7 +473,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: the JTF holds the perimeter, not the interior)"),
       src("section 8 (wiki survivor texture; the note is extrapolated)"),
     ],
-    body: "Note passed through the fence at the Manhattan gate, folded small, addressed to nobody. My daughter is ten. Her mother is a home aide named Rosa Ibarra, and she went in eleven days ago and has not come out. The girl has a coat now. She does not have a list with her mother's name on it. If you have one, read it at the gate. I am not asking to come in. I am asking whether the name is on it. The guard would not take the note. A woman in the queue did.",
+    body: "My daughter is ten. Her mother is Rosa Ibarra, a home aide. She went inside eleven days ago and has not come out. The girl has a coat now. She does not have her mother's name on anything she carries. If you have one, a list, read it at the gate. I am not asking to come in. I am asking whether the name is on it. I held the paper to the wire and the guard shook his head. Would not take it. Said the line is for supply, not for paper. A woman in the queue took it from me. I do not know her. I do not know if she will read it to the gate. I know it is in her hands now and it is not in mine.",
   },
   {
     id: "DRK-DOC-029",
@@ -488,7 +488,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: the Dark Zone's interior is beyond JTF control)"),
       src("section 8 (wiki survivor texture; the list is extrapolated)"),
     ],
-    body: "Shipping manifest, reverse side, in pencil and then pen. Forty-six names, each with a place and what happened where the writer knew. Aaron Bell, stairwell, fever. Unnamed woman, third floor, no oxygen. A child, no name, carried out by two men. The list is in no order. One name has a price beside it, a battery, and the price is crossed out. At the bottom: I did not know most of them. I am writing down the ones I saw. The market will want this. Do not give it to the market.",
+    body: "Forty-six names in pencil, then in pen when the pencil ran out. Each one has a place and what I saw, where I saw it. Aaron Bell, the stairwell, fever, nobody moved him for two days. A woman, third floor, no oxygen, I did not get her a name. A child, no name, two men carried her out. The list is in no order. I write as I remember. One name has a price beside it, a battery, and the price is crossed out by a hand that was not mine. At the bottom, in pen: I did not know most of them. I am writing down the ones I saw. The market will want this. Do not give it to the market. I do not know what that means, who the market is, only that whoever is reading this should keep it away from them.",
   },
   {
     id: "DRK-ANL-030",
@@ -503,6 +503,6 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: the Dark Zone after JTF withdrawal)"),
       src("section 3 (canon: quarantine and perimeter)"),
     ],
-    body: "The sealed zone has no denominator. Evidence is high for contamination and low for any count of people. The gate ledger names fourteen crossings in a day and admits more unnamed. The sergeant's list holds sixty-three civilians known by name. The model holds a number for active cases that has never seen inside the line. None of these reconcile. The desk can report what it has, with the gaps named, or report one number and be believed. Recommend the first. A number without a gap becomes a fact the next analyst inherits. The zone does not heal on the schedule of the file.",
+    body: "The sealed zone has no denominator. Evidence indicates high contamination density and low confidence in any population count. The gate ledger records 14 named crossings per day and acknowledges unnamed passages beyond that figure. The sergeant's roster holds 63 civilians identified by name. The case model carries an active count that has not been validated from inside the line. None of these figures reconcile. The unknown quantity dominates every category. The desk can report what it holds with the gaps named, or it can report a single number and be believed. The first option is recommended. A figure without a stated gap becomes a fact the next analyst inherits as settled. The number of people inside the line is unknown. The number of people still breathing is unknown. Both numbers will move before the next report is filed. The gap is the report.",
   },
 ];
