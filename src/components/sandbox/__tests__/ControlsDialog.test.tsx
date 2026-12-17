@@ -1,4 +1,4 @@
-import { act, render, screen, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { ComparePanel } from "@/components/sandbox/ComparePanel";
@@ -217,4 +217,13 @@ it("toggles auto-advance and persists it", async () => {
   expect(window.localStorage.getItem(AUTO_ADVANCE_KEY)).toBe("0");
   useSandbox.setState({ autoAdvance: true });
   window.localStorage.removeItem(AUTO_ADVANCE_KEY);
+});
+
+it("returns focus to the controls trigger when the dialog closes", async () => {
+  render(<ControlsDialog />);
+  const trigger = screen.getByRole("button", { name: "Sandbox controls" });
+  await userEvent.click(trigger);
+  expect(await screen.findByRole("dialog")).toBeInTheDocument();
+  await userEvent.keyboard("{Escape}");
+  await waitFor(() => expect(trigger).toHaveFocus());
 });

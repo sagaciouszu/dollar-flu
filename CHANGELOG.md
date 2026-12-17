@@ -1,44 +1,38 @@
 # Changelog
 
-All notable changes to Dollar Flu. The format follows Keep a Changelog, and the project follows Semantic Versioning.
+Notable changes to Dollar Flu. Earlier history lives in the git log.
 
-## [0.6.0] - 2026-12-16
+## Unreleased
 
 ### Added
 
-- The condition-driven theme shift: Cold File at ordinary, Blackout at collapse, blended gradually with a red bleed and a one-shot attention pulse.
-- Archive chapters stay sealed until an entry unlocks.
-- Multi-paragraph event prose, read through one Prose component.
-- The field briefing opens on first load.
-- Archive graph takes the full pane, with zoom and pan.
-- A selectable seed for the decision sweep.
+- CI on pull requests and master: biome, typecheck, coverage with thresholds, a production build, a bundle budget and the Playwright suite on chromium.
+- Coverage baseline (88% statements, 76% branches) with a `bun run coverage` script.
+- E2E specs for the core loop, the archive, the phone keycap sheet, and axe scans of the board, the open file and the archive.
+- Seed-invariant fuzz test, share-code round-trip property test, and an archive cross-reference test.
+- `docs/architecture.md`: how the layers fit together.
 
 ### Changed
 
-- The text scale defaults to 125%.
-- Event pages no longer show a chapter label: the topic is the only location line.
-- The briefing reads for the current game: the loop, the clock, the board and the four pressures.
-- One home per fact on the board: one dossier, one order surface, one queue, one horizon per width, one announcement per condition change.
+- Main bundle 2.38 MB to 1.99 MB: the kit gallery, compare panel, archive and verdict screens now load on demand.
+- Dropped the unused Borda 300 and 800 weights.
+- The footer hides the version line below 600px instead of squeezing the key hints.
+- ENTER is labelled ISSUE ORDER; 0 is the hold key.
 
 ### Fixed
 
-- Opening Controls no longer crashes in a document that denies storage.
-- Stale Pixi layers no longer survive a map-level change.
-- The WebGL probe runs once per session instead of on every render.
-- The globe honours reduced motion.
-- Milestone taps in Pixi open the milestone event, and milestones are in the screen-reader mirror.
-- Permanent orders show no Revoke control.
-- A hover no longer rebuilds every Pixi layer.
-- The cash line now says cash was the release route, not the ongoing spread.
+- The open file could not scroll inside the locked board shell, leaving orders out of reach.
+- The board overflowed the viewport at 320px; the six instruments fold to a band at phone width.
 
-## [0.5.0] - 2026-12-13
+### Content
 
-The event loop refresh: a decision-forward board, a slow opening that accelerates with the outbreak, echo delivery with cause lines and promises, a much larger event and archive corpus, and a record-driven balance sweep.
+- Every event and archive body rewritten in the in-game register, then audited and repaired for truth, logic, voice and tone.
+- Four desk notes converted to human documents (ECHO fragments, a clerk's diary, a posted notice).
 
-## [0.4.0] - 2026-12-12
+## 0.6.0 - the operational period
 
-The game UX redesign: the command board, the Pixi geoscape as the default renderer, the order-card dossier, the versioned share codes and the cross-run archive codex.
-
-## [0.3.0] - 2026-12-10
-
-Spectator directives: the sandbox controls, the directive registry and the SHD interface kit foundations.
+- Rebuilt the board as the operational period frame: head, situation field, desk lines, open file, queue, promises and keys.
+- The quiet ledger: one document, one line per system, and one home for every key fact.
+- The endgame spine carried through the second half of the year, with its decisions on the desk.
+- Utilities as a full ladder: warnings, failure crises and recovery beats in the status rail.
+- The file record as a navigator, with every ruler mark live.

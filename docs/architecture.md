@@ -1,0 +1,46 @@
+# Architecture
+
+Dollar Flu is a React + Vite app around a deterministic outbreak simulation. Data flows one way:
+
+```
+src/data  →  src/sim  →  src/store  →  src/components
+ (inputs)    (model)     (run state)     (the terminal)
+```
+
+## Layers
+
+**`src/data` - the raw inputs.** `populations.ts` holds the population rows and patch metadata that become the patch tree; `geo.ts` builds the map geometry from the atlases through topojson; `threads.ts` holds the story threads.
+
+**`src/sim` - the model, with no React in it.**
+
+- `engine.ts`: `OutbreakEngine`, a staged SEIR + hospital model per patch (susceptible, exposed and infectious stages, hospitalised, recovered, dead), stepped a day at a time and aggregated up the tree.
+- `tree.ts`, `aggregate.ts`, `travel.ts`: the patch tree, exact aggregation and gravity travel.
+- `disease.ts`, `rt.ts`, `capacity.ts`, `severity.ts`: transmission, reproduction number, hospital load and severity.
+- `money.ts`, `resources.ts`, `utilities.ts`: cash pressure, resources and the utilities ladder.
+- `directives.ts`, `interventions.ts`: the order registry and the 15 intervention kinds with their ladders and costs.
+- `rng.ts`, `history.ts`, `time.ts`: the seeded RNG (counter-based), bounded history and day/hour helpers.
+- `presets.ts`, `stories.ts`: the nine run presets and the event stories.
+- `events/`: the event definitions (spine, ambient, decisions, mirror, utilities) that file documents during a run.
+- `model/`: events runtime, documents, cast, archive entries (six chapters) and balance constants.
+
+**`src/store` - run state.** `sandbox.ts` is the Zustand store: the engine, the day, orders, dossiers, the archive, settings and UI state. `watch.ts` holds the clock and the scrub position. The store is the only place state changes; components read through selectors.
+
+**`src/lib` - pure helpers.** Share codes (`scenario.ts`), choice previews, deadlines, horizons, regions, archive unlocks, verdicts, playback, keybinds and the rest. Nothing here renders.
+
+**`src/components` - the terminal.**
+
+- `period/`: the operational frame (head, situation field, desk lines, open file, queue, promises, keys, shell).
+- `command/`: orchestrators and dialogs (briefing, controls, run menu, theme shift, audio, keycap sheet).
+- `dashboard/`: the dossier, the live beat and the epidemic curve.
+- `sandbox/`: controls, compare panel and about/debug dialogs.
+- `shd/kit/`: the SHD design kit on Base UI primitives.
+- `ui/`: the Base UI wrappers (dialog, tooltip, sonner).
+
+**Styling.** `index.css` carries the design tokens and font faces; `operational.css` the period shell and instruments; `quiet.css` the desk and file layout.
+
+## Behaviours that matter
+
+- **Determinism.** The engine is seeded: the same seed and orders reproduce the same run, which is what share codes and A/B comparison rely on.
+- **One source of truth.** The engine holds the simulation; the store holds the run; components hold nothing that another component also owns.
+- **Content is data.** Events and archive entries are plain definitions, checked by the prose and cross-reference tests.
+- **Performance.** The main chunk is budgeted in CI (`scripts/check-bundle-size.ts`); heavy screens load on demand.
