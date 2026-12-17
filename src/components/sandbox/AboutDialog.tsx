@@ -144,8 +144,8 @@ export function AboutDialog({ open, onOpenChange }: AboutDialogProps) {
     <TerminalDialog
       open={open}
       onOpenChange={onOpenChange}
-      title="Dollar Flu // Outbreak Sandbox"
-      subtitle="The Division's Dollar Flu, extrapolated with real epidemiology. A sandbox, not a prophecy."
+      title="DOLLAR FLU // OUTBREAK SANDBOX"
+      subtitle="The Division's Dollar Flu, extrapolated with real epidemiology · a sandbox, not a prophecy"
     >
       <TabStrip
         className="min-w-0 self-start"

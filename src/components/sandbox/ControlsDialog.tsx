@@ -183,9 +183,12 @@ export function ControlsDialog() {
       <TerminalDialog
         open={open}
         onOpenChange={setOpen}
-        title="Sandbox Controls"
-        subtitle="Outbreak parameters, agency response, display, sound, interruptions and share seeds. Changing the outbreak parameters, trust or adherence restarts the run from day 0."
+        title="SANDBOX CONTROLS"
+        subtitle="Outbreak parameters, agency response, display, sound, interruptions and share seeds"
       >
+        <p className="hud-secondary">
+          Changing the outbreak parameters, trust or adherence restarts the run from day 0.
+        </p>
         <ControlTabs />
         <div className="h-px bg-border" aria-hidden="true" />
         <div className="flex flex-col gap-4">

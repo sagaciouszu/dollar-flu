@@ -52,3 +52,28 @@ test("the open file and the archive have no serious axe violations", async ({ pa
   const archiveFound = (await violationsOf(page)).filter((line) => !line.includes("[minor]"));
   expect(archiveFound).toEqual([]);
 });
+
+test("the settings dialog has no serious axe violations", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  const briefing = page.getByRole("button", { name: "CLOSE BRIEFING" });
+  if (await briefing.isVisible().catch(() => false)) await briefing.click();
+  await page.getByRole("button", { name: /sandbox controls/i }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  // The chrome carries a key hint for the close action.
+  await expect(dialog.getByText("ESC", { exact: true })).toBeVisible();
+  const found = (await violationsOf(page)).filter((line) => !line.includes("[minor]"));
+  expect(found).toEqual([]);
+});
+
+test("the command palette has no serious axe violations", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  const briefing = page.getByRole("button", { name: "CLOSE BRIEFING" });
+  if (await briefing.isVisible().catch(() => false)) await briefing.click();
+  await page.keyboard.press("Control+k");
+  await expect(page.getByRole("dialog")).toBeVisible();
+  const found = (await violationsOf(page)).filter((line) => !line.includes("[minor]"));
+  expect(found).toEqual([]);
+});

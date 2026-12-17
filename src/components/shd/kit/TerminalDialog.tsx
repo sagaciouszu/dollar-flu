@@ -1,6 +1,7 @@
 import { Dialog } from "@base-ui/react/dialog";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { Keycap } from "./Keycap";
 import { TickRule } from "./TickRule";
 
 export interface TerminalDialogProps {
@@ -38,11 +39,11 @@ export function TerminalDialog({
         <Dialog.Backdrop className="kit-anim-fade-in fixed inset-0 z-50 bg-black/40 supports-backdrop-filter:backdrop-blur-xs" />
         <Dialog.Popup
           className={cn(
-            "kit-anim-fade-in shd-dialog fixed top-1/2 left-1/2 z-50 flex max-h-[85vh] w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 flex-col border border-border/70 bg-card/95 text-sm outline-none",
+            "kit-anim-fade-in fixed top-1/2 left-1/2 z-50 flex max-h-[85vh] w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 flex-col border border-border/70 bg-card/95 text-sm outline-none",
             className,
           )}
         >
-          <div className="shd-header flex items-center gap-2 border-b border-border/60 px-3 py-2 pr-10">
+          <div className="shd-header flex items-center gap-2 border-b border-border/60 px-3 py-2 pr-16">
             <span className="font-data text-xs text-primary" aria-hidden="true">
               ▸
             </span>
@@ -66,12 +67,15 @@ export function TerminalDialog({
               {footer}
             </div>
           )}
-          <Dialog.Close
-            aria-label="Close"
-            className="absolute top-2 right-2 text-muted-foreground transition-colors hover:text-foreground"
-          >
-            ✕
-          </Dialog.Close>
+          <div className="absolute top-2 right-2 flex items-center gap-1.5">
+            <Keycap className="border-border/60 text-muted-foreground">ESC</Keycap>
+            <Dialog.Close
+              aria-label="Close"
+              className="text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60"
+            >
+              ✕
+            </Dialog.Close>
+          </div>
         </Dialog.Popup>
       </Dialog.Portal>
     </Dialog.Root>

@@ -154,8 +154,8 @@ export function ScenarioPanel() {
           <TerminalDialog
             open={dialogOpen}
             onOpenChange={setDialogOpen}
-            title="Save start state"
-            subtitle="Stores the start state only: parameters, seed, interventions. Results are recomputed on load."
+            title="SAVE START STATE"
+            subtitle="Start state only: parameters, seed, interventions · results recompute on load"
           >
             <Input
               value={name}

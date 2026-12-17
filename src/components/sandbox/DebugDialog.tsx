@@ -33,8 +33,8 @@ export function DebugDialog({ open, onOpenChange }: DebugDialogProps) {
     <TerminalDialog
       open={open}
       onOpenChange={onOpenChange}
-      title="Debug log"
-      subtitle="Structured record of what this session did. Copy it as JSONL for later ingestion; it is also readable from the console as window.__dollarFluDebug."
+      title="DEBUG LOG"
+      subtitle="Structured record of this session · copy as JSONL · also window.__dollarFluDebug"
       className="sm:max-w-3xl"
     >
       <div className="flex items-center gap-2">
