@@ -1,7 +1,6 @@
-import { DayReportPage } from "@/components/command/DayReport";
 import { ReturnPage } from "@/components/command/ReturnPage";
 import { DecisionBank } from "@/components/dashboard/EventDossier";
-import { Archive, Biohazard, BookOpen, Radio } from "@/components/shd/icons";
+import { Archive, Biohazard, BookOpen } from "@/components/shd/icons";
 import { DocumentBody, Prose } from "@/components/shd/kit";
 import { branchFor } from "@/data/threads";
 import { previewDirective } from "@/lib/choice";
@@ -111,20 +110,6 @@ function SheetFoot({ event }: { event: EventRecord }) {
   );
 }
 
-function ClearSheet() {
-  return (
-    <div className="op-clear" data-testid="idle-bay">
-      <Radio className="op-ico op-lg" aria-hidden="true" />
-      <div className="op-lbl">Desk clear</div>
-      <h1 className="op-sh-title">No open transmission</h1>
-      <p className="op-sh-body">
-        The queue holds what is unanswered and the promises hold what is owed. SPACE in the head
-        walks to the earliest of them.
-      </p>
-    </div>
-  );
-}
-
 /**
  * The receipt under the sheet: the order that was signed today, the promise it
  * opened, the return it names and what it precluded. It prints only while the
@@ -191,24 +176,19 @@ function Receipt() {
 }
 
 /**
- * The file column: the printed form for the open transmission, the day report,
- * the return page, or the clear desk. The paper is the only bright surface in
- * the frame, so each page prints on it; the paper scope re-reads the app's
- * semantic tokens as ink so the real components keep their meaning.
+ * The file column: the printed form for the open transmission or the return
+ * page. The paper is the only bright surface in the frame, so each page prints
+ * on it; the paper scope re-reads the app's semantic tokens as ink so the real
+ * components keep their meaning.
  */
 export function FileSheet() {
   const dossierEvent = useSandbox((s) => s.dossierEvent);
   const events = useSandbox((s) => s.events);
-  const reportDay = useWatch((s) => s.reportDay);
   const view = useWatch((s) => s.view);
   const event = dossierEvent ? events.find((entry) => eventKey(entry) === dossierEvent) : undefined;
   return (
     <>
-      {reportDay !== null ? (
-        <article className="op-sheet op-paper-scope" data-readout="file">
-          <DayReportPage day={reportDay} />
-        </article>
-      ) : view.kind === "return" ? (
+      {view.kind === "return" ? (
         <article className="op-sheet op-paper-scope" data-readout="file">
           <ReturnPage returnKey={view.key} cause={view.cause} />
         </article>
@@ -217,11 +197,7 @@ export function FileSheet() {
           <SheetHead event={event} />
           <SheetFoot event={event} />
         </article>
-      ) : (
-        <article className="op-sheet op-paper-scope" data-readout="file">
-          <ClearSheet />
-        </article>
-      )}
+      ) : null}
       <Receipt />
     </>
   );

@@ -6,7 +6,6 @@ import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { cn } from "@/lib/utils";
 import { hourOf } from "@/sim/time";
 import { useLastArrival, useSandbox } from "@/store/sandbox";
-import { useWatch } from "@/store/watch";
 import { SystemCallout } from "./SystemCallout";
 
 /** Direction in words: the sign never rides on colour alone. */
@@ -169,117 +168,5 @@ export function DayBeat() {
       <SystemCallout />
       <DayReport />
     </div>
-  );
-}
-
-/**
- * The day's report page: what the closed day reconciled - its beats, the
- * orders issued, the returns delivered and the promises still ahead - with
- * the step's stats and the day's wire. Space resumes the watch from here.
- */
-export function DayReportPage({ day }: { day: number }) {
-  const events = useSandbox((s) => s.events);
-  const resolutions = useSandbox((s) => s.resolutions);
-  const threads = useSandbox((s) => s.threads);
-  const lastStep = useSandbox((s) => s.lastStep);
-  const level = useSandbox((s) => s.level);
-  const walk = useWatch((s) => s.walk);
-  const dayEvents = events.filter((entry) => entry.day === day && entry.level <= level);
-  const dayOrders = resolutions.filter((entry) => entry.day === day);
-  const dayReturns = threads.returns.filter((entry) => entry.day === day);
-  const promises =
-    threads.promises.length + threads.scheduled.filter((entry) => entry.dueDay > day).length;
-  const open = events.filter(
-    (entry) =>
-      entry.day <= day && !resolutions.some((resolution) => resolution.eventId === entry.id),
-  ).length;
-  const wire = [
-    ...dayEvents.map((entry) => ({
-      stamp: `D${String(entry.day).padStart(3, "0")} · ${String(hourOf(entry)).padStart(2, "0")}:00`,
-      text: entry.title,
-      tone: "text-foreground",
-    })),
-    ...dayOrders.map((entry) => ({
-      stamp: `D${String(entry.day).padStart(3, "0")}`,
-      text: `${entry.kind === "hold" ? "HELD" : "ISSUED"} · ${entry.label}`,
-      tone: "text-primary",
-    })),
-    ...dayReturns.map((entry) => ({
-      stamp: `D${String(entry.day).padStart(3, "0")}`,
-      text: `RE: ${entry.title}`,
-      tone: "text-primary",
-    })),
-  ].sort((a, b) => a.stamp.localeCompare(b.stamp));
-
-  return (
-    <article className="wl-file wl-report" aria-label="Day report">
-      <header className="wl-file-head">
-        <div className="wl-stamp-row">
-          <span className="wl-stamp">REPORT</span>
-          <span className="wl-stamp-meta">
-            <b>
-              D{String(day).padStart(3, "0")} · {shiftTime(day)} · SHD-ISAC
-            </b>
-          </span>
-        </div>
-        <h1 className="wl-file-title">The day closed</h1>
-        <p className="wl-attrib">SHD-ISAC · FILED AT MIDNIGHT, READ AT THE GATE</p>
-      </header>
-      <div className="wl-report-tally">
-        <span>
-          BEATS <b>{dayEvents.length}</b>
-        </span>
-        <span>
-          ORDERS <b>{dayOrders.length}</b>
-        </span>
-        <span>
-          RETURNS <b>{dayReturns.length}</b>
-        </span>
-        <span>
-          PROMISES <b>{promises}</b>
-        </span>
-        <span>
-          OPEN <b>{open}</b>
-        </span>
-      </div>
-      {lastStep && (
-        <div className="wl-meta-row">
-          <span className="wl-m">
-            ACTIVE (NET){" "}
-            <b>
-              {signed(lastStep.activeDelta)} → {formatCompact(lastStep.active)}
-            </b>
-          </span>
-          <span className="wl-m">
-            HOSPITALIZED <b>{signed(lastStep.hospitalizedDelta)}</b>
-          </span>
-          <span className="wl-m">
-            DEATHS <b>{signed(lastStep.deathsDelta)}</b>
-          </span>
-        </div>
-      )}
-      <div className="wl-report-wire">
-        {wire.length === 0 ? (
-          <p className="wl-empty">
-            <span>NO TRAFFIC ON THE WIRE</span>
-          </p>
-        ) : (
-          wire.map((row) => (
-            <div className="wl-wire-row" key={row.stamp + row.text}>
-              <span className="wl-wire-t">{row.stamp}</span>
-              <span className="wl-rail-mark" aria-hidden="true" />
-              <span className={row.tone}>{row.text}</span>
-            </div>
-          ))
-        )}
-      </div>
-      <div className="wl-isac-line">
-        ISAC · THE DAY IS RECONCILED. THE WATCH RESUMES AT THE NEXT SCHEDULED HOUR.
-      </div>
-      <button type="button" className="wl-issue-btn" onClick={walk}>
-        RESUME THE WATCH
-        <kbd className="wl-kbd">SPACE</kbd>
-      </button>
-    </article>
   );
 }

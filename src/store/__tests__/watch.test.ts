@@ -18,7 +18,7 @@ it("crosses midnight and stops at the next event instead of filing a report", ()
   useSandbox.getState().start(PRESETS.canon);
   useWatch.getState().setHour(23);
   useWatch.getState().walk();
-  expect(useWatch.getState().reportDay).toBeNull();
+  expect(useWatch.getState()).not.toHaveProperty("reportDay");
   expect(useSandbox.getState().dossierEvent).not.toBeNull();
 });
 
@@ -42,7 +42,7 @@ it("crosses midnight when the closed day had activity", () => {
   useSandbox.setState({ openedEvents: new Set(read), dossierEvent: null });
   useWatch.getState().setHour(23);
   useWatch.getState().walk();
-  expect(useWatch.getState().reportDay).toBeNull();
+  expect(useWatch.getState()).not.toHaveProperty("reportDay");
   expect(useSandbox.getState().day).toBeGreaterThan(0);
   expect(useSandbox.getState().dossierEvent).not.toBeNull();
 });

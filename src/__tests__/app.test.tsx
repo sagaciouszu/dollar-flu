@@ -125,7 +125,9 @@ it("mounts the aging tray when no decision is open", () => {
   });
   render(<App />);
   expect(screen.getByRole("button", { name: /^queue\b/i })).toBeInTheDocument();
-  expect(screen.getByTestId("idle-bay")).toBeInTheDocument();
+  // The empty dock carries no page: no clear desk and no day report.
+  expect(screen.queryByTestId("idle-bay")).not.toBeInTheDocument();
+  expect(screen.queryByLabelText("Day report")).not.toBeInTheDocument();
 });
 
 it("keeps the aging tray beside the decision when a decision is open", () => {
@@ -285,4 +287,53 @@ it("walks the watch line with Space instead of toggling the clock", () => {
   expect(useSandbox.getState().playing).toBe(false);
   const after = useSandbox.getState().day * 24 + useWatch.getState().hour;
   expect(after).toBeGreaterThan(before);
+});
+
+it("keeps the open event on the file when the day closes, never a day report", () => {
+  window.history.replaceState({}, "", "/");
+  useSandbox.getState().start(PRESETS.canon);
+  const kept: EventRecord = {
+    ...ONE_FEED_EVENT,
+    id: "kept-event",
+    title: "Kept event",
+    actions: ["surge-beds"],
+  };
+  useSandbox.setState({
+    events: [kept],
+    dossierEvent: "kept-event",
+    focusedEvent: "kept-event",
+  });
+  render(<App />);
+  const before = useSandbox.getState().day;
+  act(() => useSandbox.getState().stepOnce());
+  expect(useSandbox.getState().day).toBe(before + 1);
+  expect(screen.getByTestId("event-hero")).toHaveTextContent("Kept event");
+  expect(screen.queryByLabelText("Day report")).not.toBeInTheDocument();
+});
+
+it("answers an order with the receipt in the dock and leaves the map patch alone", () => {
+  window.history.replaceState({}, "", "/");
+  useSandbox.getState().start(PRESETS.canon);
+  const order: EventRecord = {
+    ...ONE_FEED_EVENT,
+    id: "receipt-event",
+    title: "Receipt event",
+    patch: "US-NY-NYC-MN",
+    actions: ["surge-beds"],
+  };
+  useSandbox.setState({
+    autoAdvance: false,
+    events: [order],
+    dossierEvent: "receipt-event",
+    focusedEvent: "receipt-event",
+    railTab: "inbox",
+  });
+  useSandbox.getState().selectPatch("US-NY-NYC-BK");
+  render(<App />);
+  fireEvent.keyDown(window, { key: "1" });
+  fireEvent.keyDown(window, { key: "Enter" });
+  expect(screen.getByText(/ORDER RECEIPT/)).toBeInTheDocument();
+  expect(screen.getByText("SURGE HOSPITAL BEDS")).toBeInTheDocument();
+  expect(useSandbox.getState().selectedPatch).toBe("US-NY-NYC-BK");
+  useSandbox.setState({ autoAdvance: true });
 });

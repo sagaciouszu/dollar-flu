@@ -29,8 +29,6 @@ export interface WatchState {
   view: WatchView;
   /** The page under the lines: the open file, or a system index. */
   desk: DeskView;
-  /** The day whose report is on the file, or null. */
-  reportDay: number | null;
   /** The tape lines the last walk printed, newest first. */
   walkLines: string[];
   setHour: (hour: number) => void;
@@ -82,23 +80,20 @@ export const useWatch = create<WatchState>()((set, get) => ({
   windowStart: null,
   view: { kind: "file" },
   desk: "file",
-  reportDay: null,
   walkLines: [],
-  setHour: (hour) =>
-    set({ hour: Math.max(0, Math.min(HOURS_PER_DAY - 1, Math.round(hour))), reportDay: null }),
+  setHour: (hour) => set({ hour: Math.max(0, Math.min(HOURS_PER_DAY - 1, Math.round(hour))) }),
   scrubTo: (absHour) => {
     const s = useSandbox.getState();
     const maxAbs = s.engine.day * HOURS_PER_DAY + HOURS_PER_DAY - 1;
     const clamped = Math.max(0, Math.min(maxAbs, Math.round(absHour)));
     const targetDay = dayOfHour(clamped);
     if (targetDay !== s.day) s.seek(targetDay);
-    set({ hour: hourOfAbs(clamped), reportDay: null, view: { kind: "file" }, desk: "file" });
+    set({ hour: hourOfAbs(clamped), view: { kind: "file" }, desk: "file" });
   },
   setSpan: (span) => set({ span }),
   dragWindow: (start) =>
     set({ windowStart: Math.max(0, Math.min(horizonHours, Math.round(start))) }),
-  openReturn: (key, cause) =>
-    set({ view: { kind: "return", key, cause }, reportDay: null, desk: "file" }),
+  openReturn: (key, cause) => set({ view: { kind: "return", key, cause }, desk: "file" }),
   closeReturn: () => set({ view: { kind: "file" } }),
   setDesk: (desk) => set({ desk }),
   returnToLive: () => {
@@ -116,13 +111,12 @@ export const useWatch = create<WatchState>()((set, get) => ({
     if (s.day !== nav.liveDay) s.seek(nav.liveDay);
     if (nav.currentKey === null) {
       s.closeDossier();
-      set({ hour: 0, reportDay: null, view: { kind: "file" }, desk: "file" });
+      set({ hour: 0, view: { kind: "file" }, desk: "file" });
       return;
     }
     s.openDossier(nav.currentKey);
     set({
       hour: nav.currentEvent === null ? 0 : hourOf(nav.currentEvent),
-      reportDay: null,
       view: { kind: "file" },
       desk: "file",
     });
@@ -149,7 +143,7 @@ export const useWatch = create<WatchState>()((set, get) => ({
       // one stamped before the head (a day files its beats as it closes).
       const unread = unreadEvent();
       if (unread !== undefined) {
-        set({ hour: hourOf(unread), reportDay: null, view: { kind: "file" }, desk: "file" });
+        set({ hour: hourOf(unread), view: { kind: "file" }, desk: "file" });
         s.openDossier(eventKey(unread));
         return;
       }
@@ -184,7 +178,6 @@ export const useWatch = create<WatchState>()((set, get) => ({
       }
       set({
         hour: hourOfAbs(ahead.absHour),
-        reportDay: null,
         view: ahead.kind === "return" ? { kind: "return", key: ahead.key } : { kind: "file" },
         walkLines: quietLine(startAbs, ahead.absHour)
           ? [quietLine(startAbs, ahead.absHour) as string]
