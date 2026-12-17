@@ -21,7 +21,7 @@ export function MapRail() {
   return (
     <aside aria-label="Map rail" className="q-rail">
       <p className="q-rail-place">{place}</p>
-      <BoroughPlate pinCounts={counts} />
+      <BoroughPlate pinCounts={counts} label="Map rail scope" />
       <p className="q-rail-count">
         {pins.length} filed · {counts.size} {counts.size === 1 ? "borough" : "boroughs"}
       </p>

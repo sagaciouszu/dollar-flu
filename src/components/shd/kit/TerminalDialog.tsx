@@ -54,7 +54,10 @@ export function TerminalDialog({
               {subtitle}
             </Dialog.Description>
           )}
-          <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-3 py-3">
+          <div
+            className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-3 py-3"
+            tabIndex={0}
+          >
             {children}
           </div>
           {footer && (

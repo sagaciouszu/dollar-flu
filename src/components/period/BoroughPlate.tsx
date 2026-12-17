@@ -24,7 +24,14 @@ const BORO_NAME: Record<string, string> = {
  * most active cases and one line of counts. Selecting a borough selects its
  * patch and raises the level, as the map always did.
  */
-export function BoroughPlate({ pinCounts }: { pinCounts?: ReadonlyMap<PatchId, number> }) {
+export function BoroughPlate({
+  pinCounts,
+  label = "Map scope",
+}: {
+  pinCounts?: ReadonlyMap<PatchId, number>;
+  /** The section's accessible name: two plates on one page must differ. */
+  label?: string;
+}) {
   const selected = useSandbox((s) => s.selectedPatch);
   const day = useSandbox((s) => s.day);
   const engine = useSandbox((s) => s.engine);
@@ -56,7 +63,7 @@ export function BoroughPlate({ pinCounts }: { pinCounts?: ReadonlyMap<PatchId, n
 
   return (
     <>
-      <section className="q-map" data-readout="scope" aria-label="Map scope">
+      <section className="q-map" data-readout="scope" aria-label={label}>
         {reducedMotion ? null : <div key={day} className="day-sweep" aria-hidden="true" />}
         <svg className="q-map-svg" viewBox={`0 0 ${WIDTH} ${HEIGHT}`}>
           <title>New York City borough plate</title>
