@@ -68,12 +68,12 @@ it("resolves exactly one day after an order and names the order in the beat", ()
   expect(useSandbox.getState().day).toBe(before + 1);
   expect(useSandbox.getState().lastStep?.cause).toEqual({
     kind: "order",
-    label: "Close schools and universities",
+    label: "Shut the schools and universities",
   });
   render(<DayBeat />);
   expect(screen.getByText(new RegExp(`D${before + 1} \\d{2}:\\d{2}`))).toBeInTheDocument();
   expect(screen.getByText("ORDER")).toBeInTheDocument();
-  expect(screen.getByText("Close schools and universities")).toBeInTheDocument();
+  expect(screen.getByText("Shut the schools and universities")).toBeInTheDocument();
 });
 
 it("resolves one day after a hold and says it was held", () => {

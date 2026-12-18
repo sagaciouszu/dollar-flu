@@ -724,7 +724,7 @@ it("advances one day after an order when auto-advance is on", () => {
   expect(store.getState().day).toBe(1);
   expect(store.getState().lastStep?.cause).toEqual({
     kind: "order",
-    label: "Close schools and universities",
+    label: "Shut the schools and universities",
   });
 });
 

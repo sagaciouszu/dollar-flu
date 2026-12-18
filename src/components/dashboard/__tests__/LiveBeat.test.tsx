@@ -254,7 +254,9 @@ it("follows the selected order with a press or hold issue bar inside the file", 
   const first = render(<EventHero event={now} />);
   const bar = screen.getByTestId("issue-bar");
   expect(bar).toHaveAttribute("data-mode", "press");
-  expect(within(bar).getByRole("button", { name: /issue · surge hospital beds/i })).toBeEnabled();
+  expect(
+    within(bar).getByRole("button", { name: /issue · stand up emergency beds/i }),
+  ).toBeEnabled();
   expect(bar.className).toContain("sticky");
   expect(bar.className).not.toContain("fixed");
   expect(screen.getByTestId("event-hero")).toContainElement(bar);
@@ -276,7 +278,7 @@ it("follows the selected order with a press or hold issue bar inside the file", 
   const holdBar = screen.getByTestId("issue-bar");
   expect(holdBar).toHaveAttribute("data-mode", "hold");
   expect(document.querySelector('[data-hold-id="order-lockdown"]')).not.toBeNull();
-  expect(within(holdBar).getByText(/hold to issue · order a lockdown/i)).toBeInTheDocument();
+  expect(within(holdBar).getByText(/hold to issue · order the hard lockdown/i)).toBeInTheDocument();
 });
 
 it("names the horizon at the end of the record", () => {

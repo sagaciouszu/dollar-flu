@@ -392,7 +392,7 @@ it("answers an order with the receipt in the dock and leaves the map patch alone
   fireEvent.keyDown(window, { key: "1" });
   fireEvent.keyDown(window, { key: "Enter" });
   expect(screen.getByText(/ORDER RECEIPT/)).toBeInTheDocument();
-  expect(screen.getByText("SURGE HOSPITAL BEDS")).toBeInTheDocument();
+  expect(screen.getByText("STAND UP EMERGENCY BEDS")).toBeInTheDocument();
   expect(useSandbox.getState().selectedPatch).toBe("US-NY-NYC-BK");
   useSandbox.setState({ autoAdvance: true });
 });

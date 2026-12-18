@@ -22,8 +22,8 @@ it("shows order shortcuts as hints, not a second set of controls", () => {
   render(<OperationsDeck />);
   // The order card owns the controls; the deck only names the keys.
   expect(document.querySelector("[data-hold-id]")).toBeNull();
-  expect(screen.queryByRole("button", { name: /close schools/i })).toBeNull();
-  expect(screen.getByText(/close schools/i)).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /shut the schools/i })).toBeNull();
+  expect(screen.getByText(/shut the schools/i)).toBeInTheDocument();
 });
 
 it("offers no order shortcuts at world level", () => {
@@ -44,5 +44,5 @@ it("offers no order shortcuts at world level", () => {
     ],
   });
   render(<OperationsDeck />);
-  expect(screen.queryByText(/close schools/i)).toBeNull();
+  expect(screen.queryByText(/shut the schools/i)).toBeNull();
 });

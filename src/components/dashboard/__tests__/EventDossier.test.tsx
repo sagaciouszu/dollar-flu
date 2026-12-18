@@ -26,14 +26,14 @@ it("shows lore and issues a directive from the issue bar", () => {
   useSandbox.setState({ events: [event], dossierEvent: "e1", focusedEvent: "e1", day: 1 });
   render(<EventHero event={event} />);
   expect(screen.getByText(/first ward closures/)).toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: /issue · surge hospital beds/i }));
+  fireEvent.click(screen.getByRole("button", { name: /issue · stand up emergency beds/i }));
   expect(useSandbox.getState().config.interventions.some((i) => i.kind === "surge")).toBe(true);
 });
 
 it("closes the dossier after an order is issued and keeps the record", () => {
   useSandbox.setState({ events: [event], dossierEvent: "e1", focusedEvent: "e1", day: 1 });
   render(<EventHero event={event} />);
-  fireEvent.click(screen.getByRole("button", { name: /issue · surge hospital beds/i }));
+  fireEvent.click(screen.getByRole("button", { name: /issue · stand up emergency beds/i }));
   expect(useSandbox.getState().dossierEvent).toBeNull();
   expect(useSandbox.getState().resolutions).toHaveLength(1);
 });
@@ -65,7 +65,7 @@ it("disables directives while reviewing a past day", () => {
   // Re-pin the dossier after advancing: the step replaces the event list.
   useSandbox.setState({ events: [event], dossierEvent: "e1", focusedEvent: "e1", day: 1 });
   render(<EventHero event={event} />);
-  expect(screen.getByRole("button", { name: /issue · surge hospital beds/i })).toBeDisabled();
+  expect(screen.getByRole("button", { name: /issue · stand up emergency beds/i })).toBeDisabled();
 });
 
 it("counts the days left in the response window", () => {
@@ -74,7 +74,7 @@ it("counts the days left in the response window", () => {
   useSandbox.setState({ events: [urgent], dossierEvent: "e1", focusedEvent: "e1" });
   render(<EventHero event={urgent} />);
   expect(screen.getByText(/1D LEFT/)).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: /issue · surge hospital beds/i })).toBeEnabled();
+  expect(screen.getByRole("button", { name: /issue · stand up emergency beds/i })).toBeEnabled();
 });
 
 it("closes the orders when the response window has passed but keeps the hold", () => {
@@ -83,7 +83,7 @@ it("closes the orders when the response window has passed but keeps the hold", (
   useSandbox.setState({ events: [urgent], dossierEvent: "e1", focusedEvent: "e1" });
   render(<EventHero event={urgent} />);
   expect(screen.getByText(/WINDOW CLOSED/)).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: /issue · surge hospital beds/i })).toBeDisabled();
+  expect(screen.getByRole("button", { name: /issue · stand up emergency beds/i })).toBeDisabled();
   const hold = screen.getByRole("button", { name: /no order/i });
   expect(hold).toBeEnabled();
   fireEvent.click(hold);
@@ -238,7 +238,7 @@ it("renders no order card and no order buttons for a world-level event", () => {
   });
   render(<DossierBody event={worldEvent} />);
   expect(screen.queryByTestId("order-card")).toBeNull();
-  expect(screen.queryByRole("button", { name: /surge hospital beds/i })).toBeNull();
+  expect(screen.queryByRole("button", { name: /stand up emergency beds/i })).toBeNull();
 });
 
 it("shows the read-only note at world level and not at the board levels", () => {
