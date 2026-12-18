@@ -15,7 +15,7 @@ export const SEVERITY_EVIDENCE: EvidenceRef = {
   provenance: "placeholder",
   confidence: "low",
   source: "Task 3 severity/strain tuning (design values, brief-specified)",
-  note: "fatigueHalfLife: base for R0-R2, 45 days for R3, 35 days for R4-R5. Reviewed in the 2026-12-10 balance pass and retained as placeholders (docs/research/balance-2026-12-10.md).",
+  note: "fatigueHalfLife: base for R0-R2, 45 days for R3, 35 days for R4-R5. Reviewed in 2026-12-10 calibration pass (docs/research/prose-model-sweep-2.md).",
 };
 
 export const STRAIN_DECAY_PER_DAY = 0.25;

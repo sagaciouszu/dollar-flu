@@ -47,7 +47,7 @@ Calibration and data scripts (run directly with bun, each has a header comment):
   no-response / aggressive / voluntary / cordon / border-only archetypes), share codes
   (`DF1.…`), deep links (`?seed=…&region=US-NY-NYC-MN&level=2`), and seeded A/B comparison.
   Every tunable constant is listed with its evidence in the Debug dialog's balance table;
-  `docs/research/balance-2026-12-10.md` records the final calibration pass.
+  `docs/research/prose-model-sweep-2.md` records the final calibration pass.
 
 ## Interface & controls
 

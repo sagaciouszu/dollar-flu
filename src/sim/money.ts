@@ -26,7 +26,7 @@ export const MONEY_EVIDENCE: EvidenceRef = {
   provenance: "placeholder",
   confidence: "low",
   source: "Task 7 money-pressure tuning (design values, brief-specified)",
-  note: "Weights deaths 0.5 / distrust 0.3 / strain 0.2; thresholds hoarding 0.45, run 0.8; relief credit 0.35; fomite k 1e-5. Reviewed in the 2026-12-10 balance pass and retained as placeholders (docs/research/balance-2026-12-10.md).",
+  note: "Weights deaths 0.5 / distrust 0.3 / strain 0.2; thresholds hoarding 0.45, run 0.8; relief credit 0.35; fomite k 1e-5. Reviewed in 2026-12-10 calibration pass (docs/research/prose-model-sweep-2.md).",
 };
 
 /** Daily fomite infection probability per susceptible at multiplier/factor 1. */
