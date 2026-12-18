@@ -18,7 +18,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       ),
       src("section 6 (wiki: doses vaulted under the White House; recovered at Tidal Basin)"),
     ],
-    body: "A candidate is in early testing, built from samples pulled out of New York before the city went dark. It is not a broad-spectrum antiviral, and the latest readout supports no more protection than it already shows. The antiviral story rides alongside, usually wrapped around a dose count nobody can verify. Production yield is unknown. Who ordered the doses vaulted under the White House is unknown. The chain of custody is held together with moderate evidence; the outcome has weak evidence behind it. Brief the candidate at the value its latest readout supports. Brief the antiviral as unproven and unavailable. If the question is whether this holds back a crowd the size of a stadium, the file does not say it will.",
+    body: "The vaccine path is narrow and the briefing should say so. A candidate is in early testing, built from samples pulled out of New York before the city went dark. It is not a broad-spectrum antiviral, and the latest readout supports no more protection than it already shows. The antiviral story rides alongside, usually wrapped around a dose count nobody can verify.\n\nProduction yield: unknown. Who ordered the doses vaulted under the White House: unknown. Chain of custody carries moderate evidence; the outcome carries weak evidence.\n\nDirective: brief the candidate at the value its latest readout supports, no higher. Brief the antiviral as unproven and unavailable. If the question is whether either holds back a crowd the size of a stadium, the file does not say it will.",
   },
   {
     id: "RSP-ANL-002",
@@ -37,7 +37,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       ),
       src("section 2 (existing smallpox vaccines ineffective against Variola chimera)"),
     ],
-    body: "The stockpile release failed, and the paper trail is unambiguous. The existing smallpox vaccine gave no measurable protection against the chimera. Breakthrough cases turn up in vaccinated cohorts at a rate the ring protocol can no longer contain. The mass campaign is suspended and produced nothing. The antibodies the product raises do not recognise the virus, and the virus keeps drifting. Severe adverse events forced a 14-day halt to the line. Protection from the stockpile product is zero, not low. No campaign on it can raise the number. A candidate built from the New York samples is the only path to a non-zero value, and it starts at zero until a readout earns more. How much of the adverse-event signal the vaccine itself caused is unknown. Evidence is high for ineffectiveness and low for the adverse events. Do not resume the stockpile campaign.",
+    body: "The stockpile release failed, and the paper trail is unambiguous. The existing smallpox vaccine gave no measurable protection against the chimera. Breakthrough cases turn up in vaccinated cohorts at a rate the ring protocol can no longer contain. The antibodies the product raises do not recognise the virus, and the virus keeps drifting. Severe adverse events forced a 14-day halt to the line. Protection from the stockpile product is zero, not low, and no campaign on it can raise the number.\n\nThe mass campaign is suspended and produced nothing. The candidate built from the New York samples is the only path to a non-zero value, and it starts at zero until a readout earns more.\n\nEvidence: high for ineffectiveness, low for the adverse-event attribution. How much of the signal the vaccine itself caused: unknown.\n\nDirective: do not resume the stockpile campaign.",
   },
   {
     id: "RSP-DOC-003",
@@ -53,7 +53,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
         "section 6 (wiki: mass production needed a perfusion bioreactor, recovered from the Pentagon)",
       ),
     ],
-    body: "Transcribed from a facilities log, no name attached.\n\nEveryone keeps saying the cure exists, like that sentence waters itself. A cure in a vial is a rumour you can lose in a truck. A cure in a bioreactor is a schedule, and the schedule needs a perfusion unit we pulled out of the Pentagon while somebody else was shooting at the loading dock. Miss the seals on reassembly and you grow expensive soup. Miss the cold chain and you grow nothing at all, and the people waiting at the line know it. So yes, the vaccine exists. It exists exactly as far as the next truck that does not break down. Not one mile further.",
+    body: "Transcribed from a facilities log, no name attached.\n\nThe perfusion unit came out of the Pentagon on a loading dock that was still being shot at, and it arrived with two seals missing and a note in grease pencil: `do not tilt`. Reassembly takes a clean room and four hours we did not have. Miss a seal and you grow expensive soup. Miss the cold chain and you grow nothing, and the line outside does not care which.\n\nEveryone keeps saying the cure exists, like that sentence waters itself. A cure in a vial is a rumour you can lose in a truck. A cure in a bioreactor is a schedule, and the schedule is a pump that has to hold. The vaccine exists exactly as far as the next truck that does not break down. Not one mile further.",
   },
   {
     id: "RSP-ANL-004",
@@ -72,7 +72,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
         "section 2 (efficacy claims for the stockpile vaccine did not survive contact with data)",
       ),
     ],
-    body: "The rumour is moving through the same channels that carry vaccination instructions, and it is moving faster than any correction can catch it. The claims are recycled adverse-event anecdotes and forged efficacy figures. Evidence is high for the volume of the wave and low for any single claim. What is observed at the sites: attendance drops, queues shorten for the wrong reason, and public trust falls faster than compliance can be rebuilt. Whether the wave is organised or spontaneous is unknown. Answer with site-level numbers, not national reassurance. Adherence stays depressed for weeks after the rumour peaks.",
+    body: "The rumour is moving through the same channels that carry vaccination instructions, and it outruns every correction. The claims are recycled adverse-event anecdotes and forged efficacy figures. Evidence is high for the volume of the wave, low for any single claim inside it.\n\nObserved at the sites: attendance drops, queues shorten for the wrong reason, and public trust falls faster than compliance can be rebuilt.\n\nWhether the wave is organised or spontaneous: unknown. Directive: answer with site-level numbers, not national reassurance. Adherence stays depressed for weeks after the peak, and the next campaign inherits that.",
   },
   {
     id: "RSP-DOC-005",
@@ -89,7 +89,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       ),
       src("section 2 (canon: existing smallpox vaccines ineffective against the Variola chimera)"),
     ],
-    body: "CERA trial board memorandum, distribution annex, page four.\n\nFourteen thousand people across nine metropolitan sites, and a comparison group the same size. Between the two groups the board cannot measure a difference. Not in cases. Not in hospital admissions. Not in deaths. The stockpile product went out under emergency authority and the board does not re-argue that here. It records that the campaign has delivered every dose it had and produced no protection the data can see. Distribution is suspended pending review. Sites keep the cold chain intact and say nothing to the press until the Administrator speaks.",
+    body: "CERA trial board memorandum, distribution annex, page four.\n\nFourteen thousand people across nine metropolitan sites, with a comparison group the same size. Between the two arms the board cannot measure a difference. Not in cases. Not in hospital admissions. Not in deaths. The stockpile product went out under emergency authority and the board does not re-argue that here. It records only that the campaign delivered every dose it had and produced no protection the data can see.\n\nDistribution is suspended pending review. Sites keep the cold chain intact and speak to no one in the press until the Administrator does. Questions from the field are to be logged, not answered.",
   },
   {
     id: "RSP-DOC-006",
@@ -104,7 +104,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (wiki: Kandel's vaccine research fed the candidate vaccine)"),
       src("section 2 (canon: a new vaccine was in early testing)"),
     ],
-    body: "Second campaign is authorised for the New York candidate, three conditions attached. You volunteer, you sign, and the consent page prints the stockpile failure in the same type as the benefits, no shrinking. Every site sends adverse events weekly and the board reads those first, before any efficacy numbers. A site opens only when somebody confirms cold chain for the full course, confirmed on the ground, not in a spreadsheet. The board got the trucks wrong the first time. If this holds, the record shows it. If it does not, the board says so in the same room where it put out the first result.",
+    body: "Retrial protocol, annex B, for the New York candidate. Three conditions attached, all three binding.\n\nOne. You volunteer and you sign. The consent page prints the stockpile failure in the same type as the benefits, no shrinking.\n\nTwo. Every site sends adverse events weekly, and the board reads those first, before any efficacy number crosses the desk.\n\nThree. A site opens only when a person confirms cold chain for the full course on the ground, not in a spreadsheet. The board got the trucks wrong the first time.\n\nIf this holds, the record shows it. If it does not, the board says so in the same room where it put out the first result.",
   },
   {
     id: "RSP-ANL-007",
@@ -126,7 +126,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (wiki: the candidate developed from Kandel's research and NYC samples)"),
       src("section 6 (wiki: production limited by the perfusion bioreactor and cold chain)"),
     ],
-    body: "Second readout credits partial efficacy. Admissions among recipients separate from the comparison group at a margin the confidence interval still allows to be small. The death curve separates later and less cleanly, and the board has not briefed the candidate as sterilising. The campaign continues at the credited value, well below what a working vaccine should give. Evidence grade: moderate for direction in this cohort, low for the magnitude of protection. Durability is unknown. Whether the next drift outruns it is unknown. The trial stays open. Quote the interval. Keep the null result beside the positive one.",
+    body: "Second readout credits partial efficacy. Admissions among recipients separate from the comparison group at a margin the confidence interval still allows to be small. The death curve separates later and less cleanly, and the board has not briefed the candidate as sterilising. The campaign continues at the credited value, well below what a working vaccine should give.\n\nEvidence: moderate for direction in this cohort, low for the magnitude of protection. Durability: unknown. Whether the next drift outruns it: unknown.\n\nDirective: keep the trial open, quote the interval, and keep the null result beside the positive one.",
   },
   {
     id: "RSP-DOC-008",
@@ -143,7 +143,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       ),
       src("section 2 (canon: existing smallpox vaccines ineffective against the chimera)"),
     ],
-    body: 'Queue wraps two blocks on the Queens CERA point and it is mostly silent. Nobody talks. Every fifteen minutes the same numbers go up on the clipboard: doses in cold chain, doses drawn, doses binned because a vial sat open and two arms walked away. The worker at the front writes questions down word for word. "If this is the one that works, why are there soldiers?" "Do I come back for the second shot?" "Is it true about the money?" She writes them all down. The log does not answer any of them. It just says how many people asked.',
+    body: 'Queue wraps two blocks on the Queens CERA point and it is mostly silent. Nobody talks. Every fifteen minutes the same numbers go up on the clipboard: doses in cold chain, doses drawn, doses binned because a vial sat open and two arms walked away.\n\nThe worker at the front writes the questions down word for word. "If this is the one that works, why are there soldiers?" "Do I come back for the second shot?" "Is it true about the money?"\n\nShe writes them all down. The log does not answer any of them. It just says how many people asked.',
   },
   {
     id: "RSP-DOC-009",
@@ -159,7 +159,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (wiki: Kandel's vaccine research fed the candidate vaccine)"),
       src("section 2 (canon: a new vaccine was in early testing)"),
     ],
-    body: "I volunteered for the second campaign on a Tuesday. They took my name, my address, a phone number I no longer have a phone for. The notice on the wall said the sites open when the doses land. They opened for a few days. Then the doors got shut again and the notice was still taped up, and the nurse at the counter said the board had stopped reading the cohort numbers. My neighbour across the hall says it never counted, that they just pulled the page. I keep the notice folded in my jacket pocket. It is the only proof I was willing to stand in that line.",
+    body: "I volunteered for the second campaign on a Tuesday. They took my name, my address, a phone number I no longer have a phone for. The notice on the wall said the sites open when the doses land. They opened for a few days. Then the doors got shut again and the notice was still taped up, and the nurse at the counter said the board had stopped reading the cohort numbers.\n\nMy neighbour across the hall says it never counted, that they just pulled the page.\n\nI keep the notice folded in my jacket pocket. It is the only proof I was willing to stand in that line.",
   },
   {
     id: "RSP-DOC-010",
@@ -179,7 +179,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
     },
     related: ["RSP-ANL-002", "RSP-DOC-008", "RSP-DOC-009"],
     sources: [src("section 6 (response and cure)"), src("section 2 (strain and virology)")],
-    body: 'On page nine the numbers do not close. Received: 4,800. Administered: 3,912. Discarded, cold chain break: 240. Discarded, no-shows: 96. Held back for the second dose: 552. The site lead wrote in the margin: "Two trays walked out of the freezer during the power cut. I am counting them as discarded even though we drew from them." The county wants a formal explanation. The line for adverse events is blank. The line for people who showed up and got turned away is 611. That is more than the doses we wasted. I keep staring at that line.',
+    body: "On page nine the ledger closes and the line outside does not. Received: 4,800. Administered: 3,912. Discarded, cold chain break: 240. Discarded, no-shows: 96. Held back for the second dose: 552.\n\nThe site lead wrote in the margin: `Two trays walked out of the freezer during the power cut. I am counting them as discarded even though we drew from them.`\n\nThe county wants a formal explanation. The line for adverse events is blank. The line for people who showed up and got turned away is 611. That is more than the doses we wasted. I keep staring at that line.",
   },
   {
     id: "RSP-ANL-011",
@@ -194,7 +194,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       src("section 2 (origin and spread)"),
       "Research: epidemic scapegoating and rumour attribution",
     ],
-    body: "Six days since the first confirmed case and the rumour has already named two culprits: a nurse in the index cluster and a stall at the winter market. Both names are wrong. The nurse never handled the index samples. The market stalls shut down the week of November 23, before the first confirmed case in the city. What is unknown: who is driving the count, and why. The evidence tier for the nurse is high-confidence exclusion; for the market it is moderate. The rumour is not about either of them. It is about the count, and nobody has a number that explains it. Recommendation: publish the index traceback with names redacted, reasoning intact. The traceback doubles as a map of where this desk is still guessing. The press will read that part aloud, and the public will fill the gaps with whatever they have on hand. That is worse than the count itself.",
+    body: "The rumour has named two culprits: a nurse in the index cluster and a stall at the winter market. Both names are wrong. The nurse never handled the index samples. The market stalls shut the week of November 23, before the first confirmed case in the city.\n\nEvidence: high-confidence exclusion for the nurse, moderate for the market. What is unknown: who is driving the count, and why. The rumour is not about either of them. It is about the count, and nobody has a number that explains it.\n\nDirective: publish the index traceback with names redacted and reasoning intact. The traceback doubles as a map of where this desk is still guessing. The press will read that part aloud, and the public will fill the gaps with whatever they have on hand. That is worse than the count itself.",
   },
   {
     id: "RSP-ANL-012",
@@ -210,7 +210,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: failed vaccine and later antiviral in the response chain)"),
       src("section 2 (canon: existing vaccines ineffective; drift)"),
     ],
-    body: "Two files sit on the desk and the briefings keep blending them into one. The vaccination file holds three items: a stockpile product that failed, a candidate in early-phase testing with no measured efficacy in people yet, and a readout date no one has confirmed. The antiviral file holds one item: a rumour of a broad-spectrum drug, secondary sources only, no dose on hand in New York, no trial readable by this desk. Evidence tiers: high for the stockpile failure, moderate for the candidate, low for the antiviral. What is unknown: the candidate's efficacy in a human body, the antiviral's actual mechanism, and whether either reaches a patient in this city before the count outpaces the supply. One line if a briefing needs one: the vaccine is the campaign, the antiviral is the story people tell about the campaign. Word choices should track that distinction.",
+    body: "Two files sit on the desk and the briefings keep blending them into one.\n\nThe vaccination file holds three items: a stockpile product that failed, a candidate in early-phase testing with no measured efficacy in people yet, and a readout date no one has confirmed.\n\nThe antiviral file holds one item: a rumour of a broad-spectrum drug, secondary sources only, no dose on hand in New York, no trial this desk can read.\n\nEvidence: high for the stockpile failure, moderate for the candidate, low for the antiviral. Unknown: the candidate's efficacy in a human body, the antiviral's actual mechanism, and whether either reaches a patient in this city before the count outpaces supply.\n\nOne line if a briefing needs one: the vaccine is the campaign, the antiviral is the story people tell about the campaign. Word choices should track that distinction.",
   },
   {
     id: "RSP-DOC-013",
@@ -226,7 +226,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (wiki: Kandel's research on NYC samples)"),
       src("section 2 (canon: a new vaccine was in early testing)"),
     ],
-    body: "The chimera does not neutralise with the stockpile sera. Four runs, same result, and I am writing it down because I need someone to know I saw it. This is not a variant of smallpox. This is something else arguing back. We have a candidate grown from the New York samples and it binds in the dish, which is a sentence I have learned to stop trusting. The dish is not a person. I am asking for the trial because I think it is the only door left, not because I think the door opens. If the board reads this as confidence, they are reading it wrong. I am not confident. I am out of other ideas.",
+    body: "The chimera does not neutralise with the stockpile sera. Four runs, same result, and I am writing it down because I need someone to know I saw it. This is not a variant of smallpox. This is something else arguing back.\n\nWe have a candidate grown from the New York samples and it binds in the dish, which is a sentence I have learned to stop trusting. The dish is not a person.\n\nI am asking for the trial because I think it is the only door left, not because I think the door opens. If the board reads this as confidence, they are reading it wrong. I am not confident. I am out of other ideas.",
   },
   {
     id: "RSP-DOC-014",
@@ -242,7 +242,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: trial and candidate vaccine)"),
       "Research: informed consent for experimental vaccines",
     ],
-    body: 'Sign below if you agree to take part in the candidate vaccine study. The stockpile shot did not stop this. The candidate was tested in the lab and on animals. It has not been tested on a person. You will get a dose or a saline injection. No one will tell you which one you got. What it might do to you: fever, soreness, a rash, or something no one has seen before. You can walk away at any point. No one is paying you for this. You are choosing it because the alternative is the line outside and the number on the board. The line at the bottom is for your signature. Under it, in smaller print: "Witness signature. Required. A witness is whoever is still standing next to you."',
+    body: "Sign below if you agree to take part in the candidate vaccine study.\n\nThe stockpile shot did not stop this. The candidate was tested in the lab and in animals. It has not been tested in a person. You will get a dose or a saline injection. No one will tell you which one you got. What it might do to you: fever, soreness, a rash, or something no one has seen before. You can walk away at any point. No one is paying you for this. You are choosing it because the alternative is the line outside and the number on the board.\n\nThe line at the bottom is for your signature. Under it, in smaller print: `Witness signature. Required. A witness is whoever is still standing next to you.`",
   },
   {
     id: "RSP-DOC-015",
@@ -258,7 +258,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: mass vaccination sites)"),
       src("section 4 (canon: the ward and the queue)"),
     ],
-    body: 'Day one: 340 in line, 200 doses on the table. Day two: 500 in line, 120 doses. Day four: 80 in line, 300 doses. The line changed before the doses did, and that is the whole story. Day one they were scared. Day four they were angry. The ones who never came back are the ones I keep counting in my head. A man waited four hours and asked if the shot would stop the rash. I said I did not know. He looked at me like I had just done something kind. "That is the first true thing anyone in this city told me today." Then he went inside. I do not know if he got the dose. I do not know if he will come back to the line.',
+    body: 'Day one: 340 in line, 200 doses on the table. Day two: 500 in line, 120 doses. Day four: 80 in line, 300 doses. The line changed before the doses did, and that is the whole story. Day one they were scared. Day four they were angry. The ones who never came back are the ones I keep counting in my head.\n\nA man waited four hours and asked if the shot would stop the rash. I said I did not know. He looked at me like I had just done something kind. "That is the first true thing anyone in this city told me today." Then he went inside. I do not know if he got the dose. I do not know if he will come back to the line.',
   },
   {
     id: "RSP-DOC-016",
@@ -276,7 +276,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: cold chain limits in the vaccine response)"),
       "Research: vaccine cold chain management",
     ],
-    body: "The list of who gets the generator is a phone number taped to the wall and nobody answers it. Freezer 3 has no backup power, so I am watching the dial every fifteen minutes. Four hundred doses are sitting at 11 degrees and the number keeps going up. If that line crosses, those vials are sugar water and the whole run is gone.\n\nI moved the candidate batch to freezer 1, generator backed at minus 70, and the stockpile to the loading dock under tarps. The stockpile is eight thousand doses at minus 20, which is fine as long as the truck does not sit more than an hour. The candidate is twelve hundred doses and I am treating it like the only thing we have, because right now it might be.\n\nNobody called back from the decision line. I did not wait.",
+    body: "The list of who gets the generator is a phone number taped to the wall and nobody answers it. Freezer 3 has no backup power, so I am watching the dial every fifteen minutes. Four hundred doses are sitting at 11 degrees and the number keeps going up. If that line crosses, those vials are sugar water and the whole run is gone.\n\nI moved the candidate batch to freezer 1, generator backed at minus 70, and the stockpile to the loading dock under tarps. The stockpile is eight thousand doses at minus 20, which is fine as long as the truck does not sit more than an hour. The candidate is twelve hundred doses and I am treating it like the only thing we have, because right now it might be.\n\nNobody called back from the decision line. I did not wait.\n\nW. Pryce, cold chain.",
   },
   {
     id: "RSP-ANL-017",
@@ -292,7 +292,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       src("section 2 (canon: efficacy and drift)"),
       src("section 9 (the sim's vaccine efficacy model)"),
     ],
-    body: "A 40 percent efficacy figure at full coverage removes at most 14 percentage points from a contact reduction already capped at 35 percent, and the gain shrinks below full coverage. The stockpile product has produced a measured efficacy of 0 percent across every assay run, regardless of dose count. The candidate shows a real early signal on moderate evidence; until a second readout confirms it, its value is 0 percent by default. How long that signal lasts after antigenic drift is unknown. No durability data exists yet.\n\nReport doses administered and infections prevented as two separate columns. Do not roll them into one number. A vial in an arm is not a shield. Evidence tier: high for the stockpile zero, moderate for the candidate partial value, unknown for durability.",
+    body: "Work the arithmetic at 40 percent efficacy, full coverage: 14 percentage points off a contact reduction already capped at 35, and the gain shrinks below full coverage. The stockpile product has produced a measured efficacy of 0 percent across every assay run, regardless of dose count. The candidate shows a real early signal on moderate evidence; before a second readout, its value is 0 percent by default. How long that signal lasts after antigenic drift is unknown. No durability data exists yet.\n\nReport doses administered and infections prevented as two separate columns. Do not roll them into one number. A vial in an arm is not a shield.\n\nEvidence: high for the stockpile zero, moderate for the candidate partial value, unknown for durability.",
   },
   {
     id: "RSP-DOC-018",
@@ -308,7 +308,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: contested public messaging)"),
       "Research: crisis communication and trial reporting",
     ],
-    body: "The page says not for distribution in red marker, which tells you how fast it moved through hands before anyone stopped it.\n\nThe agency text calls the candidate data encouraging and the stockpile stop precautionary. It says sites reopen when the review is done. It says vaccination is the best protection. All of it is smooth and official and none of it is true, because the trial board wrote back one line: zero measured protection, do not call it the best.\n\nThe communications director scribbled across the top: rewrite it or the board leaks the number. Someone, probably the press office chief, wrote under that: the board does not leak, the board publishes. Two weeks from now nobody will remember who said which. The vial is still in the arm and the number is still zero.",
+    body: "The page says `not for distribution` in red marker, which tells you how fast it moved through hands before anyone stopped it.\n\nThe agency text calls the candidate data encouraging and the stockpile stop precautionary. It says sites reopen when the review is done. It says vaccination is the best protection. All of it is smooth and official and none of it is true, because the trial board wrote back one line: `zero measured protection. Do not call it the best.`\n\nThe communications director scribbled across the top: `rewrite it or the board leaks the number.` Under that, in a different hand, probably the press office chief: `the board does not leak. The board publishes.`\n\nTwo weeks from now nobody will remember who said which. The vial is still in the arm and the number is still zero.",
   },
   {
     id: "RSP-DOC-019",
@@ -324,7 +324,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: adverse-event reporting in the campaign)"),
       "Research: vaccine safety review",
     ],
-    body: "The room smells like cold coffee and someone's anxiety. The chair reads the numbers off the page like a score sheet: forty-one adverse events, seven severe, two deaths inside fourteen days of the shot. The investigator, a calm woman who has been calm since the money got sick, says two deaths is the background rate. You would expect them anyway. The chair asks about the seven severe. She says more than chance, less than proof, and the room goes quiet. No one fills the gap.\n\nThe chair asks what to tell the public. She says we are reviewing. The chair says that is what we said last time. She says then tell them the truth, which is that we do not know yet. The transcript stops there. The vote never happened. Nobody says who was supposed to call the families.",
+    body: "Adverse event hearing, transcript, page six.\n\nCHAIR: Forty-one adverse events, seven severe, two deaths inside fourteen days of the shot.\nINVESTIGATOR: Two deaths is the background rate. You would expect them anyway.\nCHAIR: The seven severe.\nINVESTIGATOR: More than chance, less than proof.\n\nThe room smells like cold coffee and someone's anxiety. No one fills the gap. The court reporter's machine runs through the silence, then stops.\n\nCHAIR: What do we tell the public?\nINVESTIGATOR: We are reviewing.\nCHAIR: That is what we said last time.\nINVESTIGATOR: Then tell them the truth. We do not know yet.\n\nThe transcript stops there. The vote never happened. Nobody says who was supposed to call the families.",
   },
   {
     id: "RSP-ANL-020",
@@ -340,7 +340,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: mass vaccination and contested authority)"),
       src("section 9 (the sim's mandatory vaccination measure)"),
     ],
-    body: "A mandate multiplies whatever the product actually does by the number of people forced into it. That is the whole calculation and the whole problem. The stockpile product has a measured efficacy of 0 percent across all assays, so a mandate on it produces 0 units of protection per dose administered and a measurable cost in public trust. The candidate shows a partial signal on moderate evidence; a mandate there produces a partial benefit and the same trust cost. Whether the candidate's value survives the next antigenic drift is unknown. No durability figure exists. Evidence tiers: high that mandates raise uptake, high for the stockpile zero, moderate for the candidate partial value, moderate that the order is lawful, unknown for the trust cost. Do not mandate what the trial board cannot defend. If the order comes from above, get the signer's name in writing before it ships.",
+    body: "A mandate multiplies whatever the product actually does by the number of people forced into it. That is the whole calculation and the whole problem. The stockpile product has a measured efficacy of 0 percent across all assays, so a mandate on it produces 0 units of protection per dose administered and a measurable cost in public trust. The candidate shows a partial signal on moderate evidence; a mandate there produces a partial benefit and the same trust cost. Whether the candidate's value survives the next antigenic drift is unknown. No durability figure exists.\n\nEvidence: high that mandates raise uptake, high for the stockpile zero, moderate for the candidate partial value, moderate that the order is lawful, unknown for the trust cost.\n\nDirective: do not mandate what the trial board cannot defend. If the order comes from above, get the signer's name in writing before it ships.",
   },
   {
     id: "RSP-DOC-021",
@@ -355,7 +355,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       src("section 7 (legal authority and emergency powers)"),
       "Research: judicial review of vaccine mandates",
     ],
-    body: "The clerk's stamp is still wet when the order comes out of the printer. The agency wanted a mandate on a product that never finished a safety review and never proved it does anything. The court stayed the stockpile. The candidate goes to volunteers who sign a consent form, and to no one else. The judge did not say the emergency is not real. The judge said the product is not ready. A notice of appeal is stapled behind the order, the government's, and the stamp is half dry when the court closes for the day.",
+    body: "Court order, vaccination mandate, page one. The clerk's stamp is still wet when it comes out of the printer.\n\nThe agency wanted a mandate on a product that never finished a safety review and never proved it does anything. The court stayed the stockpile. The candidate goes to volunteers who sign a consent form, and to no one else. The judge did not say the emergency is not real. The judge said the product is not ready.\n\nA notice of appeal is stapled behind the order, the government's, and the stamp is half dry when the court closes for the day.",
   },
   {
     id: "RSP-DOC-022",
@@ -371,7 +371,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       src("section 8 (later canon: pirate radio and survivor networks)"),
       src("section 6 (canon: the cure rumour chain)"),
     ],
-    body: "The signal cuts in and out, but it is Rick, it is definitely Rick. He is saying he has a cure for all of us, and it is sitting in a vault under some building no one gets into, made from a woman's blood in a lab, and the government has it and the government is not giving it to anyone. Then his voice drops. He says he does not know if it is true. He says somebody is flying doses somewhere and they are not coming here. He says the hospital is still full. A man called him that night, said his sister got the shot, said she still died. Rick says that is not a cure. He says it is a hope with a needle stuck in it, and his voice breaks on the last word.",
+    body: "The signal cuts in and out, but it is Rick, it is definitely Rick. He says he has a cure for all of us, and it is sitting in a vault under some building no one gets into, made from a woman's blood in a lab, and the government has it and the government is not giving it to anyone.\n\nThen his voice drops. He says he does not know if it is true. He says somebody is flying doses somewhere and they are not coming here. He says the hospital is still full.\n\nA man called him that night. Said his sister got the shot. Said she still died. Rick says that is not a cure. He says it is a hope with a needle stuck in it, and his voice breaks on the last word.",
   },
   {
     id: "RSP-DOC-023",
@@ -387,12 +387,12 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (wiki: perfusion bioreactor and production)"),
       "Research: bioprocess manufacturing",
     ],
-    body: "Culture density is in range, no issues on that front. At 02:00 I pulled the perfusion pump apart and reassembled it by hand, checked the seals twice because the last person who touched them was asleep. Temperature ran hot from 02:40 to 02:55, logged it, batch is on hold until someone reviews it. Yield so far is 4,100 doses, pending quality. The filling line downstream has been down two hours and we have no parts, just the line and the silence and the sound of the other operators writing their own logs.\n\nPeople keep asking when the vaccine is ready. It is ready when the batch clears. The batch clears when the pump holds. The pump holds because I tightened it at two in the morning and nobody else did. Ask me again tomorrow.",
+    body: "Culture density is in range, no issues on that front. At 02:00 I pulled the perfusion pump apart and reassembled it by hand, checked the seals twice because the last person who touched them was asleep. Temperature ran hot from 02:40 to 02:55. Logged it. The batch is on hold until someone reviews it. Yield so far is 4,100 doses, pending quality. The filling line downstream has been down two hours and we have no parts, just the line and the silence and the sound of the other operators writing their own logs.\n\nPeople keep asking when the vaccine is ready. It is ready when the batch clears. The batch clears when the pump holds. The pump holds because I tightened it at two in the morning and nobody else did. Ask me again tomorrow.",
   },
   {
     id: "RSP-ANL-024",
     chapter: "05-response",
-    title: "Production",
+    title: "Production schedule",
     register: "analyst",
     provenance: "inference",
     subject: { kind: "place", id: "pentagon" },
@@ -403,7 +403,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (wiki: production limited by the bioreactor and cold chain)"),
       src("section 9 (the sim's vaccine production model)"),
     ],
-    body: "The perfusion unit pulled from the Pentagon stockpile is the first constraint the logistics team flags, and it is the one that holds the whole chain. The bioreactor yield is confirmed, evidence is high. But filling, cold chain, and distribution each shave doses off the number, and the evidence for whether any of those steps can scale to population-level demand in the window the outbreak leaves is low. Monthly yield once the line stabilises is unknown. The cold chain range in degrees is unknown. The distribution throughput in doses per day is unknown.\n\nEvidence confidence across the full pipeline: low.\n\nRecommendation: stop calling the product a cure in any internal document. Call the doses a schedule. A schedule is what can be defended, resourced, and attacked. A cure is a claim that cannot be made and will be used against the operation.",
+    body: "The perfusion unit pulled from the Pentagon stockpile is the first constraint the logistics team flags, and it holds the whole chain. The bioreactor yield is confirmed, evidence high. Filling, cold chain and distribution each shave doses off the number, and the evidence for whether any of those steps scales to population-level demand inside the window the outbreak leaves is low.\n\nMonthly yield once the line stabilises: unknown. Cold chain range in degrees: unknown. Distribution throughput in doses per day: unknown. Evidence across the full pipeline: low.\n\nDirective: stop calling the product a cure in any internal document. Call the doses a schedule. A schedule can be defended, resourced and attacked. A cure is a claim that cannot be made and will be used against the operation.",
   },
   {
     id: "RSP-DOC-025",
@@ -419,7 +419,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: two-dose campaigns and queues)"),
       src("section 8 (wiki survivor texture; the diary is extrapolated)"),
     ],
-    body: "I came back for the second one because the first did not hurt and I am not a coward, or at least I am trying not to be. The line is shorter than last time, which is either good or means fewer people made it to next month. The nurses look worse. The one who gave me the first shot recognised me and said, you came back. I said I said I would. She said most did not. I asked if that meant it did not work. She said she was not allowed to say. I asked if she would take it. She said she already had. That is the answer I am keeping. Not because it helped. Because she is still here, still standing in that line, giving it to strangers who are scared, and she took it first.",
+    body: 'I came back for the second one because the first did not hurt and I am not a coward, or at least I am trying not to be. The line is shorter than last time, which is either good or means fewer people made it to next month.\n\nThe nurses look worse. The one who gave me the first shot recognised me and said, "You came back." I said I said I would. She said most did not. I asked if that meant it did not work. She said she was not allowed to say. I asked if she would take it. She said she already had.\n\nThat is the answer I am keeping. Not because it helped. Because she is still here, still standing in that line, giving it to strangers who are scared, and she took it first.',
   },
   {
     id: "RSP-DOC-026",
@@ -437,12 +437,12 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: adverse-event reporting)"),
       "Research: pharmacovigilance reporting",
     ],
-    body: "A form from the clinic on 14th. Patient female, 34. Six hours after the shot she was burning up, red all over the injection site, swelling, could barely breathe. Admitted, pulled through. Lot number logged.\n\nThe clerk who filled this out added a note in the margin. The rash looks like the illness going around. The patient asked if the shot gave it to her. He said he did not know. There is a box on the form for causality, and his honest answer does not fit in any of the boxes, so he wrote it down anyway.",
+    body: "Adverse event report, clinic on 14th. Patient female, 34. Six hours after the shot she was burning up, red all over the injection site, swelling, could barely breathe. Admitted. Pulled through. Lot number logged.\n\nThe clerk who filled this out added a note in the margin: `The rash looks like the illness going around. The patient asked if the shot gave it to her. I said I did not know.`\n\nThere is a box on the form for causality, and his honest answer does not fit in any of the boxes, so he wrote it down anyway.",
   },
   {
     id: "RSP-ANL-027",
     chapter: "05-response",
-    title: "Trust",
+    title: "Trust ledger",
     register: "analyst",
     provenance: "inference",
     subject: { kind: "agency", id: "public-health-authority" },
@@ -455,7 +455,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: contested public messaging)"),
       "Research: trust in public health after vaccine setbacks",
     ],
-    body: "Walk-ins dropped before the survey caught the trend. The trust numbers lag the behaviour by a week or two, and each bad readout, the suspension notice, the rumour wave rolling through the boroughs, each one chipped something off. Whether those losses stack on top of each other is a judgment call, not a measurement.\n\nWhat would bring them back, or whether a working vaccine does that, is not known. The desk position is that a population hearing only reassurance has already learned what silence means. Publish the failures in the same voice as the successes.",
+    body: "Walk-ins dropped before the survey caught the trend. Trust numbers lag behaviour by a week or two, and each bad readout, the suspension notice, the rumour wave rolling through the boroughs, chipped something off. Whether those losses stack is a judgment call, not a measurement.\n\nWhat would bring them back, or whether a working vaccine does that, is unknown. The desk position is that a population hearing only reassurance has already learned what silence means. Directive: publish the failures in the same voice as the successes.",
   },
   {
     id: "RSP-DOC-028",
@@ -473,7 +473,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: allocation and production limits)"),
       "Research: vaccine allocation ethics",
     ],
-    body: "Forty thousand doses and no one in the room to sign off. CERA and the health dept sat down to split them: health workers twelve thousand, hospital patients and staff eight thousand, first responders six thousand, the rest fourteen thousand by borough. The equity officer said the borough split is just who they already reach, drawn onto a map. The ops lead said any other split is slower, and slower means people die out there. Decision went up to the commissioner. The commissioner was not in the building.\n\nAttached to the minutes. The minutes record no vote.",
+    body: "Forty thousand doses and no one in the room to sign off. CERA and the health department sat down to split them: health workers twelve thousand, hospital patients and staff eight thousand, first responders six thousand, the rest fourteen thousand by borough. That is all forty thousand.\n\nThe equity officer said the borough split is just who they already reach, drawn onto a map. The ops lead said any other split is slower, and slower means people die out there. The decision went up to the commissioner. The commissioner was not in the building.\n\nAttached to the minutes. The minutes record no vote.",
   },
   {
     id: "RSP-DOC-029",
@@ -489,7 +489,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: trial and health workers)"),
       src("section 8 (wiki survivor texture; the letter is extrapolated)"),
     ],
-    body: "I am a ward nurse, A. Okafor, enrolled in the candidate trial last week. Writing because the consent form says I can withdraw and the site says the trial needs my arm, and I want the board to hear what the ward actually thinks. We are not afraid of the needle. We are afraid of another announcement, another press conference, another stay-calm. If this works, tell us with the numbers, tell us in a memo we can tape to the break room wall. If it does not, tell us before the press finds out. I have watched a campaign die on a podium. I would rather watch one die in a folder.",
+    body: "I am a ward nurse, A. Okafor, enrolled in the candidate trial last week. I am writing because the consent form says I can withdraw and the site says the trial needs my arm, and I want the board to hear what the ward actually thinks.\n\nWe are not afraid of the needle. We are afraid of another announcement, another press conference, another stay-calm.\n\nIf this works, tell us with the numbers, in a memo we can tape to the break room wall. If it does not, tell us before the press finds out. I have watched a campaign die on a podium. I would rather watch one die in a folder.",
   },
   {
     id: "RSP-ANL-030",
@@ -507,7 +507,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: the candidate vaccine in early testing)"),
       src("section 9 (the sim's efficacy model)"),
     ],
-    body: "The second campaign is smaller, slower, and more honest than the first, and that is the most that can be said for it. Evidence stands at moderate that the candidate reduces admissions, low that it reduces deaths, low that supply reaches anyone outside the priority groups. The cohort is selected, so the result will not generalise without an argument attached.\n\nDurability is unknown, and whether the next drift outruns the effect is unknown as well. Evidence: low. The recommendation is to extend the trial, keep the null result beside the positive, and not call a small effect a cure. A small effect is still worth having if it is real.",
+    body: "The second campaign is smaller, slower and more honest than the first, and that is the most that can be said for it. Evidence is moderate that the candidate reduces admissions, low that it reduces deaths, low that supply reaches anyone outside the priority groups. The cohort is selected, so the result will not generalise without an argument attached.\n\nDurability: unknown. Whether the next drift outruns the effect: unknown. Evidence overall: low.\n\nDirective: extend the trial, keep the null result beside the positive, and do not call a small effect a cure. A small effect is still worth having if it is real.",
   },
   {
     id: "RSP-DOC-031",
@@ -523,7 +523,7 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: trial and consent)"),
       "Research: informed consent in emergency research",
     ],
-    body: "I read the whole form. I know the first one didn't hold and I know this one might not either and I'm signing anyway. I'm 61. I've got two grandkids, four and six, and I'm doing this for the reason the form doesn't have a box for, which is I want the ones coming after me to have something that actually works. The streets aren't what they were last month. If you're reading this and I'm not around anymore, use the numbers. Write them down. They're the only thing I can leave that somebody can build on. That's all I've got to give.",
+    body: "I read the whole form. I know the first one did not hold and I know this one might not either and I am signing anyway. I am 61. I have two grandkids, four and six, and I am doing this for the reason the form does not have a box for: I want the ones coming after me to have something that actually works.\n\nThe streets are not what they were last month. If you are reading this and I am not around anymore, use the numbers. Write them down. They are the only thing I can leave that somebody can build on. That is all I have to give.",
   },
   {
     id: "RSP-DOC-032",
@@ -539,6 +539,6 @@ export const RESPONSE_ENTRIES: ArchiveEntry[] = [
       src("section 3 (quarantine friction and unrest in the sealed city)"),
       "Research: epidemic protest and civil-order reporting",
     ],
-    body: "18:40, Chambers Street. Six deep at the barricade and the chant hasn't changed in an hour. Two men near the middle aren't doing it. One's passing water down the line, the other just keeps checking the corners. He told me the cops haven't moved because nobody's told them what to do either. 19:10. A woman on the steps starts something new and the whole block picks it up because it hits harder. 19:25. The line shifts one pace. Nobody throws anything. I can't keep writing. Second page, different hand: Whose city. Our city. Ask again tomorrow.",
+    body: "18:40, Chambers Street. Six deep at the barricade and the chant has not changed in an hour. Two men near the middle are not doing it. One is passing water down the line, the other keeps checking the corners. He told me the cops have not moved because nobody told them what to do either.\n\n19:10. A woman on the steps starts something new and the whole block picks it up because it hits harder.\n\n19:25. The line shifts one pace. Nobody throws anything. I cannot keep writing.\n\nSecond page, different hand: `Whose city. Our city. Ask again tomorrow.`",
   },
 ];

@@ -38,7 +38,7 @@ it("opens an archive entry from the overlay", () => {
   render(<ArchiveOverlay />);
   expect(screen.getAllByText(/archive/i).length).toBeGreaterThan(0);
   expect(screen.getByRole("dialog")).toBeInTheDocument();
-  expect(screen.getByRole("heading", { name: "Cluster pattern confirmed" })).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "First cluster" })).toBeInTheDocument();
   expect(screen.getByText(/three severe cases at two Manhattan hospitals/i)).toBeInTheDocument();
 });
 
@@ -71,7 +71,7 @@ it("renders only the entries activated in this run", () => {
   useSandbox.setState({ events: archiveEvents(["BNK-ANL-001"]) });
   useSandbox.getState().openArchive("BNK-ANL-001");
   render(<ArchiveOverlay />);
-  expect(screen.getByRole("heading", { name: "Cluster pattern confirmed" })).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "First cluster" })).toBeInTheDocument();
   expect(screen.queryByRole("button", { name: /BNK-DOC-002/ })).not.toBeInTheDocument();
 });
 
