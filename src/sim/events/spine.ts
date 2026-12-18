@@ -41,7 +41,7 @@ export const SPINE_EVENTS: EventDef[] = [
     patch: "US-NY-NYC-MN",
     poi: "Mount Sinai ER",
     title: "Triage note, Mount Sinai",
-    body: "Three of them in one shift and I cannot tell you how they got here.\n\nFever. Rash. Bleeding at the gums. A bank teller from the Bronx. A delivery guy who barely made his route. A college kid still in her coat. None of them know each other. None of them touch. The resident writes smaller and smaller. *By the bottom the letters are almost nothing.*\n\nUnderlined twice, different pen: `Do not put them in the waiting room. Do not.`",
+    body: "Three of them in one shift and I cannot tell you how they got here.\n\nFever. Rash. Bleeding at the gums. A bank teller from the Bronx. A delivery guy who barely made his route. A college kid still in her coat. None of them know each other. None of them touch. The resident writes smaller and smaller. *By the bottom the letters are almost nothing.*\n\nUnderlined twice, different pen: `Do not put them in the waiting room.`",
     severity: "info",
     when: (ctx) => ctx.day >= 1,
   },
