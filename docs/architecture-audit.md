@@ -92,7 +92,7 @@ Core simulation logic. All files verified imported and used.
 
 ---
 
-## 2. VERIFICATION NOTES
+## 4. VERIFICATION NOTES
 
 - **Lockfile untouched** — `bun.lockb` unchanged (per requirement)
 - **No dependency added** — `package.json` unchanged
@@ -101,6 +101,6 @@ Core simulation logic. All files verified imported and used.
 
 ---
 
-## 3. APPROVED FOR EXECUTION
+## 5. APPROVED FOR EXECUTION
 
 _Batch 1 complete - ledger accounts for every tracked file._
