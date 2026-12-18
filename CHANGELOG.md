@@ -9,12 +9,19 @@ Notable changes to Dollar Flu. Earlier history lives in the git log.
 - The watch-first board: at board width the map is the hero, a wire strip under it carries the day's tally, and the open document docks on the right edge.
 - The watch instrument fills an empty dock: condition, Rt and both goal readouts.
 - A borough with filed events opens its newest event straight from the map.
+- Inline prose marks: a thought reads italic in the info tint, a written excerpt in the data face, emphasis semibold. The convention is `docs/prose-marks.md` and the content lint enforces it.
 
 ### Changed
 
 - The day report page is gone: the walk crosses midnight, the tally stays on screen, and the dock shows the last order's receipt beside the watch instrument.
 - The pin strip replaces the map rail, and the queue's back control returns to what was open before it.
 - The text scale opens at 100%; the 125% step stays in settings.
+- The keys row aligns with the content column, and the settings and overflow buttons stay anchored to its right edge.
+
+### Fixed
+
+- A related-file link shows only once its archive entry is filed, so every link opens its own entry instead of the index's first.
+- Instrument stats are cut to two decimals for display; the engine keeps full precision.
 
 ### Added (earlier)
 
