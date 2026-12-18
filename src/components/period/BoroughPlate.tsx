@@ -147,6 +147,29 @@ export function BoroughPlate({
           </span>
         ))}
       </p>
+      {/* The phone's map control: at phone width the silhouette is a stamp and
+          these keys are the tap targets, so the map stays usable at 44px. */}
+      <fieldset className="q-boro-keys">
+        <legend className="sr-only">Borough scope</legend>
+        {CODES.map((code) => {
+          const patchId = `US-NY-NYC-${code}`;
+          return (
+            <button
+              key={code}
+              type="button"
+              className="q-boro-key"
+              aria-pressed={selected === patchId}
+              aria-label={`${BORO_NAME[code]} scope, ${active[code]} active`}
+              onClick={() => {
+                selectPatch(patchId);
+                setLevel(levelForRegion(patchId));
+              }}
+            >
+              {code} <b>{active[code]}</b>
+            </button>
+          );
+        })}
+      </fieldset>
       <p className="sr-only">
         {PATCH_TREE.nodes.get(`US-NY-NYC-${worst}`)?.name ?? worst} carries the most active cases
         this hour. Borough codes run Manhattan, Brooklyn, Queens, Bronx, Staten Island.

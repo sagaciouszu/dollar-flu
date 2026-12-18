@@ -426,15 +426,38 @@
    from the first screen (the target's dock), so the decision is never buried
    under the reading. The orders slot keeps room for it. */
 @media (max-width: 1007px) {
+  /* The keys row stays at the foot of the screen; the issue bar stacks above
+     it. --op-keys-h is the keys row's reserved height (quiet.css raises it at
+     phone width, where the hint groups are dropped and the buttons grow). */
+  .q-desk {
+    --op-keys-h: 35px;
+  }
   .wl-issue-slot {
     position: fixed;
     left: 0;
     right: 0;
-    bottom: 0;
+    bottom: calc(var(--op-keys-h, 0px) + env(safe-area-inset-bottom, 0px));
     z-index: 30;
     background: color-mix(in srgb, var(--background) 97%, transparent);
     border-top: 1px solid var(--wl-line2);
     padding: 0 10px 6px;
+  }
+  /* The issue control is the one action on this bar: give it a thumb. */
+  .wl-issue-slot [data-testid="issue-bar"] button {
+    min-height: 44px;
+  }
+}
+/* The keys row's real height at each width, reserved under the issue bar.
+   35px: one row of 22px trailing controls. 55px: the phone trail is 44px.
+   57px: a touch tablet keeps 44px controls with the wider padding. */
+@media (max-width: 860px) {
+  .q-desk {
+    --op-keys-h: 55px;
+  }
+}
+@media (hover: none) {
+  .q-desk {
+    --op-keys-h: 57px;
   }
 }
 
@@ -444,5 +467,16 @@
   .wl-tray-slot .slips-grid {
     min-height: 0;
     overflow-y: auto;
+  }
+}
+
+/* On touch there is no ENTER key to press: the hint would only wrap the bar
+   beside the issue control, so it is dropped and the button keeps the row. */
+@media (hover: none), (max-width: 480px) {
+  .wl-issue-slot [data-testid="issue-bar"] span.ml-auto {
+    display: none;
+  }
+  .wl-issue-slot {
+    padding: 0 8px 4px;
   }
 }

@@ -757,9 +757,8 @@ h3 {
   }
   .bay-issue {
     order: 4;
-    position: sticky;
-    bottom: 0;
-    z-index: 20;
+    /* The phone issue bar's position is owned by .wl-issue-slot in
+       watch-line.css: it is pinned to the viewport, above the keys. */
     box-shadow: 0 -1px 0 var(--border);
   }
 }

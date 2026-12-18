@@ -399,6 +399,19 @@ html { overflow-x: clip; }
 .op-yearline .track:focus-visible { outline: 1px solid var(--op-amber); outline-offset: 2px; }
 .op-yearline .track i { position: absolute; bottom: 0; width: 1px; height: 5px; background: var(--op-muted); }
 .op-yearline .track b { position: absolute; bottom: -1px; width: 2px; height: 10px; background: var(--op-amber); }
+/* The track is a 10px hairline: on touch its hit area grows to a thumb while
+   the drawn track stays the same. */
+@media (max-width: 860px), (pointer: coarse) {
+  .op-yearline .track::before {
+    content: "";
+    position: absolute;
+    left: -4px;
+    right: -4px;
+    top: 50%;
+    height: 44px;
+    transform: translateY(-50%);
+  }
+}
 .op-yearline .left { color: var(--op-ink); }
 .op-sys .op-ltrack i.term { background: currentColor; }
 .op-sys .op-ltrack i.dark { opacity: 0.35; }
@@ -416,7 +429,7 @@ html { overflow-x: clip; }
   gap: 11px;
   border-top: 1px solid var(--op-line);
   background: color-mix(in srgb, var(--background) 96%, transparent);
-  padding: 6px 12px;
+  padding: 6px 12px calc(6px + env(safe-area-inset-bottom, 0px));
   font-family: var(--font-display);
   font-size: calc(12px * var(--text-scale, 1));
   letter-spacing: 0.1em;
@@ -431,6 +444,32 @@ html { overflow-x: clip; }
 /* Below sm the key hints are the priority: the version line drops rather than squeezing them. */
 @media (max-width: 600px) {
   .op-keys-right { display: none; }
+}
+/* On touch there is no keyboard to hint: the key groups are dead weight, and
+   the trailing controls are the only part of the row that must survive. */
+@media (hover: none), (max-width: 480px) {
+  .op-keys .grp { display: none; }
+}
+/* While an order bar is open below board width, the keys row folds to its
+   trailing controls so its height matches the space the bar reserves. */
+@media (max-width: 1007px) {
+  .q-desk:has(.wl-issue-slot) .op-keys .grp { display: none; }
+}
+@media (max-width: 860px), (hover: none) {
+  /* Two classes so the touch size outranks the base 22px rule below. */
+  .op-keys .op-keys-trail button {
+    height: 44px;
+    min-width: 44px;
+    padding: 0 10px;
+  }
+}
+/* Kill the double-tap zoom delay on touch controls. The hold-to-confirm
+   button overrides this with touch-action: none, because a pan must never
+   steal its gesture. */
+@media (hover: none) {
+  button,
+  a,
+  [role="button"] { touch-action: manipulation; }
 }
 
 .op-keys-trail button { height: 22px; padding: 0 6px; font-family: var(--font-display); font-size: calc(12px * var(--text-scale, 1)); letter-spacing: 0.08em; }
@@ -465,7 +504,7 @@ html { overflow-x: clip; }
   .op-sh-stats { grid-template-columns: 1fr 1fr; }
   .op-sh-stat { border-right: 0; }
   .op-sh-stat:nth-child(odd) { border-right: 1px solid var(--border); }
-  .op-keys { gap: 8px; padding: 5px 8px; }
+  .op-keys { gap: 8px; padding: 5px 8px calc(5px + env(safe-area-inset-bottom, 0px)); }
   .op-keys .grp.mid { display: none; }
   .op-keys-right { flex-basis: 100%; order: 9; max-width: 100%; }
   .op-receipt { padding: 9px 11px; }

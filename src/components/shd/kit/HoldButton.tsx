@@ -5,6 +5,9 @@ import { BracketButton, type BracketButtonProps } from "./BracketButton";
 /** How long an irreversible order must be held before it commits. */
 export const HOLD_TO_CONFIRM_MS = 600;
 
+/** Finger drift inside the hold target that does not cancel the hold. */
+const HOLD_MOVE_SLOP_PX = 16;
+
 export interface HoldButtonProps extends Omit<BracketButtonProps, "onClick"> {
   /** Fires only when the hold completes; a click alone never commits. */
   onConfirm: () => void;
@@ -21,6 +24,10 @@ const isHoldKey = (key: string): boolean => key === "Enter" || key === " " || ke
  * as a text percentage and a hairline fill, updated by a timer rather than an
  * animation, so it works unchanged under reduced motion. The reason is exposed
  * through aria-describedby; a plain click or a short press cancels.
+ *
+ * On touch the button owns the gesture (touch-action: none) and captures the
+ * pointer, so a finger drifting a few pixels inside the dock neither pans the
+ * page nor cancels the hold. Drift past the slop still cancels.
  */
 export function HoldButton({
   onConfirm,
@@ -34,6 +41,7 @@ export function HoldButton({
   const [progress, setProgress] = useState(0);
   const timer = useRef<number | null>(null);
   const startedAt = useRef(0);
+  const press = useRef<{ id: number; x: number; y: number } | null>(null);
   const descriptionId = useId();
 
   const stop = () => {
@@ -67,6 +75,11 @@ export function HoldButton({
     }, 40);
   };
 
+  const release = (element: HTMLButtonElement, pointerId: number) => {
+    if (element.hasPointerCapture?.(pointerId)) element.releasePointerCapture(pointerId);
+    press.current = null;
+  };
+
   const percent = Math.round(progress * 100);
 
   return (
@@ -76,14 +89,39 @@ export function HoldButton({
         disabled={disabled}
         aria-describedby={descriptionId}
         data-hold-progress={percent}
-        className={cn("relative overflow-hidden", className)}
+        className={cn(
+          "relative touch-none select-none overflow-hidden [-webkit-touch-callout:none]",
+          className,
+        )}
         onPointerDown={(event) => {
           if (event.button !== 0) return;
+          press.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
+          event.currentTarget.setPointerCapture?.(event.pointerId);
           start();
         }}
-        onPointerUp={stop}
-        onPointerLeave={stop}
-        onPointerCancel={stop}
+        onPointerMove={(event) => {
+          const origin = press.current;
+          if (!origin || origin.id !== event.pointerId || event.pointerType === "mouse") return;
+          if (Math.hypot(event.clientX - origin.x, event.clientY - origin.y) > HOLD_MOVE_SLOP_PX) {
+            stop();
+            press.current = null;
+          }
+        }}
+        onPointerUp={(event) => {
+          release(event.currentTarget, event.pointerId);
+          stop();
+        }}
+        onPointerLeave={(event) => {
+          // A captured touch pointer leaving the box is drift, not release.
+          if (event.pointerType !== "mouse") return;
+          press.current = null;
+          stop();
+        }}
+        onPointerCancel={(event) => {
+          release(event.currentTarget, event.pointerId);
+          stop();
+        }}
+        onContextMenu={(event) => event.preventDefault()}
         onKeyDown={(event) => {
           if (!isHoldKey(event.key) || event.repeat) return;
           // Enter/Space would otherwise fire a click on release: the hold owns

@@ -6,6 +6,7 @@ Notable changes to Dollar Flu. Earlier history lives in the git log.
 
 ### Added
 
+- The content documents: the voice bible, the canon decisions, the continuity audit and the Dark Zone synthesis from both games.
 - The watch-first board: at board width the map is the hero, a wire strip under it carries the day's tally, and the open document docks on the right edge.
 - The watch instrument fills an empty dock: condition, Rt and both goal readouts.
 - A borough with filed events opens its newest event straight from the map.
@@ -13,6 +14,7 @@ Notable changes to Dollar Flu. Earlier history lives in the git log.
 
 ### Changed
 
+- The narrative corpus speaks one voice: all 282 events, 205 archive entries, every order and the command threads rewritten against the voice bible, registers kept per document.
 - The day report page is gone: the walk crosses midnight, the tally stays on screen, and the dock shows the last order's receipt beside the watch instrument.
 - The pin strip replaces the map rail, and the queue's back control returns to what was open before it.
 - The text scale opens at 100%; the 125% step stays in settings.
@@ -21,6 +23,11 @@ Notable changes to Dollar Flu. Earlier history lives in the git log.
 
 ### Fixed
 
+- Mirror events are stamped by their prerequisites; nineteen carried act-1 stamps for act-4 knowledge, and the chronology view no longer sorts aftermath documents into Chapter I.
+- Duplicate archive bodies are differentiated: the funeral-home ECHO, the mortuary contract and the Bellevue intake each say their own thing.
+- In-universe prose no longer cites post-2015 real-world history; the research stays in provenance comments.
+- The same fact is the same number everywhere: thirteen gate crossings, 8.5 million in the city, the 154-day daily series, 72% trial efficacy, the ATM limit sequence.
+- Phones can play: the issue bar is pinned, the primary targets are 44px, hold-to-issue survives finger drift, and with a decision open the desk takes 66-77% of the screen instead of 17-46%.
 - A related-file link shows only once its archive entry is filed, so every link opens its own entry instead of the index's first.
 - Instrument stats are cut to two decimals for display; the engine keeps full precision.
 

@@ -379,3 +379,116 @@
 @media (min-width: 861px) and (max-height: 620px) {
   .q-doc > .q-field .q-instruments { display: none; }
 }
+
+/* Touch sizing at phone width: the controls keep their text look, but their
+   boxes reach the 44px thumb floor. Layout-affecting controls take padding;
+   the year track takes an invisible hit area so its hairline stays a hairline. */
+@media (max-width: 860px) {
+  .q-act {
+    min-height: 44px;
+    margin-right: -8px;
+    padding-inline: 8px;
+  }
+  .q-line {
+    min-height: 44px;
+  }
+  .q-pins-list .q-pin {
+    min-height: 44px;
+    align-items: center;
+    padding-block: 10px;
+  }
+  /* The fixed issue bar covers the tail of the scroll; keep the last of the
+     evidence reachable above it. */
+  .q-file:has(.wl-issue-slot) {
+    padding-bottom: 96px;
+  }
+}
+
+/* The borough keys: the phone's map control. At wider widths the plate
+   itself is the control, so these stay out of the flow and the tab order. */
+.q-boro-keys { display: none; }
+
+/* ── phone: the desk is the page ───────────────────────────────────────
+   Below 480 the fixed chrome used to eat the viewport before the file got
+   a share. The mast folds to one row, the map to its borough keys, the desk
+   lines to one scrollable row, and while a decision is open the field keeps
+   only its reading line: the file takes the majority of the screen it is
+   played on. */
+@media (max-width: 480px) {
+  /* mast: identity, the days-left readout and advance on one 44px row. */
+  .q-mast {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+    padding: 2px 16px;
+  }
+  .q-mast .op-time {
+    min-width: 0;
+    flex-basis: auto;
+    order: 0;
+    margin-left: auto;
+    padding: 0;
+  }
+  .op-yearline .op-year-k,
+  .op-yearline .track,
+  .op-yearline .op-kbd {
+    display: none;
+  }
+
+  /* the keys are the map's touch controls; the plate keeps its stamp */
+  .q-boro-keys {
+    display: flex;
+    grid-column: 1 / -1;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .q-boro-key {
+    display: inline-flex;
+    min-height: 44px;
+    flex: none;
+    align-items: baseline;
+    gap: 5px;
+    border: 0;
+    background: none;
+    padding: 0 14px 0 0;
+    color: var(--op-muted);
+    cursor: pointer;
+    font-family: var(--font-data);
+    font-size: calc(12px * var(--text-scale, 1));
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .q-boro-key b { color: var(--op-ink); font-weight: 400; }
+  .q-boro-key[aria-pressed="true"],
+  .q-boro-key[aria-pressed="true"] b { color: var(--op-amber); }
+  .q-boros { display: none; }
+
+  /* the desk lines: one scrollable row, never three wrapped ones */
+  .q-lines {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    padding: 0;
+  }
+  .q-line {
+    flex: none;
+    min-height: 44px;
+    white-space: nowrap;
+  }
+
+  /* the wire is a tally, not the day's second log */
+  .q-wire-rows { max-height: 48px; }
+
+  /* while a decision is open the file is the page: map, pins, wire and the
+     borough keys fold away, leaving the reading line and the desk lines. */
+  .q-desk:has([data-testid="event-hero"]) .q-map,
+  .q-desk:has([data-testid="event-hero"]) .q-boro-keys,
+  .q-desk:has([data-testid="event-hero"]) .q-pins,
+  .q-desk:has([data-testid="event-hero"]) .q-wire-slot,
+  .q-desk:has([data-testid="event-hero"]) [data-readout="status"],
+  .q-desk:has([data-testid="event-hero"]) .q-readline .q-sep:has(+ [data-readout="status"]) {
+    display: none;
+  }
+}
