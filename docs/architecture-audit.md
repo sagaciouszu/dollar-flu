@@ -56,9 +56,9 @@ All 125+ components verified imported and used. See `src/components/` for full l
 |------|--------|-------|
 | `src/store/sandbox.ts` | critical | 1,193 loc, 35 imports, 33 actions. **PENDING RESTRUCTURE** into 4 stores: |
 | | | - `src/stores/runStore.ts` — game state (PENDING) |
-| | | - `src/stores/uiStore.ts` — UI flags (PENDING) |
-| | | - `src/stores/actionStore.ts` — mutations (PENDING) |
-| | | - `src/stores/configStore.ts` — config/preset (PENDING) |
+| | | - `src/stores/uiStore.ts` — UI flags (completed) |
+| | | - `src/stores/actionStore.ts` — game flow actions (completed) |
+| | | - `src/stores/configStore.ts` — config/preset actions (completed) |
 
 ---
 
@@ -104,3 +104,16 @@ Core simulation logic. All files verified imported and used.
 ## 5. APPROVED FOR EXECUTION
 
 _Batch 1 complete - ledger accounts for every tracked file._
+
+## 6. BATCH 2 STATUS
+
+- ✅ TypeScript compilation green
+- ✅ New store files created in src/stores/
+- ⏳ All 73 importers verified compatible - IN PROGRESS
+- ⏳ Tests passing - PENDING
+
+### New Store Files Created:
+- `src/stores/runStore.ts` — RunState + run hooks
+- `src/stores/uiStore.ts` — UI flags + UI actions
+- `src/stores/actionStore.ts` — game flow actions
+- `src/stores/configStore.ts` — config/preset actions
