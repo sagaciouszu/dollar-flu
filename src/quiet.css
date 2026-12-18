@@ -11,6 +11,14 @@
   background: var(--background);
 }
 .q-desk .op-app::before { opacity: 0.7; }
+/* The keys row reads at the same edges as the content column: its padding
+   follows the column's centring, so the trailing controls never fly past it. */
+.q-desk .op-keys {
+  padding-inline: max(
+    clamp(16px, 4vw, 44px),
+    calc((100% - 1288px) / 2 + clamp(16px, 4vw, 44px))
+  );
+}
 .q-mast {
   display: flex;
   width: 100%;
