@@ -250,32 +250,6 @@
   padding: 4px 0 6px;
   background-image: none;
 }
-.q-file .op-sheet::before { display: none; }
-.q-file .op-sh-top { border-bottom-width: 1px; padding-bottom: 5px; }
-.q-file .op-seal { width: 20px; height: 20px; }
-.q-file .op-sh-agency .a-txt { font-size: calc(12px * var(--text-scale, 1)); letter-spacing: 0.1em; }
-.q-file .op-sh-ident {
-  margin: 4px 0 0;
-  font-family: var(--font-data);
-  font-size: calc(12px * var(--text-scale, 1));
-  letter-spacing: 0.03em;
-  color: var(--muted-foreground);
-  text-transform: uppercase;
-}
-.q-file .op-sh-ident b { color: var(--foreground); font-weight: 400; }
-.q-file .op-sh-class {
-  margin: 2px 0 0;
-  font-family: var(--font-data);
-  font-size: calc(12px * var(--text-scale, 1));
-  letter-spacing: 0.03em;
-  color: var(--muted-foreground);
-  text-transform: uppercase;
-}
-.q-file .op-stamp-row { margin-top: 6px; }
-.q-file .op-stamp { border: 0; padding: 0; transform: none; mix-blend-mode: normal; }
-.q-file .op-stamp b { font-size: calc(12px * var(--text-scale, 1)); }
-.q-file .op-sh-title { margin: 6px 0 4px; }
-.q-file .op-sh-meta { gap: 3px 9px; }
 .q-file .op-sh-body { margin-top: 9px; }
 .q-file .op-sh-stats { margin-top: 10px; }
 .q-file .op-sh-lore { margin-top: 9px; }

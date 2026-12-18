@@ -1,13 +1,13 @@
 import { ReturnPage } from "@/components/command/ReturnPage";
 import { DecisionBank } from "@/components/dashboard/EventDossier";
-import { Archive, Biohazard, BookOpen } from "@/components/shd/icons";
+import { Archive, BookOpen } from "@/components/shd/icons";
 import { DocumentBody, Prose } from "@/components/shd/kit";
 import { branchFor } from "@/data/threads";
 import { previewDirective } from "@/lib/choice";
 import { eventKey } from "@/lib/event-key";
 import { archiveById } from "@/sim/model/archive";
 import { hourOf } from "@/sim/time";
-import type { EventRecord } from "@/sim/types";
+import type { EventRecord, EventSeverity } from "@/sim/types";
 import { PATCH_TREE, useSandbox } from "@/store/sandbox";
 import { useWatch } from "@/store/watch";
 import { pad2, pad3, SEV_WORD } from "./periodChrome";
@@ -23,33 +23,58 @@ function controlOf(event: EventRecord): string {
   return `SHD-${String(h % 100000).padStart(5, "0")}`;
 }
 
+const SEV_MARK: Record<EventSeverity, string> = {
+  info: "◆",
+  warning: "▲",
+  danger: "■",
+  success: "●",
+};
+
 function SheetHead({ event }: { event: EventRecord }) {
   const patch = event.patch ?? "US-NY-NYC";
   const place = PATCH_TREE.nodes.get(patch)?.name ?? patch;
   const archiveEntry = event.archiveId ? archiveById(event.archiveId) : undefined;
   const openArchive = useSandbox((s) => s.openArchive);
   const ctrl = event.archiveId ?? controlOf(event);
+  const filed = `D${pad3(event.day)} · ${pad2(hourOf(event))}:00`;
   return (
     <>
       <header className="op-sh-top">
-        <div className="op-sh-agency">
-          <Biohazard className="op-seal" aria-hidden="true" />
-          <div className="a-txt">
-            SHD {"//"} ISAC
-            <em>New York City Department of Health and Mental Hygiene</em>
-          </div>
-        </div>
+        <span className="op-sh-mark" aria-hidden="true">
+          ▸
+        </span>
+        <h1 className="op-sh-title" id="decision-title" tabIndex={-1}>
+          {event.title}
+        </h1>
+        <span className="op-sh-rule" aria-hidden="true" />
+        <span className="op-sh-sev" data-sev={event.severity}>
+          <i aria-hidden="true">{SEV_MARK[event.severity]}</i>
+          {SEV_WORD[event.severity]}
+        </span>
       </header>
-      <h1 className="op-sh-title hud-title text-xl" id="decision-title" tabIndex={-1}>
-        {event.title}
-      </h1>
       <p className="op-sh-ident">
-        <b>{event.topic ?? "SITUATION"}</b> · {SEV_WORD[event.severity]} ·{" "}
-        {event.attribution ?? "SHD desk"} · {place}
+        {event.attribution ?? "SHD desk"} · {filed} · {place}
       </p>
-      <p className="op-sh-class">
-        FOUO {"//"} SHD EYES · {ctrl} · {patch}
-      </p>
+      <dl className="op-sh-fields">
+        {event.attribution && (
+          <div>
+            <dt>SOURCE</dt>
+            <dd>{event.attribution}</dd>
+          </div>
+        )}
+        <div>
+          <dt>FILED</dt>
+          <dd>{filed}</dd>
+        </div>
+        <div>
+          <dt>PATCH</dt>
+          <dd>{place}</dd>
+        </div>
+        <div>
+          <dt>CONTROL</dt>
+          <dd>{ctrl}</dd>
+        </div>
+      </dl>
       <div className="op-sh-body">
         {event.document ? (
           <DocumentBody kind={event.document} text={event.body} />
@@ -87,6 +112,10 @@ function SheetHead({ event }: { event: EventRecord }) {
           </button>
         ))}
       </div>
+      <p className="op-sh-class">
+        FOUO {"//"} SHD EYES · {ctrl}
+        <span className="op-sh-end">END OF FILE</span>
+      </p>
     </>
   );
 }
