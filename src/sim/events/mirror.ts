@@ -245,7 +245,7 @@ export const MIRROR_EVENTS: EventDef[] = [
   },
   {
     id: "us-1m-deaths",
-    minDay: 30,
+    minDay: 22,
     act: 2,
     voice: "analyst",
     topic: "Outbreak",
@@ -1284,7 +1284,7 @@ export const MIRROR_EVENTS: EventDef[] = [
   },
   {
     id: "us-deaths-250k",
-    minDay: 30,
+    minDay: 26,
     act: 2,
     voice: "analyst",
     topic: "Outbreak",
@@ -2181,7 +2181,7 @@ export const MIRROR_EVENTS: EventDef[] = [
   },
   {
     id: "us-deaths-750k",
-    minDay: 30,
+    minDay: 28,
     act: 2,
     voice: "analyst",
     topic: "Outbreak",

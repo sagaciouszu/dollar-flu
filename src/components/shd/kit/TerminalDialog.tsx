@@ -1,5 +1,5 @@
 import { Dialog } from "@base-ui/react/dialog";
-import type { ReactNode } from "react";
+import { type ReactNode, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { Keycap } from "./Keycap";
 import { TickRule } from "./TickRule";
@@ -33,11 +33,13 @@ export function TerminalDialog({
   footer,
   className,
 }: TerminalDialogProps) {
+  const closeRef = useRef<HTMLButtonElement>(null);
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Backdrop className="kit-anim-fade-in fixed inset-0 z-50 bg-black/40 supports-backdrop-filter:backdrop-blur-xs" />
         <Dialog.Popup
+          initialFocus={closeRef}
           className={cn(
             "kit-anim-fade-in fixed top-1/2 left-1/2 z-50 flex max-h-[85vh] w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 flex-col border border-border/70 bg-card/95 text-sm outline-none",
             className,
@@ -70,6 +72,7 @@ export function TerminalDialog({
           <div className="absolute top-2 right-2 flex items-center gap-1.5">
             <Keycap className="border-border/60 text-muted-foreground">ESC</Keycap>
             <Dialog.Close
+              ref={closeRef}
               aria-label="Close"
               className="text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60"
             >

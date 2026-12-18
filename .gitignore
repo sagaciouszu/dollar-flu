@@ -5,3 +5,4 @@ dist
 .superpowers
 .research/
 test-results/
+coverage/
