@@ -39,6 +39,11 @@ it("reads as a readout: severity word, field rows, end mark", () => {
   expect(screen.getByText(/Information|Priority|Critical/)).toBeInTheDocument();
   expect(container.querySelectorAll(".op-sh-fields dt").length).toBeGreaterThan(0);
   expect(screen.getByText("END OF FILE")).toBeInTheDocument();
+  // The end mark closes the file: it prints after the orders annex, not before.
+  const end = container.querySelector(".op-sh-end");
+  const annex = container.querySelector(".op-annex");
+  expect(end).not.toBeNull();
+  expect(annex?.nextElementSibling).toBe(end?.closest(".op-sh-class"));
 });
 
 it("the return page renders on the terminal ground too", () => {

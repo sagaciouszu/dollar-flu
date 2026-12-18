@@ -75,6 +75,7 @@ test("the readout header fits the real dock at 125% text scale", async ({ page }
   await page.addInitScript(() => window.localStorage.setItem("dollar-flu:text-scale", "larger"));
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/");
+  expect(await page.evaluate(() => document.documentElement.dataset.textScale)).toBe("larger");
 
   const briefing = page.getByRole("button", { name: "CLOSE BRIEFING" });
   if (await briefing.isVisible().catch(() => false)) await briefing.click();
@@ -99,6 +100,12 @@ test("the readout header fits the real dock at 125% text scale", async ({ page }
       clientWidth: el.clientWidth,
     }));
     expect(header.scrollWidth).toBeLessThanOrEqual(header.clientWidth);
+
+    const fields = await page.locator(".op-sh-fields").evaluate((el) => ({
+      scrollWidth: el.scrollWidth,
+      clientWidth: el.clientWidth,
+    }));
+    expect(fields.scrollWidth).toBeLessThanOrEqual(fields.clientWidth);
 
     const metrics = await page.locator("#file").evaluate((el) => ({
       scrollHeight: el.scrollHeight,

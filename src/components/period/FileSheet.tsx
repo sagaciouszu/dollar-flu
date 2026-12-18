@@ -7,10 +7,10 @@ import { previewDirective } from "@/lib/choice";
 import { eventKey } from "@/lib/event-key";
 import { archiveById } from "@/sim/model/archive";
 import { hourOf } from "@/sim/time";
-import type { EventRecord, EventSeverity } from "@/sim/types";
+import type { EventRecord } from "@/sim/types";
 import { PATCH_TREE, useSandbox } from "@/store/sandbox";
 import { useWatch } from "@/store/watch";
-import { pad2, pad3, SEV_WORD } from "./periodChrome";
+import { pad2, pad3, SEV_GLYPH, SEV_WORD } from "./periodChrome";
 
 function periodOf(day: number, hour: number): number {
   return day * 2 + (hour >= 12 ? 1 : 0) + 1;
@@ -22,13 +22,6 @@ function controlOf(event: EventRecord): string {
   for (const ch of seed) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   return `SHD-${String(h % 100000).padStart(5, "0")}`;
 }
-
-const SEV_MARK: Record<EventSeverity, string> = {
-  info: "◆",
-  warning: "▲",
-  danger: "■",
-  success: "●",
-};
 
 function SheetHead({ event }: { event: EventRecord }) {
   const patch = event.patch ?? "US-NY-NYC";
@@ -48,7 +41,7 @@ function SheetHead({ event }: { event: EventRecord }) {
         </h1>
         <span className="op-sh-rule" aria-hidden="true" />
         <span className="op-sh-sev" data-sev={event.severity}>
-          <i aria-hidden="true">{SEV_MARK[event.severity]}</i>
+          <i aria-hidden="true">{SEV_GLYPH[event.severity]}</i>
           {SEV_WORD[event.severity]}
         </span>
       </header>
@@ -112,10 +105,6 @@ function SheetHead({ event }: { event: EventRecord }) {
           </button>
         ))}
       </div>
-      <p className="op-sh-class">
-        FOUO {"//"} SHD EYES · {ctrl}
-        <span className="op-sh-end">END OF FILE</span>
-      </p>
     </>
   );
 }
@@ -124,6 +113,7 @@ function SheetFoot({ event }: { event: EventRecord }) {
   const config = useSandbox((s) => s.config);
   const actions = event.actions ?? [];
   const holds = actions.filter((id) => previewDirective(id, config).permanent).length;
+  const ctrl = event.archiveId ?? controlOf(event);
   return (
     <>
       <div className="op-sh-sect">
@@ -135,6 +125,10 @@ function SheetFoot({ event }: { event: EventRecord }) {
       <div className="op-annex">
         <DecisionBank event={event} />
       </div>
+      <p className="op-sh-class">
+        FOUO {"//"} SHD EYES · {ctrl}
+        <span className="op-sh-end">END OF FILE</span>
+      </p>
     </>
   );
 }
