@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach } from "vitest";
 import { FileSheet } from "@/components/period/FileSheet";
 import { PRESETS } from "@/sim/presets";
@@ -44,6 +44,46 @@ it("reads as a readout: severity word, field rows, end mark", () => {
   const annex = container.querySelector(".op-annex");
   expect(end).not.toBeNull();
   expect(annex?.nextElementSibling).toBe(end?.closest(".op-sh-class"));
+});
+
+it("lists a related file only once its archive entry is filed", () => {
+  useSandbox.getState().advanceDays(1);
+  const base = useSandbox.getState().events[0];
+  const note = {
+    ...base,
+    id: "triage-note",
+    repeatKey: undefined,
+    archiveId: "BNK-DOC-004",
+    related: ["BNK-ANL-001", "SEL-DOC-002"],
+  };
+  useSandbox.setState({ events: [note] });
+  useSandbox.getState().openDossier("triage-note");
+  render(<FileSheet />);
+  // Neither related entry is filed yet, so no link may lead into the archive.
+  expect(screen.queryAllByRole("button", { name: /read the related file/i })).toHaveLength(0);
+  expect(screen.getByRole("button", { name: /read the archive entry/i })).toBeInTheDocument();
+});
+
+it("opens the related file's own archive entry once filed", () => {
+  useSandbox.getState().advanceDays(1);
+  const base = useSandbox.getState().events[0];
+  const note = {
+    ...base,
+    id: "triage-note",
+    repeatKey: undefined,
+    archiveId: "BNK-DOC-004",
+    related: ["BNK-ANL-001", "SEL-DOC-002"],
+  };
+  useSandbox.setState({
+    events: [note, { ...note, id: "filed-note", archiveId: "BNK-ANL-001", related: undefined }],
+  });
+  useSandbox.getState().openDossier("triage-note");
+  render(<FileSheet />);
+  const links = screen.getAllByRole("button", { name: /read the related file/i });
+  expect(links).toHaveLength(1);
+  fireEvent.click(links[0]);
+  expect(useSandbox.getState().archiveOpen).toBe(true);
+  expect(useSandbox.getState().archiveEntry).toBe("BNK-ANL-001");
 });
 
 it("the return page renders on the terminal ground too", () => {

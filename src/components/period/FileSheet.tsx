@@ -3,12 +3,13 @@ import { DecisionBank } from "@/components/dashboard/EventDossier";
 import { Archive, BookOpen } from "@/components/shd/icons";
 import { DocumentBody, Prose } from "@/components/shd/kit";
 import { branchFor } from "@/data/threads";
+import { loadArchiveUnlocks } from "@/lib/archive-unlocks";
 import { previewDirective } from "@/lib/choice";
 import { eventKey } from "@/lib/event-key";
 import { archiveById } from "@/sim/model/archive";
 import { hourOf } from "@/sim/time";
 import type { EventRecord } from "@/sim/types";
-import { PATCH_TREE, useSandbox } from "@/store/sandbox";
+import { PATCH_TREE, useArchiveActivated, useSandbox } from "@/store/sandbox";
 import { useWatch } from "@/store/watch";
 import { pad2, pad3, SEV_GLYPH, SEV_WORD } from "./periodChrome";
 
@@ -28,6 +29,12 @@ function SheetHead({ event }: { event: EventRecord }) {
   const place = PATCH_TREE.nodes.get(patch)?.name ?? patch;
   const archiveEntry = event.archiveId ? archiveById(event.archiveId) : undefined;
   const openArchive = useSandbox((s) => s.openArchive);
+  // Only entries the codex can actually show get a link: the archive lists
+  // what this run filed plus what earlier runs unlocked, and a link to
+  // anything else silently lands on the index's first entry.
+  const activated = useArchiveActivated();
+  const saved = loadArchiveUnlocks();
+  const related = (event.related ?? []).filter((id) => activated.has(id) || saved.has(id));
   const ctrl = event.archiveId ?? controlOf(event);
   const filed = `D${pad3(event.day)} · ${pad2(hourOf(event))}:00`;
   return (
@@ -98,7 +105,7 @@ function SheetHead({ event }: { event: EventRecord }) {
             Read the archive entry
           </button>
         )}
-        {(event.related ?? []).map((id) => (
+        {related.map((id) => (
           <button type="button" key={id} onClick={() => openArchive(id)}>
             <BookOpen className="op-ico" aria-hidden="true" />
             Read the related file
