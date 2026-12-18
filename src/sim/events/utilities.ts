@@ -58,7 +58,7 @@ export const UTILITY_EVENTS: EventDef[] = [
     level: 2,
     patch: "US-NY-NYC-BX",
     title: "Boilers below pressure",
-    body: "The housing authority counts 41 buildings without heat and 12 without hot water. The private boilers are not picking up the phone. The desk puts heating at failing: ward and morgue demand, a maintenance backlog older than the outbreak, and tenants who stopped calling because *they figured nobody would show up*.\n\nA heating failure is **not** a comfort problem. Cold rooms push households into shared spaces and raise respiratory spread in exactly the places the contact measures cannot reach. The desk does not know how many of those households are already in the early-infection window.\n\nDispatch the crews or sign the mutual-aid compact before the next cold night. The desk is moderately confident in the ordering and little in the date.",
+    body: "The housing authority counts 41 buildings without heat and 12 without hot water. The private boilers are not picking up the phone. The desk puts heating at failing: ward and morgue demand, a maintenance backlog older than the outbreak, and tenants who stopped calling because they figured nobody would show up.\n\nA heating failure is **not** a comfort problem. Cold rooms push households into shared spaces and raise respiratory spread in exactly the places the contact measures cannot reach. The desk does not know how many of those households are already in the early-infection window.\n\nDispatch the crews or sign the mutual-aid compact before the next cold night. The desk is moderately confident in the ordering and little in the date.",
     severity: "warning",
     when: (ctx) => rungOf(ctx, "heating") === "failing",
     stats: (ctx) => utilityStats(ctx, "heating"),

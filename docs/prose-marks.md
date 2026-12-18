@@ -21,6 +21,9 @@ speech is `**strong**` inside the quotes.
   thought.
 - One mark per span. Nest only when the inner mark is real: `*and then **it**
   happened*`.
+- A thought starts at its own boundary (the sentence, or after a colon or
+  dash). Never glue it to a coordinating connector: `and *...*` and
+  `but *...*` split one sentence instead of carrying a whole thought.
 - Do not cross a paragraph break. The parser pairs within a string only, and
   the lint rejects unbalanced markers.
 - Do not mark ordinary narration, numbers, severity words, labels, or

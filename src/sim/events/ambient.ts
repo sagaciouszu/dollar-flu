@@ -602,7 +602,7 @@ export const AMBIENT_TEXTURE_EVENTS: EventDef[] = [
     level: 1,
     minDay: 12,
     title: "Night handover",
-    body: "04:10. I own beds thirty-four through forty-one. Two of them are empty but the board still marks them taken. The woman in thirty-eight asks for her son every hour and *I have stopped correcting the hour*. I write this standing because the chair is where the linens go. Next shift: the gloves by the sink are clean. The ones in the drawer are gone.",
+    body: "04:10. I own beds thirty-four through forty-one. Two of them are empty but the board still marks them taken. The woman in thirty-eight asks for her son every hour and I have stopped correcting the hour. I write this standing because the chair is where the linens go. Next shift: the gloves by the sink are clean. The ones in the drawer are gone.",
     severity: "info",
     when: outbreakPresent,
     repeat: { cooldownDays: 30, max: 3 },

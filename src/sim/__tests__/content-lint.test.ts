@@ -442,6 +442,13 @@ describe("prose marks", () => {
     expect(errors).toEqual([]);
   });
 
+  it("never glues a thought to a connector", () => {
+    const glued = REGISTRY.filter((event) =>
+      /(and|but|or|so|yet|because) \*[^*\s]/.test(event.body),
+    );
+    expect(glued.map((event) => event.id)).toEqual([]);
+  });
+
   it("catches a stray marker", () => {
     expect(markErrors("stray", "5 * 3 beds")).toEqual([`stray: unpaired marker in "5 * 3 beds"`]);
     expect(markErrors("paired", "*a thought* and **more**")).toEqual([]);
