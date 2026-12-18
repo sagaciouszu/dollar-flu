@@ -104,6 +104,14 @@ confirmed it: a "gemini-3.8-flash" subagent could not call tools, and the
 Passage polish through the MCP keeps Agnes where it is real and keeps
 whole files in a context that can actually hold them.
 
+A prose-tune sweep on 2026-12-18 attempted 30 prose-tuned models: 6
+answered, 24 were blocked by provider errors (paused keys, upstream 502,
+two removed models), so the Gemma 31B family, hermes, mythomax and impish
+could not be judged. Among those that answered, gemma-4-26b-a4b-it-darksoul
+and gemma-4-26b-a4b-it-meromero held the analyst register best; the aion
+family leaks its reasoning. Re-run the sweep when the keys recover before
+changing any prose routing.
+
 ## Verification
 
 - Existing gates: vitest, playwright, tsc, biome.

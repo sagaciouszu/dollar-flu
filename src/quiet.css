@@ -309,9 +309,10 @@
   .q-line { white-space: normal; }
 }
 
-/* At phone width the field is a band: the six instruments fold to the one
-   condition line, the horizon and the systems word. */
-@media (max-width: 480px) {
+/* At phone size the field is a band: the six instruments fold to the one
+   condition line, the horizon and the systems word. A landscape phone is
+   keyed by its pointer and its short viewport, not by width. */
+@media (max-width: 480px), (pointer: coarse) and (max-height: 500px) {
   .q-field { padding: 6px 0; }
   .q-instruments { display: none; }
   .q-map { width: 48px; }
@@ -409,12 +410,14 @@
 .q-boro-keys { display: none; }
 
 /* ── phone: the desk is the page ───────────────────────────────────────
-   Below 480 the fixed chrome used to eat the viewport before the file got
-   a share. The mast folds to one row, the map to its borough keys, the desk
-   lines to one scrollable row, and while a decision is open the field keeps
-   only its reading line: the file takes the majority of the screen it is
-   played on. */
-@media (max-width: 480px) {
+   At phone size the fixed chrome used to eat the viewport before the file
+   got a share. The mast folds to one row, the map to its borough keys, the
+   desk lines to one scrollable row, and while a decision is open the field
+   keeps only its reading line: the file takes the majority of the screen it
+   is played on. Width catches portrait phones; a coarse pointer with a short
+   viewport catches the same phone turned landscape, where the width alone
+   would hand it the desktop board. */
+@media (max-width: 480px), (pointer: coarse) and (max-height: 500px) {
   /* mast: identity, the days-left readout and advance on one 44px row. */
   .q-mast {
     flex-wrap: nowrap;
@@ -481,6 +484,10 @@
   /* the wire is a tally, not the day's second log */
   .q-wire-rows { max-height: 48px; }
 
+  /* the tape readout is the log's own line at this size, not a fourth desk
+     line; in landscape the width alone would keep it */
+  .q-tape { display: none; }
+
   /* while a decision is open the file is the page: map, pins, wire and the
      borough keys fold away, leaving the reading line and the desk lines. */
   .q-desk:has([data-testid="event-hero"]) .q-map,
@@ -490,5 +497,15 @@
   .q-desk:has([data-testid="event-hero"]) [data-readout="status"],
   .q-desk:has([data-testid="event-hero"]) .q-readline .q-sep:has(+ [data-readout="status"]) {
     display: none;
+  }
+}
+
+/* Under 380 the three desk lines no longer fit one row. Wrap rather than
+   scroll: every control, Archive included, stays on screen at its 44px
+   thumb size. */
+@media (max-width: 380px) {
+  .q-lines {
+    flex-wrap: wrap;
+    row-gap: 0;
   }
 }

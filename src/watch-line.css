@@ -470,6 +470,19 @@
   }
 }
 
+/* A landscape phone is barely 390px tall. On touch its keys row carries no
+   key hints anyway, only the trailing menus, so while a decision is open it
+   yields to the issue bar: the bar takes the bottom edge and the dock keeps
+   the room. The menus return with the next document. */
+@media (pointer: coarse) and (max-height: 500px) {
+  .q-desk:has(.wl-issue-slot) {
+    --op-keys-h: 0px;
+  }
+  .q-desk:has(.wl-issue-slot) .op-keys {
+    display: none;
+  }
+}
+
 /* On touch there is no ENTER key to press: the hint would only wrap the bar
    beside the issue control, so it is dropped and the button keeps the row. */
 @media (hover: none), (max-width: 480px) {

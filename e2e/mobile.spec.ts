@@ -155,10 +155,13 @@ test("a touch hold issues a standing order despite finger drift", async ({ page 
  * The structural slice: on a phone the desk is the page. Chrome folds, and
  * with a decision open the file dock keeps the majority of the viewport
  * rather than the sliver the fixed mast, field, pins, lines and wire left it.
+ * 844x390 is the same phone turned landscape: the fold is keyed on the coarse
+ * pointer and the short viewport there, not on width.
  */
 for (const viewport of [
   { width: 320, height: 568 },
   { width: 390, height: 844 },
+  { width: 844, height: 390 },
 ]) {
   test(`the desk keeps at least 55% of ${viewport.width}x${viewport.height} with a decision open`, async ({
     page,
@@ -173,8 +176,33 @@ for (const viewport of [
     await expect(advance(page)).toBeVisible();
     await expect(page.getByRole("button", { name: /^archive/i })).toBeVisible();
     await expect(issueBar(page)).toBeVisible();
+    // And the bar is pinned inside the viewport, not under the keys row.
+    const bar = await issueBar(page).boundingBox();
+    expect(bar).not.toBeNull();
+    expect(bar?.y ?? -1).toBeGreaterThanOrEqual(0);
+    expect((bar?.y ?? 0) + (bar?.height ?? 0)).toBeLessThanOrEqual(viewport.height);
   });
 }
+
+test("the Archive desk line is reachable at 320 without horizontal scrolling", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await openOrderedDecision(page);
+  const lines = page.locator(".q-lines");
+  const overflow = await lines.evaluate((element) => element.scrollWidth - element.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+  const archive = page.getByRole("button", { name: /^archive/i });
+  await expect(archive).toBeVisible();
+  const box = await archive.boundingBox();
+  expect(box).not.toBeNull();
+  expect(box?.x ?? -1).toBeGreaterThanOrEqual(0);
+  expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(320);
+  expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+  // It is not merely on screen: a tap opens the archive.
+  await archive.tap();
+  const dialog = page.getByRole("dialog", { name: /SHD ARCHIVE/i });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "Close archive" }).tap();
+});
 
 test("a tap on a borough key selects the patch", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
