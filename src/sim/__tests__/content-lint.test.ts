@@ -1,7 +1,7 @@
 import { BRANCHES, branchFor } from "@/data/threads";
 import { choiceLint } from "@/lib/choice";
-import { parseProse } from "@/lib/prose-markup";
 import { ACT_ZERO_WINDOW } from "@/lib/pacing";
+import { parseProse } from "@/lib/prose-markup";
 import type { BranchDef } from "@/lib/threads";
 import { DEFAULT_EVENTS, type EventDef } from "@/sim/events";
 import { AMBIENT_EVENTS } from "@/sim/events/ambient";
