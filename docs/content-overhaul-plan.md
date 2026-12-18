@@ -112,6 +112,15 @@ and gemma-4-26b-a4b-it-meromero held the analyst register best; the aion
 family leaks its reasoning. Re-run the sweep when the keys recover before
 changing any prose routing.
 
+Re-run on 2026-12-18 with 54 prose-tuned candidates and two briefs each
+(SHD analyst assessment, human ECHO fragment), scored on length band,
+first person, banned markers, exclamation and mark balance: 26 of 108
+calls answered, 78 failed on 429 paused keys (2 upstream 5xx, 2 removed
+models). Eight models scored 5/5 on both briefs - gemma-4,
+gemma-4-26b-a4b-it-chimerax, -darksoul, -meromero, -moonlight, -musica,
+mini-magnum-12b-v1.1 - but a saturated key still decides availability,
+not prose. Full samples and errors: docs/research/prose-model-sweep-2.md.
+
 ## Verification
 
 - Existing gates: vitest, playwright, tsc, biome.
