@@ -176,10 +176,9 @@ export function Receipt() {
 }
 
 /**
- * The file column: the printed form for the open transmission or the return
- * page. The paper is the only bright surface in the frame, so each page prints
- * on it; the paper scope re-reads the app's semantic tokens as ink so the real
- * components keep their meaning.
+ * The file column: the readout for the open transmission or the return page.
+ * Both print on the terminal ground through the app's semantic tokens, so the
+ * real components keep their meaning.
  */
 export function FileSheet() {
   const dossierEvent = useSandbox((s) => s.dossierEvent);
@@ -189,11 +188,11 @@ export function FileSheet() {
   return (
     <>
       {view.kind === "return" ? (
-        <article className="op-sheet op-paper-scope" data-readout="file">
+        <article className="op-sheet" data-readout="file">
           <ReturnPage returnKey={view.key} cause={view.cause} />
         </article>
       ) : event ? (
-        <article className="op-sheet op-paper-scope" data-testid="event-hero" data-readout="file">
+        <article className="op-sheet" data-testid="event-hero" data-readout="file">
           <SheetHead event={event} />
           <SheetFoot event={event} />
         </article>

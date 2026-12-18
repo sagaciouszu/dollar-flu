@@ -16,3 +16,14 @@ it("offers no 'set the map' link: the map rail is the control", () => {
   render(<FileSheet />);
   expect(screen.queryByRole("button", { name: /set the map/i })).not.toBeInTheDocument();
 });
+
+it("prints on the terminal ground, not on paper", () => {
+  useSandbox.getState().advanceDays(3);
+  const first = useSandbox.getState().events.find((event) => event.patch);
+  expect(first).toBeDefined();
+  useSandbox.getState().openDossier(first?.repeatKey ?? first?.id ?? "");
+  const { container } = render(<FileSheet />);
+  expect(container.querySelector(".op-sheet")).not.toBeNull();
+  expect(container.querySelector(".op-paper-scope")).toBeNull();
+  expect(container.ownerDocument.documentElement.outerHTML).not.toMatch(/op-paper/);
+});

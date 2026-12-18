@@ -2,7 +2,8 @@
    The board composition: the ICS head, the incident strip, the queue, the
    printed file and the context column, then the keys. Measurements follow
    the round-3 target; colour reads the app's semantic tokens so the condition
-   shift still paints every surface, and the printed form stays paper. */
+   shift still paints every surface, and the file reads as an instrument
+   readout on the same ground. */
 
 html { overflow-x: clip; }
 .op-app {
@@ -21,12 +22,6 @@ html { overflow-x: clip; }
   --op-green: var(--success);
   --op-panel: color-mix(in srgb, var(--card) 62%, transparent);
   --op-panel2: color-mix(in srgb, var(--card) 82%, transparent);
-  --op-paper: #eae4d3;
-  --op-paper2: #ded6c2;
-  --op-ink-paper: #1c1a15;
-  --op-muted-paper: #57523f;
-  --op-line-paper: #a9a18c;
-  --op-stamp-ink: #a03c0a;
   --op-ease: cubic-bezier(0.22, 1, 0.36, 1);
   position: relative;
   z-index: 1;
@@ -222,78 +217,32 @@ html { overflow-x: clip; }
 .op-log li.fresh { animation: op-flick 400ms var(--op-ease) 1; }
 @keyframes op-flick { 0% { opacity: 0.2; } 40% { opacity: 1; } 70% { opacity: 0.55; } 100% { opacity: 1; } }
 
-/* The paper scope: the app's semantic tokens re-read as ink on the printed
-   form, so the real components keep their meaning where the paper is bright. */
-.op-paper-scope {
-  --background: var(--op-paper);
-  --foreground: var(--op-ink-paper);
-  --card: var(--op-paper2);
-  --card-foreground: var(--op-ink-paper);
-  --popover: var(--op-paper2);
-  --popover-foreground: var(--op-ink-paper);
-  --primary: var(--op-stamp-ink);
-  --primary-foreground: var(--op-paper);
-  --secondary: #8a6410;
-  --secondary-foreground: var(--op-paper);
-  --muted: rgb(28 26 21 / 0.06);
-  --muted-foreground: var(--op-muted-paper);
-  --accent: rgb(160 60 10 / 0.1);
-  --accent-foreground: var(--op-stamp-ink);
-  --destructive: #8f2b22;
-  --success: #3f6027;
-  --warning: #8a6410;
-  --info: #2c6a72;
-  --border: var(--op-line-paper);
-  --input: rgb(28 26 21 / 0.2);
-  --ring: var(--op-stamp-ink);
-  --radius: 0.125rem;
-  color: var(--op-ink-paper);
-}
-
-
-/* ─ the file: paper is the bright material ─ */
+/* ─ the file: the readout prints on the terminal ground ─ */
 .op-sheet {
   position: relative;
   width: 100%;
   max-width: 720px;
-  border: 1px solid #f4eedd;
-  background: var(--op-paper);
-  background-image: repeating-linear-gradient(0deg, rgb(28 26 21 / 0.018) 0 1px, transparent 1px 3px);
-  color: var(--op-ink-paper);
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--foreground);
   padding: 22px 26px 18px;
   animation: op-wipe 200ms var(--op-ease) 1;
 }
-.op-sheet::before {
-  content: "";
-  position: absolute;
-  inset: 6px;
-  pointer-events: none;
-  background:
-    linear-gradient(var(--op-muted-paper), var(--op-muted-paper)) left top / 14px 1px no-repeat,
-    linear-gradient(var(--op-muted-paper), var(--op-muted-paper)) left top / 1px 14px no-repeat,
-    linear-gradient(var(--op-muted-paper), var(--op-muted-paper)) right top / 14px 1px no-repeat,
-    linear-gradient(var(--op-muted-paper), var(--op-muted-paper)) right top / 1px 14px no-repeat,
-    linear-gradient(var(--op-muted-paper), var(--op-muted-paper)) left bottom / 14px 1px no-repeat,
-    linear-gradient(var(--op-muted-paper), var(--op-muted-paper)) left bottom / 1px 14px no-repeat,
-    linear-gradient(var(--op-muted-paper), var(--op-muted-paper)) right bottom / 14px 1px no-repeat,
-    linear-gradient(var(--op-muted-paper), var(--op-muted-paper)) right bottom / 1px 14px no-repeat;
-  opacity: 0.5;
-}
 @keyframes op-wipe { from { clip-path: inset(0 100% 0 0); opacity: 0.35; } to { clip-path: inset(0); opacity: 1; } }
-.op-sh-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; border-bottom: 2px solid var(--op-ink-paper); padding-bottom: 7px; }
+.op-sh-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; border-bottom: 2px solid var(--border); padding-bottom: 7px; }
 .op-sh-agency { display: flex; min-width: 0; align-items: flex-start; gap: 10px; }
-.op-seal { width: 36px; height: 36px; flex: none; color: var(--op-ink-paper); }
+.op-seal { width: 36px; height: 36px; flex: none; color: var(--primary); }
 .op-sh-agency .a-txt { font-family: var(--font-display); font-size: calc(12px * var(--text-scale, 1)); letter-spacing: 0.13em; line-height: 1.45; text-transform: uppercase; }
-.op-sh-agency .a-txt em { display: block; font-style: normal; letter-spacing: 0.1em; color: var(--op-muted-paper); }
-.op-qr i.on { background: var(--op-ink-paper); }
+.op-sh-agency .a-txt em { display: block; font-style: normal; letter-spacing: 0.1em; color: var(--muted-foreground); }
+.op-qr i.on { background: var(--foreground); }
 .op-stamp-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 10px; }
 .op-stamp {
   display: inline-flex;
   flex-direction: column;
   gap: 1px;
-  border: 2px solid var(--op-stamp-ink);
+  border: 2px solid var(--primary);
   padding: 2px 8px 3px;
-  color: var(--op-stamp-ink);
+  color: var(--primary);
   font-family: var(--font-display);
   font-size: calc(12px * var(--text-scale, 1));
   letter-spacing: 0.16em;
@@ -305,9 +254,9 @@ html { overflow-x: clip; }
 }
 .op-stamp b { font-size: calc(14px * var(--text-scale, 1)); font-weight: 400; letter-spacing: 0.1em; }
 .op-stamp small { font-family: var(--font-data); font-size: calc(12px * var(--text-scale, 1)); letter-spacing: 0.02em; text-transform: none; }
-.op-stamp.sev-critical { color: #8f2b22; }
-.op-stamp.sev-warning { color: #8a6410; }
-.op-sh-class { margin-left: auto; font-family: var(--font-data); font-size: calc(12px * var(--text-scale, 1)); color: var(--op-muted-paper); text-transform: uppercase; }
+.op-stamp.sev-critical { color: var(--destructive); }
+.op-stamp.sev-warning { color: var(--warning); }
+.op-sh-class { margin-left: auto; font-family: var(--font-data); font-size: calc(12px * var(--text-scale, 1)); color: var(--muted-foreground); text-transform: uppercase; }
 .op-sh-title {
   margin: 11px 0 5px;
   max-width: 28ch;
@@ -325,48 +274,47 @@ html { overflow-x: clip; }
   gap: 3px 10px;
   font-family: var(--font-data);
   font-size: calc(12px * var(--text-scale, 1));
-  color: var(--op-muted-paper);
+  color: var(--muted-foreground);
   text-transform: uppercase;
 }
-.op-sh-meta b { color: var(--op-ink-paper); font-weight: 400; }
-.op-sh-meta .sep { opacity: 0.5; }
-.op-sh-meta .op-ico { width: 12px; height: 12px; margin-right: 3px; vertical-align: -2px; color: var(--op-muted-paper); }
+.op-sh-meta b { color: var(--foreground); font-weight: 400; }
+.op-sh-meta .op-ico { width: 12px; height: 12px; margin-right: 3px; vertical-align: -2px; color: var(--muted-foreground); }
 .op-sh-sect {
   display: flex;
   align-items: center;
   gap: 7px;
   margin: 13px 0 5px;
-  border-bottom: 1px solid var(--op-line-paper);
+  border-bottom: 1px solid var(--border);
   padding-bottom: 2px;
   font-family: var(--font-display);
   font-size: calc(12px * var(--text-scale, 1));
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--op-ink-paper);
+  color: var(--foreground);
 }
 .op-sh-sect b { display: inline-grid; width: 15px; height: 15px; place-items: center; border: 1px solid currentColor; font-family: var(--font-data); font-size: calc(12px * var(--text-scale, 1)); font-weight: 400; line-height: 1; }
-.op-sh-sect span { margin-left: auto; font-family: var(--font-data); letter-spacing: 0.02em; color: var(--op-muted-paper); text-transform: none; }
-.op-sh-body { margin-top: 11px; max-width: 68ch; font-size: calc(14px * var(--text-scale, 1)); line-height: 1.7; color: #262218; }
+.op-sh-sect span { margin-left: auto; font-family: var(--font-data); letter-spacing: 0.02em; color: var(--muted-foreground); text-transform: none; }
+.op-sh-body { margin-top: 11px; max-width: 68ch; font-size: calc(14px * var(--text-scale, 1)); line-height: 1.7; color: var(--foreground); }
 .op-sh-body p + p { margin-top: 0.68em; }
-.op-sh-body p { margin: 0; color: #262218; font-size: calc(14px * var(--text-scale, 1)); line-height: 1.7; }
-.op-sh-body .isac { border-left: 2px solid var(--op-ink-paper); padding-left: 8px; font-family: var(--font-data); font-size: calc(13px * var(--text-scale, 1)); letter-spacing: 0.01em; color: #1c1a15; }
-.op-sh-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 13px 0 0; border-top: 1px solid var(--op-line-paper); border-bottom: 1px solid var(--op-line-paper); }
-.op-sh-stat { min-width: 0; border-right: 1px solid var(--op-line-paper); padding: 6px 10px 7px 0; }
+.op-sh-body p { margin: 0; color: var(--foreground); font-size: calc(14px * var(--text-scale, 1)); line-height: 1.7; }
+.op-sh-body .isac { border-left: 2px solid var(--border); padding-left: 8px; font-family: var(--font-data); font-size: calc(13px * var(--text-scale, 1)); letter-spacing: 0.01em; color: var(--foreground); }
+.op-sh-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 13px 0 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.op-sh-stat { min-width: 0; border-right: 1px solid var(--border); padding: 6px 10px 7px 0; }
 .op-sh-stat:last-child { border-right: 0; }
-.op-sh-stat .k { overflow: hidden; font-family: var(--font-display); font-size: calc(12px * var(--text-scale, 1)); letter-spacing: 0.13em; text-transform: uppercase; color: var(--op-muted-paper); text-overflow: ellipsis; white-space: nowrap; }
-.op-sh-stat .v { overflow: hidden; font-family: var(--font-data); font-size: calc(19px * var(--text-scale, 1)); line-height: 1.15; color: var(--op-ink-paper); text-overflow: ellipsis; white-space: nowrap; }
-.op-sh-stat .v small { font-size: calc(12px * var(--text-scale, 1)); color: var(--op-muted-paper); }
-.op-sh-lore { margin: 11px 0 0; border-left: 2px solid var(--op-stamp-ink); padding: 5px 0 5px 10px; font-size: calc(13px * var(--text-scale, 1)); line-height: 1.5; color: #3a3527; }
-.op-sh-lore .attr { display: block; margin-top: 3px; font-family: var(--font-data); font-size: calc(12px * var(--text-scale, 1)); color: var(--op-muted-paper); }
+.op-sh-stat .k { overflow: hidden; font-family: var(--font-display); font-size: calc(12px * var(--text-scale, 1)); letter-spacing: 0.13em; text-transform: uppercase; color: var(--muted-foreground); text-overflow: ellipsis; white-space: nowrap; }
+.op-sh-stat .v { overflow: hidden; font-family: var(--font-data); font-size: calc(19px * var(--text-scale, 1)); line-height: 1.15; color: var(--foreground); text-overflow: ellipsis; white-space: nowrap; }
+.op-sh-stat .v small { font-size: calc(12px * var(--text-scale, 1)); color: var(--muted-foreground); }
+.op-sh-lore { margin: 11px 0 0; border-left: 2px solid var(--primary); padding: 5px 0 5px 10px; font-size: calc(13px * var(--text-scale, 1)); line-height: 1.5; color: var(--foreground); }
+.op-sh-lore .attr { display: block; margin-top: 3px; font-family: var(--font-data); font-size: calc(12px * var(--text-scale, 1)); color: var(--muted-foreground); }
 .op-sh-links { display: flex; flex-wrap: wrap; gap: 5px 12px; margin-top: 11px; font-family: var(--font-data); font-size: calc(12px * var(--text-scale, 1)); }
-.op-sh-links a, .op-sh-links button { display: inline-flex; align-items: center; gap: 4px; border: 0; border-bottom: 1px solid var(--op-muted-paper); background: none; padding: 0 0 1px; color: var(--op-ink-paper); font: inherit; text-decoration: none; cursor: pointer; }
-.op-sh-links a:hover, .op-sh-links button:hover { border-color: var(--op-stamp-ink); color: var(--op-stamp-ink); }
+.op-sh-links a, .op-sh-links button { display: inline-flex; align-items: center; gap: 4px; border: 0; border-bottom: 1px solid var(--border); background: none; padding: 0 0 1px; color: var(--foreground); font: inherit; text-decoration: none; cursor: pointer; }
+.op-sh-links a:hover, .op-sh-links button:hover { border-color: var(--primary); color: var(--primary); }
 .op-sh-links .op-ico { width: 12px; height: 12px; }
 
 /* order annex */
-.op-annex { margin-top: 14px; border-top: 1px dashed var(--op-line-paper); padding-top: 10px; }
-.op-btn.primary { border-color: var(--op-stamp-ink); background: var(--op-stamp-ink); color: var(--op-paper); }
-.op-btn.primary:hover:not(:disabled) { background: #8d350a; }
+.op-annex { margin-top: 14px; border-top: 1px dashed var(--border); padding-top: 10px; }
+.op-btn.primary { border-color: var(--primary); background: var(--primary); color: var(--primary-foreground); }
+.op-btn.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--primary) 86%, var(--foreground)); }
 
 /* receipt */
 .op-receipt {
@@ -484,8 +432,8 @@ html { overflow-x: clip; }
 
 /* clear state */
 .op-clear { display: flex; min-height: 320px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px; }
-.op-clear .op-ico { width: 34px; height: 34px; color: var(--op-muted-paper); }
-.op-clear .op-lbl { margin-top: 6px; color: var(--op-muted-paper); }
+.op-clear .op-ico { width: 34px; height: 34px; color: var(--muted-foreground); }
+.op-clear .op-lbl { margin-top: 6px; color: var(--muted-foreground); }
 .op-clear .op-sh-title { margin: 0; }
 .op-clear .op-sh-body { max-width: 46ch; margin-top: 0; }
 .op-clear .op-signbar { margin-top: 12px; }
@@ -510,7 +458,7 @@ html { overflow-x: clip; }
   .op-sh-title { font-size: calc(25px * var(--text-scale, 1)); }
   .op-sh-stats { grid-template-columns: 1fr 1fr; }
   .op-sh-stat { border-right: 0; }
-  .op-sh-stat:nth-child(odd) { border-right: 1px solid var(--op-line-paper); }
+  .op-sh-stat:nth-child(odd) { border-right: 1px solid var(--border); }
   .op-keys { gap: 8px; padding: 5px 8px; }
   .op-keys .grp.mid { display: none; }
   .op-keys-right { flex-basis: 100%; order: 9; max-width: 100%; }
@@ -520,7 +468,7 @@ html { overflow-x: clip; }
   .op-sh-title { font-size: calc(22px * var(--text-scale, 1)); }
   .op-sh-top { flex-wrap: wrap; }
   .op-sh-stats { grid-template-columns: 1fr; }
-  .op-sh-stat { border-right: 0; border-bottom: 1px solid var(--op-line-paper); }
+  .op-sh-stat { border-right: 0; border-bottom: 1px solid var(--border); }
   .op-sh-stat:last-child { border-bottom: 0; }
   .op-keys { gap: 6px; }
   .op-keys-right { display: none; }

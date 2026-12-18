@@ -259,16 +259,16 @@
   font-family: var(--font-data);
   font-size: calc(12px * var(--text-scale, 1));
   letter-spacing: 0.03em;
-  color: var(--op-muted-paper);
+  color: var(--muted-foreground);
   text-transform: uppercase;
 }
-.q-file .op-sh-ident b { color: var(--op-ink-paper); font-weight: 400; }
+.q-file .op-sh-ident b { color: var(--foreground); font-weight: 400; }
 .q-file .op-sh-class {
   margin: 2px 0 0;
   font-family: var(--font-data);
   font-size: calc(12px * var(--text-scale, 1));
   letter-spacing: 0.03em;
-  color: var(--op-muted-paper);
+  color: var(--muted-foreground);
   text-transform: uppercase;
 }
 .q-file .op-stamp-row { margin-top: 6px; }
