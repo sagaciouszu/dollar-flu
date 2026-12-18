@@ -23,9 +23,13 @@ part; a player at day 120 must never read a document filed under "The Seal".
 Decision: each entry earns its own text. COL-DOC-019 becomes a real
 funeral-home ECHO (speaker-tagged fragments, no analyst summary);
 COL-DOC-023 becomes a contract fragment (bureaucratic passive voice,
-counts, designations). For the two Bellevue intake entries, merge into one
-document and let the analyst annotation do the differentiating - keep the
-id that other entries link to, checked in `related` before merging.
+counts, designations). For the two Bellevue intake entries, keep both and
+differentiate: COL-DOC-005 is the raw intake page (human, physical,
+incomplete), COL-ANL-001 is the analyst's assessment that cites it
+("the intake book shows...") instead of repeating it. They were not merged
+because both ids are linked from eight and seven other entries; a merge
+would be reference surgery and would delete either the source document or
+the reading of it.
 
 Reason: a human-register entry carrying an analyst body breaks the
 register contract and teaches the player nothing new.
