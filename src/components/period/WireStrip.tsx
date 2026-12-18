@@ -3,10 +3,11 @@ import { formatCompact } from "@/lib/series";
 import { cn } from "@/lib/utils";
 import { useSandbox } from "@/store/sandbox";
 
-/** A signed count: the sign is a character, never colour alone. */
+/** A signed count of whole people: the sign is a character, never colour alone. */
 function signed(delta: number): string {
-  if (delta === 0) return "0";
-  return `${delta > 0 ? "+" : "-"}${Math.abs(delta)}`;
+  const whole = Math.round(delta);
+  if (whole === 0) return "0";
+  return `${whole > 0 ? "+" : "-"}${Math.abs(whole)}`;
 }
 
 /**

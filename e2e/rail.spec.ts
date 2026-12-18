@@ -71,6 +71,51 @@ test("a long document scrolls inside the dock, never the page", async ({ page })
   expect(overflow).toBe(0);
 });
 
+test("the readout header fits the real dock at 125% text scale", async ({ page }) => {
+  await page.addInitScript(() => window.localStorage.setItem("dollar-flu:text-scale", "larger"));
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+
+  const briefing = page.getByRole("button", { name: "CLOSE BRIEFING" });
+  if (await briefing.isVisible().catch(() => false)) await briefing.click();
+  await expect(page.locator("[role=dialog]")).toHaveCount(0);
+
+  // SPACE walks to the earliest unread transmission and opens it in the dock.
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await page.keyboard.press("Space");
+  await expect(page.locator("#decision-title")).toBeVisible();
+
+  // The dock is clamp(380px, 32vw, 480px) at board width, not the phone width.
+  const dock = await box(page, "#file");
+  expect(dock.width).toBeGreaterThanOrEqual(380);
+  expect(dock.width).toBeLessThanOrEqual(480);
+
+  // Walk a few transmissions: the header must fit the dock on every one, and
+  // the long ones must scroll the dock instead of the page.
+  let overflowed = 0;
+  for (let index = 0; index < 6; index++) {
+    const header = await page.locator(".op-sh-top").evaluate((el) => ({
+      scrollWidth: el.scrollWidth,
+      clientWidth: el.clientWidth,
+    }));
+    expect(header.scrollWidth).toBeLessThanOrEqual(header.clientWidth);
+
+    const metrics = await page.locator("#file").evaluate((el) => ({
+      scrollHeight: el.scrollHeight,
+      clientHeight: el.clientHeight,
+    }));
+    if (metrics.scrollHeight > metrics.clientHeight) overflowed += 1;
+
+    await page.keyboard.press("Escape");
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    if (index < 5) {
+      await page.keyboard.press("Space");
+      await expect(page.locator("#decision-title")).toBeVisible();
+    }
+  }
+  expect(overflowed).toBeGreaterThan(0);
+});
+
 for (const width of WIDTHS) {
   test(`the shell does not scroll the page at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 760 });
