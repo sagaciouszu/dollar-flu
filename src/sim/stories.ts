@@ -152,7 +152,7 @@ export const STORIES: Record<StoryId, Story> = {
         id: "canon-beds-counted",
         archiveId: "SEL-DOC-009",
         level: 2,
-        patch: "US-NY-NYC-BX",
+        patch: "US-NY-NYC-MN",
         poi: "Bellevue Hospital",
         title: "The bed count at four",
         body: "The 04:00 count lists 12 free beds in the borough and 89 patients boarding in corridors. The count is taken by a resident with a clipboard and a phone that keeps ringing.\n\nTwelve is the number the administrator will repeat at the briefing. Eighty-nine is the number the nurses will remember.",

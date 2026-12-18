@@ -188,7 +188,7 @@ const AMBIENT_LEGACY_EVENTS: EventDef[] = [
     related: ["RSP-ANL-002", "RSP-ANL-001"],
     level: 1,
     title: "Misinformation wave",
-    body: "A rumour about the vaccine is moving faster than any correction the desk can put out: that it causes the disease, that the lot numbers encode something, that the count is capped at a number nobody sees. Evidence for all three is thin. Reach is wide. Site logs show attendance down by half over seven days, and the board suspended the campaign for three weeks pending a messaging review. The desk is sure of one thing: the fall in uptake is real. What is unknown is whether the rumour drives it, or the cold, or whether the two are tangled past separating. The campaign does not resume on its own. *Nobody has said it will.*",
+    body: "A rumour about the vaccine is moving faster than any correction the desk can put out: that it causes the disease, that the lot numbers encode something, that the count is capped at a number nobody sees. Evidence for all three is thin. Reach is wide. Site logs show trial enrolment down by half over seven days, and the board has asked for the messaging file before it rules on the stockpile. The desk is sure of one thing: the fall in uptake is real. What is unknown is whether the rumour drives it, or the cold, or whether the two are tangled past separating. The retrial talk has moved from the corridor into the minutes. *Nobody has said the board will approve it.*",
     severity: "warning",
     nature: "emergent",
     repeat: { cooldownDays: 60, max: 1 },

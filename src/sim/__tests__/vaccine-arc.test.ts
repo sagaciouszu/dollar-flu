@@ -118,7 +118,7 @@ describe("vaccine arc behaviour", () => {
     const campaign: Intervention = { kind: "massVax", startDay: 0, strength: 0.45 };
     const at = (vaccineEfficacy: number) =>
       fired(
-        context({ day: 45, entries: [campaign], vaccineEfficacy, vaccineReleased: true }),
+        context({ day: 130, entries: [campaign], vaccineEfficacy, vaccineReleased: true }),
         memory(["vaccine-in-hand"]),
       );
     expect(at(0.45)).toContain("vaccine-protects");

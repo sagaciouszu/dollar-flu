@@ -18,6 +18,11 @@ solving it.
 Reason: `requires` already gates firing, so the stamp is the only wrong
 part; a player at day 120 must never read a document filed under "The Seal".
 
+The second audit found six vaccine events still stamped act 2 while
+requiring `global-vaccine-race` (act 4, day 120, Chapter V). They were
+re-stamped to act 4, Chapter V, day 120; the tests that judged them at
+day 40 now use a day the arc can actually reach.
+
 ### B2 - Duplicate archive bodies
 
 Decision: each entry earns its own text. COL-DOC-019 becomes a real
@@ -44,6 +49,17 @@ body by in-world analogies.
 
 Reason: the player's archive is Green Poison, 2015-16. Naming another
 pandemic tells the player a history that never happened in their world.
+
+### Counts: the engine's population
+
+Decision: where prose gives a city population, it uses the simulation's
+figure in `src/data/populations.ts` - New York City 8,263,095 across the
+boroughs - written as "eight and a quarter million", and ratios follow
+from it (one active case in eighty-three residents at 100,000 active).
+The national total is 331,449,281, so two million deaths are one in 166.
+
+Reason: the canon rule that the engine wins. A player who compares a
+document with the board must not find two different cities.
 
 ## Should fix and polish
 

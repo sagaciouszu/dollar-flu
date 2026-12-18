@@ -112,7 +112,11 @@ describe("mirror thresholds fire at their value, not before", () => {
       below: { recovered: usPopulation * 0.059 },
       at: { recovered: usPopulation * 0.06 },
     },
-    { id: "vaccine-in-hand", below: { vaccineReleased: false }, at: { vaccineReleased: true } },
+    {
+      id: "vaccine-in-hand",
+      below: { day: 130, vaccineReleased: false },
+      at: { day: 130, vaccineReleased: true },
+    },
   ];
 
   for (const testCase of cases) {
@@ -195,6 +199,21 @@ describe("mirror reachability", () => {
       entries: [],
       vaccineReleased: true,
       vaccineEfficacy: 0.3,
+    }),
+    context({
+      day: 130,
+      active: 1e5,
+      deaths: 1e5,
+      hospital: 5e5,
+      capacity: 1e6,
+      rt: 1.2,
+      strain: 40,
+      government: 0.35,
+      publicHealth: 0.45,
+      recovered: usPopulation * 0.06,
+      entries: [],
+      vaccineReleased: true,
+      vaccineEfficacy: 0.1,
     }),
     context({
       day: 100,

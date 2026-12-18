@@ -71,7 +71,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     sources: [
       src("section 1 (lore book p.11: WHO declared it a pandemic on about 11-14 December)"),
     ],
-    body: "11-14 December. The WHO declaration came on a Saturday. Its text: `sustained transmission`, `no containment perimeter`. The declaration names a phase. It does not name a response. It gives no dead count, no true case number, and no list of the countries that have stopped testing and gone quiet. Every national total is a lower bound stitched from numbers that disagree on what a case is. The count attached to the declaration counts people with access to a lab, not people who are sick. Confidence: high that the phase is correct. Unknown: true incidence, true mortality, how many states are dark on reporting.",
+    body: "January, after the declaration. Its text: `sustained transmission`, `no containment perimeter`. The declaration names a phase. It does not name a response. It gives no dead count, no true case number, and no list of the countries that have stopped testing and gone quiet. Every national total is a lower bound stitched from numbers that disagree on what a case is. The count attached to the declaration counts people with access to a lab, not people who are sick. Confidence: high that the phase is correct. Unknown: true incidence, true mortality, how many states are dark on reporting.",
   },
   {
     id: "COL-DOC-004",
@@ -464,7 +464,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
       src("section 4 (canon: mortality and the count)"),
       "Research: death certification and medical examiner capacity",
     ],
-    body: "Cannot certify at this rate. 34 examiners, 8,500,000 people. The backlog is growing and there is no second team. Cause of death is missing on an unknown share of filings. The certified count sits below the true count. Nobody knows by how much. The morgue needs trailers, not another form. A form adds a line the examiner already cannot fill. Request: two trailer lots, one on the bureau lot, one on the county lot. No new paperwork until steel is on the ground.",
+    body: "Cannot certify at this rate. 34 examiners, eight and a quarter million people. The backlog is growing and there is no second team. Cause of death is missing on an unknown share of filings. The certified count sits below the true count. Nobody knows by how much. The morgue needs trailers, not another form. A form adds a line the examiner already cannot fill. Request: two trailer lots, one on the bureau lot, one on the county lot. No new paperwork until steel is on the ground.",
   },
   {
     id: "COL-ANL-027",
@@ -516,7 +516,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     related: ["COL-DOC-030", "COL-DOC-031"],
     sources: [
       src("section 6 (canon: the rolling blackout and the Dark Zone)"),
-      "Game model: utilities pressure transposed from the cash-pressure model, 2026-12-15",
+      "Game model: utilities pressure transposed from the cash-pressure model",
     ],
     body: "Power fails first. Demand hits the grid at once and there is no reserve left. The blackout takes the pumps. Water pressure drops, mains break. Hospitals lose sterilization before they lose beds. Heating is the slowest to go: the boilers are old, no disaster is needed, only the cold, and there is no mechanic. The system is one chain: demand, deferred upkeep, distrust. Repair buys days, not weeks. The ladder runs nominal, strained, failing, down. Confidence: moderate in the order, low in the dates. The dates are not known.",
   },
