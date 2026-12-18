@@ -446,6 +446,8 @@ html { overflow-x: clip; }
 /* ─ width ladder ─ */
 @media (max-width: 1180px) {
   .op-keys-right { display: none; }
+  /* With the version line gone, the trailing buttons take the right edge. */
+  .op-keys-trail { margin-left: auto; }
 }
 @media (max-width: 1010px) {
   .op-sheet { padding: 18px 20px 16px; }
