@@ -77,6 +77,15 @@ export function toSeries(history: History, id: PatchId, tree?: PatchTree): Serie
 }
 
 /** Compact display: truncated, never overstated ("3.4M", not "3.5M"). */
+/**
+ * Display only: cut a value to two decimals, never rounding it up, and drop
+ * trailing zeros. Engine aggregates are floats, so a count can read
+ * 21.000000000000004; the value keeps its precision, the screen does not.
+ */
+export function formatStat(n: number): string {
+  return String(Math.trunc(n * 100) / 100);
+}
+
 export function formatCompact(n: number): string {
   const abs = Math.abs(n);
   const trunc = (value: number) => (Math.floor(value * 10) / 10).toString();

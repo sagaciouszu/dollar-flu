@@ -1,6 +1,7 @@
 import { useSituationReadout } from "@/components/command/ConditionInstrument";
 import { useOrderProjection } from "@/components/command/useOrderProjection";
 import { ResourceGlyph } from "@/lib/resource-glyphs";
+import { formatStat } from "@/lib/series";
 import { activeOf } from "@/sim/aggregate";
 import { useSandbox } from "@/store/sandbox";
 
@@ -41,7 +42,7 @@ export function InstrumentWall() {
       value: rt.toFixed(2),
       ghost: priced && projection.rtAfter !== null ? projection.rtAfter.toFixed(2) : null,
     },
-    { id: "active", glyph: "activeCases", label: "Active", value: String(active), ghost: null },
+    { id: "active", glyph: "activeCases", label: "Active", value: formatStat(active), ghost: null },
     {
       id: "beds",
       glyph: "beds",

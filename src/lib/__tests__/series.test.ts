@@ -1,4 +1,4 @@
-import { formatCompact, kpis, toSeries } from "@/lib/series";
+import { formatCompact, formatStat, kpis, toSeries } from "@/lib/series";
 import { TEST_PARAMS as P, snapOf } from "@/sim/__tests__/helpers";
 import { History } from "@/sim/history";
 import { buildPatchTree } from "@/sim/tree";
@@ -7,6 +7,14 @@ it("formats compact counts", () => {
   expect(formatCompact(999)).toBe("999");
   expect(formatCompact(1_234)).toBe("1.2K");
   expect(formatCompact(3_450_000)).toBe("3.4M");
+});
+
+it("cuts stats to two decimals instead of rounding", () => {
+  expect(formatStat(0.9999999999)).toBe("0.99");
+  expect(formatStat(13.11737967934349)).toBe("13.11");
+  expect(formatStat(21.000000000000004)).toBe("21");
+  expect(formatStat(-0.9999999)).toBe("-0.99");
+  expect(formatStat(7)).toBe("7");
 });
 
 it("derives KPIs from a snapshot", () => {
