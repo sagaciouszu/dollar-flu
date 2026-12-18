@@ -17,6 +17,7 @@ Notable changes to Dollar Flu. Earlier history lives in the git log.
 - The pin strip replaces the map rail, and the queue's back control returns to what was open before it.
 - The text scale opens at 100%; the 125% step stays in settings.
 - The keys row aligns with the content column, and the settings and overflow buttons stay anchored to its right edge.
+- The controls dialog is Settings now, and the field briefing is rewritten in the speaker's own voice.
 
 ### Fixed
 

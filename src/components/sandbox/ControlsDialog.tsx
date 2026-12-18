@@ -174,16 +174,16 @@ export function ControlsDialog() {
       <BracketButton
         variant="ghost"
         size="sm"
-        aria-label="Sandbox controls"
+        aria-label="Sandbox settings"
         onClick={() => setOpen(true)}
       >
         <SlidersHorizontal aria-hidden="true" />
-        <span className="hidden sm:inline">Controls</span>
+        <span className="hidden sm:inline">Settings</span>
       </BracketButton>
       <TerminalDialog
         open={open}
         onOpenChange={setOpen}
-        title="SANDBOX CONTROLS"
+        title="SANDBOX SETTINGS"
         subtitle="Outbreak parameters, agency response, display, sound, interruptions and share seeds"
       >
         <p className="hud-secondary">

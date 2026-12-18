@@ -111,7 +111,7 @@ it("keeps the about dialog inside a narrow viewport on both views", async () => 
 it("keeps the controls dialog inside a narrow viewport", async () => {
   const user = userEvent.setup();
   const { container } = render(<ControlsDialog />);
-  await user.click(screen.getByRole("button", { name: /controls/i }));
+  await user.click(screen.getByRole("button", { name: /settings/i }));
   expect(screen.getByRole("dialog").className).toContain("w-[calc(100%-2rem)]");
   lintWidths(container, 320);
 });

@@ -58,7 +58,7 @@ test("the settings dialog has no serious axe violations", async ({ page }) => {
   await page.goto("/");
   const briefing = page.getByRole("button", { name: "CLOSE BRIEFING" });
   if (await briefing.isVisible().catch(() => false)) await briefing.click();
-  await page.getByRole("button", { name: /sandbox controls/i }).click();
+  await page.getByRole("button", { name: /sandbox settings/i }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
   // The chrome carries a key hint for the close action.

@@ -58,7 +58,7 @@ afterEach(() => {
 it("renders controls as settings rows", async () => {
   const user = userEvent.setup();
   render(<ControlsDialog />);
-  await user.click(screen.getByRole("button", { name: /controls/i }));
+  await user.click(screen.getByRole("button", { name: /settings/i }));
   expect(screen.getAllByRole("dialog").length).toBe(1);
   expect(screen.getByText(/adherence decay/i)).toBeInTheDocument();
 });
@@ -66,7 +66,7 @@ it("renders controls as settings rows", async () => {
 it("groups display, sound and the interruption budget under their own headings", async () => {
   const user = userEvent.setup();
   render(<ControlsDialog />);
-  await user.click(screen.getByRole("button", { name: /controls/i }));
+  await user.click(screen.getByRole("button", { name: /settings/i }));
   expect(screen.getByText("Display")).toBeInTheDocument();
   expect(screen.getByText("Sound")).toBeInTheDocument();
   expect(screen.getByText("Interruption budget")).toBeInTheDocument();
@@ -76,7 +76,7 @@ it("groups display, sound and the interruption budget under their own headings",
 it("states the restart warning once", async () => {
   const user = userEvent.setup();
   render(<ControlsDialog />);
-  await user.click(screen.getByRole("button", { name: /controls/i }));
+  await user.click(screen.getByRole("button", { name: /settings/i }));
   expect(
     screen.getAllByText(
       /Changing the outbreak parameters, trust or adherence restarts the run from day 0\./,
@@ -89,7 +89,7 @@ it("persists and applies the text scale from the display row", async () => {
   window.localStorage.clear();
   document.documentElement.removeAttribute("data-text-scale");
   render(<ControlsDialog />);
-  await user.click(screen.getByRole("button", { name: /controls/i }));
+  await user.click(screen.getByRole("button", { name: /settings/i }));
   await user.click(screen.getByRole("button", { name: "125%" }));
   expect(document.documentElement.getAttribute("data-text-scale")).toBe("larger");
   expect(window.localStorage.getItem(TEXT_SCALE_KEY)).toBe("larger");
@@ -210,7 +210,7 @@ it("toggles auto-advance and persists it", async () => {
   useSandbox.setState({ autoAdvance: true });
   const user = userEvent.setup();
   render(<ControlsDialog />);
-  await user.click(screen.getByRole("button", { name: /controls/i }));
+  await user.click(screen.getByRole("button", { name: /settings/i }));
   const group = screen.getByRole("group", { name: "Auto-advance" });
   await user.click(within(group).getByRole("button", { name: /off/i }));
   expect(useSandbox.getState().autoAdvance).toBe(false);
@@ -221,7 +221,7 @@ it("toggles auto-advance and persists it", async () => {
 
 it("returns focus to the controls trigger when the dialog closes", async () => {
   render(<ControlsDialog />);
-  const trigger = screen.getByRole("button", { name: "Sandbox controls" });
+  const trigger = screen.getByRole("button", { name: "Sandbox settings" });
   await userEvent.click(trigger);
   expect(await screen.findByRole("dialog")).toBeInTheDocument();
   await userEvent.keyboard("{Escape}");

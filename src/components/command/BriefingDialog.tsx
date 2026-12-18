@@ -12,30 +12,30 @@ interface Section {
 const SECTIONS: Section[] = [
   {
     title: "Your post",
-    body: "You are the SHD analyst on the outbreak desk. You do not treat patients and you do not drive trucks. You read what the day sends, and you decide what the agency does next. They will hand you a brick and a beacon. I have always liked the beacon: it makes the dark feel chosen. Try not to fall in love with it.",
+    body: "You're the analyst on the outbreak desk. You don't treat anyone and you don't drive anything. You read what the day sends, and you tell the agency what to do next. They'll give you a brick and a beacon. I've always liked the beacon. It makes the dark feel chosen. Try not to fall in love with it.",
   },
   {
     title: "The work",
     items: [
       {
         label: "Read",
-        text: "A transmission opens with its severity and source. Read the page: what happened, where, how bad. Skip the adjectives, keep the numbers. If that is hard, do it anyway.",
+        text: "Every file opens with its severity and its source, then the page. What happened, where, how bad. Keep the numbers, let the adjectives go. Some of it is hard to read. Read it anyway.",
       },
       {
         label: "Weigh",
-        text: "Each order shows its effect, its cost, its delay and the Rt move it buys. If you cannot say what an order buys and what it costs, you are not ready to give it.",
+        text: "An order shows what it buys, what it costs, how long it takes and what it does to Rt. If you can't say all four out loud, don't give it.",
       },
       {
         label: "Decide",
-        text: "Issue one, or hold. A hold costs trust and strain. Standing orders ask you to hold the key: I would rather you hesitate there than be quick. Quick is how people in this building become a footnote.",
+        text: "Issue one, or hold. A hold spends trust and strain. Some orders want you to hold the key while you think. I'd rather you hesitate there than be quick: quick is how people in this building become a footnote.",
       },
       {
         label: "Watch",
-        text: "The day resolves. The report names what changed. Believe it before you believe the press.",
+        text: "The day closes. The report says what changed. Believe it before you believe the press.",
       },
       {
         label: "Remember",
-        text: "The choice returns: a follow-up, a promise, or a closed door. The door is a consequence you still own.",
+        text: "Choices come back: a follow-up, a promise, a closed door. The door is still yours to answer for.",
       },
     ],
   },
@@ -44,7 +44,7 @@ const SECTIONS: Section[] = [
     items: [
       {
         label: "Beds",
-        text: "Full beds kill. A surge adds beds; contact measures slow the wave. Do not confuse the two, and do not let anyone else.",
+        text: "Full beds kill. A surge adds beds; distancing slows the wave. Don't confuse the two, and don't let anyone else.",
       },
       {
         label: "Trust",
@@ -52,11 +52,11 @@ const SECTIONS: Section[] = [
       },
       {
         label: "Strain",
-        text: "Restrictions breed resistance. Enforcement adds it; reassurance eases it. The street keeps a ledger even when we do not.",
+        text: "Restrictions breed resistance. Enforcement feeds it, reassurance eases it. The street keeps a ledger even when we don't.",
       },
       {
         label: "Cash",
-        text: "Money carried it in, and a growing outbreak contaminates it. A bank holiday or guarantee calms it. The economy was never a separate crisis.",
+        text: "Money brought it in, and a growing outbreak spoils it. A bank holiday or a guarantee buys calm. The economy was never a separate crisis.",
       },
     ],
   },
@@ -66,23 +66,23 @@ const SECTIONS: Section[] = [
   },
   {
     title: "The clock",
-    body: "One day resolves after an order or a hold. Space advances the day while a decision is open. With none open, it holds the clock, and the same key resumes it. Jump skips to the next horizon when nothing is close. I will not pretend the opening is not slow. It is. Use it.",
+    body: "A day passes for every order or hold. While a decision is open, Space moves the day on. With none open, Space stops the clock, and the same key starts it again. Jump skips to the next horizon when nothing is close. I won't pretend the opening is fast. It isn't. Use it.",
   },
   {
     title: "The shift ends",
     items: [
-      { label: "Contained", text: "Fourteen clear days." },
-      { label: "Protected", text: "Enough immune to stop the outbreak." },
-      { label: "Horizon", text: "365 days." },
+      { label: "Contained", text: "Fourteen clear days in a row." },
+      { label: "Protected", text: "Enough people immune to stop it." },
+      { label: "Horizon", text: "A year. Day 365." },
       {
         label: "Collapse",
-        text: "The ladder fails. The verdict opens; you may stay for the aftermath.",
+        text: "The ladder fails. The verdict opens. You can stay for the aftermath.",
       },
     ],
   },
   {
     title: "What stays",
-    body: "A decision cannot be undone. A measure can be lifted, at the price of its protection. Some orders can never be lifted. The Dark Zone seals the heart of the city for the rest of the run. Every order is in the log and in the verdict, and R rewinds a finished run to day 0. History is written by whoever survives to file it. File it honestly.",
+    body: "Decisions can't be undone. Measures can be lifted, at the price of what they were protecting. Some orders can never be lifted. The Dark Zone seals the heart of the city for the rest of the run. Every order you give is in the log and in the verdict, and R rewinds a finished run to day zero. History gets filed by whoever survives it. File it straight.",
   },
 ];
 

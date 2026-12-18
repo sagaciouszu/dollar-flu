@@ -23,7 +23,7 @@ function Section({
 }) {
   return (
     <section className="flex flex-col gap-1">
-      <h3 className="flex items-center gap-1.5 font-display text-sm font-semibold uppercase tracking-tight">
+      <h3 className="hud-meta flex items-center gap-1.5 text-foreground">
         {icon}
         {title}
       </h3>
