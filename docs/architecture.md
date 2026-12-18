@@ -29,7 +29,7 @@ src/data  →  src/sim  →  src/store  →  src/components
 
 **`src/components` - the terminal.**
 
-- `period/`: the operational frame (head, situation field, desk lines, open file, queue, promises, keys, shell).
+- `period/`: the operational frame (head, the map hero, pin strip, desk lines, wire strip, the dock with the open file, queue, promises or watch instrument, keys, shell).
 - `command/`: orchestrators and dialogs (briefing, controls, run menu, theme shift, audio, keycap sheet).
 - `dashboard/`: the dossier, the live beat and the epidemic curve.
 - `sandbox/`: controls, compare panel and about/debug dialogs.

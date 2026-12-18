@@ -6,6 +6,18 @@ Notable changes to Dollar Flu. Earlier history lives in the git log.
 
 ### Added
 
+- The watch-first board: at board width the map is the hero, a wire strip under it carries the day's tally, and the open document docks on the right edge.
+- The watch instrument fills an empty dock: condition, Rt and both goal readouts.
+- A borough with filed events opens its newest event straight from the map.
+
+### Changed
+
+- The day report page is gone: the walk crosses midnight, the tally stays on screen, and the dock shows the last order's receipt beside the watch instrument.
+- The pin strip replaces the map rail, and the queue's back control returns to what was open before it.
+- The text scale opens at 100%; the 125% step stays in settings.
+
+### Added (earlier)
+
 - CI on pull requests and master: biome, typecheck, coverage with thresholds, a production build, a bundle budget and the Playwright suite on chromium.
 - Coverage baseline (88% statements, 76% branches) with a `bun run coverage` script.
 - E2E specs for the core loop, the archive, the phone keycap sheet, and axe scans of the board, the open file and the archive.
