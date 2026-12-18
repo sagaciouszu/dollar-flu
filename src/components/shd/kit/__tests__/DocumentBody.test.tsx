@@ -23,6 +23,11 @@ it("lays graffiti out as spray lines, one per line", () => {
   expect(subTwelve(wall as HTMLElement)).toEqual([]);
 });
 
+it("applies inline marks inside a shape's lines", () => {
+  const { container } = render(<DocumentBody kind="graffiti" text={"*a thought* on the wall"} />);
+  expect(container.querySelector('[data-mark="thought"]')?.textContent).toBe("a thought");
+});
+
 it("lays a voicemail out as a timestamped transcript", () => {
   const { container } = render(<DocumentBody kind="voicemail" text={VOICEMAIL} />);
   const transcript = container.querySelector<HTMLElement>('[data-document="voicemail"]');

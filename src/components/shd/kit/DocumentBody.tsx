@@ -1,6 +1,7 @@
 import { cn } from "@/lib/utils";
 import { DOCUMENT_FORMS, type EventDocumentKind } from "@/sim/model/documents";
 import { Prose } from "./Prose";
+import { RichText } from "./RichText";
 
 const STAMP = /^\[([^\]]+)\]\s*(.*)$/;
 
@@ -12,7 +13,7 @@ function Spray({ text }: { text: string }) {
     <div className="flex flex-col gap-0.5 border-l-2 border-primary/40 pl-2 font-display text-xs leading-snug tracking-wide text-foreground/90">
       {linesOf(text).map((line) => (
         <p key={line} className="whitespace-pre-wrap">
-          {line}
+          <RichText text={line} />
         </p>
       ))}
     </div>
@@ -40,7 +41,9 @@ function Transcript({ text }: { text: string }) {
             >
               {mark}
             </span>
-            <span className="min-w-0 text-xs text-foreground/90">{rest || " "}</span>
+            <span className="min-w-0 text-xs text-foreground/90">
+              <RichText text={rest || " "} />
+            </span>
           </p>
         );
       })}
@@ -63,7 +66,7 @@ function Column({ text }: { text: string }) {
       <div className="flex flex-col gap-1 border-t border-border/60 pt-1">
         {column.map((line) => (
           <p key={line} className="text-xs leading-snug text-muted-foreground">
-            {line}
+            <RichText text={line} />
           </p>
         ))}
       </div>
