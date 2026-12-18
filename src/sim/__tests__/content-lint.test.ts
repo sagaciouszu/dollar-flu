@@ -1,5 +1,6 @@
 import { BRANCHES, branchFor } from "@/data/threads";
 import { choiceLint } from "@/lib/choice";
+import { parseProse } from "@/lib/prose-markup";
 import { ACT_ZERO_WINDOW } from "@/lib/pacing";
 import type { BranchDef } from "@/lib/threads";
 import { DEFAULT_EVENTS, type EventDef } from "@/sim/events";
@@ -14,6 +15,17 @@ import { STORIES } from "@/sim/stories";
 import type { ActId } from "@/sim/types";
 
 type FollowUp = BranchDef["followUps"][number];
+
+/** Markers pair inside one paragraph, so a leftover marker is a stray. */
+const markErrors = (id: string, body: string): string[] =>
+  body.split(/\n\s*\n/).flatMap((paragraph) => {
+    if (!/[*`]/.test(paragraph)) return [];
+    const leftover = parseProse(paragraph)
+      .filter((segment) => segment.marks.length === 0)
+      .map((segment) => segment.text)
+      .join("");
+    return /[*`]/.test(leftover) ? [`${id}: unpaired marker in "${paragraph.slice(0, 48)}"`] : [];
+  });
 
 const REGISTRY: EventDef[] = [
   ...SPINE_EVENTS,
@@ -421,5 +433,17 @@ describe("opening lint negative cases", () => {
       seeded({ id: "seeded-dormant", act: 0, minDay: 9, when: undefined }),
     ]);
     expect(errors).toContain("act-0 event can never fire: seeded-dormant");
+  });
+});
+
+describe("prose marks", () => {
+  it("pairs every marker inside its paragraph", () => {
+    const errors = REGISTRY.flatMap((event) => markErrors(event.id, event.body));
+    expect(errors).toEqual([]);
+  });
+
+  it("catches a stray marker", () => {
+    expect(markErrors("stray", "5 * 3 beds")).toEqual([`stray: unpaired marker in "5 * 3 beds"`]);
+    expect(markErrors("paired", "*a thought* and **more**")).toEqual([]);
   });
 });
