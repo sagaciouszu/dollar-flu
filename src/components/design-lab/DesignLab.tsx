@@ -1,8 +1,14 @@
 import { geoMercator, geoPath } from "d3-geo";
 import type { FeatureCollection } from "geojson";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { BracketButton, ChoiceControl } from "@/components/shd/kit";
 import { nycBoroughFeatures, usFeatures, worldFeatures } from "@/data/geo";
+import {
+  advanceDarkZone,
+  type DarkZoneInput,
+  darkZoneReading,
+  initialDarkZone,
+} from "@/lib/dark-zone";
 import { cn } from "@/lib/utils";
 
 const W = 320;
@@ -260,6 +266,165 @@ function PrimitiveAB() {
   );
 }
 
+/**
+ * The Dark Zone spike: the adopted gate-books model as a working panel - the
+ * pure model in src/lib/dark-zone.ts, driven here by orders, with the readout
+ * the game would print and the gate's travel leak.
+ */
+function DarkZoneSpike() {
+  const [state, setState] = useState(initialDarkZone);
+  const [log, setLog] = useState<Array<{ id: number; text: string }>>([]);
+  const nextLogId = useRef(0);
+  const reading = darkZoneReading(state);
+  const step = (input: Omit<DarkZoneInput, "activeInside">, label: string) => {
+    const next = advanceDarkZone(state, { ...input, activeInside: 30_000 });
+    setState(next);
+    const text = `${label} · CONTAM ${Math.round(next.contamination)} · SUPPLIES ${next.supplies.toFixed(1)}`;
+    setLog((lines) => [{ id: nextLogId.current++, text }, ...lines].slice(0, 6));
+  };
+  const orders: Array<[string, Omit<DarkZoneInput, "activeInside">]> = [
+    ["Advance a day", {}],
+    ["Send supplies in", { sendSupplies: true }],
+    ["Crews on the grid", { crews: true }],
+    ["Pull the named out", { extract: true }],
+    ["Hold the line", { hold: true }],
+  ];
+  return (
+    <section className="flex flex-col gap-3 border-t border-border pt-4">
+      <div className="flex flex-col gap-1">
+        <h2 className="hud-title text-base font-semibold">Dark Zone: the gate books, working</h2>
+        <p className="text-sm text-muted-foreground">
+          The adopted minimal model as a real panel: contamination rises with the outbreak inside,
+          supplies and crews bring it down, the gate trades sealing for leaking, and the zone can be
+          lost or stabilised. The pure model is src/lib/dark-zone.ts (5 unit tests).
+        </p>
+      </div>
+      <div className="flex flex-col gap-2 border border-border p-3">
+        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+          <span className="hud-value font-data text-xs">{reading.line}</span>
+          <span className="hud-meta hud-meta-sub">
+            TRAVEL LEAK {(reading.travelLeak * 100).toFixed(0)}%
+          </span>
+          <span className="hud-meta hud-meta-sub">RUNG {reading.rung.toUpperCase()}</span>
+          {state.stabilised && (
+            <span className="hud-meta hud-meta-sub text-success">STABILISED</span>
+          )}
+          {state.lost && <span className="hud-meta hud-meta-sub text-destructive">ZONE LOST</span>}
+        </div>
+        <div className="flex flex-wrap gap-1">
+          {orders.map(([label, input]) => (
+            <BracketButton key={label} size="sm" variant="ghost" onClick={() => step(input, label)}>
+              {label}
+            </BracketButton>
+          ))}
+          <BracketButton
+            size="sm"
+            variant="bracket"
+            onClick={() => step({ gate: "open" }, "Open the gate")}
+          >
+            Open the gate
+          </BracketButton>
+          <BracketButton
+            size="sm"
+            variant="ghost"
+            onClick={() => step({ gate: "sealed" }, "Seal the gate")}
+          >
+            Seal the gate
+          </BracketButton>
+        </div>
+        <ol className="flex flex-col font-data text-xs text-muted-foreground">
+          {log.map((entry) => (
+            <li key={entry.id}>{entry.text}</li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+/** The codex: counts only, or a classified index with sealed rows. */
+function CodexAB() {
+  const chapters = [
+    { title: "Bank Notes", read: 12, total: 34 },
+    { title: "The Seal", read: 5, total: 40 },
+    { title: "The Dark Zone", read: 0, total: 52 },
+    { title: "Collapse", read: 0, total: 47 },
+    { title: "Response", read: 0, total: 49 },
+    { title: "Aftermath", read: 0, total: 60 },
+  ];
+  const opened = chapters.filter((chapter) => chapter.read > 0);
+  return (
+    <Pair
+      id="codex"
+      title="Codex: may a sealed chapter be named?"
+      question="The archive is a six-chapter codex across runs. Show only what is opened, or the whole shelf with sealed rows?"
+      a={
+        <p className="hud-meta hud-meta-sub">
+          CODEX · {opened.length} OF {chapters.length} CHAPTERS OPENED ·{" "}
+          {chapters.reduce((sum, chapter) => sum + chapter.read, 0)} ENTRIES FILED
+        </p>
+      }
+      b={
+        <ol className="flex list-none flex-col gap-0.5">
+          {chapters.map((chapter) => (
+            <li
+              key={chapter.title}
+              className="flex items-baseline justify-between gap-2 border-b border-border/40 py-0.5 text-xs"
+              data-sealed={chapter.read === 0 ? "" : undefined}
+            >
+              <span className={chapter.read === 0 ? "text-muted-foreground" : ""}>
+                {chapter.title}
+              </span>
+              <span className="hud-meta hud-meta-sub tabular-nums">
+                {chapter.read === 0 ? "SEALED" : `${chapter.read} / ${chapter.total}`}
+              </span>
+            </li>
+          ))}
+        </ol>
+      }
+      rows={[
+        ["Clarity", "One line, no map", "The whole codex at a glance", "B"],
+        ["Motivation", "Nothing to want", "Six sealed rows to fill", "B"],
+        ["Fairness", "No spoiler", "Names reveal the arc's shape", "A"],
+        ["Cost", "Same", "Same", "-"],
+        ["SHD feel", "A status stamp", "A classified index", "B"],
+      ]}
+      verdict="B wins on clarity, motivation and SHD feel; A wins only on spoiler risk. Compromise for the product: B with the sealed titles redacted to 'CHAPTER N · SEALED' if the names are judged a spoiler."
+    />
+  );
+}
+
+/** The trust instrument: one slash number, two named reservoirs, or two meters. */
+function TrustAB() {
+  return (
+    <Pair
+      id="trust"
+      title="Trust: one slash number or two reservoirs?"
+      question="Trust is two reservoirs spent by different orders. Show '28 / 45', name them, or meter them?"
+      a={
+        <span className="q-inst">
+          <span className="q-inst-k">Trust</span>
+          <b className="q-inst-v">28 / 45</b>
+        </span>
+      }
+      b={
+        <span className="q-inst">
+          <span className="q-inst-k">Trust</span>
+          <b className="q-inst-v">GOV 28 · PH 45</b>
+        </span>
+      }
+      rows={[
+        ["Clarity", "Which is which?", "Named, but a wall of small text", "B"],
+        ["Tension", "The lower one is hidden", "Both are visible", "B"],
+        ["Fairness", "Same", "Same", "-"],
+        ["Cost", "Zero", "Wider instrument, may wrap at 320", "A"],
+        ["SHD feel", "Terse, instrument-like", "Readable, slightly wordy", "A"],
+      ]}
+      verdict="B for legibility, A for fit - the split only pays if the two values stay one line at 320px with 125% text (measured: the instrument row wraps there). A third option, two tiny meters, is left for the product owner."
+    />
+  );
+}
+
 const CRITERIA = ["Clarity", "Tension", "Fairness", "Cost", "SHD feel"] as const;
 
 function Judgement({ rows }: { rows: Array<[string, string, string, string]> }) {
@@ -417,6 +582,12 @@ export function DesignLab() {
       />
 
       <PrimitiveAB />
+
+      <DarkZoneSpike />
+
+      <CodexAB />
+
+      <TrustAB />
 
       <Pair
         id="onboarding"

@@ -57,13 +57,12 @@ what the prototype taught. Nine commits on `design/iteration-dec19`, each behind
 
 ## Parked for you (options in the plan ledger)
 
-- Cash route: whether to lower the run threshold (0.8 -> ~0.72) so the regime can fire.
+- Cash route: whether to lower the run threshold - the sweep fires it at D109 for 0.72, D103 for 0.70, D90 for 0.65, never at 0.8. The regime changes events and the readout, not the epidemic.
 - Strain: clamp at 100, normalise the display, or re-scale the thresholds.
 - Guard deployment: lower its severity, or accept that repression is a trap and say so in the fiction
   (the unrest weight was already raised once).
-- Vaccine: keep it in the contact bundle (tested) or give it a susceptibility channel (protects even at the bundle cap).
-- Dark Zone: build the gate books (contamination, supplies, extraction) or keep it a named cordon and
-  stop growing its archive.
+- Vaccine: both channels are now real code and measured - under a full bundle the contact channel gives the vaccine zero extra protection, the susceptibility channel gives ~30% fewer deaths. Recommendation: switch, but update the Rt readout in the same change.
+- Dark Zone: the gate books are now spiked as real code (pure model + working lab panel); decide whether to wire them into the run or keep the zone a named cordon.
 - Codex shelf: whether sealed chapters may be named at all.
 - Share-code scripted beats: keep the permissive day cap or tighten it to the 365-day horizon.
 

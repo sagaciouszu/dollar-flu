@@ -128,30 +128,85 @@ console.log(
   "| cashRouteMultiplier | active D120 | deaths D120 | max score | hoarding days | run days |",
 );
 console.log("| --- | --- | --- | --- | --- | --- |");
+let scoreSeries: number[] = [];
 for (const mult of [0, 100, 400, 1000]) {
   const store = createSandboxStore({ seed: () => 42 });
   store.getState().start({ ...PRESETS.canon, seed: 42, cashRouteMultiplier: mult });
   let hoardDays = 0;
   let runDays = 0;
   let maxScore = 0;
+  const scores: number[] = [];
   for (let day = 0; day <= 120; day++) {
     const s = store.getState();
     const snap = s.history.at(s.day);
     const us = snap?.aggregates.get("US");
     const input = { usDeaths: us?.d ?? 0, trust: trustOf(store), strain: s.config.strain ?? 0 };
     const score = cashPressureScore(input);
+    scores.push(score);
     maxScore = Math.max(maxScore, score);
     const regime = cashPressure(input);
     if (regime === "hoarding") hoardDays++;
     if (regime === "run") runDays++;
     if (day < 120) store.getState().advanceDays(1);
   }
+  if (mult === 400) scoreSeries = scores;
   const end = store.getState();
   const snap = end.history.at(end.day);
   const k = snap ? kpis(snap, "WORLD", end.config.params) : null;
   console.log(
     `| ${mult} | ${Math.round(k?.active ?? 0)} | ${Math.round(k?.deaths ?? 0)} | ${maxScore.toFixed(2)} | ${hoardDays} | ${runDays} |`,
   );
+}
+// Where would the run regime fire? The regime only drives events and the
+// readout: the fomite factor is the continuous score, not the band.
+console.log("\n| run threshold | first run day | run days | hoarding days |");
+console.log("| --- | --- | --- | --- |");
+for (const threshold of [0.8, 0.75, 0.72, 0.7, 0.65]) {
+  const first = scoreSeries.findIndex((score) => score >= threshold);
+  const runDays = scoreSeries.filter((score) => score >= threshold).length;
+  const hoardDays = scoreSeries.filter((score) => score >= 0.45 && score < threshold).length;
+  console.log(
+    `| ${threshold} | ${first === -1 ? "never" : `D${first}`} | ${runDays} | ${hoardDays} |`,
+  );
+}
+
+// The vaccine channel: with the NPI bundle already at its cap, does the
+// vaccine's efficacy still buy anything? Same seed, same orders, 120 days.
+console.log("\n## vaccine channel (canon, seed 42, 120 days, full bundle + massVax 0.45)");
+console.log("| channel | active D120 | deaths D120 | peak load |");
+console.log("| --- | --- | --- | --- |");
+const bundle = [
+  { kind: "schoolClosure" as const, startDay: 0, strength: 1 },
+  { kind: "gatheringLimit" as const, startDay: 0, strength: 1 },
+  { kind: "workplace" as const, startDay: 0, strength: 1 },
+  { kind: "lockdown" as const, startDay: 0, strength: 1 },
+];
+for (const channel of ["contact", "susceptibility"] as const) {
+  for (const vaccine of [true, false]) {
+    if (!vaccine && channel === "susceptibility") continue;
+    const store = createSandboxStore({ seed: () => 42 });
+    store.getState().start({
+      ...PRESETS.canon,
+      seed: 42,
+      adherenceDecay: false,
+      params: { ...PRESETS.canon.params, vaccineEfficacy: 0.45 },
+      interventions: vaccine
+        ? [...bundle, { kind: "massVax" as const, startDay: 0, strength: 0.45 }]
+        : [...bundle],
+      vaccineChannel: channel,
+    });
+    let peakLoad = 0;
+    for (let day = 0; day <= 120; day++) {
+      peakLoad = Math.max(peakLoad, loadOf(store));
+      if (day < 120) store.getState().advanceDays(1);
+    }
+    const end = store.getState();
+    const snap = end.history.at(end.day);
+    const k = snap ? kpis(snap, "WORLD", end.config.params) : null;
+    console.log(
+      `| ${vaccine ? channel : "no vaccine"} | ${Math.round(k?.active ?? 0)} | ${Math.round(k?.deaths ?? 0)} | ${(peakLoad * 100).toFixed(0)}% |`,
+    );
+  }
 }
 
 for (const presetId of ["canon", "smallpox-realistic"] as const) {

@@ -376,4 +376,15 @@
   suppression 0.35, share-code day cap kept permissive (a beat past the horizon is inert; rejecting a
   saved code is worse). Still parked - run threshold, vaccine channel, Dark Zone implementation, codex
   sealed names.
+- **Batch 8** - the parked decisions made cheap:
+  - Vaccine channel: both channels are real code behind `RunConfig.vaccineChannel` (default contact).
+    Measured on one canon seed and bundle: contact = no vaccine (56 active / 69 deaths at D120),
+    susceptibility = 37 / 49. Recommendation: adopt susceptibility, but only with the Rt readout
+    updated in the same change.
+  - Dark Zone: spiked as real code - `src/lib/dark-zone.ts` (pure state, five tests) plus a working
+    panel in the Design Lab. Wiring into the run is still a separate task.
+  - Cash threshold sweep: run fires never at 0.80/0.75, at D109 for 0.72, D103 for 0.70, D90 for 0.65.
+    The regime is narrative/readout only; the fomite factor is the continuous score.
+  - Codex sealed names and the trust instrument: two more lab A/Bs (codex index wins on clarity and
+    motivation but reveals the arc's shape; trust GOV/PH naming wins legibility, loses at 320px fit).
 - **Re-ranked next:** the final compile pass; then the remaining parked items need product input.

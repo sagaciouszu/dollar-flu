@@ -69,6 +69,36 @@ cash-free run at D120), but the "run" regime is unreachable in the canon curve -
 against a 0.8 threshold, and the deaths term saturates at 1e6 deaths. To make the run reachable, either
 the threshold moves (~0.7) or strain/trust must weigh more. [E/I]
 
+## 2b. Where would the cash "run" regime fire? (canon, seed 42, 120 days, multiplier 400)
+
+| run threshold  | first run day | run days | hoarding days |
+| -------------- | ------------- | -------- | ------------- |
+| 0.80 (current) | never         | 0        | 78            |
+| 0.75           | never         | 0        | 78            |
+| 0.72           | D109          | 12       | 66            |
+| 0.70           | D103          | 18       | 60            |
+| 0.65           | D90           | 31       | 47            |
+
+The regime is narrative and readout only: the fomite amplification is the continuous score, not the
+band, so a threshold change does not change the epidemic - it decides whether the bank-run events and
+the RUN word ever appear. 0.72 gives a late, short run (12 days); 0.7 gives a real one (18 days); 0.65
+fires while the response still has room. [E]
+
+## 2c. Vaccine channel A/B (canon, seed 42, 120 days, full bundle + massVax at 0.45 efficacy)
+
+| channel                    | active D120 | deaths D120 | peak load |
+| -------------------------- | ----------- | ----------- | --------- |
+| contact (current default)  | 56          | 69          | 0%        |
+| no vaccine                 | 56          | 69          | 0%        |
+| susceptibility (prototype) | 37          | 49          | 0%        |
+
+Under a full bundle the contact-channel vaccine is worth exactly nothing - its row is identical to
+no vaccine - because the 0.78 bundle cap has already been spent. The susceptibility channel keeps a
+real ~30% of the remaining deaths on the table. Both channels are real code: `RunConfig.vaccineChannel`
+defaults to "contact", and the susceptibility path protects individuals in `stepPatch`. Caveat: the Rt
+readout does not include the protection, so switching the default needs the readout updated in the same
+change. [E]
+
 ## 3. Dark Zone: system or set piece (text prototype)
 
 The question (study 4.10): the zone is a permanent cordon with 60 archive entries and no internal

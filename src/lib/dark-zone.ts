@@ -1,0 +1,128 @@
+/**
+ * The Dark Zone's own books, the minimal adopted model:
+ * contamination rises with the outbreak inside and falls with supplies,
+ * the gate is a one-way trade between sealing the zone and letting it out,
+ * and the zone can be lost or stabilised. Pure state - the caller decides
+ * how orders and events map onto it, and nothing here touches the engine.
+ */
+export type DarkZoneGate = "sealed" | "supply" | "open";
+
+export interface DarkZoneState {
+  /** 0-100: the pressure inside the cordon. */
+  contamination: number;
+  /** 0-10: what the zone can still spend. */
+  supplies: number;
+  gate: DarkZoneGate;
+  /** Consecutive days at or under the stabilisation line. */
+  stableDays: number;
+  lost: boolean;
+  stabilised: boolean;
+}
+
+export const DARK_ZONE = {
+  /** Contamination per 10k active inside per day. */
+  perActive: 1,
+  /** A day inside the zone always costs at least this. */
+  minRise: 0.2,
+  /** Supplies delivered by one order. */
+  supplyDelivery: 2,
+  /** Contamination removed by one supply spent. */
+  supplyEffect: 4,
+  /** Contamination removed by one day of crew work. */
+  crewEffect: 3,
+  /** Supplies burn while the gate is open. */
+  openDrain: 0.5,
+  /** At or under this for stableDaysToHold days the zone stabilises. */
+  stableLine: 20,
+  stableDaysToHold: 10,
+  /** Travel leak by gate state (share of travel still running). */
+  leak: { sealed: 0, supply: 0.05, open: 0.25 } as const,
+} as const;
+
+export function initialDarkZone(): DarkZoneState {
+  return {
+    contamination: 0,
+    supplies: 0,
+    gate: "sealed",
+    stableDays: 0,
+    lost: false,
+    stabilised: false,
+  };
+}
+
+export interface DarkZoneInput {
+  /** Active cases inside the zone's patch today. */
+  activeInside: number;
+  sendSupplies?: boolean;
+  /** A crew order runs today. */
+  crews?: boolean;
+  /** Pull the named out: spends one supply. */
+  extract?: boolean;
+  /** Hold the line: no change except the day's own rise. */
+  hold?: boolean;
+  /** The gate state after today's orders. */
+  gate?: DarkZoneGate;
+}
+
+const clamp = (value: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, value));
+
+export function advanceDarkZone(state: DarkZoneState, input: DarkZoneInput): DarkZoneState {
+  if (state.lost) return state;
+  const gate = input.gate ?? state.gate;
+  let supplies = Math.min(10, state.supplies + (input.sendSupplies ? DARK_ZONE.supplyDelivery : 0));
+  if (gate === "open") supplies = Math.max(0, supplies - DARK_ZONE.openDrain);
+  let contamination =
+    state.contamination +
+    Math.max(DARK_ZONE.minRise, (input.activeInside / 10_000) * DARK_ZONE.perActive);
+  if (input.crews) contamination -= DARK_ZONE.crewEffect;
+  if (input.extract && supplies >= 1) {
+    supplies -= 1;
+    contamination -= DARK_ZONE.crewEffect;
+  }
+  if (input.sendSupplies && supplies >= 1) {
+    supplies -= 1;
+    contamination -= DARK_ZONE.supplyEffect;
+  }
+  contamination = clamp(contamination, 0, 100);
+  const lost = contamination >= 100;
+  const stableDays = contamination <= DARK_ZONE.stableLine && !lost ? state.stableDays + 1 : 0;
+  return {
+    contamination,
+    supplies,
+    gate,
+    stableDays,
+    lost,
+    stabilised: state.stabilised || stableDays >= DARK_ZONE.stableDaysToHold,
+  };
+}
+
+export type DarkZoneRung = "holding" | "strained" | "critical" | "stable" | "lost";
+
+export interface DarkZoneReading {
+  rung: DarkZoneRung;
+  line: string;
+  travelLeak: number;
+}
+
+const GATE_WORD: Record<DarkZoneGate, string> = {
+  sealed: "SEALED",
+  supply: "SUPPLY ONLY",
+  open: "OPEN",
+};
+
+export function darkZoneReading(state: DarkZoneState): DarkZoneReading {
+  const rung: DarkZoneRung = state.lost
+    ? "lost"
+    : state.stabilised
+      ? "stable"
+      : state.contamination >= 70
+        ? "critical"
+        : state.contamination >= 40
+          ? "strained"
+          : "holding";
+  return {
+    rung,
+    line: `DARK ZONE · CONTAMINATION ${Math.round(state.contamination)} · SUPPLIES ${state.supplies.toFixed(1)} · GATE ${GATE_WORD[state.gate]}`,
+    travelLeak: DARK_ZONE.leak[state.gate],
+  };
+}

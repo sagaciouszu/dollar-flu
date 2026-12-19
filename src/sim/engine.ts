@@ -9,6 +9,7 @@ import {
   activeModifiers,
   clampVaccineEfficacy,
   combinedModifier,
+  vaccineProtection,
 } from "@/sim/interventions";
 import { cashPressureFactor, cashRelieved } from "@/sim/money";
 import { resolveTrust, type TrustTarget } from "@/sim/resources";
@@ -428,6 +429,12 @@ export class OutbreakEngine {
       this.panicModifier() *
       utilityContactMultiplier(this.utilitiesState);
     const cashFactor = this.cashPressureFactorFor(day);
+    // The susceptibility channel: a protected share of susceptibles never
+    // takes the infection draw. Zero on the default contact channel.
+    const protection = vaccineProtection(
+      { ...this.config, interventions: this.interventions },
+      day,
+    );
     for (const leaf of this.tree.leaves) {
       const population = this.tree.nodes.get(leaf)?.population ?? 0;
       if (population <= 0) continue;
@@ -441,6 +448,7 @@ export class OutbreakEngine {
           contactModifier,
           cashRouteMultiplier: this.config.cashRouteMultiplier ?? 0,
           cashPressureFactor: cashFactor,
+          vaccineProtection: protection,
         }),
       );
     }

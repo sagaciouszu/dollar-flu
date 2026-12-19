@@ -483,8 +483,10 @@ naming sealed chapters (a spoiler risk). [E]
 **Prototype result (batch 6).** The text prototype in `design-iteration-numbers.md` §3 models the gate
 books (contamination, supplies, a one-way gate, one extraction decision, two end states). A/B: A wins on
 tension and SHD feel, B on clarity, fairness and cost. Adopted in principle - contamination + gate +
-one extraction - but not built this session; it is a plan task, and the zone's archive should stop
-growing until it ships.
+one extraction - and spiked as real code in batch 8: the pure model `src/lib/dark-zone.ts` (five unit
+tests) with a working panel in the Design Lab (orders drive contamination, supplies, the gate's travel
+leak, loss and stabilisation). It is not wired into the run yet; the zone's archive should stop
+growing until it is.
 
 ### 4.11 The vaccine arc
 
@@ -502,6 +504,12 @@ growing until it ships.
 - The failure branch is trust-branched, but the player is not told which reservoir or threshold will decide it; the retrial "reads out after 60 days" - a long wait with little visible state meanwhile. [I]
 
 **Design opportunity.** Give the vaccine its own channel (susceptibility, not contact), so the arc's value does not collapse under a full NPI bundle - and make the retrial's progress visible.
+
+**Prototype result (batch 8).** Both channels now exist behind `RunConfig.vaccineChannel` (default
+"contact", so nothing changed by default) and were measured on the same canon seed and bundle: the
+contact channel's vaccine row is identical to no vaccine (56 active, 69 deaths at D120), while the
+susceptibility channel gives 37 active and 49 deaths. The cap was swallowing the vaccine entirely.
+Switching the default needs the Rt readout to include the protection in the same change - parked.
 
 ### 4.12 Severity
 
