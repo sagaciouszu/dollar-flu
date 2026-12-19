@@ -584,7 +584,9 @@ from 1-5% to ~15% of active cases by D120. The run threshold stays 0.8 (parked: 
 
 **What doesn't.**
 
-- The player-facing readout is a single status word per system; the cause line ("DEMAND LEADS · 0.42") exists in the reading but the strip shows only rung words. [E: `SystemsStrip.tsx` shows `isacLine`? - the reading carries it; strip is one line]
+- The player-facing readout was a single status word per system; the cause line existed in the
+  reading but the strip showed only rung words. Fixed in batch 13: a non-nominal system reads
+  "FAILING · DEMAND", with the cause words taken from the utilities model itself (tested). [E]
 - The model is transposed from money with placeholder evidence; it adds a fourth pressure to a game already carrying beds, trust, strain and cash. [I]
 
 ### 4.15 UI/UX (deep pass)

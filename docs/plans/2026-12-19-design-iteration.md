@@ -417,4 +417,6 @@
   - `useSystems().isac`/`.worst` removed rather than consumed: the strip groups every cell and the
     one-live-region-per-change rule gives announcements to the arrival region and the condition
     readout.
-- **Re-ranked next:** the final compile pass; then the remaining parked items need product input.
+- **Batch 13** - utilities cause display: a non-nominal system in the strip now names its cause,
+  from the model's own words (`UTILITY_CAUSE_WORDS`), via a tested `utilityCellValue` helper.
+- **Re-ranked next:** the queue triage affordance, then the final compile pass.

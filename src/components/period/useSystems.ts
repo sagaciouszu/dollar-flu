@@ -1,6 +1,6 @@
 import { useSituationReadout } from "@/components/command/ConditionInstrument";
 import { unrestOf } from "@/lib/unrest";
-import { UTILITY_SYSTEMS } from "@/sim/utilities";
+import { UTILITY_CAUSE_WORDS, UTILITY_SYSTEMS, type UtilitySystemReading } from "@/sim/utilities";
 import { useUtilities } from "@/store/sandbox";
 
 export type SysState = "order" | "watch" | "ok";
@@ -13,6 +13,17 @@ export interface SystemCell {
   state: SysState;
   dots: number;
   filled: number;
+}
+
+/**
+ * A utility's strip value: the rung alone when nominal, the rung and the cause
+ * when not. The cause words come from the utilities model, so the strip and the
+ * ISAC line cannot name the same cause differently.
+ */
+export function utilityCellValue(system: UtilitySystemReading): string {
+  return system.rung === "nominal"
+    ? system.rungWord
+    : `${system.rungWord} · ${UTILITY_CAUSE_WORDS[system.cause]}`;
 }
 
 /**
@@ -114,7 +125,7 @@ export function useSystems(): { cells: SystemCell[] } {
       id,
       roundel: system.label.slice(0, 2).toUpperCase(),
       name: system.label,
-      value: system.rungWord,
+      value: utilityCellValue(system),
       state: system.rung === "down" ? "order" : system.rung === "nominal" ? "ok" : "watch",
       dots: 4,
       filled:
