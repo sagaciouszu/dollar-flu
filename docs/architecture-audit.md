@@ -57,8 +57,8 @@ All 125+ components verified imported and used. See `src/components/` for full l
 | `src/store/sandbox.ts`      | refactored | Thin facade that re-exports from `@/stores/runStore` |
 | `src/stores/runStore.ts`    | complete   | Full run state + run hooks (1190 loc)                |
 | `src/stores/uiStore.ts`     | complete   | UI flags + Speed/RailTab types (24 loc)              |
-| `src/stores/actionStore.ts` | complete   | Game flow actions hooks (50 loc)                     |
-| `src/stores/configStore.ts` | complete   | Config/preset types (26 loc)                         |
+| `src/stores/actionStore.ts` | **REMOVED** | Dead file, never imported                        |
+| `src/stores/configStore.ts` | **REMOVED** | Dead file, never imported                        |
 
 ---
 
@@ -106,3 +106,17 @@ Core simulation logic. All files verified imported and used.
 ## 7. APPROVED FOR EXECUTION
 
 _Batch 2 complete - store restructuring finished._
+
+### Additional Removals (Batch 3)
+
+- `src/stores/actionStore.ts` - **REMOVED** - Dead file, never imported anywhere
+- `src/stores/configStore.ts` - **REMOVED** - Dead file, never imported anywhere
+
+### Gate Status (Batch 3)
+
+- ✅ **TypeScript** — `bunx tsc -b` green
+- ✅ **Biome** — `bunx biome check .` green (no errors)
+- ✅ **Tests** — `bunx vitest run` — 1056 tests passed
+- ✅ **Build** — `bunx vite build` green
+- ✅ **Bundle size** — 642.55 kB gzip, within 660 kB budget
+- ✅ **Playwright** — `bunx playwright test` — 33 tests passed
