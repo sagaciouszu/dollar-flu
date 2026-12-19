@@ -338,5 +338,11 @@
 - **Task 17** - done in batch 1. Unused dependencies removed; About credits corrected; the engine
   evaluation is recorded in the study (React + DOM/SVG stays, no canvas engine).
 - **Task 19** - done in batch 1. Horizon copy fixed (720 -> 365); mask mandates ramp (tested).
-- **Re-ranked next:** Task 2 (severity unification), Task 9 (money), Task 10 (vaccine channel),
-  Tasks 14-15 (phone comfort, a11y), Task 12 (primitive A/B).
+- **Task 9** - experiment done (numbers doc §2): the cash multiplier is a real dial (at 1000 the D120
+  active count is 45% above cash-off), but the run regime never fires (score peaks 0.74 vs 0.8). No
+  constant changed: the threshold/weight decision is parked for the product owner.
+- **Task 3 follow-up** - reassurance variants: addressing the city every 15 days keeps trust at 16%
+  and halves containment deaths again (2.0-3.6k vs 4.1-8.3k). The economy is playable; the steady
+  state is far below the 28% start.
+- **Re-ranked next:** Task 2 (severity unification), Task 15 (arrival live region), Task 14 (phone
+  comfort), Task 10 (vaccine channel), Task 12 (primitive A/B).

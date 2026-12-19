@@ -21,3 +21,7 @@ Living ledger. One line per task, rulings recorded as they are made.
 
 - Whether canon is meant to be winnable by containment or collapse is the canon end (study section 6). Options: keep collapse as canon's lesson; make containment reachable with a full bundle; add a "hold the line" achievement ending. Not answered by anyone in this session.
 - Dark Zone: system vs set piece (Task 11). Parked until the text prototype is judged.
+- Cash route: whether to raise `cashRouteMultiplier` (canon 100 -> 400?) and/or lower the run threshold (0.8 -> ~0.72) so the "run" regime can fire. Options: A) threshold only (cheap, makes the regime narrative-event driven), B) multiplier only (more infections, no regime change), C) both (the vector matters and the crisis happens). Numbers in the study 4.13.
+- Strain: raw strain reaches ~741 in a 120-day repression run against a 90 collapse threshold. Options: A) clamp the engine at 100 (matches every consumer's calibration), B) normalise the display only, C) re-scale the thresholds. Not changed.
+- Codex shelf (archive): naming sealed chapters is a spoiler risk; options: counts for opened chapters only, or a "N of 6 opened" line. Deferred.
+- Share-code scripted beat day cap (720 vs the 365 horizon): tighten and break old codes, or keep and clamp at load. Parked.

@@ -284,7 +284,9 @@ contract and evidence table, and readouts the player can act on. [E: `engine.ts`
   from ~200k to ~9k - but every effective policy ends at 0% trust. A "legitimacy" policy (address,
   surge, isolate) is indistinguishable from passive on deaths while keeping 16-32% trust. [E] So the
   game does reward play on the epidemic axis; the failure is on the legitimacy axis - trust is spent
-  faster than it can be recovered, which is the economy to redesign. [I]
+  faster than it can be recovered. A reassurance variant does recover it: addressing the city every
+  15 days holds trust at 16% and halves the deaths again (2.0-3.6k vs 4.1-8.3k), so the economy is
+  playable - but its steady state is far below the 28% start. [E]
 - **Strain saturates meaninglessly.** The repression policy ends at strain ~741 after 120 days, far
   past every condition threshold (collapsed at 90), because permanent orders accrue daily severity
   faster than the flat 0.25/day decay. [E] The readout needs a ceiling or a normalisation. [I]
@@ -509,6 +511,13 @@ naming sealed chapters (a spoiler risk). [E]
 
 - The title vector is a minority share of infections (1-5%) even in canon with the multiplier at 100. [E sweep]
 - The "run" regime is nearly unreachable (never in the canon curve; hoarding at day ~258), because the deaths term saturates at 1e6 deaths and trust rarely falls below ~14%. [E/I]
+
+**Prototype result (batch 3).** Measured at 120 days, seed 42: the multiplier is a real dial -
+active at D120 runs 4.53M (off) / 4.69M (canon 100) / 5.22M (400) / 6.57M (1000), i.e. +45% at 1000 - but
+the cash score peaks at 0.74 against the 0.8 run threshold in every variant, so a run never fires. The
+vector can be made to matter by turning the dial; the regime needs a threshold or weighting change.
+Parked as a product decision (see the progress ledger). [E]
+
 - The bank holiday/guarantee are almost always dominated by other orders in their decision context in the sweep (press-the-mint dominates guarantee-deposits in both trust contexts). [E sweep]
 
 ### 4.14 Utilities

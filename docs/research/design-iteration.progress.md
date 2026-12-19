@@ -39,6 +39,8 @@ Started: 2026-12-19
   - `vite build` warns that KitGallery is dynamically imported by App but statically imported by `kit/index.ts`, so the lazy route does not split. Candidate fix in the UI batch.
   - `bunx tsx scripts/check-bundle-size.ts` downloaded tsx on first use; the project does not depend on it (the gate command in the docs assumes it).
 
+- Batch 3 addendum: money experiment (numbers doc §2) and reassurance variants. The cash multiplier works as a dial; the run regime never fires (max score 0.74 vs threshold 0.8). Study revised again: 4.4 (reassurance recovers trust to a 16% steady state) and 4.13 (the money dial measured).
+
 ## Observations bag (raw, cite later)
 
 - `src/sim/presets.ts`: nine presets; canon starts 10 infections, cashRouteMultiplier 100, vaccineEfficacy 0; base trust 0.28 government / 0.45 public health.
