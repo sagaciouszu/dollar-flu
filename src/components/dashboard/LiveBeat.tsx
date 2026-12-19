@@ -540,6 +540,12 @@ export function OrderLadder({ event }: { event: EventRecord }) {
                     >
                       {Math.round(projection.strainAfter)}
                     </span>
+                    {projection.strainAfter30d !== null && (
+                      <span className="wl-tel-same">
+                        {" "}
+                        · 30D ≈ {Math.round(projection.strainAfter30d)}
+                      </span>
+                    )}
                   </dd>
                 </div>
                 <div className="wl-tel-cell">

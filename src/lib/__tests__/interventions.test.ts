@@ -43,6 +43,14 @@ it("adherence decays for distancing measures but holds for masks", () => {
   expect(adherence(120, "masking")).toBeCloseTo(0.88, 12);
 });
 
+it("ramps a mask mandate up instead of decaying it", () => {
+  // Mask wearing rose while distancing fell (05-civic-response 3.1): the
+  // mandate starts imperfect and reaches full adherence in a month, then
+  // holds. The trust curve is the calibrated default (0.88).
+  expect(adherence(1, "masking")).toBeLessThan(adherence(30, "masking"));
+  expect(adherence(30, "masking")).toBeCloseTo(0.88, 12);
+});
+
 it("trust scales adherence", () => {
   expect(adherence(120, "workplace", 0.9)).toBeGreaterThan(adherence(120, "workplace", 0.1));
 });

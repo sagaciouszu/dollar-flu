@@ -6,6 +6,7 @@ import { directiveById, directiveCost } from "@/sim/directives";
 import { epiTotal } from "@/sim/disease";
 import { activeKinds } from "@/sim/interventions";
 import { cashPressure, cashRelieved } from "@/sim/money";
+import { STRAIN_DECAY_PER_DAY, strainPerDay } from "@/sim/severity";
 import type { DirectiveId } from "@/sim/types";
 import { useSandbox } from "@/store/sandbox";
 import { useSituationReadout } from "./ConditionInstrument";
@@ -32,6 +33,8 @@ export interface OrderProjection {
   trustTarget: "government" | "publicHealth" | null;
   strainBefore: number;
   strainAfter: number;
+  /** Strain in 30 days if the order keeps running: the daily severity accrual, net of decay. */
+  strainAfter30d: number | null;
   conditionBefore: ConditionState;
   conditionAfter: ConditionState | null;
   line: string | null;
@@ -66,6 +69,7 @@ export function useOrderProjection(): OrderProjection {
       trustTarget: null,
       strainBefore: readout.strain,
       strainAfter: readout.strain,
+      strainAfter30d: null,
       conditionBefore: readout.condition,
       conditionAfter: null,
       line: null,
@@ -86,6 +90,14 @@ export function useOrderProjection(): OrderProjection {
         ? clamp01(readout.trustPublicHealth - (cost.trust ?? 0))
         : readout.trustPublicHealth;
     const strainAfter = Math.max(0, readout.strain + (cost.strain ?? 0));
+    // A standing order keeps charging every day: its severity profile adds
+    // strain daily while the run's flat decay takes 0.25 back. The immediate
+    // delta alone would show a tenth of what a month costs.
+    const dailyStrain = directive.severity ? strainPerDay({ severity: directive.severity }) : 0;
+    const strainAfter30d =
+      dailyStrain > 0
+        ? Math.max(0, strainAfter + 30 * Math.max(0, dailyStrain - STRAIN_DECAY_PER_DAY))
+        : null;
 
     const world = engine.aggregate("WORLD");
     const rt = rtPreview(orderId, config, day, world, epiTotal(world));
@@ -131,6 +143,7 @@ export function useOrderProjection(): OrderProjection {
       governmentAfter,
       publicHealthAfter,
       strainAfter,
+      strainAfter30d,
       conditionAfter,
       line: parts.length > 0 ? parts.join(" · ") : null,
     };

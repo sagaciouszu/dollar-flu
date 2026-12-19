@@ -1,4 +1,4 @@
-import { FATIGUE_HALF_LIFE_DAYS, MODIFIER_STRENGTHS } from "@/sim/model/measures";
+import { FATIGUE_HALF_LIFE_DAYS, MEASURES, MODIFIER_STRENGTHS } from "@/sim/model/measures";
 import { DEFAULT_TRUST, resolveTrust, trustUseForKind } from "@/sim/resources";
 import { fatigueHalfLife } from "@/sim/severity";
 import type { Intervention, InterventionKind, RunConfig } from "@/sim/types";
@@ -8,6 +8,14 @@ export const HORIZON_DAYS = 365;
 export { FATIGUE_HALF_LIFE_DAYS, MODIFIER_STRENGTHS };
 
 export const ADHERENCE_FLOOR = 0.4;
+
+/**
+ * Mask mandates ramp instead of decaying: mask wearing rose while distancing
+ * fell (05-civic-response 3.1). Adherence starts at the floor and reaches full
+ * in a month, then holds. Placeholder tuning, to be swept with the balance pass.
+ */
+const MASK_RAMP_DAYS = 30;
+const MASK_RAMP_FLOOR = 0.75;
 
 /**
  * Maximum contact reduction a full measure bundle can achieve: the common
@@ -39,7 +47,11 @@ export function adherence(
     : 1;
   const trustScale =
     TRUST_SCALE_MIN + (TRUST_SCALE_MAX - TRUST_SCALE_MIN) * Math.max(0, Math.min(1, trust));
-  return Math.min(1, fatigue * trustScale);
+  const ramp =
+    MEASURES[kind]?.adherenceCurve === "ramp"
+      ? MASK_RAMP_FLOOR + (1 - MASK_RAMP_FLOOR) * Math.min(1, days / MASK_RAMP_DAYS)
+      : 1;
+  return Math.min(1, fatigue * ramp * trustScale);
 }
 
 export function activeInterventions(config: RunConfig, day: number) {

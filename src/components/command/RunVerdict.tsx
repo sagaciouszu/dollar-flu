@@ -38,7 +38,7 @@ import {
 const REASON_COPY: Record<RunEndReason, { word: string; line: string }> = {
   horizon: {
     word: "HORIZON",
-    line: "The clock is out. Seven hundred and twenty days on the record and the outbreak is still standing.",
+    line: "The clock is out. Three hundred and sixty-five days on the record and the outbreak is still standing.",
   },
   contained: {
     word: "CONTAINED",

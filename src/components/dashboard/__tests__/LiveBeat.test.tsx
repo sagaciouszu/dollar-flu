@@ -375,3 +375,14 @@ it("marks the live entry in the file record and makes every line a link", () => 
   expect(within(record).getByText("NOW")).toBeInTheDocument();
   expect(within(record).getByRole("button", { name: /return to live/i })).toBeInTheDocument();
 });
+
+it("prices a standing order's strain over its first 30 days, not just at the stamp", () => {
+  // deploy-guard: severity R3/E1/L2/C0.6 -> strain/day = 0.6 * 2 * 1.6 = 1.92,
+  // less the 0.25 daily decay = 1.67 net; the immediate delta is 10, so
+  // 10 + 30 * 1.67 = 60.1 -> "30D ≈ 60".
+  const guard = nowEvent({ id: "guard-check", actions: ["deploy-guard"] });
+  reset({ events: [guard], dossierEvent: "guard-check", focusedEvent: "guard-check", day: 3 });
+  render(<EventHero event={guard} />);
+  const telegraph = screen.getByTestId("telegraph");
+  expect(telegraph.textContent).toContain("30D ≈ 60");
+});
