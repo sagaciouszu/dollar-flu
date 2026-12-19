@@ -350,5 +350,11 @@
   a balance decision (unrest weight vs Guard severity).
 - **Task 15** - done. One polite live region announces each arrival by title and day; the next
   arrival reuses it (tested).
-- **Re-ranked next:** Task 14 (phone comfort), Task 10 (vaccine channel), Task 12 (primitive A/B),
-  Task 11 (Dark Zone text prototype).
+- **Task 14** - verified, no change needed. At 320x568 with text scale "larger": no page overflow
+  (x or y), dock 58% of the viewport, issue bar inside the viewport (bottom 507 of 568), desk lines fit.
+  The remaining phone gap is subjective type size, not a structural break.
+- **Task 10** - not landed. The vaccine is a contact-channel intervention by design and the tests
+  encode "mass vaccination moves Rt"; moving it to a susceptibility channel is a real redesign with
+  test-level consequences. Parked with the two channel options in the ledger.
+- **Re-ranked next:** Task 12 (primitive A/B in the lab), Task 11 (Dark Zone text prototype), Task 16
+  (arrival motion).
