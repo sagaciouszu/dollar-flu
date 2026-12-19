@@ -68,7 +68,9 @@ describe("money pressure", () => {
 
 describe("cash route multiplier", () => {
   it("is 100 on the canon preset and off elsewhere", () => {
-    expect(PRESETS.canon.cashRouteMultiplier).toBe(100);
+    // Raised from 100 on 2026-12-19: at 100 the title vector was 1-5% of active
+    // cases; at 400 it is ~15% by D120 (docs/research/design-iteration-numbers.md §2).
+    expect(PRESETS.canon.cashRouteMultiplier).toBe(400);
     for (const id of [
       "extrapolated",
       "smallpox-realistic",

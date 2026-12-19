@@ -437,14 +437,10 @@ html { overflow-x: clip; }
   color: var(--op-muted);
 }
 .op-keys .grp { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
-@media (max-width: 640px) { .op-keys .grp.wide { display: none; } }
 .op-keys-right { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-left: auto; font-family: var(--font-data); letter-spacing: 0; text-transform: none; color: var(--op-muted); text-overflow: ellipsis; white-space: nowrap; }
 .op-keys-right b { font-weight: 400; color: var(--op-muted); }
 .op-keys-trail { display: flex; flex: none; align-items: center; gap: 2px; margin-left: 4px; }
 /* Below sm the key hints are the priority: the version line drops rather than squeezing them. */
-@media (max-width: 600px) {
-  .op-keys-right { display: none; }
-}
 /* On touch there is no keyboard to hint: the key groups are dead weight, and
    the trailing controls are the only part of the row that must survive. */
 @media (hover: none), (max-width: 480px) {
@@ -452,8 +448,12 @@ html { overflow-x: clip; }
 }
 /* While an order bar is open below board width, the keys row folds to its
    trailing controls so its height matches the space the bar reserves. */
-@media (max-width: 1007px) {
+/* Below the board breakpoint (1008px, named in index.css): with an order bar
+   open the keys row folds to its trailing controls, and the sheet keeps its
+   compact padding. Range syntax so the number exists once. */
+@media (width < 1008px) {
   .q-desk:has(.wl-issue-slot) .op-keys .grp { display: none; }
+  .op-sheet { padding: 18px 20px 16px; }
 }
 @media (max-width: 860px), (hover: none) {
   /* Two classes so the touch size outranks the base 22px rule below. */
@@ -488,9 +488,7 @@ html { overflow-x: clip; }
   /* With the version line gone, the trailing buttons take the right edge. */
   .op-keys-trail { margin-left: auto; }
 }
-@media (max-width: 1010px) {
-  .op-sheet { padding: 18px 20px 16px; }
-}
+
 @media (max-width: 860px) {
   .op-queue { display: flex; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
   .op-qrow { min-width: 236px; border-right: 1px solid var(--op-line); border-bottom: 0; border-left: 0; border-top: 2px solid transparent; padding: 8px 10px; }
@@ -500,6 +498,8 @@ html { overflow-x: clip; }
   .op-keys .grp.opt { display: none; }
 }
 @media (max-width: 620px) {
+  .op-keys .grp.wide { display: none; }
+  .op-keys-right { display: none; }
   .op-sheet { padding: 15px 13px 14px; }
   .op-sh-stats { grid-template-columns: 1fr 1fr; }
   .op-sh-stat { border-right: 0; }

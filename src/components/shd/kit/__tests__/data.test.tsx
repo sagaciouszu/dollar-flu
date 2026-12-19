@@ -319,6 +319,16 @@ it("sorts archive entries by category or chronology from the tab strip", async (
   expect(text().indexOf("Cluster pattern")).toBeLessThan(text().indexOf("Perimeter reopening"));
 });
 
+it("summarises the codex without naming a sealed chapter", () => {
+  const early = entry({ id: "BNK-ANL-001", chapter: "01-bank-notes" });
+  const late = entry({ id: "SEL-ANL-001", chapter: "02-seal" });
+  render(<ArchiveIndex entries={[early, late]} chapters={CHAPTERS} onSelect={() => {}} />);
+  // Counts only: a sealed chapter is never named in the summary.
+  expect(screen.getByTestId("codex-line").textContent).toMatch(
+    /^CODEX · 2 OF 2 CHAPTERS OPENED · 2 ENTRIES FILED$/,
+  );
+});
+
 it("keeps the selected entry across a sort change", async () => {
   const early = entry({ id: "BNK-ANL-001", title: "Cluster pattern", timelineOrder: 50 });
   const late = entry({

@@ -39,6 +39,7 @@ Started: 2026-12-19
   - `vite build` warns that KitGallery is dynamically imported by App but statically imported by `kit/index.ts`, so the lazy route does not split. Candidate fix in the UI batch.
   - `bunx tsx scripts/check-bundle-size.ts` downloaded tsx on first use; the project does not depend on it (the gate command in the docs assumes it).
 
+- Batch 7: breakpoint consolidation (760->860, 420->480, 640/600->620, 1010/1007-> width < 1008; ladder documented in index.css; 320-1280 width sweep added). Codex shelf as a counts-only line. Parked re-check decided: canon cash multiplier 400, strain readout 100+, Guard suppression 0.35 (does not flip its sweep verdict), share-code cap kept. Digest written (docs/research/design-iteration-digest.md).
 - Batch 6: primitive A/B in the lab (Base UI Select vs styled native select - native wins semantics, keyboard, mobile, cost; Base UI wins popup styling and SHD feel); Dark Zone text prototype (gate books; A adopted in principle, B wins clarity/fairness/cost; not built); condition-settle motion (200ms once per rung change, none under reduced motion, e2e verified). Study revision 3 and the plan's results log updated. Gate green before commit.
 - Batch 5 (docs only): phone check at 320x568 with 125% text - no page overflow, dock 58%, issue bar inside the viewport, desk lines fit; the structural phone work stands, the rest is subjective type size.
 - Batch 4 committed. Gate: tsc, biome exit 0, vitest 134 files / 1,065 tests, playwright 35, build, bundle 619.1 kB gzip.

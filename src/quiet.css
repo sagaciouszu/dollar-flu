@@ -254,9 +254,6 @@
   text-transform: uppercase;
   white-space: nowrap;
 }
-@media (max-width: 760px) {
-  .q-tape { display: none; }
-}
 
 /* ─ the one open file ─ */
 .q-file { display: flex; min-width: 0; min-height: 0; flex: 1; flex-direction: column; overflow-y: auto; padding: clamp(16px, 2.2vh, 22px) 0 10px; }
@@ -299,6 +296,7 @@
 
 /* ─ the width ladder: the document stacks, never shrinks below its floor ─ */
 @media (max-width: 860px) {
+  .q-tape { display: none; }
   /* The shell stays one viewport tall on phones too: the file column scrolls
      inside it (see .q-file), so nothing is ever out of reach. */
   .q-desk { height: 100dvh; overflow: hidden; }
@@ -311,17 +309,15 @@
   .q-file { padding-top: 10px; }
   .q-file .op-sheet { padding: 2px 0 4px; }
 }
-@media (max-width: 420px) {
-  .q-ident { display: none; }
-  .q-inst { min-width: 44px; }
-  .q-inst-v { font-size: calc(15px * var(--text-scale, 1)); }
-  .q-line { white-space: normal; }
-}
 
 /* At phone size the field is a band: the six instruments fold to the one
    condition line, the horizon and the systems word. A landscape phone is
    keyed by its pointer and its short viewport, not by width. */
 @media (max-width: 480px), (pointer: coarse) and (max-height: 500px) {
+  .q-ident { display: none; }
+  .q-inst { min-width: 44px; }
+  .q-inst-v { font-size: calc(15px * var(--text-scale, 1)); }
+  .q-line { white-space: normal; }
   .q-field { padding: 6px 0; }
   .q-instruments { display: none; }
   .q-map { width: 48px; }

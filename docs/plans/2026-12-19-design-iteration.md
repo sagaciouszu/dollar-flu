@@ -365,5 +365,15 @@
 - **Task 10** - not landed. The vaccine is a contact-channel intervention by design and the tests
   encode "mass vaccination moves Rt"; moving it to a susceptibility channel is a real redesign with
   test-level consequences. Parked with the two channel options in the ledger.
-- **Re-ranked next:** Task 12 (primitive A/B in the lab), Task 11 (Dark Zone text prototype), Task 16
-  (arrival motion).
+- **Task 12** - done (see above).
+- **Task 13** - done. Consolidated 760 -> 860, 420 -> 480, 640/600 -> 620, and 1010/1007 -> `(width < 1008px)`
+  against the named board breakpoint; the ladder is documented once in `index.css`. watch-line.css keeps
+  its paired ranges (599/600, 1279/1280) - those are range splits, not duplicates. A width sweep e2e
+  (320-1280 every 40px, no page scroll) guards it.
+- **Task 7c** - done as counts only: "CODEX · N OF 6 CHAPTERS OPENED · M ENTRIES FILED", no sealed
+  chapter named (the spoiler-safe call), tested.
+- **Parked re-check (batch 7):** decided - canon cash multiplier 400, strain readout "100+", Guard
+  suppression 0.35, share-code day cap kept permissive (a beat past the horizon is inert; rejecting a
+  saved code is worse). Still parked - run threshold, vaccine channel, Dark Zone implementation, codex
+  sealed names.
+- **Re-ranked next:** the final compile pass; then the remaining parked items need product input.

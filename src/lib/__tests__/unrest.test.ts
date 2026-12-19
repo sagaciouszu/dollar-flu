@@ -24,7 +24,13 @@ describe("unrestOf", () => {
     const base = { strain: 60, trustGovernment: 0.2, activeShare: 0 };
     const free = unrestOf(base);
     const occupied = unrestOf({ ...base, militarized: true });
-    expect(occupied.score).toBeCloseTo(Math.max(0, free.score - 0.25), 6);
+    // 0.35 since 2026-12-19: at 0.25 the Guard's own strain (0.27 at 68) outran
+    // the calm it bought, so the order was a pure loss (decision sweep).
+    expect(occupied.score).toBeCloseTo(Math.max(0, free.score - 0.35), 6);
+    // The trade is still a trade: the suppression must not erase the strain.
+    expect(
+      unrestOf({ strain: 100, trustGovernment: 0.2, activeShare: 0, militarized: true }).id,
+    ).not.toBe("calm");
     // The cause is untouched: more strain still raises the occupied score.
     expect(unrestOf({ ...base, strain: 90, militarized: true }).score).toBeGreaterThan(
       occupied.score,

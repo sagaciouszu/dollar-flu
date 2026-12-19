@@ -24,7 +24,10 @@ Living ledger. One line per task, rulings recorded as they are made.
 - Task 3: report complete (numbers doc; no constant changed yet)
 - Task 5: complete (palette runs the clock/desk and the open file's orders; standing orders only selected)
 - Task 6: complete (ledger split Owed / If you sign)
-- Task 7: a+b complete (chapter-first chronology, graph paging); c deferred (codex shelf)
+- Task 7: complete (chapter-first chronology, graph paging, counts-only codex line)
+  Task 13: complete (breakpoint ladder consolidated and documented; width sweep guard)
+  Task 9: partial (canon cash multiplier 400 decided from the dial measurement; run threshold parked)
+  Task 6 (severity follow-up): Guard suppression 0.35 decided; severity reduction parked
 - Task 10: parked (vaccine channel)
 - Task 11: text prototype complete (gate books); implementation parked
 - Task 12: lab A/B complete (native select wins 4/6 for settings; no swap yet)

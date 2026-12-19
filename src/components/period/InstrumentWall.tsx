@@ -5,6 +5,13 @@ import { formatStat } from "@/lib/series";
 import { activeOf } from "@/sim/aggregate";
 import { useSandbox } from "@/store/sandbox";
 
+/**
+ * Strain is banded to 90 (`CONDITION_THRESHOLDS`) and every consumer saturates
+ * at 100; past that the exact number is meaningless, so the instrument shows
+ * the ceiling instead of a four-month running total.
+ */
+const strainText = (value: number): string => (value >= 100 ? "100+" : String(Math.round(value)));
+
 interface Reading {
   id: string;
   glyph: Parameters<typeof ResourceGlyph>[0]["concept"];
@@ -71,8 +78,8 @@ export function InstrumentWall() {
       id: "strain",
       glyph: "strain",
       label: "Strain",
-      value: String(Math.round(strain)),
-      ghost: priced ? String(Math.round(projection.strainAfter)) : null,
+      value: strainText(strain),
+      ghost: priced ? strainText(projection.strainAfter) : null,
     },
   ];
 

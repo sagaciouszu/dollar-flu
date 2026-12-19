@@ -115,6 +115,9 @@ export function ArchiveIndex({
     (id) => !orderedChapters.some((c) => c.id === id),
   );
 
+  const openedChapters = orderedChapters.filter((chapter) =>
+    entries.some((entry) => entry.chapter === chapter.id),
+  ).length;
   const orderedEntries =
     sort === "chronology"
       ? sorted
@@ -150,6 +153,10 @@ export function ArchiveIndex({
 
   return (
     <div className={cn("flex min-w-0 flex-col gap-4", className)}>
+      <p data-testid="codex-line" className="hud-meta hud-meta-sub">
+        CODEX · {openedChapters} OF {orderedChapters.length} CHAPTERS OPENED · {entries.length}{" "}
+        ENTRIES FILED
+      </p>
       <div className="flex min-w-0 flex-wrap items-center gap-2">
         <span className="hud-meta hud-meta-sub">SORT:</span>
         <TabStrip

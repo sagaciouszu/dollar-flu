@@ -1,0 +1,74 @@
+# Design iteration - what changed
+
+One page, no ledgers. The full record is `docs/research/design-iteration-study.md`; the work plan and
+every ruling are in `docs/plans/2026-12-19-design-iteration.md` and its progress ledger.
+
+## What this was
+
+A six-hour design iteration on Dollar Flu: study every system, write a plan, prototype, then re-study
+what the prototype taught. Nine commits on `design/iteration-dec19`, each behind the full gate
+(1,066 unit tests, 37 browser tests, build, bundle budget).
+
+## Headline redesign decisions
+
+1. **Price the whole order, not the stamp.** A standing order's telegraph now shows its 30-day strain
+   (daily severity net of decay), and severity is inherited per _measure_ rather than per order, so the
+   same act costs the same whichever event offered it.
+2. **The archive files by chapter, pages, and remembers.** Chronology is chapter-first (a stray
+   timeline value can no longer file a Dark Zone document inside Chapter I), the graph pages instead of
+   truncating at 60, and the cross-run codex persists in localStorage.
+3. **The command palette commands.** Ctrl/Cmd+K now runs the clock and desk actions and the open file's
+   orders - but a standing order is only _selected_ there; the 600ms hold in the file is still the one
+   way to commit an irreversible order.
+4. **The promise ledger separates what is owed from what might be.** The preview follows the selected
+   order and never the first option by default.
+5. **One live region per arrival, one settle per condition rung** - both reduced-motion guarded and
+   tested.
+6. **Stack hygiene.** Removed six declared-but-unused packages (`pixi.js`, `@dnd-kit/*`,
+   `@tanstack/react-table`); corrected the credits; split the dev routes for real. Engine evaluation:
+   React + DOM/SVG stays - a canvas engine would cost the accessibility tree, text selection and native
+   focus in a game that is text and decisions.
+
+## What a player would notice
+
+- A standing order shows the month it will cost, not just today.
+- Troops on a cordon now cost what troops on the street cost - and the numbers showed that makes Guard
+  deployment a pure loss (parked for a balance call).
+- Ctrl+K can advance the clock, open the briefing, archive or verdict, and issue the open file's orders.
+- The promises page shows only what you actually selected; the other order's consequences stay hypothetical.
+- The archive's chronology puts documents in their own chapter; the graph keeps drawing past 60 entries.
+- A screen reader announces each new file once.
+- Mask mandates start imperfect and reach full adherence in a month instead of never changing.
+
+## What the numbers say (docs/research/design-iteration-numbers.md)
+
+- A coherent early bundle cuts canon deaths ~300x - and every effective policy ends at 0% trust.
+  Reassurance every 15 days holds trust at 16% and halves the deaths again. The economy is playable;
+  its steady state is far below the 28% start.
+- The cash multiplier is a real dial (D120 active +45% at 1000 vs cash-off) but the "run" regime never
+  fires: the score peaks at 0.74 against a 0.8 threshold.
+
+## Decided in this iteration (was parked, now settled)
+
+- Canon's cash multiplier: 100 -> 400 (the vector goes from 1-5% to ~15% of active cases by D120).
+- Strain readout: shows "100+" past the ceiling instead of a meaningless running total.
+- Guard suppression in the unrest score: 0.25 -> 0.35 - more truthful, though it does not yet flip the
+  Guard's verdict.
+
+## Parked for you (options in the plan ledger)
+
+- Cash route: whether to lower the run threshold (0.8 -> ~0.72) so the regime can fire.
+- Strain: clamp at 100, normalise the display, or re-scale the thresholds.
+- Guard deployment: lower its severity, or accept that repression is a trap and say so in the fiction
+  (the unrest weight was already raised once).
+- Vaccine: keep it in the contact bundle (tested) or give it a susceptibility channel (protects even at the bundle cap).
+- Dark Zone: build the gate books (contamination, supplies, extraction) or keep it a named cordon and
+  stop growing its archive.
+- Codex shelf: whether sealed chapters may be named at all.
+- Share-code scripted beats: keep the permissive day cap or tighten it to the 365-day horizon.
+
+## What did not change, and why
+
+React, Vite, Tailwind, Base UI, Vitest, Playwright stay: the game is dense terminal UI and decisions;
+the primitive A/B found native select competitive for short settings lists but not worth a churn of the
+SHD popup. No new dependencies were added.

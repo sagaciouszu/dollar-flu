@@ -13,6 +13,21 @@ for (const width of [320, 600, 860, 861, 1008, 1280]) {
   });
 }
 
+test("no width from 320 to 1280 scrolls the page", async ({ page }) => {
+  // The guard for breakpoint consolidation: every 40px between the phone floor
+  // and a wide desktop must still fit one viewport.
+  test.setTimeout(120_000);
+  for (let width = 320; width <= 1280; width += 40) {
+    await page.setViewportSize({ width, height: 760 });
+    await page.goto("/");
+    const overflow = await page.evaluate(() => ({
+      x: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      y: document.documentElement.scrollHeight - document.documentElement.clientHeight,
+    }));
+    expect(overflow, `at ${width}px`).toEqual({ x: 0, y: 0 });
+  }
+});
+
 test("the condition readout settles once on a rung change and stays still under reduced motion", async ({
   page,
 }) => {

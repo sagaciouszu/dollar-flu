@@ -41,8 +41,10 @@ export const PRESETS: Record<PresetId, RunConfig> = {
   canon: {
     ...BASE,
     initialInfections: 10,
-    // Money is the canon vector: the fomite route runs at fiction scale.
-    cashRouteMultiplier: 100,
+    // Money is the canon vector: the fomite route runs at fiction scale. 400
+    // (not 100) so the vector is a real share of the outbreak by mid-run - the
+    // design experiment measured 1-5% at 100 and ~15% at 400 by D120.
+    cashRouteMultiplier: 400,
     params: {
       ...EXTRAPOLATED_PARAMS,
       r0: 3.5,

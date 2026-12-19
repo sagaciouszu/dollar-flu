@@ -22,6 +22,8 @@ Agreements, disagreements and additions are marked.
   ledger; balance experiments (containment vs trust, money dial).
 - **rev 3** (after batches 4-6): severity per measure (and the Guard inversion it exposed); arrival
   live region; primitive A/B; Dark Zone text prototype; condition-settle motion.
+- **rev 4** (after batch 7): width ladder consolidated, codex line, canon cash multiplier 400, strain
+  display cap, Guard suppression 0.35; the one-page digest written.
 
 ## Method and sources
 
@@ -257,7 +259,9 @@ runged strength ladder, adherence fatigue and a severity profile. [E: `directive
   **Prototype result (batch 4):** severity is now inherited per measure (`severityForDirective`), and
   the unification immediately showed Guard deployment as a pure loss in the sweep - with its real
   strain, unrest rises (0.41 vs 0.30) instead of falling (0.12 before), because strain feeds unrest
-  more than the militarised flag suppresses it. Parked: unrest weight or Guard severity (ledger).
+  more than the militarised flag suppresses it. Decision (batch 7): the militarised suppression in `unrestOf` rose 0.25 -> 0.35 (tested). It makes
+  troops more effective without erasing the strain signal, but it does not flip the sweep's verdict - the
+  67.8 strain from daily severity still dominates. Lowering the Guard's severity is parked.
 - Trust costs are large relative to recovery: a canon run in the sweep falls from 28% to 8% after one
   lockdown and never recovers within the run; reassurance restores +10% per use. [E sweep]
 - 86 directives but no way to browse the catalogue: you only meet an order when an event offers it, and
@@ -515,6 +519,10 @@ growing until it ships.
 - Restriction only bites the fatigue half-life at R3+; R0-R2 have no differential cost, so a mild curfew and a mask mandate fatigue identically. [E `fatigueHalfLife`]
 - Strain's decay (0.25/day) is slower than a single day of a mid-severity order (~1/day), so permanent orders ratchet strain up with no real relief path beyond reassurance (-14) and the end of measures. [E/I]
 
+Decision (batch 7): the strain instrument shows "100+" past the ceiling rather than a four-month
+running total (every consumer saturates at 100 and the condition bands end at 90), so the readout stays
+honest without changing the model. Clamping the engine itself is parked.
+
 ### 4.13 Money
 
 **Intent.** The canon vector as a pressure system: contaminated cash amplifies transmission as the outbreak grows; bank holidays and deposit guarantees buy calm; distrust and strain spoil the currency. [E: `money.ts`, `engine.ts` cashPressureFactor]
@@ -534,7 +542,8 @@ growing until it ships.
 active at D120 runs 4.53M (off) / 4.69M (canon 100) / 5.22M (400) / 6.57M (1000), i.e. +45% at 1000 - but
 the cash score peaks at 0.74 against the 0.8 run threshold in every variant, so a run never fires. The
 vector can be made to matter by turning the dial; the regime needs a threshold or weighting change.
-Parked as a product decision (see the progress ledger). [E]
+Decision (batch 7): canon's multiplier is raised 100 -> 400, the measured dial that takes the vector
+from 1-5% to ~15% of active cases by D120. The run threshold stays 0.8 (parked: it is a pacing call). [E]
 
 - The bank holiday/guarantee are almost always dominated by other orders in their decision context in the sweep (press-the-mint dominates guarantee-deposits in both trust contexts). [E sweep]
 

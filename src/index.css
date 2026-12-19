@@ -48,7 +48,16 @@
 
 /* The command board's own breakpoint: the three-column board (dossier / map /
    status rail) appears at 1008px, named by the design, while the rest of the
-   app keeps Tailwind's default sm / md / lg. */
+   app keeps Tailwind's default sm / md / lg.
+   The one width ladder for the custom CSS (operational / quiet / watch-line):
+     small phone  380   the narrowest stack (one-column stats, short track)
+     phone        480   phone band: instruments fold, identity drops, lines wrap
+     compact      620   key hints thin out, version line drops, sheet compacts
+     desk         860   the document stacks; the dock is the page
+     board       1008   the two-column desk appears (named breakpoint above)
+     wide        1180   desktop chrome trims to the trailing controls
+   Use range syntax ((width < 1008px)) when a rule means "below the board", so
+   a breakpoint is written once. */
 @theme {
   --breakpoint-board: 1008px;
 }

@@ -46,7 +46,11 @@ export function unrestOf(input: UnrestInput): UnrestState {
   const density = clamp01(input.activeShare * 50);
   const events = clamp01((input.recentEvents ?? 0) / 4);
   const raw = 0.4 * strain + 0.4 * distrust + 0.15 * density + 0.05 * events;
-  const score = clamp01(raw - (input.militarized ? 0.25 : 0));
+  // Troops buy real calm on the street. 0.35, not 0.25: the Guard's own strain
+  // (~0.27 at strain 68) outran the calm it bought, which made the order a pure
+  // loss in the decision sweep. Not 0.4: at max strain troops would still read
+  // calm, erasing the strain the order itself creates.
+  const score = clamp01(raw - (input.militarized ? 0.35 : 0));
   const id: UnrestId =
     score >= UNREST_BANDS.riot
       ? "riot"
