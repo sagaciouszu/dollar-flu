@@ -30,7 +30,7 @@ This document tracks the status of every tracked file in the Dollar Flu reposito
 | File                        | Status      | Notes                                                            |
 | --------------------------- | ----------- | ---------------------------------------------------------------- |
 | `src/data/interstates.json` | **REMOVED** | Was dead (not imported anywhere)                                 |
-| `src/data/nyc-basemap.json` | parked      | Built from Census TIGER geometry, needed for future map features |
+| `src/data/nyc-basemap.json` | **REMOVED** | Was dead (863KB unused, deleted in Batch 3)      | Built from Census TIGER geometry, needed for future map features |
 | `src/data/populations.ts`   | active      | Used in runStore.ts                                              |
 
 ---
@@ -145,7 +145,7 @@ The `lastCallout` store state remains active (used by `useAudioEffects.ts` for a
 
 - ✅ **TypeScript** — `bunx tsc -b` green
 - ✅ **Biome** — no new errors (pre-existing style warnings in e2e/a11y.spec.ts unrelated to this batch)
-- ✅ **Tests** — `bunx vitest run` — 120 tests passed (1046 total, removed 10 day-beat tests)
+- ✅ **Tests** — `bunx vitest run` — 1046 tests passed (removed 10, removed 10 day-beat tests)
 - ✅ **Build** — `bunx vite build` green
 - ✅ **Bundle size** — 642.55 kB gzip, within 660 kB budget
 - ✅ **Playwright** — `bunx playwright test` — 33 tests passed
