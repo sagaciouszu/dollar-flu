@@ -1,44 +1,23 @@
 /**
- * Config and preset actions: applyPreset, loadScenario, share, etc.
- * This file exports config-related actions and hooks from the sandbox store.
+ * Config types and helpers for preset and scenario management.
  */
 
-import type { RunConfig, PresetId, ScenarioLike, Partial } from "@/sim/types";
-import { useSandbox } from "@/store/sandbox";
-import type { SandboxState, BranchDef, AutoResponse } from "@/store/sandbox";
+import type { RunConfig } from "@/sim/types";
 
-export type { SandboxState } from "@/store/sandbox";
+// Re-export ScenarioLike from runStore
+export type { ScenarioLike } from "./runStore";
+export type { SandboxState } from "./runStore";
 
 /**
- * Run config state
+ * Share code for an entire config.
  */
-export const useRunConfig = () => useSandbox((s) => s.config);
+export interface ShareCode {
+  version: "1";
+  config: RunConfig;
+  effects: ReadonlySet<string>;
+}
 
-/**
- * Preset actions
- */
-export const useApplyPreset = () => useSandbox((s) => s.applyPreset);
-export const usePresetId = () => useSandbox((s) => s.presetId);
-
-/**
- * Scenario loading
- */
-export const useLoadScenario = () => useSandbox((s) => s.loadScenario);
-export const useUpdateConfig = () => useSandbox((s) => s.updateConfig);
-
-/**
- * Config update actions
- */
-export const useSetInterventionStrength = () => useSandbox((s) => s.setInterventionStrength);
-export const useSetLevel = () => useSandbox((s) => s.setLevel);
-export const useSelectPatch = () => useSandbox((s) => s.selectPatch);
-export const useSetParam = () => useSandbox((s) => s.setParam);
-export const useToggleIntervention = () => useSandbox((s) => s.toggleIntervention);
-export const useSetAutoResponse = () => useSandbox((s) => s.setAutoResponse);
-
-/**
- * Share/compare actions
- */
-export const useSetCompare = () => useSandbox((s) => s.setCompare);
-export const useClearCompare = () => useSandbox((s) => s.clearCompare);
-export const useDetectedDay = () => useSandbox((s) => s.detectedDay);
+// Re-export config-related types
+export type { AutoResponse } from "@/sim/types";
+export type { PresetId } from "@/sim/presets";
+export type { BranchDef } from "@/lib/threads";
