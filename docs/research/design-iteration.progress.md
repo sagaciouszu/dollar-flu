@@ -39,6 +39,7 @@ Started: 2026-12-19
   - `vite build` warns that KitGallery is dynamically imported by App but statically imported by `kit/index.ts`, so the lazy route does not split. Candidate fix in the UI batch.
   - `bunx tsx scripts/check-bundle-size.ts` downloaded tsx on first use; the project does not depend on it (the gate command in the docs assumes it).
 
+- Batch 14: queue triage - ORDERS filter tab with count, separating decision files from reads (tested). Patch filtering and bulk triage remain open.
 - Batch 13: utilities cause display - a non-nominal system reads "FAILING · DEMAND" in the strip, cause words from the utilities model (utilityCellValue, tested).
 - Batch 12: compact formatter consolidated into src/sim/format.ts (runtime and lib re-export; test asserts identity); unused isac/worst removed from useSystems. Study 4.15, plan results and digest updated.
 - Batch 11: hud-meta/hud-meta-sub contrast fixed at the recipe level (0.85 / 0.75) with the ?proto route added to the axe gate; severity vocabulary unified into kit/severity.ts (feed and desk file had two languages and two success glyphs). Two existing tests updated to the one language. Study 4.15 and the plan's results log updated.

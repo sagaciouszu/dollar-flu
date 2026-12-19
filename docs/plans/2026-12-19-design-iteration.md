@@ -419,4 +419,7 @@
     readout.
 - **Batch 13** - utilities cause display: a non-nominal system in the strip now names its cause,
   from the model's own words (`UTILITY_CAUSE_WORDS`), via a tested `utilityCellValue` helper.
-- **Re-ranked next:** the queue triage affordance, then the final compile pass.
+- **Batch 14** - queue triage: the queue filter row is now ALL / ALERTS / ORDERS / RETURNS, with the
+  ORDERS count and a test (the decision files separated from the reads). Patch filtering and bulk
+  triage remain open.
+- **Re-ranked next:** the final compile pass; the Dark Zone wiring needs a fresh context.

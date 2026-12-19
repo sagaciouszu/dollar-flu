@@ -7,7 +7,7 @@ import { useSandbox } from "@/store/sandbox";
 import { useWatch } from "@/store/watch";
 import { pad2, pad3, patchCode, SEV_GLYPH } from "./periodChrome";
 
-type QueueFilter = "ALL" | "ALERTS" | "RETURNS";
+type QueueFilter = "ALL" | "ALERTS" | "ORDERS" | "RETURNS";
 
 interface Row {
   key: string;
@@ -20,6 +20,8 @@ interface Row {
   state: string;
   due: boolean;
   current: boolean;
+  /** The file carries orders: it asks for a decision, not just a read. */
+  orders: boolean;
   open: () => void;
 }
 
@@ -66,6 +68,7 @@ export function QueueColumn() {
       ],
       state: slip.disposition,
       due: slip.overdue,
+      orders: (slip.event.actions?.length ?? 0) > 0,
       current: dossierEvent === slip.key,
       open: () => {
         if (queued) revealArrival(slip.key);
@@ -98,6 +101,7 @@ export function QueueColumn() {
       ],
       state: precluded ? "PRECLUDED" : due ? "DUE" : "SEALED",
       due: due && !precluded,
+      orders: false,
       current: false,
       open: () => {
         if (due && !precluded) openReturn(`return-${entry.id}`, entry.flagId);
@@ -108,6 +112,7 @@ export function QueueColumn() {
   const counts = {
     ALL: all.length,
     ALERTS: slipRows.filter((row) => row.severity !== "info").length,
+    ORDERS: slipRows.filter((row) => row.orders).length,
     RETURNS: returnRows.length,
   };
   const rows =
@@ -115,14 +120,16 @@ export function QueueColumn() {
       ? all
       : filter === "ALERTS"
         ? slipRows.filter((row) => row.severity !== "info")
-        : returnRows;
+        : filter === "ORDERS"
+          ? slipRows.filter((row) => row.orders)
+          : returnRows;
 
   return (
     <>
       <p className="q-kicker">QUEUE · {pad2(all.length)} ON FILE · ONE OPEN AT A TIME</p>
       <h1 className="q-title-idx">The queue</h1>
       <div className="op-qfilter" role="tablist" aria-label="Queue filters">
-        {(["ALL", "ALERTS", "RETURNS"] as const).map((name) => (
+        {(["ALL", "ALERTS", "ORDERS", "RETURNS"] as const).map((name) => (
           <button
             key={name}
             type="button"

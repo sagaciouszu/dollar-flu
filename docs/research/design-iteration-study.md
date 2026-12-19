@@ -195,6 +195,8 @@ has eight days of one-file-per-day before the game demonstrates its range.]
   engine back and marks files PAST. Nothing in the footer says what a click will do until it happens. [I]
 - The queue is the only inbox; there is no "mark all read" or filter by patch beyond the ATTACHED patch.
   At D002 the queue already holds 3 open files and "ONE OPEN AT A TIME" (`QueueColumn.tsx`). [E]
+  Batch 14 added an ORDERS filter (files that ask for a decision, separated from pure reads) with a
+  test; patch filtering and bulk triage remain open.
 
 **Design opportunity.** An act-0 "guided first week" that teaches the desk's own loop (read one, weigh
 one, watch one return) using the existing single-beat cadence, instead of a seven-section briefing.
