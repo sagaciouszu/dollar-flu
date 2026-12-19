@@ -28,6 +28,12 @@ Started: 2026-12-19
   - Design Lab added at `?proto` (`src/components/design-lab/DesignLab.tsx`), a lazy dev route with three A/B pairs, judged on explicit criteria.
   - A/B verdicts: telegraph A kept (B put the month cost one row away and repeated the footer); map A at board width with B's scope label kept, B alone on a phone; onboarding B kept (slips at the moment of need) with A's ordered checklist staying in the re-openable briefing. Full rows are on the lab page.
   - Route split: `isKitRoute`/`isDesignLabRoute` moved to `src/lib/routes.ts`; KitGallery no longer re-exported from `kit/index.ts`. The Vite "dynamic import is also static" warning is gone and the main chunk lost ~4 kB gzip.
+- Batch 3 committed. Gate: tsc, biome exit 0, vitest 133 files / 1,063 tests, playwright 35, build, bundle 619.0 kB gzip.
+  - Task 5 (palette commands): RUN group (advance, clock, briefing, archive, verdict) + ORDERS group for the open file. A standing order is only selected from the palette; the hold ritual is never bypassed (tested).
+  - Task 6 (promise ledger split): Owed list and an "If you sign" preview list; the preview shows only the selected order, never actions[0] (tested).
+  - Task 7 (archive): chronology is chapter-first then timeline - the audit's S14 was a sort-rule bug; graph pages 60 at a time. Two existing tests rewritten because they encoded the old cross-chapter order (the honest cost of a rule fix).
+  - Task 3 (balance report): scripts/design-experiments.ts + docs/research/design-iteration-numbers.md. Containment cuts canon deaths ~300x but zeroes trust; legitimacy-only matches passive; repression halves deaths at strain ~741. No constant changed: the next experiment is trust recovery and strain normalisation.
+  - Study revised with the prototype results (4.2, 4.4, 4.7) and the plan's living results log updated.
 - New findings from batch 1:
   - `src/lib/scenario.ts:211` still caps a scripted beat at day 720; tightening it to the 365 horizon would reject old share codes - PARKED (options: keep permissive and clamp at load; or tighten and accept the break).
   - `vite build` warns that KitGallery is dynamically imported by App but statically imported by `kit/index.ts`, so the lazy route does not split. Candidate fix in the UI batch.

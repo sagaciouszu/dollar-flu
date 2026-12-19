@@ -300,6 +300,7 @@ it("shows an unknown register raw and omits a missing one", () => {
 
 it("sorts archive entries by category or chronology from the tab strip", async () => {
   const early = entry({ id: "BNK-ANL-001", title: "Cluster pattern", timelineOrder: 50 });
+  const earlier = entry({ id: "BNK-ANL-002", title: "Money moves first", timelineOrder: 5 });
   const late = entry({
     id: "SEL-ANL-004",
     chapter: "02-seal",
@@ -307,12 +308,15 @@ it("sorts archive entries by category or chronology from the tab strip", async (
     timelineOrder: 10,
   });
   const { container } = render(
-    <ArchiveIndex entries={[late, early]} chapters={CHAPTERS} onSelect={() => {}} />,
+    <ArchiveIndex entries={[late, early, earlier]} chapters={CHAPTERS} onSelect={() => {}} />,
   );
   const text = () => container.textContent ?? "";
   expect(text().indexOf("Cluster pattern")).toBeLessThan(text().indexOf("Perimeter reopening"));
   await userEvent.click(screen.getByRole("tab", { name: /chronology/i }));
-  expect(text().indexOf("Perimeter reopening")).toBeLessThan(text().indexOf("Cluster pattern"));
+  // Chapter-first chronology: a later chapter never files before an earlier
+  // one, whatever its timelineOrder; inside a chapter the timeline orders.
+  expect(text().indexOf("Money moves first")).toBeLessThan(text().indexOf("Cluster pattern"));
+  expect(text().indexOf("Cluster pattern")).toBeLessThan(text().indexOf("Perimeter reopening"));
 });
 
 it("keeps the selected entry across a sort change", async () => {

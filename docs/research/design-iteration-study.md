@@ -218,6 +218,11 @@ not free. Returns come back through threads. [E: `FileSheet.tsx`, `LiveBeat.tsx`
 **Design opportunity.** Show the _full_ cost of an order (immediate + projected daily accrual over its
 lifetime) in the telegraph; let a hold's price scale with severity.
 
+**Prototype result (batch 1-3).** The telegraph now carries "30D ≈ N" in the strain cell (inline variant
+kept in the A/B; the footer variant lost because it sat one row away from the number it qualified).
+Writing it exposed a deeper inconsistency: the projection reads severity off the _directive_, so the
+same act previews differently through different orders - the unification in 4.3 is the real fix. [E]
+
 ### 4.3 Directives and measures
 
 **Intent.** 86 named orders over 22 intervention kinds, each with a real-world evidence anchor, a
@@ -273,6 +278,16 @@ contract and evidence table, and readouts the player can act on. [E: `engine.ts`
   load 114-119%. [E] The balanced policy is a crude heuristic (`scripts/balance-sweep.ts`), so this is
   not proof the game punishes play - but it is a warning that the order economy's trust and strain
   costs can dominate its epidemic benefit over a 60-day horizon. [I]
+- **A coherent early bundle is enormously strong - and it zeroes trust.** 120-day experiment
+  (`scripts/design-experiments.ts`, `docs/research/design-iteration-numbers.md`): isolate + gatherings +
+  schools + lockdown from day 8 cuts canon deaths from 1.22-2.17M (passive) to 4.1-8.3k, and smallpox
+  from ~200k to ~9k - but every effective policy ends at 0% trust. A "legitimacy" policy (address,
+  surge, isolate) is indistinguishable from passive on deaths while keeping 16-32% trust. [E] So the
+  game does reward play on the epidemic axis; the failure is on the legitimacy axis - trust is spent
+  faster than it can be recovered, which is the economy to redesign. [I]
+- **Strain saturates meaninglessly.** The repression policy ends at strain ~741 after 120 days, far
+  past every condition threshold (collapsed at 90), because permanent orders accrue daily severity
+  faster than the flat 0.25/day decay. [E] The readout needs a ceiling or a normalisation. [I]
 - **The canon curve is an extinction curve.** Seed 42, no player: 4.69M active at day 120, 873.6M at
   day 210, peak hospital load 1,189% at day 200, 5.41B dead by day 300. The condition ladder would be
   collapsed long before. [E] This matches canon (Green Poison, 80-90% intended mortality) - but it
@@ -380,6 +395,13 @@ prior audit]
   "six chapters, N read" map of the codex as a whole. [I]
 
 **Design opportunity.** A codex overview (chapters as a shelf with read counts), a per-entry margin note the player can leave, and a graph that pages instead of truncating.
+
+**Prototype result (batch 3).** Chronology is now chapter-first, then timeline (`archive-view.ts`): the
+audit's S14 turned out to be a sort-rule bug, not two bad numbers - a single stray `timelineOrder` could
+file a Dark Zone document inside Chapter I. The graph now pages instead of truncating at 60. Two UI
+tests that encoded the old cross-chapter order were rewritten, which is the honest cost of a rule fix.
+The codex shelf is deferred: the index already groups by chapter, and the shelf needs a decision about
+naming sealed chapters (a spoiler risk). [E]
 
 ### 4.8 Threads
 

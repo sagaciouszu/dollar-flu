@@ -50,10 +50,11 @@ export function PromiseLedger() {
   const resolutions = useSandbox((s) => s.resolutions);
   const hour = useWatch((s) => s.hour);
 
-  const items = useMemo(() => {
+  const ledger = useMemo(() => {
     const active = new Set(activeFlags(threads, day).map((entry) => entry.id));
     const headAbs = day * 24 + hour;
     const list: LedgerItem[] = [];
+    const preview: LedgerItem[] = [];
 
     for (const record of threads.promises) {
       const due = record.deadlineDay <= day;
@@ -84,13 +85,14 @@ export function PromiseLedger() {
       : undefined;
     const actions = event?.actions ?? [];
     const resolved = event ? resolutions.some((entry) => entry.eventId === event.id) : false;
-    const chosen = actions.find((id) => id === selectedOrder) ?? actions[0];
+    // Only a selected order is previewed: never the first option by default.
+    const chosen = actions.find((id) => id === selectedOrder);
     if (chosen && !resolved) {
       const branch = branchFor(chosen, config.seed);
       const label = previewDirective(chosen, config).label.toUpperCase();
       if (branch) {
         for (const followUp of branch.followUps.slice(0, 4)) {
-          list.push({
+          preview.push({
             id: `would-${followUp.id}`,
             title: followUp.title,
             meta: `D${pad3(day + followUp.afterDays)} · on sign`,
@@ -103,7 +105,7 @@ export function PromiseLedger() {
       if (alternative && altBranch) {
         const altLabel = previewDirective(alternative, config).label.toUpperCase();
         for (const followUp of altBranch.followUps.slice(0, 2)) {
-          list.push({
+          preview.push({
             id: `risk-${followUp.id}`,
             title: followUp.title,
             meta: `D${pad3(day + followUp.afterDays)} · ${altLabel}`,
@@ -115,7 +117,7 @@ export function PromiseLedger() {
       if (branch) {
         for (const entry of threads.scheduled) {
           if (entry.excludesFlag === branch.flagId) {
-            list.push({
+            preview.push({
               id: `pre-${entry.id}`,
               title: entry.title,
               meta: `D${pad3(entry.dueDay)}`,
@@ -126,8 +128,9 @@ export function PromiseLedger() {
         }
       }
     }
-    return list;
+    return { owed: list, preview };
   }, [threads, day, hour, dossierEvent, events, selectedOrder, resolutions, config]);
+  const { owed: items, preview } = ledger;
 
   const tracked = items.filter(
     (item) =>
@@ -150,27 +153,47 @@ export function PromiseLedger() {
         {items.length === 0 ? (
           <li className="op-p-empty">NO PROMISES ON THE WALL</li>
         ) : (
-          items.map((item) => (
-            <li className="op-promise" key={item.id} data-state={item.state}>
-              <span className="p-lamp" aria-hidden="true">
-                {lamp(item.state) === "check" ? (
-                  <CheckIcon className="op-ico op-sm" />
-                ) : lamp(item.state) === "x" ? (
-                  <X className="op-ico op-sm" />
-                ) : (
-                  <Clock className="op-ico op-sm" />
-                )}
-              </span>
-              <span>
-                <span className="p-txt">{item.title}</span>
-                <span className="p-meta">{item.meta}</span>
-              </span>
-              <span className="p-state">{STATE_WORD[item.state]}</span>
-              {item.reason && <span className="p-reason">{item.reason}</span>}
-            </li>
-          ))
+          items.map((item) => <PromiseRow item={item} key={item.id} />)
         )}
       </ol>
+      {preview.length > 0 && (
+        <section
+          aria-label="If you sign"
+          className="flex flex-col gap-1 border-t border-border/60 pt-2"
+        >
+          <p className="hud-meta hud-meta-sub">
+            IF YOU SIGN · {preview.length} AHEAD · NOT YET OWED
+          </p>
+          <ol data-testid="promise-preview" className="op-promises">
+            {preview.map((item) => (
+              <PromiseRow item={item} key={item.id} />
+            ))}
+          </ol>
+        </section>
+      )}
     </section>
+  );
+}
+
+/** One ledger row: lamp, title, meta, state word and why, shared by owed and preview. */
+function PromiseRow({ item }: { item: LedgerItem }) {
+  return (
+    <li className="op-promise" data-state={item.state}>
+      <span className="p-lamp" aria-hidden="true">
+        {lamp(item.state) === "check" ? (
+          <CheckIcon className="op-ico op-sm" />
+        ) : lamp(item.state) === "x" ? (
+          <X className="op-ico op-sm" />
+        ) : (
+          <Clock className="op-ico op-sm" />
+        )}
+      </span>
+      <span>
+        <span className="p-txt">{item.title}</span>
+        <span className="p-meta">{item.meta}</span>
+      </span>
+      <span className="p-state">{STATE_WORD[item.state]}</span>
+      {item.reason && <span className="p-reason">{item.reason}</span>}
+    </li>
   );
 }

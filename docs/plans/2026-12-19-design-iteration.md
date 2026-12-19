@@ -317,3 +317,26 @@
 - Every headline problem (3.8-3.14) has a task: onboarding (4), economy (1, 2, 3), trust display (5 shown in the telegraph; the "28/45" presentation is folded into Task 1's instrument line), containment (3), command palette (5), defects (19), ledger (6), map (8), money (9), vaccine (10), dark zone (11), phone (14), a11y (15), motion (16), deps (17), meta (18).
 - Every A/B is judged against the five criteria and the loser recorded.
 - Every task ends in a verified artifact or a parked decision, never a claim.
+
+---
+
+## Prototype results (living log)
+
+- **Task 1** - done. `strainAfter30d` shipped in the projection and the telegraph ("30D ≈ N"). A/B:
+  inline cell (A) kept; the footer line (B) lost - it sat one row from the number it qualified and
+  repeated the commitment footer. Follow-on exposed: severity is read off the directive (Task 2).
+- **Task 3** - report done (`docs/research/design-iteration-numbers.md`), no constant changed yet.
+  120 days: containment cuts canon deaths ~300x but zeroes trust; legitimacy-only is indistinguishable
+  from passive; repression halves deaths at strain ~741. Next experiment: trust recovery and strain
+  normalisation, not the bundle cap.
+- **Task 5** - done. The palette now runs the clock/desk actions and the open file's orders; a
+  standing order is only selected, never issued from the palette (tested).
+- **Task 6** - done. The promise ledger is split into Owed and "If you sign"; the first option is no
+  longer previewed by default (tested).
+- **Task 7a/7b** - done. Chronology is chapter-first (a rule fix, not just data), the graph pages.
+  Task 7c (codex shelf) deferred: it needs a decision about naming sealed chapters.
+- **Task 17** - done in batch 1. Unused dependencies removed; About credits corrected; the engine
+  evaluation is recorded in the study (React + DOM/SVG stays, no canvas engine).
+- **Task 19** - done in batch 1. Horizon copy fixed (720 -> 365); mask mandates ramp (tested).
+- **Re-ranked next:** Task 2 (severity unification), Task 9 (money), Task 10 (vaccine channel),
+  Tasks 14-15 (phone comfort, a11y), Task 12 (primitive A/B).

@@ -2,10 +2,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { TerminalDialog } from "@/components/shd/kit";
 import { mergeArchiveUnlocks } from "@/lib/archive-unlocks";
 import { visibleArchive } from "@/lib/archive-view";
+import { previewDirective } from "@/lib/choice";
 import { eventKey } from "@/lib/event-key";
 import { ARCHIVE_ENTRIES } from "@/sim/model/archive";
 import { PRESETS, type PresetId } from "@/sim/presets";
 import { useArchiveActivated, useSandbox } from "@/store/sandbox";
+import { useWatch } from "@/store/watch";
 
 interface PaletteItem {
   group: string;
@@ -28,8 +30,18 @@ export function CommandPalette() {
 
   const events = useSandbox((s) => s.events);
   const openDossier = useSandbox((s) => s.openDossier);
+  const closeDossier = useSandbox((s) => s.closeDossier);
   const openArchive = useSandbox((s) => s.openArchive);
+  const openBriefing = useSandbox((s) => s.openBriefing);
+  const openVerdict = useSandbox((s) => s.openVerdict);
   const applyPreset = useSandbox((s) => s.applyPreset);
+  const issueDirective = useSandbox((s) => s.issueDirective);
+  const selectOrder = useSandbox((s) => s.selectOrder);
+  const dossierEvent = useSandbox((s) => s.dossierEvent);
+  const resolutions = useSandbox((s) => s.resolutions);
+  const config = useSandbox((s) => s.config);
+  const playing = useSandbox((s) => s.playing);
+  const runEnd = useSandbox((s) => s.runEnd);
   const activated = useArchiveActivated();
 
   useEffect(() => {
@@ -46,7 +58,72 @@ export function CommandPalette() {
 
   const items = useMemo<PaletteItem[]>(() => {
     const archive = visibleArchive(ARCHIVE_ENTRIES, mergeArchiveUnlocks(activated));
+    const open = dossierEvent
+      ? events.find((entry) => eventKey(entry) === dossierEvent)
+      : undefined;
+    const openUnissued =
+      open !== undefined && !resolutions.some((entry) => entry.eventId === open.id);
+    // The run's own actions: the clock, the desk's pages, and the open file's
+    // orders. A standing order is only ever selected here - the hold ritual in
+    // the file is the one way to commit an irreversible order.
+    const runActions: PaletteItem[] = [
+      ...(openUnissued
+        ? []
+        : [
+            {
+              group: "RUN",
+              label: "Advance to the next file",
+              detail: "space",
+              run: () => useWatch.getState().walk(),
+            },
+            {
+              group: "RUN",
+              label: playing ? "Hold the clock" : "Resume the clock",
+              detail: "space",
+              run: () => {
+                const state = useSandbox.getState();
+                if (state.playing) state.pause();
+                else state.play();
+              },
+            },
+          ]),
+      { group: "RUN", label: "Field briefing", detail: "read once", run: openBriefing },
+      { group: "RUN", label: "Archive", detail: "the codex", run: () => openArchive() },
+      ...(runEnd !== null
+        ? [{ group: "RUN", label: "Run verdict", detail: "after-action", run: openVerdict }]
+        : []),
+      ...(openUnissued
+        ? (open?.actions ?? []).map((id) => {
+            const preview = previewDirective(id, config);
+            return {
+              group: "ORDERS",
+              label: preview.permanent
+                ? `Hold to issue · ${preview.label}`
+                : `Issue · ${preview.label}`,
+              detail: preview.permanent ? "standing" : "measure",
+              run: () => {
+                if (preview.permanent) {
+                  openDossier(eventKey(open as (typeof events)[number]));
+                  selectOrder(id);
+                  return;
+                }
+                open && closeDossier();
+                if (open) {
+                  issueDirective(id, {
+                    eventId: open.id,
+                    level: open.level,
+                    patch: open.patch,
+                    day: open.day,
+                    deadlineDays: open.deadlineDays,
+                  });
+                }
+              },
+            };
+          })
+        : []),
+    ];
     return [
+      ...runActions,
       ...events.map((event) => ({
         group: "FILES",
         label: event.title,
@@ -66,7 +143,23 @@ export function CommandPalette() {
         run: () => applyPreset(id),
       })),
     ];
-  }, [events, activated, openDossier, openArchive, applyPreset]);
+  }, [
+    events,
+    activated,
+    openDossier,
+    closeDossier,
+    openArchive,
+    openBriefing,
+    openVerdict,
+    applyPreset,
+    issueDirective,
+    selectOrder,
+    dossierEvent,
+    resolutions,
+    config,
+    playing,
+    runEnd,
+  ]);
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
