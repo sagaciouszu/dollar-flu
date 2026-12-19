@@ -3,8 +3,8 @@
 Dollar Flu is a React + Vite app around a deterministic outbreak simulation. Data flows one way:
 
 ```
-src/data  →  src/sim  →  src/store  →  src/components
- (inputs)    (model)     (run state)     (the terminal)
+src/data  →  src/sim  →  src/stores  →  src/components
+ (inputs)    (model)      (run state)     (the terminal)
 ```
 
 ## Layers
@@ -23,7 +23,14 @@ src/data  →  src/sim  →  src/store  →  src/components
 - `events/`: the event definitions (spine, ambient, decisions, mirror, utilities) that file documents during a run.
 - `model/`: events runtime, documents, cast, archive entries (six chapters) and balance constants.
 
-**`src/store` - run state.** `sandbox.ts` is the Zustand store: the engine, the day, orders, dossiers, the archive, settings and UI state. `watch.ts` holds the clock and the scrub position. The store is the only place state changes; components read through selectors.
+**`src/stores` - modular run state.** The store architecture is split into 4 modules:
+
+- `runStore.ts` - Core run state and hooks: `SandboxState`, `RunState`, `StepCause`, `ScenarioLike`, plus run hooks (`useSandbox`, `useArchiveActivated`, etc.) and helper functions (`selectLastArrival`, `selectArchiveActivated`, `handledEventIds`, etc.)
+- `uiStore.ts` - UI types only: `Speed`, `RailTab`, `UtilitiesReading` - simple type definitions
+- `actionStore.ts` - React action hooks: `usePlay`, `usePause`, `useSetSpeed`, `useHold`, `useAdvanceDays`, etc. - thin wrappers around `useSandbox`
+- `configStore.ts` - Config types: `ScenarioLike`, `ShareCode`, plus type re-exports (`RunConfig`, `PresetId`, `BranchDef`, `AutoResponse`)
+
+**`src/store/sandbox.ts` - Facade module.** Re-exports everything from `@/stores/runStore` for backwards compatibility with 73 existing importers.
 
 **`src/lib` - pure helpers.** Share codes (`scenario.ts`), choice previews, deadlines, horizons, regions, archive unlocks, verdicts, playback, keybinds and the rest. Nothing here renders.
 
@@ -35,6 +42,8 @@ src/data  →  src/sim  →  src/store  →  src/components
 - `sandbox/`: controls, compare panel and about/debug dialogs.
 - `shd/kit/`: the SHD design kit on Base UI primitives.
 - `ui/`: the Base UI wrappers (dialog, tooltip, sonner).
+
+**`src/store/__tests__/` - Test files.** Tests for sandbox store behavior, state transitions and selectors.
 
 **Styling.** `index.css` carries the design tokens and font faces; `operational.css` the period shell and instruments; `quiet.css` the desk and file layout.
 
