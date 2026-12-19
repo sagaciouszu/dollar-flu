@@ -1,0 +1,319 @@
+# Design Iteration Implementation Plan
+
+> **For agentic workers:** Required sub-skill: executing-plans (this plan is executed inline by the design-iteration session). Steps use checkbox (`- [ ]`) syntax. Keep the study and the ledger current: both are living documents.
+
+**Goal:** Redesign Dollar Flu from the design study - the decision economy, onboarding, archive, map, money and UI - and prove each redesign with a verified prototype.
+
+**Architecture:** One task per system. A prototype either lands in the game's real code (`src/sim`, `src/lib`, `src/components`) with deterministic tests, or lives in a lazy-loaded Design Lab route (`?proto=`) for side-by-side A/B variants; balance variants are simulated with bun scripts and recorded as numbers. Survivors are committed in reviewable batches on `design/iteration-dec19`, each batch logged in the progress ledger.
+
+**Tech Stack:** React 19 + Vite 8 + TypeScript 7, Tailwind 4, Base UI primitives, Zustand, Vitest 5, Playwright, Bun via `bunx`.
+
+**Spec:** `docs/research/design-iteration-study.md` (this plan argues from it; executors read both).
+
+## Global Constraints
+
+- Work only in `/home/sredshaw/Work/doller-flu-design` on `design/iteration-dec19`; the main checkout `/home/sredshaw/Work/doller-flu-uno` is READ-ONLY.
+- `bun` is not on PATH: use `bunx` for node tools; `~/.bun/bin/bun` only for direct scripts.
+- No new dependency without a written trade-off and a prototype that proves it; the framework core (React, Vite, Tailwind, Vitest, Playwright) does not change.
+- Preserve the SHD look (`shd-interface` skill) and the game's voice (`docs/voice-bible.md`, `docs/prose-marks.md`): no exclamation marks in in-game prose, no "suddenly".
+- Every order's full cost must be legible before commit - the informed-decision rule.
+- Semantic colour tokens only; state is never colour alone.
+- Motion: at most one entrance per view, `duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]`, transform/opacity only, `motion-reduce` always.
+- Any prototype that changes gameplay behaviour needs a deterministic (seeded) test proving before/after.
+- Every A/B pair is judged against explicit criteria - clarity, tension, fairness, cost, SHD feel - and the loser is recorded with the reason it lost.
+- Full gate before each commit: `bunx vitest run`; `bunx playwright test`; `bunx vite build`; `bunx tsx scripts/check-bundle-size.ts`.
+- After each batch, revise the study and this plan (what the prototype taught, what to drop, what to add) and update `docs/plans/2026-12-19-design-iteration.progress.md`.
+- A prototype that needs a product decision is parked in the progress ledger with its options; the work moves on.
+
+## Review Focus
+
+1. **Hidden lifetime cost.** A standing order's daily severity accrual must never surprise a player after they commit - the telegraph shows what is charged now, not what is charged for a month.
+2. **Severity by directive, not by measure.** The same act (troops on a street) currently costs differently depending on which event offered it; any unification must keep the authored intent of each order.
+3. **Containment math.** With the 0.78 bundle cap, canon Rt cannot go below ~0.77 before immunity (`patchRt` = R0 x S/N x modifier). Any cap, threshold or adherence change is simulated across seeds and presets, never eyeballed.
+4. **Phone at 320px with larger text.** The dock, issue bar, queue and archive must stay scrollable and tappable - the existing e2e gates (44px, no page scroll, 55% dock) are the floor, not the goal.
+5. **Command layer safety.** If Ctrl+K can issue orders, it must not bypass the hold-to-confirm ritual for standing orders, or the "cannot be re-decided" promise is broken by a shortcut.
+
+---
+
+### Task 1: Decision telegraph shows the lifetime cost
+
+**Problem (study 4.2/4.3):** `useOrderProjection` projects only the immediate strain delta (`strainAfter = strain + cost.strain`); a standing order's daily severity accrual is invisible at the moment of choice, while it is the largest cost of the order.
+
+**Prototype:** extend the projection with a 30-day accrual estimate from `strainPerDay(entry)` (net of `STRAIN_DECAY_PER_DAY`), and render it in the telegraph's strain cell as "now → after 30d", with the immediate delta kept. Two variants in the Design Lab: (A) one number with a horizon label, (B) a two-line "now / 30d" cell. Judge on clarity and honesty.
+
+**Files:**
+
+- Modify: `src/components/command/useOrderProjection.ts`
+- Modify: `src/components/dashboard/LiveBeat.tsx`
+- Test: `src/components/command/__tests__/useOrderProjection.test.tsx` (or the nearest existing projection test)
+- Lab variant: `src/components/design-lab/`
+
+**Interfaces:**
+
+- Produces: `strainAfter30d: number | null`, `strainLine: string` on the projection return; the telegraph renders `strainLine`.
+
+- [ ] **Step 1: Write the failing test** - a standing order with severity `{restriction: 3, enforcement: 1, coverage: 0.6}` projects a 30-day strain strictly greater than the immediate delta, and a non-severity order projects `null`.
+- [ ] **Step 2: Run it** - `bunx vitest run src/components/command/__tests__ -t "lifetime"`; expected FAIL (no such field).
+- [ ] **Step 3: Implement** the accrual in `useOrderProjection` using `strainPerDay` and `STRAIN_DECAY_PER_DAY`; render in the telegraph.
+- [ ] **Step 4: Verify** - the same test passes; `bunx tsc -b`; `bunx biome check .`.
+- [ ] **Step 5: A/B judge** the two telegraph variants in the Design Lab against clarity, honesty and SHD feel; record the winner and why the loser lost.
+- [ ] **Step 6: Commit** with the batch.
+
+### Task 2: One severity per measure
+
+**Problem (study 4.3/4.12):** `deploy-guard` carries R3/E1/L2/C0.6 and accrues ~60 strain over 45 days, while `guard-the-cordon` carries no severity and costs 7 once. The same act has two prices.
+
+**Prototype:** move the severity default onto the measure (`MEASURES.guardDeployment.severity`) with per-order overrides only where the fiction justifies it (e.g. a named guard at a door is lighter than a cordon). Keep authored overrides explicit, and add a test that every directive using a kind either inherits the measure severity or declares its own.
+
+**Files:** `src/sim/model/measures.ts`, `src/sim/directives.ts`, `src/sim/types.ts`, `src/sim/__tests__/directives.test.ts`.
+
+- [ ] **Step 1: Failing test** - for every directive, `severityOf(directive)` is defined and equals the measure default unless the directive declares an override.
+- [ ] **Step 2: Run it** - expect FAIL for the guard kinds.
+- [ ] **Step 3: Implement** the inheritance in `applyIntervention`/store issue path (one place), not in each call site.
+- [ ] **Step 4: Verify** the test passes; re-run the decision sweep and record how many irreversible orders change their best-available verdict.
+- [ ] **Step 5: Commit.**
+
+### Task 3: Balance - is containment reachable, and are there dominant options?
+
+**Problem (study 4.4):** `BUNDLE_REDUCTION_CAP = 0.78` makes Rt >= 0.77 at R0 3.5 before immunity, so CONTAINED waits for the wave to burn out; the sweep names cross-context dominant options (`surge-beds`, `publish-the-weekly-count`, `share-the-doses`); irreversible orders are pure loss almost everywhere.
+
+**Prototype:** a simulation report, not a code change yet. Write `scripts/design-experiments.ts` (or extend the existing sweeps) that runs fixed-seed policies over canon and smallpox for variants: (a) baseline; (b) bundle cap 0.85; (c) trust cost x0.6; (d) hold cost severity-scaled; (e) cash pressure x2 after day 90. Report deaths, peak load, trust, strain, condition-days and rank per variant.
+
+**Files:** `scripts/design-experiments.ts` (new), output in `docs/research/design-iteration-numbers.md`.
+
+- [ ] **Step 1:** Write the report script with fixed seeds `[7, 42, 1234]`, 120-day horizon, the same policy set as `balance-sweep.ts`.
+- [ ] **Step 2:** Run it: `~/.bun/bin/bun run --tsconfig-override tsconfig.app.json scripts/design-experiments.ts`.
+- [ ] **Step 3:** Record the table in the numbers doc; mark which variant improves containment without erasing legitimacy cost, and which flattens the dominant options.
+- [ ] **Step 4:** Bring the winning one or two variants into `balance.ts` constants with their evidence rows updated, run the balance contract test, and record the decision in the progress ledger.
+- [ ] **Step 5: Commit.**
+
+### Task 4: Act-0 guided week (onboarding)
+
+**Problem (study 3.8/4.1):** a seven-section briefing wall before the first move, then eight one-beat days. Research: teach with the moment, essentials only when needed, integrated into the fiction.
+
+**Prototype:** a Design Lab route `?proto=onboarding` with two variants of a guided first week: (A) a stepped overlay that names one verb per day and waits for it (read → weigh → issue → return); (B) the briefing split into contextual slips attached to the first file, queue and promise. Both reuse the existing copy. Judge on time-to-first-order, comprehension and SHD feel; a 5-person read-aloud heuristic if no players are available.
+
+**Files:** `src/components/design-lab/OnboardingLab.tsx` (new), route in `src/App.tsx` next to `?kit`, variants in `src/components/design-lab/variants/`.
+
+- [ ] **Step 1:** Stand up the Design Lab route (lazy, dev-only like `KitGallery`).
+- [ ] **Step 2:** Build variant A and variant B with the same copy source.
+- [ ] **Step 3:** Add a Playwright check that both render at 1280 and 390 without scroll, and that the first actionable element is reachable by keyboard.
+- [ ] **Step 4:** Judge against criteria; keep the winner in the game (wire it behind the existing briefing-seen setting), record the loser.
+- [ ] **Step 5: Commit.**
+
+### Task 5: Command palette that commands
+
+**Problem (study 4.15):** Ctrl+K searches files, archive and presets only; it cannot issue an order, hold, start/stop the clock or open settings.
+
+**Prototype:** add run actions to the palette: advance/pause, open briefing, archive, settings, and the open file's orders (routed through the same issue path as the issue bar, so standing orders still require the hold). Actions are grouped and labelled with their keybinds.
+
+**Files:** `src/components/command/CommandPalette.tsx`, `src/components/command/__tests__/CommandPalette.test.tsx`.
+
+- [ ] **Step 1: Failing test** - with a decision open, the palette lists its orders; choosing a measure order issues it; choosing a standing order does not issue on Enter (it focuses the hold control).
+- [ ] **Step 2: Run it** - FAIL.
+- [ ] **Step 3: Implement** the action group through the store's `issueDirective` path; never bypass `HoldButton`.
+- [ ] **Step 4: Verify** the test passes; keyboard-only walk with Playwright (`e2e/keyboard.spec.ts` extended).
+- [ ] **Step 5: Commit.**
+
+### Task 6: Promise ledger - owed vs hypothetical
+
+**Problem (study 4.8):** the ledger previews the first option's follow-ups ("On sign") before selection and mixes them with real obligations.
+
+**Prototype:** split the ledger into "Owed" (promises, scheduled returns, precluded) and "If you sign" (the selected order's follow-ups, the alternative's risk, the precluded returns), visible only while a file is open. Default "If you sign" to the selected order, never to `actions[0]`.
+
+**Files:** `src/components/period/PromiseLedger.tsx`, `src/components/period/__tests__/PromiseLedger.test.tsx`.
+
+- [ ] **Step 1: Failing test** - with no order selected, no "would" or "risk" item is rendered; selecting order 2 renders its follow-ups, not order 1's.
+- [ ] **Step 2: Run it** - FAIL.
+- [ ] **Step 3: Implement** the split with two labelled lists and shared row anatomy.
+- [ ] **Step 4: Verify** test, `tsc -b`, `biome check`.
+- [ ] **Step 5: Commit.**
+
+### Task 7: Archive truth - chronology, paging and the codex shelf
+
+**Problem (study 4.7):** `timelineOrder: 22` (`02-seal.ts:78`) and `11.5` (`03-dark-zone.ts:91`) still sort late documents into Chapter I (audit S14 partly repaired); the graph truncates at 60; there is no codex overview.
+
+**Prototype:** (a) fix the two timelineOrder values against the chapter's day band and add a test that chronology order is monotone with chapter order within a tolerance; (b) page the graph instead of truncating (show 60, button "draw 60 more"); (c) a chapter shelf in the archive index: six chapters with read counts and a summary line, sealed ones dimmed but named.
+
+**Files:** `src/sim/model/archive/02-seal.ts`, `03-dark-zone.ts`, `src/lib/archive-view.ts`, `src/components/shd/kit/ArchiveIndex.tsx`, `ArchiveGraph.tsx`, tests.
+
+- [ ] **Step 1: Failing test** - `sortArchive(entries, "chronology")` is consistent with chapter order for every entry that has a timelineOrder.
+- [ ] **Step 2: Run it** - FAIL on the two entries.
+- [ ] **Step 3: Fix** the values and implement graph paging + the shelf.
+- [ ] **Step 4: Verify** - tests, `tsc -b`, axe on the archive (`e2e/a11y.spec.ts`).
+- [ ] **Step 5: Commit.**
+
+### Task 8: Three-level map, or an honest one-level map
+
+**Problem (study 4.9):** the map is always the NYC borough plate; WORLD/US aggregates are shown in the instruments but never drawn, though the atlas geometry ships.
+
+**Prototype (A/B):** (A) a scope plate that draws the world or US silhouette from `world-atlas`/`us-atlas` when level is 0/1 (d3-geo, same hairline language, patches as regions with active dots), (B) keep the NYC plate and add an explicit "desk scope: New York" label so the fiction is honest. Build both in the Design Lab and compare legibility, cost and SHD feel at 1280 and 390.
+
+**Files:** `src/components/design-lab/MapLab.tsx`, possibly `src/components/period/ScopePlate.tsx`, `src/data/geo.ts`.
+
+- [ ] **Step 1:** Export world/US features from `geo.ts` (they already exist for centroids).
+- [ ] **Step 2:** Build A and B with the same tokens and a shared legend.
+- [ ] **Step 3:** Playwright: both render, no overflow at 390, borough/region keys focusable.
+- [ ] **Step 4:** Judge; integrate the winner in the situation field; record the loser.
+- [ ] **Step 5: Commit.**
+
+### Task 9: Money - give the title vector a second half
+
+**Problem (study 4.13):** cash route is 1-5% of active cases in canon; the "run" regime is never reached; bank measures are dominated.
+
+**Prototype:** simulate a pressure curve that rises with the outbreak (e.g. pressure factor not linear but superlinear after hoarding, or the strain weight raised) and a new cash-crisis decision chain (a run event that offers bank holiday vs guarantee vs nothing). Compare shares and regime days across seeds with the numbers script; then land the winning constants with evidence rows.
+
+**Files:** `src/sim/money.ts`, `src/sim/events/mirror.ts` (cash transitions), `scripts/design-experiments.ts`.
+
+- [ ] **Step 1:** Baseline numbers (share, hoarding day, run day) for 3 seeds.
+- [ ] **Step 2:** Two variants simulated; record the table.
+- [ ] **Step 3:** Implement the winner; keep `MONEY_EVIDENCE` honest (placeholder).
+- [ ] **Step 4:** `bunx vitest run src/sim/__tests__/money.test.ts` and the full gate.
+- [ ] **Step 5: Commit.**
+
+### Task 10: Vaccine arc on its own channel
+
+**Problem (study 4.11):** vaccine efficacy is multiplied into `combinedModifier` under the same 0.78 cap as NPIs, so the arc's payoff collapses under a full measure bundle.
+
+**Prototype:** credit vaccine efficacy to susceptibility (S -> S x (1 - efficacy x coverage)) or as a separate post-bundle factor, and simulate the arc's value with a full NPI bundle. Keep the 45% ceiling and the provisional 30% readout.
+
+**Files:** `src/sim/disease.ts`, `src/sim/interventions.ts`, `src/sim/engine.ts`, `src/sim/__tests__/vaccine-arc.test.ts`.
+
+- [ ] **Step 1: Failing test** - massVax at the arc ceiling adds protection even when the NPI bundle is at its cap.
+- [ ] **Step 2: Run it** - FAIL.
+- [ ] **Step 3: Implement** the separate channel; keep determinism and the share code contract.
+- [ ] **Step 4: Simulate** the arc's effect on deaths/peak with and without a full bundle; record.
+- [ ] **Step 5: Commit.**
+
+### Task 11: Dark Zone - a system or a set piece
+
+**Problem (study 4.10):** the Dark Zone is a permanent cordon (contact 0.5, travel 0.9) with 60 archive entries and no internal economy - a lockdown with a name. The synthesis says the borrowable parts are the wall as jurisdiction, checkpoints, extraction and rogue status.
+
+**Prototype (decision + small build):** A/B the smallest internal economy: (A) a gate counter - the zone has a contamination level that rises with cases inside and falls with supplies, with one extraction decision ("pull the named out" vs "hold the line"); (B) keep it a named cordon and stop growing its archive (scope-down). Implement A behind the existing dark-zone events if it survives a text prototype; otherwise park with options.
+
+**Files:** `src/sim/events/dark-zone.ts`, `src/sim/model/archive/03-dark-zone.ts`, `docs/research/design-iteration.progress.md`.
+
+- [ ] **Step 1:** Text-prototype A's state table (gate, contamination, supplies, extraction) in the numbers doc.
+- [ ] **Step 2:** Judge A vs B on tension, cost of build, clarity; if A wins, add the state to the engine as a small module with a deterministic test.
+- [ ] **Step 3:** If parked, write the options in the ledger and move on.
+- [ ] **Step 4: Commit** whatever survives.
+
+### Task 12: UI primitives A/B (Base UI vs the alternatives)
+
+**Problem (study 4.15):** Base UI is doing real work, but the primitives are open by direction - and the SHD kit may be better served by another primitive layer.
+
+**Prototype:** one representative interactive component - the archive/dialog focus stack or the ChoiceControl select - implemented twice in the Design Lab: Base UI (current) and one alternative (Radix or Ariakit; pick by current docs via Context7). Judge on focus management, styling freedom, API friction, bundle cost and SHD feel. Do not migrate unless the alternative wins on at least two criteria and the migration size is written down.
+
+**Files:** `src/components/design-lab/PrimitiveLab.tsx`, trade-off note in the study.
+
+- [ ] **Step 1:** Read the current Base UI usage inventory (`grep -r "@base-ui/react" src`).
+- [ ] **Step 2:** Build the two variants with identical styles.
+- [ ] **Step 3:** Keyboard + axe checks on both.
+- [ ] **Step 4:** Record the verdict (likely keep Base UI); if a swap wins, write the migration size before committing to it.
+
+### Task 13: Breakpoint consolidation
+
+**Problem (study 4.15):** eleven max-width breakpoints plus the named 1008 board breakpoint and Tailwind defaults.
+
+**Prototype:** map every media query to a named purpose, then reduce to a documented set (phone <=480, desk <=860, board <=1008, wide >=1180 or similar) without changing any verified layout. Each removed breakpoint must be shown equivalent by a Playwright size sweep before/after.
+
+**Files:** `src/operational.css`, `src/quiet.css`, `src/index.css`.
+
+- [ ] **Step 1:** Inventory all media queries with their purpose.
+- [ ] **Step 2:** Propose the reduced set and the mapping.
+- [ ] **Step 3:** Apply; run `bunx playwright test e2e/rail.spec.ts e2e/mobile.spec.ts`.
+- [ ] **Step 4:** Record the mapping in the study; commit.
+
+### Task 14: Phone comfort pass
+
+**Problem (study 4.17):** playable, not comfortable: no key hints at <sm, 12px metadata, long briefing.
+
+**Prototype:** (A) a compact touch hint row in the issue bar and a short first-run phone briefing; (B) leave as is and rely on the keycap sheet. Judge at 320 and 390. Also test text scale "larger" on the phone and fix any overflow it reveals.
+
+**Files:** `src/components/period/PeriodKeys.tsx`/`KeycapSheet.tsx`, `src/quiet.css`, `e2e/mobile.spec.ts`.
+
+- [ ] **Step 1:** Reproduce with text scale larger at 320: which elements overflow?
+- [ ] **Step 2:** Build A and B in the lab / behind a setting.
+- [ ] **Step 3:** Playwright at 320/390 with both text scales; no page scroll, targets 44px.
+- [ ] **Step 4:** Judge; keep the winner; commit.
+
+### Task 15: Accessibility - arrivals and high contrast
+
+**Problem (study 4.15 a11y):** no live region for new arrivals that I could find; no high-contrast mode; 12px meta below console text-size guidance.
+
+**Prototype:** an `aria-live="polite"` status announcing "New file: <title>, D<day>" once per arrival (not per render), plus a `prefers-contrast: more` token set that raises muted text and border contrast. Verify with axe and a manual screen-reader-style text dump.
+
+**Files:** `src/components/period/PeriodShell.tsx` or `App.tsx` (one announcer), `src/index.css`.
+
+- [ ] **Step 1: Failing test** - a DOM test that an arrival produces exactly one live-region text update.
+- [ ] **Step 2: Implement** the announcer keyed by `lastArrivalKey`.
+- [ ] **Step 3:** Add `@media (prefers-contrast: more)` tokens; recompute the contrast table (all text >= 7:1).
+- [ ] **Step 4:** axe + e2e; commit.
+
+### Task 16: Motion - arrival and condition change
+
+**Problem (study 4.15 motion):** the two moments that most deserve motion (a new file arrives, the condition rung changes) rely on text alone.
+
+**Prototype:** two variants, each a single transform/opacity entrance (200 ms, theatrical ease, reduced-motion off): (A) the arrival bracket pulses once; (B) the condition glyph cross-fades with a one-line tick. Judge on attention without noise; at most one entrance per view.
+
+**Files:** `src/components/dashboard/LiveBeat.tsx` (`NowBracket`), `src/components/period/PeriodHead.tsx`, `src/index.css`.
+
+- [ ] **Step 1:** Build both behind the Design Lab.
+- [ ] **Step 2:** Verify reduced motion removes them; no layout shift (bounding boxes stable).
+- [ ] **Step 3:** Judge; land the winner.
+
+### Task 17: Dependency hygiene and the engine evaluation
+
+**Problem (study 4.15 libraries):** `pixi.js`, `@dnd-kit/*` and `@tanstack/react-table` are declared and imported nowhere; the About dialog credits PixiJS; the game is DOM/SVG and decision-driven, so a canvas engine is not justified today.
+
+**Prototype:** remove the unused packages, fix the About copy and its test, and write the one-page engine evaluation (PixiJS, Phaser, Three.js, Babylon, Kaplay, Excalibur vs React + CSS) into the study with the criteria and the verdict. Then measure the install/bundle effect.
+
+**Files:** `package.json`, `src/components/sandbox/AboutDialog.tsx`, `src/components/sandbox/__tests__/AboutDialog.test.tsx`, `docs/research/design-iteration-study.md`.
+
+- [ ] **Step 1:** Confirm zero imports (`grep -rn "pixi\|@dnd-kit\|react-table" src`).
+- [ ] **Step 2:** Remove from package.json, `~/.bun/bin/bun install`.
+- [ ] **Step 3:** Fix the About copy; run its test.
+- [ ] **Step 4:** Write the engine evaluation; full gate; commit.
+
+### Task 18: Replayability and the meta loop
+
+**Problem (study 4.18):** no run history, no daily seed, presets are parameter sets, the meta loop is invisible (archive only).
+
+**Prototype:** (A) a run ledger in localStorage: last N runs with rank, end reason, day, preset and a re-play seed; (B) a codex shelf (shared with Task 7) plus a "next run" card on the verdict. Judge on return value vs clutter. Implement the winner.
+
+**Files:** `src/lib/run-history.ts` (new), `src/components/command/RunVerdict.tsx`.
+
+- [ ] **Step 1:** Model the record and its storage (versioned, corrupt-safe like `archive-unlocks`).
+- [ ] **Step 2:** Build A and B as lab variants.
+- [ ] **Step 3:** Test the storage functions and a verdict render.
+- [ ] **Step 4:** Judge; land; commit.
+
+### Task 19: Verdict and copy truth pass
+
+**Problem (study 3.13):** the horizon verdict says "seven hundred and twenty days" against a 365-day horizon (`RunVerdict.tsx:41`); masks declare a rising adherence curve nothing implements (`measures.ts` `adherenceCurve`).
+
+**Prototype:** fix the horizon copy; either implement the mask ramp in `adherence()` or delete the dead field. Prefer implementing the ramp (evidence: mask wearing rises while distancing falls) with a test that masking adherence after 30 days is higher than after 1 day at equal trust.
+
+**Files:** `src/components/command/RunVerdict.tsx`, `src/sim/model/measures.ts`, `src/sim/interventions.ts`, `src/sim/__tests__/directives.test.ts`.
+
+- [ ] **Step 1: Failing test** for the ramp; fix the copy in the same step.
+- [ ] **Step 2:** Implement ramp adherence for `adherenceCurve === "ramp"`.
+- [ ] **Step 3:** Re-run the balance sweep; masks' effect changed, record the numbers.
+- [ ] **Step 4:** Full gate; commit.
+
+### Task 20: Re-study and redesign (the loop closes)
+
+**Problem:** the study and plan are living documents; every prototype above teaches something that must change the next design.
+
+- [ ] **Step 1:** For each completed task, append a "Prototype result" line to the study's system section: what was built, the A/B verdict, the numbers.
+- [ ] **Step 2:** Re-rank the remaining tasks; drop what the prototypes made unnecessary; add what they exposed.
+- [ ] **Step 3:** Update the progress ledger with rulings and the next batch.
+- [ ] **Step 4:** Commit the docs with the next batch.
+
+---
+
+## Self-review against the study
+
+- Every headline problem (3.8-3.14) has a task: onboarding (4), economy (1, 2, 3), trust display (5 shown in the telegraph; the "28/45" presentation is folded into Task 1's instrument line), containment (3), command palette (5), defects (19), ledger (6), map (8), money (9), vaccine (10), dark zone (11), phone (14), a11y (15), motion (16), deps (17), meta (18).
+- Every A/B is judged against the five criteria and the loser recorded.
+- Every task ends in a verified artifact or a parked decision, never a claim.
