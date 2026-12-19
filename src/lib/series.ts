@@ -45,12 +45,14 @@ export function kpis(
   id: PatchId,
   params: DiseaseParams,
   contactModifier = 1,
+  /** Protected share of susceptibles, when the vaccine rides its own channel. */
+  protection = 0,
 ): Kpis {
   const state = stateFor(snapshot, id);
   const total = Math.max(1, epiTotal(state));
   return {
     active: activeOf(state),
-    rt: patchRt(state, total, params, contactModifier),
+    rt: patchRt(state, total, params, contactModifier, protection),
     hospitalized: state.h,
     capacity: (params.capacityPer100k * total) / 1e5,
     deaths: state.d,

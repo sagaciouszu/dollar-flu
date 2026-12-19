@@ -1,7 +1,7 @@
 import { applyIntervention } from "@/lib/interventions";
 import { surgedCapacityPer100k } from "@/sim/capacity";
 import { type Directive, directiveById, directiveCost } from "@/sim/directives";
-import { combinedModifier } from "@/sim/interventions";
+import { combinedModifier, vaccineProtection } from "@/sim/interventions";
 import { MEASURES, MODIFIER_STRENGTHS } from "@/sim/model/measures";
 import { patchRt } from "@/sim/rt";
 import { travelScaleFor } from "@/sim/travel";
@@ -125,7 +125,13 @@ export function rtPreview(
   const directive = directiveById(directiveId);
   const { kind, strength, days } = directive.intervention;
   if (MODIFIER_STRENGTHS[kind] <= 0) return null;
-  const before = patchRt(state, population, config.params, combinedModifier(config, day));
+  const before = patchRt(
+    state,
+    population,
+    config.params,
+    combinedModifier(config, day),
+    vaccineProtection(config, day),
+  );
   const next = applyIntervention(
     config,
     kind,
@@ -134,7 +140,13 @@ export function rtPreview(
     days ? day + days : undefined,
     directive.severity,
   );
-  const after = patchRt(state, population, config.params, combinedModifier(next, day));
+  const after = patchRt(
+    state,
+    population,
+    config.params,
+    combinedModifier(next, day),
+    vaccineProtection(next, day),
+  );
   return { before, after };
 }
 

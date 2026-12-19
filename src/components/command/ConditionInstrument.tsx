@@ -2,7 +2,7 @@ import type { Tone } from "@/components/shd/kit";
 import { type ConditionState, conditionOf } from "@/lib/condition";
 import { kpis } from "@/lib/series";
 import { cn } from "@/lib/utils";
-import { activeKinds } from "@/sim/interventions";
+import { activeKinds, combinedModifier, vaccineProtection } from "@/sim/interventions";
 import { type CashPressure, cashPressure, cashRelieved } from "@/sim/money";
 import { resolveTrust } from "@/sim/resources";
 import { useCapacityPer100k, useSandbox } from "@/store/sandbox";
@@ -56,8 +56,15 @@ export function useSituationReadout(): SituationReadout {
     capacityPer100k === config.params.capacityPer100k
       ? config.params
       : { ...config.params, capacityPer100k };
-  const current = snapshot ? kpis(snapshot, "WORLD", params) : null;
-  const before = previous ? kpis(previous, "WORLD", params) : null;
+  // Rt is the effective number: measures and vaccine protection are in it,
+  // the same two the telegraph prices. The raw R0 x S/N would make the
+  // "Rt at or below 0.7" objective unreadable.
+  const contactModifier = combinedModifier(config, day);
+  const protection = vaccineProtection(config, day);
+  const current = snapshot ? kpis(snapshot, "WORLD", params, contactModifier, protection) : null;
+  const before = previous
+    ? kpis(previous, "WORLD", params, combinedModifier(config, day - 1), protection)
+    : null;
 
   const hospitalLoad =
     current && current.capacity > 0 ? current.hospitalized / current.capacity : 0;

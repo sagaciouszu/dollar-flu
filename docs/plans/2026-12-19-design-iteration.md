@@ -387,4 +387,11 @@
     The regime is narrative/readout only; the fomite factor is the continuous score.
   - Codex sealed names and the trust instrument: two more lab A/Bs (codex index wins on clarity and
     motivation but reveals the arc's shape; trust GOV/PH naming wins legibility, loses at 320px fit).
+- **Batch 9** - the product call executed:
+  - Susceptibility is the default vaccine channel; the Rt readout was updated in the same change
+    (`patchRt` carries a protection arg; the instruments, goals, store, telegraph, engine context and
+    attribution pass it). "Contact" stays selectable and is compared live in the Design Lab.
+  - Found on the way: the headline Rt instrument had been ignoring every active measure (it called
+    `kpis` without the contact modifier) - fixed by the same readout change.
+  - Cash threshold: kept at 0.8 by product call. The sweep stays in the numbers doc.
 - **Re-ranked next:** the final compile pass; then the remaining parked items need product input.

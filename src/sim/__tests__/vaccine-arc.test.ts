@@ -3,7 +3,7 @@ import { TEST_CONFIG, TEST_PARAMS } from "@/sim/__tests__/helpers";
 import { emptyEpi } from "@/sim/aggregate";
 import { OutbreakEngine } from "@/sim/engine";
 import { DEFAULT_EVENTS, type EventContext, type EventMemory, evaluateEvents } from "@/sim/events";
-import { combinedModifier, HORIZON_DAYS } from "@/sim/interventions";
+import { combinedModifier, HORIZON_DAYS, vaccineProtection } from "@/sim/interventions";
 import { archiveById } from "@/sim/model/archive";
 import { PRESETS } from "@/sim/presets";
 import { patchRt } from "@/sim/rt";
@@ -164,12 +164,25 @@ describe("vaccine arc behaviour", () => {
       params: { ...TEST_PARAMS, vaccineEfficacy: 0 },
     };
     const state = { ...emptyEpi(), s: 500_000, i: [1_000, 0, 0] };
-    const before = patchRt(state, 1_000_000, config.params, combinedModifier(config, 10));
+    // Rt now carries the vaccine's protection on the default channel.
+    const before = patchRt(
+      state,
+      1_000_000,
+      config.params,
+      combinedModifier(config, 10),
+      vaccineProtection(config, 10),
+    );
     const afterConfig = {
       ...config,
       params: { ...config.params, vaccineEfficacy: efficacy },
     };
-    const after = patchRt(state, 1_000_000, afterConfig.params, combinedModifier(afterConfig, 10));
+    const after = patchRt(
+      state,
+      1_000_000,
+      afterConfig.params,
+      combinedModifier(afterConfig, 10),
+      vaccineProtection(afterConfig, 10),
+    );
     expect(after).toBeLessThan(before);
     expect(after / before).toBeCloseTo(1 - 0.35 * efficacy, 10);
   });

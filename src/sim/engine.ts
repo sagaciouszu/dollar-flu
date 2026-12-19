@@ -128,6 +128,7 @@ export class OutbreakEngine {
           this.tree.nodes.get(id)?.population ?? 1,
           this.config.params,
           combinedModifier(runConfig, day),
+          vaccineProtection(runConfig, day),
         ),
       // Active entries only: an expired campaign must not count as present
       // for detectors (misinformation, vaccine shock, protest-unrest).

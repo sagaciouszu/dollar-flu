@@ -59,14 +59,14 @@ it("credits a vaccine to protection, not contacts, in the susceptibility channel
     params: { ...PRESETS.canon.params, vaccineEfficacy: 0.45 },
     interventions: [{ kind: "massVax" as const, startDay: 0, strength: 1 }],
   };
-  // Contact channel (the default): the vaccine cuts contacts, as today.
-  expect(combinedModifier(base, 10)).toBeCloseTo(1 - 0.35 * 0.45, 6);
-  expect(vaccineProtection(base, 10)).toBe(0);
-  // Susceptibility channel: the same campaign protects people instead, and
-  // the protection is NOT inside the bundle cap.
-  const channeled = { ...base, vaccineChannel: "susceptibility" as const };
-  expect(combinedModifier(channeled, 10)).toBe(1);
-  expect(vaccineProtection(channeled, 10)).toBeCloseTo(0.35 * 0.45, 6);
+  // Contact channel (now opt-in): the vaccine cuts contacts, as it used to.
+  const contact = { ...base, vaccineChannel: "contact" as const };
+  expect(combinedModifier(contact, 10)).toBeCloseTo(1 - 0.35 * 0.45, 6);
+  expect(vaccineProtection(contact, 10)).toBe(0);
+  // The default susceptibility channel: the same campaign protects people
+  // instead, and the protection is NOT inside the bundle cap.
+  expect(combinedModifier(base, 10)).toBe(1);
+  expect(vaccineProtection(base, 10)).toBeCloseTo(0.35 * 0.45, 6);
 });
 
 it("trust scales adherence", () => {

@@ -27,7 +27,12 @@ describe("one-way doors", () => {
 
   it("each applies exactly the contact effect its measure defines, never a hidden one", () => {
     for (const door of doors) {
-      const base = { ...PRESETS.extrapolated, interventions: [] };
+      // The contact channel: this test pins each measure's contact effect.
+      const base = {
+        ...PRESETS.extrapolated,
+        interventions: [],
+        vaccineChannel: "contact" as const,
+      };
       expect(combinedModifier(base, 10)).toBe(1);
       const applied = applyIntervention(
         base,

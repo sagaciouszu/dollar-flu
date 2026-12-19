@@ -103,11 +103,18 @@ function entryAdherence(config: RunConfig, day: number, entry: Intervention): nu
  * inside combinedModifier (and under the bundle cap) as it always was.
  * A/B measured: docs/research/design-iteration-numbers.md.
  */
-export function vaccineProtection(config: RunConfig, day: number): number {
-  if (config.vaccineChannel !== "susceptibility") return 0;
+export function vaccineProtection(
+  config: RunConfig,
+  day: number,
+  exclude?: InterventionKind,
+): number {
+  // Susceptibility is the default: a vaccine that only ever eats into the NPI
+  // bundle cap is worth nothing at the cap (measured A/B). "contact" stays
+  // selectable for comparison.
+  if (config.vaccineChannel === "contact") return 0;
   let remaining = 1;
   for (const entry of activeInterventions(config, day)) {
-    if (!VACCINE_KINDS.has(entry.kind)) continue;
+    if (!VACCINE_KINDS.has(entry.kind) || entry.kind === exclude) continue;
     const strength = Math.max(0, Math.min(1, entry.strength));
     remaining *=
       1 -
@@ -129,7 +136,7 @@ export function combinedModifier(
     if (entry.kind === exclude) continue;
     // On the susceptibility channel the vaccine protects people, not contacts:
     // it leaves the bundle so the 0.78 cap cannot swallow it.
-    if (config.vaccineChannel === "susceptibility" && VACCINE_KINDS.has(entry.kind)) continue;
+    if (config.vaccineChannel !== "contact" && VACCINE_KINDS.has(entry.kind)) continue;
     const rawStrength = Math.max(0, Math.min(1, entry.strength));
     const vaccineScale = VACCINE_KINDS.has(entry.kind)
       ? clampVaccineEfficacy(config.params.vaccineEfficacy)

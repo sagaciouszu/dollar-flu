@@ -222,10 +222,10 @@ export interface RunConfig {
   cashRouteMultiplier?: number;
   adherenceDecay?: boolean;
   /**
-   * Where a vaccine's efficacy is credited. "contact" (default) scales the
-   * vaccine kinds' contact modifier, inside the bundle cap; "susceptibility"
-   * removes vaccine kinds from the bundle and protects individuals instead.
-   * A prototype option - not part of a share code.
+   * Where a vaccine's efficacy is credited. "susceptibility" (default)
+   * removes vaccine kinds from the bundle and protects individuals instead;
+   * "contact" scales their contact modifier inside the bundle cap, kept for
+   * comparison. Not part of a share code.
    */
   vaccineChannel?: "contact" | "susceptibility";
   story?: StoryId;

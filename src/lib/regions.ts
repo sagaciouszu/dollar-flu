@@ -200,6 +200,7 @@ export function regionRows(
   epiFor: (id: PatchId) => PatchEpi,
   params: DiseaseParams,
   contactModifier = 1,
+  protection = 0,
 ): RegionRow[] {
   return ids
     .map((id) => {
@@ -212,7 +213,7 @@ export function regionRows(
         name: tree.nodes.get(id)?.name ?? id,
         population,
         active: activeOf(state),
-        rt: patchRt(state, population, params, contactModifier),
+        rt: patchRt(state, population, params, contactModifier, protection),
         hospitalized: state.h,
         capacity,
         hospitalLoad: capacity > 0 ? state.h / capacity : 0,

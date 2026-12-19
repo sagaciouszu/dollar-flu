@@ -10,6 +10,8 @@ import {
   initialDarkZone,
 } from "@/lib/dark-zone";
 import { cn } from "@/lib/utils";
+import { combinedModifier, vaccineProtection } from "@/sim/interventions";
+import { PRESETS } from "@/sim/presets";
 
 const W = 320;
 const H = 180;
@@ -342,6 +344,65 @@ function DarkZoneSpike() {
   );
 }
 
+/**
+ * The vaccine channel, side by side with the real functions: the same campaign
+ * read as a contact measure (legacy) and as individual protection (default).
+ */
+function VaccineChannelAB() {
+  const sample = (channel: "contact" | "susceptibility") => ({
+    ...PRESETS.canon,
+    adherenceDecay: false,
+    params: { ...PRESETS.canon.params, vaccineEfficacy: 0.45 },
+    interventions: [{ kind: "massVax" as const, startDay: 0, strength: 1 }],
+    vaccineChannel: channel,
+  });
+  const read = (channel: "contact" | "susceptibility") => {
+    const config = sample(channel);
+    const contact = combinedModifier(config, 10);
+    const protection = vaccineProtection(config, 10);
+    return (
+      <div className="flex flex-col gap-1 border border-border p-2 font-data text-xs">
+        <span className="hud-meta hud-meta-sub">{channel.toUpperCase()}</span>
+        <span>CONTACT MODIFIER {contact.toFixed(3)}</span>
+        <span>PROTECTED SHARE {(protection * 100).toFixed(1)}%</span>
+        <span>EFFECTIVE {(contact * (1 - protection)).toFixed(3)}</span>
+      </div>
+    );
+  };
+  return (
+    <Pair
+      id="vaccine"
+      title="Vaccine channel: contact or susceptibility?"
+      question="The same massVax campaign (strength 1, efficacy 0.45) read through the two channels with the real functions. Susceptibility is the default since 2026-12-19; contact stays selectable."
+      a={read("contact")}
+      b={read("susceptibility")}
+      rows={[
+        [
+          "Model truth",
+          "A vaccine treated as a contact measure",
+          "Protects people, as a vaccine does",
+          "B",
+        ],
+        ["Value at the bundle cap", "Swallowed (measured: zero)", "Kept outside the cap", "B"],
+        [
+          "Rt legibility",
+          "Moves Rt through the modifier",
+          "Moves Rt through protection (readout updated)",
+          "-",
+        ],
+        [
+          "Comprehension",
+          "Simple: fewer contacts",
+          "Matches the briefing's bed/susceptibility language",
+          "B",
+        ],
+        ["SHD feel", "Terse", "Terse", "-"],
+      ]}
+      verdict="B is the default (contact remains selectable in the run config and here). The measured A/B: under a full bundle, contact gave the vaccine zero extra protection; susceptibility gave ~30% fewer deaths."
+    />
+  );
+}
+
 /** The codex: counts only, or a classified index with sealed rows. */
 function CodexAB() {
   const chapters = [
@@ -584,6 +645,8 @@ export function DesignLab() {
       <PrimitiveAB />
 
       <DarkZoneSpike />
+
+      <VaccineChannelAB />
 
       <CodexAB />
 

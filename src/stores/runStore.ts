@@ -39,7 +39,12 @@ import { surgedCapacityPer100k, surgeOf } from "@/sim/capacity";
 import { directiveById, directiveCost, severityForDirective } from "@/sim/directives";
 import { OutbreakEngine } from "@/sim/engine";
 import { History } from "@/sim/history";
-import { activeKinds, HORIZON_DAYS } from "@/sim/interventions";
+import {
+  activeKinds,
+  combinedModifier,
+  HORIZON_DAYS,
+  vaccineProtection,
+} from "@/sim/interventions";
 import { type Cast, createCast } from "@/sim/model/cast";
 import { cashPressure, cashRelieved } from "@/sim/money";
 import { PRESETS, type PresetId } from "@/sim/presets";
@@ -394,8 +399,15 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         capacityPer100k === config.params.capacityPer100k
           ? config.params
           : { ...config.params, capacityPer100k };
-      const current = snapshot ? kpis(snapshot, "WORLD", params) : null;
-      const before = previous ? kpis(previous, "WORLD", params) : null;
+      const contactModifier = combinedModifier(
+        { ...config, interventions: get().config.interventions },
+        day,
+      );
+      const protection = vaccineProtection(config, day);
+      const current = snapshot
+        ? kpis(snapshot, "WORLD", params, contactModifier, protection)
+        : null;
+      const before = previous ? kpis(previous, "WORLD", params, contactModifier, protection) : null;
       const trustGovernment = resolveTrust(config, "contact");
       const strain = config.strain ?? 0;
       const deaths = current?.deaths ?? 0;

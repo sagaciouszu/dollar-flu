@@ -95,9 +95,8 @@ fires while the response still has room. [E]
 Under a full bundle the contact-channel vaccine is worth exactly nothing - its row is identical to
 no vaccine - because the 0.78 bundle cap has already been spent. The susceptibility channel keeps a
 real ~30% of the remaining deaths on the table. Both channels are real code: `RunConfig.vaccineChannel`
-defaults to "contact", and the susceptibility path protects individuals in `stepPatch`. Caveat: the Rt
-readout does not include the protection, so switching the default needs the readout updated in the same
-change. [E]
+now defaults to "susceptibility" (product call, 2026-12-19), "contact" stays selectable, and the Rt
+readout includes the protection everywhere in the same change. [E]
 
 ## 3. Dark Zone: system or set piece (text prototype)
 

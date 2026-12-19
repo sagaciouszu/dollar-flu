@@ -28,7 +28,7 @@ Living ledger. One line per task, rulings recorded as they are made.
   Task 13: complete (breakpoint ladder consolidated and documented; width sweep guard)
   Task 9: partial (canon cash multiplier 400 decided from the dial measurement; run threshold parked)
   Task 6 (severity follow-up): Guard suppression 0.35 decided; severity reduction parked
-- Task 10: prototype complete (both channels real, numbers recorded); default switch parked with a recommendation
+- Task 10: complete (susceptibility is the default, Rt readout updated; contact selectable; cash threshold kept at 0.8 by call)
   Task 11: spike complete (pure model + lab panel); run wiring parked
 - Task 11: text prototype complete (gate books); implementation parked
 - Task 12: lab A/B complete (native select wins 4/6 for settings; no swap yet)

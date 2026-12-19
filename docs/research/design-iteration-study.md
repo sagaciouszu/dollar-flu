@@ -161,6 +161,12 @@ balance sweep]. The agencies also act without the player (`src/lib/auto-response
     breakpoints across the stylesheets (still open). [E]
 14. **The promise ledger mixes what is owed with what might be owed** - before an order is selected it
     previews the first option's follow-ups as "On sign" (`PromiseLedger.tsx`). [E]
+15. **The headline Rt instrument ignored every measure.** `kpis(snapshot, "WORLD", params)` was called
+    without the contact modifier in the instruments, the goals and the store, so the Rt on the board was
+    R0 x S/N while the telegraph priced the modified Rt - two different Rt values on one screen, and the
+    "Rt at or below 0.7 is containment" objective unreadable. Fixed in batch 9: Rt now carries the same
+    contact modifier and vaccine protection everywhere, and the vaccine defaults to the susceptibility
+    channel. [E]
 
 ## 4. System by system
 
@@ -509,7 +515,10 @@ growing until it is.
 "contact", so nothing changed by default) and were measured on the same canon seed and bundle: the
 contact channel's vaccine row is identical to no vaccine (56 active, 69 deaths at D120), while the
 susceptibility channel gives 37 active and 49 deaths. The cap was swallowing the vaccine entirely.
-Switching the default needs the Rt readout to include the protection in the same change - parked.
+Decision (batch 9): susceptibility is now the default (`RunConfig.vaccineChannel` undefined), with the
+Rt readout updated in the same change (the instruments, goals, store, telegraph, engine and attribution
+all include the protection); "contact" stays selectable for comparison and is exposed in the Design Lab
+with both channels' live numbers.
 
 ### 4.12 Severity
 

@@ -4,7 +4,7 @@ import { TEST_CONFIG, TEST_PARAMS } from "@/sim/__tests__/helpers";
 import { emptyEpi } from "@/sim/aggregate";
 import { stepPatch } from "@/sim/disease";
 import { OutbreakEngine } from "@/sim/engine";
-import { clampVaccineEfficacy, combinedModifier } from "@/sim/interventions";
+import { clampVaccineEfficacy, combinedModifier, vaccineProtection } from "@/sim/interventions";
 import { PRESETS } from "@/sim/presets";
 import { buildPatchTree } from "@/sim/tree";
 import type { PatchEpi, RunConfig } from "@/sim/types";
@@ -139,8 +139,16 @@ describe("vaccineEfficacy", () => {
   ): RunConfig => ({
     ...TEST_CONFIG,
     adherenceDecay: false,
+    // These cases pin the contact-channel arithmetic, which stays selectable.
+    vaccineChannel: "contact",
     interventions: [{ kind, startDay: 0, strength: 1 }],
     params: vaccineEfficacy === undefined ? TEST_PARAMS : { ...TEST_PARAMS, vaccineEfficacy },
+  });
+
+  it("credits the same efficacy to protection on the default channel", () => {
+    const config = { ...withVax("massVax", 0.5), vaccineChannel: undefined };
+    expect(vaccineProtection(config, 10)).toBeCloseTo(0.35 * 0.5, 10);
+    expect(combinedModifier(config, 10)).toBe(1);
   });
 
   it("scales massVax and ringVax in combinedModifier", () => {

@@ -54,14 +54,19 @@ what the prototype taught. Nine commits on `design/iteration-dec19`, each behind
 - Strain readout: shows "100+" past the ceiling instead of a meaningless running total.
 - Guard suppression in the unrest score: 0.25 -> 0.35 - more truthful, though it does not yet flip the
   Guard's verdict.
+- The vaccine now rides its own susceptibility channel by default (measured: the contact channel gave it
+  zero extra protection under a full bundle), and the Rt readout - which had been ignoring every active
+  measure - now includes both the measures and the protection. Contact stays selectable for comparison.
+- The cash "run" threshold stays at 0.8: the sweep shows the regime is narrative only, so it is not worth
+  a balance change without your word.
 
 ## Parked for you (options in the plan ledger)
 
-- Cash route: whether to lower the run threshold - the sweep fires it at D109 for 0.72, D103 for 0.70, D90 for 0.65, never at 0.8. The regime changes events and the readout, not the epidemic.
+- Cash route: the threshold stays 0.8 for now; the sweep (D109 at 0.72, D103 at 0.70, D90 at 0.65) is there if you want the regime to fire later.
 - Strain: clamp at 100, normalise the display, or re-scale the thresholds.
 - Guard deployment: lower its severity, or accept that repression is a trap and say so in the fiction
   (the unrest weight was already raised once).
-- Vaccine: both channels are now real code and measured - under a full bundle the contact channel gives the vaccine zero extra protection, the susceptibility channel gives ~30% fewer deaths. Recommendation: switch, but update the Rt readout in the same change.
+
 - Dark Zone: the gate books are now spiked as real code (pure model + working lab panel); decide whether to wire them into the run or keep the zone a named cordon.
 - Codex shelf: whether sealed chapters may be named at all.
 - Share-code scripted beats: keep the permissive day cap or tighten it to the 365-day horizon.
