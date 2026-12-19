@@ -88,11 +88,5 @@ export function formatStat(n: number): string {
   return String(Math.trunc(n * 100) / 100);
 }
 
-export function formatCompact(n: number): string {
-  const abs = Math.abs(n);
-  const trunc = (value: number) => (Math.floor(value * 10) / 10).toString();
-  if (abs >= 1e9) return `${trunc(n / 1e9)}B`;
-  if (abs >= 1e6) return `${trunc(n / 1e6)}M`;
-  if (abs >= 1e3) return `${trunc(n / 1e3)}K`;
-  return `${Math.round(n)}`;
-}
+// The sim owns the one implementation; this is its terminal name.
+export { compact as formatCompact } from "@/sim/format";

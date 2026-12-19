@@ -637,9 +637,12 @@ small caps matter. [I; cf. dashboard research: hierarchy must follow attention a
   for pivotal traffic, so the desk's vocabulary would have printed "PRIORITY · PRIORITY". [E]
 - The same quantity could read differently in two places. Found and fixed in batch 10: the instrument
   line printed fractional people ("Active 20.82") while the wire, borough counts and verdict round to
-  whole people. Still open: the compact number formatter exists twice - `compact` in
-  `src/sim/events/runtime.ts` and `formatCompact` in `src/lib/series.ts` - identical output today,
-  free to drift tomorrow. [E]
+  whole people. Also closed in batch 12: the compact number formatter existed twice - `compact` in
+  the sim's event runtime and `formatCompact` in `lib/series` - so it now lives once in
+  `src/sim/format.ts` and the lib re-exports it (a test asserts they are the same function, not two
+  that agree). The unused `isac`/`worst` derivation in `useSystems` was removed: the strip groups
+  every cell, and announcements belong to the arrival region and the condition readout, one per
+  change. [E]
 - The watch instrument (no file open) shows goals and Rt, while the instruments above already show Rt;
   the dock's default state repeats the field. [E]
 

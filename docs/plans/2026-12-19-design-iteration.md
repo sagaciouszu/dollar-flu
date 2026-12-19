@@ -411,4 +411,10 @@
     is a diamond so it cannot be confused with info.
   - Still open: `useSystems().isac` and `.worst` are derived and never consumed; the duplicate
     compact formatter remains.
+- **Batch 12** - the same-value class closed:
+  - One compact formatter: `src/sim/format.ts`, re-exported by the event runtime and by
+    `lib/series`; a test asserts the two names are the same function.
+  - `useSystems().isac`/`.worst` removed rather than consumed: the strip groups every cell and the
+    one-live-region-per-change rule gives announcements to the arrival region and the condition
+    readout.
 - **Re-ranked next:** the final compile pass; then the remaining parked items need product input.

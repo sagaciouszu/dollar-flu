@@ -80,6 +80,9 @@ what the prototype taught. Nine commits on `design/iteration-dec19`, each behind
 
 ## What did not change, and why
 
+One compact number formatter now serves the simulation's prose and the terminal's tables, and the
+systems strip no longer derives an announcement line nothing reads.
+
 React, Vite, Tailwind, Base UI, Vitest, Playwright stay: the game is dense terminal UI and decisions;
 the primitive A/B found native select competitive for short settings lists but not worth a churn of the
 SHD popup. No new dependencies were added.

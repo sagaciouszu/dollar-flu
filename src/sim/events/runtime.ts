@@ -260,12 +260,9 @@ export function evaluateEvents(
   return out;
 }
 
-export const compact = (n: number): string => {
-  if (n >= 1e9) return `${Math.floor((n / 1e9) * 10) / 10}B`;
-  if (n >= 1e6) return `${Math.floor((n / 1e6) * 10) / 10}M`;
-  if (n >= 1e3) return `${Math.floor((n / 1e3) * 10) / 10}K`;
-  return `${Math.round(n)}`;
-};
+// One implementation, in @/sim/format; re-exported so existing importers of
+// the runtime keep working.
+export { compact } from "@/sim/format";
 
 const populationOf = (ctx: EventContext, id: PatchId): number =>
   ctx.tree.nodes.get(id)?.population ?? 0;

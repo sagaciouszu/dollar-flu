@@ -16,11 +16,13 @@ export interface SystemCell {
 }
 
 /**
- * One real state per system the desk reads, and the single ISAC line that
- * names the worst state on the wall. The utilities come from their own
- * reading; the outbreak systems come from the situation readout.
+ * One real state per system the desk reads. The utilities come from their own
+ * reading; the outbreak systems come from the situation readout. The strip
+ * groups every cell, so no "worst" or announcement line is derived here - the
+ * condition readout and the arrival announcer own their announcements (one
+ * live region per change, per the SHD interface rules).
  */
-export function useSystems(): { cells: SystemCell[]; isac: string; worst: SystemCell } {
+export function useSystems(): { cells: SystemCell[] } {
   const {
     rt,
     hospitalLoad,
@@ -125,18 +127,5 @@ export function useSystems(): { cells: SystemCell[]; isac: string; worst: System
               : 1,
     });
   }
-
-  const worst =
-    cells.find((cell) => cell.state === "order") ??
-    cells.find((cell) => cell.state === "watch") ??
-    cells[0];
-  const orderCount = cells.filter((cell) => cell.state === "order").length;
-  const watchCount = cells.filter((cell) => cell.state === "watch").length;
-  const isac =
-    orderCount > 0
-      ? `${orderCount} AT ORDER${watchCount > 0 ? ` · ${watchCount} ON WATCH` : ""}`
-      : watchCount > 0
-        ? `${watchCount} ON WATCH`
-        : "";
-  return { cells, isac, worst };
+  return { cells };
 }
