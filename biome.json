@@ -9,8 +9,7 @@
       "!!.research",
       "!!test-results",
       "!**/*.css",
-      "!src/data/nyc-boroughs.json",
-      "!src/data/nyc-basemap.json"
+      "!src/data/nyc-boroughs.json"
     ]
   },
   "formatter": {

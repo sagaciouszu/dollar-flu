@@ -39,6 +39,12 @@ This document tracks the status of every tracked file in the Dollar Flu reposito
 
 All 125+ components verified imported and used. See `src/components/` for full listing.
 
+| File                                                 | Status      | Notes                                                                                                    |
+| ---------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------- |
+| `src/components/command/DayReport.tsx`               | **REMOVED** | Was dead — `DayReport` function only self-referenced, `DayBeat` only used by test; replaced by WireStrip |
+| `src/components/command/SystemCallout.tsx`           | **REMOVED** | Was dead — only imported by DayReport.tsx; callout display superseded by WireStrip                       |
+| `src/components/command/__tests__/day-beat.test.tsx` | **REMOVED** | Test for dead DayBeat component                                                                          |
+
 ---
 
 ## LIBRARY FILES
@@ -52,13 +58,13 @@ All 125+ components verified imported and used. See `src/components/` for full l
 
 ## STORE FILES
 
-| File                        | Status     | Notes                                                |
-| --------------------------- | ---------- | ---------------------------------------------------- |
-| `src/store/sandbox.ts`      | refactored | Thin facade that re-exports from `@/stores/runStore` |
-| `src/stores/runStore.ts`    | complete   | Full run state + run hooks (1190 loc)                |
-| `src/stores/uiStore.ts`     | complete   | UI flags + Speed/RailTab types (24 loc)              |
-| `src/stores/actionStore.ts` | **REMOVED** | Dead file, never imported                        |
-| `src/stores/configStore.ts` | **REMOVED** | Dead file, never imported                        |
+| File                        | Status      | Notes                                                |
+| --------------------------- | ----------- | ---------------------------------------------------- |
+| `src/store/sandbox.ts`      | refactored  | Thin facade that re-exports from `@/stores/runStore` |
+| `src/stores/runStore.ts`    | complete    | Full run state + run hooks (1190 loc)                |
+| `src/stores/uiStore.ts`     | complete    | UI flags + Speed/RailTab types (24 loc)              |
+| `src/stores/actionStore.ts` | **REMOVED** | Dead file, never imported                            |
+| `src/stores/configStore.ts` | **REMOVED** | Dead file, never imported                            |
 
 ---
 
@@ -70,7 +76,7 @@ Core simulation logic. All files verified imported and used.
 
 ## TESTS
 
-131 test files, 1056 tests total. All green.
+130 test files, 1046 tests total. All green.
 
 ---
 
@@ -116,7 +122,30 @@ _Batch 2 complete - store restructuring finished._
 
 - ✅ **TypeScript** — `bunx tsc -b` green
 - ✅ **Biome** — `bunx biome check .` green (no errors)
-- ✅ **Tests** — `bunx vitest run` — 1056 tests passed
+- ✅ **Tests** — `bunx vitest run` — 1046 tests passed
+- ✅ **Build** — `bunx vite build` green
+- ✅ **Bundle size** — 642.55 kB gzip, within 660 kB budget
+- ✅ **Playwright** — `bunx playwright test` — 33 tests passed
+
+---
+
+## 8. COMPLETED WORK (Batch 4 - Component Cleanup)
+
+### Removals
+
+- `src/components/command/DayReport.tsx` - **REMOVED** - Dead file. Contains `DayReport` (self-referenced) and `DayBeat` (only used by test). Visual beat callout replaced by WireStrip in refactor.
+- `src/components/command/SystemCallout.tsx` - **REMOVED** - Dead file. Only imported by DayReport.tsx. ISAC callout visual component superseded by WireStrip.
+- `src/components/command/__tests__/day-beat.test.tsx` - **REMOVED** - Test file for dead DayBeat component.
+
+### Notes
+
+The `lastCallout` store state remains active (used by `useAudioEffects.ts` for audio feedback on condition changes). Only the visual rendering of the ISAC callout was removed.
+
+### Gate Status (Batch 4)
+
+- ✅ **TypeScript** — `bunx tsc -b` green
+- ✅ **Biome** — no new errors (pre-existing style warnings in e2e/a11y.spec.ts unrelated to this batch)
+- ✅ **Tests** — `bunx vitest run` — 120 tests passed (1046 total, removed 10 day-beat tests)
 - ✅ **Build** — `bunx vite build` green
 - ✅ **Bundle size** — 642.55 kB gzip, within 660 kB budget
 - ✅ **Playwright** — `bunx playwright test` — 33 tests passed
