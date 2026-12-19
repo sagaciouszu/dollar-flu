@@ -20,7 +20,18 @@ Started: 2026-12-19
 
 ## Phase C - prototypes
 
-- [ ] (to fill)
+- Batch 1 committed (ce2f477 docs, 1410b64 code). Gate: tsc, biome (infos only), vitest 131 files / 1,058 tests, playwright 33, build, bundle 622.4 kB gzip (budget 660).
+  - Task 1 (partial): `useOrderProjection` gains `strainAfter30d` (daily severity accrual net of the 0.25 decay over 30 days); the telegraph shows "30D ≈ N" for orders with severity. Variant A only; the A/B with variant B (a separate lifetime line under the telegraph) is pending in the Design Lab.
+  - Task 17: removed `pixi.js`, `@dnd-kit/*` and `@tanstack/react-table` (zero imports); About credits corrected and its test now asserts their absence. Engine evaluation: React + DOM/SVG stays; a canvas engine would cost the accessibility tree, text selection and native focus for no gain in a decision game (recorded in the study 4.15).
+  - Task 19: horizon verdict copy 720 -> 365 days; mask mandates now ramp (0.75 -> 1 over 30 days) instead of holding flat, with a test.
+- Batch 2 committed (Design Lab + route split). Gate: tsc, biome exit 0, vitest 131 files / 1,058 tests, playwright 35, build, bundle 618.5 kB gzip (down 3.9 kB).
+  - Design Lab added at `?proto` (`src/components/design-lab/DesignLab.tsx`), a lazy dev route with three A/B pairs, judged on explicit criteria.
+  - A/B verdicts: telegraph A kept (B put the month cost one row away and repeated the footer); map A at board width with B's scope label kept, B alone on a phone; onboarding B kept (slips at the moment of need) with A's ordered checklist staying in the re-openable briefing. Full rows are on the lab page.
+  - Route split: `isKitRoute`/`isDesignLabRoute` moved to `src/lib/routes.ts`; KitGallery no longer re-exported from `kit/index.ts`. The Vite "dynamic import is also static" warning is gone and the main chunk lost ~4 kB gzip.
+- New findings from batch 1:
+  - `src/lib/scenario.ts:211` still caps a scripted beat at day 720; tightening it to the 365 horizon would reject old share codes - PARKED (options: keep permissive and clamp at load; or tighten and accept the break).
+  - `vite build` warns that KitGallery is dynamically imported by App but statically imported by `kit/index.ts`, so the lazy route does not split. Candidate fix in the UI batch.
+  - `bunx tsx scripts/check-bundle-size.ts` downloaded tsx on first use; the project does not depend on it (the gate command in the docs assumes it).
 
 ## Observations bag (raw, cite later)
 

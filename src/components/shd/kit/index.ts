@@ -13,7 +13,6 @@ export { GraphFrame } from "./GraphFrame";
 export { HOLD_TO_CONFIRM_MS, HoldButton } from "./HoldButton";
 export { HudOverlay } from "./HudOverlay";
 export { Keycap, KeycapBar } from "./Keycap";
-export { isKitRoute, KitGallery } from "./KitGallery";
 export { MapInstrument } from "./MapInstrument";
 export { Prose } from "./Prose";
 export { SectionHeader } from "./SectionHeader";

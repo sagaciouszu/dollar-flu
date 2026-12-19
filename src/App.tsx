@@ -32,12 +32,19 @@ import { SituationField } from "@/components/period/SituationField";
 import { WatchInstrument } from "@/components/period/WatchInstrument";
 import { WireStrip } from "@/components/period/WireStrip";
 import { ControlsDialog } from "@/components/sandbox/ControlsDialog";
-import { HudOverlay, isKitRoute } from "@/components/shd/kit";
+import { HudOverlay } from "@/components/shd/kit";
+import { isDesignLabRoute, isKitRoute } from "@/lib/routes";
 
 // The kit gallery is a design route (?kit), not part of the game: load it only
 // when that route is opened.
 const KitGallery = lazy(() =>
   import("@/components/shd/kit/KitGallery").then((module) => ({ default: module.KitGallery })),
+);
+
+// The design lab is a dev route (?proto) for side-by-side A/B variants: load it
+// only when that route is opened.
+const DesignLab = lazy(() =>
+  import("@/components/design-lab/DesignLab").then((module) => ({ default: module.DesignLab })),
 );
 
 import { Toaster } from "@/components/ui/sonner";
@@ -345,6 +352,15 @@ function AppShell() {
 }
 
 export default function App() {
+  if (typeof window !== "undefined" && isDesignLabRoute(window.location.search)) {
+    return (
+      <CommandErrorBoundary>
+        <Suspense fallback={null}>
+          <DesignLab />
+        </Suspense>
+      </CommandErrorBoundary>
+    );
+  }
   if (typeof window !== "undefined" && isKitRoute(window.location.search)) {
     return (
       <CommandErrorBoundary>
