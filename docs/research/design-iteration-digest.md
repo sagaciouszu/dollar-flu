@@ -42,6 +42,9 @@ what the prototype taught. Nine commits on `design/iteration-dec19`, each behind
 - The map now draws what you are reading: the world, the US, or the boroughs.
 - Case counts read as whole people everywhere - the instrument line had been the one place printing
   fractions.
+- Severity is one language everywhere (the feed and the file had different words and two different
+  success marks), and the dim meta type now meets contrast at its recipe, not just where the a11y test
+  happened to look.
 - Mask mandates start imperfect and reach full adherence in a month instead of never changing.
 
 ## What the numbers say (docs/research/design-iteration-numbers.md)

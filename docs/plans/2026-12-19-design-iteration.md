@@ -402,4 +402,13 @@
   - Same-value-two-places hunt: the instrument line printed fractional people ("Active 20.82") while
     every other surface rounds - fixed with a test. The duplicate compact formatter (runtime vs series)
     is recorded, not churned.
+- **Batch 11** - the same-value class, fixed at the source:
+  - Contrast: `.hud-meta` 0.72 -> 0.85 and `.hud-meta-sub` 0.6 -> 0.75 opacity, keeping the tier
+    difference. The `?proto` lab route joined the axe gate, so an unguarded recipe use now fails CI.
+  - Severity: one map (`kit/severity.ts`) for the feed, inbox, dossier and desk file. The feed and
+    the file had been calling the same severity "WARNING" vs "Priority" and drawing success as a dot
+    vs a diamond. Plain words win ("PRIORITY" is also the pivotal-traffic flag), and the success glyph
+    is a diamond so it cannot be confused with info.
+  - Still open: `useSystems().isac` and `.worst` are derived and never consumed; the duplicate
+    compact formatter remains.
 - **Re-ranked next:** the final compile pass; then the remaining parked items need product input.

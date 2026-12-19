@@ -630,6 +630,11 @@ small caps matter. [I; cf. dashboard research: hierarchy must follow attention a
   appear in several registers: queue count in the desk line, the queue page header and the wire tally;
   trust in the instrument line, the telegraph and the briefing. Some repetition is deliberate (state
   across surfaces), but it blurs what is authoritative. [E/I]
+- Severity had two languages: the feed said INFO/WARNING/DANGER/SUCCESS with a dot for both info
+  and success, while the desk file said Information/Priority/Critical/Resolved with a diamond for
+  success (`TransmissionFeed.tsx` vs `periodChrome.ts`). Unified in batch 11 on one map
+  (`kit/severity.ts`) with distinct glyphs; the plain words win because "PRIORITY" is also the flag
+  for pivotal traffic, so the desk's vocabulary would have printed "PRIORITY · PRIORITY". [E]
 - The same quantity could read differently in two places. Found and fixed in batch 10: the instrument
   line printed fractional people ("Active 20.82") while the wire, borough counts and verdict round to
   whole people. Still open: the compact number formatter exists twice - `compact` in
@@ -766,11 +771,12 @@ and offer). [E/I] Against the skill's own checklists (Xbox GAG 101 text size, 10
 case is the weakest: 12px meta at 1080p is below the console guidance, though it meets the PC 18px rule
 only at the body sizes.
 
-Found in batch 10: the kit's `.hud-meta` recipe (muted-foreground at 0.72 opacity, 12px) computes to
-about 0.54 alpha on the default ground and fails axe's colour-contrast check; the desk's own stylesheets
-override opacity to 1 in the places the a11y gate visits, which is why the gate was green. A new slip
-using the recipe unguarded failed immediately (fixed locally with full-strength ink). The systemic fix -
-raising the recipe or its overrides - is a design-system decision, parked.
+Found in batch 10 and fixed at the recipe in batch 11: `.hud-meta` (muted-foreground at 0.72 opacity,
+12px) and `.hud-meta-sub` (0.6) computed under the 4.5:1 floor on the default ground; the desk's own
+stylesheets override opacity to 1 in the places the a11y gate visits, which is why the gate was green
+while the kit recipe was not. Raised to 0.85 and 0.75 (effective ~0.64 and ~0.56), which keeps the tier
+difference by opacity and tracking, and the `?proto` lab route is now in the axe gate so an unguarded
+recipe use fails in CI.
 
 #### Motion
 

@@ -31,7 +31,7 @@ it("lists a pin per filed event and opens its file on click", async () => {
   });
   render(<PinStrip />);
   // The meta reads in the app's words, not the raw token.
-  expect(screen.getByRole("button", { name: /T triage.*Information/i })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /T triage.*INFO/i })).toBeInTheDocument();
   await userEvent.click(screen.getByRole("button", { name: /T triage/i }));
   expect(useSandbox.getState().dossierEvent).toBe("triage");
   expect(useSandbox.getState().selectedPatch).toBe("US-NY-NYC-MN");

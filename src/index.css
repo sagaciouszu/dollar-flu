@@ -489,7 +489,10 @@
   text-transform: uppercase;
   letter-spacing: 0.14em;
   color: var(--muted-foreground);
-  opacity: 0.72;
+  /* 0.85, not 0.72: at 12px the double dim (75% muted x 72%) fell under the
+     4.5:1 floor; axe caught it on the design lab. The tier difference against
+     .hud-meta-sub is kept by the two opacities and the tracking. */
+  opacity: 0.85;
 }
 
 /* Subheadings read as headings: bold until the hierarchy gets a proper pass. */
@@ -500,7 +503,7 @@ h3 {
 /* Secondary meta: subheadings, column headers and key strips sit under a group heading. */
 .hud-meta-sub {
   color: var(--muted-foreground);
-  opacity: 0.6;
+  opacity: 0.75;
   letter-spacing: 0.1em;
 }
 

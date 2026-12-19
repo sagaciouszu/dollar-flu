@@ -36,7 +36,8 @@ it("reads as a readout: severity word, field rows, end mark", () => {
   expect(first).toBeDefined();
   useSandbox.getState().openDossier(first?.repeatKey ?? first?.id ?? "");
   const { container } = render(<FileSheet />);
-  expect(screen.getByText(/Information|Priority|Critical/)).toBeInTheDocument();
+  // One severity language with the feed since batch 11.
+  expect(screen.getByText(/INFO|WARNING|DANGER/)).toBeInTheDocument();
   expect(container.querySelectorAll(".op-sh-fields dt").length).toBeGreaterThan(0);
   expect(screen.getByText("END OF FILE")).toBeInTheDocument();
   // The end mark closes the file: it prints after the orders annex, not before.
