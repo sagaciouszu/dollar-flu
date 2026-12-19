@@ -144,7 +144,7 @@ export function stepPatch(
     fomiteInfections = binomial(
       next.s,
       pFomite,
-      draw(ctx.seed, ctx.patch + ":cash-fomite", ctx.day, 0),
+      draw(ctx.seed, `${ctx.patch}:cash-fomite`, ctx.day, 0),
     );
     next.s -= fomiteInfections;
   }

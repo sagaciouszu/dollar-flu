@@ -59,8 +59,9 @@ import type {
   SeverityProfile,
 } from "@/sim/types";
 import type { UtilitiesReading } from "@/sim/utilities";
-import type { Speed, RailTab } from "./uiStore";
-export type { Speed, RailTab };
+import type { RailTab, Speed } from "./uiStore";
+
+export type { RailTab, Speed };
 
 export const PATCH_TREE = buildPatchTree(POPULATION_ROWS, PATCH_META);
 

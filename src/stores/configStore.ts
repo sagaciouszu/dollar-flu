@@ -5,8 +5,7 @@
 import type { RunConfig } from "@/sim/types";
 
 // Re-export ScenarioLike from runStore
-export type { ScenarioLike } from "./runStore";
-export type { SandboxState } from "./runStore";
+export type { SandboxState, ScenarioLike } from "./runStore";
 
 /**
  * Share code for an entire config.
@@ -17,7 +16,7 @@ export interface ShareCode {
   effects: ReadonlySet<string>;
 }
 
+export type { BranchDef } from "@/lib/threads";
+export type { PresetId } from "@/sim/presets";
 // Re-export config-related types
 export type { AutoResponse } from "@/sim/types";
-export type { PresetId } from "@/sim/presets";
-export type { BranchDef } from "@/lib/threads";

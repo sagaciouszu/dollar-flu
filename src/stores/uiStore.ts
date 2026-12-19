@@ -19,4 +19,4 @@ export interface UtilitiesReading {
 }
 
 // Re-export types that uiStore needs from sim/types
-export type { RunConfig, Level, PatchId } from "@/sim/types";
+export type { Level, PatchId, RunConfig } from "@/sim/types";
