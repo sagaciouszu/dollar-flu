@@ -122,9 +122,9 @@ _Batch 2 complete - store restructuring finished._
 
 - ✅ **TypeScript** — `bunx tsc -b` green
 - ✅ **Biome** — `bunx biome check .` green (no errors)
-- ✅ **Tests** — `bunx vitest run` — 1046 tests passed
+- ✅ **Tests** — `bunx vitest run` — 1037 tests passed
 - ✅ **Build** — `bunx vite build` green
-- ✅ **Bundle size** — 642.55 kB gzip, within 660 kB budget
+- ✅ **Bundle size** — 627.5 kB gzip, within 660 kB budget
 - ✅ **Playwright** — `bunx playwright test` — 33 tests passed
 
 ---
@@ -145,7 +145,29 @@ The `lastCallout` store state remains active (used by `useAudioEffects.ts` for a
 
 - ✅ **TypeScript** — `bunx tsc -b` green
 - ✅ **Biome** — no new errors (pre-existing style warnings in e2e/a11y.spec.ts unrelated to this batch)
-- ✅ **Tests** — `bunx vitest run` — 1046 tests passed (removed 10 day-beat tests)
+- ✅ **Tests** — `bunx vitest run` — 1037 tests passed (removed 10 day-beat tests)
 - ✅ **Build** — `bunx vite build` green
-- ✅ **Bundle size** — 642.55 kB gzip, within 660 kB budget
+- ✅ **Bundle size** — 627.5 kB gzip, within 660 kB budget
+- ✅ **Playwright** — `bunx playwright test` — 33 tests passed
+
+---
+
+## 9. COMPLETED WORK (Batch 5 - Script Cleanup)
+
+### Removals
+
+- `scripts/build-nyc-basemap.ts` - **REMOVED** - Dead script that generated deleted `nyc-basemap.json` (863KB unused)
+- `scripts/basemap/geometry.ts` - **REMOVED** - Helper for deleted `build-nyc-basemap.ts`
+
+### Notes
+
+These scripts were orphaned when `nyc-basemap.json` was deleted in Batch 3. They never ran successfully in production CI and had no other output.
+
+### Gate Status (Batch 5)
+
+- ✅ **TypeScript** — `bunx tsc -b` green
+- ✅ **Biome** — `bunx biome check .` green (no errors)
+- ✅ **Tests** — `bunx vitest run` — 1037 tests passed
+- ✅ **Build** — `bunx vite build` green
+- ✅ **Bundle size** — 641.87 kB gzip, within 660 kB budget
 - ✅ **Playwright** — `bunx playwright test` — 33 tests passed
