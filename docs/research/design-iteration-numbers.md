@@ -69,5 +69,41 @@ cash-free run at D120), but the "run" regime is unreachable in the canon curve -
 against a 0.8 threshold, and the deaths term saturates at 1e6 deaths. To make the run reachable, either
 the threshold moves (~0.7) or strain/trust must weigh more. [E/I]
 
+## 3. Dark Zone: system or set piece (text prototype)
+
+The question (study 4.10): the zone is a permanent cordon with 60 archive entries and no internal
+economy. Variant A gives it a minimal book; variant B keeps it a named cordon and stops growing it.
+
+**Variant A - the gate books** (state updated daily inside the zone's patch):
+
+| state           | range                  | rises                                       | falls                                               | read by                                                    |
+| --------------- | ---------------------- | ------------------------------------------- | --------------------------------------------------- | ---------------------------------------------------------- |
+| `contamination` | 0-100                  | +1 per 10k active inside per day (min +0.2) | -4 per supply spent; -3/day while a crew order runs | system strip: `DARK ZONE · CONTAMINATION 62 · GATE SEALED` |
+| `supplies`      | 0-10                   | +2 per "send supplies in"                   | -1 per extraction; -0.5/day while the gate is open  | same line                                                  |
+| `gate`          | sealed / supply / open | player orders                               | none (one-way per order)                            | same line                                                  |
+
+Travel leak by gate: sealed 0 (today's cordon), supply 5%, open 25% into the surrounding boroughs.
+Extraction decision: `pull the named out` costs 2 supplies, -3 contamination, +2 strain, rescues a
+named cast member; `hold the line` costs +3 strain and keeps the cordon at full strength.
+
+Ends: contamination 100 = the zone is lost (cordon stays, surrounding contact +20% for 30 days);
+contamination <= 20 for 10 days = stabilised (daily cordon strain halves, one archive entry).
+
+Cost: one small engine state + 3 events + one readout line (M). Variant B costs nothing.
+
+**A/B judgement**
+
+| criterion | A                                                                    | B                     | winner |
+| --------- | -------------------------------------------------------------------- | --------------------- | ------ |
+| Clarity   | a new state to learn                                                 | one order, one effect | B      |
+| Tension   | a live sub-game with a failure state                                 | static                | A      |
+| Fairness  | a second failure state the player must watch                         | predictable           | B      |
+| Cost      | M (~a day)                                                           | none                  | B      |
+| SHD feel  | the wall as jurisdiction with its own books (the synthesis's borrow) | a label               | A      |
+
+Verdict: A wins on tension and SHD feel, B on clarity, fairness and cost. Adopt A in its minimal form
+(contamination + gate + one extraction decision) but not in this session - it is a plan task with the
+state table above, and the zone's archive should stop growing until it ships.
+
 These numbers are the baseline for the redesign tasks (trust recovery, strain normalisation, cash
 and vaccine channels). They are appended to, never overwritten, when a prototype changes the model.

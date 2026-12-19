@@ -28,7 +28,13 @@ export function SituationField() {
       <div className="q-field-main">
         <InstrumentWall />
         <p className="q-readline">
-          <span className="q-cond" data-readout="condition" data-level={level}>
+          {/* Keyed by the rung: one 200ms settle per change, guarded in CSS. */}
+          <span
+            key={condition.id}
+            className="q-cond q-cond-settle"
+            data-readout="condition"
+            data-level={level}
+          >
             <ConditionGlyph level={level} />
             <span className="hud-primary">{condition.label}</span>
           </span>

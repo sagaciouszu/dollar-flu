@@ -102,21 +102,20 @@ export function CommandPalette() {
                 : `Issue · ${preview.label}`,
               detail: preview.permanent ? "standing" : "measure",
               run: () => {
+                if (!open) return;
                 if (preview.permanent) {
-                  openDossier(eventKey(open as (typeof events)[number]));
+                  openDossier(eventKey(open));
                   selectOrder(id);
                   return;
                 }
-                open && closeDossier();
-                if (open) {
-                  issueDirective(id, {
-                    eventId: open.id,
-                    level: open.level,
-                    patch: open.patch,
-                    day: open.day,
-                    deadlineDays: open.deadlineDays,
-                  });
-                }
+                closeDossier();
+                issueDirective(id, {
+                  eventId: open.id,
+                  level: open.level,
+                  patch: open.patch,
+                  day: open.day,
+                  deadlineDays: open.deadlineDays,
+                });
               },
             };
           })

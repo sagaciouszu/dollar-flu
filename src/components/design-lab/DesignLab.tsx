@@ -1,7 +1,7 @@
 import { geoMercator, geoPath } from "d3-geo";
 import type { FeatureCollection } from "geojson";
 import { useMemo, useState } from "react";
-import { BracketButton } from "@/components/shd/kit";
+import { BracketButton, ChoiceControl } from "@/components/shd/kit";
 import { nycBoroughFeatures, usFeatures, worldFeatures } from "@/data/geo";
 import { cn } from "@/lib/utils";
 
@@ -196,6 +196,70 @@ function OnboardingB() {
   );
 }
 
+const LAG_OPTIONS = [
+  { value: "14", label: "14 days" },
+  { value: "7", label: "7 days" },
+  { value: "30", label: "30 days" },
+];
+
+/** One settings control, two primitive strategies: Base UI Select vs native select. */
+function PrimitiveAB() {
+  const [baseUi, setBaseUi] = useState("14");
+  const [native, setNative] = useState("14");
+  return (
+    <Pair
+      id="primitive"
+      title="Primitive: Base UI Select or a styled native select?"
+      question="The settings rows use Base UI Select through ChoiceControl. For a short option list, does the primitive earn its place over the platform control?"
+      a={
+        <div className="flex items-center gap-3">
+          <span className="hud-meta hud-meta-sub w-24">RESPONSE LAG</span>
+          <ChoiceControl
+            value={baseUi}
+            options={LAG_OPTIONS}
+            onChange={setBaseUi}
+            aria-label="Response lag, Base UI"
+          />
+        </div>
+      }
+      b={
+        <label className="flex items-center gap-3">
+          <span className="hud-meta hud-meta-sub w-24">RESPONSE LAG</span>
+          <span className="inline-flex h-7 items-center gap-1.5 border border-border px-2 text-sm">
+            <span aria-hidden="true" className="text-muted-foreground">
+              ◂
+            </span>
+            <select
+              value={native}
+              onChange={(event) => setNative(event.target.value)}
+              aria-label="Response lag, native"
+              className="hud-value appearance-none bg-transparent text-left tabular-nums outline-none [&>option]:bg-background"
+            >
+              {LAG_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+            <span aria-hidden="true" className="text-muted-foreground">
+              ▸
+            </span>
+          </span>
+        </label>
+      }
+      rows={[
+        ["Semantics", "Base UI listbox, ARIA complete", "Native select, the reference", "B"],
+        ["Keyboard", "Menu keys, no type-ahead", "Platform conventions and type-ahead", "B"],
+        ["Styling", "Popup fully styleable", "Closed state only; the popup is the OS", "A"],
+        ["Mobile", "Custom popup must fit 320", "Native picker", "B"],
+        ["Cost", "~90 lines + primitive", "~15 lines", "B"],
+        ["SHD feel", "Square mono popup", "Platform menu once opened", "A"],
+      ]}
+      verdict="B for settings rows (four ChoiceControl usages in ComparePanel and OutbreakPanel); A where the popup must carry rich item content. The closed control can look identical, so the SHD cost is only the transient popup."
+    />
+  );
+}
+
 const CRITERIA = ["Clarity", "Tension", "Fairness", "Cost", "SHD feel"] as const;
 
 function Judgement({ rows }: { rows: Array<[string, string, string, string]> }) {
@@ -351,6 +415,8 @@ export function DesignLab() {
         ]}
         verdict="A at board width, keeping B's scope label; B alone at phone width, where a world plate is illegible."
       />
+
+      <PrimitiveAB />
 
       <Pair
         id="onboarding"

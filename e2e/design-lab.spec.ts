@@ -14,7 +14,7 @@ for (const viewport of [
     await page.setViewportSize(viewport);
     await page.goto("/?proto");
     await expect(page.getByRole("heading", { name: "Design iteration A/B" })).toBeVisible();
-    for (const id of ["telegraph", "map", "onboarding"]) {
+    for (const id of ["telegraph", "map", "primitive", "onboarding"]) {
       const section = page.locator(`#${id}`);
       await expect(section).toBeVisible();
       await expect(section.getByText("VARIANT A", { exact: true })).toBeVisible();

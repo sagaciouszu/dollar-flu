@@ -15,6 +15,14 @@ Prior research is synthesised, not repeated. Where the continuity audit, the dar
 pandemic-measures reports or the prose sweep already established something, I say so and cite them.
 Agreements, disagreements and additions are marked.
 
+## Revision log
+
+- **rev 1** (start): full study of the branch.
+- **rev 2** (after batches 1-3): telegraph lifetime strain; archive chronology rule; palette and
+  ledger; balance experiments (containment vs trust, money dial).
+- **rev 3** (after batches 4-6): severity per measure (and the Guard inversion it exposed); arrival
+  live region; primitive A/B; Dark Zone text prototype; condition-settle motion.
+
 ## Method and sources
 
 Read in this session: `docs/voice-bible.md`, `docs/content-canon.md`, `docs/continuity-audit.md`,
@@ -145,10 +153,10 @@ balance sweep]. The agencies also act without the player (`src/lib/auto-response
     the 0.7 containment line. The CONTAINED ending waits for the wave to burn out. [E/I]
 12. **The command palette does not command.** Ctrl/Cmd+K searches files, archive and presets only
     (`CommandPalette.tsx`); no order, no measure, no setting can be run from it. [E]
-13. **Small but real interface defects**: the horizon verdict copy says "seven hundred and twenty days"
-    against a 365-day horizon (`RunVerdict.tsx:41`); masks declare a rising adherence curve that nothing
-    implements (`adherenceCurve: "ramp"` in `measures.ts`, never read); eleven distinct CSS breakpoints
-    across the stylesheets. [E]
+13. **Small but real interface defects**: the horizon verdict copy said "seven hundred and twenty
+    days" against a 365-day horizon (`RunVerdict.tsx:41` - fixed); masks declared a rising adherence
+    curve that nothing implemented (`adherenceCurve: "ramp"` - now implemented); eleven distinct CSS
+    breakpoints across the stylesheets (still open). [E]
 14. **The promise ledger mixes what is owed with what might be owed** - before an order is selected it
     previews the first option's follow-ups as "On sign" (`PromiseLedger.tsx`). [E]
 
@@ -468,6 +476,12 @@ naming sealed chapters (a spoiler risk). [E]
 
 **Design opportunity.** Give the zone a minimal internal economy (a gate, a contamination level, an extraction decision) or accept it as a named cordon and stop growing its archive.
 
+**Prototype result (batch 6).** The text prototype in `design-iteration-numbers.md` §3 models the gate
+books (contamination, supplies, a one-way gate, one extraction decision, two end states). A/B: A wins on
+tension and SHD feel, B on clarity, fairness and cost. Adopted in principle - contamination + gate +
+one extraction - but not built this session; it is a plan task, and the zone's archive should stop
+growing until it ships.
+
 ### 4.11 The vaccine arc
 
 **Intent.** A multi-stage narrative-mechanical arc: a failed trial, a retrial offer, a trust-branched result, a credited efficacy ceiling, a misinformation wave, distribution that ramps below the player-directed campaign, and a booster question. [E: `vaccine-arc.test.ts`, `VACCINE_ARC_CEILING`, `src/sim/events/{spine,mirror,ambient}.ts`]
@@ -721,8 +735,12 @@ archive plane and collapsibles, and every one has a `motion-reduce` counterpart 
 `BoroughPlate.tsx`, `ArchiveGraph.tsx`, `MapInstrument.tsx`). Nothing animates the numbers.
 
 **What doesn't.** The SHD feel would support a little more purposeful motion at two places - the arrival
-of a new file and the change of condition rung - and both currently rely on text change alone (plus the
-flicker). [I]
+of a new file and the change of condition rung - and both currently relied on text change alone (plus
+the flicker). [I]
+
+**Prototype result (batch 6).** The condition readout now runs one 200ms settle per rung change (the
+span is keyed by the condition id) and nothing under reduced motion - verified in `e2e/board.spec.ts`
+by computed style. The arrival bracket's one-shot flicker was already there.
 
 #### Typography and density
 
@@ -750,6 +768,12 @@ is tiring over a 365-day run. The file body uses larger prose sizes, but the fee
   (grep). They cost install time and bundle risk, not features. [E]
 - **recharts: keep for now.** Two charts (the epidemic curve and the compare panel) use it; a hand-drawn
   SVG curve could be lighter and more SHD, but that is a later optimisation, not a current problem. [I]
+
+**Primitive A/B result (batch 6).** One settings control built twice - Base UI Select vs a styled
+native `<select>` - judged in the Design Lab: native wins on semantics, keyboard conventions, mobile
+and code cost; Base UI wins on popup styling and SHD feel. Verdict: native for the four short-list
+settings usages, Base UI where the popup carries rich item content. No swap made yet; the lab proves
+it first.
 
 ### 4.16 Content and prose
 

@@ -17,6 +17,23 @@ Living ledger. One line per task, rulings recorded as they are made.
 
 (none yet)
 
+## Task status
+
+- Task 1: complete (30-day strain in the telegraph; inline variant kept)
+- Task 2: complete (severity per measure; Guard inversion found and parked)
+- Task 3: report complete (numbers doc; no constant changed yet)
+- Task 5: complete (palette runs the clock/desk and the open file's orders; standing orders only selected)
+- Task 6: complete (ledger split Owed / If you sign)
+- Task 7: a+b complete (chapter-first chronology, graph paging); c deferred (codex shelf)
+- Task 10: parked (vaccine channel)
+- Task 11: text prototype complete (gate books); implementation parked
+- Task 12: lab A/B complete (native select wins 4/6 for settings; no swap yet)
+- Task 14: verified (320px + 125% text: no overflow, dock 58%, bar in viewport)
+- Task 15: complete (one arrival live region)
+- Task 16: complete (condition settle, reduced-motion verified)
+- Task 17: complete (unused deps removed, credits fixed, engine evaluation recorded)
+- Task 19: complete (horizon copy 720->365, mask ramp)
+
 ## Parked product decisions
 
 - Whether canon is meant to be winnable by containment or collapse is the canon end (study section 6). Options: keep collapse as canon's lesson; make containment reachable with a full bundle; add a "hold the line" achievement ending. Not answered by anyone in this session.

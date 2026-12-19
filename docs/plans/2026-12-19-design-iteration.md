@@ -350,6 +350,15 @@
   a balance decision (unrest weight vs Guard severity).
 - **Task 15** - done. One polite live region announces each arrival by title and day; the next
   arrival reuses it (tested).
+- **Task 12** - done in the lab. Base UI Select vs a styled native select judged on semantics,
+  keyboard, styling, mobile, cost and SHD feel: native wins 4 of 6, Base UI wins the popup styling and
+  the SHD feel. Verdict: native for the four short-list settings usages, Base UI for rich item content.
+  No production swap yet.
+- **Task 11** - text prototype done (numbers doc §3). Gate books: contamination, supplies, one-way
+  gate, one extraction, two end states. A wins tension and SHD feel; B wins clarity, fairness, cost.
+  Adopted in principle, not built this session; parked as an implementation task.
+- **Task 16** - done. The condition readout settles 200ms once per rung change, nothing under reduced
+  motion (e2e computed-style check). Arrival already had its one-shot flicker.
 - **Task 14** - verified, no change needed. At 320x568 with text scale "larger": no page overflow
   (x or y), dock 58% of the viewport, issue bar inside the viewport (bottom 507 of 568), desk lines fit.
   The remaining phone gap is subjective type size, not a structural break.

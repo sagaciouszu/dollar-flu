@@ -191,6 +191,15 @@
 }
 .q-readline b { color: var(--op-ink2); font-weight: 400; }
 .q-cond { display: inline-flex; align-items: center; gap: 5px; }
+/* One settle when the condition rung changes (the span is keyed by it). */
+.q-cond-settle { animation: cond-settle 200ms cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes cond-settle {
+  from { opacity: 0.4; transform: translateX(-2px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .q-cond-settle { animation: none; }
+}
 .q-cond[data-level="critical"] { color: var(--op-red); }
 .q-cond[data-level="strained"] { color: var(--op-yellow); }
 .q-cond[data-level="holding"] { color: var(--op-green); }
