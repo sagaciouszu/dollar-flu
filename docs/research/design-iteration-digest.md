@@ -38,6 +38,10 @@ what the prototype taught. Nine commits on `design/iteration-dec19`, each behind
 - The promises page shows only what you actually selected; the other order's consequences stay hypothetical.
 - The archive's chronology puts documents in their own chapter; the graph keeps drawing past 60 entries.
 - A screen reader announces each new file once.
+- The first week teaches one verb at a time in the file dock (read, weigh, remember) instead of a wall.
+- The map now draws what you are reading: the world, the US, or the boroughs.
+- Case counts read as whole people everywhere - the instrument line had been the one place printing
+  fractions.
 - Mask mandates start imperfect and reach full adherence in a month instead of never changing.
 
 ## What the numbers say (docs/research/design-iteration-numbers.md)

@@ -199,6 +199,12 @@ has eight days of one-file-per-day before the game demonstrates its range.]
 **Design opportunity.** An act-0 "guided first week" that teaches the desk's own loop (read one, weigh
 one, watch one return) using the existing single-beat cadence, instead of a seven-section briefing.
 
+**Prototype result (batch 10).** Built in the game as `DeskSlip`: one teaching note at a time in the
+file dock during the opening week - READ when a file opens, WEIGH when an order ladder appears,
+REMEMBER when a promise exists - each dismissed for good into localStorage, with the briefing kept as
+the reference. The lab A/B had preferred the slips over the stepped overlay; this is that winner.
+Three component tests cover the order and the dismiss.
+
 ### 4.2 Issues and decisions
 
 **Intent.** Every decision is a file: read the page, see the price, issue or hold. Holds are priced,
@@ -469,6 +475,8 @@ naming sealed chapters (a spoiler risk). [E]
 
 **Design opportunity.** Honour the three levels: a world/US scope built from the atlas geometry already shipped, or explicitly retire the level fiction in the copy.
 
+**Prototype result (batch 10).** `ScopePlate` now renders the world, the US or the borough plate to match the level being read, from the atlas geometry already shipped, in the same hairline language; the wider plates are read-only figures, not fake buttons. The lab verdict was A at board width with B's scope label; the label is kept in the wider plates' scope line.
+
 ### 4.10 Dark zones
 
 **Intent.** The Division's signature place, translated as a permanent cordon: contacts inside halve, travel nearly stops, strain accrues daily, and it cannot be lifted. [E: `darkZone` in `measures.ts`; `directives.ts` "Seal the Dark Zone"; briefing "What stays"]
@@ -622,6 +630,11 @@ small caps matter. [I; cf. dashboard research: hierarchy must follow attention a
   appear in several registers: queue count in the desk line, the queue page header and the wire tally;
   trust in the instrument line, the telegraph and the briefing. Some repetition is deliberate (state
   across surfaces), but it blurs what is authoritative. [E/I]
+- The same quantity could read differently in two places. Found and fixed in batch 10: the instrument
+  line printed fractional people ("Active 20.82") while the wire, borough counts and verdict round to
+  whole people. Still open: the compact number formatter exists twice - `compact` in
+  `src/sim/events/runtime.ts` and `formatCompact` in `src/lib/series.ts` - identical output today,
+  free to drift tomorrow. [E]
 - The watch instrument (no file open) shows goals and Rt, while the instruments above already show Rt;
   the dock's default state repeats the field. [E]
 
@@ -752,6 +765,12 @@ could find (the arrival beat uses animation and a last-arrival key; the status r
 and offer). [E/I] Against the skill's own checklists (Xbox GAG 101 text size, 102 contrast) the text-size
 case is the weakest: 12px meta at 1080p is below the console guidance, though it meets the PC 18px rule
 only at the body sizes.
+
+Found in batch 10: the kit's `.hud-meta` recipe (muted-foreground at 0.72 opacity, 12px) computes to
+about 0.54 alpha on the default ground and fails axe's colour-contrast check; the desk's own stylesheets
+override opacity to 1 in the places the a11y gate visits, which is why the gate was green. A new slip
+using the recipe unguarded failed immediately (fixed locally with full-strength ink). The systemic fix -
+raising the recipe or its overrides - is a design-system decision, parked.
 
 #### Motion
 

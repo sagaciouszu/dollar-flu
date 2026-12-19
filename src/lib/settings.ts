@@ -87,6 +87,34 @@ export function saveBriefingSeen(): void {
   }
 }
 
+/** localStorage key for the opening-week desk slips. */
+export const SLIPS_SEEN_KEY = "dollar-flu:slips-seen";
+
+/** Which slips the player has already dismissed. A corrupt store reads empty. */
+export function loadSlipsSeen(): Set<string> {
+  if (typeof window === "undefined") return new Set();
+  try {
+    const raw = window.localStorage.getItem(SLIPS_SEEN_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(parsed)) return new Set();
+    return new Set(parsed.filter((id): id is string => typeof id === "string"));
+  } catch {
+    return new Set();
+  }
+}
+
+/** Persist one dismissed slip; storage failures only repeat the tip. */
+export function saveSlipSeen(id: string): void {
+  if (typeof window === "undefined") return;
+  try {
+    const all = loadSlipsSeen();
+    all.add(id);
+    window.localStorage.setItem(SLIPS_SEEN_KEY, JSON.stringify([...all]));
+  } catch {
+    return;
+  }
+}
+
 /** localStorage key for the sound-cue preference. */
 export const MUTED_KEY = "dollar-flu:muted";
 

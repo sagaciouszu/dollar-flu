@@ -2,10 +2,10 @@ import { useSituationReadout } from "@/components/command/ConditionInstrument";
 import { nextHorizon } from "@/lib/horizon";
 import { mapPins, newestPinByPatch, pinsByPatch } from "@/lib/map-pins";
 import { useSandbox } from "@/store/sandbox";
-import { BoroughPlate } from "./BoroughPlate";
 import { InstrumentWall } from "./InstrumentWall";
 import { ConditionGlyph, conditionLevel } from "./PeriodHead";
 import { pad3 } from "./periodChrome";
+import { ScopePlate } from "./ScopePlate";
 import { SystemsStrip } from "./SystemsStrip";
 
 /**
@@ -24,7 +24,7 @@ export function SituationField() {
   const pins = mapPins(events);
   return (
     <section className="q-field" aria-label="Situation">
-      <BoroughPlate pinCounts={pinsByPatch(pins)} pinKeys={newestPinByPatch(pins)} />
+      <ScopePlate pinCounts={pinsByPatch(pins)} pinKeys={newestPinByPatch(pins)} />
       <div className="q-field-main">
         <InstrumentWall />
         <p className="q-readline">

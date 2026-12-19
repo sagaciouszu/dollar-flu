@@ -394,4 +394,12 @@
   - Found on the way: the headline Rt instrument had been ignoring every active measure (it called
     `kpis` without the contact modifier) - fixed by the same readout change.
   - Cash threshold: kept at 0.8 by product call. The sweep stays in the numbers doc.
+- **Batch 10** - the weakest-system loop, two lab winners built:
+  - Onboarding: `DeskSlip` in the file dock - one teaching note at a time (READ, WEIGH, REMEMBER) in
+    the opening week, dismissed for good, the briefing kept as reference (3 tests).
+  - Map: `ScopePlate` draws the world, the US or the boroughs to match the level being read, from the
+    atlas geometry already shipped; the wider plates are figures, not fake buttons (1 test).
+  - Same-value-two-places hunt: the instrument line printed fractional people ("Active 20.82") while
+    every other surface rounds - fixed with a test. The duplicate compact formatter (runtime vs series)
+    is recorded, not churned.
 - **Re-ranked next:** the final compile pass; then the remaining parked items need product input.

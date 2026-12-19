@@ -49,7 +49,15 @@ export function InstrumentWall() {
       value: rt.toFixed(2),
       ghost: priced && projection.rtAfter !== null ? projection.rtAfter.toFixed(2) : null,
     },
-    { id: "active", glyph: "activeCases", label: "Active", value: formatStat(active), ghost: null },
+    // Counts are people: the engine keeps fractions, every other surface
+    // rounds them, so the instrument rounds too instead of printing 20.82.
+    {
+      id: "active",
+      glyph: "activeCases",
+      label: "Active",
+      value: formatStat(Math.round(active)),
+      ghost: null,
+    },
     {
       id: "beds",
       glyph: "beds",
@@ -62,7 +70,7 @@ export function InstrumentWall() {
       id: "deaths",
       glyph: "deaths",
       label: "Deaths",
-      value: deaths.toLocaleString("en-US"),
+      value: Math.round(deaths).toLocaleString("en-US"),
       ghost: null,
     },
     {
