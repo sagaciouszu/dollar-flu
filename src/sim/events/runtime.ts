@@ -144,7 +144,7 @@ export function evaluateEvents(
         severity: def.severity,
         stats: def.stats?.(ctx),
         nature: def.nature,
-        repeatKey: def.id + ":" + count,
+        repeatKey: `${def.id}:${count}`,
         lore: def.lore,
         topic: def.topic,
         chapter: def.chapter,

@@ -17,21 +17,21 @@ This document tracks the status of every tracked file in the Dollar Flu reposito
 
 ## ROOT FILES
 
-| File | Status | Notes |
-|------|--------|-------|
-| `package.json` | active | Main config |
-| `tsconfig.json` | active | TypeScript config |
-| `vite.config.ts` | active | Build config |
+| File             | Status | Notes             |
+| ---------------- | ------ | ----------------- |
+| `package.json`   | active | Main config       |
+| `tsconfig.json`  | active | TypeScript config |
+| `vite.config.ts` | active | Build config      |
 
 ---
 
 ## DATA FILES
 
-| File | Status | Notes |
-|------|--------|-------|
-| `src/data/interstates.json` | **REMOVED** | Was dead (not imported anywhere) |
-| `src/data/nyc-basemap.json` | parked | Built from Census TIGER geometry, needed for future map features |
-| `src/data/populations.ts` | active | Used in runStore.ts |
+| File                        | Status      | Notes                                                            |
+| --------------------------- | ----------- | ---------------------------------------------------------------- |
+| `src/data/interstates.json` | **REMOVED** | Was dead (not imported anywhere)                                 |
+| `src/data/nyc-basemap.json` | parked      | Built from Census TIGER geometry, needed for future map features |
+| `src/data/populations.ts`   | active      | Used in runStore.ts                                              |
 
 ---
 
@@ -43,22 +43,22 @@ All 125+ components verified imported and used. See `src/components/` for full l
 
 ## LIBRARY FILES
 
-| File | Status | Notes |
-|------|--------|-------|
+| File                       | Status     | Notes                                                                |
+| -------------------------- | ---------- | -------------------------------------------------------------------- |
 | `src/lib/use-telemetry.ts` | **ACTIVE** | Used in production App.tsx as React hook wrapper around telemetry.ts |
-| `src/lib/debug-log.ts` | active | Debug logging utility |
+| `src/lib/debug-log.ts`     | active     | Debug logging utility                                                |
 
 ---
 
 ## STORE FILES
 
-| File | Status | Notes |
-|------|--------|-------|
-| `src/store/sandbox.ts` | refactored | Thin facade that re-exports from `@/stores/runStore` |
-| `src/stores/runStore.ts` | complete | Full run state + run hooks (1190 loc) |
-| `src/stores/uiStore.ts` | complete | UI flags + Speed/RailTab types (24 loc) |
-| `src/stores/actionStore.ts` | complete | Game flow actions hooks (50 loc) |
-| `src/stores/configStore.ts` | complete | Config/preset types (26 loc) |
+| File                        | Status     | Notes                                                |
+| --------------------------- | ---------- | ---------------------------------------------------- |
+| `src/store/sandbox.ts`      | refactored | Thin facade that re-exports from `@/stores/runStore` |
+| `src/stores/runStore.ts`    | complete   | Full run state + run hooks (1190 loc)                |
+| `src/stores/uiStore.ts`     | complete   | UI flags + Speed/RailTab types (24 loc)              |
+| `src/stores/actionStore.ts` | complete   | Game flow actions hooks (50 loc)                     |
+| `src/stores/configStore.ts` | complete   | Config/preset types (26 loc)                         |
 
 ---
 
