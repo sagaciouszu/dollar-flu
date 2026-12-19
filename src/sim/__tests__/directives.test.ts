@@ -1,4 +1,5 @@
-import { DIRECTIVES, directiveById, directiveCost } from "@/sim/directives";
+import { DIRECTIVES, directiveById, directiveCost, severityForDirective } from "@/sim/directives";
+import { MEASURES } from "@/sim/model/measures";
 
 it("registers one complete directive per id", () => {
   for (const [key, directive] of Object.entries(DIRECTIVES)) {
@@ -9,6 +10,21 @@ it("registers one complete directive per id", () => {
     expect(directive.intervention.strength).toBeLessThanOrEqual(1);
     expect(directiveById(directive.id)).toBe(directive);
   }
+});
+
+it("prices one act the same however it is ordered", () => {
+  // The measure carries the default severity of the act; an order inherits it
+  // unless it declares its own. Two guard orders that declare nothing must not
+  // differ because one was offered by a different event.
+  for (const directive of Object.values(DIRECTIVES)) {
+    const measure = MEASURES[directive.intervention.kind];
+    const resolved = severityForDirective(directive);
+    if (directive.severity) expect(resolved).toBe(directive.severity);
+    else if (measure.severity) expect(resolved).toEqual(measure.severity);
+  }
+  expect(severityForDirective(directiveById("guard-the-cordon"))).toEqual(
+    severityForDirective(directiveById("guard-the-market")),
+  );
 });
 
 it("keeps directives agency-wide for now", () => {

@@ -246,6 +246,10 @@ runged strength ladder, adherence fatigue and a severity profile. [E: `directive
   (agency order) has R3/E1/L2/C0.6 and accrues ~60 strain over 45 days, while `guard-the-cordon` (event
   order) has no severity profile and only a one-off 7 (`directives.ts:135`, `:260`; measured in the
   decision sweep). Two orders that both put troops on the street have incomparable hidden bills. [E]
+  **Prototype result (batch 4):** severity is now inherited per measure (`severityForDirective`), and
+  the unification immediately showed Guard deployment as a pure loss in the sweep - with its real
+  strain, unrest rises (0.41 vs 0.30) instead of falling (0.12 before), because strain feeds unrest
+  more than the militarised flag suppresses it. Parked: unrest weight or Guard severity (ledger).
 - Trust costs are large relative to recovery: a canon run in the sweep falls from 28% to 8% after one
   lockdown and never recovers within the run; reassurance restores +10% per use. [E sweep]
 - 86 directives but no way to browse the catalogue: you only meet an order when an event offers it, and
@@ -493,7 +497,7 @@ naming sealed chapters (a spoiler risk). [E]
 
 **What doesn't.**
 
-- Severity is attached per directive, not per measure, so the same act has different severity through different paths (see 4.3). [E]
+- Severity was attached per directive, not per measure, so the same act had different severity through different paths (see 4.3). Fixed in batch 4; the fix exposed that repression now cannot even buy calm. [E]
 - Restriction only bites the fatigue half-life at R3+; R0-R2 have no differential cost, so a mild curfew and a mask mandate fatigue identically. [E `fatigueHalfLife`]
 - Strain's decay (0.25/day) is slower than a single day of a mid-severity order (~1/day), so permanent orders ratchet strain up with no real relief path beyond reassurance (-14) and the end of measures. [E/I]
 

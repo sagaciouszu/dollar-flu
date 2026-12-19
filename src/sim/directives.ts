@@ -1,4 +1,5 @@
 import { MODIFIER_STRENGTHS } from "@/sim/interventions";
+import { MEASURES } from "@/sim/model/measures";
 import { type TrustTarget, trustTargetForKind } from "@/sim/resources";
 import type {
   DirectiveId,
@@ -44,6 +45,14 @@ export function directiveCost(directive: Directive): DirectiveCost {
   const modifier = MODIFIER_STRENGTHS[directive.intervention.kind];
   const positive = modifier > 0 ? modifier * directive.intervention.strength : 0.2;
   return { trust: positive / 4, trustTarget, ...strain };
+}
+
+/**
+ * The severity an order actually carries: its own profile if authored,
+ * otherwise the measure's. One act, one price, whichever event offered it.
+ */
+export function severityForDirective(directive: Directive): SeverityProfile | undefined {
+  return directive.severity ?? MEASURES[directive.intervention.kind].severity;
 }
 
 export const DIRECTIVES: Record<DirectiveId, Directive> = {

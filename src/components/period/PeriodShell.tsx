@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { ArrivalAnnouncer } from "./ArrivalAnnouncer";
 
 export interface PeriodShellProps {
   /** The mast: identity, the year instrument, the advance control. */
@@ -22,6 +23,7 @@ export interface PeriodShellProps {
 export function PeriodShell({ bar, field, lines, wire, file, keys }: PeriodShellProps) {
   return (
     <div className="op-app q-desk">
+      <ArrivalAnnouncer />
       {bar}
       <main id="main" className="q-doc">
         {field}

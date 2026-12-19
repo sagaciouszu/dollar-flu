@@ -39,6 +39,10 @@ Started: 2026-12-19
   - `vite build` warns that KitGallery is dynamically imported by App but statically imported by `kit/index.ts`, so the lazy route does not split. Candidate fix in the UI batch.
   - `bunx tsx scripts/check-bundle-size.ts` downloaded tsx on first use; the project does not depend on it (the gate command in the docs assumes it).
 
+- Batch 4 committed. Gate: tsc, biome exit 0, vitest 134 files / 1,065 tests, playwright 35, build, bundle 619.1 kB gzip.
+  - Task 2 (severity unification): `MEASURES.guardDeployment` now carries a severity and `severityForDirective` resolves order-or-measure in one place; the issue path uses it (tested).
+  - Task 15 (a11y): `ArrivalAnnouncer` - one polite live region for arrivals, keyed by `lastArrivalKey`, mounted in the shell (tested). This closes the study's "no live region for arrivals" gap.
+  - Decision sweep re-run for cordon-line after the severity fix: guard-the-cordon now costs strain 67.8 and trust 2%, and unrest rises instead of falls. The fix exposed a balance inversion (repression cannot buy calm).
 - Batch 3 addendum: money experiment (numbers doc §2) and reassurance variants. The cash multiplier works as a dial; the run regime never fires (max score 0.74 vs threshold 0.8). Study revised again: 4.4 (reassurance recovers trust to a 16% steady state) and 4.13 (the money dial measured).
 
 ## Observations bag (raw, cite later)

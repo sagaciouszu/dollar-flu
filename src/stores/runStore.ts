@@ -36,7 +36,7 @@ import { tierOf } from "@/lib/triage";
 import { endReasonFor, immuneShareOf, PROTECTED_THRESHOLD, type RunEndReason } from "@/lib/verdict";
 import { activeOf, emptyEpi } from "@/sim/aggregate";
 import { surgedCapacityPer100k, surgeOf } from "@/sim/capacity";
-import { directiveById, directiveCost } from "@/sim/directives";
+import { directiveById, directiveCost, severityForDirective } from "@/sim/directives";
 import { OutbreakEngine } from "@/sim/engine";
 import { History } from "@/sim/history";
 import { activeKinds, HORIZON_DAYS } from "@/sim/interventions";
@@ -1000,7 +1000,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
           day,
           strength,
           days ? day + days : undefined,
-          directive.severity,
+          severityForDirective(directive),
         );
         // The order's cost is paid in trust, never shown as a number: medical
         // orders draw on public-health trust, the rest on government trust.

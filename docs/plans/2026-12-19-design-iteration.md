@@ -344,5 +344,11 @@
 - **Task 3 follow-up** - reassurance variants: addressing the city every 15 days keeps trust at 16%
   and halves containment deaths again (2.0-3.6k vs 4.1-8.3k). The economy is playable; the steady
   state is far below the 28% start.
-- **Re-ranked next:** Task 2 (severity unification), Task 15 (arrival live region), Task 14 (phone
-  comfort), Task 10 (vaccine channel), Task 12 (primitive A/B).
+- **Task 2** - done. Severity is inherited per measure (`severityForDirective`); the same act now
+  previews and accrues the same bill. The sweep then showed Guard deployment is a pure loss (unrest
+  0.41 vs 0.30 with real strain, was 0.12 without): the act's strain outweighs its calming. Parked as
+  a balance decision (unrest weight vs Guard severity).
+- **Task 15** - done. One polite live region announces each arrival by title and day; the next
+  arrival reuses it (tested).
+- **Re-ranked next:** Task 14 (phone comfort), Task 10 (vaccine channel), Task 12 (primitive A/B),
+  Task 11 (Dark Zone text prototype).
