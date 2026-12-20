@@ -137,5 +137,24 @@ three, gate leak 0 / 5 / 25%) and maps the zone orders onto it: send-supplies de
 gate to supply, pull-people-out extracts, tighten-the-seal runs crews and reseals, look-away opens.
 A stabilised zone halves the cordon's daily strain; a lost zone spills 20% contact for 30 days.
 
+## 4. Strain: what the ceiling means (clamp experiment)
+
+Raw strain reaches several hundred in a repression run against thresholds calibrated to 100. Every
+consumer already normalises it (trust drift `min(1, strain/100)`, unrest `clamp01(strain/100)`, cash
+pressure saturating at 100, utilities `clamp01`, the condition thresholds), so the question "clamp,
+normalise the display or re-scale" was measurable: run the same policy twice, clamping the engine's
+strain at 100 after every day in the second run.
+
+Canon, seed 42, 120 days, the repression policy (Guard D10, compulsory inoculation D30, Dark Zone D40):
+
+| variant        | deaths | trust end | active end | strain end |
+| -------------- | ------ | --------- | ---------- | ---------- |
+| raw            | 523607 | 0%        | 1080748    | 551        |
+| clamped at 100 | 523607 | 0%        | 1080748    | 100        |
+
+The outcome is identical to the case. Clamping is behaviourally free: the decision is about the
+number the player reads, not about play. The readout already prints "100+" past the ceiling, so the
+remaining real option is re-scaling the thresholds (a balance change, still parked for the owner).
+
 These numbers are the baseline for the redesign tasks (trust recovery, strain normalisation, cash
 and vaccine channels). They are appended to, never overwritten, when a prototype changes the model.

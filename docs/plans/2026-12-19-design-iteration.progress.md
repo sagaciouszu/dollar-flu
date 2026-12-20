@@ -44,6 +44,7 @@ Living ledger. One line per task, rulings recorded as they are made.
 - Task 4: partial (variant B landed as the DeskSlip teaching notes; the A/B lab route was not built)
 - Task 8: partial (ScopePlate draws WORLD/US/boroughs from the atlas; the lens/layer A/B not run)
 - Task 14 follow-up: the queue has a stacked patch filter (the map's selection as a toggled text tab), tested. Bulk triage parked: the only safe bulk action is "mark read", which would clear slips without reading them, against the one-file-at-a-time ritual
+- Task 3 follow-up (strain): clamping at 100 changes no outcome - the repression run is identical in deaths, trust and active cases (numbers doc 4). Every consumer already normalises, and the readout shows "100+"; only re-scaling the thresholds would change play. Decision still parked
 
 ## Parked product decisions
 

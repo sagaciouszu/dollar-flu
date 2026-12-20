@@ -6,8 +6,8 @@ every ruling are in `docs/plans/2026-12-19-design-iteration.md` and its progress
 ## What this was
 
 A six-hour design iteration on Dollar Flu: study every system, write a plan, prototype, then re-study
-what the prototype taught. Nine commits on `design/iteration-dec19`, each behind the full gate
-(1,066 unit tests, 37 browser tests, build, bundle budget).
+what the prototype taught. Twenty-three commits on `design/iteration-dec19`, each behind the full
+gate (1,100 unit tests, 38 browser tests, build, bundle budget).
 
 ## Headline redesign decisions
 
@@ -28,6 +28,13 @@ what the prototype taught. Nine commits on `design/iteration-dec19`, each behind
    `@tanstack/react-table`); corrected the credits; split the dev routes for real. Engine evaluation:
    React + DOM/SVG stays - a canvas engine would cost the accessibility tree, text selection and native
    focus in a game that is text and decisions.
+7. **The Dark Zone keeps its own books.** Contamination rises with the cases inside the line and
+   falls with supplies and crews; the gate is the player's to seal, supply or open, and it leaks
+   travel when open; a stabilised zone halves the cordon's strain, a lost one spills contact for a
+   month. The two end states file their own priority events and archive entries, and the systems
+   strip prints the books.
+8. **The meta loop is visible.** A run ledger keeps the last twelve ended runs (rank, reason, day,
+   preset, seed) in localStorage and the verdict lists them and replays the newest seed.
 
 ## What a player would notice
 
@@ -46,6 +53,10 @@ what the prototype taught. Nine commits on `design/iteration-dec19`, each behind
   success marks), and the dim meta type now meets contrast at its recipe, not just where the a11y test
   happened to look.
 - Mask mandates start imperfect and reach full adherence in a month instead of never changing.
+- Once the cordon stands, the systems strip shows its contamination and gate, and the zone's orders
+  move those books.
+- The verdict remembers your last runs, and one of them can be replayed from its seed.
+- The queue can be narrowed to the borough selected on the map.
 
 ## What the numbers say (docs/research/design-iteration-numbers.md)
 
@@ -66,15 +77,16 @@ what the prototype taught. Nine commits on `design/iteration-dec19`, each behind
   measure - now includes both the measures and the protection. Contact stays selectable for comparison.
 - The cash "run" threshold stays at 0.8: the sweep shows the regime is narrative only, so it is not worth
   a balance change without your word.
+- The Dark Zone is a system, not a set piece: the gate books are wired into the run (orders, strip
+  readout, travel leak, strain, loss and stabilisation events).
 
 ## Parked for you (options in the plan ledger)
 
 - Cash route: the threshold stays 0.8 for now; the sweep (D109 at 0.72, D103 at 0.70, D90 at 0.65) is there if you want the regime to fire later.
-- Strain: clamp at 100, normalise the display, or re-scale the thresholds.
+- Strain: measured since - clamping at 100 changes no outcome (every consumer normalises and the readout already shows "100+"), so only re-scaling the thresholds would change play.
 - Guard deployment: lower its severity, or accept that repression is a trap and say so in the fiction
   (the unrest weight was already raised once).
 
-- Dark Zone: the gate books are now spiked as real code (pure model + working lab panel); decide whether to wire them into the run or keep the zone a named cordon.
 - Codex shelf: whether sealed chapters may be named at all.
 - Share-code scripted beats: keep the permissive day cap or tighten it to the 365-day horizon.
 

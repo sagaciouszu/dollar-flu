@@ -345,7 +345,7 @@ contract and evidence table, and readouts the player can act on. [E: `engine.ts`
 outcomes but costly on legitimacy (the theme), and strengthen the cash route so the title's vector
 matters in the back half.
 
-**Prototype result (Task 3).** The balance report is `design-iteration-numbers.md`: at 120 days containment cuts canon deaths about 300x but zeroes trust; legitimacy-only is indistinguishable from passive; repression halves deaths at strain ~741. Addressing the city every 15 days keeps trust at 16% and halves containment deaths again. No constant changed from the report alone; the run threshold, cash multiplier and strain clamp are parked with their numbers.
+**Prototype result (Task 3).** The balance report is `design-iteration-numbers.md`: at 120 days containment cuts canon deaths about 300x but zeroes trust; legitimacy-only is indistinguishable from passive; repression halves deaths at strain ~741. Addressing the city every 15 days keeps trust at 16% and halves containment deaths again. No constant changed from the report alone; the run threshold, cash multiplier and strain clamp are parked with their numbers. A later clamp experiment (numbers doc 4) shows clamping at 100 leaves deaths, trust and active cases identical - only re-scaling the thresholds would change play.
 
 ### 4.5 Progression by day, act and chapter
 
