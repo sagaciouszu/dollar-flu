@@ -1046,6 +1046,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
           trustTarget,
         };
         commitConfig(priced);
+        if (directive.darkZone) engine.orderDarkZone(directive.darkZone);
         set({ resolutions: [...resolutions, record], selectedOrder: null });
         const branch = branchFor(directiveId);
         if (branch) get().recordThread(branch, day, source.eventId);

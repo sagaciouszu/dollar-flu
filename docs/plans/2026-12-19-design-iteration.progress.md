@@ -31,6 +31,7 @@ Living ledger. One line per task, rulings recorded as they are made.
 - Task 10: complete (susceptibility is the default, Rt readout updated; contact selectable; cash threshold kept at 0.8 by call)
   Task 11: spike complete (pure model + lab panel); wiring under way
 - Task 11 wiring batch 1: the books live in the engine (advance while the cordon stands, Manhattan cases, queued orders consumed once) and the systems strip prints contamination and gate; 4 engine tests
+- Task 11 wiring batch 2: the zone orders move the books (supplies + gate, extraction, crews/seal, look-away opens); one store test proves the path from issueDirective
 - Task 12: lab A/B complete (native select wins 4/6 for settings; no swap yet)
 - Task 14: verified (320px + 125% text: no overflow, dock 58%, bar in viewport)
 - Task 15: complete (one arrival live region)

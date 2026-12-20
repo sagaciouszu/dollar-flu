@@ -1,3 +1,4 @@
+import type { DarkZoneInput } from "@/lib/dark-zone";
 import { MODIFIER_STRENGTHS } from "@/sim/interventions";
 import { MEASURES } from "@/sim/model/measures";
 import { type TrustTarget, trustTargetForKind } from "@/sim/resources";
@@ -24,6 +25,11 @@ export interface Directive {
   strainDelta?: number;
   severity?: SeverityProfile;
   trustTarget?: TrustTarget;
+  /**
+   * The Dark Zone books this order moves, if any. The engine applies it on the
+   * next step; the order's own trust and strain costs are the ones charged.
+   */
+  darkZone?: Omit<DarkZoneInput, "activeInside">;
 }
 
 export interface DirectiveCost {
@@ -183,6 +189,7 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     intervention: { kind: "reassurance", strength: 1, days: 1 },
     trustDelta: 0.02,
     strainDelta: 6,
+    darkZone: { sendSupplies: true, gate: "supply" },
   },
   "pull-people-out": {
     id: "pull-people-out",
@@ -193,6 +200,7 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     intervention: { kind: "isolation", strength: 0.5, days: 7 },
     trustDelta: -0.05,
     strainDelta: 3,
+    darkZone: { extract: true },
   },
   "tighten-the-seal": {
     id: "tighten-the-seal",
@@ -203,6 +211,7 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     intervention: { kind: "curfew", strength: 0.5 },
     trustDelta: -0.07,
     strainDelta: 8,
+    darkZone: { crews: true, gate: "sealed" },
   },
   "look-away": {
     id: "look-away",
@@ -213,6 +222,7 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     intervention: { kind: "reassurance", strength: 1, days: 1 },
     trustDelta: -0.08,
     strainDelta: 10,
+    darkZone: { gate: "open" },
   },
   "public-address": {
     id: "public-address",

@@ -427,4 +427,7 @@
   kept across days (the gate is sticky). The systems strip prints "DZ <contamination> · <gate>"
   once the zone is declared. Tested at the engine level (4 tests); the pure model's reading now
   carries the rounded book values the strip reads.
-- **Re-ranked next:** the final compile pass; the Dark Zone wiring continues with the orders.
+- **Dark Zone wiring, batch 2** - the zone orders move the books: send-supplies delivers
+  and sets the gate to supply, pull-people-out extracts, tighten-the-seal runs crews and reseals,
+  look-away opens the gate. The mapping lives on the directive (tested through the store).
+- **Re-ranked next:** the final compile pass; the Dark Zone wiring continues with the balance.
