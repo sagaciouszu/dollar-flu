@@ -158,6 +158,7 @@ export class OutbreakEngine {
       interventions: new Set(entries.map((entry) => entry.kind)),
       strain: this.config.strain ?? 0,
       utilities: utilitiesReading(this.utilitiesState),
+      darkZone: this.darkZone() ?? undefined,
       trustGovernment: resolveTrust(this.config, "contact"),
       trustPublicHealth: resolveTrust(this.config, "medical"),
       entries,

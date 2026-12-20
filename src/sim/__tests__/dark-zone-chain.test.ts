@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PATCH_META, POPULATION_ROWS } from "@/data/populations";
 import { branchFor } from "@/data/threads";
+import { type DarkZoneReading, darkZoneReading, initialDarkZone } from "@/lib/dark-zone";
 import { emptyEpi } from "@/sim/aggregate";
 import { directiveById, directiveCost } from "@/sim/directives";
 import { type EventContext, type EventMemory, evaluateEvents } from "@/sim/events";
@@ -37,6 +38,8 @@ const runChain = (
   const fired: Array<{ id: string; day: number }> = [];
   for (let day = 0; day <= throughDay; day += 1) {
     for (const record of evaluateEvents(DARK_ZONE_EVENTS, context(day, entries), state)) {
+      // The two book events are gated by the gate books, not by days inside.
+      if (record.id.startsWith("dark-zone-books-")) continue;
       fired.push({ id: record.id, day });
     }
   }
@@ -45,6 +48,9 @@ const runChain = (
 
 const declared: Intervention[] = [{ kind: "darkZone", startDay: 0, strength: 1 }];
 
+/** The day-paced chain; the book events at its end are gated by the gate books. */
+const chain = DARK_ZONE_EVENTS.filter((event) => !event.id.startsWith("dark-zone-books-"));
+
 describe("Dark Zone chain", () => {
   it("does not run without the Dark Zone order", () => {
     expect(runChain([], 120)).toEqual([]);
@@ -52,7 +58,7 @@ describe("Dark Zone chain", () => {
 
   it("runs every beat in order once the zone is declared", () => {
     const fired = runChain(declared, 120);
-    expect(fired.map((beat) => beat.id)).toEqual(DARK_ZONE_EVENTS.map((event) => event.id));
+    expect(fired.map((beat) => beat.id)).toEqual(chain.map((event) => event.id));
   });
 
   it("paces the chain from the day the zone was declared", () => {
@@ -63,10 +69,28 @@ describe("Dark Zone chain", () => {
   });
 
   it("keeps the declaration as the chain's prerequisite", () => {
-    expect(DARK_ZONE_EVENTS[0]?.requires).toContain("dark-zone-declaration");
-    for (let index = 1; index < DARK_ZONE_EVENTS.length; index += 1) {
-      expect(DARK_ZONE_EVENTS[index]?.requires).toContain(DARK_ZONE_EVENTS[index - 1]?.id);
+    expect(chain[0]?.requires).toContain("dark-zone-declaration");
+    for (let index = 1; index < chain.length; index += 1) {
+      expect(chain[index]?.requires).toContain(chain[index - 1]?.id);
     }
+  });
+
+  it("files each end of the books once", () => {
+    const withBooks = (day: number, reading: DarkZoneReading): EventContext => ({
+      ...context(day, declared),
+      darkZone: reading,
+    });
+    const lost = darkZoneReading({ ...initialDarkZone(), contamination: 100, lost: true });
+    const stable = darkZoneReading({ ...initialDarkZone(), stabilised: true });
+    const state = memory();
+    const fired: string[] = [];
+    for (let day = 0; day < 20; day += 1) {
+      const reading = day < 10 ? lost : stable;
+      for (const record of evaluateEvents(DARK_ZONE_EVENTS, withBooks(day, reading), state)) {
+        if (record.id.startsWith("dark-zone-books-")) fired.push(record.id);
+      }
+    }
+    expect(fired).toEqual(["dark-zone-books-lost", "dark-zone-books-stable"]);
   });
 
   it("gives every step's choice a branch", () => {
@@ -115,7 +139,7 @@ describe("Dark Zone chain", () => {
     }
   });
 
-  it("ends on the accounting", () => {
-    expect(DARK_ZONE_EVENTS.at(-1)?.id).toBe("dark-zone-accounting");
+  it("ends the day-paced chain on the accounting", () => {
+    expect(chain.at(-1)?.id).toBe("dark-zone-accounting");
   });
 });

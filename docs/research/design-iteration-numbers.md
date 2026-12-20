@@ -131,8 +131,11 @@ Cost: one small engine state + 3 events + one readout line (M). Variant B costs 
 | SHD feel  | the wall as jurisdiction with its own books (the synthesis's borrow) | a label               | A      |
 
 Verdict: A wins on tension and SHD feel, B on clarity, fairness and cost. Adopt A in its minimal form
-(contamination + gate + one extraction decision) but not in this session - it is a plan task with the
-state table above, and the zone's archive should stop growing until it ships.
+(contamination + gate + one extraction decision). It shipped as `src/lib/dark-zone.ts`; the wiring
+keeps the model's constants (one supply per delivery is spent, extraction spends one and removes
+three, gate leak 0 / 5 / 25%) and maps the zone orders onto it: send-supplies delivers and sets the
+gate to supply, pull-people-out extracts, tighten-the-seal runs crews and reseals, look-away opens.
+A stabilised zone halves the cordon's daily strain; a lost zone spills 20% contact for 30 days.
 
 These numbers are the baseline for the redesign tasks (trust recovery, strain normalisation, cash
 and vaccine channels). They are appended to, never overwritten, when a prototype changes the model.

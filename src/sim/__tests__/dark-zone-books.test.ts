@@ -68,6 +68,7 @@ it("halves the cordon's strain once the zone stabilises", () => {
   });
   engine.runTo(11);
   expect(engine.darkZone()?.rung).toBe("stable");
+  expect(engine.events().some((event) => event.id === "dark-zone-books-stable")).toBe(true);
   const before = engine.configRef.strain ?? 0;
   engine.step();
   const after = engine.configRef.strain ?? 0;
@@ -83,6 +84,7 @@ it("loses the zone when the pressure inside fills the books", () => {
   });
   engine.runTo(10);
   expect(engine.darkZone()?.rung).toBe("lost");
+  expect(engine.events().some((event) => event.id === "dark-zone-books-lost")).toBe(true);
 });
 
 it("keeps the gate where the last order set it", () => {

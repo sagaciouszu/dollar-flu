@@ -1,3 +1,4 @@
+import type { DarkZoneReading } from "@/lib/dark-zone";
 import { unrestOf } from "@/lib/unrest";
 import { activeOf } from "@/sim/aggregate";
 import type { CastDeathDecl, CastVoiceId } from "@/sim/model/cast";
@@ -32,6 +33,7 @@ export interface EventContext {
   interventions: ReadonlySet<InterventionKind>;
   strain?: number;
   utilities?: UtilitiesReading;
+  darkZone?: DarkZoneReading;
   trustGovernment?: number;
   trustPublicHealth?: number;
   entries?: Intervention[];
@@ -53,6 +55,8 @@ export interface EventDef {
   severity: EventSeverity;
   requires?: string[];
   when?: (ctx: EventContext) => boolean;
+  /** Fires even when the day's cadence budget is spent (state-end beats). */
+  priority?: boolean;
   atDay?: number;
   minDay?: number;
   stats?: (ctx: EventContext) => EventStat[];
@@ -118,6 +122,7 @@ export function evaluateEvents(
   for (const def of defs) {
     const actions = def.level === 0 ? undefined : def.actions;
     const exempt =
+      def.priority === true ||
       def.instances !== undefined ||
       def.cashTransition !== undefined ||
       def.effects?.measure !== undefined ||

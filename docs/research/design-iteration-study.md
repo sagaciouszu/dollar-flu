@@ -501,8 +501,11 @@ books (contamination, supplies, a one-way gate, one extraction decision, two end
 tension and SHD feel, B on clarity, fairness and cost. Adopted in principle - contamination + gate +
 one extraction - and spiked as real code in batch 8: the pure model `src/lib/dark-zone.ts` (five unit
 tests) with a working panel in the Design Lab (orders drive contamination, supplies, the gate's travel
-leak, loss and stabilisation). It is not wired into the run yet; the zone's archive should stop
-growing until it is.
+leak, loss and stabilisation). It is now wired into the run (batch 14): the books advance while the cordon
+stands, the zone's orders move them, the gate's leak is part of the cordon's travel scale, a
+stabilised zone halves the cordon's daily strain, a lost one spills contact for a month, and the
+systems strip prints the books. The two end states are priority events with their own archive
+entries.
 
 ### 4.11 The vaccine arc
 

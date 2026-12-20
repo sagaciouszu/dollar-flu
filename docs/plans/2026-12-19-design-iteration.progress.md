@@ -33,6 +33,7 @@ Living ledger. One line per task, rulings recorded as they are made.
 - Task 11 wiring batch 1: the books live in the engine (advance while the cordon stands, Manhattan cases, queued orders consumed once) and the systems strip prints contamination and gate; 4 engine tests
 - Task 11 wiring batch 2: the zone orders move the books (supplies + gate, extraction, crews/seal, look-away opens); one store test proves the path from issueDirective
 - Task 11 wiring batch 3: the balance hooks - gate leak in the cordon travel scale (tested at the scale), stabilised zone halves cordon strain (engine test), lost zone spills 20% contact for 30 days (pure helper tested)
+- Task 11 wiring batch 4: the events - the books' end states are priority beats (lost: "The books run out"; stable: "The ledger balances") with two new archive entries, and the event context carries the reading; priority is a runtime field so a state-end beat is not starved by the cadence budget
 - Task 12: lab A/B complete (native select wins 4/6 for settings; no swap yet)
 - Task 14: verified (320px + 125% text: no overflow, dock 58%, bar in viewport)
 - Task 15: complete (one arrival live region)

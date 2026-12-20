@@ -435,4 +435,9 @@
   zone halves the cordon's daily strain (proved by an engine delta), and a lost zone spills 20%
   contact for 30 days through a pure, tested helper. The spill is global because the engine keeps
   one contact modifier for the whole estimate.
-- **Re-ranked next:** the final compile pass; the Dark Zone wiring continues with its events.
+- **Dark Zone wiring, batch 4** - the events: the books' end states are two priority beats
+  ("The books run out" on loss, "The ledger balances" on stabilisation), each with its own archive
+  entry (DRK-DOC-031, DRK-ANL-032), stats from the live books, and orders that still act on the run.
+  The event context now carries the reading. "Priority" is a new runtime field so a state-end beat
+  is never starved by the day's cadence budget (the probe showed it was, on both ends).
+- **Re-ranked next:** the final compile pass; the Dark Zone wiring is complete.
