@@ -1,4 +1,4 @@
-import { advanceDarkZone, darkZoneReading, initialDarkZone } from "@/lib/dark-zone";
+import { advanceDarkZone, darkZoneReading, initialDarkZone, lostZoneSpill } from "@/lib/dark-zone";
 
 const quiet = { activeInside: 0 };
 
@@ -38,6 +38,13 @@ it("the gate is a one-way trade: open leaks travel, sealed does not", () => {
   expect(
     darkZoneReading(advanceDarkZone(initialDarkZone(), { ...quiet, gate: "supply" })).travelLeak,
   ).toBe(0.05);
+});
+
+it("spills contact around a lost zone for a month, then stops", () => {
+  expect(lostZoneSpill(0)).toBe(1);
+  expect(lostZoneSpill(1)).toBe(1.2);
+  expect(lostZoneSpill(30)).toBe(1.2);
+  expect(lostZoneSpill(31)).toBe(1);
 });
 
 it("is lost at full contamination and stabilises after ten quiet days", () => {

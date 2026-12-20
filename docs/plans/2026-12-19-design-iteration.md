@@ -430,4 +430,9 @@
 - **Dark Zone wiring, batch 2** - the zone orders move the books: send-supplies delivers
   and sets the gate to supply, pull-people-out extracts, tighten-the-seal runs crews and reseals,
   look-away opens the gate. The mapping lives on the directive (tested through the store).
-- **Re-ranked next:** the final compile pass; the Dark Zone wiring continues with the balance.
+- **Dark Zone wiring, batch 3** - the balance hooks: the gate's leak is part of the cordon's
+  travel scale (sealed 0.1, supply 0.145, open 0.325 at level 0/1; level 2 untouched), a stabilised
+  zone halves the cordon's daily strain (proved by an engine delta), and a lost zone spills 20%
+  contact for 30 days through a pure, tested helper. The spill is global because the engine keeps
+  one contact modifier for the whole estimate.
+- **Re-ranked next:** the final compile pass; the Dark Zone wiring continues with its events.

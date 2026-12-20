@@ -1,6 +1,7 @@
 import { PATCH_META, POPULATION_ROWS } from "@/data/populations";
 import { DARK_ZONE } from "@/lib/dark-zone";
 import { DARK_ZONE_PATCH, OutbreakEngine } from "@/sim/engine";
+import { STRAIN_DECAY_PER_DAY, strainPerDay } from "@/sim/severity";
 import { buildPatchTree } from "@/sim/tree";
 import { TEST_CONFIG } from "./helpers";
 
@@ -46,6 +47,42 @@ it("lands a queued order on the next step, once", () => {
   baseline.step();
   ordered.step();
   expect(ordered.darkZone()?.supplies).toBeLessThan(1.1);
+});
+
+it("halves the cordon's strain once the zone stabilises", () => {
+  const cordon = {
+    kind: "darkZone" as const,
+    startDay: 0,
+    strength: 1,
+    severity: {
+      restriction: 4 as const,
+      enforcement: 2 as const,
+      legality: 2 as const,
+      coverage: 1,
+    },
+  };
+  const engine = new OutbreakEngine(tree, {
+    ...TEST_CONFIG,
+    initialInfections: 0,
+    interventions: [cordon],
+  });
+  engine.runTo(11);
+  expect(engine.darkZone()?.rung).toBe("stable");
+  const before = engine.configRef.strain ?? 0;
+  engine.step();
+  const after = engine.configRef.strain ?? 0;
+  expect(after - before).toBeCloseTo(strainPerDay(cordon) * 0.5 - STRAIN_DECAY_PER_DAY, 6);
+});
+
+it("loses the zone when the pressure inside fills the books", () => {
+  const engine = new OutbreakEngine(tree, {
+    ...TEST_CONFIG,
+    seedLocation: DARK_ZONE_PATCH,
+    initialInfections: 300_000,
+    interventions: [{ kind: "darkZone", startDay: 0, strength: 1 }],
+  });
+  engine.runTo(10);
+  expect(engine.darkZone()?.rung).toBe("lost");
 });
 
 it("keeps the gate where the last order set it", () => {

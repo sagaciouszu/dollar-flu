@@ -2,11 +2,13 @@ import { patchCentroids } from "@/data/geo";
 import {
   advanceDarkZone,
   DARK_ZONE,
+  DARK_ZONE_LOST_DAYS,
   type DarkZoneInput,
   type DarkZoneReading,
   type DarkZoneState,
   darkZoneReading,
   initialDarkZone,
+  lostZoneSpill,
 } from "@/lib/dark-zone";
 import { cadenceFor } from "@/lib/pacing";
 import { AGGREGATE_IDS, emptyEpi, sumLeaves } from "@/sim/aggregate";
@@ -68,12 +70,6 @@ const activeCasesOf = (epi: PatchEpi): number =>
 
 /** The Dark Zone's line encloses Manhattan; its books read the cases there. */
 export const DARK_ZONE_PATCH: PatchId = "US-NY-NYC-MN";
-
-/** The days after losing the zone in which surrounding contact runs higher. */
-export const DARK_ZONE_LOST_DAYS = 30;
-
-/** How much contact rises around a lost zone, as the one global modifier can say it. */
-export const DARK_ZONE_LOST_CONTACT = 1.2;
 
 export class OutbreakEngine {
   readonly tree: PatchTree;
@@ -490,13 +486,12 @@ export class OutbreakEngine {
       .reduce((scale, entry) => scale * arrivalQuarantineScaleFor(level, entry.strength), 1);
     const cordonScale = activeInterventions(runConfig, this.currentDay)
       .filter((entry) => entry.kind === "darkZone")
-      .reduce((scale, entry) => {
-        const sealed = cordonTravelScaleFor(level, entry.strength);
-        if (level === 2) return scale * sealed;
-        // An open gate leaks a share of the travel the seal would have stopped.
-        const leak = DARK_ZONE.leak[this.darkZoneState.gate];
-        return scale * (sealed + leak * (1 - sealed));
-      }, 1);
+      .reduce(
+        (scale, entry) =>
+          scale *
+          cordonTravelScaleFor(level, entry.strength, DARK_ZONE.leak[this.darkZoneState.gate]),
+        1,
+      );
     return travelScaleFor(level, strength) * voluntaryScale * quarantineScale * cordonScale;
   }
 
@@ -504,13 +499,8 @@ export class OutbreakEngine {
     const day = this.currentDay;
     this.stepUtilities(day);
     this.stepDarkZone(day);
-    // A lost zone spills into the boroughs around it for a month. The engine
-    // keeps one contact modifier for the whole estimate, so the spill is
-    // applied there; the cordon's own cut still outweighs it.
-    const lostContact =
-      this.darkZoneLostDays > 0 && this.darkZoneLostDays <= DARK_ZONE_LOST_DAYS
-        ? DARK_ZONE_LOST_CONTACT
-        : 1;
+    // A lost zone spills into the boroughs around it for a month.
+    const lostContact = lostZoneSpill(this.darkZoneLostDays);
     const contactModifier =
       this.interventionModifier() *
       this.panicModifier() *

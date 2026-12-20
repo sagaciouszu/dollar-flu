@@ -39,6 +39,21 @@ export const DARK_ZONE = {
   leak: { sealed: 0, supply: 0.05, open: 0.25 } as const,
 } as const;
 
+/** How long a lost zone spills into the boroughs around it. */
+export const DARK_ZONE_LOST_DAYS = 30;
+
+/** The contact multiplier around a lost zone. */
+export const DARK_ZONE_LOST_CONTACT = 1.2;
+
+/**
+ * The contact factor a lost zone spills for its first month. The engine keeps
+ * one contact modifier for the whole estimate, so this is applied there; the
+ * cordon's own cut still outweighs it.
+ */
+export function lostZoneSpill(lostDays: number): number {
+  return lostDays > 0 && lostDays <= DARK_ZONE_LOST_DAYS ? DARK_ZONE_LOST_CONTACT : 1;
+}
+
 export function initialDarkZone(): DarkZoneState {
   return {
     contamination: 0,
