@@ -19,27 +19,25 @@ Living ledger. One line per task, rulings recorded as they are made.
 
 ## Task status
 
-- Task 1: complete (30-day strain in the telegraph; inline variant kept)
-- Task 2: complete (severity per measure; Guard inversion found and parked)
-- Task 3: report complete (numbers doc; no constant changed yet)
-- Task 5: complete (palette runs the clock/desk and the open file's orders; standing orders only selected)
-- Task 6: complete (ledger split Owed / If you sign)
-- Task 7: complete (chapter-first chronology, graph paging, counts-only codex line)
-  Task 13: complete (breakpoint ladder consolidated and documented; width sweep guard)
-  Task 9: partial (canon cash multiplier 400 decided from the dial measurement; run threshold parked)
-  Task 6 (severity follow-up): Guard suppression 0.35 decided; severity reduction parked
-- Task 10: complete (susceptibility is the default, Rt readout updated; contact selectable; cash threshold kept at 0.8 by call)
-  Task 11: spike complete (pure model + lab panel); wiring under way
-- Task 11 wiring batch 1: the books live in the engine (advance while the cordon stands, Manhattan cases, queued orders consumed once) and the systems strip prints contamination and gate; 4 engine tests
-- Task 11 wiring batch 2: the zone orders move the books (supplies + gate, extraction, crews/seal, look-away opens); one store test proves the path from issueDirective
-- Task 11 wiring batch 3: the balance hooks - gate leak in the cordon travel scale (tested at the scale), stabilised zone halves cordon strain (engine test), lost zone spills 20% contact for 30 days (pure helper tested)
-- Task 11 wiring batch 4: the events - the books' end states are priority beats (lost: "The books run out"; stable: "The ledger balances") with two new archive entries, and the event context carries the reading; priority is a runtime field so a state-end beat is not starved by the cadence budget
-- Task 12: lab A/B complete (native select wins 4/6 for settings; no swap yet)
-- Task 14: verified (320px + 125% text: no overflow, dock 58%, bar in viewport)
-- Task 15: complete (one arrival live region)
-- Task 16: complete (condition settle, reduced-motion verified)
-- Task 17: complete (unused deps removed, credits fixed, engine evaluation recorded)
-- Task 19: complete (horizon copy 720->365, mask ramp)
+- Task 1: complete - 30-day strain in the telegraph ("30D ≈ N"); inline cell kept.
+- Task 2: complete - severity inherited per measure; one severity map in the UI.
+- Task 3: report complete - balance and decision sweeps in the numbers doc; constants decided or parked below.
+- Task 4: complete - onboarding A/B in the lab; B kept (the DeskSlip in the file dock), A's ordered checklist stays in the re-openable briefing.
+- Task 5: complete - the palette runs the clock and desk actions and the open file's orders; a standing order is only selected there.
+- Task 6: complete - the promise ledger splits Owed from If you sign.
+- Task 7: complete - chapter-first chronology, graph paging, counts-only codex line (7c).
+- Task 8: complete - map A/B in the lab (A at board width keeping B's scope label, B alone at phone); ScopePlate ships.
+- Task 9: partial - cash multiplier 400 decided from the dial measurement; the run threshold is parked (kept at 0.8 by call).
+- Task 10: complete - susceptibility is the default vaccine channel and the Rt readout carries it; contact stays selectable.
+- Task 11: complete - the Dark Zone books are wired into the run in four batches (engine state + strip readout, orders, balance hooks, end-state events with archive entries); details in the plan log.
+- Task 12: lab A/B complete - native select wins 4 of 6 for short settings rows; Base UI stays where the popup carries rich content; no further production swap.
+- Task 13: complete - one breakpoint ladder, documented once, width-sweep guard.
+- Task 14: verified - 320x568 at 125%: no overflow, dock 58%, issue bar in view; the queue gained a stacked patch filter.
+- Task 15: complete - one arrival live region; the meta type meets contrast at the recipe.
+- Task 16: complete - condition settle, reduced-motion verified.
+- Task 17: complete - unused deps removed, credits corrected, engine evaluation recorded.
+- Task 18: complete - the run ledger (A) in localStorage, listed in the verdict with a seed replay; the codex shelf (B) dropped because the count line already exists.
+- Task 19: complete - horizon copy 720 -> 365; the mask adherence ramp implemented and swept.
 - Task 18: complete (run ledger A: the last 12 ended runs in localStorage with rank, reason, day, preset and seed; the verdict lists them and replays the newest seed. B (codex shelf) not taken - the codex count line already exists)
 - Task 4: partial (variant B landed as the DeskSlip teaching notes; the A/B lab route was not built)
 - Task 8: partial (ScopePlate draws WORLD/US/boroughs from the atlas; the lens/layer A/B not run)
