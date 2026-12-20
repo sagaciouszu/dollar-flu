@@ -446,8 +446,11 @@
   newest seed through `applyPreset(id, seed)`. B (the codex shelf) was dropped: the archive already
   shows the codex count line, so the shelf would be a second copy of a fact. Four storage tests and
   one verdict test.
+- **Queue patch filter** - the queue's filter row now stacks a patch tab (the map's selected
+  borough, toggled) on ALL / ALERTS / ORDERS / RETURNS, so the desk can read one patch's files
+  without losing the text filter. Tested. Bulk triage is parked: the only safe bulk action is
+  "mark read", which clears slips without reading them.
 - **Re-ranked next:** the final compile pass (Task 20); then the remaining partials (Tasks 4 and 8).
-
 
 ## Re-ranked after the prototypes (Task 20)
 
@@ -461,6 +464,7 @@ existing count line), Task 19 (copy truth and the mask ramp), Task 11 (the Dark 
 wired: engine state, orders, readout, balance, end-state events).
 
 **Still open, in order.**
+
 1. Task 4's guided week: variant A (the stepped overlay) was never built or judged; the DeskSlip is
    B. If the opening week is to be changed again, build A in the lab and compare time-to-first-order.
 2. Task 8's scope: `ScopePlate` draws the level being read, but the lens/layer A/B for the map was
@@ -471,6 +475,7 @@ wired: engine state, orders, readout, balance, end-state events).
    balance, the strain clamp, the sealed codex names.
 
 **Added by the prototypes (not in the original task list).**
+
 - Strain normalisation and trust recovery are the next balance experiments (Task 3's report), not
   the bundle cap.
 - A "priority" event flag in the runtime: a state-end beat must not be starved by the cadence

@@ -28,6 +28,23 @@ beforeEach(() => {
   });
 });
 
+it("narrows the queue to the patch the map has selected, and back", async () => {
+  useSandbox.setState({
+    selectedPatch: "US-NY-NYC-MN",
+    events: [
+      { ...file("mn", "Manhattan note"), patch: "US-NY-NYC-MN" },
+      { ...file("bk", "Brooklyn note"), patch: "US-NY-NYC-BK" },
+    ],
+  });
+  render(<QueueColumn />);
+  expect(screen.getByText("Brooklyn note")).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("tab", { name: /MN/ }));
+  expect(screen.getByText("Manhattan note")).toBeInTheDocument();
+  expect(screen.queryByText("Brooklyn note")).toBeNull();
+  await userEvent.click(screen.getByRole("tab", { name: /MN/ }));
+  expect(screen.getByText("Brooklyn note")).toBeInTheDocument();
+});
+
 it("filters the queue to the files that carry orders", async () => {
   render(<QueueColumn />);
   expect(screen.getByText("Triage note")).toBeInTheDocument();

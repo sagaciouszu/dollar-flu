@@ -908,5 +908,3 @@ it first.
 <!-- END -->
 
 **Prototype result (Task 18).** A wins. The run ledger (`src/lib/run-history.ts`) keeps the last 12 ended runs in versioned, corrupt-safe localStorage (rank, reason, day, preset, seed) and the verdict lists the newest six and replays the newest seed. B was dropped: the archive already carries the codex count line, so a shelf would be a second copy of one fact.
-
-

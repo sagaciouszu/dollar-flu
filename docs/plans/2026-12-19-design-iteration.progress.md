@@ -43,6 +43,7 @@ Living ledger. One line per task, rulings recorded as they are made.
 - Task 18: complete (run ledger A: the last 12 ended runs in localStorage with rank, reason, day, preset and seed; the verdict lists them and replays the newest seed. B (codex shelf) not taken - the codex count line already exists)
 - Task 4: partial (variant B landed as the DeskSlip teaching notes; the A/B lab route was not built)
 - Task 8: partial (ScopePlate draws WORLD/US/boroughs from the atlas; the lens/layer A/B not run)
+- Task 14 follow-up: the queue has a stacked patch filter (the map's selection as a toggled text tab), tested. Bulk triage parked: the only safe bulk action is "mark read", which would clear slips without reading them, against the one-file-at-a-time ritual
 
 ## Parked product decisions
 

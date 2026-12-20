@@ -35,12 +35,14 @@ export function QueueColumn() {
   const day = useSandbox((s) => s.day);
   const threads = useSandbox((s) => s.threads);
   const dossierEvent = useSandbox((s) => s.dossierEvent);
+  const selectedPatch = useSandbox((s) => s.selectedPatch);
   const openDossier = useSandbox((s) => s.openDossier);
   const revealArrival = useSandbox((s) => s.revealArrival);
   const arrivalQueue = useSandbox((s) => s.arrivalQueue);
   const openReturn = useWatch((s) => s.openReturn);
   const hour = useWatch((s) => s.hour);
   const [filter, setFilter] = useState<QueueFilter>("ALL");
+  const [patchOnly, setPatchOnly] = useState(false);
 
   const headAbs = day * 24 + hour;
   const active = new Set(activeFlags(threads, day).map((entry) => entry.id));
@@ -115,7 +117,9 @@ export function QueueColumn() {
     ORDERS: slipRows.filter((row) => row.orders).length,
     RETURNS: returnRows.length,
   };
-  const rows =
+  const patchCount =
+    selectedPatch === null ? 0 : all.filter((row) => row.patch === selectedPatch).length;
+  const tabbed =
     filter === "ALL"
       ? all
       : filter === "ALERTS"
@@ -123,6 +127,12 @@ export function QueueColumn() {
         : filter === "ORDERS"
           ? slipRows.filter((row) => row.orders)
           : returnRows;
+  // The patch filter stacks on the text tab: the map's selection narrows
+  // whatever the tab already shows.
+  const rows =
+    patchOnly && selectedPatch !== null
+      ? tabbed.filter((row) => row.patch === selectedPatch)
+      : tabbed;
 
   return (
     <>
@@ -141,6 +151,17 @@ export function QueueColumn() {
             {name} {pad2(counts[name])}
           </button>
         ))}
+        {selectedPatch !== null && (
+          <button
+            type="button"
+            role="tab"
+            aria-selected={patchOnly}
+            className={patchOnly ? "on" : undefined}
+            onClick={() => setPatchOnly((on) => !on)}
+          >
+            {patchCode(selectedPatch)} {pad2(patchCount)}
+          </button>
+        )}
       </div>
       <ol className="op-queue">
         {rows.length === 0 ? (
