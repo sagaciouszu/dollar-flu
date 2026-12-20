@@ -11,7 +11,7 @@ import {
   lostZoneSpill,
 } from "@/lib/dark-zone";
 import { cadenceFor } from "@/lib/pacing";
-import { AGGREGATE_IDS, emptyEpi, sumLeaves } from "@/sim/aggregate";
+import { AGGREGATE_IDS, activeOf, emptyEpi, sumLeaves } from "@/sim/aggregate";
 import { surgedCapacityPer100k, surgeOf } from "@/sim/capacity";
 import { stepPatch } from "@/sim/disease";
 import { type EventContext, type EventDef, type EventMemory, evaluateEvents } from "@/sim/events";
@@ -62,11 +62,6 @@ import {
 
 export const PANIC_CONTACT_CAP = 0.3;
 export const PANIC_DEATH_SCALE = 300;
-
-const activeCasesOf = (epi: PatchEpi): number =>
-  epi.e.reduce((acc, value) => acc + value, 0) +
-  epi.i.reduce((acc, value) => acc + value, 0) +
-  epi.h;
 
 /** The Dark Zone's line encloses Manhattan; its books read the cases there. */
 export const DARK_ZONE_PATCH: PatchId = "US-NY-NYC-MN";
@@ -300,7 +295,7 @@ export class OutbreakEngine {
       this.darkZonePending = {};
       return;
     }
-    const activeInside = activeCasesOf(this.aggregate(DARK_ZONE_PATCH));
+    const activeInside = activeOf(this.aggregate(DARK_ZONE_PATCH));
     this.darkZoneState = advanceDarkZone(this.darkZoneState, {
       ...this.darkZonePending,
       activeInside,
