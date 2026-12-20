@@ -76,7 +76,7 @@ Core simulation logic. All files verified imported and used.
 
 ## TESTS
 
-129 test files, 1046 tests total. All green.
+129 test files, 1037 tests total. All green.
 
 ---
 
