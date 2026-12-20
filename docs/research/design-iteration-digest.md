@@ -6,7 +6,7 @@ every ruling are in `docs/plans/2026-12-19-design-iteration.md` and its progress
 ## What this was
 
 A six-hour design iteration on Dollar Flu: study every system, write a plan, prototype, then re-study
-what the prototype taught. Twenty-seven commits on `design/iteration-dec19`, each behind the
+what the prototype taught. Twenty-eight commits on `design/iteration-dec19`, each behind the
 full gate (1,104 unit tests, 38 browser tests, build, bundle budget).
 
 ## Headline redesign decisions

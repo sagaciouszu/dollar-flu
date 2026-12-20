@@ -159,5 +159,23 @@ The outcome is identical to the case. Clamping is behaviourally free: the decisi
 number the player reads, not about play. The readout already prints "100+" past the ceiling, so the
 remaining real option is re-scaling the thresholds (a balance change, still parked for the owner).
 
+## 5. Trust recovery: what a passive legitimacy gain would buy
+
+Every effective policy ends near zero trust; reassurance orders every 15 days hold it at 16% and
+halve the deaths again. A hypothetical passive recovery, applied after each day only while strain is
+under 60 (both reservoirs, capped at 100%), is a much bigger lever:
+
+| recovery/day | trust end | deaths D120 | active D120 |
+| ------------ | --------- | ----------- | ----------- |
+| 0            | 0%        | 9501        | 17546       |
+| 0.002        | 11%       | 7142        | 11296       |
+| 0.005        | 49%       | 2399        | 2015        |
+| 0.01         | 100%      | 522         | 159         |
+
+This is a what-if with a feedback loop (higher trust -> fewer cases -> lower strain -> more
+recovery), not a constant in the game, and the sweep is a report for the owner. It says the
+economy's ceiling is set by whether legitimacy can recover at all, not by the size of the next
+measure.
+
 These numbers are the baseline for the redesign tasks (trust recovery, strain normalisation, cash
 and vaccine channels). They are appended to, never overwritten, when a prototype changes the model.

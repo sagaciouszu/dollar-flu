@@ -253,3 +253,35 @@ for (const clamped of [false, true]) {
     `| ${clamped ? "clamped at 100" : "raw"} | ${Math.round(k?.deaths ?? 0)} | ${(trustOf(store) * 100).toFixed(0)}% | ${Math.round(k?.active ?? 0)} | ${Math.round(end.config.strain ?? 0)} |`,
   );
 }
+
+// Trust recovery: every effective policy ends near zero trust. What would a
+// passive legitimacy recovery buy? Applied after each day only while strain
+// is under 60, to both reservoirs, swept over four rates. This is a what-if,
+// not a constant in the game.
+console.log("\n## trust recovery (canon, seed 42, 120 days, containment)");
+console.log("| recovery/day | trust end | deaths | active D120 |");
+console.log("| --- | --- | --- | --- |");
+for (const rate of [0, 0.002, 0.005, 0.01]) {
+  const store = createSandboxStore({ seed: () => 42 });
+  store.getState().start({ ...PRESETS.canon, seed: 42 });
+  for (let day = 0; day <= DAYS; day++) {
+    POLICIES.containment(store, day);
+    if (day < DAYS) store.getState().advanceDays(1);
+    const s = store.getState();
+    if (rate > 0 && (s.config.strain ?? 0) < 60) {
+      const government = Math.min(1, (s.config.trustGovernment ?? 0) + rate);
+      const medical = Math.min(1, (s.config.trustPublicHealth ?? 0) + rate);
+      s.engine.setTrustReservoir("government", government);
+      s.engine.setTrustReservoir("publicHealth", medical);
+      store.setState({
+        config: { ...s.config, trustGovernment: government, trustPublicHealth: medical },
+      });
+    }
+  }
+  const end = store.getState();
+  const snap = end.history.at(end.day);
+  const k = snap ? kpis(snap, "WORLD", end.config.params) : null;
+  console.log(
+    `| ${rate.toFixed(3)} | ${(trustOf(store) * 100).toFixed(0)}% | ${Math.round(k?.deaths ?? 0)} | ${Math.round(k?.active ?? 0)} |`,
+  );
+}

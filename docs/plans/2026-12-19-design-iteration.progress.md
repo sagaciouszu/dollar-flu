@@ -72,3 +72,4 @@ Living ledger. One line per task, rulings recorded as they are made.
 - Fixed: the zone readout only exists once the cordon stands (a scheduled future start no longer shows it), and the verdict replays only an entry it shows.
 - Corrected the numbers doc section 3 to the shipped extraction constants (one supply, no cast rescue).
 - Deferred (minor): two same-day zone orders collapse into one book effect while both are charged; the gate-leak and lost-spill engine calls are covered at the pure function, not end to end; `clearRunHistory` has no UI.
+- Task 3 follow-up (trust recovery): a what-if sweep in the numbers doc 5 - passive recovery while strain is under 60 at 0.005/day keeps trust at 49% and cuts D120 deaths from 9.5k to 2.4k. Not a constant; a report for the owner.
