@@ -122,6 +122,8 @@ export function RunVerdict({ stats: injectedStats }: RunVerdictProps = {}) {
   const rewind = useSandbox((s) => s.rewind);
   const dismissPendingEnd = useSandbox((s) => s.dismissPendingEnd);
   const runHistory = useSandbox((s) => s.runHistory);
+  // The newest six are the ones on screen; the replay is one of them.
+  const replayable = runHistory.slice(0, 6).find((entry) => entry.presetId !== null);
   const applyPreset = useSandbox((s) => s.applyPreset);
   const closeVerdict = useSandbox((s) => s.closeVerdict);
   const continueAftermath = useSandbox((s) => s.continueAftermath);
@@ -302,17 +304,16 @@ export function RunVerdict({ stats: injectedStats }: RunVerdictProps = {}) {
                     </span>
                   ))}
                 </div>
-                {runHistory.find((entry) => entry.presetId !== null) && (
+                {replayable?.presetId && (
                   <BracketButton
                     variant="ghost"
                     size="sm"
                     className="self-start"
                     onClick={() => {
-                      const entry = runHistory.find((run) => run.presetId !== null);
-                      if (entry?.presetId) applyPreset(entry.presetId, entry.seed);
+                      if (replayable?.presetId) applyPreset(replayable.presetId, replayable.seed);
                     }}
                   >
-                    REPLAY SEED {runHistory.find((entry) => entry.presetId !== null)?.seed}
+                    REPLAY SEED {replayable.seed}
                   </BracketButton>
                 )}
               </div>

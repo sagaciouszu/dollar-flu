@@ -75,6 +75,25 @@ it("moves the Dark Zone books when its orders are issued", () => {
   expect(store.getState().engine.darkZone()?.gate).toBe("open");
 });
 
+it("spends a supply on an extraction and reseals the gate", () => {
+  const store = createSandboxStore({ seed: () => 5 });
+  store.getState().start(PRESETS.canon);
+  store.getState().issueDirective("declare-dark-zone", { eventId: "evt-zone", level: 2 });
+  store.getState().issueDirective("send-supplies", { eventId: "evt-supplies", level: 2 });
+  store.getState().stepOnce();
+  const supplied = store.getState().engine.darkZone()?.supplies ?? 0;
+  expect(supplied).toBeGreaterThan(0);
+  store.getState().issueDirective("pull-people-out", { eventId: "evt-pull", level: 2 });
+  store.getState().stepOnce();
+  expect(store.getState().engine.darkZone()?.supplies).toBeLessThan(supplied);
+  store.getState().issueDirective("look-away", { eventId: "evt-away", level: 2 });
+  store.getState().stepOnce();
+  expect(store.getState().engine.darkZone()?.gate).toBe("open");
+  store.getState().issueDirective("tighten-the-seal", { eventId: "evt-seal", level: 2 });
+  store.getState().stepOnce();
+  expect(store.getState().engine.darkZone()?.gate).toBe("sealed");
+});
+
 it("lets the inoculation mandate act for its court window before it can be struck", () => {
   const store = createSandboxStore({ seed: () => 5 });
   store.getState().start(PRESETS.canon);
@@ -566,6 +585,8 @@ it("ends a run at the horizon and opens the verdict", () => {
   expect(store.getState().day).toBe(365);
   expect(store.getState().runEnd).toBe("horizon");
   expect(store.getState().verdictOpen).toBe(true);
+  // The automatic end reaches the ledger, not only the verdict.
+  expect(store.getState().runHistory[0]).toMatchObject({ reason: "horizon", day: 365 });
 });
 
 it("offers contained after fourteen zero-active days without forcing the end", () => {
@@ -600,6 +621,7 @@ it("ends on collapse and continues in aftermath", () => {
   expect(store.getState().runEnd).toBe("collapsed");
   expect(store.getState().verdictOpen).toBe(true);
   expect(store.getState().playing).toBe(false);
+  expect(store.getState().runHistory[0]).toMatchObject({ reason: "collapsed" });
   store.getState().continueAftermath();
   expect(store.getState().verdictOpen).toBe(false);
   expect(store.getState().aftermath).toBe(true);

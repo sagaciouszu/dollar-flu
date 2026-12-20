@@ -112,8 +112,11 @@ economy. Variant A gives it a minimal book; variant B keeps it a named cordon an
 | `gate`          | sealed / supply / open | player orders                               | none (one-way per order)                            | same line                                                  |
 
 Travel leak by gate: sealed 0 (today's cordon), supply 5%, open 25% into the surrounding boroughs.
-Extraction decision: `pull the named out` costs 2 supplies, -3 contamination, +2 strain, rescues a
-named cast member; `hold the line` costs +3 strain and keeps the cordon at full strength.
+Extraction decision: `pull the named out` spends one supply and removes 3 contamination; the order
+charges its own trust and strain cost in the run (3 strain), not a book cost on top. `hold the line`
+is a book input with no directive behind it yet: it changes nothing but the day's rise. No cast
+rescue is wired - the order protects the block, it does not move a named person out - and that
+stays a content decision.
 
 Ends: contamination 100 = the zone is lost (cordon stays, surrounding contact +20% for 30 days);
 contamination <= 20 for 10 days = stabilised (daily cordon strain halves, one archive entry).

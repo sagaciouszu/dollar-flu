@@ -57,4 +57,13 @@ it("is lost at full contamination and stabilises after ten quiet days", () => {
   for (let day = 0; day < 10; day++) held = advanceDarkZone(held, quiet);
   expect(held.stabilised).toBe(true);
   expect(darkZoneReading(held).rung).toBe("stable");
+
+  // A stable zone that is then overwhelmed loses the stabilisation too.
+  const overwhelmed = advanceDarkZone(
+    { ...held, contamination: 99 },
+    { ...quiet, activeInside: 200_000 },
+  );
+  expect(overwhelmed.lost).toBe(true);
+  expect(overwhelmed.stabilised).toBe(false);
+  expect(darkZoneReading(overwhelmed).rung).toBe("lost");
 });

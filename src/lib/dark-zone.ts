@@ -107,7 +107,9 @@ export function advanceDarkZone(state: DarkZoneState, input: DarkZoneInput): Dar
     gate,
     stableDays,
     lost,
-    stabilised: state.stabilised || stableDays >= DARK_ZONE.stableDaysToHold,
+    // A lost zone is not stable, whatever it was before: the reading is what
+    // the desk can act on, not the best day it ever had.
+    stabilised: !lost && (state.stabilised || stableDays >= DARK_ZONE.stableDaysToHold),
   };
 }
 

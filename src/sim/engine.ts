@@ -319,10 +319,13 @@ export class OutbreakEngine {
     };
   }
 
-  /** The zone's books as the desk reads them, or null before the cordon. */
+  /** The zone's books as the desk reads them, or null before the cordon stands. */
   darkZone(): DarkZoneReading | null {
-    if (!this.interventions.some((entry) => entry.kind === "darkZone")) return null;
-    return darkZoneReading(this.darkZoneState);
+    const runConfig = { ...this.config, interventions: this.interventions };
+    const active = activeInterventions(runConfig, this.currentDay).some(
+      (entry) => entry.kind === "darkZone",
+    );
+    return active ? darkZoneReading(this.darkZoneState) : null;
   }
 
   private seed(): void {

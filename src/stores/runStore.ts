@@ -495,6 +495,31 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         },
       });
     };
+    // The ledger records a run the moment it ends, whichever path ends it
+    // (the player's verdict, the horizon, or a collapse).
+    const recordedEnd = (reason: RunEndReason, day = get().day): RunHistoryEntry[] => {
+      const state = get();
+      if (state.runEnd !== null) return state.runHistory;
+      const stats = runStats({
+        history: state.history,
+        tree: PATCH_TREE,
+        directives: ordersOf(state.resolutions),
+        events: state.events,
+        config: state.config,
+      });
+      const population = PATCH_TREE.nodes.get("WORLD")?.population ?? 1;
+      const ranking = runRanking({ stats, config: state.config, population });
+      return recordRun({
+        id: runHistoryId(state.config.seed, day, reason),
+        day,
+        reason,
+        rank: ranking.rank,
+        score: ranking.score,
+        presetId: state.presetId,
+        seed: state.config.seed,
+        at: new Date().toISOString(),
+      });
+    };
     // A rumour's price lands on one trust reservoir and on strain, the same
     // fields an order moves, so the instruments see it without a new channel.
     const applyRumourOutcome = (outcome: ReturnType<typeof rumourOutcome>): void => {
@@ -633,6 +658,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
           end.runEnd = "collapsed";
           end.verdictOpen = true;
           end.pendingEnd = null;
+          end.runHistory = recordedEnd("collapsed", engine.day);
           // A collapse always holds the clock: autoPause governs routine
           // automatic pauses (decisions, the imminent warning), never the
           // failure itself.
@@ -643,6 +669,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
           end.runEnd = "horizon";
           end.verdictOpen = true;
           end.pendingEnd = null;
+          end.runHistory = recordedEnd("horizon", engine.day);
           end.playing = false;
         } else if (reason !== null) {
           if (get().pendingEnd !== "dismissed") end.pendingEnd = reason;
@@ -762,6 +789,8 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
           held: false,
           detectedDay: null,
           selectedOrder: null,
+          // The config may not be one of the presets; only applyPreset names one.
+          presetId: null,
         });
       },
       play: () => {
@@ -860,31 +889,13 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
       clearArrival: () => set({ lastArrivalKey: null }),
       endRun: (reason) => {
         debugLog.info("run", "ended", { reason });
-        const state = get();
-        let runHistory = state.runHistory;
-        // The ledger takes the run's rank at the moment it ends - once.
-        if (state.runEnd === null) {
-          const stats = runStats({
-            history: state.history,
-            tree: PATCH_TREE,
-            directives: ordersOf(state.resolutions),
-            events: state.events,
-            config: state.config,
-          });
-          const population = PATCH_TREE.nodes.get("WORLD")?.population ?? 1;
-          const ranking = runRanking({ stats, config: state.config, population });
-          runHistory = recordRun({
-            id: runHistoryId(state.config.seed, state.day, reason),
-            day: state.day,
-            reason,
-            rank: ranking.rank,
-            score: ranking.score,
-            presetId: state.presetId,
-            seed: state.config.seed,
-            at: new Date().toISOString(),
-          });
-        }
-        set({ runEnd: reason, verdictOpen: true, pendingEnd: null, playing: false, runHistory });
+        set({
+          runEnd: reason,
+          verdictOpen: true,
+          pendingEnd: null,
+          playing: false,
+          runHistory: recordedEnd(reason),
+        });
       },
       abandonRun: () => get().endRun("abandoned"),
       rewind: () => {

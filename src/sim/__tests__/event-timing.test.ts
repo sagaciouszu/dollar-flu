@@ -131,6 +131,41 @@ describe("event budget", () => {
     expect(evaluateEvents([first, second], ctx, remembered, 1)).toHaveLength(0);
   });
 
+  it("lets a priority beat through a spent budget without taking a slot", () => {
+    const first: EventDef = {
+      id: "budget-a",
+      level: 2,
+      title: "A",
+      body: "A.",
+      severity: "info",
+      when: () => true,
+    };
+    const urgent: EventDef = {
+      ...first,
+      id: "budget-urgent",
+      title: "U",
+      body: "U.",
+      priority: true,
+    };
+    const second: EventDef = { ...first, id: "budget-b", title: "B", body: "B." };
+    const ctx: EventContext = {
+      day: 0,
+      tree,
+      aggregate: () => emptyEpi(),
+      capacity: () => 0,
+      interventions: new Set(),
+    };
+    // The budget is already spent by the first event; the priority beat still
+    // fires, and the second regular event keeps its slot on the next day.
+    const remembered = memory();
+    const today = evaluateEvents([first, urgent, second], ctx, remembered, 1).map((e) => e.id);
+    expect(today).toHaveLength(2);
+    expect(today).toEqual(expect.arrayContaining(["budget-a", "budget-urgent"]));
+    expect(evaluateEvents([first, urgent, second], ctx, remembered, 1).map((e) => e.id)).toEqual([
+      "budget-b",
+    ]);
+  });
+
   it("does not spend the daily budget on a cash transition", () => {
     const cash: EventDef = {
       id: "cash-transition",

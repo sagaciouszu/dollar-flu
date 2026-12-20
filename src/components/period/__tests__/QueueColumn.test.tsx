@@ -25,6 +25,7 @@ beforeEach(() => {
     day: 2,
     dossierEvent: null,
     level: 2,
+    selectedPatch: null,
   });
 });
 
@@ -38,11 +39,33 @@ it("narrows the queue to the patch the map has selected, and back", async () => 
   });
   render(<QueueColumn />);
   expect(screen.getByText("Brooklyn note")).toBeInTheDocument();
-  await userEvent.click(screen.getByRole("tab", { name: /MN/ }));
+  await userEvent.click(screen.getByRole("button", { name: "Only files from MN" }));
   expect(screen.getByText("Manhattan note")).toBeInTheDocument();
   expect(screen.queryByText("Brooklyn note")).toBeNull();
-  await userEvent.click(screen.getByRole("tab", { name: /MN/ }));
+  await userEvent.click(screen.getByRole("button", { name: "Only files from MN" }));
   expect(screen.getByText("Brooklyn note")).toBeInTheDocument();
+});
+
+it("stacks the patch filter on the text tab and counts within it", async () => {
+  useSandbox.setState({
+    selectedPatch: "US-NY-NYC-MN",
+    events: [
+      { ...file("mn-order", "Manhattan order", ["surge-beds"]), patch: "US-NY-NYC-MN" },
+      { ...file("bk-order", "Brooklyn order", ["surge-beds"]), patch: "US-NY-NYC-BK" },
+      { ...file("mn-note", "Manhattan note"), patch: "US-NY-NYC-MN" },
+    ],
+  });
+  render(<QueueColumn />);
+  const patchTab = screen.getByRole("button", { name: "Only files from MN" });
+  expect(patchTab).toHaveTextContent("02");
+  await userEvent.click(screen.getByRole("tab", { name: /orders/i }));
+  expect(screen.getByRole("button", { name: "Only files from MN" })).toHaveTextContent("01");
+  await userEvent.click(screen.getByRole("button", { name: "Only files from MN" }));
+  expect(screen.getByText("Manhattan order")).toBeInTheDocument();
+  expect(screen.queryByText("Brooklyn order")).toBeNull();
+  expect(screen.queryByText("Manhattan note")).toBeNull();
+  // The count is the active tab's, so it drops when the tab narrows.
+  expect(screen.getByRole("button", { name: "Only files from MN" })).toHaveTextContent("01");
 });
 
 it("filters the queue to the files that carry orders", async () => {

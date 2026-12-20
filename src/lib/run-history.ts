@@ -1,5 +1,5 @@
 import type { RunEndReason, RunRank } from "@/lib/verdict";
-import type { PresetId } from "@/sim/presets";
+import { PRESETS, type PresetId } from "@/sim/presets";
 
 /**
  * The run ledger across runs: the last runs with their end reason, day, rank
@@ -49,7 +49,10 @@ const isEntry = (value: unknown): value is RunHistoryEntry => {
     RANKS.includes(entry.rank as RunRank) &&
     typeof entry.score === "number" &&
     Number.isFinite(entry.score) &&
-    (entry.presetId === null || typeof entry.presetId === "string") &&
+    // A preset removed since the run was recorded would crash the replay:
+    // the entry stays readable but cannot name a preset that no longer exists.
+    (entry.presetId === null ||
+      (typeof entry.presetId === "string" && entry.presetId in PRESETS)) &&
     typeof entry.seed === "number" &&
     Number.isFinite(entry.seed) &&
     typeof entry.at === "string"
@@ -70,7 +73,11 @@ export function loadRunHistory(): RunHistoryEntry[] {
     if (parsed === null || typeof parsed !== "object") return [];
     const stored = parsed as Partial<StoredRunHistory>;
     if (stored.v !== VERSION || !Array.isArray(stored.runs)) return [];
-    return stored.runs.filter(isEntry).slice(0, MAX_RUN_HISTORY);
+    const seen = new Set<string>();
+    return stored.runs
+      .filter(isEntry)
+      .filter((entry) => (seen.has(entry.id) ? false : (seen.add(entry.id), true)))
+      .slice(0, MAX_RUN_HISTORY);
   } catch {
     return [];
   }

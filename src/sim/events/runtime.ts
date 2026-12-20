@@ -229,7 +229,9 @@ export function evaluateEvents(
     memory.lastDay.set(def.id, ctx.day);
     const count = (memory.counts.get(def.id) ?? 0) + 1;
     memory.counts.set(def.id, count);
-    spent += 1;
+    // A priority beat is exempt from the budget in both directions: it does
+    // not wait for a slot, and it does not take one from a later family.
+    if (def.priority !== true) spent += 1;
     out.push({
       id: def.id,
       day: ctx.day,

@@ -61,3 +61,14 @@ Living ledger. One line per task, rulings recorded as they are made.
 - Ruling: a state-end event is exempt from the cadence budget via `priority` on EventDef. The probe showed both Dark Zone end events were starved on busy days, so the wake-up would have been silent. Cost if wrong: two extra events can land on a busy day.
 - Ruling: the Dark Zone books are run state, not share input (like trust and strain). A share code replays a start, not a history. Cost if wrong: a shared run will not reproduce its zone books.
 - Task 20: every 4.x study section now has a prototype-result line, and the plan ends with a re-ranked standing order (answered / still open / added by the prototypes).
+
+## Review pass (fresh-context reviewer on the last eleven commits)
+
+- Fixed: the run ledger records automatic ends too - horizon and collapse set `runEnd` directly, so a normal run never reached the ledger. Asserted in both end-state store tests.
+- Fixed: a lost zone is no longer "stabilised" (the latch clears on loss), so the cordon's strain discount cannot outlive the zone. Model test added.
+- Fixed: a priority beat no longer consumes the daily cadence budget (tested), so it cannot starve a later family.
+- Fixed: run-history rejects a preset id that no longer exists (it would crash the replay) and de-duplicates ids on load.
+- Fixed: the queue's patch toggle is an `aria-pressed` button beside the tablist, counts within the active tab, and return rows carry their patch.
+- Fixed: the zone readout only exists once the cordon stands (a scheduled future start no longer shows it), and the verdict replays only an entry it shows.
+- Corrected the numbers doc section 3 to the shipped extraction constants (one supply, no cast rescue).
+- Deferred (minor): two same-day zone orders collapse into one book effect while both are charged; the gate-leak and lost-spill engine calls are covered at the pure function, not end to end; `clearRunHistory` has no UI.

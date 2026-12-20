@@ -22,6 +22,18 @@ it("has no books before the cordon", () => {
   expect(engine.darkZone()).toBeNull();
 });
 
+it("reads the cases in the zone's own patch, not the world", () => {
+  const engine = new OutbreakEngine(tree, {
+    ...TEST_CONFIG,
+    seedLocation: "US-NY-NYC-BK",
+    initialInfections: 300_000,
+    interventions: [{ kind: "darkZone", startDay: 0, strength: 1 }],
+  });
+  engine.step();
+  // 300k in Brooklyn must not fill Manhattan's books: only the day's floor.
+  expect(engine.darkZone()?.contamination).toBeLessThan(5);
+});
+
 it("advances the books from the cases inside the line once the cordon stands", () => {
   const engine = engineWith(true);
   expect(engine.darkZone()).not.toBeNull();

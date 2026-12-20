@@ -93,7 +93,7 @@ export function QueueColumn() {
       key: `return-${entry.id}`,
       title: due ? entry.title : "Return sealed",
       severity: entry.severity,
-      patch: null,
+      patch: entry.patch ?? null,
       day: entry.dueDay,
       hour: hourOf(entry),
       meta: [
@@ -117,8 +117,6 @@ export function QueueColumn() {
     ORDERS: slipRows.filter((row) => row.orders).length,
     RETURNS: returnRows.length,
   };
-  const patchCount =
-    selectedPatch === null ? 0 : all.filter((row) => row.patch === selectedPatch).length;
   const tabbed =
     filter === "ALL"
       ? all
@@ -128,7 +126,9 @@ export function QueueColumn() {
           ? slipRows.filter((row) => row.orders)
           : returnRows;
   // The patch filter stacks on the text tab: the map's selection narrows
-  // whatever the tab already shows.
+  // whatever the tab already shows, so its count is the tab's, not the queue's.
+  const patchCount =
+    selectedPatch === null ? 0 : tabbed.filter((row) => row.patch === selectedPatch).length;
   const rows =
     patchOnly && selectedPatch !== null
       ? tabbed.filter((row) => row.patch === selectedPatch)
@@ -138,24 +138,26 @@ export function QueueColumn() {
     <>
       <p className="q-kicker">QUEUE · {pad2(all.length)} ON FILE · ONE OPEN AT A TIME</p>
       <h1 className="q-title-idx">The queue</h1>
-      <div className="op-qfilter" role="tablist" aria-label="Queue filters">
-        {(["ALL", "ALERTS", "ORDERS", "RETURNS"] as const).map((name) => (
-          <button
-            key={name}
-            type="button"
-            role="tab"
-            aria-selected={filter === name}
-            className={filter === name ? "on" : undefined}
-            onClick={() => setFilter(name)}
-          >
-            {name} {pad2(counts[name])}
-          </button>
-        ))}
+      <div className="op-qfilter">
+        <span role="tablist" aria-label="Queue filters" className="flex gap-[10px]">
+          {(["ALL", "ALERTS", "ORDERS", "RETURNS"] as const).map((name) => (
+            <button
+              key={name}
+              type="button"
+              role="tab"
+              aria-selected={filter === name}
+              className={filter === name ? "on" : undefined}
+              onClick={() => setFilter(name)}
+            >
+              {name} {pad2(counts[name])}
+            </button>
+          ))}
+        </span>
         {selectedPatch !== null && (
           <button
             type="button"
-            role="tab"
-            aria-selected={patchOnly}
+            aria-pressed={patchOnly}
+            aria-label={`Only files from ${patchCode(selectedPatch)}`}
             className={patchOnly ? "on" : undefined}
             onClick={() => setPatchOnly((on) => !on)}
           >

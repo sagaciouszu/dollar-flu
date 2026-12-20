@@ -450,6 +450,12 @@
   borough, toggled) on ALL / ALERTS / ORDERS / RETURNS, so the desk can read one patch's files
   without losing the text filter. Tested. Bulk triage is parked: the only safe bulk action is
   "mark read", which clears slips without reading them.
+- **Review pass** - a fresh-context review of the last eleven commits found one real defect: the
+  run ledger only recorded ends that went through `endRun`, so the automatic horizon and collapse
+  ends were never recorded. Fixed and asserted. Also fixed: the stabilised strain discount outlived
+  a lost zone, priority beats consumed the cadence budget, run-history trusted a removed preset id,
+  the queue's patch toggle had tab semantics and a whole-queue count, and the zone readout could
+  appear before the cordon stood. Deferred minors are in the ledger.
 - **Re-ranked next:** the final compile pass (Task 20); then the remaining partials (Tasks 4 and 8).
 
 ## Re-ranked after the prototypes (Task 20)
