@@ -54,3 +54,10 @@ Living ledger. One line per task, rulings recorded as they are made.
 - Strain: raw strain reaches ~741 in a 120-day repression run against a 90 collapse threshold. Options: A) clamp the engine at 100 (matches every consumer's calibration), B) normalise the display only, C) re-scale the thresholds. Not changed.
 - Codex shelf (archive): naming sealed chapters is a spoiler risk; options: counts for opened chapters only, or a "N of 6 opened" line. Deferred.
 - Share-code scripted beat day cap (720 vs the 365 horizon): tighten and break old codes, or keep and clamp at load. Parked.
+
+## Rulings (Task 20)
+
+- Ruling: the Dark Zone's lost state stays terminal for the books; orders after loss still act on the wider run. The A/B chose tension as the zone's value, and a failure state that supplies can undo is not one. Cost if wrong: a player may spend supplies on a file that cannot recover.
+- Ruling: a state-end event is exempt from the cadence budget via `priority` on EventDef. The probe showed both Dark Zone end events were starved on busy days, so the wake-up would have been silent. Cost if wrong: two extra events can land on a busy day.
+- Ruling: the Dark Zone books are run state, not share input (like trust and strain). A share code replays a start, not a history. Cost if wrong: a shared run will not reproduce its zone books.
+- Task 20: every 4.x study section now has a prototype-result line, and the plan ends with a re-ranked standing order (answered / still open / added by the prototypes).

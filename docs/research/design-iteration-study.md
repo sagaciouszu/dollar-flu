@@ -345,6 +345,8 @@ contract and evidence table, and readouts the player can act on. [E: `engine.ts`
 outcomes but costly on legitimacy (the theme), and strengthen the cash route so the title's vector
 matters in the back half.
 
+**Prototype result (Task 3).** The balance report is `design-iteration-numbers.md`: at 120 days containment cuts canon deaths about 300x but zeroes trust; legitimacy-only is indistinguishable from passive; repression halves deaths at strain ~741. Addressing the city every 15 days keeps trust at 16% and halves containment deaths again. No constant changed from the report alone; the run threshold, cash multiplier and strain clamp are parked with their numbers.
+
 ### 4.5 Progression by day, act and chapter
 
 **Intent.** A 365-day horizon with a six-act dramatic structure behind the events, six archive chapters as the visible spine, and endings that can come early (contained, protected) or late (horizon, collapse).
@@ -375,6 +377,8 @@ matters in the back half.
 
 **Design opportunity.** Expose acts as a quiet framing (archive section headers, a line in the verdict), so the authored structure is felt.
 
+**Prototype result (batch 10).** The opening week now teaches in slips: `DeskSlip` shows one note at a time (READ, WEIGH, REMEMBER), dismisses for good, and the briefing stays available as reference. The guided-week A/B lab was not built, so variant B is the only one judged; A remains untested.
+
 ### 4.6 Events
 
 **Intent.** 282 authored events: the spine (scripted story beats), mirror (threshold reactions to the numbers), ambient (vignettes), decisions (order briefs), dark-zone and utilities. Deterministic detectors file documents; some carry orders; some carry effects (trust, params, measures).
@@ -399,6 +403,8 @@ matters in the back half.
 - The mirror formula ("X is at N. The evidence is... What is unknown... Recommend...") is a voice, but
   the continuity audit found it formulaic across 100 analyst bodies; that is still true by design. [E
 prior audit]
+
+**Prototype result (batches 11-14).** One severity map now serves the feed, inbox, dossier and desk file (they had disagreed on the same severity's word and glyph); the queue filter row is ALL / ALERTS / ORDERS / RETURNS; the systems strip names a non-nominal utility's cause from the model's own words. Patch filtering and bulk triage remain open.
 
 ### 4.7 Archive
 
@@ -457,6 +463,8 @@ naming sealed chapters (a spoiler risk). [E]
 - Threads grow unbounded; no cap or summary of "what is still open" beyond the ledger's count. [I]
 
 **Design opportunity.** Separate the ledger into "Owed" and "If you sign"; show the branch's follow-up titles in the telegraph.
+
+**Prototype result (batch 5).** The promise ledger is split into Owed and "If you sign", and the first option is no longer previewed by default (tested).
 
 ### 4.9 Map
 
@@ -553,6 +561,8 @@ Decision (batch 7): the strain instrument shows "100+" past the ceiling rather t
 running total (every consumer saturates at 100 and the condition bands end at 90), so the readout stays
 honest without changing the model. Clamping the engine itself is parked.
 
+**Prototype result (batch 11).** Severity is inherited per measure and read through one map (`kit/severity.ts`) on every surface; success is a diamond so it cannot read as info. After unification, Guard deployment is worse on every axis including unrest - parked as a balance decision (unrest weight vs Guard severity).
+
 ### 4.13 Money
 
 **Intent.** The canon vector as a pressure system: contaminated cash amplifies transmission as the outbreak grows; bank holidays and deposit guarantees buy calm; distrust and strain spoil the currency. [E: `money.ts`, `engine.ts` cashPressureFactor]
@@ -593,6 +603,8 @@ from 1-5% to ~15% of active cases by D120. The run threshold stays 0.8 (parked: 
   reading but the strip showed only rung words. Fixed in batch 13: a non-nominal system reads
   "FAILING · DEMAND", with the cause words taken from the utilities model itself (tested). [E]
 - The model is transposed from money with placeholder evidence; it adds a fourth pressure to a game already carrying beds, trust, strain and cash. [I]
+
+**Prototype result (batch 13).** A non-nominal system in the strip names its cause from the model's own words (`UTILITY_CAUSE_WORDS`) through a tested helper, so the strip and the ISAC line cannot name the same cause differently.
 
 ### 4.15 UI/UX (deep pass)
 
@@ -836,6 +848,8 @@ and code cost; Base UI wins on popup styling and SHD feel. Verdict: native for t
 settings usages, Base UI where the popup carries rich item content. No swap made yet; the lab proves
 it first.
 
+**Prototype result (batches 5-12).** The command palette now runs the clock and desk actions and the open file's orders; a standing order is only selected there, never issued, so the palette cannot bypass the hold ritual (tested). The breakpoint and contrast passes are recorded above.
+
 ### 4.16 Content and prose
 
 **Intent.** Three registers, one scenario, no exclamation marks, no "suddenly"; documents are forms with word budgets, and every archive entry is in-world.
@@ -844,11 +858,15 @@ it first.
 
 **What doesn't.** Voice drift between human titles and analyst bodies was the audit's B2, and spot checks show it repaired, but the underlying pattern - analyst essays dominating the register mix - remains in the mirror and utilities files [E prior audit + file reads]. The forumlaic mirror body is a known cost of scale. Prose marks are documented and rendered but not linted for overuse. [I]
 
+**Prototype result (Task 19).** The horizon copy now says 365 days, not 720, and the mask adherence ramp is implemented (adherence rises with time under masking) with a test; the balance sweep was re-run after it.
+
 ### 4.17 Mobile
 
 **What works.** Playable at 320x568, 390x844 and 844x390 landscape; dock keeps >=55% (measured 77%); primary targets >=44px; the hold-to-confirm works with real touch drift; the issue bar stays in the viewport; the archive is reachable without horizontal scroll at 320; the map becomes five 44px keys. This is better phone support than most desktop-first strategy games. [E `mobile.spec.ts`; my 390x844 run]
 
 **What doesn't.** The keycap footer is hidden on phones; the 12px metadata is the smallest type on the smallest screen; the briefing is a long read before any play; and horizontal scrolling remains for the wire strip and the archive graph (by design). Phone play is proven possible, not yet comfortable. [E/I]
+
+**Prototype result (Tasks 13-14).** The breakpoint ladder is consolidated (760 -> 860, 420 -> 480, 640/600 -> 620, 1010/1007 -> the named 1008 board breakpoint) and documented once in `index.css`, guarded by a width sweep from 320 to 1280. At 320x568 with larger text: no overflow, dock 58% of the viewport, issue bar inside it.
 
 ### 4.18 Replayability and the meta game
 
@@ -888,5 +906,7 @@ it first.
 - Xbox Accessibility Guidelines (via the game-ui-ux skill notes): https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/101
 
 <!-- END -->
+
+**Prototype result (Task 18).** A wins. The run ledger (`src/lib/run-history.ts`) keeps the last 12 ended runs in versioned, corrupt-safe localStorage (rank, reason, day, preset, seed) and the verdict lists the newest six and replays the newest seed. B was dropped: the archive already carries the codex count line, so a shelf would be a second copy of one fact.
 
 

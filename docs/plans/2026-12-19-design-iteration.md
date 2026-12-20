@@ -447,3 +447,33 @@
   shows the codex count line, so the shelf would be a second copy of a fact. Four storage tests and
   one verdict test.
 - **Re-ranked next:** the final compile pass (Task 20); then the remaining partials (Tasks 4 and 8).
+
+
+## Re-ranked after the prototypes (Task 20)
+
+The prototypes answered some tasks and changed the weight of others. This is the standing order
+after them, not a new task list.
+
+**Answered, no further work.** Task 10 (susceptibility is the default vaccine channel; the Rt
+readout carries protection), Task 12 (no production swap: native selects for short settings rows,
+Base UI where the popup carries rich item content), Task 18 (run ledger A; the codex shelf is the
+existing count line), Task 19 (copy truth and the mask ramp), Task 11 (the Dark Zone books are
+wired: engine state, orders, readout, balance, end-state events).
+
+**Still open, in order.**
+1. Task 4's guided week: variant A (the stepped overlay) was never built or judged; the DeskSlip is
+   B. If the opening week is to be changed again, build A in the lab and compare time-to-first-order.
+2. Task 8's scope: `ScopePlate` draws the level being read, but the lens/layer A/B for the map was
+   not run. The map is honest; it is not yet decided whether it is three levels or one.
+3. Queue triage: patch filtering and bulk triage are the two leftovers from Task 14 (batch 14 did
+   ALL / ALERTS / ORDERS / RETURNS).
+4. The parked product calls (see the progress ledger): the run threshold, the canon end, the Guard
+   balance, the strain clamp, the sealed codex names.
+
+**Added by the prototypes (not in the original task list).**
+- Strain normalisation and trust recovery are the next balance experiments (Task 3's report), not
+  the bundle cap.
+- A "priority" event flag in the runtime: a state-end beat must not be starved by the cadence
+  budget. The Dark Zone's two end events use it; any future end-state beat should.
+- The Dark Zone's extraction promises to rescue a named cast member; the books spend the supply but
+  no cast rescue is wired. That is a content decision, not a bug.
