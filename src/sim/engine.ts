@@ -1,4 +1,13 @@
 import { patchCentroids } from "@/data/geo";
+import {
+  advanceDarkZone,
+  DARK_ZONE,
+  type DarkZoneInput,
+  type DarkZoneReading,
+  type DarkZoneState,
+  darkZoneReading,
+  initialDarkZone,
+} from "@/lib/dark-zone";
 import { cadenceFor } from "@/lib/pacing";
 import { AGGREGATE_IDS, emptyEpi, sumLeaves } from "@/sim/aggregate";
 import { surgedCapacityPer100k, surgeOf } from "@/sim/capacity";
@@ -52,6 +61,20 @@ import {
 export const PANIC_CONTACT_CAP = 0.3;
 export const PANIC_DEATH_SCALE = 300;
 
+const activeCasesOf = (epi: PatchEpi): number =>
+  epi.e.reduce((acc, value) => acc + value, 0) +
+  epi.i.reduce((acc, value) => acc + value, 0) +
+  epi.h;
+
+/** The Dark Zone's line encloses Manhattan; its books read the cases there. */
+export const DARK_ZONE_PATCH: PatchId = "US-NY-NYC-MN";
+
+/** The days after losing the zone in which surrounding contact runs higher. */
+export const DARK_ZONE_LOST_DAYS = 30;
+
+/** How much contact rises around a lost zone, as the one global modifier can say it. */
+export const DARK_ZONE_LOST_CONTACT = 1.2;
+
 export class OutbreakEngine {
   readonly tree: PatchTree;
   private config: RunConfig;
@@ -68,6 +91,10 @@ export class OutbreakEngine {
   private interventions: Intervention[];
   private prevWorldActive: number | undefined;
   private utilitiesState: UtilitiesState = initialUtilities();
+  private darkZoneState: DarkZoneState = initialDarkZone();
+  private darkZonePending: Omit<DarkZoneInput, "activeInside"> = {};
+  /** Days since the zone was lost; the contact penalty runs for DARK_ZONE_LOST_DAYS. */
+  private darkZoneLostDays = 0;
 
   constructor(tree: PatchTree, config: RunConfig) {
     this.tree = tree;
@@ -232,10 +259,12 @@ export class OutbreakEngine {
 
   private accrueStrain(day: number): void {
     const runConfig = { ...this.config, interventions: this.interventions };
-    const added = activeInterventions(runConfig, day).reduce(
-      (sum, entry) => sum + strainPerDay(entry),
-      0,
-    );
+    const added = activeInterventions(runConfig, day).reduce((sum, entry) => {
+      const strain = strainPerDay(entry);
+      // A stabilised zone is fed and quiet: holding it costs half.
+      const share = entry.kind === "darkZone" && this.darkZoneState.stabilised ? 0.5 : 1;
+      return sum + strain * share;
+    }, 0);
     const next = Math.max(0, (this.config.strain ?? 0) + added - STRAIN_DECAY_PER_DAY);
     if (next !== (this.config.strain ?? 0)) this.setStrain(next);
   }
@@ -259,6 +288,49 @@ export class OutbreakEngine {
       strain: this.config.strain ?? 0,
       kinds: activeInterventions(runConfig, day).map((entry) => entry.kind),
     });
+  }
+
+  /**
+   * The Dark Zone's own books, advanced while the cordon stands. The rise
+   * comes from the cases inside the line today and the rest from the orders
+   * queued since the last step, so the books are a deterministic function of
+   * the run, like strain and trust.
+   */
+  private stepDarkZone(day: number): void {
+    const runConfig = { ...this.config, interventions: this.interventions };
+    const cordon = activeInterventions(runConfig, day).some((entry) => entry.kind === "darkZone");
+    if (!cordon) {
+      this.darkZonePending = {};
+      return;
+    }
+    const activeInside = activeCasesOf(this.aggregate(DARK_ZONE_PATCH));
+    this.darkZoneState = advanceDarkZone(this.darkZoneState, {
+      ...this.darkZonePending,
+      activeInside,
+    });
+    this.darkZonePending = {};
+    if (this.darkZoneState.lost) {
+      this.darkZoneLostDays = Math.min(DARK_ZONE_LOST_DAYS + 1, this.darkZoneLostDays + 1);
+    }
+  }
+
+  /** Queue an order for the Dark Zone books; it lands on the next step. */
+  orderDarkZone(order: Omit<DarkZoneInput, "activeInside">): void {
+    const pending = this.darkZonePending;
+    const keep = <T>(a: T | undefined, b: T | undefined): T | undefined => a || b;
+    this.darkZonePending = {
+      sendSupplies: keep(pending.sendSupplies, order.sendSupplies),
+      crews: keep(pending.crews, order.crews),
+      extract: keep(pending.extract, order.extract),
+      hold: keep(pending.hold, order.hold),
+      gate: order.gate ?? pending.gate,
+    };
+  }
+
+  /** The zone's books as the desk reads them, or null before the cordon. */
+  darkZone(): DarkZoneReading | null {
+    if (!this.interventions.some((entry) => entry.kind === "darkZone")) return null;
+    return darkZoneReading(this.darkZoneState);
   }
 
   private seed(): void {
@@ -418,17 +490,32 @@ export class OutbreakEngine {
       .reduce((scale, entry) => scale * arrivalQuarantineScaleFor(level, entry.strength), 1);
     const cordonScale = activeInterventions(runConfig, this.currentDay)
       .filter((entry) => entry.kind === "darkZone")
-      .reduce((scale, entry) => scale * cordonTravelScaleFor(level, entry.strength), 1);
+      .reduce((scale, entry) => {
+        const sealed = cordonTravelScaleFor(level, entry.strength);
+        if (level === 2) return scale * sealed;
+        // An open gate leaks a share of the travel the seal would have stopped.
+        const leak = DARK_ZONE.leak[this.darkZoneState.gate];
+        return scale * (sealed + leak * (1 - sealed));
+      }, 1);
     return travelScaleFor(level, strength) * voluntaryScale * quarantineScale * cordonScale;
   }
 
   step(): void {
     const day = this.currentDay;
     this.stepUtilities(day);
+    this.stepDarkZone(day);
+    // A lost zone spills into the boroughs around it for a month. The engine
+    // keeps one contact modifier for the whole estimate, so the spill is
+    // applied there; the cordon's own cut still outweighs it.
+    const lostContact =
+      this.darkZoneLostDays > 0 && this.darkZoneLostDays <= DARK_ZONE_LOST_DAYS
+        ? DARK_ZONE_LOST_CONTACT
+        : 1;
     const contactModifier =
       this.interventionModifier() *
       this.panicModifier() *
-      utilityContactMultiplier(this.utilitiesState);
+      utilityContactMultiplier(this.utilitiesState) *
+      lostContact;
     const cashFactor = this.cashPressureFactorFor(day);
     // The susceptibility channel: a protected share of susceptibles never
     // takes the infection draw. Zero on the default contact channel.

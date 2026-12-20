@@ -102,6 +102,11 @@ export interface DarkZoneReading {
   rung: DarkZoneRung;
   line: string;
   travelLeak: number;
+  /** The rounded book values, for compact surfaces (the systems strip). */
+  contamination: number;
+  supplies: number;
+  gate: DarkZoneGate;
+  gateWord: string;
 }
 
 const GATE_WORD: Record<DarkZoneGate, string> = {
@@ -124,5 +129,9 @@ export function darkZoneReading(state: DarkZoneState): DarkZoneReading {
     rung,
     line: `DARK ZONE · CONTAMINATION ${Math.round(state.contamination)} · SUPPLIES ${state.supplies.toFixed(1)} · GATE ${GATE_WORD[state.gate]}`,
     travelLeak: DARK_ZONE.leak[state.gate],
+    contamination: Math.round(state.contamination),
+    supplies: state.supplies,
+    gate: state.gate,
+    gateWord: GATE_WORD[state.gate],
   };
 }

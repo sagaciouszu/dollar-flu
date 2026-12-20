@@ -422,4 +422,9 @@
 - **Batch 14** - queue triage: the queue filter row is now ALL / ALERTS / ORDERS / RETURNS, with the
   ORDERS count and a test (the decision files separated from the reads). Patch filtering and bulk
   triage remain open.
-- **Re-ranked next:** the final compile pass; the Dark Zone wiring needs a fresh context.
+- **Dark Zone wiring, batch 1** - the books live in the engine: advanced only while the
+  cordon stands, fed by Manhattan's active cases and by queued orders (each consumed once), and
+  kept across days (the gate is sticky). The systems strip prints "DZ <contamination> · <gate>"
+  once the zone is declared. Tested at the engine level (4 tests); the pure model's reading now
+  carries the rounded book values the strip reads.
+- **Re-ranked next:** the final compile pass; the Dark Zone wiring continues with the orders.

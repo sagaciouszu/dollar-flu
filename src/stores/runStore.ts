@@ -5,6 +5,7 @@ import { firstIntro } from "@/lib/advisor";
 import { autoResponseStep, isDetected } from "@/lib/auto-response";
 import { resolveCastEvents, withCastDeaths } from "@/lib/cast";
 import { type ConditionInput, conditionOf } from "@/lib/condition";
+import type { DarkZoneReading } from "@/lib/dark-zone";
 import { responseWindow } from "@/lib/deadline";
 import { debugLog } from "@/lib/debug-log";
 import { eventKey } from "@/lib/event-key";
@@ -1189,6 +1190,13 @@ export function useUtilities(): UtilitiesReading {
   const engine = useSandbox((s) => s.engine);
   useSandbox((s) => s.day);
   return engine.utilities();
+}
+
+/** The Dark Zone's books at the run's current day, or null before the cordon. */
+export function useDarkZone(): DarkZoneReading | null {
+  const engine = useSandbox((s) => s.engine);
+  useSandbox((s) => s.day);
+  return engine.darkZone();
 }
 
 /**

@@ -1,7 +1,7 @@
 import { useSituationReadout } from "@/components/command/ConditionInstrument";
 import { unrestOf } from "@/lib/unrest";
 import { UTILITY_CAUSE_WORDS, UTILITY_SYSTEMS, type UtilitySystemReading } from "@/sim/utilities";
-import { useUtilities } from "@/store/sandbox";
+import { useDarkZone, useUtilities } from "@/store/sandbox";
 
 export type SysState = "order" | "watch" | "ok";
 
@@ -27,6 +27,15 @@ export function utilityCellValue(system: UtilitySystemReading): string {
 }
 
 /**
+ * The Dark Zone's strip value: the contamination level and the gate, the two
+ * numbers its orders move. The name cell carries the zone, so the value stays
+ * short enough for the phone.
+ */
+export function darkZoneCellValue(reading: { contamination: number; gateWord: string }): string {
+  return `${reading.contamination} · ${reading.gateWord}`;
+}
+
+/**
  * One real state per system the desk reads. The utilities come from their own
  * reading; the outbreak systems come from the situation readout. The strip
  * groups every cell, so no "worst" or announcement line is derived here - the
@@ -45,6 +54,7 @@ export function useSystems(): { cells: SystemCell[] } {
     militarized,
   } = useSituationReadout();
   const utilities = useUtilities();
+  const darkZone = useDarkZone();
   const unrest = unrestOf({ strain, trustGovernment, activeShare, militarized });
 
   const cells: SystemCell[] = [
@@ -134,6 +144,29 @@ export function useSystems(): { cells: SystemCell[] } {
           : system.rung === "failing"
             ? 3
             : system.rung === "strained"
+              ? 2
+              : 1,
+    });
+  }
+  if (darkZone) {
+    cells.push({
+      id: "dark-zone",
+      roundel: "DZ",
+      name: "Dark Zone",
+      value: darkZoneCellValue(darkZone),
+      state:
+        darkZone.rung === "lost" || darkZone.rung === "critical"
+          ? "order"
+          : darkZone.rung === "strained"
+            ? "watch"
+            : "ok",
+      dots: 4,
+      filled:
+        darkZone.rung === "lost"
+          ? 4
+          : darkZone.rung === "critical"
+            ? 3
+            : darkZone.rung === "strained"
               ? 2
               : 1,
     });
