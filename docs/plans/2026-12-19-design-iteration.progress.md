@@ -40,6 +40,9 @@ Living ledger. One line per task, rulings recorded as they are made.
 - Task 16: complete (condition settle, reduced-motion verified)
 - Task 17: complete (unused deps removed, credits fixed, engine evaluation recorded)
 - Task 19: complete (horizon copy 720->365, mask ramp)
+- Task 18: complete (run ledger A: the last 12 ended runs in localStorage with rank, reason, day, preset and seed; the verdict lists them and replays the newest seed. B (codex shelf) not taken - the codex count line already exists)
+- Task 4: partial (variant B landed as the DeskSlip teaching notes; the A/B lab route was not built)
+- Task 8: partial (ScopePlate draws WORLD/US/boroughs from the atlas; the lens/layer A/B not run)
 
 ## Parked product decisions
 

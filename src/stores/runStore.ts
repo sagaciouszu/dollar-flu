@@ -20,6 +20,7 @@ import {
   rumourOutcome,
   rumourUnresolved,
 } from "@/lib/rumours";
+import { loadRunHistory, type RunHistoryEntry, recordRun, runHistoryId } from "@/lib/run-history";
 import { cloneConfig, newSeed, withFreshSeed } from "@/lib/run-identity";
 import { kpis } from "@/lib/series";
 import { loadAutoAdvance, loadInterruptBudget, saveAutoAdvance } from "@/lib/settings";
@@ -34,7 +35,14 @@ import {
   type ThreadState,
 } from "@/lib/threads";
 import { tierOf } from "@/lib/triage";
-import { endReasonFor, immuneShareOf, PROTECTED_THRESHOLD, type RunEndReason } from "@/lib/verdict";
+import {
+  endReasonFor,
+  immuneShareOf,
+  PROTECTED_THRESHOLD,
+  type RunEndReason,
+  runRanking,
+  runStats,
+} from "@/lib/verdict";
 import { activeOf, emptyEpi } from "@/sim/aggregate";
 import { surgedCapacityPer100k, surgeOf } from "@/sim/capacity";
 import { directiveById, directiveCost, severityForDirective } from "@/sim/directives";
@@ -223,6 +231,8 @@ export interface SandboxState extends RunState {
   compare: { a: RunConfig; b: RunConfig } | null;
   detectedDay: number | null;
   presetId: PresetId | null;
+  /** Ended runs, newest first, read from the cross-run ledger. */
+  runHistory: RunHistoryEntry[];
   focusedEvent: string | null;
   focusEvent: (id: string | null) => void;
   /** Expanded intel dossier for an event; open pauses the run. */
@@ -250,7 +260,7 @@ export interface SandboxState extends RunState {
   setKeycapSheetOpen: (open: boolean) => void;
   openBriefing: () => void;
   closeBriefing: () => void;
-  applyPreset: (id: PresetId) => void;
+  applyPreset: (id: PresetId, seed?: number) => void;
   start: (config: RunConfig) => void;
   play: () => void;
   pause: () => void;
@@ -685,6 +695,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
       compare: null,
       detectedDay: null,
       presetId: "canon",
+      runHistory: loadRunHistory(),
       focusedEvent: null,
       dossierEvent: null,
       selectedOrder: null,
@@ -727,10 +738,10 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
       openBriefing: () => set({ briefingOpen: true }),
       setKeycapSheetOpen: (keycapSheetOpen) => set({ keycapSheetOpen }),
       closeBriefing: () => set({ briefingOpen: false }),
-      applyPreset: (id) => {
+      applyPreset: (id, seed) => {
         debugLog.info("run", "preset applied", { preset: id });
         set({
-          ...freshRun(withFreshSeed(PRESETS[id], drawSeed())),
+          ...freshRun(withFreshSeed(PRESETS[id], seed ?? drawSeed())),
           playing: false,
           held: false,
           detectedDay: null,
@@ -849,7 +860,31 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
       clearArrival: () => set({ lastArrivalKey: null }),
       endRun: (reason) => {
         debugLog.info("run", "ended", { reason });
-        set({ runEnd: reason, verdictOpen: true, pendingEnd: null, playing: false });
+        const state = get();
+        let runHistory = state.runHistory;
+        // The ledger takes the run's rank at the moment it ends - once.
+        if (state.runEnd === null) {
+          const stats = runStats({
+            history: state.history,
+            tree: PATCH_TREE,
+            directives: ordersOf(state.resolutions),
+            events: state.events,
+            config: state.config,
+          });
+          const population = PATCH_TREE.nodes.get("WORLD")?.population ?? 1;
+          const ranking = runRanking({ stats, config: state.config, population });
+          runHistory = recordRun({
+            id: runHistoryId(state.config.seed, state.day, reason),
+            day: state.day,
+            reason,
+            rank: ranking.rank,
+            score: ranking.score,
+            presetId: state.presetId,
+            seed: state.config.seed,
+            at: new Date().toISOString(),
+          });
+        }
+        set({ runEnd: reason, verdictOpen: true, pendingEnd: null, playing: false, runHistory });
       },
       abandonRun: () => get().endRun("abandoned"),
       rewind: () => {

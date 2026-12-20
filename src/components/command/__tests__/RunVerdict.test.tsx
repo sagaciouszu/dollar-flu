@@ -77,6 +77,32 @@ it("lands the story: rank, coaching line, ledger, who paid and measures", () => 
   expect(screen.getByText("MEASURES USED")).toBeInTheDocument();
 });
 
+it("lists prior runs and replays the newest recorded seed", async () => {
+  useSandbox.setState({
+    runHistory: [
+      {
+        id: "7:10:horizon",
+        day: 10,
+        reason: "horizon",
+        rank: "C",
+        score: 41,
+        presetId: "canon",
+        seed: 7,
+        at: "2026-12-19T00:00:00.000Z",
+      },
+    ],
+  });
+  openVerdict();
+  render(<RunVerdict />);
+  const ledger = screen.getByTestId("verdict-history");
+  expect(ledger).toHaveTextContent(/PRIOR RUNS/i);
+  expect(ledger).toHaveTextContent(/D10/);
+  expect(ledger).toHaveTextContent(/RANK C 41/);
+  await userEvent.click(within(ledger).getByRole("button", { name: /REPLAY SEED 7/ }));
+  expect(useSandbox.getState().config.seed).toBe(7);
+  useSandbox.setState({ runHistory: [] });
+});
+
 it("exports the statistics as a csv download", async () => {
   const createObjectURL = vi.fn((_blob: Blob) => "blob:verdict");
   const revokeObjectURL = vi.fn();

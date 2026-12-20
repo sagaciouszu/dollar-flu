@@ -11,6 +11,7 @@ import { copyText } from "@/lib/clipboard";
 import { CONDITION_META } from "@/lib/condition";
 import { downloadCsv } from "@/lib/export";
 import { goalsFromHistory, goalsLine, objectivesMet } from "@/lib/goals";
+import { PRESET_LABELS } from "@/lib/labels";
 import { encodeShareCode, scenarioFromConfig } from "@/lib/scenario";
 import { formatCompact } from "@/lib/series";
 import {
@@ -120,6 +121,8 @@ export function RunVerdict({ stats: injectedStats }: RunVerdictProps = {}) {
   const endRun = useSandbox((s) => s.endRun);
   const rewind = useSandbox((s) => s.rewind);
   const dismissPendingEnd = useSandbox((s) => s.dismissPendingEnd);
+  const runHistory = useSandbox((s) => s.runHistory);
+  const applyPreset = useSandbox((s) => s.applyPreset);
   const closeVerdict = useSandbox((s) => s.closeVerdict);
   const continueAftermath = useSandbox((s) => s.continueAftermath);
   const [copied, setCopied] = useState(false);
@@ -284,6 +287,34 @@ export function RunVerdict({ stats: injectedStats }: RunVerdictProps = {}) {
                 <p className="max-w-prose text-sm text-muted-foreground">
                   {nextRunSuggestion(ranking)}
                 </p>
+              </div>
+            )}
+
+            {runHistory.length > 0 && (
+              <div data-testid="verdict-history" className="flex flex-col gap-1">
+                <span className="hud-meta hud-meta-sub">Prior runs</span>
+                <div className="flex flex-col gap-0.5 font-data text-xs text-muted-foreground">
+                  {runHistory.slice(0, 6).map((entry) => (
+                    <span key={entry.id}>
+                      D{entry.day} {"//"} {REASON_COPY[entry.reason].word} {"//"} RANK{" "}
+                      <span className="text-foreground">{entry.rank}</span> {entry.score} ·{" "}
+                      {entry.presetId ? PRESET_LABELS[entry.presetId] : "SHARED CODE"}
+                    </span>
+                  ))}
+                </div>
+                {runHistory.find((entry) => entry.presetId !== null) && (
+                  <BracketButton
+                    variant="ghost"
+                    size="sm"
+                    className="self-start"
+                    onClick={() => {
+                      const entry = runHistory.find((run) => run.presetId !== null);
+                      if (entry?.presetId) applyPreset(entry.presetId, entry.seed);
+                    }}
+                  >
+                    REPLAY SEED {runHistory.find((entry) => entry.presetId !== null)?.seed}
+                  </BracketButton>
+                )}
               </div>
             )}
 

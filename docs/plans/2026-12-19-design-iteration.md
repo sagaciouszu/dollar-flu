@@ -440,4 +440,10 @@
   entry (DRK-DOC-031, DRK-ANL-032), stats from the live books, and orders that still act on the run.
   The event context now carries the reading. "Priority" is a new runtime field so a state-end beat
   is never starved by the day's cadence budget (the probe showed it was, on both ends).
-- **Re-ranked next:** the final compile pass; the Dark Zone wiring is complete.
+- **Task 18** - done as variant A. The run ledger lives in `src/lib/run-history.ts`: versioned,
+  corrupt-safe localStorage, the last 12 ended runs newest first, de-duplicated by seed + day +
+  reason. The verdict lists the newest six with rank, reason, day and preset and can replay the
+  newest seed through `applyPreset(id, seed)`. B (the codex shelf) was dropped: the archive already
+  shows the codex count line, so the shelf would be a second copy of a fact. Four storage tests and
+  one verdict test.
+- **Re-ranked next:** the final compile pass (Task 20); then the remaining partials (Tasks 4 and 8).
