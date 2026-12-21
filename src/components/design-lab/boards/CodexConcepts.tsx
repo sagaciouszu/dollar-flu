@@ -143,7 +143,7 @@ function ArchiveC() {
         </label>
         <button
           type="button"
-          className="self-start border border-border px-2 py-0.5 font-data text-xs uppercase tracking-widest hover:border-primary"
+          className="min-h-6 self-start border border-border px-2 py-1 font-data text-xs uppercase tracking-widest hover:border-primary"
           onClick={() => setSaved(note.trim() || null)}
         >
           Save note
@@ -312,7 +312,7 @@ function GatePanel() {
           <button
             key={label}
             type="button"
-            className="border border-border px-2 py-0.5 font-data text-xs uppercase tracking-widest hover:border-primary"
+            className="min-h-6 border border-border px-2 py-1 font-data text-xs uppercase tracking-widest hover:border-primary"
             onClick={() => order(input)}
           >
             {label}
@@ -320,7 +320,7 @@ function GatePanel() {
         ))}
         <button
           type="button"
-          className="border border-primary px-2 py-0.5 font-data text-xs uppercase tracking-widest text-primary"
+          className="min-h-6 border border-primary px-2 py-1 font-data text-xs uppercase tracking-widest text-primary"
           onClick={() => order({ gate: state.gate === "open" ? "sealed" : "open" })}
         >
           {state.gate === "open" ? "Seal the gate" : "Open the gate"}

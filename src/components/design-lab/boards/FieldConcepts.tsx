@@ -111,7 +111,7 @@ function LensPlate() {
               aria-pressed={lens === id}
               onClick={() => setLens(id)}
               className={cn(
-                "border px-2 py-0.5 font-data text-xs uppercase tracking-widest",
+                "min-h-6 border px-2 py-0.5 font-data text-xs uppercase tracking-widest",
                 lens === id
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-border text-muted-foreground hover:text-foreground",
@@ -193,7 +193,7 @@ function LensPlate() {
             aria-pressed={layers.has(layer)}
             onClick={() => toggle(layer)}
             className={cn(
-              "border px-2 py-0.5 font-data text-xs uppercase tracking-widest",
+              "min-h-6 border px-2 py-0.5 font-data text-xs uppercase tracking-widest",
               layers.has(layer)
                 ? "border-border text-foreground"
                 : "border-border/40 text-muted-foreground line-through",
@@ -236,7 +236,7 @@ function MapScopeAB() {
             aria-pressed={scope === id}
             onClick={() => setScope(id)}
             className={cn(
-              "border px-2 py-0.5 font-data text-xs uppercase tracking-widest",
+              "min-h-6 border px-2 py-0.5 font-data text-xs uppercase tracking-widest",
               scope === id
                 ? "border-primary bg-primary text-primary-foreground"
                 : "border-border text-muted-foreground hover:text-foreground",
