@@ -96,10 +96,10 @@ export function InstrumentWall() {
     <div className="q-instruments">
       <span className="sr-only">Rt scale: SCALE 0-5, capacity reference 1.0</span>
       <span className="sr-only">Ward load scale: BANDS 40-85, surge at 85 percent</span>
-      {readings.map((reading, index) => (
+      {readings.map((reading) => (
         <Fragment key={reading.id}>
-          {index === 0 && <span className="q-inst-band">Outbreak</span>}
-          {index === 4 && (
+          {reading.id === "rt" && <span className="q-inst-band">Outbreak</span>}
+          {reading.id === "trust" && (
             <>
               <span className="q-inst-band" aria-hidden="true">
                 ·

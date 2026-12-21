@@ -8,7 +8,12 @@ import {
   YAxis,
 } from "recharts";
 import { SHDMark } from "@/components/shd/marks";
+import { previewDirective } from "@/lib/choice";
+import { PRESETS } from "@/sim/presets";
+import { DESK, FILE, MORGUE_ORDERS } from "../fixtures";
 import { Concept, ConceptRow, Surface } from "../lab";
+
+const MORGUE_PRICES = MORGUE_ORDERS.map((id) => previewDirective(id, PRESETS.canon));
 
 /* ------------------------------------------------------------------ data */
 
@@ -60,7 +65,7 @@ function Spark({
   const W = 300;
   const H = height;
   const max = Math.max(...values, capacity ?? 0) || 1;
-  const x = (index: number) => (index / (values.length - 1)) * W;
+  const x = (index: number) => (values.length > 1 ? index / (values.length - 1) : 0) * W;
   const y = (value: number) => H - 4 - (value / max) * (H - 8);
   const d = values
     .map(
@@ -104,7 +109,7 @@ function Spark({
             <text
               x={2}
               y={y(capacity) - 2}
-              fontSize={7}
+              fontSize={12}
               fill="var(--destructive)"
               fontFamily="var(--font-data)"
             >
@@ -140,7 +145,7 @@ function ChartB() {
     <div className="flex flex-col gap-2">
       <div className="flex items-baseline justify-between gap-2">
         <span className="hud-title text-sm font-semibold">EPIDEMIC CURVE · 60D</span>
-        <span className="hud-meta hud-meta-sub font-data">D037-D097 · SEED 42</span>
+        <span className="hud-meta hud-meta-sub font-data">D000-D060 · FIXED SAMPLE</span>
       </div>
       <Spark values={SERIES.active} label="ACTIVE" capacity={7000} pin={38} />
       <Spark values={SERIES.hospital} label="HOSPITALISED" capacity={2000} pin={42} />
@@ -177,7 +182,9 @@ function PhoneMast() {
   return (
     <div className="flex items-baseline justify-between gap-2 border-b border-border/60 pb-1">
       <span className="font-display text-xs tracking-widest">SHD {"//"} ISAC</span>
-      <span className="hud-meta hud-meta-sub font-data">D037 · 09:00</span>
+      <span className="hud-meta hud-meta-sub font-data">
+        D{String(DESK.day).padStart(3, "0")} · {String(DESK.hour).padStart(2, "0")}:00
+      </span>
       <span className="hud-meta hud-meta-sub text-primary">ADVANCE</span>
     </div>
   );
@@ -186,21 +193,26 @@ function PhoneMast() {
 function MiniFile() {
   return (
     <div className="flex flex-col gap-1 border border-border/40 p-1.5">
-      <span className="hud-meta hud-meta-sub">▲ WARNING · BK · D037</span>
-      <span className="font-display text-sm leading-tight">THE MORGUE IS KEEPING TWO BOOKS</span>
-      <span className="text-muted-foreground">
-        Forty-seven in the book, sixty on the board. Count them before you publish.
+      <span className="hud-meta hud-meta-sub">
+        ▲ {FILE.severity.toUpperCase()} · {FILE.patch.split("-").at(-1)} · D
+        {String(FILE.day).padStart(3, "0")}
       </span>
-      <span className="flex justify-between border-t border-border/40 pt-1 font-data text-xs">
-        <span className="inline-flex items-center gap-1">
-          <SHDMark name="order" size={12} />1 REQUISITION
-        </span>
-        <span className="inline-flex items-center gap-1 text-primary">
-          <SHDMark name="order" size={12} />2 PAY
-        </span>
-        <span className="inline-flex items-center gap-1">
-          <SHDMark name="order" size={12} />3 ESCORT
-        </span>
+      <span className="font-display text-sm leading-tight">{FILE.title.toUpperCase()}</span>
+      <span className="text-muted-foreground">{FILE.body.split(". ")[0]}.</span>
+      <span className="flex flex-col gap-0.5 border-t border-border/40 pt-1 font-data text-xs">
+        {MORGUE_PRICES.map((price, index) => (
+          <span
+            key={price.directiveId}
+            className={
+              index === 0
+                ? "inline-flex items-center gap-1 text-primary"
+                : "inline-flex items-center gap-1"
+            }
+          >
+            <SHDMark name="order" size={12} />
+            {index + 1} {price.label}
+          </span>
+        ))}
       </span>
     </div>
   );
@@ -212,7 +224,10 @@ function PhoneA() {
       <PhoneMast />
       <div className="flex items-center gap-2 border-b border-border/40 py-1">
         <span className="h-8 w-10 border border-border/60" aria-hidden="true" />
-        <span className="hud-meta hud-meta-sub">Rt 2.14 · ACTIVE 20.8K · TRUST 28/45</span>
+        <span className="hud-meta hud-meta-sub">
+          Rt {DESK.rt.toFixed(2)} · ACTIVE {(DESK.active / 1000).toFixed(1)}K · TRUST{" "}
+          {Math.round(DESK.trustGovernment * 100)}/{Math.round(DESK.trustPublicHealth * 100)}
+        </span>
       </div>
       <MiniFile />
       <div className="flex flex-col gap-0.5">
@@ -245,20 +260,26 @@ function PhoneC() {
       <PhoneMast />
       <div className="flex items-center gap-2 border-b border-border/40 py-1">
         <span className="h-8 w-10 border border-border/60" aria-hidden="true" />
-        <span className="hud-meta hud-meta-sub">Rt 2.14 · ACTIVE 20.8K</span>
+        <span className="hud-meta hud-meta-sub">
+          Rt {DESK.rt.toFixed(2)} · ACTIVE {(DESK.active / 1000).toFixed(1)}K
+        </span>
       </div>
-      <span className="font-display text-sm leading-tight">THE MORGUE IS KEEPING TWO BOOKS</span>
-      <span className="text-muted-foreground">
-        Forty-seven in the book, sixty on the board. Count them before you publish.
-      </span>
+      <span className="font-display text-sm leading-tight">{FILE.title.toUpperCase()}</span>
+      <span className="text-muted-foreground">{FILE.body.split(". ")[0]}.</span>
       <div className="mt-1 flex flex-col gap-1 border-t-2 border-primary pt-1">
         <span className="hud-meta hud-meta-sub">ORDERS · IN THE THUMB'S REACH</span>
         <span className="flex gap-1">
-          <span className="flex-1 border border-border px-1 py-1 text-center">1 REQUISITION</span>
-          <span className="flex-1 border border-border px-1 py-1 text-center">2 PAY</span>
+          {MORGUE_PRICES.slice(0, 2).map((price, index) => (
+            <span
+              key={price.directiveId}
+              className="flex-1 border border-border px-1 py-1 text-center"
+            >
+              {index + 1} {price.label}
+            </span>
+          ))}
         </span>
         <span className="border border-primary px-1 py-1 text-center text-primary">
-          HOLD TO CONFIRM · 0 ESCORT
+          HOLD TO CONFIRM · {MORGUE_PRICES[2]?.label}
         </span>
       </div>
     </PhoneFrame>
@@ -326,7 +347,7 @@ export function ScaleConcepts() {
             label="CONCEPT A"
             name="Dock-forward"
             status="keep"
-            wins="Proven by the e2e suite: the dock holds 77% of the viewport with a decision open, targets are 44px, and the issue bar stays inside it. Reading is the verb, so the file is the page."
+            wins="Proven by the e2e suite: with a decision open the dock keeps at least 55% of the viewport (58% measured at 320 with larger text), targets are 44px, and the issue bar stays inside it. Reading is the verb, so the file is the page."
             loses="The map and instruments are a band you scroll past; a player who wants the situation has to leave the file."
             verdict="Keep as the phone's base."
           >

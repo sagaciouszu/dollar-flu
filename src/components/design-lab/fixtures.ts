@@ -1,4 +1,15 @@
-import type { EventSeverity } from "@/sim/types";
+import type { DirectiveId, EventSeverity } from "@/sim/types";
+
+/** The three real orders the morgue file offers, in the order the desk shows them. */
+export const MORGUE_ORDERS: DirectiveId[] = [
+  "requisition-the-morgue",
+  "pay-the-morgue-staff",
+  "replace-the-morgue-staff",
+];
+
+/** The archive's real size, counted from src/sim/model/archive at HEAD: 207 entries, 32 in the Dark Zone chapter. */
+export const ARCHIVE_TOTAL = 207;
+export const DARK_ZONE_ENTRIES = 32;
 
 /** A fixed desk snapshot, taken from a canon run at D037 so every board reads the same numbers. */
 export const DESK = {
@@ -137,7 +148,7 @@ export const PROMISES = {
   ],
   ifYouSign: [
     { title: "The city coroner's objection", owner: "DOHMH", due: 39 },
-    { title: "A second count, unsupervised", owner: "BELlevue", due: 40 },
+    { title: "A second count, unsupervised", owner: "Bellevue", due: 40 },
   ],
   precluded: [{ title: "A quiet handover", by: "Requisition the morgue", day: 37 }],
 };
@@ -148,6 +159,12 @@ export const VERDICT = {
   day: 365,
   reason: "HORIZON",
   preset: "Canon",
+  seed: "42",
+  paid: [
+    { place: "Brooklyn", dead: 412 },
+    { place: "Manhattan", dead: 388 },
+    { place: "Queens", dead: 211 },
+  ],
   dimensions: [
     { label: "LIVES", grade: "A-", note: "1.2M dead against a 5.4B projection" },
     { label: "CONTAINMENT", grade: "C", note: "Rt never held under 1 for a month" },

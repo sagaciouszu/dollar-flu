@@ -151,7 +151,7 @@ function LensPlate() {
               d={shape.d}
               className={cn("q-boro", on && "on")}
               style={
-                layers.has("Boroughs")
+                !on && layers.has("Boroughs")
                   ? { fill: "var(--foreground)", fillOpacity: 0.03 + share * 0.32 }
                   : undefined
               }
@@ -276,6 +276,8 @@ function WireA() {
     <section
       aria-label="Day wire"
       className="flex min-w-0 flex-col gap-1 overflow-x-auto whitespace-nowrap"
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: the wire scrolls sideways, so keyboard users must be able to reach it (axe scrollable-region-focusable)
+      tabIndex={0}
     >
       <p className="hud-meta flex items-baseline gap-2">
         {WIRE.tally.map(([label, value]) => (
@@ -449,7 +451,10 @@ function LedgerB() {
       </div>
       <ol className="flex list-none flex-col gap-1">
         {items.map((item) => {
-          const left = Math.min(100, ((item.due - AXIS[0]) / (AXIS[3] - AXIS[0])) * 100);
+          const left = Math.max(
+            0,
+            Math.min(100, ((item.due - AXIS[0]) / (AXIS[3] - AXIS[0])) * 100),
+          );
           return (
             <li key={item.title} className="flex items-center gap-2">
               <span className="w-40 shrink-0 truncate text-xs">{item.title}</span>
@@ -473,7 +478,9 @@ function LedgerB() {
           );
         })}
       </ol>
-      <p className="hud-meta hud-meta-sub">DASHED MARK · DAY DUE · SOLID GLYPH · OWED</p>
+      <p className="hud-meta hud-meta-sub">
+        MARK POSITION · THE DAY DUE · HEX · OWED · FILE · IF YOU SIGN
+      </p>
     </div>
   );
 }
@@ -535,7 +542,7 @@ function VerdictA() {
       <div className="flex flex-wrap items-baseline gap-3">
         <span className="hud-title text-lg font-semibold">RANK {VERDICT.rank}</span>
         <span className="font-data text-xs text-muted-foreground tabular-nums">
-          {VERDICT.preset} · seed 42
+          {VERDICT.preset} · seed {VERDICT.seed}
         </span>
         <span className="text-sm text-muted-foreground">{VERDICT.coaching}</span>
       </div>
@@ -554,7 +561,7 @@ function VerdictA() {
       <div className="flex flex-col gap-1">
         <span className="hud-meta hud-meta-sub">WHO PAID</span>
         <span className="text-sm text-muted-foreground">
-          Brooklyn · 412 dead · Manhattan · 388 · Queens · 211
+          {VERDICT.paid.map((entry) => `${entry.place} · ${entry.dead} dead`).join(" · ")}
         </span>
       </div>
     </div>
@@ -819,7 +826,7 @@ export function FieldConcepts() {
           name="The scorecard"
           status="park"
           wide
-          wins="It uses the run ledger: each dimension shows a grade and its change since the last run, with recent runs and a replay beside it. It is the only concept that makes the meta loop visible at the moment it matters."
+          wins="It uses the run ledger: each dimension shows a grade and its change since the last run. The report already lists prior runs; the scorecard adds the per-dimension comparison, so the meta loop reads as a measure rather than a list."
           loses="A delta needs a comparable prior run (preset and seed); with no history it is four empty cells. The 2x2 grid is close to a card grid, which the skill forbids."
           verdict="Parked as a product call. The smallest real win to take now: one 'vs last run' line in the report's rank block, not the grid."
         >

@@ -7,18 +7,42 @@ import { ResourceGlyph } from "@/lib/resource-glyphs";
 import { cn } from "@/lib/utils";
 import { PRESETS } from "@/sim/presets";
 import type { DirectiveId } from "@/sim/types";
-import { FILE, QUEUE, type QueueFixture, WIRE } from "../fixtures";
+import { DESK, FILE, MORGUE_ORDERS, QUEUE, type QueueFixture, WIRE } from "../fixtures";
 import { Concept, ConceptRow, Surface } from "../lab";
 
 /* ------------------------------------------------------------------ pieces */
 
 const READS = [
-  { id: "rt", concept: "rising", label: "Rt", value: "2.14", ghost: "1.96" },
-  { id: "active", concept: "activeCases", label: "Active", value: "20,842", ghost: null },
-  { id: "beds", concept: "beds", label: "Ward load", value: "63%", ghost: null },
-  { id: "deaths", concept: "deaths", label: "Deaths", value: "1,204", ghost: null },
-  { id: "trust", concept: "trust", label: "Trust", value: "28 / 45", ghost: "13 / 41" },
-  { id: "strain", concept: "strain", label: "Strain", value: "34", ghost: "44" },
+  { id: "rt", concept: "rising", label: "Rt", value: DESK.rt.toFixed(2), ghost: "1.96" },
+  {
+    id: "active",
+    concept: "activeCases",
+    label: "Active",
+    value: DESK.active.toLocaleString("en-US"),
+    ghost: null,
+  },
+  {
+    id: "beds",
+    concept: "beds",
+    label: "Ward load",
+    value: `${Math.round(DESK.wardLoad * 100)}%`,
+    ghost: null,
+  },
+  {
+    id: "deaths",
+    concept: "deaths",
+    label: "Deaths",
+    value: DESK.deaths.toLocaleString("en-US"),
+    ghost: null,
+  },
+  {
+    id: "trust",
+    concept: "trust",
+    label: "Trust",
+    value: `${Math.round(DESK.trustGovernment * 100)} / ${Math.round(DESK.trustPublicHealth * 100)}`,
+    ghost: "13 / 41",
+  },
+  { id: "strain", concept: "strain", label: "Strain", value: String(DESK.strain), ghost: "44" },
 ] as const;
 
 function Instruments({ ghost = false }: { ghost?: boolean }) {
@@ -94,34 +118,54 @@ function ReadLine() {
   );
 }
 
-function QueueRow({ row, current }: { row: QueueFixture; current?: boolean }) {
-  return (
-    <li>
-      <button
-        className="op-qrow"
-        type="button"
-        data-sev={row.severity}
-        data-state={row.state.toLowerCase()}
-        aria-current={current ? "true" : undefined}
-      >
-        <span className="op-q-ico" aria-hidden="true">
-          {SEV_GLYPH[row.severity]}
-        </span>
-        <span className="op-qmain">
-          <span className="op-qtitle">{row.title}</span>
-          <span className="op-qmeta">
-            <span>{row.patch}</span>
-            <span>D{pad3(row.day)}</span>
-            <span>AGE {row.ageHours}H</span>
-            <span>{row.window}</span>
-            <span className="inline-flex items-center gap-1">
-              {row.orders && <SHDMark name="order" size={12} />}
-              {row.due && <SHDMark name="return" size={12} />}
-              <span className={row.due ? "due" : "re"}>{row.state}</span>
-            </span>
+function QueueRow({
+  row,
+  current,
+  onOpen,
+}: {
+  row: QueueFixture;
+  current?: boolean;
+  onOpen?: () => void;
+}) {
+  const body = (
+    <>
+      <span className="op-q-ico" aria-hidden="true">
+        {SEV_GLYPH[row.severity]}
+      </span>
+      <span className="op-qmain">
+        <span className="op-qtitle">{row.title}</span>
+        <span className="op-qmeta">
+          <span>{row.patch}</span>
+          <span>D{pad3(row.day)}</span>
+          <span>AGE {row.ageHours}H</span>
+          <span>{row.window}</span>
+          <span className="inline-flex items-center gap-1">
+            {row.orders && <SHDMark name="order" size={12} />}
+            {row.due && <SHDMark name="return" size={12} />}
+            <span className={row.due ? "due" : "re"}>{row.state}</span>
           </span>
         </span>
-      </button>
+      </span>
+    </>
+  );
+  const data = { "data-sev": row.severity, "data-state": row.state.toLowerCase() };
+  return (
+    <li>
+      {onOpen ? (
+        <button
+          className="op-qrow"
+          type="button"
+          {...data}
+          aria-current={current ? "true" : undefined}
+          onClick={onOpen}
+        >
+          {body}
+        </button>
+      ) : (
+        <div className="op-qrow" {...data}>
+          {body}
+        </div>
+      )}
     </li>
   );
 }
@@ -181,12 +225,6 @@ function FileHead() {
     </>
   );
 }
-
-const MORGUE_ORDERS: DirectiveId[] = [
-  "requisition-the-morgue",
-  "pay-the-morgue-staff",
-  "replace-the-morgue-staff",
-];
 
 function OrderRow({ id, n }: { id: DirectiveId; n: number }) {
   const price = previewDirective(id, PRESETS.canon);
@@ -303,6 +341,8 @@ const COUNT: Record<(typeof TABS)[number], number> = {
 
 function QueueA() {
   const [tab, setTab] = useState<(typeof TABS)[number]>("ALL");
+  const [open, setOpen] = useState(QUEUE[0].key);
+  const panelId = "queue-a-panel";
   const rows =
     tab === "ALL"
       ? QUEUE
@@ -311,17 +351,35 @@ function QueueA() {
         : tab === "ORDERS"
           ? QUEUE.filter((row) => row.orders)
           : QUEUE.filter((row) => row.due);
+  const onKeyDown = (event: React.KeyboardEvent<HTMLSpanElement>): void => {
+    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+    event.preventDefault();
+    const index = TABS.indexOf(tab);
+    const next = TABS[(index + (event.key === "ArrowRight" ? 1 : TABS.length - 1)) % TABS.length];
+    setTab(next);
+    event.currentTarget
+      .querySelectorAll<HTMLButtonElement>("[role=tab]")
+      [TABS.indexOf(next)]?.focus();
+  };
   return (
     <>
       <p className="q-kicker">QUEUE · 04 ON FILE · ONE OPEN AT A TIME</p>
       <div className="op-qfilter">
-        <span role="tablist" aria-label="Queue filters" className="flex gap-[10px]">
+        <span
+          role="tablist"
+          aria-label="Queue filters"
+          className="flex gap-[10px]"
+          onKeyDown={onKeyDown}
+        >
           {TABS.map((name) => (
             <button
               key={name}
               type="button"
               role="tab"
+              id={`queue-tab-${name}`}
+              aria-controls={panelId}
               aria-selected={tab === name}
+              tabIndex={tab === name ? 0 : -1}
               className={tab === name ? "on" : undefined}
               onClick={() => setTab(name)}
             >
@@ -330,11 +388,18 @@ function QueueA() {
           ))}
         </span>
       </div>
-      <ol className="op-queue">
-        {rows.map((row) => (
-          <QueueRow key={row.key} row={row} />
-        ))}
-      </ol>
+      <div id={panelId} role="tabpanel" aria-labelledby={`queue-tab-${tab}`}>
+        <ol className="op-queue">
+          {rows.map((row) => (
+            <QueueRow
+              key={row.key}
+              row={row}
+              current={open === row.key}
+              onOpen={() => setOpen(row.key)}
+            />
+          ))}
+        </ol>
+      </div>
     </>
   );
 }
@@ -698,7 +763,13 @@ export function DeskConcepts() {
           loses="No hierarchy: Rt and strain read at the same weight, though one is the epidemic and the other is the price of the orders."
           verdict="Keep as the baseline."
         >
-          <Instruments />
+          <div className="flex flex-col gap-3">
+            <Instruments />
+            <p className="hud-meta hud-meta-sub">
+              WITH AN ORDER SELECTED · THE SAME CELLS CARRY ITS GHOST
+            </p>
+            <Instruments ghost />
+          </div>
         </Concept>
         <Concept
           id="instruments-b"

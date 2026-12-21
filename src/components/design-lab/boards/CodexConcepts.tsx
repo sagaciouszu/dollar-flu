@@ -7,6 +7,7 @@ import { nycBoroughFeatures } from "@/data/geo";
 import { advanceDarkZone, darkZoneReading, initialDarkZone } from "@/lib/dark-zone";
 import { cn } from "@/lib/utils";
 import { type ArchiveEntry, CHAPTERS } from "@/sim/model/archive";
+import { ARCHIVE_TOTAL, DARK_ZONE_ENTRIES } from "../fixtures";
 import { Concept, ConceptRow, Surface } from "../lab";
 
 /* --------------------------------------------------------------- archive */
@@ -52,11 +53,28 @@ const ENTRIES: ArchiveEntry[] = [
 const ACTIVATED = new Set(["BNK-ANL-014", "DRK-DOC-031"]);
 
 function ArchiveA() {
+  const [query, setQuery] = useState("");
+  const needle = query.trim().toLowerCase();
+  const shown = ENTRIES.filter((entry) =>
+    `${entry.id} ${entry.title} ${entry.body}`.toLowerCase().includes(needle),
+  );
   return (
     <div className="flex flex-col gap-2">
-      <p className="q-kicker">ARCHIVE · 3 OF 205 ENTRIES FILED · SEARCH</p>
-      {CHAPTERS.slice(0, 3).map((chapter) => {
-        const entries = ENTRIES.filter((entry) => entry.chapter === chapter.id);
+      <p className="q-kicker">
+        ARCHIVE · {shown.length} OF {ENTRIES.length} SHOWN · {ARCHIVE_TOTAL} IN THE CODEX
+      </p>
+      <label className="flex items-center gap-2 border border-border/60 px-2 py-1">
+        <SHDMark name="archive" size={12} />
+        <span className="sr-only">Search the archive</span>
+        <input
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="SEARCH ID, TITLE, BODY"
+          className="w-full bg-transparent font-data text-xs uppercase tracking-widest outline-none"
+        />
+      </label>
+      {CHAPTERS.map((chapter) => {
+        const entries = shown.filter((entry) => entry.chapter === chapter.id);
         if (entries.length === 0) return null;
         return (
           <section key={chapter.id} className="flex flex-col gap-2 border-t border-border/40 pt-2">
@@ -260,7 +278,11 @@ function BriefingC() {
         tabs={BRIEF_TABS}
         value={tab}
         onValueChange={setTab}
-        trailing={<span className="hud-meta hud-meta-sub">1 OF 7</span>}
+        trailing={
+          <span className="hud-meta hud-meta-sub">
+            {BRIEF_TABS.findIndex((entry) => entry.id === tab) + 1} OF {BRIEF_TABS.length}
+          </span>
+        }
       >
         <div className="flex flex-col gap-1 pt-2">
           <h4 className="hud-meta text-foreground">{copy.title}</h4>
@@ -274,14 +296,16 @@ function BriefingC() {
 
 /* -------------------------------------------------------------- dark zone */
 
+const SEEDED_ZONE = (() => {
+  let seeded = initialDarkZone();
+  for (let day = 0; day < 8; day++) {
+    seeded = advanceDarkZone(seeded, { activeInside: 30_000 });
+  }
+  return seeded;
+})();
+
 function GatePanel() {
-  const [state, setState] = useState(() => {
-    let seeded = initialDarkZone();
-    for (let day = 0; day < 8; day++) {
-      seeded = advanceDarkZone(seeded, { activeInside: 30_000 });
-    }
-    return seeded;
-  });
+  const [state, setState] = useState(SEEDED_ZONE);
   const reading = darkZoneReading(state);
   type OrderInput = Omit<Parameters<typeof advanceDarkZone>[1], "activeInside">;
   const order = (input: OrderInput) =>
@@ -339,7 +363,7 @@ function DarkZoneB() {
         daily, and it cannot be lifted.
       </p>
       <div className="flex flex-wrap gap-x-4 gap-y-1 font-data text-xs text-muted-foreground">
-        <span>ARCHIVE WEIGHT · 60 ENTRIES</span>
+        <span>ARCHIVE WEIGHT · {DARK_ZONE_ENTRIES} ENTRIES</span>
         <span>MECHANICS · ONE CONTACT MODIFIER</span>
         <span>DECISIONS · NONE INSIDE</span>
       </div>
@@ -405,43 +429,22 @@ function ZoneInset() {
           fill="var(--background)"
           stroke="var(--op-amber)"
         />
-        <text
-          x={cx + 44}
-          y={cy - 34}
-          fill="var(--op-amber)"
-          fontSize={9}
-          fontFamily="var(--font-data)"
-        >
-          THE LINE
-        </text>
-        <text
-          x={cx + 44}
-          y={cy + 12}
-          fill="var(--op-muted)"
-          fontSize={9}
-          fontFamily="var(--font-data)"
-        >
-          CONTAM 62
-        </text>
-        <text
-          x={cx + 44}
-          y={cy + 24}
-          fill="var(--op-muted)"
-          fontSize={9}
-          fontFamily="var(--font-data)"
-        >
-          SUPPLIES 4.5
-        </text>
-        <text
-          x={cx + 44}
-          y={cy + 36}
-          fill="var(--op-muted)"
-          fontSize={9}
-          fontFamily="var(--font-data)"
-        >
-          GATE SUPPLY
-        </text>
       </svg>
+      <dl className="grid max-w-md grid-cols-2 gap-x-4 gap-y-0.5 font-data text-xs uppercase tracking-widest">
+        {(
+          [
+            ["The line", "Manhattan cordon"],
+            ["Contamination", String(Math.round(darkZoneReading(SEEDED_ZONE).contamination))],
+            ["Supplies", darkZoneReading(SEEDED_ZONE).supplies.toFixed(1)],
+            ["Gate", SEEDED_ZONE.gate],
+          ] as Array<[string, string]>
+        ).map(([term, value]) => (
+          <div key={term} className="flex justify-between gap-2 border-b border-border/40 py-0.5">
+            <dt className="text-muted-foreground">{term}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
       <p className="hud-meta hud-meta-sub">
         ONE INSET · THE CORDON, THE GATE AND THE BOOKS ON THE MAP THAT ALREADY DRAWS THE PATCH
       </p>

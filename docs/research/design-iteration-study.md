@@ -127,7 +127,7 @@ What works:
    accessible names (`BoroughPlate.tsx`), hold-to-confirm is reduced-motion-safe and tolerates finger
    drift (`HoldButton.tsx`), a text-scale setting exists, and the e2e suite gates axe, 320px, landscape
    and 44px targets (`e2e/a11y.spec.ts`, `e2e/mobile.spec.ts`, `e2e/rail.spec.ts`). [E]
-4. **Content is large and governed.** 282 events, 205 archive entries, 203 thread follow-ups, 86
+4. **Content is large and governed.** 282 events, 207 archive entries, 203 thread follow-ups, 86
    directives, 9 presets; document word budgets are linted (`src/sim/model/documents.ts`) and prose is
    checked against a voice bible and a canon decision log. [E]
 5. **The evidence ledger is a first-class artifact.** Measure constants carry provenance (research,
@@ -416,7 +416,7 @@ prior audit]
 
 **What works.**
 
-- The archive is the game's soul: 205 entries, three registers, provenance-tagged, cross-referenced by
+- The archive is the game's soul: 207 entries, three registers, provenance-tagged, cross-referenced by
   related ids, and searchable by id, title, body and subject (`ArchiveIndex.tsx`). [E]
 - The graph view draws chapters as columns and edges between activated entries, with zoom, pan and a
   keyboard path; it never spoils a sealed entry (`ArchiveGraph.tsx`). [E]
@@ -504,7 +504,7 @@ naming sealed chapters (a spoiler risk). [E]
 **What doesn't.**
 
 - Mechanically it is one more contact modifier (0.5) inside the bundle cap, plus a travel term; the zone has no separate population, no checkpoints, no extraction, no rogue status - the parts of the Dark Zone the synthesis says a game may borrow. It is a lockdown with a name. [E + prior synthesis]
-- Its archive chapter is large (60 entries of 205) relative to its mechanical footprint. [E]
+- Its archive chapter is large (32 entries of 207) relative to its mechanical footprint. [E]
 
 **Design opportunity.** Give the zone a minimal internal economy (a gate, a contamination level, an extraction decision) or accept it as a named cordon and stop growing its archive.
 
@@ -858,7 +858,7 @@ it first.
 
 **Intent.** Three registers, one scenario, no exclamation marks, no "suddenly"; documents are forms with word budgets, and every archive entry is in-world.
 
-**What works.** The voice is distinctive and disciplined: found documents (intake pages, voicemails, graffiti, newspaper columns) are formatted by `DocumentBody` into shapes that match their kind, and the register tests plus the continuity audit keep the corpus honest [E: `documents.ts`, `prose-register.test.ts`; prior audit]. The archive carries real weight: 205 entries across six chapters, cross-linked, with a provenance model. The best prose (06-aftermath per the audit) is genuinely literary. [E prior]
+**What works.** The voice is distinctive and disciplined: found documents (intake pages, voicemails, graffiti, newspaper columns) are formatted by `DocumentBody` into shapes that match their kind, and the register tests plus the continuity audit keep the corpus honest [E: `documents.ts`, `prose-register.test.ts`; prior audit]. The archive carries real weight: 207 entries across six chapters, cross-linked, with a provenance model. The best prose (06-aftermath per the audit) is genuinely literary. [E prior]
 
 **What doesn't.** Voice drift between human titles and analyst bodies was the audit's B2, and spot checks show it repaired, but the underlying pattern - analyst essays dominating the register mix - remains in the mirror and utilities files [E prior audit + file reads]. The forumlaic mirror body is a known cost of scale. Prose marks are documented and rendered but not linted for overuse. [I]
 

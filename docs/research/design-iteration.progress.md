@@ -71,6 +71,23 @@ Started: 2026-12-19
   - Dropped: file brief, marks-only desk line, three-bucket ledger, headline+detail instruments,
     library-default chart.
 
+### Parked · the options (each is a product call, not a bug)
+
+| Parked concept       | Option 1                                                 | Option 2                                         | What decides it                              |
+| -------------------- | -------------------------------------------------------- | ------------------------------------------------ | -------------------------------------------- |
+| Watch-floor shell    | map hero only when no file is open, at board width       | keep the document shell everywhere               | whether the opening needs drama              |
+| Queue triage         | DECIDE / READ / RETURNS lanes                            | sort decision files first, keep the current tabs | how often several decisions stack            |
+| File margin          | stats + assessment in a right margin at board width only | keep the single column                           | wide-screen reading comfort                  |
+| Map lens board       | one lens (cases / trust / orders) + layer toggles        | the three scope plates as they are               | per-borough trust data and a layer model     |
+| Wire ticker / hours  | one-line ticker, or the day grouped by hour              | the tally and rows as they are                   | phone height vs narrative order              |
+| Ledger timeline      | promises on a day axis                                   | the owed / if-you-sign lists                     | whether distance-to-due is worth the axis    |
+| Verdict scorecard    | 2x2 grades with a vs-last-run delta                      | the report as it is                              | whether the delta beats the prior-run list   |
+| Archive shelf        | six chapters with read counts, sealed named              | the counts-only line                             | the spoiler call on sealed names             |
+| Archive margin notes | a note field per entry, persisted                        | read-only entries                                | where notes live and whether they cross runs |
+| Briefing tabs        | tabs for re-open, the wall for the first read            | the wall always                                  | how often the briefing is re-opened          |
+| Dark Zone inset      | the cordon, gate and books drawn on the plate            | the strip line and panel                         | map space and zoom rules                     |
+| SHD chart            | hand-drawn frame, capacity line, event pin               | recharts under a styled shell                    | the next time the curve is touched           |
+| Phone thumb sheet    | orders in a bottom sheet with the hold ritual            | the sticky issue bar                             | one-handed playtesting                       |
 ## Observations bag (raw, cite later)
 
 - `src/sim/presets.ts`: nine presets; canon starts 10 infections, cashRouteMultiplier 100, vaccineEfficacy 0; base trust 0.28 government / 0.45 public health.
