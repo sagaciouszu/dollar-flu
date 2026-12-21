@@ -1,24 +1,47 @@
 import { expect, test } from "@playwright/test";
 
 /*
- * The design lab (?proto) is a dev surface for A/B variants. This spec only
- * checks that it renders and stays inside the viewport - it is not part of a run.
+ * The design lab (?proto) is the concept review: every major surface, two or
+ * three concepts each, every concept built and judged. This spec proves the
+ * review is complete and stays inside the viewport - it is not part of a run.
  */
+const SURFACES = [
+  "shell",
+  "queue",
+  "file",
+  "instruments",
+  "map",
+  "wire",
+  "ledger",
+  "verdict",
+  "archive",
+  "briefing",
+  "dark-zone",
+  "charts",
+  "phone",
+];
+
 for (const viewport of [
   { width: 1280, height: 800 },
   { width: 390, height: 844 },
 ]) {
-  test(`the design lab renders both variants of each pair at ${viewport.width}px`, async ({
-    page,
-  }) => {
+  test(`the concept review renders every surface at ${viewport.width}px`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto("/?proto");
-    await expect(page.getByRole("heading", { name: "Design iteration A/B" })).toBeVisible();
-    for (const id of ["telegraph", "map", "primitive", "vaccine", "codex", "trust", "onboarding"]) {
+    await expect(page.getByRole("heading", { name: "Design concept review" })).toBeVisible();
+    for (const id of SURFACES) {
       const section = page.locator(`#${id}`);
       await expect(section).toBeVisible();
-      await expect(section.getByText("VARIANT A", { exact: true })).toBeVisible();
-      await expect(section.getByText("VARIANT B", { exact: true })).toBeVisible();
+      expect(
+        await section.locator("[data-concept]").count(),
+        `surface ${id} has at least two concepts`,
+      ).toBeGreaterThanOrEqual(2);
+    }
+    const concepts = page.locator("[data-concept]");
+    const count = await concepts.count();
+    expect(count).toBeGreaterThanOrEqual(SURFACES.length * 2);
+    for (let index = 0; index < count; index++) {
+      await expect(concepts.nth(index).getByText("VERDICT", { exact: true })).toBeVisible();
     }
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

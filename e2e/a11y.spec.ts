@@ -57,7 +57,7 @@ test("the design lab has no serious axe violations", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/?proto");
   // The route is lazy: wait for its heading before auditing.
-  await expect(page.getByRole("heading", { name: "Design iteration A/B" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Design concept review" })).toBeVisible();
   const found = (await violationsOf(page)).filter((line) => !line.includes("[minor]"));
   expect(found).toEqual([]);
 });

@@ -12,6 +12,11 @@ import {
 import { cn } from "@/lib/utils";
 import { combinedModifier, vaccineProtection } from "@/sim/interventions";
 import { PRESETS } from "@/sim/presets";
+import { CodexConcepts } from "./boards/CodexConcepts";
+import { DeskConcepts } from "./boards/DeskConcepts";
+import { FieldConcepts } from "./boards/FieldConcepts";
+import { ScaleConcepts } from "./boards/ScaleConcepts";
+import { LabIndex } from "./lab";
 
 const W = 320;
 const H = 180;
@@ -569,104 +574,143 @@ export function DesignLab() {
     <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-6">
       <header className="flex flex-col gap-1">
         <p className="hud-meta hud-meta-sub">{"SHD // DESIGN LAB · DEV ROUTE"}</p>
-        <h1 className="hud-title text-2xl font-semibold">Design iteration A/B</h1>
-        <p className="text-sm text-muted-foreground">
-          Three open questions from the design study, two real variants each, judged against
-          explicit criteria. The winner is recorded in the progress ledger.
+        <h1 className="hud-title text-2xl font-semibold">Design concept review</h1>
+        <p className="max-w-3xl text-sm text-muted-foreground">
+          Every major surface of the desk, concepted two or three ways and built here as working
+          React with real data shapes. Each concept carries its judged note: what it wins, what it
+          loses, and what the review decides. Winners land in the game; product calls are parked
+          with their options in the progress ledger.
         </p>
       </header>
-
-      <Pair
-        id="telegraph"
-        title="Telegraph: where does the 30-day strain live?"
-        question="A standing order keeps charging after it is signed. Show the month cost inline in the strain cell (A) or as a footer line under the grid (B)?"
-        a={<Telegraph variant="a" />}
-        b={<Telegraph variant="b" />}
-        rows={[
-          [
-            "Clarity",
-            "In place, beside the number it extends",
-            "A row below the grid, easy to skip",
-            "A",
-          ],
-          ["Tension", "Same", "Same", "-"],
-          ["Fairness", "Same", "Same", "-"],
-          ["Cost", "No extra chrome", "One more line", "A"],
-          ["SHD feel", "One cell, one number", "A footer stamp", "A"],
+      <LabIndex
+        items={[
+          { id: "shell", n: "01", label: "The desk shell" },
+          { id: "queue", n: "02", label: "The queue" },
+          { id: "file", n: "03", label: "The file sheet" },
+          { id: "instruments", n: "04", label: "The instruments" },
+          { id: "map", n: "05", label: "The situation map" },
+          { id: "wire", n: "06", label: "The wire" },
+          { id: "ledger", n: "07", label: "The promise ledger" },
+          { id: "verdict", n: "08", label: "The verdict" },
+          { id: "archive", n: "09", label: "The archive" },
+          { id: "briefing", n: "10", label: "The briefing" },
+          { id: "dark-zone", n: "11", label: "The Dark Zone" },
+          { id: "charts", n: "12", label: "The charts" },
+          { id: "phone", n: "13", label: "Phone layouts" },
         ]}
-        verdict="A kept. B lost because the month cost sat one row below the grid and repeated the commitment footer."
       />
+      <DeskConcepts />
+      <FieldConcepts />
+      <CodexConcepts />
+      <ScaleConcepts />
 
-      <Pair
-        id="map"
-        title="Map: three scope plates or one honest plate?"
-        question="The instruments read WORLD, US and NYC, but the map always draws the boroughs. Draw the scope you are reading (A, three plates) or keep one plate and say the scope (B)?"
-        a={
-          <div className="flex min-w-0 flex-col gap-2">
-            <div className="flex flex-wrap gap-1">
-              {(["world", "us", "nyc"] as const).map((id) => (
-                <BracketButton
-                  key={id}
-                  size="sm"
-                  variant={scope === id ? "bracket" : "ghost"}
-                  onClick={() => setScope(id)}
-                >
-                  {id.toUpperCase()}
-                </BracketButton>
-              ))}
-            </div>
-            {scope === "world" ? (
-              <Plate features={world} label="WORLD · 195 patches · active 873.6M" highlight="840" />
-            ) : scope === "us" ? (
-              <Plate features={us} label="US · 51 states · active 293.6M" highlight="36" />
-            ) : (
-              <Plate features={nyc} label="NEW YORK CITY · 5 boroughs · active 20.0k" />
-            )}
-          </div>
-        }
-        b={
-          <div className="flex min-w-0 flex-col gap-2">
-            <Plate features={nyc} label="NEW YORK CITY · 5 boroughs" />
-            <p className="hud-meta hud-meta-sub">
-              DESK SCOPE · NEW YORK CITY · WORLD READOUT IS INTELLIGENCE ONLY
-            </p>
-          </div>
-        }
-        rows={[
-          ["Clarity", "Scope always matches the plate", "One plate, one meaning, stated once", "B"],
-          ["Tension", "The wider world is legible", "Nothing new on screen", "A"],
-          ["Fairness", "Same", "Same", "-"],
-          ["Cost", "Two more projections (geometry already ships)", "No new cost", "B"],
-          ["SHD feel", "A command board at three scales", "A desk that knows its post", "A"],
-        ]}
-        verdict="A at board width, keeping B's scope label; B alone at phone width, where a world plate is illegible."
-      />
+      <details className="border-t border-border pt-4">
+        <summary className="hud-title cursor-pointer text-sm font-semibold">
+          EARLIER RECORD · THE FIRST SEVEN A/Bs
+        </summary>
+        <div className="flex flex-col gap-6 pt-4">
+          <Pair
+            id="telegraph"
+            title="Telegraph: where does the 30-day strain live?"
+            question="A standing order keeps charging after it is signed. Show the month cost inline in the strain cell (A) or as a footer line under the grid (B)?"
+            a={<Telegraph variant="a" />}
+            b={<Telegraph variant="b" />}
+            rows={[
+              [
+                "Clarity",
+                "In place, beside the number it extends",
+                "A row below the grid, easy to skip",
+                "A",
+              ],
+              ["Tension", "Same", "Same", "-"],
+              ["Fairness", "Same", "Same", "-"],
+              ["Cost", "No extra chrome", "One more line", "A"],
+              ["SHD feel", "One cell, one number", "A footer stamp", "A"],
+            ]}
+            verdict="A kept. B lost because the month cost sat one row below the grid and repeated the commitment footer."
+          />
 
-      <PrimitiveAB />
+          <Pair
+            id="map-earlier"
+            title="Map: three scope plates or one honest plate?"
+            question="The instruments read WORLD, US and NYC, but the map always draws the boroughs. Draw the scope you are reading (A, three plates) or keep one plate and say the scope (B)?"
+            a={
+              <div className="flex min-w-0 flex-col gap-2">
+                <div className="flex flex-wrap gap-1">
+                  {(["world", "us", "nyc"] as const).map((id) => (
+                    <BracketButton
+                      key={id}
+                      size="sm"
+                      variant={scope === id ? "bracket" : "ghost"}
+                      onClick={() => setScope(id)}
+                    >
+                      {id.toUpperCase()}
+                    </BracketButton>
+                  ))}
+                </div>
+                {scope === "world" ? (
+                  <Plate
+                    features={world}
+                    label="WORLD · 195 patches · active 873.6M"
+                    highlight="840"
+                  />
+                ) : scope === "us" ? (
+                  <Plate features={us} label="US · 51 states · active 293.6M" highlight="36" />
+                ) : (
+                  <Plate features={nyc} label="NEW YORK CITY · 5 boroughs · active 20.0k" />
+                )}
+              </div>
+            }
+            b={
+              <div className="flex min-w-0 flex-col gap-2">
+                <Plate features={nyc} label="NEW YORK CITY · 5 boroughs" />
+                <p className="hud-meta hud-meta-sub">
+                  DESK SCOPE · NEW YORK CITY · WORLD READOUT IS INTELLIGENCE ONLY
+                </p>
+              </div>
+            }
+            rows={[
+              [
+                "Clarity",
+                "Scope always matches the plate",
+                "One plate, one meaning, stated once",
+                "B",
+              ],
+              ["Tension", "The wider world is legible", "Nothing new on screen", "A"],
+              ["Fairness", "Same", "Same", "-"],
+              ["Cost", "Two more projections (geometry already ships)", "No new cost", "B"],
+              ["SHD feel", "A command board at three scales", "A desk that knows its post", "A"],
+            ]}
+            verdict="A at board width, keeping B's scope label; B alone at phone width, where a world plate is illegible."
+          />
 
-      <DarkZoneSpike />
+          <PrimitiveAB />
 
-      <VaccineChannelAB />
+          <DarkZoneSpike />
 
-      <CodexAB />
+          <VaccineChannelAB />
 
-      <TrustAB />
+          <CodexAB />
 
-      <Pair
-        id="onboarding"
-        title="Onboarding: a guided week or slips on the instruments?"
-        question="The briefing is seven sections read before the first move. Teach by stepping through the week (A) or by pinning the same lines to the file, ladder and promise when they first appear (B)?"
-        a={<OnboardingA />}
-        b={<OnboardingB />}
-        rows={[
-          ["Clarity", "One verb at a time, ordered", "In context, when needed", "A"],
-          ["Tension", "A modal teaches before the outbreak", "The outbreak teaches", "B"],
-          ["Fairness", "Same", "Same", "-"],
-          ["Cost", "A new overlay and its state", "Annotation slots and dismissal state", "B"],
-          ["SHD feel", "A briefing officer", "Margin notes on a real file", "B"],
-        ]}
-        verdict="B kept, with A's ordered checklist staying in the re-openable briefing; research favours teaching at the moment of need."
-      />
+          <TrustAB />
+
+          <Pair
+            id="onboarding"
+            title="Onboarding: a guided week or slips on the instruments?"
+            question="The briefing is seven sections read before the first move. Teach by stepping through the week (A) or by pinning the same lines to the file, ladder and promise when they first appear (B)?"
+            a={<OnboardingA />}
+            b={<OnboardingB />}
+            rows={[
+              ["Clarity", "One verb at a time, ordered", "In context, when needed", "A"],
+              ["Tension", "A modal teaches before the outbreak", "The outbreak teaches", "B"],
+              ["Fairness", "Same", "Same", "-"],
+              ["Cost", "A new overlay and its state", "Annotation slots and dismissal state", "B"],
+              ["SHD feel", "A briefing officer", "Margin notes on a real file", "B"],
+            ]}
+            verdict="B kept, with A's ordered checklist staying in the re-openable briefing; research favours teaching at the moment of need."
+          />
+        </div>
+      </details>
 
       <p className="border-t border-border pt-3 text-xs text-muted-foreground">
         Criteria row: {CRITERIA.join(" · ")}. This page renders at 1280 and 390 in the Playwright

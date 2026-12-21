@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { useSituationReadout } from "@/components/command/ConditionInstrument";
 import { useOrderProjection } from "@/components/command/useOrderProjection";
 import { ResourceGlyph } from "@/lib/resource-glyphs";
@@ -95,21 +96,32 @@ export function InstrumentWall() {
     <div className="q-instruments">
       <span className="sr-only">Rt scale: SCALE 0-5, capacity reference 1.0</span>
       <span className="sr-only">Ward load scale: BANDS 40-85, surge at 85 percent</span>
-      {readings.map((reading) => (
-        <span className="q-inst" key={reading.id}>
-          <ResourceGlyph concept={reading.glyph} />
-          <span className="q-inst-k">{reading.label}</span>
-          <b className="q-inst-v">{reading.value}</b>
-          {reading.range && (
-            <em
-              className="q-inst-k"
-              title="Against staffed beds only, the load runs higher: surge beds are the difference."
-            >
-              ({Math.round(reading.range[0] * 100)}-{Math.round(reading.range[1] * 100)})
-            </em>
+      {readings.map((reading, index) => (
+        <Fragment key={reading.id}>
+          {index === 0 && <span className="q-inst-band">Outbreak</span>}
+          {index === 4 && (
+            <>
+              <span className="q-inst-band" aria-hidden="true">
+                ·
+              </span>
+              <span className="q-inst-band">Legitimacy</span>
+            </>
           )}
-          {reading.ghost !== null && <em className="q-ghost">→ {reading.ghost}</em>}
-        </span>
+          <span className="q-inst">
+            <ResourceGlyph concept={reading.glyph} />
+            <span className="q-inst-k">{reading.label}</span>
+            <b className="q-inst-v">{reading.value}</b>
+            {reading.range && (
+              <em
+                className="q-inst-k"
+                title="Against staffed beds only, the load runs higher: surge beds are the difference."
+              >
+                ({Math.round(reading.range[0] * 100)}-{Math.round(reading.range[1] * 100)})
+              </em>
+            )}
+            {reading.ghost !== null && <em className="q-ghost">→ {reading.ghost}</em>}
+          </span>
+        </Fragment>
       ))}
       {priced && projection.line && (
         <span className="q-projection">
