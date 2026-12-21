@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { pad2, pad3, patchCode, SEV_GLYPH, SEV_WORD } from "@/components/period/periodChrome";
 import { Prose, SegmentedMeter } from "@/components/shd/kit";
+import { SHDMark } from "@/components/shd/marks";
 import { previewDirective } from "@/lib/choice";
 import { ResourceGlyph } from "@/lib/resource-glyphs";
 import { cn } from "@/lib/utils";
@@ -38,8 +39,11 @@ function Instruments({ ghost = false }: { ghost?: boolean }) {
 function Mast() {
   return (
     <div className="q-mast">
-      <span className="q-brand">
-        <b>SHD</b> <i aria-hidden="true">{"//"}</i> ISAC
+      <span className="q-brand inline-flex items-center gap-1.5">
+        <SHDMark name="shd" size={14} className="text-primary" />
+        <span>
+          <b>SHD</b> <i aria-hidden="true">{"//"}</i> ISAC
+        </span>
       </span>
       <span className="q-ident">DOLLAR FLU · NEW YORK CITY · P1</span>
       <span className="op-time">
@@ -110,7 +114,11 @@ function QueueRow({ row, current }: { row: QueueFixture; current?: boolean }) {
             <span>D{pad3(row.day)}</span>
             <span>AGE {row.ageHours}H</span>
             <span>{row.window}</span>
-            <span className={row.due ? "due" : "re"}>{row.state}</span>
+            <span className="inline-flex items-center gap-1">
+              {row.orders && <SHDMark name="order" size={12} />}
+              {row.due && <SHDMark name="return" size={12} />}
+              <span className={row.due ? "due" : "re"}>{row.state}</span>
+            </span>
           </span>
         </span>
       </button>
@@ -144,7 +152,7 @@ function FileHead() {
     <>
       <header className="op-sh-top">
         <span className="op-sh-mark" aria-hidden="true">
-          ▸
+          <SHDMark name="file" size={14} />
         </span>
         <h4 className="op-sh-title">{FILE.title}</h4>
         <span className="op-sh-rule" aria-hidden="true" />

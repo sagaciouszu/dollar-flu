@@ -7,6 +7,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { SHDMark } from "@/components/shd/marks";
 import { Concept, ConceptRow, Surface } from "../lab";
 
 /* ------------------------------------------------------------------ data */
@@ -191,9 +192,15 @@ function MiniFile() {
         Forty-seven in the book, sixty on the board. Count them before you publish.
       </span>
       <span className="flex justify-between border-t border-border/40 pt-1 font-data text-xs">
-        <span>1 REQUISITION</span>
-        <span className="text-primary">2 PAY</span>
-        <span>3 ESCORT</span>
+        <span className="inline-flex items-center gap-1">
+          <SHDMark name="order" size={12} />1 REQUISITION
+        </span>
+        <span className="inline-flex items-center gap-1 text-primary">
+          <SHDMark name="order" size={12} />2 PAY
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <SHDMark name="order" size={12} />3 ESCORT
+        </span>
       </span>
     </div>
   );

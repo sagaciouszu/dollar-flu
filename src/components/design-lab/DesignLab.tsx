@@ -15,6 +15,7 @@ import { PRESETS } from "@/sim/presets";
 import { CodexConcepts } from "./boards/CodexConcepts";
 import { DeskConcepts } from "./boards/DeskConcepts";
 import { FieldConcepts } from "./boards/FieldConcepts";
+import { GlyphBoard } from "./boards/GlyphBoard";
 import { ScaleConcepts } from "./boards/ScaleConcepts";
 import { LabIndex } from "./lab";
 
@@ -584,6 +585,7 @@ export function DesignLab() {
       </header>
       <LabIndex
         items={[
+          { id: "glyphs", n: "00", label: "The glyph language" },
           { id: "shell", n: "01", label: "The desk shell" },
           { id: "queue", n: "02", label: "The queue" },
           { id: "file", n: "03", label: "The file sheet" },
@@ -599,6 +601,7 @@ export function DesignLab() {
           { id: "phone", n: "13", label: "Phone layouts" },
         ]}
       />
+      <GlyphBoard />
       <DeskConcepts />
       <FieldConcepts />
       <CodexConcepts />

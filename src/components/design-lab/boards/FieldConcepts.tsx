@@ -117,7 +117,13 @@ function LensPlate() {
                   : "border-border text-muted-foreground hover:text-foreground",
               )}
             >
-              {id}
+              <span className="inline-flex items-center gap-1">
+                <SHDMark
+                  name={id === "cases" ? "patch" : id === "trust" ? "trust" : "order"}
+                  size={12}
+                />
+                {id}
+              </span>
             </button>
           ))}
         </fieldset>
@@ -133,6 +139,7 @@ function LensPlate() {
         </button>
       </div>
       <svg viewBox="0 0 320 240" className="w-full max-w-md">
+        <title>New York borough plate, lens {active.word}</title>
         {shapes.map((shape) => {
           const value = active.values[shape.code] ?? 0;
           const share = max === 0 ? 0 : value / max;
@@ -302,8 +309,8 @@ function WireB() {
     <section aria-label="Day wire ticker" className="flex min-w-0 flex-col gap-1">
       <div
         className="flex items-baseline gap-3 overflow-x-auto whitespace-nowrap border-y border-border/50 py-1 font-data text-xs"
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: the tape scrolls sideways, so keyboard users must be able to reach it (axe scrollable-region-focusable)
         tabIndex={0}
-        aria-label="Day wire ticker, scrolls sideways"
       >
         {[...WIRE.rows].reverse().map((row) => (
           <span key={row.stamp + row.text} className="inline-flex items-baseline gap-1.5">
@@ -521,7 +528,8 @@ function DimensionGrid({ deltas }: { deltas?: Record<string, string> }) {
 function VerdictA() {
   return (
     <div className="flex flex-col gap-2">
-      <span className="hud-meta hud-meta-sub">
+      <span className="inline-flex items-center gap-1.5 hud-meta hud-meta-sub">
+        <SHDMark name="verdict" size={12} />
         RUN ENDED · {VERDICT.reason} · D{VERDICT.day}
       </span>
       <div className="flex flex-wrap items-baseline gap-3">

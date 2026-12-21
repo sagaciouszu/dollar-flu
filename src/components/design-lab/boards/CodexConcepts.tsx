@@ -289,7 +289,10 @@ function GatePanel() {
   return (
     <div className="flex flex-col gap-2 border border-border p-2">
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-        <span className="hud-value font-data text-xs">{reading.line}</span>
+        <span className="inline-flex items-center gap-1.5 hud-value font-data text-xs">
+          <SHDMark name="zone" size={12} className="text-primary" />
+          {reading.line}
+        </span>
         <span className="hud-meta hud-meta-sub">
           TRAVEL LEAK {(reading.travelLeak * 100).toFixed(0)}%
         </span>
