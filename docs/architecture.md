@@ -27,10 +27,8 @@ src/data  →  src/sim  →  src/stores  →  src/components
 
 - `runStore.ts` - Core run state and hooks: `SandboxState`, `RunState`, `StepCause`, `ScenarioLike`, plus run hooks (`useSandbox`, `useArchiveActivated`, etc.) and helper functions (`selectLastArrival`, `selectArchiveActivated`, `handledEventIds`, etc.)
 - `uiStore.ts` - UI types only: `Speed`, `RailTab`, `UtilitiesReading` - simple type definitions
-- `actionStore.ts` - React action hooks: `usePlay`, `usePause`, `useSetSpeed`, `useHold`, `useAdvanceDays`, etc. - thin wrappers around `useSandbox`
-- `configStore.ts` - Config types: `ScenarioLike`, `ShareCode`, plus type re-exports (`RunConfig`, `PresetId`, `BranchDef`, `AutoResponse`)
 
-**`src/store/sandbox.ts` - Facade module.** Re-exports everything from `@/stores/runStore` for backwards compatibility with 73 existing importers.
+**`src/store/sandbox.ts` - Facade module.** Re-exports everything from `@/stores/runStore` for backwards compatibility with 70 existing importers.
 
 **`src/lib` - pure helpers.** Share codes (`scenario.ts`), choice previews, deadlines, horizons, regions, archive unlocks, verdicts, playback, keybinds and the rest. Nothing here renders.
 

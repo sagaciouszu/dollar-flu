@@ -27,11 +27,11 @@ This document tracks the status of every tracked file in the Dollar Flu reposito
 
 ## DATA FILES
 
-| File                        | Status      | Notes                                                            |
-| --------------------------- | ----------- | ---------------------------------------------------------------- |
-| `src/data/interstates.json` | **REMOVED** | Was dead (not imported anywhere)                                 |
-| `src/data/nyc-basemap.json` | **REMOVED** | Was dead (863KB unused, deleted in Batch 3)                      |
-| `src/data/populations.ts`   | active      | Used in runStore.ts                                              |
+| File                        | Status      | Notes                                       |
+| --------------------------- | ----------- | ------------------------------------------- |
+| `src/data/interstates.json` | **REMOVED** | Was dead (not imported anywhere)            |
+| `src/data/nyc-basemap.json` | **REMOVED** | Was dead (863KB unused, deleted in Batch 3) |
+| `src/data/populations.ts`   | active      | Used in runStore.ts                         |
 
 ---
 
@@ -39,11 +39,11 @@ This document tracks the status of every tracked file in the Dollar Flu reposito
 
 All 125+ components verified imported and used. See `src/components/` for full listing.
 
-| File                                                 | Status      | Notes                                                                                                    |
-| ---------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------- |
-| `src/components/command/DayReport.tsx`               | **REMOVED** | Was dead — `DayReport` function only self-referenced, `DayBeat` only used by test; replaced by WireStrip |
-| `src/components/command/SystemCallout.tsx`           | **REMOVED** | Was dead — only imported by DayReport.tsx; callout display superseded by WireStrip                       |
-| `src/components/command/__tests__/day-beat.test.tsx` | **REMOVED** | Test for dead DayBeat component                                                                          |
+| File                                                 | Status      | Notes                                                                                       |
+| ---------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------- |
+| `src/components/command/DayReport.tsx`               | **REMOVED** | Was dead — `DayReport` function only self-referenced, `DayBeat` only used by test; replaced |
+| `src/components/command/SystemCallout.tsx`           | **REMOVED** | Was dead — only imported by DayReport.tsx; callout display superseded by WireStrip          |
+| `src/components/command/__tests__/day-beat.test.tsx` | **REMOVED** | Test for dead DayBeat component                                                             |
 
 ---
 
@@ -169,5 +169,5 @@ These scripts were orphaned when `nyc-basemap.json` was deleted in Batch 3. They
 - ✅ **Biome** — `bunx biome check .` green (no errors)
 - ✅ **Tests** — `bunx vitest run` — 1037 tests passed
 - ✅ **Build** — `bunx vite build` green
-- ✅ **Bundle size** — 641.87 kB gzip, within 660 kB budget
+- ✅ **Bundle size** — 627.5 kB gzip, within 660 kB budget
 - ✅ **Playwright** — `bunx playwright test` — 33 tests passed
