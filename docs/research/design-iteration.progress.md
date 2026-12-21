@@ -55,6 +55,22 @@ Started: 2026-12-19
   - Decision sweep re-run for cordon-line after the severity fix: guard-the-cordon now costs strain 67.8 and trust 2%, and unrest rises instead of falls. The fix exposed a balance inversion (repression cannot buy calm).
 - Batch 3 addendum: money experiment (numbers doc §2) and reassurance variants. The cash multiplier works as a dial; the run regime never fires (max score 0.74 vs threshold 0.8). Study revised again: 4.4 (reassurance recovers trust to a 16% steady state) and 4.13 (the money dial measured).
 
+- **Batch 15 - the concept pass (rev 5).** The user's correction: the gathered notes and research had
+  not been concepted at breadth. The Design Lab is now a 14-section concept review (13 surfaces plus
+  the glyph language, ~40 concepts), each concept built as working React with real data shapes
+  (real directives through `previewDirective`, real borough geometry, the real Dark Zone model, the
+  real kit) and judged in its note.
+  - Landed in the game: the instrument bands. `InstrumentWall` groups the readings OUTBREAK /
+    LEGITIMACY; `.q-inst-band` hides the labels below 860. tsc, biome, 144 files / 1,104 tests,
+    38 browser tests, build and bundle (623.6 kB gzip) green.
+  - The glyph language: `src/components/shd/marks.tsx`, 18 custom SHD marks. Desk-line A/B: words
+    keep, mark+count parked, marks-only dropped.
+  - Parked product calls (options in the plan): watch-floor shell, queue triage, file margin, map
+    lens board, wire ticker/hour rail, ledger timeline, verdict scorecard, archive shelf/margin
+    notes, briefing tabs, Dark Zone inset, SHD chart, phone thumb sheet.
+  - Dropped: file brief, marks-only desk line, three-bucket ledger, headline+detail instruments,
+    library-default chart.
+
 ## Observations bag (raw, cite later)
 
 - `src/sim/presets.ts`: nine presets; canon starts 10 infections, cashRouteMultiplier 100, vaccineEfficacy 0; base trust 0.28 government / 0.45 public health.

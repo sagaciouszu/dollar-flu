@@ -57,6 +57,8 @@ full gate (1,104 unit tests, 38 browser tests, build, bundle budget).
   move those books.
 - The verdict remembers your last runs, and one of them can be replayed from its seed.
 - The queue can be narrowed to the borough selected on the map.
+- The six instruments are grouped: OUTBREAK for what the virus is doing, LEGITIMACY for what your
+  orders cost. The group words are there at board width and step out of the way on a phone.
 
 ## What the numbers say (docs/research/design-iteration-numbers.md)
 

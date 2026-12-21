@@ -456,6 +456,22 @@
   a lost zone, priority beats consumed the cadence budget, run-history trusted a removed preset id,
   the queue's patch toggle had tab semantics and a whole-queue count, and the zone readout could
   appear before the cordon stood. Deferred minors are in the ledger.
+- **The concept pass (rev 5)** - the Design Lab is now a concept review: 13 surfaces plus the
+  glyph language, two or three built concepts each, every one judged. It answers the user's
+  correction that the first prototype pass was too thin (seven A/Bs and a panel).
+  - **Landed:** the instrument bands (OUTBREAK / LEGITIMACY, the labels hidden below 860). The
+    briefing slips and the Dark Zone books were re-judged as already adopted.
+  - **Parked with options:** the watch-floor shell (B for the no-file state at board width only),
+    queue triage lanes (or, cheaper, a decision-first sort), the file margin at board width, the map
+    lens board (needs per-borough trust and a layer model), the wire ticker or hour rail, the ledger
+    timeline, the verdict after-action page or scorecard (the small version: one "vs last run" line),
+    the archive shelf (naming decision) and margin notes (storage decision), briefing tabs for
+    re-open, the Dark Zone map inset, the SHD chart, the phone thumb sheet.
+  - **Dropped:** the file "brief" (it hides the evidence an order is priced against), the marks-only
+    desk line, the three-bucket ledger, the headline+detail instruments, the library-default chart.
+  - **Icon direction recorded in the study:** SHD marks in `src/components/shd/marks.tsx` (18 marks,
+    24px grid, 2px square caps), Tabler stays the base, words kept where an icon reads slower,
+    accessible names always kept.
 - **Re-ranked next:** the final compile pass (Task 20); then the remaining partials (Tasks 4 and 8).
 
 ## Re-ranked after the prototypes (Task 20)

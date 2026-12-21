@@ -24,6 +24,10 @@ Agreements, disagreements and additions are marked.
   live region; primitive A/B; Dark Zone text prototype; condition-settle motion.
 - **rev 4** (after batch 7): width ladder consolidated, codex line, canon cash multiplier 400, strain
   display cap, Guard suppression 0.35; the one-page digest written.
+- **rev 5** (the concept pass): every major surface concepted two or three ways in the Design Lab
+  (13 surfaces plus the glyph language, ~40 built concepts), judged, and re-read. The instrument
+  bands landed; the rest are parked with their options. The icon direction and the desk-line
+  word-versus-mark judgement are recorded in the concept-pass section.
 
 ## Method and sources
 
@@ -893,6 +897,51 @@ it first.
 - Is the Dark Zone meant to be a system or a set piece? Its archive weight says system; its mechanics say set piece.
 - How much of the world level is real? The data is real; the map and the order surface are not.
 
+## The concept pass (rev 5)
+
+Why: the first prototype pass produced seven single-decision A/Bs and a Dark Zone panel. The user's
+correction was that the gathered notes and research had not been concepted and prototyped at breadth.
+The Design Lab (`?proto`) is now a concept review: 13 surfaces plus the glyph language, each with two
+or three working React concepts and a judged note (wins / loses / verdict). Status words: **ADOPTED**
+(landed in the game), **KEEP** (the current stays), **PARKED** (a product call, options in the plan
+ledger), **DROPPED** (the loser, with the reason).
+
+| Surface                                                                                               | Concepts                                           | Verdict                                                            |
+| ----------------------------------------------------------------------------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------ |
+| Glyph language                                                                                        | words / mark+count / marks only                    | A keep, B parked, C dropped                                        |
+| Desk shell                                                                                            | document / watch floor / tape                      | A keep, B parked (state-dependent split), C dropped                |
+| Queue                                                                                                 | stack / triage lanes / patch tray                  | A keep, B parked (the insight: decisions sort first), C parked     |
+| File sheet                                                                                            | sheet / margin / brief                             | A keep (phone), B parked (board width only), C dropped             |
+| Instruments                                                                                           | six readings / two bands / headline+detail         | B **adopted**, A baseline, C dropped                               |
+| Situation map                                                                                         | three plates / honest plate / lens board           | A kept at board width, B on phone, C parked                        |
+| Wire                                                                                                  | tally+rows / ticker / day in hours                 | A keep, B and C parked                                             |
+| Promise ledger                                                                                        | two lists / timeline / three buckets               | A keep, B parked, C dropped                                        |
+| Verdict                                                                                               | report / after-action brief / scorecard            | A keep, B and C parked                                             |
+| Archive                                                                                               | index / shelf / reader's margin                    | A keep, B and C parked (naming; note storage)                      |
+| Briefing                                                                                              | wall / slips / field manual                        | B **adopted** (already in the game), A kept as reference, C parked |
+| Dark Zone                                                                                             | gate books / named cordon / map inset              | A **adopted** (already wired), B kept as fallback, C parked        |
+| Charts                                                                                                | library default / SHD instrument / small multiples | A dropped, B and C parked                                          |
+| Phone                                                                                                 | dock-forward / file above map / thumb sheet        | A keep, B and C parked                                             |
+| **Landed from this pass:** the instrument bands - the six readings grouped OUTBREAK (Rt, Active, Ward |
+| load, Deaths) and LEGITIMACY (Trust, Strain), the labels hidden below the 860 desk breakpoint so the  |
+| numbers keep their width. The briefing slips and the Dark Zone books were re-judged: already adopted, |
+| now with a concept beside them.                                                                       |
+| **What the pass taught.**                                                                             |
+1. The recurring winner is grouping and locality, not new facts: the instrument bands, the queue's
+   triage, the ledger's owed/hypothetical split, the file's margin. New state is rarely the answer.
+2. Every layout restructure pays the same tax: two layouts at 320, and the phone is where the wide
+   ideas die. The shell, file margin, verdict grid and phone sheet all hit it.
+3. The empty state is the weakest part of the shell: the watch floor (map hero when no file is open)
+   is the only concept that gives the opening drama without touching the working state.
+4. A default library chart is not an SHD instrument; the hand-drawn frame, capacity line and event
+   pin are what make a curve part of the desk.
+   **The icon direction (user, rev 5).** Heavy, dense, glyph-forward HUD in the Division's own language:
+   angular monoline marks, one signal accent, icons carrying meaning rather than decoration. Tabler is
+   the installed set and stays the base; marks with no Tabler equivalent are drawn in the kit -
+   `src/components/shd/marks.tsx`, 18 marks on the 24px grid, 2px stroke, square caps. Words stay where
+   an icon reads slower, and every icon-only control keeps its accessible name (`aria-label` or a
+   `title`). The desk line is the worked example: words keep (A), mark+count is parked for returning
+   players (B), marks only is dropped (C) because three unlearned glyphs are a puzzle, not an interface.
 ## References (outside research used)
 
 - Sid Meier, GDC 2012 talk summary: https://www.gamedeveloper.com/design/gdc-2012-sid-meier-on-how-to-see-games-as-sets-of-interesting-decisions
