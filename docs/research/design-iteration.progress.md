@@ -115,6 +115,20 @@ Started: 2026-12-19
 | Dark Zone inset      | the cordon, gate and books drawn on the plate            | the strip line and panel                         | map space and zoom rules                     |
 | SHD chart            | hand-drawn frame, capacity line, event pin               | recharts under a styled shell                    | the next time the curve is touched           |
 | Phone thumb sheet    | orders in a bottom sheet with the hold ritual            | the sticky issue bar                             | one-handed playtesting                       |
+### The concept calls answered (owner, 22 Dec 2026)
+
+The parked table above is answered. Nothing in this list has landed in the product yet; the
+implementation is the next batch, one gated commit per concept.
+**Adopt the lab variant:** watch-floor shell (map hero only when no file is open, board width) ·
+map lens board (one lens: cases / trust / orders, plus layer toggles) · verdict scorecard (2x2 grades
+with a vs-last-run delta) · archive margin notes (a note per entry, persisted) · briefing tabs (tabs
+for re-open, the wall for the first read) · Dark Zone inset (the cordon, gate and books on the plate) ·
+SHD chart (hand-drawn frame, capacity line, event pin) · phone thumb sheet (orders in a bottom sheet
+with the hold ritual).
+**Change:** queue - keep the tabs, sort decision files first.
+**Keep as is:** file margin (single column) · ledger timeline (owed / if-you-sign lists).
+**Still parked:** wire ticker / hour rail · archive shelf.
+
 ## Observations bag (raw, cite later)
 
 - `src/sim/presets.ts`: nine presets; canon starts 10 infections, cashRouteMultiplier 100, vaccineEfficacy 0; base trust 0.28 government / 0.45 public health.
