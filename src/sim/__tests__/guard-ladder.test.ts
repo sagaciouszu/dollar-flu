@@ -59,14 +59,14 @@ const RUNGS: Array<{
   {
     id: "guard-contract",
     action: "contract-the-line",
-    requires: ["guard-deployed", "guard-mandate"],
+    requires: ["guard-deployed"],
     from: [0.7],
     not: [0.45, 0.85, 1],
   },
   {
     id: "guard-lmb",
     action: "lmb-runs-the-block",
-    requires: ["guard-deployed", "guard-contract"],
+    requires: ["guard-deployed"],
     from: [0.85],
     not: [0.45, 0.7, 1],
   },
@@ -89,9 +89,11 @@ describe("the Guard ladder in a run", () => {
     });
   }
 
-  it("does not skip a stage", () => {
-    expect(fires("guard-contract", [guard(0.7)], ["guard-deployed"])).toEqual([]);
-    expect(fires("guard-lmb", [guard(0.85)], ["guard-deployed", "guard-mandate"])).toEqual([]);
+  it("continues from a 0.7 Guard that never saw the mandate", () => {
+    // guard-the-cordon and guard-the-market install the same measure at the
+    // federal weight; the chain reads the stage, not the event that set it.
+    expect(fires("guard-contract", [guard(0.7)], ["guard-deployed"])).toEqual(["guard-contract"]);
+    expect(fires("guard-lmb", [guard(0.85)], ["guard-deployed"])).toEqual(["guard-lmb"]);
   });
 
   it("offers one rung at a time as the line climbs", () => {
@@ -99,11 +101,9 @@ describe("the Guard ladder in a run", () => {
     const offered = (strength: number, fired: string[]): string[] =>
       evaluateEvents(defs, context([guard(strength)]), memory(fired)).map((record) => record.id);
     expect(offered(0.45, ["guard-deployed"])).toEqual(["guard-mandate"]);
-    expect(offered(0.7, ["guard-deployed", "guard-mandate"])).toEqual(["guard-contract"]);
-    expect(offered(0.85, ["guard-deployed", "guard-mandate", "guard-contract"])).toEqual([
-      "guard-lmb",
-    ]);
-    expect(offered(1, ["guard-deployed", "guard-mandate", "guard-contract"])).toEqual([]);
+    expect(offered(0.7, ["guard-deployed"])).toEqual(["guard-contract"]);
+    expect(offered(0.85, ["guard-deployed"])).toEqual(["guard-lmb"]);
+    expect(offered(1, ["guard-deployed"])).toEqual([]);
   });
 
   it("orders the catalogue stages from the JTF to the Last Man Battalion", () => {

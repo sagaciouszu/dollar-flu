@@ -769,7 +769,10 @@ export const DECISION_EVENTS: EventDef[] = [
     title: "The line for hire",
     body: "The federal line holds fewer posts than the map says it does, and the Guard has stopped pretending the roster is a promise. A private military company has offered to fill the gap at a fixed rate per post, paid from the emergency fund, with its own radios and its own chain. The company's name is on the offer. Its rules are in an annex the desk has read once.\n\nThe math is not subtle. The contractors arrive in four days and they do not rotate home. Their officers answer to a contract, not to the city, and the contract names the agency as the client, which means the desk. What they enforce is order. Whose order is a question the annex answers in a footnote, and the footnote is the part the desk will be asked about later.\n\nSign the line over and the checkpoints are staffed by people paid to hold them. Keep the arrangement and the posts stay thin, and the thin posts are where the crossings happen. What is unknown is what the company does when the contract outlives the government that signed it. The annex does not say.",
     severity: "warning",
-    requires: ["guard-deployed", "guard-mandate"],
+    // The stage is read from the measure's strength, not from the event that
+    // set it: any route to 0.7 (the mandate, the cordon, the market) continues
+    // the chain, so a 0.7 Guard that arrived before the mandate cannot dead-end.
+    requires: ["guard-deployed"],
     stats: (ctx) => [
       { label: "Government", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
       { label: "Strain", value: String(Math.round(ctx.strain ?? 0)) },
@@ -793,7 +796,9 @@ export const DECISION_EVENTS: EventDef[] = [
     title: "The battalion's terms",
     body: "The Last Man Battalion holds the inside of the line and has stopped asking the desk for anything except recognition. Their commander sent terms, not a request: the battalion takes the block's checkpoints, enforces the battalion's rules, and answers to no authority that cannot reach the block with a relief column. The desk has no relief column.\n\nThe terms are honest about what they are. Their courts run on their schedule. Their passes are their paper. The casualties they report are their own count, and the count includes people the city has no record of holding. Order in the block would rise. The line would stop being the city's line, and the city would still be inside it.\n\nRecognise the battalion and the checkpoints answer to a command the desk did not appoint. Keep the contract line and the block stays under a contract the desk can read, held by fewer people than it needs. What is unknown is how many of the battalion's casualties are in the count. The terms say the count is complete. The terms are theirs.",
     severity: "danger",
-    requires: ["guard-deployed", "guard-contract"],
+    // Same rule at the top: 0.85 is the contractor stage whichever event put
+    // the line there, so the battalion's terms do not wait on an event id.
+    requires: ["guard-deployed"],
     stats: (ctx) => [
       { label: "Government", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
       { label: "Strain", value: String(Math.round(ctx.strain ?? 0)) },
