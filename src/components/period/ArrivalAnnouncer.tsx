@@ -7,7 +7,9 @@ import { selectLastArrival, useSandbox } from "@/store/sandbox";
  */
 export function ArrivalAnnouncer() {
   const arrival = useSandbox(selectLastArrival);
-  const queued = useSandbox((s) => s.arrivalQueue.length);
+  // The batch that landed, not the unread backlog: dequeuing a file must not
+  // re-announce or change the count.
+  const queued = useSandbox((s) => s.lastArrivalCount);
   // A batch announces as a batch: the newest alone would hide the others.
   const text = arrival
     ? `${queued > 1 ? `${queued} new files. Newest: ` : "New file: "}${arrival.title}, D${arrival.day}.`

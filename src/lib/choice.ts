@@ -1,6 +1,11 @@
 import { applyIntervention } from "@/lib/interventions";
 import { surgedCapacityPer100k } from "@/sim/capacity";
-import { type Directive, directiveById, directiveCost } from "@/sim/directives";
+import {
+  type Directive,
+  directiveById,
+  directiveCost,
+  severityForDirective,
+} from "@/sim/directives";
 import { combinedModifier, vaccineProtection } from "@/sim/interventions";
 import { MEASURES, MODIFIER_STRENGTHS } from "@/sim/model/measures";
 import { patchRt } from "@/sim/rt";
@@ -138,7 +143,7 @@ export function rtPreview(
     day,
     strength,
     days ? day + days : undefined,
-    directive.severity,
+    severityForDirective(directive),
   );
   const after = patchRt(
     state,

@@ -196,6 +196,8 @@ interface RunState {
   arrivalQueue: EventRecord[];
   /** Key of the newest arrival, announced once by the transmission beat and then cleared. */
   lastArrivalKey: string | null;
+  /** The size of the batch that landed lastArrivalKey: an arrival count, not the backlog. */
+  lastArrivalCount: number;
   /** The last rung change, announced once in ISAC voice. */
   lastCallout: SystemCallout | null;
   /** Systems the desk voice has already introduced this run. */
@@ -357,6 +359,7 @@ function freshRun(config: RunConfig): RunState {
     rumours: [],
     arrivalQueue: [],
     lastArrivalKey: null,
+    lastArrivalCount: 0,
     lastCallout: null,
     introduced: new Set(),
     openedEvents: new Set(),
@@ -606,6 +609,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         detectedDay,
         arrivalQueue: [...get().arrivalQueue, ...arrivals],
         lastArrivalKey: announced ? eventKey(announced) : get().lastArrivalKey,
+        lastArrivalCount: announced ? arrivals.length : get().lastArrivalCount,
         ...(announced?.patch && get().dossierEvent === null
           ? { selectedPatch: announced.patch }
           : {}),
@@ -885,8 +889,8 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         set({ arrivalQueue: get().arrivalQueue.filter((entry) => eventKey(entry) !== key) });
         get().openDossier(key);
       },
-      dismissArrivals: () => set({ arrivalQueue: [], lastArrivalKey: null }),
-      clearArrival: () => set({ lastArrivalKey: null }),
+      dismissArrivals: () => set({ arrivalQueue: [], lastArrivalKey: null, lastArrivalCount: 0 }),
+      clearArrival: () => set({ lastArrivalKey: null, lastArrivalCount: 0 }),
       endRun: (reason) => {
         debugLog.info("run", "ended", { reason });
         set({
