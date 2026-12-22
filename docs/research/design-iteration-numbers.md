@@ -177,5 +177,34 @@ recovery), not a constant in the game, and the sweep is a report for the owner. 
 economy's ceiling is set by whether legitimacy can recover at all, not by the size of the next
 measure.
 
-These numbers are the baseline for the redesign tasks (trust recovery, strain normalisation, cash
-and vaccine channels). They are appended to, never overwritten, when a prototype changes the model.
+## 6. Activation: does the day-0 state change the shape? (scripts/activation-experiment.ts)
+
+The frame question: SHD agents activate under Directive 51 into a city that has already failed, but
+canon started at 10 infections on day 0. Canon passive, 90 days, three seeds, four day-0 states:
+
+| start infections | seed          | deaths                | trust end | peak active           | peak load |
+| ---------------- | ------------- | --------------------- | --------- | --------------------- | --------- |
+| 10 (old canon)   | 7 / 42 / 1234 | 63k / 133k / 139k     | 24%       | 233k / 467k / 486k    | 0%        |
+| 500              | 7 / 42 / 1234 | 2.12M / 2.26M / 2.26M | 24%       | 4.18M / 4.41M / 4.39M | 2%        |
+| 5000 (new canon) | 7 / 42 / 1234 | 8.38M / 8.56M / 8.52M | 24%       | 12.8M / 13.1M / 13.0M | 5%        |
+| 5000 - low trust | 7 / 42 / 1234 | 9.35M / 9.55M / 9.51M | 6%        | 14.9M / 15.2M / 15.1M | 6%        |
+
+Readings: the shape is qualitatively the same at every start - exponential growth, the same 24% trust
+end (6% with a lower start), no instant collapse. A higher start moves the outbreak earlier without
+changing the regime, so the reframe is cheap on the epidemic axis and honest at a high start.
+
+Decision: canon starts at 5000 (activation), 500x the old first-cluster start. The passive cost is
+real - 90-day deaths go from about 133k at 10 to about 8.5M - and it is accepted: the premise is that
+the agent arrives after the failure, not before it. No other re-tune.
+
+A finding beside it: a titrated containment policy (isolate D5, gatherings D15, schools D25, lockdown
+D35, reassurance below 20% trust) ends in collapse at D42 at 10, 500 and 5000 infections alike, trust
+9-15%. The aggressive bundle collapses by D25 at every start too. The condition ladder, not the
+epidemic, ends these runs: the 14-clear-day win is reachable in principle but no bundle tested so far
+survives long enough to earn it. That is a measure-economy problem, parked with the trust-recovery
+work.
+
+The Green Poison parameters, the zero vaccine efficacy and the collapse lesson are unchanged.
+
+These numbers are the baseline for the redesign tasks (trust recovery, strain normalisation, cash and
+vaccine channels). They are appended to, never overwritten, when a prototype changes the model.

@@ -71,6 +71,33 @@ Started: 2026-12-19
   - Dropped: file brief, marks-only desk line, three-bucket ledger, headline+detail instruments,
     library-default chart.
 
+- **Batch 16 - the owner's calls and the Guard ladder.** Recorded in the study rev 6:
+  - Canon end: collapse stays canon's lesson; "hold the line" added; containment possible but hard;
+    the Green Poison stays mysterious and deadly.
+  - Dark Zone: a system. Confirmed.
+  - Cash: the ignition vector, not a resource loop. No further threshold/multiplier tuning. The
+    systems strip's CASH cell is flagged as the one HUD surface that frames money as managed.
+  - Vaccine: susceptibility. Confirmed. Codex: counts only. Confirmed. Share-code day cap: keep.
+    Confirmed.
+  - Strain: clamped at 100 in the engine (`setStrain`), tested; the readout's "100+" is the ceiling.
+  - Guard: the ladder is real code - JTF / federalize / contract / LMB with per-stage severity,
+    trust and strain. `scripts/guard-ladder.ts` measured it: L1 is at or below passive deaths on
+    every seed; L4 and the full ladder are worse than passive; every stage ends at 0% trust. The
+    lab's surface 14 concepts it. Escalation is a trap, not a dominant option.
+  - Still parked: strain threshold re-scale, sealed chapter names, share-code tightening.
+- **Batch 17 - information visibility (the new rule).** A future event is shown only when the player
+  could know it; anything the player set in motion keeps its countdown prominently.
+  - Fixed: the promise ledger (precluded returns lose title and day; the unselected order is never
+    previewed; preclusion is a count line), the queue (precluded rows lose title, day and patch), the
+    horizon line (a closed gate is skipped, without hiding the next real item), the file record and
+    slips, the year-track ticks, the receipt's PRECLUDES row (a count), the session tape closure, the
+    return page, the day report's pending count and the dossier's resolution memo.
+  - Kept, with the source proven: sealed returns keep their day (the player's own order scheduled it;
+    the memo names the day, the title stays sealed), measure expiry (the player ordered it),
+    condition failure (the condition instrument prints it) and response windows (the file prints
+    them).
+  - One test per fixed surface (nine test files). tsc, biome, vitest, playwright, build and bundle
+    green on the batch.
 ### Parked · the options (each is a product call, not a bug)
 
 | Parked concept       | Option 1                                                 | Option 2                                         | What decides it                              |

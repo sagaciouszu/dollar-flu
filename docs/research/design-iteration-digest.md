@@ -70,8 +70,14 @@ full gate (1,104 unit tests, 38 browser tests, build, bundle budget).
 
 ## Decided in this iteration (was parked, now settled)
 
+- The owner's calls (rev 6): collapse stays canon's lesson and "hold the line" is added; the Dark
+  Zone is a system; cash is the ignition vector, not a resource loop (no more tuning); the vaccine
+  keeps the susceptibility channel; the codex stays counts-only; the share-code day cap stays.
+- The Guard is a ladder now: JTF, federalized Guard, contractors, the Last Man Battalion, each with
+  its own price. The numbers say stage 1 is the only defensible one and escalation is a trap.
 - Canon's cash multiplier: 100 -> 400 (the vector goes from 1-5% to ~15% of active cases by D120).
-- Strain readout: shows "100+" past the ceiling instead of a meaningless running total.
+- Strain: clamped at 100 in the engine; the readout's "100+" is the ceiling, so the number shown is
+  the number used.
 - Guard suppression in the unrest score: 0.25 -> 0.35 - more truthful, though it does not yet flip the
   Guard's verdict.
 - The vaccine now rides its own susceptibility channel by default (measured: the contact channel gave it

@@ -28,6 +28,8 @@ Agreements, disagreements and additions are marked.
   (13 surfaces plus the glyph language, ~40 built concepts), judged, and re-read. The instrument
   bands landed; the rest are parked with their options. The icon direction and the desk-line
   word-versus-mark judgement are recorded in the concept-pass section.
+- **rev 6**: the owner's calls - canon end, Dark Zone, cash intent, vaccine, strain clamp, codex,
+  share-code cap - and the Guard ladder acted on. The information-visibility rule is added.
 
 ## Method and sources
 
@@ -346,8 +348,9 @@ contract and evidence table, and readouts the player can act on. [E: `engine.ts`
   is hollow. [E sweep + I]
 
 **Design opportunity.** Re-price the order economy so that a well-played order is net-positive on
-outcomes but costly on legitimacy (the theme), and strengthen the cash route so the title's vector
-matters in the back half.
+outcomes but costly on legitimacy (the theme). ~~Strengthen the cash route so the title's vector
+matters in the back half.~~ Superseded by the owner's call (rev 6): cash is the ignition vector, not an
+ongoing resource loop to tune.
 
 **Prototype result (Task 3).** The balance report is `design-iteration-numbers.md`: at 120 days containment cuts canon deaths about 300x but zeroes trust; legitimacy-only is indistinguishable from passive; repression halves deaths at strain ~741. Addressing the city every 15 days keeps trust at 16% and halves containment deaths again. No constant changed from the report alone; the run threshold, cash multiplier and strain clamp are parked with their numbers. A later clamp experiment (numbers doc 4) shows clamping at 100 leaves deaths, trust and active cases identical - only re-scaling the thresholds would change play.
 
@@ -893,7 +896,7 @@ it first.
 ## 6. Open questions for the next pass
 
 - Is the intended fantasy "hold the line" (measures are worth their cost) or "the cost is the story" (every order is a tragedy)? The sweep currently says the second; the briefing says the first. This needs a product decision.
-- Should canon be winnable by contain, or is collapse the canon end and protected/contained the achievement endings?
+- ~~Should canon be winnable by contain, or is collapse the canon end and protected/contained the achievement endings?~~ Answered (rev 6): collapse is canon's lesson, "hold the line" is added, and containment is possible but hard.
 - Is the Dark Zone meant to be a system or a set piece? Its archive weight says system; its mechanics say set piece.
 - How much of the world level is real? The data is real; the map and the order surface are not.
 
@@ -942,6 +945,41 @@ ledger), **DROPPED** (the loser, with the reason).
    an icon reads slower, and every icon-only control keeps its accessible name (`aria-label` or a
    `title`). The desk line is the worked example: words keep (A), mark+count is parked for returning
    players (B), marks only is dropped (C) because three unlearned glyphs are a puzzle, not an interface.
+## The owner's calls (rev 6)
+
+The parked product calls answered by the owner. These are decisions, not prototypes.
+
+- **Canon end.** Collapse stays canon's lesson. The "hold the line" ending is added and containment is
+  genuinely possible but hard; the Green Poison stays mysterious and incredibly deadly in fiction and
+  numbers. CONTAINED is an achievement ending, not the canon default.
+- **Dark Zone.** A system. Confirmed - the gate books stay.
+- **Cash.** Cash is the ignition vector, not an ongoing resource loop: human-to-human transmission
+  was engineered so high that the money only lights the wick. Directive 51 gives agents latitude;
+  the mission is "to save what remains". Do not tune the run threshold or the multiplier further.
+  Flag: the systems strip still prints a CASH state - the one HUD surface that frames money as a
+  managed resource. It is kept because it reads a real model state, not because the desk manages it.
+- **Vaccine.** The susceptibility channel. Confirmed.
+- **Strain.** Clamp the engine at 100. Done: `setStrain` enforces the ceiling, so the number shown
+  (the readout's "100+") is the number used.
+- **Codex.** Counts only. Confirmed (already shipped).
+- **Share-code day cap.** Keep. Confirmed.
+- **Guard.** Acted on: a four-stage ladder with a face at each stage - JTF, National Guard,
+  contractors, the Last Man Battalion - each with its own strength, severity, trust and strain, so the
+  choice is where to stop. Measured at 120 days on canon, seeds 7/42/1234: passive 1.34/2.30/2.37M
+  deaths at 20% trust, L1 1.29/2.19/2.27M at 0% trust and strain 29, L4 alone 1.52/2.60/2.71M at
+  strain 76, the full ladder 1.49/2.53/2.63M at strain 88. L1 is the only defensible stage; the
+  escalation is a documented trap. Every stage ends at 0% trust: a permanent militarized measure
+  drifts it there. That is the trust economy's ceiling, and trust recovery is the open balance
+  question, not a ladder defect.
+- **Still parked:** the strain threshold re-scale, the codex sealed names, the share-code tightening.
+
+**Information visibility (new rule).** A surface may show a future event, promise or countdown only
+when the player could actually know it - a promise they signed, an order they issued, a fact the game
+told them. Never an inferred or hidden future event, and never a countdown that spoils an event the
+player has not been told about. If a surface prints a day-due or ends-in number, the player must know
+its source. Applied across the promise ledger, queue, horizon line, telegraph and countdown displays;
+see the progress ledger for what leaked and what was fixed.
+
 ## References (outside research used)
 
 - Sid Meier, GDC 2012 talk summary: https://www.gamedeveloper.com/design/gdc-2012-sid-meier-on-how-to-see-games-as-sets-of-interesting-decisions

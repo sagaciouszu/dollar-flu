@@ -472,6 +472,26 @@
   - **Icon direction recorded in the study:** SHD marks in `src/components/shd/marks.tsx` (18 marks,
     24px grid, 2px square caps), Tabler stays the base, words kept where an icon reads slower,
     accessible names always kept.
+- **Batch 16 - the owner's calls, and the Guard ladder acted on.** All eight parked calls are
+  answered in the study's rev 6 section: canon end keeps collapse as canon's lesson and adds "hold
+  the line" (containment possible but hard, the Green Poison still mysterious and deadly); Dark Zone
+  confirmed as a system; cash confirmed as the ignition vector, not a resource loop - no further
+  threshold or multiplier tuning, and the strip's CASH cell is flagged as the one HUD surface that
+  frames money as managed; vaccine susceptibility confirmed; strain clamped at 100 in the engine
+  (`setStrain`), the readout's "100+" being the ceiling; codex counts-only confirmed; share-code day
+  cap kept. Still parked: the strain threshold re-scale, sealed chapter names, share-code tightening.
+  - **Guard ladder (the work item):** `deploy-guard` is now the JTF stage (cheaper: R1/E1/L1/C0.2,
+    trust -0.04, strain +3), with `federalize-the-guard`, `contract-the-line` and
+    `lmb-runs-the-block` above it, each replacing the guard measure at a higher strength with its own
+    severity, trust and strain - so escalation compounds while the contact effect does not stack.
+  - **Numbers** (`scripts/guard-ladder.ts`, canon, 120 days, seeds 7/42/1234): passive 1.34/2.30/2.37M
+    deaths at 20% trust; L1 1.29/2.19/2.27M at 0% trust, strain 29; L4 alone 1.52/2.60/2.71M at strain
+    76; full ladder 1.49/2.53/2.63M at strain 88. L1 is the only defensible stage; escalation is a
+    documented trap; every stage ends at 0% trust, which is the trust economy's ceiling (trust
+    recovery is the open balance question).
+  - **Lab:** surface 14, the Guard ladder - one order (dropped), the ladder with a live cumulative
+    bill (adopted), the rogue end (adopted as copy; the unrest inversion is parked on a guard-level
+    model).
 - **Re-ranked next:** the final compile pass (Task 20); then the remaining partials (Tasks 4 and 8).
 
 ## Re-ranked after the prototypes (Task 20)
