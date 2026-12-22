@@ -2,6 +2,7 @@ import { BracketButton } from "@/components/shd/kit";
 import { type ResourceConcept, ResourceGlyph } from "@/lib/resource-glyphs";
 import { formatCompact } from "@/lib/series";
 import { shiftTime } from "@/lib/shift";
+import { activeFlags, isReturnPrecluded } from "@/lib/threads";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { cn } from "@/lib/utils";
 import { hourOf } from "@/sim/time";
@@ -73,12 +74,15 @@ function Separator() {
 export function DayReport() {
   const lastStep = useSandbox((s) => s.lastStep);
   const day = useSandbox((s) => s.day);
-  const scheduled = useSandbox((s) => s.threads.scheduled);
+  const threads = useSandbox((s) => s.threads);
   const dismissStep = useSandbox((s) => s.dismissStep);
   const setRailTab = useSandbox((s) => s.setRailTab);
   const reduced = useReducedMotion();
-  // Scheduled effects still ahead of the run: the inbox owns their details.
-  const pending = scheduled.filter((entry) => entry.dueDay > day).length;
+  const active = new Set(activeFlags(threads, day).map((entry) => entry.id));
+  // Scheduled effects still ahead that can still arrive: the inbox owns their details.
+  const pending = threads.scheduled.filter(
+    (entry) => entry.dueDay > day && !isReturnPrecluded(entry, active),
+  ).length;
 
   return (
     <>

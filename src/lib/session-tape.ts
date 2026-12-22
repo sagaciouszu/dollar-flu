@@ -194,7 +194,8 @@ export function buildSessionTape(input: SessionTapeInput): SessionTapeModel {
       state: "past",
       day: entry.day,
       hour: hourOf(entry),
-      label: entry.title,
+      // A return that never arrived keeps its title sealed.
+      label: "Never arrived",
       fileKey: target?.fileKey ?? null,
       arcTo: target?.id ?? null,
       precluded: true,

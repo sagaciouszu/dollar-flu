@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach } from "vitest";
 import { FileSheet } from "@/components/period/FileSheet";
+import { EMPTY_THREADS } from "@/lib/threads";
 import { PRESETS } from "@/sim/presets";
 import { useSandbox } from "@/store/sandbox";
 import { useWatch } from "@/store/watch";
@@ -8,6 +9,52 @@ import { useWatch } from "@/store/watch";
 beforeEach(() => {
   useSandbox.getState().start(PRESETS.canon);
   useWatch.getState().closeReturn();
+});
+
+it("counts precluded returns on the receipt without naming them", () => {
+  useSandbox.setState({
+    day: 5,
+    dossierEvent: null,
+    resolutions: [
+      {
+        kind: "order",
+        key: "o1",
+        directiveId: "mask-up",
+        day: 5,
+        level: 2,
+        label: "Masks mandated",
+        eventId: "e1",
+      },
+    ],
+    threads: {
+      ...EMPTY_THREADS,
+      scheduled: [
+        {
+          id: "own",
+          dueDay: 15,
+          flagId: "masks-mandated",
+          title: "The mask order lapses",
+          body: "",
+          severity: "info",
+          level: 2,
+        },
+        {
+          id: "closed",
+          dueDay: 9,
+          flagId: "cases-isolated",
+          title: "LEAK CANARY RETURN",
+          body: "",
+          severity: "info",
+          level: 2,
+          excludesFlag: "masks-mandated",
+        },
+      ],
+    },
+  });
+  render(<FileSheet />);
+  expect(screen.getByText("PRECLUDES")).toBeInTheDocument();
+  expect(screen.getByText("1 SCHEDULED RETURN")).toBeInTheDocument();
+  expect(screen.queryByText(/LEAK CANARY RETURN/)).toBeNull();
 });
 
 it("offers no 'set the map' link: the map rail is the control", () => {

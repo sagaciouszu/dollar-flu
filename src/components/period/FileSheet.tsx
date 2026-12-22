@@ -194,7 +194,7 @@ export function Receipt() {
       {pre.length > 0 && (
         <div className="op-r-row">
           <span>PRECLUDES</span>
-          <b>{pre.map((entry) => entry.title.toUpperCase()).join(" · ")}</b>
+          <b>{`${pre.length} SCHEDULED RETURN${pre.length === 1 ? "" : "S"}`}</b>
         </div>
       )}
       <div className="op-r-row">

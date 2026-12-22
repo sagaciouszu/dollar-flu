@@ -1,6 +1,7 @@
 import { useSituationReadout } from "@/components/command/ConditionInstrument";
 import { nextHorizon } from "@/lib/horizon";
 import { mapPins, newestPinByPatch, pinsByPatch } from "@/lib/map-pins";
+import { activeFlags } from "@/lib/threads";
 import { useSandbox } from "@/store/sandbox";
 import { InstrumentWall } from "./InstrumentWall";
 import { ConditionGlyph, conditionLevel } from "./PeriodHead";
@@ -16,11 +17,18 @@ import { SystemsStrip } from "./SystemsStrip";
 export function SituationField() {
   const day = useSandbox((s) => s.day);
   const config = useSandbox((s) => s.config);
-  const scheduled = useSandbox((s) => s.threads.scheduled);
+  const threads = useSandbox((s) => s.threads);
   const events = useSandbox((s) => s.events);
   const { condition } = useSituationReadout();
   const level = conditionLevel(condition.id);
-  const next = nextHorizon({ day, interventions: config.interventions, scheduled, condition });
+  const active = new Set(activeFlags(threads, day).map((entry) => entry.id));
+  const next = nextHorizon({
+    day,
+    interventions: config.interventions,
+    scheduled: threads.scheduled,
+    condition,
+    activeFlags: active,
+  });
   const pins = mapPins(events);
   return (
     <section className="q-field" aria-label="Situation">

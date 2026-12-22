@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useSlips } from "@/components/command/AgingTray";
-import { activeFlags } from "@/lib/threads";
+import { activeFlags, isReturnPrecluded } from "@/lib/threads";
 import { hourOf } from "@/sim/time";
 import type { EventSeverity } from "@/sim/types";
 import { useSandbox } from "@/store/sandbox";
@@ -28,7 +28,8 @@ interface Row {
 /**
  * The queue column: every slip the desk has shown, plus the promised returns.
  * A return is sealed until its hour: dimmed, titled by nothing, and opened
- * only when it is due. Filters are text tabs with counts, never buttons.
+ * only when it is due. A precluded return keeps no day: it is not ahead.
+ * Filters are text tabs with counts, never buttons.
  */
 export function QueueColumn() {
   const slips = useSlips();
@@ -82,25 +83,26 @@ export function QueueColumn() {
   const returnRows: Row[] = threads.scheduled
     .map((entry) => {
       const dueAbs = entry.dueDay * 24 + hourOf(entry);
-      const precluded =
-        (entry.requiresFlag !== undefined && !active.has(entry.requiresFlag)) ||
-        (entry.excludesFlag !== undefined && active.has(entry.excludesFlag));
+      const precluded = isReturnPrecluded(entry, active);
       const due = dueAbs <= headAbs;
       return { entry, dueAbs, precluded, due };
     })
     .sort((a, b) => a.dueAbs - b.dueAbs)
     .map(({ entry, dueAbs, precluded, due }) => ({
       key: `return-${entry.id}`,
-      title: due ? entry.title : "Return sealed",
+      title: precluded ? "Return precluded" : due ? entry.title : "Return sealed",
       severity: entry.severity,
-      patch: entry.patch ?? null,
+      patch: precluded ? null : (entry.patch ?? null),
       day: entry.dueDay,
       hour: hourOf(entry),
-      meta: [
-        entry.patch ? patchCode(entry.patch) : "SHD",
-        `D${pad3(entry.dueDay)} · ${pad2(hourOf(entry))}:00`,
-        due ? "DUE" : `${Math.max(0, Math.ceil((dueAbs - headAbs) / 24))}D AHEAD`,
-      ],
+      // A precluded return keeps no day and no countdown: it is not ahead.
+      meta: precluded
+        ? ["GATE CLOSED"]
+        : [
+            entry.patch ? patchCode(entry.patch) : "SHD",
+            `D${pad3(entry.dueDay)} · ${pad2(hourOf(entry))}:00`,
+            due ? "DUE" : `${Math.max(0, Math.ceil((dueAbs - headAbs) / 24))}D AHEAD`,
+          ],
       state: precluded ? "PRECLUDED" : due ? "DUE" : "SEALED",
       due: due && !precluded,
       orders: false,

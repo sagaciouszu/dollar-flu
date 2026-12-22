@@ -1,3 +1,4 @@
+import { activeFlags, isReturnPrecluded } from "@/lib/threads";
 import { HORIZON_DAYS } from "@/sim/interventions";
 import { useSandbox } from "@/store/sandbox";
 import { useWatch } from "@/store/watch";
@@ -9,13 +10,21 @@ import { useWatch } from "@/store/watch";
  */
 export function TimeInstrument() {
   const day = useSandbox((s) => s.day);
-  const scheduled = useSandbox((s) => s.threads.scheduled);
+  const threads = useSandbox((s) => s.threads);
   const scrubTo = useWatch((s) => s.scrubTo);
 
   const pct = (value: number): string =>
     `${Math.min(100, Math.max(0, (value / HORIZON_DAYS) * 100))}%`;
   const left = Math.max(0, HORIZON_DAYS - day);
-  const ticks = [...new Set(scheduled.map((entry) => entry.dueDay))]
+  const active = new Set(activeFlags(threads, day).map((entry) => entry.id));
+  // One tick per return that can still arrive: a precluded return gets none.
+  const ticks = [
+    ...new Set(
+      threads.scheduled
+        .filter((entry) => !isReturnPrecluded(entry, active))
+        .map((entry) => entry.dueDay),
+    ),
+  ]
     .filter((due) => due > day)
     .sort((a, b) => a - b);
 

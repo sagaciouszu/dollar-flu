@@ -109,7 +109,7 @@ const returnSlips = (threads: ThreadState, id: string): EchoSlip[] => {
       ? [
           {
             label: "PRECLUDED" as const,
-            value: `${precluded.title} · ${precluded.cause ?? "no cause"}`,
+            value: `never arrived · ${precluded.cause ?? "no cause"}`,
             struck: true,
           },
         ]
@@ -117,16 +117,12 @@ const returnSlips = (threads: ThreadState, id: string): EchoSlip[] => {
   ];
 };
 
-const closureSlips = (
-  threads: ThreadState,
-  title: string,
-  flagId: string,
-  cause?: string,
-): EchoSlip[] => [
+const closureSlips = (threads: ThreadState, flagId: string, cause?: string): EchoSlip[] => [
   { label: "PROMISE", value: "None · the follow-up never arrived" },
   { label: "DOOR", value: `${cause ?? "Unresolved"} · closed` },
   { label: "RECORD", value: `${flagLabel(threads, flagId)} · ${flagSpan(threads, flagId)}` },
-  { label: "PRECLUDED", value: title, struck: true },
+  // The title of a return that never arrived stays sealed: the strike is the record.
+  { label: "PRECLUDED", value: "never arrived", struck: true },
 ];
 
 export function buildFileRecord(input: FileRecordInput): FileRecordModel {
@@ -192,11 +188,11 @@ export function buildFileRecord(input: FileRecordInput): FileRecordModel {
       day: entry.day,
       hour: hourOf(entry),
       kind: "precluded",
-      title: entry.title,
+      title: "Return precluded",
       figure: "STRUCK",
       openKey: source === undefined ? null : eventKey(source),
       expanded: false,
-      slips: closureSlips(threads, entry.title, entry.flagId, entry.cause),
+      slips: closureSlips(threads, entry.flagId, entry.cause),
     });
   }
 

@@ -2,6 +2,7 @@ import { act, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import App from "@/App";
 import { DayBeat } from "@/components/command/DayReport";
+import { EMPTY_THREADS } from "@/lib/threads";
 import { PRESETS } from "@/sim/presets";
 import type { EventRecord } from "@/sim/types";
 import { useSandbox } from "@/store/sandbox";
@@ -84,6 +85,38 @@ it("resolves one day after a hold and says it was held", () => {
   expect(useSandbox.getState().lastStep?.cause).toEqual({ kind: "hold", label: "HELD" });
   render(<DayBeat />);
   expect(screen.getByText("HELD")).toBeInTheDocument();
+});
+
+it("counts a pending return only while it can still arrive", () => {
+  useSandbox.setState({
+    lastStep: STEP,
+    threads: {
+      ...EMPTY_THREADS,
+      scheduled: [
+        {
+          id: "open",
+          dueDay: 9,
+          flagId: "masks-mandated",
+          title: "Open return",
+          body: "",
+          severity: "info",
+          level: 2,
+        },
+        {
+          id: "closed",
+          dueDay: 9,
+          flagId: "masks-mandated",
+          title: "Closed return",
+          body: "",
+          severity: "info",
+          level: 2,
+          requiresFlag: "not-in-force",
+        },
+      ],
+    },
+  });
+  render(<DayBeat />);
+  expect(screen.getByText("PENDING 1")).toBeInTheDocument();
 });
 
 it("does not step or open the beat while the clock is held", () => {
