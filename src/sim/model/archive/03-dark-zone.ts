@@ -95,6 +95,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
     subject: { kind: "place", id: "new-york" },
     unlocks: {
       eventIds: [
+        "guard-mandate",
         "pacification-holds",
         "checkpoint-incident",
         "unrest-guard-holds",

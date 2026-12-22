@@ -1,6 +1,28 @@
 import { activeOf } from "@/sim/aggregate";
-import type { EventDef } from "./runtime";
-import { compact, governmentTrustOf, publicHealthTrustOf } from "./runtime";
+import { DIRECTIVES } from "@/sim/directives";
+import type { EventContext, EventDef } from "./runtime";
+import {
+  compact,
+  governmentTrustOf,
+  isActiveEntry,
+  measurePresent,
+  publicHealthTrustOf,
+} from "./runtime";
+
+/**
+ * The Guard ladder is one measure ordered at rising strength: JTF (0.45),
+ * federalized Guard (0.7), contractors (0.85), the Last Man Battalion (1).
+ * A line already at or above the federal stage is not offered it again.
+ */
+const FEDERAL_GUARD_STRENGTH = DIRECTIVES["federalize-the-guard"].intervention.strength;
+
+const guardStrength = (ctx: EventContext): number =>
+  (ctx.entries ?? [])
+    .filter((entry) => entry.kind === "guardDeployment" && isActiveEntry(ctx, entry))
+    .reduce((highest, entry) => Math.max(highest, entry.strength), 0);
+
+const guardEscalationOpen = (ctx: EventContext): boolean =>
+  measurePresent(ctx, "guardDeployment") && guardStrength(ctx) < FEDERAL_GUARD_STRENGTH;
 
 export const DECISION_EVENTS: EventDef[] = [
   {
@@ -688,6 +710,30 @@ export const DECISION_EVENTS: EventDef[] = [
     ],
     lore: "The Guard is a measure with a family attached. Relief is a decision about the line, and the line is a decision about who is left standing in it.",
     actions: ["recall-the-guard", "hold-the-cordon"],
+  },
+  {
+    id: "guard-mandate",
+    minDay: 36,
+    when: (ctx) => guardEscalationOpen(ctx),
+    act: 3,
+    voice: "analyst",
+    topic: "Home Front",
+    chapter: "Chapter IV: Collapse",
+    attribution: "SHD analyst desk, force posture note",
+    archiveId: "DRK-ANL-006",
+    related: ["DRK-DOC-022", "DRK-DOC-024"],
+    level: 2,
+    patch: "US-NY-NYC",
+    title: "One command or two",
+    body: "Two chains of command run down the same checkpoint. The Joint Task Force answers to the federal desk. The National Guard answers to the state adjutant, who answers to a governor who is not on this street. The two commands have refused each other's convoys twice this week, and a post that changes hands at shift change has changed its rules twice.\n\nThe JTF commander has asked the desk to federalize the Guard: one commander, one rulebook, one chain for the written record. The order would put every state post under federal authority and the legal cover that comes with it. The bill is on the other side of the ledger. The street already reads every uniform as one authority, and the order makes that reading true. The trust it spends does not come back, and the strain it adds stays after the signature dries.\n\nFederalize the Guard and the line answers to one commander, with a heavier hand on the same block. Keep the arrangement and the line answers to two, with the gaps that come with it. What is unknown is whether one authority holds a block better than two. Nobody has measured it that way, and the week after the order would be the first measurement.",
+    severity: "warning",
+    requires: ["guard-deployed"],
+    stats: (ctx) => [
+      { label: "Government", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
+      { label: "Strain", value: String(Math.round(ctx.strain ?? 0)) },
+    ],
+    lore: "Every escalation is signed by someone who will not stand at the checkpoint, and answered by someone who will.",
+    actions: ["federalize-the-guard", "hold-the-cordon"],
   },
   {
     id: "ward-list",

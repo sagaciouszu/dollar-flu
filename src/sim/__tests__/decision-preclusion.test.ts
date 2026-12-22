@@ -12,16 +12,21 @@ import { emptyEpi } from "@/sim/aggregate";
 import { type EventContext, type EventMemory, evaluateEvents } from "@/sim/events";
 import { DECISION_EVENTS } from "@/sim/events/decisions";
 import { buildPatchTree } from "@/sim/tree";
-import type { DirectiveId } from "@/sim/types";
+import type { DirectiveId, Intervention } from "@/sim/types";
 
 const tree = buildPatchTree(POPULATION_ROWS, PATCH_META);
 
-const context = (day: number): EventContext => ({
+// A Guard decision is only reachable with the Guard on the street, so the
+// generic "every decision fires on its day" context carries the JTF stage.
+const GUARD: Intervention = { kind: "guardDeployment", startDay: 1, strength: 0.45 };
+
+const context = (day: number, entries: Intervention[] = []): EventContext => ({
   day,
   tree,
   aggregate: () => emptyEpi(),
   capacity: () => 1e9,
-  interventions: new Set(),
+  interventions: new Set(entries.map((entry) => entry.kind)),
+  entries,
 });
 
 const memory = (fired: string[]): EventMemory => ({
@@ -75,7 +80,7 @@ describe("decision chains", () => {
   it("fires every decision on its day once its prerequisites have fired", () => {
     for (const event of DECISION_EVENTS) {
       const day = event.minDay ?? 0;
-      const fired = evaluateEvents([event], context(day), memory(event.requires ?? []));
+      const fired = evaluateEvents([event], context(day, [GUARD]), memory(event.requires ?? []));
       expect(
         fired.map((record) => record.id),
         event.id,

@@ -86,6 +86,7 @@ const EVENT_ORDER: readonly string[] = [
   "deposit-guarantee",
   "subway-cut",
   "guard-deployed",
+  "guard-mandate",
   "vaccine-sites",
   "global-vaccine-race",
   "vaccine-production-ramp",

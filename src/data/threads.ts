@@ -634,6 +634,37 @@ export const BRANCHES: BranchDef[] = [
       },
     ],
   },
+  // The federal rung above the JTF: more boots, legal cover and a heavier hand
+  // on the same street, priced by its own directive (src/sim/directives.ts).
+  {
+    directiveId: "federalize-the-guard",
+    flagId: "guard-federalized",
+    label: "Guard federalized",
+    duration: { kind: "permanent" },
+    followUps: [
+      {
+        id: "federal-command-settles",
+        afterDays: 14,
+        title: "One chain, one rulebook",
+        body: "The state posts took the federal order with a hundred small objections: leave refused, radio channels unchanged, a captain who asked for the order in writing and read it twice. The checkpoints answer to one commander now. The written rules run to fourteen pages, up from three, and the stops are up nine percent in the first week. Recommendation: publish the rules and the stop count together. The order is legal. The ledger is what makes it answerable.",
+        severity: "warning",
+        level: 2,
+        requiresFlag: "guard-federalized",
+        archiveId: "DRK-ANL-006",
+      },
+      {
+        id: "federal-command-cost",
+        afterDays: 40,
+        title: "The federal line sends its bill",
+        body: "Government trust has fallen twelve points since the order and strain has risen ten, and the checkpoints have not thinned. The street's reading is the one the desk wrote down: every uniform is the same government now, so every checkpoint is charged to the same account. Recommendation: pair the next enforcement order with a visible relief order. The line can hold on authority, but not on authority alone.",
+        severity: "danger",
+        level: 2,
+        requiresFlag: "guard-federalized",
+        excludesFlag: "guard-recalled",
+        archiveId: "AFT-DOC-004",
+      },
+    ],
+  },
   // Provenance: docs/research/pandemic-measures/04-mobility-travel.md section 3
   // (curfews are a narrow slice of mobility reduction) and 05-civic-response.md
   // sections 1-3 (Netherlands curfew riots: more than 180 arrests in January 2021,
@@ -2266,6 +2297,17 @@ export const BRANCHES: BranchDef[] = [
         severity: "info",
         level: 1,
         archiveId: "AFT-DOC-019",
+      },
+      {
+        id: "federal-request-quiet",
+        afterDays: 20,
+        title: "The federal request goes quiet",
+        body: "The JTF commander's request to federalize the state Guard is unanswered, and the units it would have folded in are going home. The memo is still on the desk and the desk is still being asked for a disposition. Recommendation: file the request in the public record with the recall date. An authority nobody asked for should not outlive the silence.",
+        severity: "info",
+        level: 1,
+        requiresFlag: "guard-recalled",
+        excludesFlag: "guard-federalized",
+        archiveId: "DRK-DOC-009",
       },
     ],
   },

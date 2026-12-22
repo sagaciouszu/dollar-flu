@@ -76,9 +76,9 @@ full gate (1,116 unit tests, 38 browser tests, build, bundle budget).
   Zone is a system; cash is the ignition vector, not a resource loop (no more tuning); the vaccine
   keeps the susceptibility channel; the codex stays counts-only; the share-code day cap stays.
 - The Guard is a ladder now: JTF, federalized Guard, contractors, the Last Man Battalion, each with
-  its own price. The numbers say stage 1 is the only defensible one and escalation is a trap. The
-  upper stages are catalogue-only for now: no event offers them yet (the Guard thread carries
-  documents, not decision offers), so the ladder is reachable in the sweep and the lab, not in a run.
+  its own price. The numbers say stage 1 is the only defensible one and escalation is a trap.
+  Federalization is offered in a run once the JTF is on the street; contractors and the Last Man
+  Battalion remain catalogue-only (no event offers them), reachable in the sweep and the lab.
 - Canon's cash multiplier: 100 -> 400 (the vector goes from 1-5% to ~15% of active cases by D120).
 - Strain: clamped at 100 in the engine; the readout's "100+" is the ceiling, so the number shown is
   the number used.
