@@ -518,6 +518,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         reason,
         rank: ranking.rank,
         score: ranking.score,
+        dimensions: ranking.dimensions.map(({ id, score }) => ({ id, score })),
         presetId: state.presetId,
         seed: state.config.seed,
         at: new Date().toISOString(),

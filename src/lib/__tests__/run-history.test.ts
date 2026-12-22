@@ -52,6 +52,20 @@ it("reads a corrupt or unknown store as empty", () => {
   expect(loadRunHistory()).toHaveLength(1);
 });
 
+it("keeps the dimension scores for a later scorecard", () => {
+  recordRun({
+    ...entry(1),
+    dimensions: [
+      { id: "lives", score: 80 },
+      { id: "containment", score: 40 },
+    ],
+  });
+  expect(loadRunHistory()[0]?.dimensions).toEqual([
+    { id: "lives", score: 80 },
+    { id: "containment", score: 40 },
+  ]);
+});
+
 it("forgets everything on clear", () => {
   recordRun(entry(1));
   clearRunHistory();

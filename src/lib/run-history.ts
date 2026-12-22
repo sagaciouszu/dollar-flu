@@ -1,4 +1,4 @@
-import type { RunEndReason, RunRank } from "@/lib/verdict";
+import type { RankDimension, RunEndReason, RunRank } from "@/lib/verdict";
 import { PRESETS, type PresetId } from "@/sim/presets";
 
 /**
@@ -7,10 +7,14 @@ import { PRESETS, type PresetId } from "@/sim/presets";
  * corrupt or unavailable store reads empty rather than breaking the dialog.
  */
 const KEY = "dollar-flu:run-history";
-const VERSION = 1;
+// 2 adds the per-dimension scores a later scorecard compares against; 1 still reads.
+const VERSION = 2;
 
 /** How many runs the ledger keeps; the verdict shows the newest few. */
 export const MAX_RUN_HISTORY = 12;
+
+/** One rank dimension as the run ended; the scorecard compares these. */
+export type RunDimension = Pick<RankDimension, "id" | "score">;
 
 export interface RunHistoryEntry {
   /** Seed, day and reason: re-recording the same end replaces it, never duplicates. */
@@ -22,6 +26,8 @@ export interface RunHistoryEntry {
   presetId: PresetId | null;
   seed: number;
   at: string;
+  /** Absent on runs filed before the scorecard existed. */
+  dimensions?: RunDimension[];
 }
 
 interface StoredRunHistory {
@@ -37,6 +43,16 @@ const REASONS: readonly RunEndReason[] = [
   "abandoned",
 ];
 const RANKS: readonly RunRank[] = ["S", "A", "B", "C", "D"];
+
+const isDimension = (value: unknown): value is RunDimension => {
+  if (value === null || typeof value !== "object") return false;
+  const dimension = value as Record<string, unknown>;
+  return (
+    typeof dimension.id === "string" &&
+    typeof dimension.score === "number" &&
+    Number.isFinite(dimension.score)
+  );
+};
 
 const isEntry = (value: unknown): value is RunHistoryEntry => {
   if (value === null || typeof value !== "object") return false;
@@ -55,7 +71,9 @@ const isEntry = (value: unknown): value is RunHistoryEntry => {
       (typeof entry.presetId === "string" && Object.hasOwn(PRESETS, entry.presetId))) &&
     typeof entry.seed === "number" &&
     Number.isInteger(entry.seed) &&
-    typeof entry.at === "string"
+    typeof entry.at === "string" &&
+    (entry.dimensions === undefined ||
+      (Array.isArray(entry.dimensions) && entry.dimensions.every(isDimension)))
   );
 };
 
@@ -72,7 +90,8 @@ export function loadRunHistory(): RunHistoryEntry[] {
     const parsed: unknown = raw ? JSON.parse(raw) : null;
     if (parsed === null || typeof parsed !== "object") return [];
     const stored = parsed as Partial<StoredRunHistory>;
-    if (stored.v !== VERSION || !Array.isArray(stored.runs)) return [];
+    // Version 1 runs carry no dimension scores; they still read.
+    if ((stored.v !== 1 && stored.v !== VERSION) || !Array.isArray(stored.runs)) return [];
     const seen = new Set<string>();
     return stored.runs
       .filter(isEntry)

@@ -12,6 +12,7 @@ import { CONDITION_META } from "@/lib/condition";
 import { downloadCsv } from "@/lib/export";
 import { goalsFromHistory, goalsLine, objectivesMet } from "@/lib/goals";
 import { PRESET_LABELS } from "@/lib/labels";
+import { runHistoryId } from "@/lib/run-history";
 import { encodeShareCode, scenarioFromConfig } from "@/lib/scenario";
 import { formatCompact } from "@/lib/series";
 import {
@@ -20,6 +21,7 @@ import {
   nextRunSuggestion,
   type RunEndReason,
   type RunStats,
+  rankForScore,
   runRanking,
   runStats,
   statsToCsv,
@@ -143,6 +145,15 @@ export function RunVerdict({ stats: injectedStats }: RunVerdictProps = {}) {
     [stats, config, population],
   );
   const goals = useMemo(() => goalsFromHistory({ history, config }), [history, config]);
+  // The scorecard compares against the run filed just before this one. An
+  // entry from before the scorecard existed has no dimension scores: no delta.
+  const priorRun = useMemo(() => {
+    if (!stats || runEnd === null) return null;
+    const currentId = runHistoryId(config.seed, stats.days, runEnd);
+    const index = runHistory.findIndex((entry) => entry.id === currentId);
+    const last = index >= 0 ? runHistory[index + 1] : runHistory[0];
+    return last?.dimensions?.length ? last : null;
+  }, [stats, runEnd, runHistory, config.seed]);
   const ledger = useMemo(
     () => (verdictOpen ? directiveLedger({ history, tree: PATCH_TREE, directives }) : []),
     [verdictOpen, history, directives],
@@ -277,14 +288,54 @@ export function RunVerdict({ stats: injectedStats }: RunVerdictProps = {}) {
                     {ranking.score} / 100
                   </span>
                   <span className="text-sm text-muted-foreground">{verdictLine(ranking)}</span>
-                </div>
-                <div className="flex flex-wrap gap-x-4 gap-y-1 font-data text-xs uppercase tracking-widest text-muted-foreground">
-                  {ranking.dimensions.map((dimension) => (
-                    <span key={dimension.id}>
-                      {dimension.label}{" "}
-                      <span className="text-foreground tabular-nums">{dimension.score}</span>
+                  {priorRun && (
+                    <span className="hud-meta hud-meta-sub ml-auto">
+                      VS LAST RUN · {priorRun.rank}
                     </span>
-                  ))}
+                  )}
+                </div>
+                <div
+                  data-testid="verdict-scorecard"
+                  className="grid grid-cols-2 gap-x-4 gap-y-2 font-data"
+                >
+                  {ranking.dimensions.map((dimension) => {
+                    const before = priorRun?.dimensions?.find((entry) => entry.id === dimension.id);
+                    const delta = before ? dimension.score - before.score : null;
+                    return (
+                      <div
+                        key={dimension.id}
+                        data-dimension={dimension.id}
+                        data-score={dimension.score}
+                        data-delta={delta ?? "none"}
+                        className="flex min-w-0 flex-col border-t border-border pt-1"
+                      >
+                        <span className="hud-meta hud-meta-sub">{dimension.label}</span>
+                        <span className="flex flex-wrap items-baseline gap-x-2">
+                          <b className="hud-primary text-xl leading-none">
+                            {rankForScore(dimension.score)}
+                          </b>
+                          <span className="text-xs tabular-nums text-muted-foreground">
+                            {dimension.score}
+                          </span>
+                          <span
+                            className={`text-xs tabular-nums ${
+                              delta === null || delta === 0
+                                ? "text-muted-foreground"
+                                : delta > 0
+                                  ? "text-success"
+                                  : "text-destructive"
+                            }`}
+                          >
+                            {delta === null
+                              ? "NO PRIOR"
+                              : delta === 0
+                                ? "="
+                                : `${delta > 0 ? "+" : ""}${delta}`}
+                          </span>
+                        </span>
+                      </div>
+                    );
+                  })}
                 </div>
                 <p className="max-w-prose text-sm text-muted-foreground">
                   {nextRunSuggestion(ranking)}
