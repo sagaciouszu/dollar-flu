@@ -206,5 +206,36 @@ work.
 
 The Green Poison parameters, the zero vaccine efficacy and the collapse lesson are unchanged.
 
-These numbers are the baseline for the redesign tasks (trust recovery, strain normalisation, cash and
-vaccine channels). They are appended to, never overwritten, when a prototype changes the model.
+## 7. Trust recovery under containment and the Guard ladder (scripts/trust-recovery-experiment.ts)
+
+Measurement only, no default changed. At the 5000-infection activation start, two policies run
+under three hypothetical passive recoveries applied to both reservoirs while strain is under 60
+(the lever from §5): A none, B 0.005/day, C 0.01/day. Three seeds; the run stops when the condition
+ladder ends it.
+
+| policy       | recovery  | ended           | reason    | trust floor / end | deaths (3 seeds)   | CONTAINED |
+| ------------ | --------- | --------------- | --------- | ----------------- | ------------------ | --------- |
+| containment  | A · none  | D43             | collapsed | 15% / 15%         | 98k / 101k / 101k  | no        |
+| containment  | B · 0.005 | D40             | collapsed | 15% / 15%         | 76k / 78k / 79k    | no        |
+| containment  | C · 0.01  | D125 · survived | survived  | 28% / 100%        | 268k / 275k / 275k | no        |
+| Guard ladder | A · none  | D28             | collapsed | 5% / 5%           | 38k / 39k / 39k    | no        |
+| Guard ladder | B · 0.005 | D44             | collapsed | 0% / 0%           | 207k / 214k / 213k | no        |
+| Guard ladder | C · 0.01  | D49             | collapsed | 15% / 15%         | 326k / 337k / 336k | no        |
+| Readings:    |
+1. **0.005/day does not rescue containment.** It ends at D40, three days before no recovery at all -
+   the feedback loop (trust -> adherence -> cases -> strain) is chaotic at this scale, so this is a
+   "no rescue", not a "worse". Only 0.01 survives the 120-day window, and only because recovery
+   outpaces decay and trust reaches 100%. Its total deaths are higher because the run lasts three
+   times as long; per day it is not worse.
+2. **No variant reaches CONTAINED** (14 clear days) inside 120 days. The win needs a longer horizon
+   or a lower Rt floor, not only trust.
+3. **The Guard ladder's trap is not removed.** Every variant collapses: A at D28 (before the ladder
+   even reaches its top stage), B at D44 ending at 0% trust, C at D49 at 15%. Recovery buys weeks and,
+   at 0.01, a floor - not a way out.
+4. The earlier 120-day Guard numbers were read past the collapse (the harness kept the model
+   advancing after the verdict); this table stops at it. Both readings are honest, but the collapse
+   day is the one a player lives.
+   Decision: parked for the owner. The options are no passive recovery (today), a small one (0.005 -
+   measured as no rescue), or a larger one (0.01 - the game's ceiling changes: trust can end at 100%).
+   These numbers are the baseline for the redesign tasks (trust recovery, strain normalisation, cash and
+   vaccine channels). They are appended to, never overwritten, when a prototype changes the model.
