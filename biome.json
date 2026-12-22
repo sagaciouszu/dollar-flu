@@ -8,6 +8,7 @@
       "!!.superpowers",
       "!!.research",
       "!!test-results",
+      "!!coverage",
       "!**/*.css",
       "!src/data/nyc-boroughs.json"
     ]
