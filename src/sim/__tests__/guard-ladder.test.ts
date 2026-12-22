@@ -1,15 +1,19 @@
 import { PATCH_META, POPULATION_ROWS } from "@/data/populations";
 import { emptyEpi } from "@/sim/aggregate";
 import { DIRECTIVES, directiveById, directiveCost, severityForDirective } from "@/sim/directives";
-import { type EventContext, type EventMemory, evaluateEvents } from "@/sim/events";
+import { type EventContext, type EventDef, type EventMemory, evaluateEvents } from "@/sim/events";
 import { DECISION_EVENTS } from "@/sim/events/decisions";
 import { buildPatchTree } from "@/sim/tree";
-import type { Intervention } from "@/sim/types";
+import type { DirectiveId, Intervention, SeverityProfile } from "@/sim/types";
 import { createSandboxStore } from "@/store/sandbox";
 
 const tree = buildPatchTree(POPULATION_ROWS, PATCH_META);
-const EVENT_ID = "guard-mandate";
-const event = DECISION_EVENTS.find((def) => def.id === EVENT_ID);
+
+const eventOf = (id: string): EventDef => {
+  const def = DECISION_EVENTS.find((entry) => entry.id === id);
+  if (!def) throw new Error("missing Guard event " + id);
+  return def;
+};
 
 const guard = (strength: number): Intervention => ({
   kind: "guardDeployment",
@@ -17,7 +21,7 @@ const guard = (strength: number): Intervention => ({
   strength,
 });
 
-const context = (entries: Intervention[], day = 40): EventContext => ({
+const context = (entries: Intervention[], day = 100): EventContext => ({
   day,
   tree,
   aggregate: () => emptyEpi(),
@@ -28,85 +32,148 @@ const context = (entries: Intervention[], day = 40): EventContext => ({
   trustGovernment: 0.3,
 });
 
-const memory = (fired: string[] = ["guard-deployed"]): EventMemory => ({
+const memory = (fired: string[]): EventMemory => ({
   fired: new Set(fired),
   lastDay: new Map(),
   counts: new Map(),
 });
 
-const fires = (entries: Intervention[], fired?: string[]): string[] =>
-  event === undefined
-    ? []
-    : evaluateEvents([event], context(entries), memory(fired)).map((record) => record.id);
+const fires = (id: string, entries: Intervention[], fired: string[]): string[] =>
+  evaluateEvents([eventOf(id)], context(entries), memory(fired)).map((record) => record.id);
 
-describe("the Guard mandate decision", () => {
-  it("exists and offers federalization against holding the line", () => {
-    expect(event).toBeDefined();
-    expect(event?.actions).toEqual(["federalize-the-guard", "hold-the-cordon"]);
+// The ladder as offered in a run: each event climbs from the rung below it.
+const RUNGS: Array<{
+  id: string;
+  action: DirectiveId;
+  requires: string[];
+  from: number[];
+  not: number[];
+}> = [
+  {
+    id: "guard-mandate",
+    action: "federalize-the-guard",
+    requires: ["guard-deployed"],
+    from: [0.45, 0.5],
+    not: [0.7, 0.85, 1],
+  },
+  {
+    id: "guard-contract",
+    action: "contract-the-line",
+    requires: ["guard-deployed", "guard-mandate"],
+    from: [0.7],
+    not: [0.45, 0.85, 1],
+  },
+  {
+    id: "guard-lmb",
+    action: "lmb-runs-the-block",
+    requires: ["guard-deployed", "guard-contract"],
+    from: [0.85],
+    not: [0.45, 0.7, 1],
+  },
+];
+
+describe("the Guard ladder in a run", () => {
+  for (const rung of RUNGS) {
+    it(`${rung.id} offers ${rung.action} only at its stage`, () => {
+      expect(eventOf(rung.id).actions).toContain(rung.action);
+      expect(eventOf(rung.id).actions?.length ?? 0).toBeGreaterThanOrEqual(2);
+      for (const strength of rung.from) {
+        expect(fires(rung.id, [guard(strength)], [...rung.requires]), String(strength)).toEqual([
+          rung.id,
+        ]);
+      }
+      for (const strength of rung.not) {
+        expect(fires(rung.id, [guard(strength)], [...rung.requires]), String(strength)).toEqual([]);
+      }
+      expect(fires(rung.id, [], [...rung.requires]), "no Guard").toEqual([]);
+    });
+  }
+
+  it("does not skip a stage", () => {
+    expect(fires("guard-contract", [guard(0.7)], ["guard-deployed"])).toEqual([]);
+    expect(fires("guard-lmb", [guard(0.85)], ["guard-deployed", "guard-mandate"])).toEqual([]);
   });
 
-  it("offers the next stage only while the Guard is on the street", () => {
-    expect(fires([guard(0.45)])).toEqual([EVENT_ID]);
-    expect(fires([])).toEqual([]);
-  });
-
-  it("waits for the JTF deployment before it offers federal authority", () => {
-    expect(fires([guard(0.45)], [])).toEqual([]);
-    expect(fires([guard(0.45)], ["guard-deployed"])).toEqual([EVENT_ID]);
-  });
-
-  it("does not offer federalization once the line is at or above its weight", () => {
-    expect(fires([guard(0.45)])).toEqual([EVENT_ID]);
-    for (const strength of [0.7, 0.85, 1]) {
-      expect(fires([guard(strength)]), String(strength)).toEqual([]);
-    }
+  it("offers one rung at a time as the line climbs", () => {
+    const defs = RUNGS.map((rung) => eventOf(rung.id));
+    const offered = (strength: number, fired: string[]): string[] =>
+      evaluateEvents(defs, context([guard(strength)]), memory(fired)).map((record) => record.id);
+    expect(offered(0.45, ["guard-deployed"])).toEqual(["guard-mandate"]);
+    expect(offered(0.7, ["guard-deployed", "guard-mandate"])).toEqual(["guard-contract"]);
+    expect(offered(0.85, ["guard-deployed", "guard-mandate", "guard-contract"])).toEqual([
+      "guard-lmb",
+    ]);
+    expect(offered(1, ["guard-deployed", "guard-mandate", "guard-contract"])).toEqual([]);
   });
 
   it("orders the catalogue stages from the JTF to the Last Man Battalion", () => {
-    const stages = [
+    const stages: DirectiveId[] = [
       "deploy-guard",
       "federalize-the-guard",
       "contract-the-line",
       "lmb-runs-the-block",
-    ] as const;
+    ];
     const strengths = stages.map((id) => DIRECTIVES[id].intervention.strength);
     expect(strengths).toEqual([...strengths].sort((a, b) => a - b));
     expect(new Set(strengths).size).toBe(strengths.length);
   });
 
-  it("prices the federal order exactly as the directive prices it", () => {
-    const directive = directiveById("federalize-the-guard");
-    const cost = directiveCost(directive);
-    expect(cost.trust).toBeCloseTo(0.12);
-    expect(cost.strain).toBe(10);
-    expect(severityForDirective(directive)).toEqual({
-      restriction: 3,
-      enforcement: 2,
-      legality: 2,
-      coverage: 0.5,
-    });
+  it("prices each stage exactly as its directive prices it", () => {
+    const stages: Array<{
+      id: DirectiveId;
+      trust: number;
+      strain: number;
+      severity: SeverityProfile;
+    }> = [
+      {
+        id: "federalize-the-guard",
+        trust: 0.12,
+        strain: 10,
+        severity: { restriction: 3, enforcement: 2, legality: 2, coverage: 0.5 },
+      },
+      {
+        id: "contract-the-line",
+        trust: 0.18,
+        strain: 16,
+        severity: { restriction: 4, enforcement: 2, legality: 2, coverage: 0.7 },
+      },
+      {
+        id: "lmb-runs-the-block",
+        trust: 0.25,
+        strain: 24,
+        severity: { restriction: 5, enforcement: 3, legality: 3, coverage: 0.9 },
+      },
+    ];
+    for (const stage of stages) {
+      const directive = directiveById(stage.id);
+      expect(directiveCost(directive).trust, stage.id).toBeCloseTo(stage.trust);
+      expect(directiveCost(directive).strain, stage.id).toBe(stage.strain);
+      expect(severityForDirective(directive), stage.id).toEqual(stage.severity);
+    }
   });
 
-  it("replaces the JTF measure instead of stacking a second Guard", () => {
+  it("replaces the Guard measure at every stage instead of stacking", () => {
     const store = createSandboxStore({ seed: () => 7 });
-    expect(store.getState().issueDirective("deploy-guard", { eventId: "guard-1", level: 1 })).toBe(
-      true,
-    );
-    const afterJtf = store.getState().config;
-    expect(
-      store.getState().issueDirective("federalize-the-guard", { eventId: "guard-2", level: 2 }),
-    ).toBe(true);
-    const afterFederal = store.getState().config;
-    const guards = afterFederal.interventions.filter((entry) => entry.kind === "guardDeployment");
-    expect(guards).toHaveLength(1);
-    expect(guards[0]?.strength).toBeCloseTo(0.7);
-    expect(afterFederal.trustGovernment ?? 0.5).toBeLessThan(afterJtf.trustGovernment ?? 0.5);
-    expect(afterFederal.strain ?? 0).toBeGreaterThan(afterJtf.strain ?? 0);
-    expect(afterFederal.trustGovernment ?? 0.5).toBeCloseTo(
-      (afterJtf.trustGovernment ?? 0.5) - 0.12,
-    );
-    // Strain also accrues with the day the order resolves in, so the order's
-    // own +10 is a floor, not the whole delta.
-    expect(afterFederal.strain ?? 0).toBeGreaterThanOrEqual((afterJtf.strain ?? 0) + 10);
+    const stages: Array<[DirectiveId, number]> = [
+      ["deploy-guard", 0.45],
+      ["federalize-the-guard", 0.7],
+      ["contract-the-line", 0.85],
+      ["lmb-runs-the-block", 1],
+    ];
+    let trust = store.getState().config.trustGovernment ?? 0.35;
+    let strain = store.getState().config.strain ?? 0;
+    for (const [id, strength] of stages) {
+      expect(store.getState().issueDirective(id, { eventId: "guard-" + id, level: 2 })).toBe(true);
+      const config = store.getState().config;
+      const guards = config.interventions.filter((entry) => entry.kind === "guardDeployment");
+      expect(guards, id).toHaveLength(1);
+      expect(guards[0]?.strength, id).toBeCloseTo(strength);
+      const nextTrust = config.trustGovernment ?? 0.35;
+      const nextStrain = config.strain ?? 0;
+      expect(nextTrust, id).toBeLessThanOrEqual(trust);
+      expect(nextStrain, id).toBeGreaterThan(strain);
+      trust = nextTrust;
+      strain = nextStrain;
+    }
   });
 });

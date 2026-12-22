@@ -10,19 +10,37 @@ import {
 } from "./runtime";
 
 /**
- * The Guard ladder is one measure ordered at rising strength: JTF (0.45),
- * federalized Guard (0.7), contractors (0.85), the Last Man Battalion (1).
- * A line already at or above the federal stage is not offered it again.
+ * The Guard ladder is one measure ordered at rising strength: JTF,
+ * federalized Guard, contractors, the Last Man Battalion. Each stage's event
+ * offers the next rung only while the line sits on the rung below it.
  */
-const FEDERAL_GUARD_STRENGTH = DIRECTIVES["federalize-the-guard"].intervention.strength;
+const GUARD_LADDER = [
+  "deploy-guard",
+  "federalize-the-guard",
+  "contract-the-line",
+  "lmb-runs-the-block",
+] as const;
+
+type GuardStage = (typeof GUARD_LADDER)[number];
 
 const guardStrength = (ctx: EventContext): number =>
   (ctx.entries ?? [])
     .filter((entry) => entry.kind === "guardDeployment" && isActiveEntry(ctx, entry))
     .reduce((highest, entry) => Math.max(highest, entry.strength), 0);
 
+const stageStrength = (stage: GuardStage): number => DIRECTIVES[stage].intervention.strength;
+
+/** True while the active Guard measure sits on one rung of the ladder. */
+const guardAtStage = (ctx: EventContext, stage: GuardStage): boolean => {
+  if (!measurePresent(ctx, "guardDeployment")) return false;
+  const strength = guardStrength(ctx);
+  const next = GUARD_LADDER[GUARD_LADDER.indexOf(stage) + 1];
+  return strength >= stageStrength(stage) && (next === undefined || strength < stageStrength(next));
+};
+
 const guardEscalationOpen = (ctx: EventContext): boolean =>
-  measurePresent(ctx, "guardDeployment") && guardStrength(ctx) < FEDERAL_GUARD_STRENGTH;
+  measurePresent(ctx, "guardDeployment") &&
+  guardStrength(ctx) < stageStrength("federalize-the-guard");
 
 export const DECISION_EVENTS: EventDef[] = [
   {
@@ -734,6 +752,54 @@ export const DECISION_EVENTS: EventDef[] = [
     ],
     lore: "Every escalation is signed by someone who will not stand at the checkpoint, and answered by someone who will.",
     actions: ["federalize-the-guard", "hold-the-cordon"],
+  },
+  {
+    id: "guard-contract",
+    minDay: 50,
+    when: (ctx) => guardAtStage(ctx, "federalize-the-guard"),
+    act: 3,
+    voice: "analyst",
+    topic: "Home Front",
+    chapter: "Chapter IV: Collapse",
+    attribution: "SHD analyst desk, procurement note",
+    archiveId: "DRK-ANL-006",
+    related: ["DRK-DOC-022", "DRK-ANL-015"],
+    level: 2,
+    patch: "US-NY-NYC",
+    title: "The line for hire",
+    body: "The federal line holds fewer posts than the map says it does, and the Guard has stopped pretending the roster is a promise. A private military company has offered to fill the gap at a fixed rate per post, paid from the emergency fund, with its own radios and its own chain. The company's name is on the offer. Its rules are in an annex the desk has read once.\n\nThe math is not subtle. The contractors arrive in four days and they do not rotate home. Their officers answer to a contract, not to the city, and the contract names the agency as the client, which means the desk. What they enforce is order. Whose order is a question the annex answers in a footnote, and the footnote is the part the desk will be asked about later.\n\nSign the line over and the checkpoints are staffed by people paid to hold them. Keep the arrangement and the posts stay thin, and the thin posts are where the crossings happen. What is unknown is what the company does when the contract outlives the government that signed it. The annex does not say.",
+    severity: "warning",
+    requires: ["guard-deployed", "guard-mandate"],
+    stats: (ctx) => [
+      { label: "Government", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
+      { label: "Strain", value: String(Math.round(ctx.strain ?? 0)) },
+    ],
+    lore: "A contract is a government that can be assigned, and the block will meet the new holder at the same checkpoint.",
+    actions: ["contract-the-line", "hold-the-cordon"],
+  },
+  {
+    id: "guard-lmb",
+    minDay: 64,
+    when: (ctx) => guardAtStage(ctx, "contract-the-line"),
+    act: 4,
+    voice: "analyst",
+    topic: "Home Front",
+    chapter: "Chapter V: Response",
+    attribution: "Last Man Battalion command, terms relayed by the SHD desk",
+    archiveId: "DRK-ANL-015",
+    related: ["DRK-ANL-006", "DRK-DOC-009"],
+    level: 2,
+    patch: "US-NY-NYC",
+    title: "The battalion's terms",
+    body: "The Last Man Battalion holds the inside of the line and has stopped asking the desk for anything except recognition. Their commander sent terms, not a request: the battalion takes the block's checkpoints, enforces the battalion's rules, and answers to no authority that cannot reach the block with a relief column. The desk has no relief column.\n\nThe terms are honest about what they are. Their courts run on their schedule. Their passes are their paper. The casualties they report are their own count, and the count includes people the city has no record of holding. Order in the block would rise. The line would stop being the city's line, and the city would still be inside it.\n\nRecognise the battalion and the checkpoints answer to a command the desk did not appoint. Keep the contract line and the block stays under a contract the desk can read, held by fewer people than it needs. What is unknown is how many of the battalion's casualties are in the count. The terms say the count is complete. The terms are theirs.",
+    severity: "danger",
+    requires: ["guard-deployed", "guard-contract"],
+    stats: (ctx) => [
+      { label: "Government", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
+      { label: "Strain", value: String(Math.round(ctx.strain ?? 0)) },
+    ],
+    lore: "The line was a promise about who would answer. At the end it answers, and the answer is not the city.",
+    actions: ["lmb-runs-the-block", "hold-the-cordon"],
   },
   {
     id: "ward-list",

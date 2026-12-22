@@ -663,6 +663,76 @@ export const BRANCHES: BranchDef[] = [
         excludesFlag: "guard-recalled",
         archiveId: "AFT-DOC-004",
       },
+      {
+        id: "federal-command-review",
+        afterDays: 25,
+        title: "The federal review",
+        body: "The federal command's first review is one page: stops up 9 percent, complaints up 22 percent, the written rules followed in 4 of 6 sampled posts. Two posts changed the rules on their own authority and one of them changed them twice. Recommendation: publish the review and the two posts' logs. A command that cannot show its rules were followed has only its own word.",
+        severity: "warning",
+        level: 2,
+        excludesFlag: "guard-contracted",
+        archiveId: "DRK-ANL-006",
+      },
+    ],
+  },
+  // The contractor rung: the line is staffed by a company that answers to a
+  // contract, and the block learns which number to call.
+  {
+    directiveId: "contract-the-line",
+    flagId: "guard-contracted",
+    label: "Contractors on the line",
+    duration: { kind: "permanent" },
+    followUps: [
+      {
+        id: "contract-rates-posted",
+        afterDays: 12,
+        title: "The rates are posted",
+        body: "The company's invoice is public before the city asked for it: 14 posts, one rate, a fuel surcharge and a clause for hazard. The checkpoints are staffed and the queue at the Queens line is shorter than it has been in a month. The company's incident log is not public, and the city has no right to it under the annex. Recommendation: demand the log as a condition of the next payment. A line that bills the city should be legible to it.",
+        severity: "warning",
+        level: 2,
+        requiresFlag: "guard-contracted",
+        archiveId: "DRK-ANL-006",
+      },
+      {
+        id: "contract-block-remembers",
+        afterDays: 35,
+        title: "The block stops calling the police",
+        body: "The contractors have made two arrests the precinct has no record of and turned a family back at a checkpoint with no written reason. The block has started calling the company's number instead of 911, and the company answers. Recommendation: put the city's number back on the barrier and the company's log in the city's hands. The block will keep both numbers until one of them fails.",
+        severity: "danger",
+        level: 2,
+        excludesFlag: "lmb-in-charge",
+        archiveId: "DRK-ANL-015",
+      },
+    ],
+  },
+  // The rogue end: the battalion enforces its own rules and keeps its own
+  // count, and the line stops answering to the city.
+  {
+    directiveId: "lmb-runs-the-block",
+    flagId: "lmb-in-charge",
+    label: "The battalion holds the block",
+    duration: { kind: "permanent" },
+    followUps: [
+      {
+        id: "lmb-own-court",
+        afterDays: 10,
+        title: "Their court is open",
+        body: "The battalion's court sits in a cleared bank lobby and heard nine cases in two days: three thefts, two curfew violations, one assault by a battalion soldier on a resident, and three people held without a charge. The soldier's case was heard first and fined. The three were released with passes that expire in a week. Recommendation: send an observer and a written record request. The court is faster than the city's. That is the problem and the argument.",
+        severity: "warning",
+        level: 2,
+        requiresFlag: "lmb-in-charge",
+        archiveId: "DRK-ANL-015",
+      },
+      {
+        id: "lmb-count",
+        afterDays: 30,
+        title: "The count does not close",
+        body: "The battalion reports 41 of its own dead and 219 casualties in the block since it took the checkpoints. The city's morgue can account for 168. The difference is 51 people whose names exist only in the battalion's ledger, and the battalion will not open it. Recommendation: demand the ledger before the next supply convoy, and be ready for the demand to be refused. The answer will say what the arrangement is.",
+        severity: "danger",
+        level: 2,
+        excludesFlag: "guard-recalled",
+        archiveId: "AFT-DOC-004",
+      },
     ],
   },
   // Provenance: docs/research/pandemic-measures/04-mobility-travel.md section 3

@@ -77,8 +77,9 @@ full gate (1,116 unit tests, 38 browser tests, build, bundle budget).
   keeps the susceptibility channel; the codex stays counts-only; the share-code day cap stays.
 - The Guard is a ladder now: JTF, federalized Guard, contractors, the Last Man Battalion, each with
   its own price. The numbers say stage 1 is the only defensible one and escalation is a trap.
-  Federalization is offered in a run once the JTF is on the street; contractors and the Last Man
-  Battalion remain catalogue-only (no event offers them), reachable in the sweep and the lab.
+  Every stage is offered in a run, each event gated on the previous stage being in force, so the
+  ladder can be climbed to the rogue end, where the battalion enforces its own rules and the line
+  stops answering to the city.
 - Canon's cash multiplier: 100 -> 400 (the vector goes from 1-5% to ~15% of active cases by D120).
 - Strain: clamped at 100 in the engine; the readout's "100+" is the ceiling, so the number shown is
   the number used.

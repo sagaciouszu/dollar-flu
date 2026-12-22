@@ -16,9 +16,15 @@ import type { DirectiveId, Intervention } from "@/sim/types";
 
 const tree = buildPatchTree(POPULATION_ROWS, PATCH_META);
 
-// A Guard decision is only reachable with the Guard on the street, so the
-// generic "every decision fires on its day" context carries the JTF stage.
-const GUARD: Intervention = { kind: "guardDeployment", startDay: 1, strength: 0.45 };
+// A Guard decision is only reachable with the Guard on the street, at the
+// rung it is written for, so the generic "every decision fires on its day"
+// context tries each ladder stage.
+const guard = (strength: number): Intervention => ({
+  kind: "guardDeployment",
+  startDay: 1,
+  strength,
+});
+const GUARD_STAGES = [0.45, 0.7, 0.85];
 
 const context = (day: number, entries: Intervention[] = []): EventContext => ({
   day,
@@ -77,14 +83,19 @@ describe("decision chains", () => {
     }
   });
 
-  it("fires every decision on its day once its prerequisites have fired", () => {
+  it("fires every decision on its day once its prerequisites and stage are in force", () => {
     for (const event of DECISION_EVENTS) {
       const day = event.minDay ?? 0;
-      const fired = evaluateEvents([event], context(day, [GUARD]), memory(event.requires ?? []));
-      expect(
-        fired.map((record) => record.id),
-        event.id,
-      ).toEqual([event.id]);
+      let fired: string[] = [];
+      for (const strength of GUARD_STAGES) {
+        fired = evaluateEvents(
+          [event],
+          context(day, [guard(strength)]),
+          memory(event.requires ?? []),
+        ).map((record) => record.id);
+        if (fired.length > 0) break;
+      }
+      expect(fired, event.id).toEqual([event.id]);
     }
   });
 
