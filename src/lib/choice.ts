@@ -1,3 +1,4 @@
+import type { DarkZoneReading } from "@/lib/dark-zone";
 import { applyIntervention } from "@/lib/interventions";
 import { surgedCapacityPer100k } from "@/sim/capacity";
 import {
@@ -155,7 +156,19 @@ export function rtPreview(
   return { before, after };
 }
 
-export function previewDirective(directiveId: DirectiveId, config: RunConfig): ChoicePreview {
+/**
+ * What one order would do, priced against the books the caller already holds.
+ * `books` is the Dark Zone reading when it is known: an extraction needs a
+ * supply to spend, and the issue path refuses it at zero, so the preview must
+ * say so before the player commits. Undefined means the caller does not know
+ * the books and the preview makes no promise about them; null means the cordon
+ * does not stand, which is the same as zero supplies for an extraction.
+ */
+export function previewDirective(
+  directiveId: DirectiveId,
+  config: RunConfig,
+  books?: DarkZoneReading | null,
+): ChoicePreview {
   const directive = directiveById(directiveId);
   const permanent = STANDING_ORDERS.has(directiveId);
   // A standing order already in force cannot be decided again: it is permanent.
@@ -163,6 +176,10 @@ export function previewDirective(directiveId: DirectiveId, config: RunConfig): C
   const inForce = config.interventions.some(
     (entry) => entry.kind === directive.intervention.kind && entry.endDay === undefined,
   );
+  // The one order that spends the Dark Zone's supplies: refused at zero by
+  // the issue path, so it is disabled here with the reason on the bar.
+  const extraction = directive.darkZone?.extract === true;
+  const extractionUnpaid = extraction && books !== undefined && (books?.supplies ?? 0) < 1;
   return {
     directiveId,
     label: directive.label,
@@ -170,7 +187,12 @@ export function previewDirective(directiveId: DirectiveId, config: RunConfig): C
     cost: costOf(directive),
     forecast: forecastOf(directive.intervention.kind),
     permanent,
-    disabledReason: permanent && inForce ? "STANDING ORDER IN FORCE" : null,
+    disabledReason:
+      permanent && inForce
+        ? "STANDING ORDER IN FORCE"
+        : extractionUnpaid
+          ? "NO DARK ZONE SUPPLIES"
+          : null,
   };
 }
 

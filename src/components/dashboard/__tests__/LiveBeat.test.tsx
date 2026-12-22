@@ -284,6 +284,29 @@ it("follows the selected order with a press or hold issue bar inside the file", 
   expect(within(holdBar).getByText(/hold to issue · order the hard lockdown/i)).toBeInTheDocument();
 });
 
+it("disables an extraction the Dark Zone cannot pay for", () => {
+  const extract = nowEvent({
+    id: "extract",
+    actions: ["pull-people-out"],
+    title: "The gate list",
+    body: "A list of names waits at the gate.",
+  });
+  reset({
+    events: [extract],
+    dossierEvent: "extract",
+    focusedEvent: "extract",
+    day: 0,
+    held: true,
+  });
+  // Declare the cordon: the zone stands with nothing in its stores, and the
+  // issue path would refuse the extraction, so the bar must say so first.
+  useSandbox.getState().issueDirective("declare-dark-zone", { eventId: "zone", level: 2 });
+  render(<EventHero event={extract} />);
+  const bar = screen.getByTestId("issue-bar");
+  expect(within(bar).getByRole("button", { name: /issue · pull the named out/i })).toBeDisabled();
+  expect(bar.textContent).toMatch(/no dark zone supplies/i);
+});
+
 it("names the horizon at the end of the record", () => {
   const now = nowEvent();
   reset({ events: [now], dossierEvent: "now", focusedEvent: "now", day: 3, runEnd: "horizon" });

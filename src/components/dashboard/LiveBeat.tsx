@@ -11,7 +11,13 @@ import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { cn } from "@/lib/utils";
 import { HORIZON_DAYS } from "@/sim/interventions";
 import type { EventRecord } from "@/sim/types";
-import { HOLD_STRAIN_COST, HOLD_TRUST_COST, resolutionOf, useSandbox } from "@/store/sandbox";
+import {
+  HOLD_STRAIN_COST,
+  HOLD_TRUST_COST,
+  resolutionOf,
+  useDarkZone,
+  useSandbox,
+} from "@/store/sandbox";
 
 /** One glyph per slip: a promise is a ring, a door a frame, a record a square. */
 const SLIP_GLYPH = {
@@ -622,10 +628,11 @@ export function IssueBar({ event }: { event: EventRecord }) {
   const level = useSandbox((s) => s.level);
   const closeDossier = useSandbox((s) => s.closeDossier);
   const issueDirective = useSandbox((s) => s.issueDirective);
+  const darkZone = useDarkZone();
   const actions = event.actions ?? [];
   const action = actions.find((id) => id === selectedOrder) ?? actions[0];
   if (action === undefined || level === 0 || event.level === 0) return null;
-  const preview = previewDirective(action, config);
+  const preview = previewDirective(action, config, darkZone);
   const resolution = resolutionOf(resolutions, event.id);
   const window = responseWindow(event.day, event.deadlineDays, engine.day);
   const disabled =

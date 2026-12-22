@@ -9,7 +9,7 @@ import { directiveById } from "@/sim/directives";
 import { activeKinds } from "@/sim/interventions";
 import { ARCHIVE_ENTRIES } from "@/sim/model/archive";
 import { PRESETS, type PresetId } from "@/sim/presets";
-import { useArchiveActivated, useSandbox } from "@/store/sandbox";
+import { useArchiveActivated, useDarkZone, useSandbox } from "@/store/sandbox";
 import { useWatch } from "@/store/watch";
 
 interface PaletteItem {
@@ -46,6 +46,7 @@ export function CommandPalette() {
   const playing = useSandbox((s) => s.playing);
   const runEnd = useSandbox((s) => s.runEnd);
   const activated = useArchiveActivated();
+  const darkZone = useDarkZone();
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -74,10 +75,13 @@ export function CommandPalette() {
       if (open.level === 0) return false;
       if (state.day < state.engine.day) return false;
       if (responseWindow(open.day, open.deadlineDays, state.day)?.closed) return false;
-      const preview = previewDirective(id, state.config);
-      return !(
-        preview.permanent &&
-        activeKinds(state.config, state.day).includes(directiveById(id).intervention.kind)
+      const preview = previewDirective(id, state.config, darkZone);
+      return (
+        preview.disabledReason === null &&
+        !(
+          preview.permanent &&
+          activeKinds(state.config, state.day).includes(directiveById(id).intervention.kind)
+        )
       );
     };
     // The run's own actions: the clock, the desk's pages, and the open file's
@@ -115,7 +119,7 @@ export function CommandPalette() {
         ? (open?.actions ?? [])
             .filter((id) => canIssue(id))
             .map((id) => {
-              const preview = previewDirective(id, config);
+              const preview = previewDirective(id, config, darkZone);
               return {
                 group: "ORDERS",
                 label: preview.permanent
@@ -177,6 +181,7 @@ export function CommandPalette() {
     dossierEvent,
     resolutions,
     config,
+    darkZone,
     playing,
     runEnd,
   ]);

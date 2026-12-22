@@ -224,8 +224,16 @@ function AppShell() {
           const resolved = state.resolutions.some((entry) => entry.eventId === dossier.id);
           const windowClosed =
             responseWindow(dossier.day, dossier.deadlineDays, state.engine.day)?.closed ?? false;
-          if (state.day >= state.engine.day && !resolved && !windowClosed) {
-            if (previewDirective(action, state.config).permanent) {
+          // The keyboard path reads the same books as the issue bar: an order
+          // the bar would disable is not issued by Enter either.
+          const preview = previewDirective(action, state.config, state.engine.darkZone());
+          if (
+            state.day >= state.engine.day &&
+            !resolved &&
+            !windowClosed &&
+            preview.disabledReason === null
+          ) {
+            if (preview.permanent) {
               // An irreversible order never commits from a single keypress:
               // Enter hands the gesture to the issue bar's hold control.
               document.querySelector<HTMLButtonElement>(`[data-hold-id="${action}"]`)?.focus();

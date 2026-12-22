@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { choiceLint, previewDirective, rtPreview, STANDING_ORDERS } from "@/lib/choice";
+import type { DarkZoneReading } from "@/lib/dark-zone";
 import { emptyEpi } from "@/sim/aggregate";
 import { DEFAULT_EVENTS } from "@/sim/events";
 import { PRESETS } from "@/sim/presets";
@@ -28,6 +29,28 @@ it("hold-to-confirms the Dark Zone as a standing order", () => {
   expect(preview.permanent).toBe(true);
   expect(preview.effect).toMatch(/travel/i);
   expect(preview.effect).toMatch(/contact/i);
+});
+
+it("disables an extraction the Dark Zone cannot pay for", () => {
+  const books = (supplies: number): DarkZoneReading => ({
+    rung: "holding",
+    line: "",
+    travelLeak: 0,
+    contamination: 0,
+    supplies,
+    gate: "sealed",
+    gateWord: "SEALED",
+  });
+  expect(previewDirective("pull-people-out", PRESETS.canon, books(0)).disabledReason).toMatch(
+    /supplies/i,
+  );
+  expect(previewDirective("pull-people-out", PRESETS.canon, books(1)).disabledReason).toBeNull();
+  // A caller that does not know the books makes no promise either way.
+  expect(previewDirective("pull-people-out", PRESETS.canon).disabledReason).toBeNull();
+  // No cordon standing is the same as zero supplies for an extraction.
+  expect(previewDirective("pull-people-out", PRESETS.canon, null).disabledReason).toMatch(
+    /supplies/i,
+  );
 });
 
 describe("rtPreview", () => {
