@@ -12,7 +12,7 @@ interface Section {
 const SECTIONS: Section[] = [
   {
     title: "Your post",
-    body: "You're the analyst on the outbreak desk. You don't treat anyone and you don't drive anything. You read what the day sends, and you tell the agency what to do next. They'll give you a brick and a beacon. I've always liked the beacon. It makes the dark feel chosen. Try not to fall in love with it.",
+    body: "You're the analyst on the outbreak desk. Directive 51 activated you into a city that has already failed: the wards are past their count, the agencies are answering each other, and the numbers on the board are what remains, not what started it. You don't treat anyone and you don't drive anything. You read what the day sends, and you tell what is left of the response what to do next. They'll give you a brick and a beacon. I've always liked the beacon. It makes the dark feel chosen. Try not to fall in love with it.",
   },
   {
     title: "The work",
@@ -71,12 +71,15 @@ const SECTIONS: Section[] = [
   {
     title: "The shift ends",
     items: [
-      { label: "Contained", text: "Fourteen clear days in a row." },
+      { label: "Contained", text: "Fourteen clear days in a row. The line holds." },
       { label: "Protected", text: "Enough people immune to stop it." },
-      { label: "Horizon", text: "A year. Day 365." },
+      {
+        label: "Horizon",
+        text: "A year. Day 365. The city still working is the hard win - hold the line, and it is yours.",
+      },
       {
         label: "Collapse",
-        text: "The ladder fails. The verdict opens. You can stay for the aftermath.",
+        text: "The ladder fails. The verdict opens. It is the expected end of this outbreak, and the reason a held line is worth anything. You can stay for the aftermath.",
       },
     ],
   },

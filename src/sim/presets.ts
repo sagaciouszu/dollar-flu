@@ -40,7 +40,14 @@ export const PRESETS: Record<PresetId, RunConfig> = {
   extrapolated: { ...BASE },
   canon: {
     ...BASE,
-    initialInfections: 10,
+    // Activation, not ignition: an SHD agent is activated under Directive 51
+    // into a city already in failure, so canon starts with the outbreak well
+    // loose - 5000 infections, 500x the old first-cluster start - not at 10.
+    // Measured in scripts/activation-experiment.ts: 10, 500 and 5000 have the
+    // same shape and the same 90-day trust curve, so the start moves the
+    // outbreak earlier without changing the regime. The opening stops
+    // pretending the outbreak begins with the desk.
+    initialInfections: 5000,
     // Money is the canon vector: the fomite route runs at fiction scale. 400
     // (not 100) so the vector is a real share of the outbreak by mid-run - the
     // design experiment measured 1-5% at 100 and ~15% at 400 by D120.

@@ -198,7 +198,11 @@ describe("canon opening pacing", () => {
   };
 
   it("spends at most one authored beat a day through the act-0 window", () => {
-    const events = opening();
+    // A cash-regime transition is exempt from the beat budget by design (it
+    // must be narrated when the regime changes), so it is not an authored
+    // beat for this count. At the activated canon start it can land beside
+    // the opening's one teaching file.
+    const events = opening().filter((event) => !event.id.startsWith("cash-"));
     for (let day = ACT_ZERO_WINDOW.firstDay; day <= ACT_ZERO_WINDOW.lastDay; day += 1) {
       expect(events.filter((event) => event.day === day).length, String(day)).toBeLessThanOrEqual(
         ACT_ZERO_WINDOW.beatCap,
