@@ -67,7 +67,11 @@ export function DeskSlip() {
       <button
         type="button"
         aria-label="Dismiss tip"
-        onClick={dismiss}
+        onClick={() => {
+          dismiss();
+          // The slip may be the last one and unmount; keep focus in the dock.
+          document.getElementById("file")?.focus();
+        }}
         className="shrink-0 text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
       >
         ✕

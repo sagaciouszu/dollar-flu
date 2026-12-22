@@ -7,9 +7,14 @@ import { selectLastArrival, useSandbox } from "@/store/sandbox";
  */
 export function ArrivalAnnouncer() {
   const arrival = useSandbox(selectLastArrival);
+  const queued = useSandbox((s) => s.arrivalQueue.length);
+  // A batch announces as a batch: the newest alone would hide the others.
+  const text = arrival
+    ? `${queued > 1 ? `${queued} new files. Newest: ` : "New file: "}${arrival.title}, D${arrival.day}.`
+    : "";
   return (
     <p className="sr-only" role="status" aria-atomic="true">
-      {arrival ? `New file: ${arrival.title}, D${arrival.day}.` : ""}
+      {text}
     </p>
   );
 }

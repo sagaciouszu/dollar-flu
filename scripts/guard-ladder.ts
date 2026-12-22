@@ -40,14 +40,17 @@ const POLICIES: Record<string, (store: Store, day: number) => void> = {
   },
 };
 
-console.log("| policy | seed | deaths | peak load | trust end | strain end | active end |");
-console.log("| --- | --- | --- | --- | --- | --- | --- |");
+console.log("| policy | seed | ended | deaths | peak load | trust end | strain end | active end |");
+console.log("| --- | --- | --- | --- | --- | --- | --- | --- |");
 for (const policyName of Object.keys(POLICIES)) {
   for (const seed of SEEDS) {
     const store = createSandboxStore({ seed: () => seed });
     store.getState().start({ ...PRESETS.canon, seed });
     let peakLoad = 0;
     for (let day = 0; day <= DAYS; day++) {
+      // The condition ladder ends runs in the first months; keep reading past
+      // it and the table measures a game nobody plays.
+      if (store.getState().runEnd !== null) break;
       POLICIES[policyName](store, day);
       const state = store.getState();
       const snapshot = state.history.at(state.day);
@@ -62,7 +65,7 @@ for (const policyName of Object.keys(POLICIES)) {
     const k = snapshot ? kpis(snapshot, "WORLD", end.config.params) : null;
     const trust = Math.min(end.config.trustGovernment ?? 0.5, end.config.trustPublicHealth ?? 0.5);
     console.log(
-      `| ${policyName} | ${seed} | ${Math.round(k?.deaths ?? 0)} | ${(peakLoad * 100).toFixed(0)}% | ${(trust * 100).toFixed(0)}% | ${Math.round(end.config.strain ?? 0)} | ${Math.round(k?.active ?? 0)} |`,
+      `| ${policyName} | ${seed} | D${end.day} ${end.runEnd ?? "running"} | ${Math.round(k?.deaths ?? 0)} | ${(peakLoad * 100).toFixed(0)}% | ${(trust * 100).toFixed(0)}% | ${Math.round(end.config.strain ?? 0)} | ${Math.round(k?.active ?? 0)} |`,
     );
   }
 }

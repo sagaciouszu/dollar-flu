@@ -31,8 +31,12 @@ export function utilityCellValue(system: UtilitySystemReading): string {
  * numbers its orders move. The name cell carries the zone, so the value stays
  * short enough for the phone.
  */
-export function darkZoneCellValue(reading: { contamination: number; gateWord: string }): string {
-  return `${reading.contamination} · ${reading.gateWord}`;
+export function darkZoneCellValue(reading: {
+  contamination: number;
+  supplies: number;
+  gateWord: string;
+}): string {
+  return `${reading.contamination} · SUP ${reading.supplies.toFixed(1)} · ${reading.gateWord}`;
 }
 
 /**

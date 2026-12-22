@@ -1063,6 +1063,9 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         );
         // The order's cost is paid in trust, never shown as a number: medical
         // orders draw on public-health trust, the rest on government trust.
+        // The books pay for the zone's orders: extraction at zero supplies
+        // would silently skip its effect while trust and strain are charged.
+        if (directive.darkZone?.extract && (engine.darkZone()?.supplies ?? 0) < 1) return false;
         const cost = directiveCost(directive);
         const trustTarget: TrustTarget = cost.trustTarget ?? directive.trustTarget ?? "government";
         const current = resolveTrust(next, trustTarget === "government" ? "contact" : "medical");

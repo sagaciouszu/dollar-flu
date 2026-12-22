@@ -12,8 +12,8 @@
  * Run: ~/.bun/bin/bun run --tsconfig-override tsconfig.app.json scripts/trust-recovery-experiment.ts
  */
 import { kpis } from "@/lib/series";
-import { resolveTrust } from "@/sim/resources";
 import { PRESETS } from "@/sim/presets";
+import { resolveTrust } from "@/sim/resources";
 import type { DirectiveId } from "@/sim/types";
 import { createSandboxStore } from "@/store/sandbox";
 

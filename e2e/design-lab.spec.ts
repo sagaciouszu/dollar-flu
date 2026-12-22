@@ -6,6 +6,7 @@ import { expect, test } from "@playwright/test";
  * review is complete and stays inside the viewport - it is not part of a run.
  */
 const SURFACES = [
+  "glyphs",
   "shell",
   "queue",
   "file",
@@ -19,6 +20,7 @@ const SURFACES = [
   "dark-zone",
   "charts",
   "phone",
+  "guard",
 ];
 
 for (const viewport of [
@@ -39,9 +41,16 @@ for (const viewport of [
     }
     const concepts = page.locator("[data-concept]");
     const count = await concepts.count();
-    expect(count).toBeGreaterThanOrEqual(SURFACES.length * 2);
+    expect(count).toBeGreaterThanOrEqual(46);
     for (let index = 0; index < count; index++) {
-      await expect(concepts.nth(index).getByText("VERDICT", { exact: true })).toBeVisible();
+      const verdict = concepts
+        .nth(index)
+        .locator("dl")
+        .filter({ hasText: "VERDICT" })
+        .locator("dd")
+        .last();
+      await expect(verdict).toBeVisible();
+      expect((await verdict.textContent())?.trim().length ?? 0).toBeGreaterThan(0);
     }
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

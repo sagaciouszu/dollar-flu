@@ -1,6 +1,8 @@
 # Design iteration numbers
 
-Measured reports for the design study. Every table is reproducible from the script named; none is a gate.
+Sections 1-5 were measured before the activation reframe, at canon's old 10-infection start;
+sections 6-7 were measured after it, at the 5000-infection activation start. Each section's script is
+the source of its start state.
 
 ## 1. Does ordering help? (scripts/design-experiments.ts)
 

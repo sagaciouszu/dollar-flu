@@ -19,5 +19,7 @@ it("names the cause only when a utility is not nominal", () => {
 });
 
 it("prints the zone's contamination and gate in the strip", () => {
-  expect(darkZoneCellValue({ contamination: 62, gateWord: "SEALED" })).toBe("62 · SEALED");
+  expect(darkZoneCellValue({ contamination: 62, supplies: 4.5, gateWord: "SEALED" })).toBe(
+    "62 · SUP 4.5 · SEALED",
+  );
 });

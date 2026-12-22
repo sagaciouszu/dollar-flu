@@ -225,32 +225,24 @@ for (const presetId of ["canon", "smallpox-realistic"] as const) {
   }
 }
 
-// The strain ceiling: raw strain reaches several hundred in a repression run
-// against thresholds calibrated to 100. Every consumer normalises (trust
-// drift, unrest, cash pressure, utilities, condition), so clamping should
-// change nothing - this row proves it or refutes it.
+// The strain ceiling: the engine now enforces 100 in setStrain, so the old
+// raw-vs-clamped contrast is vacuous - there is no raw arm left to compare.
+// One engine run is printed for the record.
 console.log("\n## strain clamp (canon, seed 42, 120 days, repression)");
 console.log("| variant | deaths | trust end | active end | strain end |");
 console.log("| --- | --- | --- | --- | --- |");
-for (const clamped of [false, true]) {
+{
   const store = createSandboxStore({ seed: () => 42 });
   store.getState().start({ ...PRESETS.canon, seed: 42 });
   for (let day = 0; day <= DAYS; day++) {
     POLICIES.repression(store, day);
     if (day < DAYS) store.getState().advanceDays(1);
-    if (clamped) {
-      const s = store.getState();
-      if ((s.config.strain ?? 0) > 100) {
-        s.engine.setStrain(100);
-        store.setState({ config: { ...s.config, strain: 100 } });
-      }
-    }
   }
   const end = store.getState();
   const snap = end.history.at(end.day);
   const k = snap ? kpis(snap, "WORLD", end.config.params) : null;
   console.log(
-    `| ${clamped ? "clamped at 100" : "raw"} | ${Math.round(k?.deaths ?? 0)} | ${(trustOf(store) * 100).toFixed(0)}% | ${Math.round(k?.active ?? 0)} | ${Math.round(end.config.strain ?? 0)} |`,
+    `| engine (clamped at 100) | ${Math.round(k?.deaths ?? 0)} | ${(trustOf(store) * 100).toFixed(0)}% | ${Math.round(k?.active ?? 0)} | ${Math.round(end.config.strain ?? 0)} |`,
   );
 }
 

@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { previewDirective, rtPreview } from "@/lib/choice";
 import { type ConditionState, conditionOf } from "@/lib/condition";
 import { eventKey } from "@/lib/event-key";
-import { directiveById, directiveCost } from "@/sim/directives";
+import { directiveById, directiveCost, severityForDirective } from "@/sim/directives";
 import { epiTotal } from "@/sim/disease";
 import { activeKinds } from "@/sim/interventions";
 import { cashPressure, cashRelieved } from "@/sim/money";
@@ -89,14 +89,18 @@ export function useOrderProjection(): OrderProjection {
       target === "publicHealth"
         ? clamp01(readout.trustPublicHealth - (cost.trust ?? 0))
         : readout.trustPublicHealth;
-    const strainAfter = Math.max(0, readout.strain + (cost.strain ?? 0));
+    const strainAfter = Math.min(100, Math.max(0, readout.strain + (cost.strain ?? 0)));
     // A standing order keeps charging every day: its severity profile adds
     // strain daily while the run's flat decay takes 0.25 back. The immediate
     // delta alone would show a tenth of what a month costs.
-    const dailyStrain = directive.severity ? strainPerDay({ severity: directive.severity }) : 0;
+    const severity = severityForDirective(directive);
+    const dailyStrain = severity ? strainPerDay({ severity }) : 0;
     const strainAfter30d =
       dailyStrain > 0
-        ? Math.max(0, strainAfter + 30 * Math.max(0, dailyStrain - STRAIN_DECAY_PER_DAY))
+        ? Math.min(
+            100,
+            Math.max(0, strainAfter + 30 * Math.max(0, dailyStrain - STRAIN_DECAY_PER_DAY)),
+          )
         : null;
 
     const world = engine.aggregate("WORLD");

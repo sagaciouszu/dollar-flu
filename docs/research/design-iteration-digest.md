@@ -7,7 +7,7 @@ every ruling are in `docs/plans/2026-12-19-design-iteration.md` and its progress
 
 A six-hour design iteration on Dollar Flu: study every system, write a plan, prototype, then re-study
 what the prototype taught. Twenty-eight commits on `design/iteration-dec19`, each behind the
-full gate (1,104 unit tests, 38 browser tests, build, bundle budget).
+full gate (1,116 unit tests, 38 browser tests, build, bundle budget).
 
 ## Headline redesign decisions
 
@@ -62,7 +62,9 @@ full gate (1,104 unit tests, 38 browser tests, build, bundle budget).
 
 ## What the numbers say (docs/research/design-iteration-numbers.md)
 
-- A coherent early bundle cuts canon deaths ~300x - and every effective policy ends at 0% trust.
+- A coherent early bundle cuts canon deaths by orders of magnitude (~300x in the pre-activation
+  120-day experiment; the 5000-infection activation start has not been re-measured) - and every
+  effective policy ends at 0% trust.
   Reassurance every 15 days holds trust at 16% and halves the deaths again. The economy is playable;
   its steady state is far below the 28% start.
 - The cash multiplier is a real dial (D120 active +45% at 1000 vs cash-off) but the "run" regime never
@@ -74,7 +76,9 @@ full gate (1,104 unit tests, 38 browser tests, build, bundle budget).
   Zone is a system; cash is the ignition vector, not a resource loop (no more tuning); the vaccine
   keeps the susceptibility channel; the codex stays counts-only; the share-code day cap stays.
 - The Guard is a ladder now: JTF, federalized Guard, contractors, the Last Man Battalion, each with
-  its own price. The numbers say stage 1 is the only defensible one and escalation is a trap.
+  its own price. The numbers say stage 1 is the only defensible one and escalation is a trap. The
+  upper stages are catalogue-only for now: no event offers them yet (the Guard thread carries
+  documents, not decision offers), so the ladder is reachable in the sweep and the lab, not in a run.
 - Canon's cash multiplier: 100 -> 400 (the vector goes from 1-5% to ~15% of active cases by D120).
 - Strain: clamped at 100 in the engine; the readout's "100+" is the ceiling, so the number shown is
   the number used.

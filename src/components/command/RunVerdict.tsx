@@ -313,7 +313,8 @@ export function RunVerdict({ stats: injectedStats }: RunVerdictProps = {}) {
                       if (replayable?.presetId) applyPreset(replayable.presetId, replayable.seed);
                     }}
                   >
-                    REPLAY SEED {replayable.seed}
+                    REPLAY SEED {replayable.seed} ·{" "}
+                    {replayable.presetId ? PRESET_LABELS[replayable.presetId] : "SHARED CODE"}
                   </BracketButton>
                 )}
               </div>

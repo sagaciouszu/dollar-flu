@@ -107,9 +107,10 @@ export function advanceDarkZone(state: DarkZoneState, input: DarkZoneInput): Dar
     gate,
     stableDays,
     lost,
-    // A lost zone is not stable, whatever it was before: the reading is what
-    // the desk can act on, not the best day it ever had.
-    stabilised: !lost && (state.stabilised || stableDays >= DARK_ZONE.stableDaysToHold),
+    // Stability is the current books, not a latch on the best day the zone
+    // ever had: contamination above the line resets stableDays, so the rung
+    // and the cordon's strain discount cannot outlive the calm that earned them.
+    stabilised: !lost && stableDays >= DARK_ZONE.stableDaysToHold,
   };
 }
 
@@ -133,14 +134,16 @@ const GATE_WORD: Record<DarkZoneGate, string> = {
 };
 
 export function darkZoneReading(state: DarkZoneState): DarkZoneReading {
+  // The bands come first: a zone that was stabilised and is now at 99 is
+  // critical, not stable.
   const rung: DarkZoneRung = state.lost
     ? "lost"
-    : state.stabilised
-      ? "stable"
-      : state.contamination >= 70
-        ? "critical"
-        : state.contamination >= 40
-          ? "strained"
+    : state.contamination >= 70
+      ? "critical"
+      : state.contamination >= 40
+        ? "strained"
+        : state.stabilised
+          ? "stable"
           : "holding";
   return {
     rung,

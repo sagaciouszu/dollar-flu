@@ -140,9 +140,7 @@ export function PromiseLedger() {
           aria-label="If you sign"
           className="flex flex-col gap-1 border-t border-border/60 pt-2"
         >
-          <p className="hud-meta hud-meta-sub">
-            IF YOU SIGN{preview.length > 0 ? ` · ${preview.length} AHEAD · NOT YET OWED` : ""}
-          </p>
+          <p className="hud-meta hud-meta-sub">IF YOU SIGN · NOT YET OWED</p>
           {preview.length > 0 && (
             <ol data-testid="promise-preview" className="op-promises">
               {preview.map((item) => (

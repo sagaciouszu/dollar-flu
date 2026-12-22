@@ -52,9 +52,9 @@ const isEntry = (value: unknown): value is RunHistoryEntry => {
     // A preset removed since the run was recorded would crash the replay:
     // the entry stays readable but cannot name a preset that no longer exists.
     (entry.presetId === null ||
-      (typeof entry.presetId === "string" && entry.presetId in PRESETS)) &&
+      (typeof entry.presetId === "string" && Object.hasOwn(PRESETS, entry.presetId))) &&
     typeof entry.seed === "number" &&
-    Number.isFinite(entry.seed) &&
+    Number.isInteger(entry.seed) &&
     typeof entry.at === "string"
   );
 };

@@ -197,12 +197,21 @@ describe("canon opening pacing", () => {
     return [...engine.events()];
   };
 
-  it("spends at most one authored beat a day through the act-0 window", () => {
-    // A cash-regime transition is exempt from the beat budget by design (it
-    // must be narrated when the regime changes), so it is not an authored
-    // beat for this count. At the activated canon start it can land beside
-    // the opening's one teaching file.
-    const events = opening().filter((event) => !event.id.startsWith("cash-"));
+  it("spends at most one budgeted beat a day through the act-0 window", () => {
+    // The rule, stated: the beat budget governs authored beats; a cash-regime
+    // transition is exempt by design (it is narrated when the regime changes,
+    // see "does not spend the daily budget on a cash transition"). At the
+    // activated canon start it can share a day with the one teaching file, so
+    // the per-day count below is over budgeted beats, and the second check
+    // proves the exemption is the only thing that ever adds a file.
+    const all = opening();
+    const events = all.filter((event) => !event.id.startsWith("cash-"));
+    for (let day = ACT_ZERO_WINDOW.firstDay; day <= ACT_ZERO_WINDOW.lastDay; day += 1) {
+      expect(
+        all.filter((event) => event.day === day && event.id.startsWith("cash-")).length,
+        String(day),
+      ).toBeLessThanOrEqual(1);
+    }
     for (let day = ACT_ZERO_WINDOW.firstDay; day <= ACT_ZERO_WINDOW.lastDay; day += 1) {
       expect(events.filter((event) => event.day === day).length, String(day)).toBeLessThanOrEqual(
         ACT_ZERO_WINDOW.beatCap,

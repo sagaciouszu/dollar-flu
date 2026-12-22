@@ -80,6 +80,6 @@ for (const state of STATES) {
   const k = snapshot ? kpis(snapshot, "WORLD", end.config.params) : null;
   const trust = Math.min(end.config.trustGovernment ?? 0.5, end.config.trustPublicHealth ?? 0.5);
   console.log(
-    `| ${state.name} | D${end.day} | ${Math.round(k?.deaths ?? 0).toLocaleString("en-US")} | ${(trust * 100).toFixed(0)}% | ${end.runEnd?.reason ?? "still running"} |`,
+    `| ${state.name} | D${end.day} | ${Math.round(k?.deaths ?? 0).toLocaleString("en-US")} | ${(trust * 100).toFixed(0)}% | ${end.runEnd ?? "still running"} |`,
   );
 }
