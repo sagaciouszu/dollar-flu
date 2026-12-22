@@ -77,6 +77,44 @@ it("issues a measure from the palette and never bypasses the hold for a standing
   ).toBe(false);
 });
 
+it("never lists an order for a world-level file", async () => {
+  const worldFile: EventRecord = {
+    ...record("now", "A world read"),
+    level: 0,
+    actions: ["surge-beds"],
+  };
+  useSandbox.setState({ events: [worldFile], dossierEvent: "now", selectedOrder: null });
+  render(<CommandPalette />);
+  await userEvent.keyboard("{Control>}k{/Control}");
+  await userEvent.type(
+    screen.getByRole("textbox", { name: "Command filter" }),
+    "stand up emergency beds",
+  );
+  expect(screen.queryByText(/stand up emergency beds/i)).not.toBeInTheDocument();
+});
+
+it("never lists an order once the response window has closed", async () => {
+  const lateFile: EventRecord = {
+    ...record("now", "A late file"),
+    day: 0,
+    deadlineDays: 1,
+    actions: ["surge-beds"],
+  };
+  useSandbox.setState({
+    events: [lateFile],
+    dossierEvent: "now",
+    selectedOrder: null,
+    day: 5,
+  });
+  render(<CommandPalette />);
+  await userEvent.keyboard("{Control>}k{/Control}");
+  await userEvent.type(
+    screen.getByRole("textbox", { name: "Command filter" }),
+    "stand up emergency beds",
+  );
+  expect(screen.queryByText(/stand up emergency beds/i)).not.toBeInTheDocument();
+});
+
 it("lists presets and never lists a sealed archive entry", async () => {
   render(<CommandPalette />);
   await userEvent.keyboard("{Control>}k{/Control}");

@@ -3,7 +3,10 @@ import { TerminalDialog } from "@/components/shd/kit";
 import { mergeArchiveUnlocks } from "@/lib/archive-unlocks";
 import { visibleArchive } from "@/lib/archive-view";
 import { previewDirective } from "@/lib/choice";
+import { responseWindow } from "@/lib/deadline";
 import { eventKey } from "@/lib/event-key";
+import { directiveById } from "@/sim/directives";
+import { activeKinds } from "@/sim/interventions";
 import { ARCHIVE_ENTRIES } from "@/sim/model/archive";
 import { PRESETS, type PresetId } from "@/sim/presets";
 import { useArchiveActivated, useSandbox } from "@/store/sandbox";
@@ -63,6 +66,20 @@ export function CommandPalette() {
       : undefined;
     const openUnissued =
       open !== undefined && !resolutions.some((entry) => entry.eventId === open.id);
+    // Mirror the issue path's refusals (runStore issueDirective): the palette
+    // must never offer an order the file would silently refuse.
+    const canIssue = (id: Parameters<typeof previewDirective>[0]): boolean => {
+      if (!open) return false;
+      const state = useSandbox.getState();
+      if (open.level === 0) return false;
+      if (state.day < state.engine.day) return false;
+      if (responseWindow(open.day, open.deadlineDays, state.day)?.closed) return false;
+      const preview = previewDirective(id, state.config);
+      return !(
+        preview.permanent &&
+        activeKinds(state.config, state.day).includes(directiveById(id).intervention.kind)
+      );
+    };
     // The run's own actions: the clock, the desk's pages, and the open file's
     // orders. A standing order is only ever selected here - the hold ritual in
     // the file is the one way to commit an irreversible order.
@@ -79,10 +96,12 @@ export function CommandPalette() {
             {
               group: "RUN",
               label: playing ? "Hold the clock" : "Resume the clock",
-              detail: "space",
+              // Space holds a running clock; it walks when none is running,
+              // which is why only the hold advertises the key.
+              detail: playing ? "space" : "no key",
               run: () => {
                 const state = useSandbox.getState();
-                if (state.playing) state.pause();
+                if (state.playing) state.hold();
                 else state.play();
               },
             },
@@ -93,32 +112,34 @@ export function CommandPalette() {
         ? [{ group: "RUN", label: "Run verdict", detail: "after-action", run: openVerdict }]
         : []),
       ...(openUnissued
-        ? (open?.actions ?? []).map((id) => {
-            const preview = previewDirective(id, config);
-            return {
-              group: "ORDERS",
-              label: preview.permanent
-                ? `Hold to issue · ${preview.label}`
-                : `Issue · ${preview.label}`,
-              detail: preview.permanent ? "standing" : "measure",
-              run: () => {
-                if (!open) return;
-                if (preview.permanent) {
-                  openDossier(eventKey(open));
-                  selectOrder(id);
-                  return;
-                }
-                closeDossier();
-                issueDirective(id, {
-                  eventId: open.id,
-                  level: open.level,
-                  patch: open.patch,
-                  day: open.day,
-                  deadlineDays: open.deadlineDays,
-                });
-              },
-            };
-          })
+        ? (open?.actions ?? [])
+            .filter((id) => canIssue(id))
+            .map((id) => {
+              const preview = previewDirective(id, config);
+              return {
+                group: "ORDERS",
+                label: preview.permanent
+                  ? `Hold to issue · ${preview.label}`
+                  : `Issue · ${preview.label}`,
+                detail: preview.permanent ? "standing" : "measure",
+                run: () => {
+                  if (!open) return;
+                  if (preview.permanent) {
+                    openDossier(eventKey(open));
+                    selectOrder(id);
+                    return;
+                  }
+                  closeDossier();
+                  issueDirective(id, {
+                    eventId: open.id,
+                    level: open.level,
+                    patch: open.patch,
+                    day: open.day,
+                    deadlineDays: open.deadlineDays,
+                  });
+                },
+              };
+            })
         : []),
     ];
     return [
