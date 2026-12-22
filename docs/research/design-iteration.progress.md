@@ -117,15 +117,15 @@ Started: 2026-12-19
 | Phone thumb sheet    | orders in a bottom sheet with the hold ritual            | the sticky issue bar                             | one-handed playtesting                       |
 ### The concept calls answered (owner, 22 Dec 2026)
 
-The parked table above is answered. Nothing in this list has landed in the product yet; the
-implementation is the next batch, one gated commit per concept.
+The parked table above is answered. The implementation lands one gated commit per concept; each
+adopted row below is marked as it lands.
 **Adopt the lab variant:** watch-floor shell (map hero only when no file is open, board width) ·
 map lens board (one lens: cases / trust / orders, plus layer toggles) · verdict scorecard (2x2 grades
 with a vs-last-run delta) · archive margin notes (a note per entry, persisted) · briefing tabs (tabs
 for re-open, the wall for the first read) · Dark Zone inset (the cordon, gate and books on the plate) ·
 SHD chart (hand-drawn frame, capacity line, event pin) · phone thumb sheet (orders in a bottom sheet
 with the hold ritual).
-**Change:** queue - keep the tabs, sort decision files first.
+**Change:** queue - keep the tabs, sort decision files first. **Landed.**
 **Keep as is:** file margin (single column) · ledger timeline (owed / if-you-sign lists).
 **Still parked:** wire ticker / hour rail · archive shelf.
 

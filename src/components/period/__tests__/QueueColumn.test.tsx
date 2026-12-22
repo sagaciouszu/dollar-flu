@@ -102,3 +102,19 @@ it("filters the queue to the files that carry orders", async () => {
   expect(screen.getByText("Surge the wards")).toBeInTheDocument();
   expect(screen.queryByText("Triage note")).toBeNull();
 });
+
+it("sorts the decision files above the reads, keeping the tabs", () => {
+  useSandbox.setState({
+    events: [
+      file("read-1", "First read"),
+      file("read-2", "Second read"),
+      file("order-1", "First order", ["surge-beds"]),
+    ],
+  });
+  render(<QueueColumn />);
+  const stack = screen.getByRole("list");
+  const titles = [...stack.querySelectorAll(".op-qtitle")].map((node) => node.textContent);
+  expect(titles).toEqual(["First order", "First read", "Second read"]);
+  // The tabs are still the queue's: the same three files, all counted.
+  expect(screen.getByRole("tab", { name: /all/i })).toHaveTextContent("03");
+});

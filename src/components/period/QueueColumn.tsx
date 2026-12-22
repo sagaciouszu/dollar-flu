@@ -112,6 +112,9 @@ export function QueueColumn() {
       },
     }));
 
+  // Decisions first: a file that carries orders never hides under a read.
+  const decisionsFirst = (rows: Row[]) =>
+    [...rows].sort((a, b) => Number(b.orders) - Number(a.orders));
   const all = [...slipRows, ...returnRows];
   const counts = {
     ALL: all.length,
@@ -119,14 +122,15 @@ export function QueueColumn() {
     ORDERS: slipRows.filter((row) => row.orders).length,
     RETURNS: returnRows.length,
   };
-  const tabbed =
+  const tabbed = decisionsFirst(
     filter === "ALL"
       ? all
       : filter === "ALERTS"
         ? slipRows.filter((row) => row.severity !== "info")
         : filter === "ORDERS"
           ? slipRows.filter((row) => row.orders)
-          : returnRows;
+          : returnRows,
+  );
   // The patch filter stacks on the text tab: the map's selection narrows
   // whatever the tab already shows, so its count is the tab's, not the queue's.
   const patchCount =
