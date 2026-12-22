@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { loadArchiveNotes, saveArchiveNote } from "@/lib/archive-notes";
 import { cn } from "@/lib/utils";
 import type { ArchiveEntry } from "@/sim/model/archive";
 import { TextLink } from "./TextLink";
@@ -16,6 +18,36 @@ const REGISTER_LABELS: Record<string, string> = {
   analyst: "SHD ANALYST",
   human: "FIELD DOCUMENT",
 };
+
+/**
+ * The reader's margin: a note per entry, filed on this device as it is typed.
+ * Keyed by entry id by the caller, so switching entries swaps the note.
+ */
+function ArchiveNote({ entryId }: { entryId: string }) {
+  const [note, setNote] = useState(() => loadArchiveNotes()[entryId] ?? "");
+  const update = (value: string) => {
+    setNote(value);
+    saveArchiveNote(entryId, value);
+  };
+  return (
+    <div className="flex flex-col gap-1 border-t border-border pt-2">
+      <label className="flex flex-col gap-1">
+        <span className="hud-meta hud-meta-sub">YOUR NOTE</span>
+        <textarea
+          value={note}
+          onChange={(event) => update(event.target.value)}
+          rows={3}
+          data-note-for={entryId}
+          placeholder="What did you conclude?"
+          className="w-full resize-none border border-border bg-transparent p-2 font-data text-xs outline-none focus-visible:border-primary"
+        />
+      </label>
+      <p className="text-xs text-muted-foreground">
+        {note.trim() ? "Filed on this device." : "Kept on this device, across runs."}
+      </p>
+    </div>
+  );
+}
 
 /**
  * One archive entry: id and in-world source stamp on the meta line, title,
@@ -108,6 +140,7 @@ export function ArchiveCard({ entry, onOpen, activated, className }: ArchiveCard
           ))}
         </ul>
       )}
+      {entry?.id && <ArchiveNote key={entry.id} entryId={entry.id} />}
     </article>
   );
 }

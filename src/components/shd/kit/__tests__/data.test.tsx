@@ -187,6 +187,16 @@ it("lists only activated related entries and opens them", async () => {
   expect(screen.queryByText("BNK-DOC-002")).not.toBeInTheDocument();
 });
 
+it("keeps a note on the entry across a remount", async () => {
+  localStorage.removeItem("dollar-flu:archive-notes");
+  const archived = entry();
+  const { unmount } = render(<ArchiveCard entry={archived} />);
+  await userEvent.type(screen.getByLabelText(/your note/i), "Check the bills.");
+  unmount();
+  render(<ArchiveCard entry={archived} />);
+  expect(screen.getByLabelText(/your note/i)).toHaveValue("Check the bills.");
+});
+
 it("renders an archive card with title, body and subject", () => {
   render(<ArchiveCard entry={entry()} />);
   expect(screen.getByRole("heading", { name: "The bills" })).toBeInTheDocument();
