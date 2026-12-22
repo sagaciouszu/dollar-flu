@@ -199,7 +199,10 @@ it("names the promise, door and record on a returned echo and strikes what it pr
   expect(within(slips).getByText(/Ward relief ordered · permanent/)).toBeInTheDocument();
   const struck = slips.querySelector('[data-slip="PRECLUDED"]');
   expect(struck).toHaveAttribute("data-struck", "true");
-  expect(struck).toHaveTextContent(/Queens surge/);
+  // A return that never arrived keeps its title sealed, even struck.
+  expect(struck).not.toHaveTextContent(/Queens surge/);
+  expect(struck).toHaveTextContent(/never arrived/);
+  expect(screen.getByTestId("file-record").textContent).not.toContain("Queens surge");
 });
 
 it("offers the deliberate no-order as the last option, not a footnote", async () => {
@@ -377,12 +380,12 @@ it("marks the live entry in the file record and makes every line a link", () => 
 });
 
 it("prices a standing order's strain over its first 30 days, not just at the stamp", () => {
-  // deploy-guard: severity R3/E1/L2/C0.6 -> strain/day = 0.6 * 2 * 1.6 = 1.92,
-  // less the 0.25 daily decay = 1.67 net; the immediate delta is 10, so
-  // 10 + 30 * 1.67 = 60.1 -> "30D ≈ 60".
+  // deploy-guard (JTF): severity R1/E1/L1/C0.2 -> strain/day = 0.2 * 2 * 1.2 = 0.48,
+  // less the 0.25 daily decay = 0.23 net; the immediate delta is 3, so
+  // 3 + 30 * 0.23 = 9.9 -> "30D ≈ 10".
   const guard = nowEvent({ id: "guard-check", actions: ["deploy-guard"] });
   reset({ events: [guard], dossierEvent: "guard-check", focusedEvent: "guard-check", day: 3 });
   render(<EventHero event={guard} />);
   const telegraph = screen.getByTestId("telegraph");
-  expect(telegraph.textContent).toContain("30D ≈ 60");
+  expect(telegraph.textContent).toContain("30D ≈ 10");
 });

@@ -231,7 +231,10 @@ export class OutbreakEngine {
   }
 
   setStrain(value: number): void {
-    this.config = { ...this.config, strain: Math.max(0, value) };
+    // One ceiling, enforced where the value is written: every consumer already
+    // saturates at 100 (condition bands end at 90, trust drift and unrest clamp),
+    // so the number shown is the number used, never a four-month running total.
+    this.config = { ...this.config, strain: Math.min(100, Math.max(0, value)) };
   }
 
   setParams(params: Partial<DiseaseParams>): void {

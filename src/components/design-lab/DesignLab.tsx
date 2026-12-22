@@ -15,6 +15,7 @@ import { PRESETS } from "@/sim/presets";
 import { CodexConcepts } from "./boards/CodexConcepts";
 import { DeskConcepts } from "./boards/DeskConcepts";
 import { FieldConcepts } from "./boards/FieldConcepts";
+import { ForceBoard } from "./boards/ForceBoard";
 import { GlyphBoard } from "./boards/GlyphBoard";
 import { ScaleConcepts } from "./boards/ScaleConcepts";
 import { LabIndex } from "./lab";
@@ -599,6 +600,7 @@ export function DesignLab() {
           { id: "dark-zone", n: "11", label: "The Dark Zone" },
           { id: "charts", n: "12", label: "The charts" },
           { id: "phone", n: "13", label: "Phone layouts" },
+          { id: "guard", n: "14", label: "The Guard ladder" },
         ]}
       />
       <GlyphBoard />
@@ -606,6 +608,7 @@ export function DesignLab() {
       <FieldConcepts />
       <CodexConcepts />
       <ScaleConcepts />
+      <ForceBoard />
 
       <details className="border-t border-border pt-4">
         <summary className="hud-title cursor-pointer text-sm font-semibold">

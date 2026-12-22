@@ -66,7 +66,7 @@ it("issues a measure from the palette and never bypasses the hold for a standing
   await userEvent.keyboard("{Control>}k{/Control}");
   await userEvent.type(
     screen.getByRole("textbox", { name: "Command filter" }),
-    "put the guard on the streets",
+    "put the joint task force on the streets",
   );
   await userEvent.keyboard("{Enter}");
   expect(useSandbox.getState().selectedOrder).toBe("deploy-guard");

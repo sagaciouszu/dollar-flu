@@ -149,14 +149,47 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
   },
   "deploy-guard": {
     id: "deploy-guard",
-    label: "Put the Guard on the streets",
+    label: "Put the Joint Task Force on the streets",
     description:
-      "Troops on the streets suppress unrest now, and the bill is distrust and strain for the rest of the run. The order cannot be undone: what the Guard holds, it holds after the desk is gone.",
+      "The JTF takes the intersections: order-minded, less political than what comes next, and already stretched. Unrest falls while they stand, and the bill is distrust and strain for the rest of the run. The deployment cannot be undone.",
+    scope: "agency",
+    intervention: { kind: "guardDeployment", strength: 0.45 },
+    trustDelta: -0.04,
+    strainDelta: 3,
+    severity: { restriction: 1, enforcement: 1, legality: 1, coverage: 0.2 },
+  },
+  "federalize-the-guard": {
+    id: "federalize-the-guard",
+    label: "Federalize the Guard",
+    description:
+      "The state Guard is federalized and the JTF becomes a command. More boots, more checkpoints, more legal cover - and a heavier hand on the same street. It replaces what stands; the earlier cost is already paid. It cannot be undone.",
+    scope: "agency",
+    intervention: { kind: "guardDeployment", strength: 0.7 },
+    trustDelta: -0.12,
+    strainDelta: 10,
+    severity: { restriction: 3, enforcement: 2, legality: 2, coverage: 0.5 },
+  },
+  "contract-the-line": {
+    id: "contract-the-line",
+    label: "Contract the line",
+    description:
+      "Private contractors fill the posts the Guard cannot. They are paid to hold, not to answer to the city, and their rules are written in a contract nobody on the block can read. Unrest is suppressed; the ledger grows on every side. It cannot be undone.",
+    scope: "agency",
+    intervention: { kind: "guardDeployment", strength: 0.85 },
+    trustDelta: -0.18,
+    strainDelta: 16,
+    severity: { restriction: 4, enforcement: 2, legality: 2, coverage: 0.7 },
+  },
+  "lmb-runs-the-block": {
+    id: "lmb-runs-the-block",
+    label: "Let the Last Man Battalion run the block",
+    description:
+      "The mercenaries stop taking the city's orders and start giving their own. They hold the block better than anyone and answer to no one. What they enforce is order, and the order is theirs. This cannot be undone.",
     scope: "agency",
     intervention: { kind: "guardDeployment", strength: 1 },
-    trustDelta: -0.15,
-    strainDelta: 10,
-    severity: { restriction: 3, enforcement: 1, legality: 2, coverage: 0.6 },
+    trustDelta: -0.25,
+    strainDelta: 24,
+    severity: { restriction: 5, enforcement: 3, legality: 3, coverage: 0.9 },
   },
   "order-mandatory-vax": {
     id: "order-mandatory-vax",

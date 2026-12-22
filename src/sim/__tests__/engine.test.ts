@@ -10,6 +10,13 @@ const makeEngine = (seed = 42) =>
     seed,
   });
 
+it("caps strain at the ceiling every consumer already assumes", () => {
+  const engine = makeEngine();
+  engine.setStrain(741);
+  expect(engine.configRef.strain).toBe(100);
+  engine.setStrain(-5);
+  expect(engine.configRef.strain).toBe(0);
+});
 it("travel conserves mass over a run", () => {
   const engine = makeEngine();
   const before = totalOf(engine.snapshot());
