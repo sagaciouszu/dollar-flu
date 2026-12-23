@@ -26,6 +26,11 @@ export interface Directive {
   severity?: SeverityProfile;
   trustTarget?: TrustTarget;
   /**
+   * The one order that climbs the Guard ladder down: the store hands the line
+   * down one rung over GUARD_RECALL_DAYS instead of treating it as a measure.
+   */
+  recallGuard?: boolean;
+  /**
    * The Dark Zone books this order moves, if any. The engine applies it on the
    * next step; the order's own trust and strain costs are the ones charged.
    */
@@ -151,7 +156,7 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     id: "deploy-guard",
     label: "Put the Joint Task Force on the streets",
     description:
-      "The JTF takes the intersections: order-minded, less political than what comes next, and already stretched. Unrest falls while they stand, and the bill is distrust and strain for the rest of the run. The deployment cannot be undone.",
+      "The JTF takes the intersections: order-minded, less political than what comes next, and already stretched. Unrest falls while they stand, and the bill is distrust and strain for the rest of the run. The deployment cannot be lifted outright; a recall climbs it down one rung at a time.",
     scope: "agency",
     intervention: { kind: "guardDeployment", strength: 0.45 },
     trustDelta: -0.04,
@@ -162,7 +167,7 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     id: "federalize-the-guard",
     label: "Federalize the Guard",
     description:
-      "The state Guard is federalized and the JTF becomes a command. More boots, more checkpoints, more legal cover - and a heavier hand on the same street. It replaces what stands; the earlier cost is already paid. It cannot be undone.",
+      "The state Guard is federalized and the JTF becomes a command. More boots, more checkpoints, more legal cover - and a heavier hand on the same street. It replaces what stands; the earlier cost is already paid. It cannot be undone, only recalled one rung at a time.",
     scope: "agency",
     intervention: { kind: "guardDeployment", strength: 0.7 },
     trustDelta: -0.12,
@@ -173,7 +178,7 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     id: "contract-the-line",
     label: "Contract the line",
     description:
-      "Private contractors fill the posts the Guard cannot. They are paid to hold, not to answer to the city, and their rules are written in a contract nobody on the block can read. Unrest is suppressed; the ledger grows on every side. It cannot be undone.",
+      "Private contractors fill the posts the Guard cannot. They are paid to hold, not to answer to the city, and their rules are written in a contract nobody on the block can read. Unrest is suppressed; the ledger grows on every side. It cannot be undone, only recalled one rung at a public price.",
     scope: "agency",
     intervention: { kind: "guardDeployment", strength: 0.85 },
     trustDelta: -0.18,
@@ -751,11 +756,12 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     id: "recall-the-guard",
     label: "Stand the Guard down",
     description:
-      "The Guard comes off the checkpoints and the police go back under civilian review. Strain falls sharply and trust rises. The line is thinner, and the desk signs with that in view.",
+      "The line climbs down one rung over ten days, in public, and the checkpoints below are all that stand at the end of it. At the JTF rung this ends the deployment; above it, it buys back one stage and no more. The street reads the thinning before it feels it, and the desk owns the gap. Never offered at the battalion: that stage is not the desk's to recall.",
     scope: "agency",
     intervention: { kind: "reassurance", strength: 0.5 },
-    trustDelta: 0.08,
-    strainDelta: -7,
+    trustDelta: -0.02,
+    strainDelta: 5,
+    recallGuard: true,
   },
   "publish-the-ward-list": {
     id: "publish-the-ward-list",

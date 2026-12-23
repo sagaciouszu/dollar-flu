@@ -27,7 +27,7 @@ const street = (unrest: ReturnType<typeof unrestOf>): string =>
  * ledger must not imply one does.
  */
 const FORECLOSED: Record<GuardStage, string> = {
-  0: "No order lifts the deployment, and the trust it spends does not come back: the recall is reassurance, not withdrawal.",
+  0: "The deployment is permanent except by recall: one rung down over ten days, at a public price, and never from the battalion. The trust it spends does not come back on its own.",
   1: "Unilateral recall is gone: the Guard answers to a federal chain, and the desk keeps a liaison's seat.",
   2: "The line stops being the city's: a contractor's rules, a recurring bill, and incidents the desk answers for but does not command.",
   3: "Civilian control ends: the battalion answers to no authority that can reach the block with a relief column.",

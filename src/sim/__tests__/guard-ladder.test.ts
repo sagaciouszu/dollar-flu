@@ -3,6 +3,7 @@ import { emptyEpi } from "@/sim/aggregate";
 import { DIRECTIVES, directiveById, directiveCost, severityForDirective } from "@/sim/directives";
 import { type EventContext, type EventDef, type EventMemory, evaluateEvents } from "@/sim/events";
 import { DECISION_EVENTS } from "@/sim/events/decisions";
+import { GUARD_RECALL_DAYS, recalledGuardEntries } from "@/sim/guard";
 import { buildPatchTree } from "@/sim/tree";
 import type { DirectiveId, Intervention, SeverityProfile } from "@/sim/types";
 import { createSandboxStore } from "@/store/sandbox";
@@ -175,5 +176,40 @@ describe("the Guard ladder in a run", () => {
       trust = nextTrust;
       strain = nextStrain;
     }
+  });
+});
+
+describe("the Guard recall", () => {
+  it("hands the line down one rung after the transition", () => {
+    const recalled = recalledGuardEntries([guard(0.85)], 40);
+    expect(recalled).not.toBeNull();
+    const standing = recalled?.find((entry) => entry.strength === 0.85);
+    expect(standing?.endDay).toBe(40 + GUARD_RECALL_DAYS);
+    const next = recalled?.find((entry) => entry.startDay === 40 + GUARD_RECALL_DAYS);
+    expect(next?.strength).toBeCloseTo(0.7);
+  });
+
+  it("ends the deployment from the JTF rung", () => {
+    const recalled = recalledGuardEntries([guard(0.45)], 40);
+    expect(recalled).toHaveLength(1);
+    expect(recalled?.[0]?.endDay).toBe(40 + GUARD_RECALL_DAYS);
+  });
+
+  it("refuses the battalion, a missing Guard and a recall already running", () => {
+    expect(recalledGuardEntries([guard(1)], 40)).toBeNull();
+    expect(recalledGuardEntries([], 40)).toBeNull();
+    expect(recalledGuardEntries([{ ...guard(0.7), endDay: 45 }], 40)).toBeNull();
+  });
+
+  it("issues from the store and refuses when no Guard stands", () => {
+    const store = createSandboxStore({ seed: () => 7 });
+    const source = (eventId: string) => ({ eventId, level: 2 as const });
+    expect(store.getState().issueDirective("recall-the-guard", source("recall-0"))).toBe(false);
+    expect(store.getState().issueDirective("deploy-guard", source("deploy-1"))).toBe(true);
+    expect(store.getState().issueDirective("recall-the-guard", source("recall-2"))).toBe(true);
+    const guards = store
+      .getState()
+      .config.interventions.filter((entry) => entry.kind === "guardDeployment");
+    expect(guards.some((entry) => entry.endDay !== undefined)).toBe(true);
   });
 });

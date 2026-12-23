@@ -1,4 +1,5 @@
 import { DIRECTIVES } from "@/sim/directives";
+import type { Intervention } from "@/sim/types";
 
 /**
  * The Guard ladder as one authority state. All four rungs share a measure
@@ -64,4 +65,48 @@ export const GUARD_SUPPRESSION: Record<GuardStage, number> = {
 export function guardSuppression(strength: number): number {
   const stage = guardStageOf(strength);
   return stage === null ? 0 : GUARD_SUPPRESSION[stage];
+}
+
+/** How long a recall takes to hand the line down one rung. */
+export const GUARD_RECALL_DAYS = 10;
+
+/**
+ * The Guard entries after a recall order, or null when there is nothing this
+ * order can do: no live Guard, a recall already in transition, or the Last Man
+ * Battalion, which is not the desk's to recall. The old entry keeps standing
+ * until the transition ends, so the street thins on the day the desk said it
+ * would; a lower rung then starts, or nothing at all after the JTF.
+ */
+export function recalledGuardEntries(
+  entries: readonly Intervention[],
+  day: number,
+): Intervention[] | null {
+  const live = entries.filter(
+    (entry) =>
+      entry.kind === "guardDeployment" &&
+      entry.startDay <= day &&
+      (entry.endDay === undefined || day < entry.endDay),
+  );
+  if (live.length === 0) return null;
+  if (live.some((entry) => entry.endDay !== undefined)) return null;
+  const strength = Math.max(...live.map((entry) => entry.strength));
+  const stage = guardStageOf(strength);
+  if (stage === null || stage === 3) return null;
+  const recallDay = day + GUARD_RECALL_DAYS;
+  const nextStrength = stage === 0 ? 0 : guardStrengthOfStage((stage - 1) as GuardStage);
+  const severity = live.find((entry) => entry.severity)?.severity;
+  const liveSet = new Set(live);
+  const kept = entries.map((entry) =>
+    liveSet.has(entry) ? { ...entry, endDay: recallDay } : entry,
+  );
+  if (nextStrength === 0) return kept;
+  return [
+    ...kept,
+    {
+      kind: "guardDeployment" as const,
+      startDay: recallDay,
+      strength: nextStrength,
+      ...(severity ? { severity } : {}),
+    },
+  ].sort((a, b) => a.startDay - b.startDay);
 }

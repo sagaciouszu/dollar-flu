@@ -47,6 +47,7 @@ import { activeOf, emptyEpi } from "@/sim/aggregate";
 import { surgedCapacityPer100k, surgeOf } from "@/sim/capacity";
 import { directiveById, directiveCost, severityForDirective } from "@/sim/directives";
 import { OutbreakEngine } from "@/sim/engine";
+import { recalledGuardEntries } from "@/sim/guard";
 import { History } from "@/sim/history";
 import {
   activeKinds,
@@ -1058,8 +1059,16 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         const day = engine.day;
         const directive = directiveById(directiveId);
         const { kind, strength, days } = directive.intervention;
+        // A recall is the one order that changes a permanent measure: it hands
+        // the line down one rung over a transition instead of adding a measure.
+        let base = config;
+        if (directive.recallGuard) {
+          const recalled = recalledGuardEntries(config.interventions, day);
+          if (recalled === null) return false;
+          base = { ...config, interventions: recalled };
+        }
         const next = applyIntervention(
-          config,
+          base,
           kind,
           day,
           strength,

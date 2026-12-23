@@ -7,6 +7,7 @@ import {
   directiveCost,
   severityForDirective,
 } from "@/sim/directives";
+import { GUARD_RECALL_DAYS, guardStageOf } from "@/sim/guard";
 import { combinedModifier, vaccineProtection } from "@/sim/interventions";
 import { MEASURES, MODIFIER_STRENGTHS } from "@/sim/model/measures";
 import { patchRt } from "@/sim/rt";
@@ -180,19 +181,32 @@ export function previewDirective(
   // the issue path, so it is disabled here with the reason on the bar.
   const extraction = directive.darkZone?.extract === true;
   const extractionUnpaid = extraction && books !== undefined && (books?.supplies ?? 0) < 1;
+  // The recall is the one order that changes a permanent measure: its effect
+  // is the transition, and the battalion stage refuses it.
+  const recall = directive.recallGuard === true;
+  const guardStrength = config.interventions
+    .filter((entry) => entry.kind === "guardDeployment")
+    .reduce((highest, entry) => Math.max(highest, entry.strength), 0);
+  const battalion = recall && guardStageOf(guardStrength) === 3;
   return {
     directiveId,
     label: directive.label,
-    effect: effectOf(directive.intervention.kind, directive.intervention.strength, config.params),
+    effect: recall
+      ? `GUARD -1 RUNG IN ${GUARD_RECALL_DAYS} DAYS`
+      : effectOf(directive.intervention.kind, directive.intervention.strength, config.params),
     cost: costOf(directive),
-    forecast: forecastOf(directive.intervention.kind),
+    forecast: recall ? "TRANSITION" : forecastOf(directive.intervention.kind),
     permanent,
     disabledReason:
       permanent && inForce
         ? "STANDING ORDER IN FORCE"
         : extractionUnpaid
           ? "NO DARK ZONE SUPPLIES"
-          : null,
+          : recall && guardStrength <= 0
+            ? "NO GUARD STANDS"
+            : battalion
+              ? "THE BATTALION IS NOT YOURS TO RECALL"
+              : null,
   };
 }
 
