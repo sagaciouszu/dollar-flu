@@ -79,11 +79,11 @@ and feels; "debug" is what is wrong or rotting.
 
 | #   | Batch                                                             | Kind   | Status         | Why here                                                         |
 | --- | ----------------------------------------------------------------- | ------ | -------------- | ---------------------------------------------------------------- |
-| B01 | Repair `scripts/decision-sweep.ts` after the cash removal         | debug  | ready          | Small rot, running it proves the fix                             |
-| B02 | The plate's marks mean one thing each                             | polish | ready          | Brief 5.5; fixes a real colour collision and a click trap        |
-| B03 | The map legend names every mark on the plate                      | polish | ready          | Brief 13.8; MapInstrument is built but unused                    |
-| B04 | Watch-floor shell: map hero only while no file is open            | polish | ready          | Adopted concept, smallest port, clears the shell for later ports |
-| B05 | Briefing tabs: the wall first read, tabs on re-open               | polish | ready          | First screen every player meets                                  |
+| B01 | Repair `scripts/decision-sweep.ts` after the cash removal         | debug  | done - 126268e | Small rot, running it proves the fix                             |
+| B02 | The plate's marks mean one thing each                             | polish | done - d9e8868 | Brief 5.5; fixes a real colour collision and a click trap        |
+| B03 | The map legend names every mark on the plate                      | polish | done - ec20a29 | Brief 13.8; MapInstrument is built but unused                    |
+| B04 | Watch-floor shell: map hero only while no file is open            | polish | done - a751e32 | Adopted concept, smallest port, clears the shell for later ports |
+| B05 | Briefing tabs: the wall first read, tabs on re-open               | polish | done - 2f1fc89 | First screen every player meets                                  |
 | B06 | Verdict scorecard: 2x2 grades with the last-run delta             | polish | ready          | End of every run                                                 |
 | B07 | Phone thumb sheet: orders in a bottom sheet                       | polish | ready          | Phone is a first-class width                                     |
 | B08 | Map lens board (one lens + layer toggles)                         | polish | ready          | The main surface; the five-group legend depends on it            |
@@ -215,6 +215,8 @@ test or shown dead. The trust-recovery events (`gov-trust-recovers-60`,
 **Reason:** no flake is known today, but the suite carries full-horizon runs with a 60s timeout.
 **Acceptance:** run the unit suite three times (and the Playwright suite twice); record any
 test that fails once. A flake found becomes its own debug batch with the seed and trace.
+One sighting is already recorded: an a11y color-contrast failure in the open-file/archive
+test during B03 that did not reproduce.
 
 ## Blocked batches
 
@@ -269,9 +271,20 @@ the plate, but the candidate is the wider seam and still awaits your pick.
 
 ## Ledger
 
-| Batch | Commit    | Gate evidence |
-| ----- | --------- | ------------- |
-| B01   | _pending_ | _pending_     |
-| B02   | _pending_ | _pending_     |
-| B03   | _pending_ | _pending_     |
-| B04   | _pending_ | _pending_     |
+| Batch | Commit  | Gate evidence                                                                                                             |
+| ----- | ------- | ------------------------------------------------------------------------------------------------------------------------- |
+| B01   | 126268e | vitest 130 files / 1036 passed; Playwright 33 passed; tsc clean; biome 0 errors; build green; bundle 626.0 kB gzip of 660 |
+| B02   | d9e8868 | vitest 1037 passed; Playwright 33 passed; tsc clean; biome 0 errors; build green; bundle 626.1 kB gzip                    |
+| B03   | ec20a29 | vitest 1038 passed; Playwright 33 passed; tsc clean; biome 0 errors; build green; bundle 626.4 kB gzip                    |
+| B04   | a751e32 | vitest 131 files / 1039 passed; Playwright 33 passed; tsc clean; biome 0 errors; build green; bundle 626.5 kB gzip        |
+| B05   | 2f1fc89 | vitest 1041 passed; Playwright 33 passed; tsc clean; biome 0 errors; build green; bundle 626.7 kB gzip                    |
+
+Gate notes:
+
+- B05 ports the tabs onto master's eight briefing sections (the design line has seven);
+  the section content stayed master's, only the tab structure came over.
+- From B02 on, `bunx biome check .` over the whole tree is red only because another
+  session's untracked `docs/design/favicons/*.svg` carry no title. The gate ran biome over
+  `git ls-files` instead; re-run the plain command once those files are committed or gone.
+- B14 watch item: one a11y color-contrast failure was seen in the open-file/archive test
+  while B03 landed and did not reproduce (two clean re-runs after it).
