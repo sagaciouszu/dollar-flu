@@ -12,7 +12,13 @@ import {
 } from "@/sim/interventions";
 import { resolveTrust, type TrustTarget } from "@/sim/resources";
 import { type Attribution, attribution, patchRt } from "@/sim/rt";
-import { STRAIN_DECAY_PER_DAY, strainPerDay, TRUST_DRIFT_PER_DAY } from "@/sim/severity";
+import {
+  STRAIN_DECAY_PER_DAY,
+  strainPerDay,
+  TRUST_DRIFT_PER_DAY,
+  TRUST_RECOVERY_PER_DAY,
+  TRUST_RECOVERY_STRAIN,
+} from "@/sim/severity";
 import { eventDefsFor } from "@/sim/stories";
 import {
   applyTravel,
@@ -217,13 +223,21 @@ export class OutbreakEngine {
   }
 
   private driftTrust(day: number): void {
-    const strain = Math.min(1, (this.config.strain ?? 0) / 100);
+    const strainValue = this.config.strain ?? 0;
+    const strain = Math.min(1, strainValue / 100);
+    // Passive recovery: below the strain line the reservoirs recover a little
+    // each day, so a run that keeps the street calm can climb back. Above it,
+    // only the drift applies.
+    const recovery = strainValue < TRUST_RECOVERY_STRAIN ? TRUST_RECOVERY_PER_DAY : 0;
+    const clampTrust = (value: number) => Math.max(0, Math.min(1, value));
     const government = resolveTrust(this.config, "contact");
-    const nextGovernment = Math.max(0, government - TRUST_DRIFT_PER_DAY * strain);
+    const nextGovernment = clampTrust(government - TRUST_DRIFT_PER_DAY * strain + recovery);
     if (nextGovernment !== government) this.setTrustReservoir("government", nextGovernment);
     const overload = Math.max(0, Math.min(1, this.hospitalLoad(day) - 1));
     const publicHealth = resolveTrust(this.config, "medical");
-    const nextPublicHealth = Math.max(0, publicHealth - TRUST_DRIFT_PER_DAY * 0.5 * overload);
+    const nextPublicHealth = clampTrust(
+      publicHealth - TRUST_DRIFT_PER_DAY * 0.5 * overload + recovery,
+    );
     if (nextPublicHealth !== publicHealth) this.setTrustReservoir("publicHealth", nextPublicHealth);
   }
 

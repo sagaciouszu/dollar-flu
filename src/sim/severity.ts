@@ -22,6 +22,12 @@ export const STRAIN_DECAY_PER_DAY = 0.25;
 
 export const TRUST_DRIFT_PER_DAY = 0.0015;
 
+/** Trust recovered per day while strain is under the recovery line. */
+export const TRUST_RECOVERY_PER_DAY = 0.01;
+
+/** Strain (0-100) under which trust recovers instead of only drifting down. */
+export const TRUST_RECOVERY_STRAIN = 60;
+
 export const HOLD_TRUST_COST = 0.07;
 
 export const HOLD_STRAIN_COST = 3;

@@ -292,7 +292,9 @@ it("pays a medical directive's cost in public-health trust only", () => {
   const medBefore = resolveTrust(store.getState().config, "medical");
   store.getState().issueDirective("isolate-cases", { eventId: "e1", level: 2 });
   expect(resolveTrust(store.getState().config, "medical")).toBeLessThan(medBefore);
-  expect(resolveTrust(store.getState().config, "contact")).toBe(govBefore);
+  // Passive recovery can raise it; what matters is that the medical order
+  // never charges the government reservoir.
+  expect(resolveTrust(store.getState().config, "contact")).toBeGreaterThanOrEqual(govBefore);
   expect(orders(store.getState())[0].trustTarget).toBe("publicHealth");
 });
 

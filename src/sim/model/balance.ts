@@ -23,6 +23,8 @@ import {
   SEVERITY_FATIGUE_HALF_LIFE_R45,
   STRAIN_DECAY_PER_DAY,
   TRUST_DRIFT_PER_DAY,
+  TRUST_RECOVERY_PER_DAY,
+  TRUST_RECOVERY_STRAIN,
 } from "@/sim/severity";
 import {
   TRAVEL_CALIBRATION,
@@ -318,6 +320,18 @@ export function balanceRows(): BalanceRow[] {
       TRUST_DRIFT_PER_DAY,
       "government trust lost per day per unit strain",
       "TRUST_DRIFT_PER_DAY in src/sim/severity.ts; also drifts at half this rate under hospital overload",
+    ],
+    [
+      "trust.recoveryPerDay",
+      TRUST_RECOVERY_PER_DAY,
+      "trust recovered per day while strain is below the recovery line",
+      "TRUST_RECOVERY_PER_DAY in src/sim/severity.ts; owner card 2026-12-23 (0.01 under strain 60)",
+    ],
+    [
+      "trust.recoveryStrain",
+      TRUST_RECOVERY_STRAIN,
+      "strain (0-100) under which trust recovers",
+      "TRUST_RECOVERY_STRAIN in src/sim/severity.ts; owner card 2026-12-23",
     ],
     [
       "panic.contactCap",

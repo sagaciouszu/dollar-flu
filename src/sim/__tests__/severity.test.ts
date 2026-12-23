@@ -4,7 +4,12 @@ import { CURRENT_VERSION, decodeShareCode, encodeShareCode } from "@/lib/scenari
 import { TEST_CONFIG } from "@/sim/__tests__/helpers";
 import { OutbreakEngine } from "@/sim/engine";
 import { combinedModifier } from "@/sim/interventions";
-import { fatigueHalfLife, STRAIN_DECAY_PER_DAY, strainPerDay } from "@/sim/severity";
+import {
+  fatigueHalfLife,
+  STRAIN_DECAY_PER_DAY,
+  strainPerDay,
+  TRUST_RECOVERY_PER_DAY,
+} from "@/sim/severity";
 import { buildPatchTree } from "@/sim/tree";
 import type { Intervention, RunConfig } from "@/sim/types";
 
@@ -127,6 +132,22 @@ describe("strain accrual and detectors in the engine", () => {
     expect(trusted.events().some((e) => e.id === "protest")).toBe(false);
   });
 
+  it("recovers trust under the strain line, clamped at full", () => {
+    const calm = makeEngine({ strain: 0, trustGovernment: 0.2, trustPublicHealth: 0.2 });
+    calm.runTo(10);
+    expect(calm.configRef.trustGovernment).toBeCloseTo(0.3);
+    expect(calm.configRef.trustPublicHealth).toBeCloseTo(0.3);
+    const full = makeEngine({ strain: 0, trustGovernment: 0.95 });
+    full.runTo(10);
+    expect(full.configRef.trustGovernment).toBe(1);
+  });
+
+  it("does not recover trust above the strain line", () => {
+    const strained = makeEngine({ strain: 80, trustGovernment: 0.2 });
+    strained.runTo(10);
+    expect(strained.configRef.trustGovernment).toBeLessThan(0.2);
+  });
+
   it("invalidates a legality-3 entry once per entry, costing trust", () => {
     const doomed = entry({ restriction: 3, enforcement: 1, legality: 3, coverage: 0 });
     const engine = makeEngine({ interventions: [doomed], trustGovernment: 0.5 });
@@ -134,7 +155,9 @@ describe("strain accrual and detectors in the engine", () => {
     const court = engine.events().filter((e) => e.id === "court-invalidation");
     expect(court).toHaveLength(1);
     expect(court[0]?.repeatKey).toBe("court-invalidation:workplace:0");
-    expect(engine.configRef.trustGovernment).toBeCloseTo(0.45);
+    // The court takes 0.05; the fifteen calm days under the strain line give
+    // 0.15 back through passive recovery.
+    expect(engine.configRef.trustGovernment).toBeCloseTo(0.45 + 15 * TRUST_RECOVERY_PER_DAY);
     expect(engine.configRef.interventions.some((i) => i.kind === "workplace")).toBe(false);
   });
 
@@ -150,7 +173,8 @@ describe("strain accrual and detectors in the engine", () => {
     engine.runTo(16);
     const court = engine.events().filter((e) => e.id === "court-invalidation");
     expect(court).toHaveLength(2);
-    expect(engine.configRef.trustGovernment).toBeCloseTo(0.4);
+    // Two courts take 0.1; the sixteen calm days give 0.16 back.
+    expect(engine.configRef.trustGovernment).toBeCloseTo(0.4 + 16 * TRUST_RECOVERY_PER_DAY);
     expect(engine.configRef.interventions).toHaveLength(0);
   });
 });

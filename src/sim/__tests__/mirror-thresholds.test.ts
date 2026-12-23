@@ -127,6 +127,25 @@ describe("mirror thresholds fire at their value, not before", () => {
 });
 
 describe("mirror thresholds stay caused", () => {
+  it("climbs the trust recovery chain only from its own low flag", () => {
+    // With passive recovery in the model a reservoir can climb back; each
+    // rung still posts only after the one below it.
+    expect(withRequires("gov-trust-recovers-35", context({ day: 40, government: 0.4 }))).toBe(true);
+    expect(withRequires("gov-trust-recovers-35", context({ day: 40, government: 0.1 }))).toBe(
+      false,
+    );
+    expect(withoutRequires("gov-trust-recovers-60", context({ day: 40, government: 0.65 }))).toBe(
+      false,
+    );
+    expect(
+      evaluateEvents(
+        [def("gov-trust-recovers-60")],
+        context({ day: 40, government: 0.65 }),
+        memory(["gov-trust-recovers-35"]),
+      ),
+    ).toHaveLength(1);
+  });
+
   it("does not fire a high threshold without its prerequisite, however high the value", () => {
     expect(withoutRequires("us-active-1m", context({ active: 1e9 }))).toBe(false);
     expect(withoutRequires("world-deaths-25m", context({ deaths: 1e9 }))).toBe(false);

@@ -10,6 +10,7 @@ import {
 } from "@/sim/events";
 import { archiveById } from "@/sim/model/archive";
 import { PRESETS } from "@/sim/presets";
+import { TRUST_RECOVERY_PER_DAY } from "@/sim/severity";
 import { buildPatchTree } from "@/sim/tree";
 import type { EventRecord, Intervention, InterventionKind, PatchEpi, RunConfig } from "@/sim/types";
 import { createSandboxStore } from "@/store/sandbox";
@@ -224,7 +225,8 @@ describe("new event detectors", () => {
     expect(active[0]?.strength).toBe(0);
     expect(active[0]?.startDay).toBe(shock!.day);
     expect(active[0]?.endDay).toBe(shock!.day + 14);
-    expect(engine.configRef.trustPublicHealth).toBeLessThan(0.35);
+    // Ten calm days would recover 0.1; the shock must leave less than that.
+    expect(engine.configRef.trustPublicHealth).toBeLessThan(0.35 + 10 * TRUST_RECOVERY_PER_DAY);
   });
 
   it("engine-enacted measure inherits the replaced entry severity", () => {
