@@ -1,7 +1,7 @@
 import { INTEGRITY_BANDS } from "@/lib/integrity";
-import { GUARD_CONTRACT_TERM_DAYS } from "@/sim/guard";
 import { activeOf } from "@/sim/aggregate";
 import { DIRECTIVES } from "@/sim/directives";
+import { GUARD_CONTRACT_TERM_DAYS } from "@/sim/guard";
 import type { EventContext, EventDef } from "./runtime";
 import {
   compact,
