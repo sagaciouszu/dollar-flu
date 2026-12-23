@@ -70,6 +70,9 @@ export function guardSuppression(strength: number): number {
 /** How long a recall takes to hand the line down one rung. */
 export const GUARD_RECALL_DAYS = 10;
 
+/** A contractor term, in days. A renewal restarts it; an expired one opens the battalion's door. */
+export const GUARD_CONTRACT_TERM_DAYS = 30;
+
 /**
  * The Guard entries after a recall order, or null when there is nothing this
  * order can do: no live Guard, a recall already in transition, or the Last Man

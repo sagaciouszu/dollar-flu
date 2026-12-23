@@ -1,4 +1,5 @@
 import { INTEGRITY_BANDS } from "@/lib/integrity";
+import { GUARD_CONTRACT_TERM_DAYS } from "@/sim/guard";
 import { activeOf } from "@/sim/aggregate";
 import { DIRECTIVES } from "@/sim/directives";
 import type { EventContext, EventDef } from "./runtime";
@@ -840,7 +841,13 @@ export const DECISION_EVENTS: EventDef[] = [
   {
     id: "guard-lmb",
     minDay: 64,
-    when: (ctx) => guardAtStage(ctx, "contract-the-line"),
+    // The battalion is a consequence, not a menu item: the contract must have
+    // run out, the line must already be answering itself, and the court post
+    // incident must be on the record.
+    when: (ctx) =>
+      guardAtStage(ctx, "contract-the-line") &&
+      guardDays(ctx) >= GUARD_CONTRACT_TERM_DAYS &&
+      (ctx.commandIntegrity ?? 100) < INTEGRITY_BANDS.strained,
     act: 4,
     voice: "analyst",
     topic: "Home Front",
@@ -851,17 +858,18 @@ export const DECISION_EVENTS: EventDef[] = [
     level: 2,
     patch: "US-NY-NYC",
     title: "The battalion's terms",
-    body: "The Last Man Battalion holds the inside of the line and has stopped asking the desk for anything except recognition. Their commander sent terms, not a request: the battalion takes the block's checkpoints, enforces the battalion's rules, and answers to no authority that cannot reach the block with a relief column. The desk has no relief column.\n\nThe terms are honest about what they are. Their courts run on their schedule. Their passes are their paper. The casualties they report are their own count, and the count includes people the city has no record of holding. Order in the block would rise. The line would stop being the city's line, and the city would still be inside it.\n\nRecognise the battalion and the checkpoints answer to a command the desk did not appoint. Keep the contract line and the block stays under a contract the desk can read, held by fewer people than it needs. What is unknown is how many of the battalion's casualties are in the count. The terms say the count is complete. The terms are theirs.",
+    body: "The contract has run out and the company stayed. The line has been answering its own log since the court post, and the Last Man Battalion has stopped asking the desk for anything except recognition. Their commander sent terms, not a request: the battalion takes the block's checkpoints, enforces the battalion's rules, and answers to no authority that cannot reach the block with a relief column. The desk has no relief column.\n\nThe terms are honest about what they are. Their courts run on their schedule. Their passes are their paper. The casualties they report are their own count, and the count includes people the city has no record of holding. Order in the block would rise. The line would stop being the city's line, and the city would still be inside it.\n\nRecognise the battalion and the checkpoints answer to a command the desk did not appoint. Keep the contract line and the block stays under a contract the desk can read, held by fewer people than it needs. What is unknown is how many of the battalion's casualties are in the count. The terms say the count is complete. The terms are theirs.",
     severity: "danger",
     // Same rule at the top: 0.85 is the contractor stage whichever event put
-    // the line there, so the battalion's terms do not wait on an event id.
-    requires: ["guard-deployed"],
+    // the line there. The court post is the specific incident that shows the
+    // line already acting for itself.
+    requires: ["guard-deployed", "guard-own-court"],
     stats: (ctx) => [
       { label: "Government", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
       { label: "Strain", value: String(Math.round(ctx.strain ?? 0)) },
     ],
     lore: "The line was a promise about who would answer. At the end it answers, and the answer is not the city.",
-    actions: ["lmb-runs-the-block", "hold-the-cordon"],
+    actions: ["lmb-runs-the-block", "recall-the-guard"],
   },
   {
     id: "guard-own-checkpoint",

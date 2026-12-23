@@ -31,6 +31,7 @@ const context = (entries: Intervention[], day = 100): EventContext => ({
   entries,
   strain: 20,
   trustGovernment: 0.3,
+  commandIntegrity: 10,
 });
 
 const memory = (fired: string[]): EventMemory => ({
@@ -67,7 +68,7 @@ const RUNGS: Array<{
   {
     id: "guard-lmb",
     action: "lmb-runs-the-block",
-    requires: ["guard-deployed"],
+    requires: ["guard-deployed", "guard-own-court"],
     from: [0.85],
     not: [0.45, 0.7, 1],
   },
@@ -94,7 +95,9 @@ describe("the Guard ladder in a run", () => {
     // guard-the-cordon and guard-the-market install the same measure at the
     // federal weight; the chain reads the stage, not the event that set it.
     expect(fires("guard-contract", [guard(0.7)], ["guard-deployed"])).toEqual(["guard-contract"]);
-    expect(fires("guard-lmb", [guard(0.85)], ["guard-deployed"])).toEqual(["guard-lmb"]);
+    expect(fires("guard-lmb", [guard(0.85)], ["guard-deployed", "guard-own-court"])).toEqual([
+      "guard-lmb",
+    ]);
   });
 
   it("offers one rung at a time as the line climbs", () => {
@@ -103,7 +106,7 @@ describe("the Guard ladder in a run", () => {
       evaluateEvents(defs, context([guard(strength)]), memory(fired)).map((record) => record.id);
     expect(offered(0.45, ["guard-deployed"])).toEqual(["guard-mandate"]);
     expect(offered(0.7, ["guard-deployed"])).toEqual(["guard-contract"]);
-    expect(offered(0.85, ["guard-deployed"])).toEqual(["guard-lmb"]);
+    expect(offered(0.85, ["guard-deployed", "guard-own-court"])).toEqual(["guard-lmb"]);
     expect(offered(1, ["guard-deployed"])).toEqual([]);
   });
 
