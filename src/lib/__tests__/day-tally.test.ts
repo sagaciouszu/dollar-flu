@@ -30,7 +30,28 @@ describe("dayTally", () => {
     );
     expect(t.beats).toBe(1);
     expect(t.orders).toBe(1);
-    expect(t.wire.map((row) => row.text)).toEqual(["A", "HELD · HOLD"]);
+    expect(t.wire.map((row) => [row.kind, row.text])).toEqual([
+      ["incoming", "INCOMING · A"],
+      ["order", "ORDER HELD · HOLD"],
+    ]);
+  });
+
+  it("names a promise opened that day, not one already carried", () => {
+    const t = dayTally(
+      3,
+      source({
+        threads: {
+          promises: [
+            { id: "p", title: "PACT", openedDay: 3 },
+            { id: "q", title: "OLD", openedDay: 2 },
+          ],
+          scheduled: [],
+          returns: [],
+        },
+      }),
+    );
+    const opened = t.wire.filter((row) => row.kind === "promise");
+    expect(opened.map((row) => row.text)).toEqual(["PROMISE OPENED · PACT"]);
   });
 
   it("counts promises still ahead and every open event", () => {

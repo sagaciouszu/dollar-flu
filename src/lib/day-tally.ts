@@ -7,9 +7,13 @@ export type TallySource = Pick<
   "events" | "resolutions" | "threads" | "lastStep" | "level"
 >;
 
+/** What a wire row is: the mark and the word that open its line. */
+export type WireKind = "incoming" | "order" | "promise" | "return";
+
 /** One line of the day's wire, stamped for the strip and toned for the text. */
 export interface DayTallyRow {
   stamp: string;
+  kind: WireKind;
   text: string;
   tone: string;
 }
@@ -45,20 +49,33 @@ export function dayTally(day: number, source: TallySource): DayTally {
     ...dayEvents
       .map((entry) => ({
         stamp: `D${String(entry.day).padStart(3, "0")} · ${String(hourOf(entry)).padStart(2, "0")}:00`,
-        text: entry.title,
+        kind: "incoming" as const,
+        text: `INCOMING · ${entry.title}`,
         tone: "text-foreground",
       }))
       .sort((a, b) => a.stamp.localeCompare(b.stamp)),
     ...dayOrders.map((entry) => ({
       stamp: `D${String(entry.day).padStart(3, "0")}`,
-      text: `${entry.kind === "hold" ? "HELD" : "ISSUED"} · ${entry.label}`,
+      kind: "order" as const,
+      text: `${entry.kind === "hold" ? "ORDER HELD" : "ORDER ISSUED"} · ${entry.label}`,
       tone: "text-primary",
     })),
     ...dayReturns.map((entry) => ({
       stamp: `D${String(entry.day).padStart(3, "0")}`,
-      text: `RE: ${entry.title}`,
+      kind: "return" as const,
+      text: `RETURN DUE · ${entry.title}`,
       tone: "text-primary",
     })),
+    // A promise is a return that opened an obligation: it is named the day it
+    // opens and never repeated, the ledger owns its life after that.
+    ...source.threads.promises
+      .filter((entry) => entry.openedDay === day)
+      .map((entry) => ({
+        stamp: `D${String(entry.openedDay).padStart(3, "0")}`,
+        kind: "promise" as const,
+        text: `PROMISE OPENED · ${entry.title}`,
+        tone: "text-primary",
+      })),
   ];
 
   return {

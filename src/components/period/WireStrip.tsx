@@ -1,7 +1,16 @@
-import { dayTally } from "@/lib/day-tally";
+import { type MarkName, SHDMark } from "@/components/shd/marks";
+import { dayTally, type WireKind } from "@/lib/day-tally";
 import { formatCompact } from "@/lib/series";
 import { cn } from "@/lib/utils";
 import { useSandbox } from "@/store/sandbox";
+
+/** The mark each row's kind wears: the word beside it stays the meaning. */
+const ROW_MARK: Record<WireKind, MarkName> = {
+  incoming: "file",
+  order: "order",
+  promise: "promise",
+  return: "return",
+};
 
 /** A signed count of whole people: the sign is a character, never colour alone. */
 function signed(delta: number): string {
@@ -37,12 +46,13 @@ export function WireStrip() {
     <section
       aria-label="Day wire"
       className="q-wire flex min-w-0 flex-col gap-1 overflow-x-auto whitespace-nowrap"
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: the wire scrolls sideways, so keyboard users must be able to reach it (axe scrollable-region-focusable)
+      tabIndex={0}
     >
       <p className="q-wire-tally hud-meta flex items-baseline gap-2">
-        {counts.map(([label, value], index) => (
+        {counts.map(([label, value]) => (
           <span key={label}>
-            {label} {value}
-            {index < counts.length - 1 ? " ·" : ""}
+            {label} {value} ·
           </span>
         ))}
       </p>
@@ -63,6 +73,7 @@ export function WireStrip() {
             // biome-ignore lint/suspicious/noArrayIndexKey: rows have no id; the index only tells apart two rows that share a stamp and text
             <li key={`${index}-${row.stamp}-${row.text}`} className="flex items-baseline gap-2">
               <span className="hud-meta">{row.stamp}</span>
+              <SHDMark name={ROW_MARK[row.kind]} className="self-center text-muted-foreground" />
               <span className={cn("q-wire-row-text", row.tone)}>{row.text}</span>
             </li>
           ))
