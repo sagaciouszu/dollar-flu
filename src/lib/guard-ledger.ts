@@ -60,13 +60,13 @@ export function guardLedger(input: {
     strain: input.strain,
     trustGovernment: input.trustGovernment,
     activeShare: input.activeShare,
-    militarized: input.guardStrength > 0,
+    guardStrength: input.guardStrength,
   });
   const afterUnrest = unrestOf({
     strain: strainAfter,
     trustGovernment: governmentAfter,
     activeShare: input.activeShare,
-    militarized: true,
+    guardStrength: directive.intervention.strength,
   });
 
   const now =

@@ -20,21 +20,21 @@ describe("unrestOf", () => {
     const riot = unrestOf({ strain: 90, trustGovernment: 0.1, activeShare: 0.02, recentEvents: 4 });
     expect(riot.id).toBe("riot");
   });
-  it("suppresses the street score under guard deployment without resolving it", () => {
+  it("suppresses the street score by Guard stage without resolving it", () => {
     const base = { strain: 60, trustGovernment: 0.2, activeShare: 0 };
     const free = unrestOf(base);
-    const occupied = unrestOf({ ...base, militarized: true });
-    // 0.35 since 2026-12-19: at 0.25 the Guard's own strain (0.27 at 68) outran
-    // the calm it bought, so the order was a pure loss (decision sweep).
-    expect(occupied.score).toBeCloseTo(Math.max(0, free.score - 0.35), 6);
+    const jtf = unrestOf({ ...base, guardStrength: 0.45 });
+    const top = unrestOf({ ...base, guardStrength: 1 });
+    // Concave: the JTF buys 0.55 of the 0.35, the top rung all of it.
+    expect(jtf.score).toBeCloseTo(Math.max(0, free.score - 0.35 * 0.55), 6);
+    expect(top.score).toBeCloseTo(Math.max(0, free.score - 0.35), 6);
+    expect(jtf.score).toBeGreaterThan(top.score);
     // The trade is still a trade: the suppression must not erase the strain.
     expect(
-      unrestOf({ strain: 100, trustGovernment: 0.2, activeShare: 0, militarized: true }).id,
+      unrestOf({ strain: 100, trustGovernment: 0.2, activeShare: 0, guardStrength: 1 }).id,
     ).not.toBe("calm");
     // The cause is untouched: more strain still raises the occupied score.
-    expect(unrestOf({ ...base, strain: 90, militarized: true }).score).toBeGreaterThan(
-      occupied.score,
-    );
+    expect(unrestOf({ ...base, strain: 90, guardStrength: 1 }).score).toBeGreaterThan(top.score);
   });
   it("clamps at both ends", () => {
     expect(

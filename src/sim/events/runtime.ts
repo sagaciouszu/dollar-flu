@@ -1,6 +1,7 @@
 import type { DarkZoneReading } from "@/lib/dark-zone";
 import { unrestOf } from "@/lib/unrest";
 import { activeOf } from "@/sim/aggregate";
+import { guardStrengthOfStage } from "@/sim/guard";
 import type { CastDeathDecl, CastVoiceId } from "@/sim/model/cast";
 import type { EventDocumentKind } from "@/sim/model/documents";
 import { type CashPressure, cashPressure, cashRelieved } from "@/sim/money";
@@ -328,10 +329,19 @@ export const outsideUsInfected = (ctx: EventContext): boolean => {
   return false;
 };
 
-export const civilOrderOf = (ctx: EventContext, patch: PatchId) =>
-  unrestOf({
+export const civilOrderOf = (ctx: EventContext, patch: PatchId) => {
+  // The stage is the measure's strength; a context that carries only the kind
+  // (no entries) reads as the lowest rung rather than as full suppression.
+  const standing = (ctx.entries ?? [])
+    .filter((entry) => entry.kind === "guardDeployment" && isActiveEntry(ctx, entry))
+    .reduce((highest, entry) => Math.max(highest, entry.strength), 0);
+  const guardStrength = measurePresent(ctx, "guardDeployment")
+    ? Math.max(standing, guardStrengthOfStage(0))
+    : 0;
+  return unrestOf({
     strain: ctx.strain ?? 0,
     trustGovernment: governmentTrustOf(ctx),
     activeShare: prevalence(ctx, patch),
-    militarized: measurePresent(ctx, "guardDeployment"),
+    guardStrength,
   });
+};

@@ -1,3 +1,5 @@
+import { guardSuppression } from "@/sim/guard";
+
 /** The four-step civil-order scale, shared by the map lens and the status rail. */
 export type UnrestId = "calm" | "watch" | "protest" | "riot";
 
@@ -10,8 +12,8 @@ export interface UnrestInput {
   activeShare: number;
   /** Unrest-linked transmissions in this patch recently. */
   recentEvents?: number;
-  /** Guard deployment stands: the streets are suppressed, not the cause. */
-  militarized?: boolean;
+  /** Guard deployment strength, 0-1: the street is suppressed by the stage, not the cause. */
+  guardStrength?: number;
 }
 
 export interface UnrestState {
@@ -46,11 +48,11 @@ export function unrestOf(input: UnrestInput): UnrestState {
   const density = clamp01(input.activeShare * 50);
   const events = clamp01((input.recentEvents ?? 0) / 4);
   const raw = 0.4 * strain + 0.4 * distrust + 0.15 * density + 0.05 * events;
-  // Troops buy real calm on the street. 0.35, not 0.25: the Guard's own strain
-  // (~0.27 at strain 68) outran the calm it bought, which made the order a pure
-  // loss in the decision sweep. Not 0.4: at max strain troops would still read
-  // calm, erasing the strain the order itself creates.
-  const score = clamp01(raw - (input.militarized ? 0.35 : 0));
+  // Troops buy real calm on the street, by rung: the full 0.35 only at the
+  // LMB stage, 0.55 of it for the JTF (see GUARD_SUPPRESSION). Concave so each
+  // rung has to sell its own increment instead of rung 1 buying all the calm.
+  // The weight is a proposed shape, not a swept number.
+  const score = clamp01(raw - 0.35 * guardSuppression(input.guardStrength ?? 0));
   const id: UnrestId =
     score >= UNREST_BANDS.riot
       ? "riot"

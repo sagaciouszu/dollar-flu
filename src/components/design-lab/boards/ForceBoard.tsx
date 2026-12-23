@@ -95,7 +95,7 @@ function Ladder() {
     strain: books.strain,
     trustGovernment: Math.max(0, 0.28 + books.trust),
     activeShare: 0.02,
-    militarized: true,
+    guardStrength: books.strength,
   });
   return (
     <div className="flex flex-col gap-2">
@@ -234,7 +234,7 @@ export function ForceBoard() {
         status="adopt"
         wide
         wins="The top stage is not just more cost: it is a different regime - their rules, mass casualties on both sides - and the fiction says so at the order, not after it."
-        loses="The model cannot yet express 'their rules': militarized stays one boolean, so the rogue stage suppresses unrest like the JTF. That is the next engine step, parked."
+        loses="The model still cannot express 'their rules': suppression is now concave by stage, so the rogue stage no longer reads like the JTF, but the unrest term is still the same suppression and not the battalion's own order. That is the next engine step, parked."
         verdict="Adopted for the directive and its copy; the unrest inversion is parked with the guard-level option."
       >
         <RogueEnd />

@@ -2,7 +2,12 @@ import type { Tone } from "@/components/shd/kit";
 import { type ConditionState, conditionOf } from "@/lib/condition";
 import { kpis } from "@/lib/series";
 import { cn } from "@/lib/utils";
-import { activeKinds, combinedModifier, vaccineProtection } from "@/sim/interventions";
+import {
+  activeKinds,
+  activeModifiers,
+  combinedModifier,
+  vaccineProtection,
+} from "@/sim/interventions";
 import { type CashPressure, cashPressure, cashRelieved } from "@/sim/money";
 import { resolveTrust } from "@/sim/resources";
 import { useCapacityPer100k, useSandbox } from "@/store/sandbox";
@@ -25,8 +30,8 @@ export interface SituationReadout {
   loadSeries: number[];
   /** Active cases as a share of the world population. */
   activeShare: number;
-  /** Guard deployment stands. */
-  militarized: boolean;
+  /** Guard deployment strength, 0 when none: the stage prices the street. */
+  guardStrength: number;
   /** Effective reproduction number for the world aggregate. */
   rt: number;
   /** World deaths now, and yesterday's for the condition's death dimension. */
@@ -107,7 +112,7 @@ export function useSituationReadout(): SituationReadout {
   }
   const activeShare = current ? current.active / Math.max(1, current.population) : 0;
   const usDeaths = snapshot?.aggregates.get("US")?.d ?? deaths;
-  const militarized = activeKinds(config, day).includes("guardDeployment");
+  const guardStrength = activeModifiers(config, day).guardDeployment ?? 0;
   const loadTrend: LoadTrend =
     loadYesterday === null
       ? "flat"
@@ -128,7 +133,7 @@ export function useSituationReadout(): SituationReadout {
     cash,
     loadSeries,
     activeShare,
-    militarized,
+    guardStrength,
     rt: current?.rt ?? 0,
     deaths,
     deathsYesterday,

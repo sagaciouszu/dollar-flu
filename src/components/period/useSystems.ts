@@ -55,11 +55,11 @@ export function useSystems(): { cells: SystemCell[] } {
     strain,
     cash,
     activeShare,
-    militarized,
+    guardStrength,
   } = useSituationReadout();
   const utilities = useUtilities();
   const darkZone = useDarkZone();
-  const unrest = unrestOf({ strain, trustGovernment, activeShare, militarized });
+  const unrest = unrestOf({ strain, trustGovernment, activeShare, guardStrength });
 
   const cells: SystemCell[] = [
     {

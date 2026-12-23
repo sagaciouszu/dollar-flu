@@ -46,3 +46,22 @@ export function guardStageOf(strength: number): GuardStage | null {
 export function guardStageName(stage: GuardStage | null): string {
   return stage === null ? "NO LINE" : GUARD_STAGE_NAME[stage];
 }
+
+/**
+ * Share of the full street suppression each rung buys. Concave on purpose:
+ * the JTF already calms the block a little, and each later rung buys less
+ * than its price in trust. The multipliers are the synthesis's proposed shape
+ * (0.55 / 0.72 / 0.86 / 1.0), not swept numbers.
+ */
+export const GUARD_SUPPRESSION: Record<GuardStage, number> = {
+  0: 0.55,
+  1: 0.72,
+  2: 0.86,
+  3: 1,
+};
+
+/** Street suppression multiplier for a deployment strength; 0 when no Guard stands. */
+export function guardSuppression(strength: number): number {
+  const stage = guardStageOf(strength);
+  return stage === null ? 0 : GUARD_SUPPRESSION[stage];
+}
