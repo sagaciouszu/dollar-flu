@@ -137,6 +137,7 @@ const DirectiveIdSchema = z.enum([
   "deploy-guard",
   "federalize-the-guard",
   "contract-the-line",
+  "renew-the-contract",
   "lmb-runs-the-block",
   "order-mandatory-vax",
   "hold-the-cordon",

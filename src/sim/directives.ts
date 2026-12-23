@@ -185,6 +185,17 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     strainDelta: 16,
     severity: { restriction: 4, enforcement: 2, legality: 2, coverage: 0.7 },
   },
+  "renew-the-contract": {
+    id: "renew-the-contract",
+    label: "Renew the contract",
+    description:
+      "The company's terms are renewed for another term: the posts stay staffed, the invoice stays on the agency, and the annex gains a page nobody on the block will read. The line does not change; the desk does. The cheaper bill today is the one that keeps the line standing, and the line is not the city's. It cannot be undone except by a recall.",
+    scope: "agency",
+    intervention: { kind: "guardDeployment", strength: 0.85 },
+    trustDelta: -0.03,
+    strainDelta: 2,
+    severity: { restriction: 4, enforcement: 2, legality: 2, coverage: 0.7 },
+  },
   "lmb-runs-the-block": {
     id: "lmb-runs-the-block",
     label: "Let the Last Man Battalion run the block",

@@ -43,6 +43,15 @@ const guardEscalationOpen = (ctx: EventContext): boolean =>
   measurePresent(ctx, "guardDeployment") &&
   guardStrength(ctx) < stageStrength("federalize-the-guard");
 
+/** Days the standing Guard entry has held its post; 0 when none is active. */
+const guardDays = (ctx: EventContext): number => {
+  const live = (ctx.entries ?? []).filter(
+    (entry) => entry.kind === "guardDeployment" && isActiveEntry(ctx, entry),
+  );
+  if (live.length === 0) return 0;
+  return ctx.day - Math.min(...live.map((entry) => entry.startDay));
+};
+
 export const DECISION_EVENTS: EventDef[] = [
   {
     id: "cordon-line",
@@ -780,6 +789,30 @@ export const DECISION_EVENTS: EventDef[] = [
     ],
     lore: "A contract is a government that can be assigned, and the block will meet the new holder at the same checkpoint.",
     actions: ["contract-the-line", "hold-the-cordon"],
+  },
+  {
+    id: "guard-renewal",
+    minDay: 45,
+    when: (ctx) => guardAtStage(ctx, "contract-the-line") && guardDays(ctx) >= 20,
+    act: 3,
+    voice: "analyst",
+    topic: "Home Front",
+    chapter: "Chapter IV: Collapse",
+    attribution: "SHD analyst desk, procurement note",
+    archiveId: "DRK-ANL-006",
+    related: ["DRK-DOC-022", "DRK-ANL-015"],
+    level: 2,
+    patch: "US-NY-NYC",
+    title: "The contract comes due",
+    body: "The company's term ends in ten days and the invoice for the next one is already on the desk: the same rate, a longer annex, and a clause that names the agency as indemnitor. The posts are staffed and the queue is shorter than it has been in a month. The alternative is a recall: ten days of transition, one rung down, and the federal line holds fewer posts than the map says.\n\nRenew and the line stays legible to the people who hold it and to no one else. Recall and the block gets a thinner line with a city chain behind it, at a public price. The desk has been a client for three weeks. It can be one for another term, or stop being one.\n\nWhat is unknown is what the company does when the contract outlives the government that signed it. The annex does not say.",
+    severity: "warning",
+    stats: (ctx) => [
+      { label: "Guard days", value: String(guardDays(ctx)) },
+      { label: "Government", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
+      { label: "Strain", value: String(Math.round(ctx.strain ?? 0)) },
+    ],
+    lore: "A renewal is a government deciding it would rather keep the line than read it. The line will not be grateful either way.",
+    actions: ["renew-the-contract", "recall-the-guard"],
   },
   {
     id: "guard-lmb",

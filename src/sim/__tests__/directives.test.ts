@@ -54,6 +54,7 @@ it("maps each directive to its intervention kind", () => {
     "deploy-guard": "guardDeployment",
     "federalize-the-guard": "guardDeployment",
     "contract-the-line": "guardDeployment",
+    "renew-the-contract": "guardDeployment",
     "lmb-runs-the-block": "guardDeployment",
     "order-mandatory-vax": "mandatoryVax",
     "hold-the-cordon": "lockdown",

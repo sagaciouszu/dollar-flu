@@ -97,6 +97,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
       eventIds: [
         "guard-mandate",
         "guard-contract",
+        "guard-renewal",
         "guard-own-court",
         "pacification-holds",
         "checkpoint-incident",
