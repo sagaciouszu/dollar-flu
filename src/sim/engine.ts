@@ -16,6 +16,7 @@ import { AGGREGATE_IDS, activeOf, emptyEpi, sumLeaves } from "@/sim/aggregate";
 import { surgedCapacityPer100k, surgeOf } from "@/sim/capacity";
 import { stepPatch } from "@/sim/disease";
 import { type EventContext, type EventDef, type EventMemory, evaluateEvents } from "@/sim/events";
+import { type GuardStage, guardChainEventsToRearm, guardStageOf } from "@/sim/guard";
 import {
   activeInterventions,
   activeModifiers,
@@ -87,6 +88,12 @@ export class OutbreakEngine {
   private darkZonePending: Omit<DarkZoneInput, "activeInside"> = {};
   /** Days since the zone was lost; the contact penalty runs for DARK_ZONE_LOST_DAYS. */
   private darkZoneLostDays = 0;
+  /**
+   * The Guard stage at the last step, to notice a fall down the ladder. A fall
+   * re-opens the escalation chain: the events above the new rung were consumed
+   * on the way up and would otherwise leave a recalled line unable to climb.
+   */
+  private prevGuardStage: GuardStage | null | undefined = undefined;
 
   constructor(tree: PatchTree, config: RunConfig) {
     this.tree = tree;
@@ -127,6 +134,17 @@ export class OutbreakEngine {
 
   private collectEvents(day: number): void {
     const runConfig = { ...this.config, interventions: this.interventions };
+    const guardStage = guardStageOf(activeModifiers(runConfig, day).guardDeployment ?? 0);
+    // A stage that fell (a recall landing, or the line ending) re-opens the
+    // chain above it. The rank orders "no Guard" below the JTF rung.
+    const rank = (stage: GuardStage | null): number => (stage === null ? -1 : stage);
+    if (this.prevGuardStage !== undefined && rank(guardStage) < rank(this.prevGuardStage)) {
+      for (const id of guardChainEventsToRearm(guardStage)) {
+        this.eventMemory.fired.delete(id);
+        this.eventMemory.lastDay.delete(id);
+      }
+    }
+    this.prevGuardStage = guardStage;
     const entries = activeInterventions(runConfig, day);
     const world = this.aggregate("WORLD");
     const worldActive =

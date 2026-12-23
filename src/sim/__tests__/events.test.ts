@@ -128,6 +128,24 @@ it("re-fires a repeating event after its cooldown", () => {
   expect(again[0]?.repeatKey).toBe("r:2");
 });
 
+it("gives a re-opened one-shot event a new id so a decision can be made again", () => {
+  const m = memory();
+  const def: EventDef = {
+    id: "once",
+    level: 2,
+    title: "Once",
+    body: "b",
+    severity: "info",
+    when: () => true,
+  };
+  expect(evaluateEvents([def], makeCtx({ day: 3 }), m).map((event) => event.id)).toEqual(["once"]);
+  // A memory re-open (the Guard chain after a recall) clears fired, not the count.
+  m.fired.delete("once");
+  expect(evaluateEvents([def], makeCtx({ day: 4 }), m).map((event) => event.id)).toEqual([
+    "once#2",
+  ]);
+});
+
 it("caps a repeating event at its max", () => {
   const m = memory();
   const def = { ...repeatDef, repeat: { cooldownDays: 1, max: 2 } };

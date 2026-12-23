@@ -154,10 +154,10 @@ This ledger implements structure only and records the dependency; it does not de
 
 ## Fix queue
 
-| fix                                            | status  | evidence                                                                                                         |
-| ---------------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------- |
-| command integrity in the systems strip         | landed  | useSystems builds the cell; SystemsStrip drops it; STRIP_CELL_IDS keeps it and the useSystems test pins it       |
-| Guard chain re-armed on a fall down the ladder | planned | chain probe: contract fires at D50, recall ends D55, mandate re-fires D55, no contract after re-federalising D70 |
+| fix                                            | status | evidence                                                                                                                                                       |
+| ---------------------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| command integrity in the systems strip         | landed | useSystems builds the cell; SystemsStrip drops it; STRIP_CELL_IDS keeps it and the useSystems test pins it                                                     |
+| Guard chain re-armed on a fall down the ladder | landed | chain probe: contract fires at D50, recall ends D55, mandate re-fires D55, no contract after re-federalising D70; after the fix a re-firing gets a distinct id |
 
 ## Evidence log
 
@@ -166,6 +166,12 @@ This ledger implements structure only and records the dependency; it does not de
   guard-own-court D58, guard-relief D65. No second contract.
 - Dark Zone probe (canon seed 7, cordon declared D31, every supply/crew order taken): rung holding 30 at
   D40, critical 75 at D50, lost 100 from D60 on; dark-zone-books-stable never fires.
+- Guard chain policy proof (canon seed 7, 120 days, D0 deploy + federalize):
+  - stay: guard-contract once (D50).
+  - recall at D51 then take the mandate's federalize: guard-mandate re-fires D61 and
+    guard-contract#2 fires D62 - the same player policy now moves the chain.
+    A one-shot event fired again gets a stage-unique id (`id#count`) so the inbox, the dossier and the
+    one-decision-per-event rule can tell the two firings apart.
 
 ## Parked product calls (not decided here)
 

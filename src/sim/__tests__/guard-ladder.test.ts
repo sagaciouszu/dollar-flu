@@ -3,7 +3,8 @@ import { emptyEpi } from "@/sim/aggregate";
 import { DIRECTIVES, directiveById, directiveCost, severityForDirective } from "@/sim/directives";
 import { type EventContext, type EventDef, type EventMemory, evaluateEvents } from "@/sim/events";
 import { DECISION_EVENTS } from "@/sim/events/decisions";
-import { GUARD_RECALL_DAYS, recalledGuardEntries } from "@/sim/guard";
+import { GUARD_RECALL_DAYS, guardChainEventsToRearm, recalledGuardEntries } from "@/sim/guard";
+import { PRESETS } from "@/sim/presets";
 import { buildPatchTree } from "@/sim/tree";
 import type { DirectiveId, Intervention, SeverityProfile } from "@/sim/types";
 import { createSandboxStore } from "@/store/sandbox";
@@ -234,5 +235,39 @@ describe("the Guard recall", () => {
       .getState()
       .config.interventions.filter((entry) => entry.kind === "guardDeployment");
     expect(guards.some((entry) => entry.endDay !== undefined)).toBe(true);
+  });
+});
+
+describe("the Guard chain re-opens after a recall", () => {
+  it("re-arms every offer at or above the rung the line fell to", () => {
+    const all = ["guard-mandate", "guard-contract", "guard-renewal", "guard-lmb"];
+    expect(guardChainEventsToRearm(0)).toEqual(all);
+    expect(guardChainEventsToRearm(1)).toEqual(["guard-contract", "guard-renewal", "guard-lmb"]);
+    expect(guardChainEventsToRearm(2)).toEqual(["guard-renewal", "guard-lmb"]);
+    expect(guardChainEventsToRearm(null)).toEqual(all);
+  });
+
+  it("re-offers the contract after a recall and a second federalisation", () => {
+    const store = createSandboxStore({ seed: () => 7 });
+    store.getState().start({ ...PRESETS.canon, seed: 7 });
+    store.getState().hold();
+    const order = (id: DirectiveId): boolean =>
+      store
+        .getState()
+        .issueDirective(id, { eventId: `chain-${id}-${store.getState().day}`, level: 2 });
+    const contracts = (): number =>
+      store.getState().events.filter((event) => event.id.startsWith("guard-contract")).length;
+
+    expect(order("deploy-guard")).toBe(true);
+    expect(order("federalize-the-guard")).toBe(true);
+    // The contract beat fires at its minDay while the federal line stands.
+    store.getState().advanceDays(51);
+    expect(contracts()).toBe(1);
+    expect(order("recall-the-guard")).toBe(true);
+    // The recall transition ends at D61; the mandate re-fires at the JTF rung.
+    store.getState().advanceDays(11);
+    expect(order("federalize-the-guard")).toBe(true);
+    store.getState().advanceDays(1);
+    expect(contracts()).toBe(2);
   });
 });

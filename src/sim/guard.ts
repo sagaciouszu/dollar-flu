@@ -70,6 +70,24 @@ export function guardSuppression(strength: number): number {
 /** How long a recall takes to hand the line down one rung. */
 export const GUARD_RECALL_DAYS = 10;
 
+/**
+ * The escalation chain events and the rung each one offers from. A fall down
+ * the ladder re-opens every offer at or above the new rung: the chain belongs
+ * to the stage the line stands on, not to the run's history.
+ */
+export const GUARD_CHAIN_EVENTS: ReadonlyArray<{ id: string; stage: GuardStage }> = [
+  { id: "guard-mandate", stage: 0 },
+  { id: "guard-contract", stage: 1 },
+  { id: "guard-renewal", stage: 2 },
+  { id: "guard-lmb", stage: 2 },
+];
+
+/** Chain event ids a fall to `stage` re-opens; all of them when the line is gone. */
+export function guardChainEventsToRearm(stage: GuardStage | null): string[] {
+  const floor = stage ?? 0;
+  return GUARD_CHAIN_EVENTS.filter((entry) => entry.stage >= floor).map((entry) => entry.id);
+}
+
 /** A contractor term, in days. A renewal restarts it; an expired one opens the battalion's door. */
 export const GUARD_CONTRACT_TERM_DAYS = 30;
 

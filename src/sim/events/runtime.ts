@@ -232,11 +232,19 @@ export function evaluateEvents(
     memory.lastDay.set(def.id, ctx.day);
     const count = (memory.counts.get(def.id) ?? 0) + 1;
     memory.counts.set(def.id, count);
+    // A one-shot event fired again (its memory was re-opened) needs an id the
+    // log can tell apart from the first firing: the inbox, the dossier and the
+    // one-decision-per-event rule all key on it. Repeating and instance events
+    // already carry a repeatKey for the same purpose.
+    const recordId =
+      def.repeat === undefined && def.instances === undefined && count > 1
+        ? `${def.id}#${count}`
+        : def.id;
     // A priority beat is exempt from the budget in both directions: it does
     // not wait for a slot, and it does not take one from a later family.
     if (def.priority !== true) spent += 1;
     out.push({
-      id: def.id,
+      id: recordId,
       day: ctx.day,
       hour: hourOf(def),
       level: def.level,
