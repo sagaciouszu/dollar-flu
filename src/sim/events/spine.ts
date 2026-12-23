@@ -318,7 +318,7 @@ export const SPINE_EVENTS: EventDef[] = [
     title: "The machines run dry",
     body: "The machines ran dry by noon. The carrier that was due at 9:30 missed us Tuesday, and the line out the door wraps the lot twice. People keep tapping cards at the counter as if it will go through. It will not, and I cannot stop them. I told the tellers to stop saying the word `empty`. The cap is a thousand a day now, raised from five hundred, and it made no difference to anyone in that line. A woman started shouting that we were hiding cash; it took two from security to walk her to the curb. The next carrier is not confirmed. *I am not confirming it either.* You do not tell a queue something you are not sure of.",
     severity: "warning",
-    requires: ["cash-pressure-run"],
+    requires: ["cash-traceback"],
     when: (ctx) => ctx.day >= 13,
     stats: () => [
       { label: "ATM limit", value: "$1,000/day" },
@@ -498,7 +498,7 @@ export const SPINE_EVENTS: EventDef[] = [
     title: "The memo to branch managers",
     body: "Branch managers: keep the doors open. Keep the teller drawers short. Do not speculate on the cause of the withdrawals. Do not use the word run. Count the queue and report it hourly.\n\nAt the bottom, in handwriting that is not the typed font: `If the queue is longer than the block, call me at home. Not the office. Not the office. You know why.`\n\nNo date. No return address. The carbon copy is blank.",
     severity: "info",
-    requires: ["cash-pressure-run"],
+    requires: ["cash-traceback"],
   },
   {
     id: "teacher-diary",

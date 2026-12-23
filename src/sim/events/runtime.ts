@@ -2,7 +2,6 @@ import { unrestOf } from "@/lib/unrest";
 import { activeOf } from "@/sim/aggregate";
 import type { CastDeathDecl, CastVoiceId } from "@/sim/model/cast";
 import type { EventDocumentKind } from "@/sim/model/documents";
-import { type CashPressure, cashPressure, cashRelieved } from "@/sim/money";
 import { DEFAULT_TRUST } from "@/sim/resources";
 import { hourOf } from "@/sim/time";
 import type {
@@ -68,7 +67,6 @@ export interface EventDef {
   effects?: EventEffects;
   instances?: (ctx: EventContext) => string[];
   invalidatesInstance?: boolean;
-  cashTransition?: CashPressure;
   act?: ActId;
   voice?: EventVoice;
   attribution?: string;
@@ -90,18 +88,7 @@ export interface EventMemory {
   fired: Set<string>;
   lastDay: Map<string, number>;
   counts: Map<string, number>;
-  cashPressure?: CashPressure;
 }
-
-const cashRegimeOf = (ctx: EventContext): CashPressure => {
-  const kinds = ctx.entries ? ctx.entries.map((entry) => entry.kind) : ctx.interventions;
-  return cashPressure({
-    usDeaths: ctx.aggregate("US").d,
-    trust: ctx.trustGovernment ?? DEFAULT_TRUST,
-    strain: ctx.strain ?? 0,
-    relieved: cashRelieved(kinds),
-  });
-};
 
 export function evaluateEvents(
   defs: readonly EventDef[],
@@ -110,59 +97,13 @@ export function evaluateEvents(
   budget = Number.POSITIVE_INFINITY,
 ): EventRecord[] {
   const out: EventRecord[] = [];
-  const regimeTracked = defs.some((def) => def.cashTransition !== undefined);
-  const currentRegime = regimeTracked ? cashRegimeOf(ctx) : undefined;
-  const previousRegime = memory.cashPressure ?? "normal";
   let spent = 0;
-  let cashSeen = false;
   for (const def of defs) {
     const actions = def.level === 0 ? undefined : def.actions;
     const exempt =
-      def.instances !== undefined ||
-      def.cashTransition !== undefined ||
-      def.effects?.measure !== undefined ||
-      def.atDay !== undefined;
+      def.instances !== undefined || def.effects?.measure !== undefined || def.atDay !== undefined;
     if (!exempt && spent >= budget) continue;
     if (def.minDay !== undefined && ctx.day < def.minDay) continue;
-    if (def.cashTransition !== undefined) {
-      if (def.requires?.some((id) => !memory.fired.has(id))) continue;
-      cashSeen = true;
-      if (currentRegime !== def.cashTransition || previousRegime === currentRegime) continue;
-      memory.fired.add(def.id);
-      memory.lastDay.set(def.id, ctx.day);
-      const count = (memory.counts.get(def.id) ?? 0) + 1;
-      memory.counts.set(def.id, count);
-      out.push({
-        id: def.id,
-        day: ctx.day,
-        hour: hourOf(def),
-        level: def.level,
-        patch: def.patch,
-        poi: def.poi,
-        title: def.title,
-        body: def.body,
-        severity: def.severity,
-        stats: def.stats?.(ctx),
-        nature: def.nature,
-        repeatKey: `${def.id}:${count}`,
-        lore: def.lore,
-        topic: def.topic,
-        chapter: def.chapter,
-        archiveId: def.archiveId,
-        deadlineDays: def.deadlineDays,
-        related: def.related,
-        actions,
-        effects: def.effects,
-        act: def.act,
-        voice: def.voice,
-        attribution: def.attribution,
-        document: def.document,
-        castVoice: def.castVoice,
-        castDeath: def.castDeath,
-      });
-      spent += 1;
-      continue;
-    }
     if (def.repeat) {
       const count = memory.counts.get(def.id) ?? 0;
       if (def.repeat.max !== undefined && count >= def.repeat.max) continue;
@@ -254,8 +195,6 @@ export function evaluateEvents(
       castDeath: def.castDeath,
     });
   }
-  if (currentRegime !== undefined && (cashSeen || spent < budget))
-    memory.cashPressure = currentRegime;
   out.sort((a, b) => hourOf(a) - hourOf(b));
   return out;
 }

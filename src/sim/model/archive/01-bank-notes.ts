@@ -28,9 +28,6 @@ export const BANK_NOTES_ENTRIES: ArchiveEntry[] = [
     unlocks: {
       eventIds: [
         "cash-traceback",
-        "cash-pressure-hoarding",
-        "cash-pressure-run",
-        "cash-pressure-eased",
         "atm-shortage",
         "bank-failure",
         "deposit-guarantee",

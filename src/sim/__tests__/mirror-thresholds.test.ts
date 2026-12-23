@@ -13,11 +13,10 @@ const def = (id: string) => {
   return found;
 };
 
-const memory = (fired: string[] = [], cashPressure?: EventMemory["cashPressure"]): EventMemory => ({
+const memory = (fired: string[] = []): EventMemory => ({
   fired: new Set(fired),
   lastDay: new Map(),
   counts: new Map(),
-  cashPressure,
 });
 
 interface CtxInput {
@@ -305,43 +304,10 @@ describe("mirror reachability", () => {
   ];
 
   it("can fire every mirror event from a plausible context", () => {
-    const cold = MIRROR_EVENTS.filter((event) => event.cashTransition === undefined);
-    for (const event of cold)
+    for (const event of MIRROR_EVENTS)
       expect(
         contexts.some((ctx) => withRequires(event.id, ctx)),
         event.id,
       ).toBe(true);
-  });
-
-  it("can fire every cash-regime transition from its previous regime", () => {
-    const cash = MIRROR_EVENTS.filter((event) => event.cashTransition !== undefined);
-    expect(cash.length).toBeGreaterThanOrEqual(3);
-    const previous: Record<string, EventMemory["cashPressure"]> = {
-      hoarding: "normal",
-      run: "hoarding",
-      normal: "run",
-    };
-    const contextsFor = (regime: string): EventContext[] =>
-      regime === "normal"
-        ? [
-            context({
-              day: 20,
-              deaths: 0,
-              government: 0.9,
-              strain: 0,
-              entries: [entry("depositGuarantee")],
-            }),
-          ]
-        : regime === "run"
-          ? [context({ day: 20, deaths: 1e6, government: 0.05, strain: 90 })]
-          : [context({ day: 20, deaths: 1e4, government: 0.3, strain: 20 })];
-    for (const event of cash) {
-      const regime = event.cashTransition as string;
-      const fired = contextsFor(regime).some(
-        (ctx) =>
-          evaluateEvents([event], ctx, memory(event.requires ?? [], previous[regime])).length === 1,
-      );
-      expect(fired, event.id + ":" + regime).toBe(true);
-    }
   });
 });

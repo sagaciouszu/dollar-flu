@@ -16,7 +16,6 @@ export const STORIES: Record<StoryId, Story> = {
       "us-first-cases",
       "pandemic-pheic",
       "pandemic-declared",
-      "cash-pressure-run",
       "pandemic-global-vaccine",
       "nyc-hospitals-full",
     ],

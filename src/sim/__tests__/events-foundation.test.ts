@@ -340,7 +340,7 @@ describe("event programme metadata", () => {
     expect(record?.attribution).toBe(def.attribution);
   });
 
-  it("carries the act onto instance and cash-transition records", () => {
+  it("carries the act onto instance records", () => {
     const courtCtx = contextWith({
       entries: [
         {
@@ -353,9 +353,5 @@ describe("event programme metadata", () => {
     });
     const court = firedRecords(courtCtx).find((e) => e.id === "court-invalidation");
     expect(court?.act).toBe(defById("court-invalidation").act);
-
-    const cashCtx = contextWith({ trustGovernment: 0, strain: 100 });
-    const cash = firedRecords(cashCtx).find((e) => e.id === "cash-pressure-hoarding");
-    expect(cash?.act).toBe(defById("cash-pressure-hoarding").act);
   });
 });

@@ -1,14 +1,12 @@
 import { PATCH_META, POPULATION_ROWS } from "@/data/populations";
 import { CURRENT_VERSION, decodeShareCode, encodeShareCode } from "@/lib/scenario";
 import { TEST_CONFIG, TEST_PARAMS } from "@/sim/__tests__/helpers";
-import { emptyEpi } from "@/sim/aggregate";
 import { epiTotal, stepPatch } from "@/sim/disease";
 import { OutbreakEngine } from "@/sim/engine";
-import { DEFAULT_EVENTS, type EventContext, type EventMemory, evaluateEvents } from "@/sim/events";
 import { CASH_FOMITE_K, cashPressure, cashPressureFactor, cashRelieved } from "@/sim/money";
 import { PRESETS } from "@/sim/presets";
 import { buildPatchTree } from "@/sim/tree";
-import type { InterventionKind, PatchEpi } from "@/sim/types";
+import type { PatchEpi } from "@/sim/types";
 
 describe("money pressure", () => {
   it("moves from normal to hoarding to run", () => {
@@ -138,57 +136,6 @@ describe("fomite term in stepPatch", () => {
       return state;
     };
     expect(runFor(1).s).toBeLessThan(runFor(0.2).s);
-  });
-});
-
-describe("cash pressure events", () => {
-  const tree = buildPatchTree(POPULATION_ROWS, PATCH_META);
-  const ctxFor = (input: {
-    day: number;
-    usDeaths: number;
-    trust: number;
-    strain: number;
-    interventions?: InterventionKind[];
-  }): EventContext => ({
-    day: input.day,
-    tree,
-    aggregate: (id) => (id === "US" ? { ...emptyEpi(), d: input.usDeaths } : emptyEpi()),
-    capacity: () => 1e9,
-    interventions: new Set(input.interventions ?? []),
-    strain: input.strain,
-    trustGovernment: input.trust,
-  });
-  const pressureIds = (ctx: EventContext, memory: EventMemory): string[] =>
-    evaluateEvents(DEFAULT_EVENTS, ctx, memory)
-      .map((event) => event.id)
-      .filter((id) => id.startsWith("cash-pressure"));
-
-  it("fires on transitions only, and again after relief and re-entry", () => {
-    const memory: EventMemory = { fired: new Set(), lastDay: new Map(), counts: new Map() };
-    const calm = { usDeaths: 10, trust: 0.6, strain: 0 };
-    const hoarding = { usDeaths: 20_000, trust: 0.4, strain: 20 };
-    const run = { usDeaths: 200_000, trust: 0.1, strain: 80 };
-
-    expect(pressureIds(ctxFor({ day: 1, ...calm }), memory)).toEqual([]);
-    expect(pressureIds(ctxFor({ day: 2, ...hoarding }), memory)).toEqual([
-      "cash-pressure-hoarding",
-    ]);
-    // Unchanged regime: no repeats while hoarding persists.
-    expect(
-      pressureIds(ctxFor({ day: 3, usDeaths: 30_000, trust: 0.4, strain: 20 }), memory),
-    ).toEqual([]);
-    expect(pressureIds(ctxFor({ day: 4, ...run }), memory)).toEqual(["cash-pressure-run"]);
-    expect(pressureIds(ctxFor({ day: 5, ...run }), memory)).toEqual([]);
-    // A deposit guarantee lands: run eases back to hoarding.
-    expect(
-      pressureIds(ctxFor({ day: 6, ...run, interventions: ["depositGuarantee"] }), memory),
-    ).toEqual(["cash-pressure-hoarding"]);
-    // Guarantee lifted: the run is a fresh transition and fires again.
-    expect(pressureIds(ctxFor({ day: 7, ...run }), memory)).toEqual(["cash-pressure-run"]);
-    // A bank holiday while hoarding eases pressure all the way to normal.
-    expect(
-      pressureIds(ctxFor({ day: 8, ...hoarding, interventions: ["bankHoliday"] }), memory),
-    ).toEqual(["cash-pressure-eased"]);
   });
 });
 

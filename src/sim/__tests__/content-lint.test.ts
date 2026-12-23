@@ -133,10 +133,7 @@ const lintMirror = (events: readonly EventDef[]): string[] => {
     if (!event.chapter) errors.push("mirror event without a chapter: " + event.id);
     if (event.act === undefined) errors.push("mirror event without an act: " + event.id);
     if (event.voice === undefined) errors.push("mirror event without a voice: " + event.id);
-    const responsive =
-      event.cashTransition !== undefined ||
-      event.instances !== undefined ||
-      event.effects?.measure !== undefined;
+    const responsive = event.instances !== undefined || event.effects?.measure !== undefined;
     if (responsive) continue;
     if (event.when !== undefined && (event.requires?.length ?? 0) === 0)
       errors.push("mirror threshold without a cause: " + event.id);
