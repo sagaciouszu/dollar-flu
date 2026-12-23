@@ -94,6 +94,13 @@
   padding: 0 clamp(16px, 4vw, 44px) 14px;
 }
 
+/* ─ the phone's order sheet: the ladder from the thumb, the issue bar kept ─ */
+.order-sheet-trigger { display: flex; width: 100%; min-height: 44px; align-items: center; gap: 8px; border: 0; border-top: 1px solid var(--op-line); background: none; padding: 8px 0; color: var(--op-ink); font-family: var(--font-data); font-size: calc(12px * var(--text-scale, 1)); letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; }
+.order-sheet-trigger:hover { color: var(--op-amber); }
+.order-sheet-trigger:focus-visible { outline: 1px solid var(--op-amber); outline-offset: 2px; }
+.order-sheet-trigger .count { margin-left: auto; color: var(--op-amber); }
+.order-sheet-bank .wl-issue-slot { position: sticky; right: auto; bottom: 0; left: auto; z-index: 20; border-top: 1px solid var(--op-line); background: var(--background); padding: 0 0 4px; }
+
 /* ─ situation field ─ */
 .q-field {
   display: grid;

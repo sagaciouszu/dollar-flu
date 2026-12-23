@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { beforeEach } from "vitest";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, expect, it } from "vitest";
 import { FileSheet } from "@/components/period/FileSheet";
 import { PRESETS } from "@/sim/presets";
 import { useSandbox } from "@/store/sandbox";
@@ -84,6 +85,37 @@ it("opens the related file's own archive entry once filed", () => {
   fireEvent.click(links[0]);
   expect(useSandbox.getState().archiveOpen).toBe(true);
   expect(useSandbox.getState().archiveEntry).toBe("BNK-ANL-001");
+});
+
+it("opens the order ladder as a bottom sheet on a phone, keeping the issue bar", async () => {
+  const original = window.matchMedia;
+  window.matchMedia = ((query: string) =>
+    ({
+      matches: query === "(max-width: 480px), (pointer: coarse) and (max-height: 500px)",
+      media: query,
+      onchange: null,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      dispatchEvent: () => false,
+    }) as unknown as MediaQueryList) as typeof window.matchMedia;
+  try {
+    useSandbox.getState().advanceDays(3);
+    const first = useSandbox.getState().events.find((event) => (event.actions?.length ?? 0) > 0);
+    expect(first).toBeDefined();
+    useSandbox.getState().openDossier(first?.repeatKey ?? first?.id ?? "");
+    render(<FileSheet />);
+    // The ladder waits in the sheet; the issue control stays pinned.
+    expect(screen.queryByTestId("order-card")).toBeNull();
+    expect(screen.getByTestId("issue-bar")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /orders.*options/i }));
+    expect(screen.getByTestId("order-card")).toBeInTheDocument();
+    // While the sheet is open its own issue bar is the only one.
+    expect(screen.getAllByTestId("issue-bar")).toHaveLength(1);
+  } finally {
+    window.matchMedia = original;
+  }
 });
 
 it("the return page renders on the terminal ground too", () => {
