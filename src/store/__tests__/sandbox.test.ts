@@ -551,6 +551,8 @@ it("ends a run at the horizon and opens the verdict", () => {
   expect(store.getState().day).toBe(365);
   expect(store.getState().runEnd).toBe("horizon");
   expect(store.getState().verdictOpen).toBe(true);
+  // The automatic end reaches the ledger, not only the verdict.
+  expect(store.getState().runHistory[0]).toMatchObject({ reason: "horizon", day: 365 });
 });
 
 it("offers contained after fourteen zero-active days without forcing the end", () => {
@@ -585,6 +587,7 @@ it("ends on collapse and continues in aftermath", () => {
   expect(store.getState().runEnd).toBe("collapsed");
   expect(store.getState().verdictOpen).toBe(true);
   expect(store.getState().playing).toBe(false);
+  expect(store.getState().runHistory[0]).toMatchObject({ reason: "collapsed" });
   store.getState().continueAftermath();
   expect(store.getState().verdictOpen).toBe(false);
   expect(store.getState().aftermath).toBe(true);
