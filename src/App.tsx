@@ -127,6 +127,9 @@ function AppShell() {
   const dossierEventId = useSandbox((s) => s.dossierEvent);
   const desk = useWatch((s) => s.desk);
   const view = useWatch((s) => s.view);
+  // A document is open in the dock: the map steps back at board width.
+  const fileOpen =
+    desk !== "queue" && desk !== "promises" && (view.kind === "return" || dossierEventId !== null);
 
   // The field briefing opens itself once, on the first load. Closing it files
   // the fact, so a reload does not repeat it.
@@ -314,7 +317,7 @@ function AppShell() {
         bar={<PeriodHead />}
         field={
           <>
-            <SituationField />
+            <SituationField fileOpen={fileOpen} />
             <PinStrip />
           </>
         }
@@ -325,7 +328,7 @@ function AppShell() {
             <QueueColumn />
           ) : desk === "promises" ? (
             <PromiseLedger />
-          ) : view.kind === "return" || dossierEventId !== null ? (
+          ) : fileOpen ? (
             <FileSheet />
           ) : (
             <>
