@@ -120,7 +120,7 @@ Started: 2026-12-19
 The parked table above is answered. The implementation lands one gated commit per concept; each
 adopted row below is marked as it lands.
 **Adopt the lab variant:** watch-floor shell (map hero only when no file is open, board width) ·
-map lens board (one lens: cases / trust / orders, plus layer toggles) · verdict scorecard (2x2 grades
+map lens board (one lens: cases / trust / orders, plus layer toggles) **Landed.** · verdict scorecard (2x2 grades
 with a vs-last-run delta) **Landed.** · archive margin notes (a note per entry, persisted) **Landed.** · briefing tabs (tabs
 for re-open, the wall for the first read) · Dark Zone inset (the cordon, gate and books on the plate) ·
 SHD chart (hand-drawn frame, capacity line, event pin) · phone thumb sheet (orders in a bottom sheet

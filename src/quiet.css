@@ -114,11 +114,27 @@
   cursor: pointer;
   transition: fill 160ms var(--op-ease), stroke 160ms var(--op-ease);
 }
+/* The lens ramp: a borough's shade is its share of the lens's worst value.
+   Warm white, never the accent: orange stays the one selection. */
+.q-boro[data-load="1"] { fill: color-mix(in srgb, var(--foreground) 6%, transparent); }
+.q-boro[data-load="2"] { fill: color-mix(in srgb, var(--foreground) 12%, transparent); }
+.q-boro[data-load="3"] { fill: color-mix(in srgb, var(--foreground) 22%, transparent); }
 .q-boro:hover { fill: color-mix(in srgb, var(--foreground) 8%, transparent); }
 .q-boro:focus-visible { outline: 1px solid var(--op-amber); outline-offset: 1px; }
 .q-boro.on { fill: color-mix(in srgb, var(--op-amber) 16%, transparent); stroke: var(--op-amber); }
 .q-dot { fill: var(--op-amber); stroke: none; pointer-events: none; }
 .q-pin-dot { fill: var(--op-amber); stroke: none; pointer-events: none; opacity: 0.85; }
+.q-promise-ring { fill: none; stroke: var(--op-amber); stroke-width: 1.4; pointer-events: none; opacity: 0.75; }
+.q-zone { fill: none; stroke: var(--op-amber); stroke-width: 1.6; stroke-dasharray: 5 4; pointer-events: none; }
+.q-zone-label { fill: var(--op-amber); font-family: var(--font-data); font-size: 26px; letter-spacing: 0.12em; pointer-events: none; }
+.q-lens-row { display: flex; min-width: 0; grid-column: 1 / -1; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 0; border: 0; padding: 0; font-family: var(--font-data); font-size: calc(12px * var(--text-scale, 1)); text-transform: uppercase; }
+.q-lens-word { padding: 0; color: var(--op-muted); letter-spacing: 0.12em; }
+.q-lens { min-height: 24px; border: 0; background: none; padding: 0; color: var(--op-muted); font: inherit; letter-spacing: 0.08em; text-transform: inherit; cursor: pointer; }
+.q-lens:hover { color: var(--op-ink); }
+.q-lens:focus-visible { outline: 1px solid var(--op-amber); outline-offset: 2px; }
+.q-lens[aria-pressed="true"] { color: var(--op-amber); }
+.q-lens[aria-pressed="true"]::before { content: "[ "; }
+.q-lens[aria-pressed="true"]::after { content: " ]"; }
 .q-boros {
   grid-column: 1 / -1;
   margin: 0;
@@ -397,7 +413,8 @@
 /* A short board folds the six instruments to the condition line, as the
    phone width does, so the map keeps real height instead of collapsing. */
 @media (min-width: 861px) and (max-height: 620px) {
-  .q-doc > .q-field .q-instruments { display: none; }
+  .q-doc > .q-field .q-instruments,
+  .q-doc > .q-field .q-lens-row { display: none; }
 }
 
 /* Touch sizing at phone width: the controls keep their text look, but their
@@ -511,6 +528,7 @@
      borough keys fold away, leaving the reading line and the desk lines. */
   .q-desk:has([data-testid="event-hero"]) .q-map,
   .q-desk:has([data-testid="event-hero"]) .q-boro-keys,
+  .q-desk:has([data-testid="event-hero"]) .q-lens-row,
   .q-desk:has([data-testid="event-hero"]) .q-pins,
   .q-desk:has([data-testid="event-hero"]) .q-wire-slot,
   .q-desk:has([data-testid="event-hero"]) [data-readout="status"],

@@ -1,7 +1,8 @@
 import { render } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach } from "vitest";
+import { beforeEach, expect, it } from "vitest";
 import { BoroughPlate } from "@/components/period/BoroughPlate";
+import { EMPTY_THREADS } from "@/lib/threads";
 import { PRESETS } from "@/sim/presets";
 import type { EventRecord } from "@/sim/types";
 import { useSandbox } from "@/store/sandbox";
@@ -53,4 +54,63 @@ it("selects the patch of a borough without a pin", async () => {
   await userEvent.click(getByRole("button", { name: /Manhattan patch/ }));
   expect(useSandbox.getState().selectedPatch).toBe("US-NY-NYC-MN");
   expect(useSandbox.getState().dossierEvent).toBeNull();
+});
+
+it("switches the lens: trust is city-wide, so no borough is worst", async () => {
+  const { getByRole, container } = render(<BoroughPlate />);
+  expect(document.querySelector(".q-dot")).not.toBeNull();
+  await userEvent.click(getByRole("button", { name: "TRUST" }));
+  expect(getByRole("button", { name: "TRUST" })).toHaveAttribute("aria-pressed", "true");
+  expect(container.querySelector(".q-boros")?.textContent).toContain("TRUST · NEW YORK CITY");
+  expect(container.querySelector(".q-boros")?.textContent).toContain("CITY-WIDE");
+  expect(document.querySelector(".q-dot")).toBeNull();
+});
+
+it("counts the open decision files in the orders lens", async () => {
+  useSandbox.setState({
+    events: [
+      { ...record("order", "US-NY-NYC-MN"), actions: ["surge-beds"] },
+      record("read", "US-NY-NYC-BK"),
+    ],
+    resolutions: [],
+  });
+  const { getByRole, container } = render(<BoroughPlate />);
+  await userEvent.click(getByRole("button", { name: "ORDERS" }));
+  expect(container.querySelector(".q-boros")?.textContent).toContain("MN 1");
+  expect(container.querySelector(".q-boros")?.textContent).toContain("BK 0");
+});
+
+it("switches the mark layers on and off", async () => {
+  const { getByRole, queryByLabelText } = render(
+    <BoroughPlate pinCounts={new Map([["US-NY-NYC-MN", 2]])} />,
+  );
+  expect(queryByLabelText("Manhattan, 2 pins")).not.toBeNull();
+  await userEvent.click(getByRole("button", { name: "FILED PINS" }));
+  expect(queryByLabelText("Manhattan, 2 pins")).toBeNull();
+  await userEvent.click(getByRole("button", { name: "FILED PINS" }));
+  expect(queryByLabelText("Manhattan, 2 pins")).not.toBeNull();
+});
+
+it("draws promised returns only when the promises layer is on", async () => {
+  useSandbox.setState({
+    threads: {
+      ...EMPTY_THREADS,
+      scheduled: [
+        {
+          id: "return-1",
+          dueDay: 9,
+          flagId: "masks-mandated",
+          title: "LEAK CANARY RETURN",
+          body: "",
+          severity: "info",
+          level: 2,
+          patch: "US-NY-NYC-BK",
+        },
+      ],
+    },
+  });
+  const { getByRole, queryByLabelText } = render(<BoroughPlate />);
+  expect(queryByLabelText("Brooklyn, 1 promise")).toBeNull();
+  await userEvent.click(getByRole("button", { name: "PROMISES" }));
+  expect(queryByLabelText("Brooklyn, 1 promise")).not.toBeNull();
 });
