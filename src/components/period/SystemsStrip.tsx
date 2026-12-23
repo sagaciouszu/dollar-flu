@@ -1,5 +1,4 @@
-import { UTILITY_SYSTEMS } from "@/sim/utilities";
-import { useSystems } from "./useSystems";
+import { STRIP_CELL_IDS, useSystems } from "./useSystems";
 
 /**
  * The systems line: the utility ladder, civil order, cash and (once the cordon
@@ -8,11 +7,7 @@ import { useSystems } from "./useSystems";
  */
 export function SystemsStrip() {
   const { cells } = useSystems();
-  const utility = new Set<string>(UTILITY_SYSTEMS);
-  const shown = cells.filter(
-    (cell) =>
-      utility.has(cell.id) || cell.id === "civil" || cell.id === "cash" || cell.id === "dark-zone",
-  );
+  const shown = cells.filter((cell) => STRIP_CELL_IDS.has(cell.id));
   const rank = { order: 0, watch: 1, ok: 2 } as const;
   const groups = new Map<string, { state: "order" | "watch" | "ok"; names: string[] }>();
   for (const cell of shown) {

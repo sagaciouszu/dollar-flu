@@ -1,6 +1,21 @@
 import { expect, it } from "vitest";
-import { darkZoneCellValue, utilityCellValue } from "@/components/period/useSystems";
-import { initialUtilities, utilitiesReading } from "@/sim/utilities";
+import {
+  darkZoneCellValue,
+  STRIP_CELL_IDS,
+  utilityCellValue,
+} from "@/components/period/useSystems";
+import { initialUtilities, UTILITY_SYSTEMS, utilitiesReading } from "@/sim/utilities";
+
+it("prints command integrity in the strip and keeps the instrument-line numbers out", () => {
+  // Command integrity is computed for the strip and has no other surface.
+  expect(STRIP_CELL_IDS.has("command")).toBe(true);
+  for (const id of UTILITY_SYSTEMS) expect(STRIP_CELL_IDS.has(id), id).toBe(true);
+  for (const id of ["civil", "cash", "dark-zone"]) expect(STRIP_CELL_IDS.has(id), id).toBe(true);
+  // These are on the instrument line and must not be repeated.
+  for (const id of ["transmission", "wards", "gov", "pub", "strain"]) {
+    expect(STRIP_CELL_IDS.has(id), id).toBe(false);
+  }
+});
 
 it("names the cause only when a utility is not nominal", () => {
   const fresh = utilitiesReading(initialUtilities());

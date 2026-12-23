@@ -5,6 +5,20 @@ import { useDarkZone, useUtilities } from "@/store/sandbox";
 
 export type SysState = "order" | "watch" | "ok";
 
+/**
+ * The cells the systems strip prints: the utility ladder, civil order, cash,
+ * command integrity and (once the cordon stands) the Dark Zone's books. The
+ * outbreak numbers are on the instrument line, so they are not repeated here;
+ * command integrity has no other surface and must stay.
+ */
+export const STRIP_CELL_IDS: ReadonlySet<string> = new Set([
+  ...UTILITY_SYSTEMS,
+  "civil",
+  "cash",
+  "command",
+  "dark-zone",
+]);
+
 export interface SystemCell {
   id: string;
   roundel: string;
