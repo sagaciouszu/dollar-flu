@@ -13,7 +13,7 @@ import { SystemsStrip } from "./SystemsStrip";
  * one reading line - condition, next horizon, systems. It is the only place
  * the outbreak numbers are printed.
  */
-export function SituationField() {
+export function SituationField({ fileOpen = false }: { fileOpen?: boolean }) {
   const day = useSandbox((s) => s.day);
   const config = useSandbox((s) => s.config);
   const scheduled = useSandbox((s) => s.threads.scheduled);
@@ -23,7 +23,7 @@ export function SituationField() {
   const next = nextHorizon({ day, interventions: config.interventions, scheduled, condition });
   const pins = mapPins(events);
   return (
-    <section className="q-field" aria-label="Situation">
+    <section className="q-field" data-file={fileOpen ? "open" : "closed"} aria-label="Situation">
       <BoroughPlate pinCounts={pinsByPatch(pins)} pinKeys={newestPinByPatch(pins)} />
       <div className="q-field-main">
         <InstrumentWall />

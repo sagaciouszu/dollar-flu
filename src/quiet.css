@@ -392,6 +392,12 @@
   .q-doc > .q-field { display: flex; grid-area: field; min-height: 0; flex-direction: column; align-items: stretch; gap: 10px; }
   .q-doc > .q-field .q-map { width: 100%; min-height: 0; flex: 1; }
   .q-doc > .q-field .q-map-svg { width: 100%; height: 100%; }
+  /* With a file open the document leads: the map steps back to a stamp and
+     returns as the hero when the file closes. */
+  .q-doc > .q-field[data-file="open"] { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 10px clamp(14px, 2.4vw, 26px); }
+  .q-doc > .q-field[data-file="open"] .q-map { grid-column: 1; grid-row: 1; width: clamp(64px, 8vw, 110px); }
+  .q-doc > .q-field[data-file="open"] .q-field-main { grid-column: 2; grid-row: 1; }
+  .q-doc > .q-field[data-file="open"] .q-boros { grid-column: 1 / -1; }
   .q-doc > .q-pins { grid-area: pins; max-height: 26vh; overflow-y: auto; }
   .q-doc > .q-lines { grid-area: lines; }
   .q-doc > .q-wire-slot { grid-area: wire; }
