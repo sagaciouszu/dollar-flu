@@ -223,9 +223,6 @@ const row = (m: Metrics): string =>
     `trust ${pct(m.trustEnd)}`,
     `strain ${m.strainEnd.toFixed(1)}`,
     `unrest ${m.unrest.toFixed(2)}`,
-    `cash ${m.cash.toFixed(2)}`,
-    `cashPeak ${m.cashPeak.toFixed(2)}`,
-    `cashMean ${m.cashMean.toFixed(2)}`,
   ].join("  ");
 
 const scope = process.env.SWEEP_SCOPE ?? "all";
