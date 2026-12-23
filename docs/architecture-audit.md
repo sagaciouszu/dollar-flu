@@ -76,7 +76,7 @@ Core simulation logic. All files verified imported and used.
 
 ## TESTS
 
-129 test files, 1037 tests total. All green.
+134 test files, 1061 tests total. All green (2026-12-23; Playwright 33, bundle 629.0 kB gzip of the 660 budget).
 
 ---
 

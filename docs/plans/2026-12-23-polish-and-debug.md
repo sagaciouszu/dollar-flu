@@ -77,30 +77,30 @@ Dark Zone budget, and the six digest cards on the design-iteration page.
 Priority is player value first, then rot, then blocked work. "Polish" is what the player sees
 and feels; "debug" is what is wrong or rotting.
 
-| #   | Batch                                                             | Kind   | Status         | Why here                                                         |
-| --- | ----------------------------------------------------------------- | ------ | -------------- | ---------------------------------------------------------------- |
-| B01 | Repair `scripts/decision-sweep.ts` after the cash removal         | debug  | done - 126268e | Small rot, running it proves the fix                             |
-| B02 | The plate's marks mean one thing each                             | polish | done - d9e8868 | Brief 5.5; fixes a real colour collision and a click trap        |
-| B03 | The map legend names every mark on the plate                      | polish | done - ec20a29 | Brief 13.8; MapInstrument is built but unused                    |
-| B04 | Watch-floor shell: map hero only while no file is open            | polish | done - a751e32 | Adopted concept, smallest port, clears the shell for later ports |
-| B05 | Briefing tabs: the wall first read, tabs on re-open               | polish | done - 2f1fc89 | First screen every player meets                                  |
-| B06 | Verdict scorecard: 2x2 grades with the last-run delta             | polish | ready          | End of every run                                                 |
-| B07 | Phone thumb sheet: orders in a bottom sheet                       | polish | ready          | Phone is a first-class width                                     |
-| B08 | Map lens board (one lens + layer toggles)                         | polish | ready          | The main surface; the five-group legend depends on it            |
-| B09 | Dark Zone inset (cordon, gate, books)                             | polish | ready          | Content depth on the plate                                       |
-| B10 | SHD chart instrument (hand-ruled frame, capacity line, event pin) | polish | ready          | Verdict/curve legibility                                         |
-| B11 | Archive margin notes (persisted per entry)                        | polish | ready          | Depth for the lore readers                                       |
-| B12 | Docs ledger refresh (test and bundle counts)                      | debug  | ready          | The audit ledger's current numbers are stale                     |
-| B13 | Event coverage census in this repo                                | debug  | partly BLOCKED | 279 events here; the trust-recovery ones wait on the trust card  |
-| B14 | Flaky-test watch (repeat the suite, record any flake)             | debug  | ready          | The 60s timeout lesson; no flake is known today                  |
-| B20 | Ending reachability (PROTECTED / CONTAINED)                       | debug  | BLOCKED        | Needs the trust-recovery card                                    |
-| B21 | Guard line balance                                                | debug  | BLOCKED        | Needs Guard deployment severity (and trust recovery)             |
-| B22 | Strain threshold pass                                             | debug  | BLOCKED        | Needs the strain card                                            |
-| B23 | Sealed chapter names                                              | polish | BLOCKED        | Needs the sealed-names card                                      |
-| B24 | Share-code day cap                                                | debug  | BLOCKED        | Needs the share-code card                                        |
-| B25 | Wire ticker / hour rail                                           | polish | BLOCKED        | Parked concept row                                               |
-| B26 | Archive shelf                                                     | polish | BLOCKED        | Parked concept row                                               |
-| B27 | Architecture deepening candidate                                  | debug  | BLOCKED        | You pick one of the 16 below                                     |
+| #   | Batch                                                             | Kind   | Status             | Why here                                                         |
+| --- | ----------------------------------------------------------------- | ------ | ------------------ | ---------------------------------------------------------------- |
+| B01 | Repair `scripts/decision-sweep.ts` after the cash removal         | debug  | done - 126268e     | Small rot, running it proves the fix                             |
+| B02 | The plate's marks mean one thing each                             | polish | done - d9e8868     | Brief 5.5; fixes a real colour collision and a click trap        |
+| B03 | The map legend names every mark on the plate                      | polish | done - ec20a29     | Brief 13.8; MapInstrument is built but unused                    |
+| B04 | Watch-floor shell: map hero only while no file is open            | polish | done - a751e32     | Adopted concept, smallest port, clears the shell for later ports |
+| B05 | Briefing tabs: the wall first read, tabs on re-open               | polish | done - 2f1fc89     | First screen every player meets                                  |
+| B06 | Verdict scorecard: 2x2 grades with the last-run delta             | polish | done - 4477c1f     | End of every run                                                 |
+| B07 | Phone thumb sheet: orders in a bottom sheet                       | polish | done - b1a8d94     | Phone is a first-class width                                     |
+| B08 | Map lens board (one lens + layer toggles)                         | polish | done - 1f19fc1     | The main surface; the five-group legend depends on it            |
+| B09 | Dark Zone cordon + legend (gate and books deferred)               | polish | done - 1e4d84c     | Content depth on the plate                                       |
+| B10 | SHD chart instrument (hand-ruled frame, capacity line, event pin) | polish | done - 0041a89     | Verdict/curve legibility                                         |
+| B11 | Archive margin notes (persisted per entry)                        | polish | done - 60438f3     | Depth for the lore readers                                       |
+| B12 | Docs ledger refresh (test and bundle counts)                      | debug  | done - this commit | The audit ledger's current numbers are stale                     |
+| B13 | Event coverage census in this repo                                | debug  | baseline - 82f33cc | 279 events here; 42 unobserved, 4 provably trust-gated           |
+| B14 | Flaky-test watch (repeat the suite, record any flake)             | debug  | done - no flakes   | The 60s timeout lesson; no flake is known today                  |
+| B20 | Ending reachability (PROTECTED / CONTAINED)                       | debug  | BLOCKED            | Needs the trust-recovery card                                    |
+| B21 | Guard line balance                                                | debug  | BLOCKED            | Needs Guard deployment severity (and trust recovery)             |
+| B22 | Strain threshold pass                                             | debug  | BLOCKED            | Needs the strain card                                            |
+| B23 | Sealed chapter names                                              | polish | BLOCKED            | Needs the sealed-names card                                      |
+| B24 | Share-code day cap                                                | debug  | BLOCKED            | Needs the share-code card                                        |
+| B25 | Wire ticker / hour rail                                           | polish | BLOCKED            | Parked concept row                                               |
+| B26 | Archive shelf                                                     | polish | BLOCKED            | Parked concept row                                               |
+| B27 | Architecture deepening candidate                                  | debug  | BLOCKED            | You pick one of the 16 below                                     |
 
 ## Ready batches
 
@@ -271,13 +271,22 @@ the plate, but the candidate is the wider seam and still awaits your pick.
 
 ## Ledger
 
-| Batch | Commit  | Gate evidence                                                                                                             |
-| ----- | ------- | ------------------------------------------------------------------------------------------------------------------------- |
-| B01   | 126268e | vitest 130 files / 1036 passed; Playwright 33 passed; tsc clean; biome 0 errors; build green; bundle 626.0 kB gzip of 660 |
-| B02   | d9e8868 | vitest 1037 passed; Playwright 33 passed; tsc clean; biome 0 errors; build green; bundle 626.1 kB gzip                    |
-| B03   | ec20a29 | vitest 1038 passed; Playwright 33 passed; tsc clean; biome 0 errors; build green; bundle 626.4 kB gzip                    |
-| B04   | a751e32 | vitest 131 files / 1039 passed; Playwright 33 passed; tsc clean; biome 0 errors; build green; bundle 626.5 kB gzip        |
-| B05   | 2f1fc89 | vitest 1041 passed; Playwright 33 passed; tsc clean; biome 0 errors; build green; bundle 626.7 kB gzip                    |
+| Batch | Commit                | Gate evidence                                                                                                                   |
+| ----- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| B01   | 126268e               | vitest 130 files / 1036 passed; Playwright 33 passed; tsc clean; biome 0 errors; build green; bundle 626.0 kB gzip of 660       |
+| B02   | d9e8868               | vitest 1037 passed; Playwright 33 passed; tsc clean; biome 0 errors; build green; bundle 626.1 kB gzip                          |
+| B03   | ec20a29               | vitest 1038 passed; Playwright 33 passed; tsc clean; biome 0 errors; build green; bundle 626.4 kB gzip                          |
+| B04   | a751e32               | vitest 131 files / 1039 passed; Playwright 33 passed; tsc clean; biome 0 errors; build green; bundle 626.5 kB gzip              |
+| B05   | 2f1fc89               | vitest 1041 passed; Playwright 33 passed; tsc clean; biome 0 errors; build green; bundle 626.7 kB gzip                          |
+| B06   | 4477c1f               | vitest 132 files / 1049 passed; Playwright 33; tsc clean; biome 0 errors; build green; bundle 627.3 kB gzip                     |
+| B07   | b1a8d94               | vitest 1050 passed; Playwright 33; tsc clean; biome 0 errors; build green; bundle 627.9 kB gzip                                 |
+| B08   | 1f19fc1               | vitest 1054 passed; Playwright 33; tsc clean; biome 0 errors; build green; bundle 628.5 kB gzip                                 |
+| B09   | 1e4d84c               | vitest 1055 passed; Playwright 33; tsc clean; biome 0 errors; build green; bundle 628.7 kB gzip                                 |
+| B10   | 0041a89               | vitest 133 files / 1057 passed; Playwright 33; tsc clean; biome 0 errors; build green; bundle 628.5 kB gzip                     |
+| B11   | 60438f3               | vitest 134 files / 1061 passed; Playwright 33; tsc clean; biome 0 errors; build green; bundle 629.0 kB gzip                     |
+| B12   | this commit           | docs only; the gate below is the final-tree run                                                                                 |
+| B13   | 82f33cc               | report script only (not in the gate): 3 policies x 3 seeds -> 237 of 279 events observed, 42 unobserved, 4 provably trust-gated |
+| B14   | no commit (no change) | 3 unit runs: 1061 passed each; 2 Playwright runs: 33 passed each; no flakes                                                     |
 
 Gate notes:
 
