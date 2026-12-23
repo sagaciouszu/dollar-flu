@@ -1,10 +1,13 @@
-import { BracketButton, Keycap, TerminalDialog } from "@/components/shd/kit";
+import { useState } from "react";
+import { BracketButton, Keycap, TabStrip, TerminalDialog } from "@/components/shd/kit";
 import { GOAL_BRIEFS } from "@/lib/goals";
-import { saveBriefingSeen } from "@/lib/settings";
+import { loadBriefingSeen, saveBriefingSeen } from "@/lib/settings";
 import { useSandbox } from "@/store/sandbox";
 
 interface Section {
   title: string;
+  /** The short tab label a re-opened briefing shows instead of the wall. */
+  tab: string;
   body?: string;
   items?: { label: string; text: string }[];
 }
@@ -12,10 +15,12 @@ interface Section {
 const SECTIONS: Section[] = [
   {
     title: "Your post",
+    tab: "POST",
     body: "You're the analyst on the outbreak desk. You don't treat anyone and you don't drive anything. You read what the day sends, and you tell the agency what to do next. They'll give you a brick and a beacon. I've always liked the beacon. It makes the dark feel chosen. Try not to fall in love with it.",
   },
   {
     title: "The work",
+    tab: "WORK",
     items: [
       {
         label: "Read",
@@ -41,6 +46,7 @@ const SECTIONS: Section[] = [
   },
   {
     title: "The three pressures",
+    tab: "PRESSURES",
     items: [
       {
         label: "Beds",
@@ -58,18 +64,22 @@ const SECTIONS: Section[] = [
   },
   {
     title: "The money",
+    tab: "MONEY",
     body: "Money started it, and money stays a seed: a fixed banknote route that tracks the outbreak where it already is. It isn't a gauge - it doesn't climb with deaths, distrust or strain. Close the banks or back the deposits and you buy calm through the queues and the belief, not through the route. The economy was never a separate crisis.",
   },
   {
     title: "Your objectives",
+    tab: "OBJECTIVES",
     items: GOAL_BRIEFS.map((goal) => ({ label: goal.label, text: goal.text })),
   },
   {
     title: "The clock",
+    tab: "CLOCK",
     body: "A day passes for every order or hold. While a decision is open, Space moves the day on. With none open, Space stops the clock, and the same key starts it again. Jump skips to the next horizon when nothing is close. I won't pretend the opening is fast. It isn't. Use it.",
   },
   {
     title: "The shift ends",
+    tab: "ENDS",
     items: [
       { label: "Contained", text: "Fourteen clear days in a row." },
       { label: "Protected", text: "Enough people immune to stop it." },
@@ -82,14 +92,38 @@ const SECTIONS: Section[] = [
   },
   {
     title: "What stays",
+    tab: "STAYS",
     body: "Decisions can't be undone. Measures can be lifted, at the price of what they were protecting. Some orders can never be lifted. The Dark Zone seals the heart of the city for the rest of the run. Every order you give is in the log and in the verdict, and R rewinds a finished run to day zero. History gets filed by whoever survives it. File it straight.",
   },
 ];
+
+/** One briefing section, shared by the first-read wall and the re-open tabs. */
+function SectionBody({ section }: { section: Section }) {
+  return (
+    <section className="flex flex-col gap-1.5">
+      <h3 className="hud-meta text-foreground">{section.title}</h3>
+      {section.body && <p className="text-sm text-muted-foreground">{section.body}</p>}
+      {section.items && (
+        <dl className="grid grid-cols-[5.5rem_1fr] items-baseline gap-x-3 gap-y-1">
+          {section.items.map((item) => (
+            <div key={item.label} className="contents text-sm">
+              <dt className="hud-meta text-foreground">{item.label}</dt>
+              <dd className="text-muted-foreground">{item.text}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </section>
+  );
+}
 
 /** The field briefing: what this post is, what the player controls and what ends a run. */
 export function BriefingDialog() {
   const open = useSandbox((s) => s.briefingOpen);
   const close = useSandbox((s) => s.closeBriefing);
+  // The first read is the whole wall; a re-open is a lookup, so it gets tabs.
+  const reopen = open && loadBriefingSeen();
+  const [tab, setTab] = useState(SECTIONS[0].title);
   const dismiss = (): void => {
     saveBriefingSeen();
     close();
@@ -111,24 +145,30 @@ export function BriefingDialog() {
         </>
       }
     >
-      <div className="flex flex-col gap-4">
-        {SECTIONS.map((section) => (
-          <section key={section.title} className="flex flex-col gap-1.5">
-            <h3 className="hud-meta text-foreground">{section.title}</h3>
-            {section.body && <p className="text-sm text-muted-foreground">{section.body}</p>}
-            {section.items && (
-              <dl className="grid grid-cols-[5.5rem_1fr] items-baseline gap-x-3 gap-y-1">
-                {section.items.map((item) => (
-                  <div key={item.label} className="contents text-sm">
-                    <dt className="hud-meta text-foreground">{item.label}</dt>
-                    <dd className="text-muted-foreground">{item.text}</dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-          </section>
-        ))}
-      </div>
+      {reopen ? (
+        <TabStrip
+          tabs={SECTIONS.map((section) => ({ id: section.title, label: section.tab }))}
+          value={tab}
+          onValueChange={setTab}
+          trailing={
+            <span className="hud-meta hud-meta-sub">
+              {SECTIONS.findIndex((section) => section.title === tab) + 1} OF {SECTIONS.length}
+            </span>
+          }
+        >
+          <div className="pt-3">
+            {SECTIONS.filter((section) => section.title === tab).map((section) => (
+              <SectionBody key={section.title} section={section} />
+            ))}
+          </div>
+        </TabStrip>
+      ) : (
+        <div className="flex flex-col gap-4">
+          {SECTIONS.map((section) => (
+            <SectionBody key={section.title} section={section} />
+          ))}
+        </div>
+      )}
     </TerminalDialog>
   );
 }
