@@ -40,7 +40,7 @@ const SECTIONS: Section[] = [
     ],
   },
   {
-    title: "The four pressures",
+    title: "The three pressures",
     items: [
       {
         label: "Beds",
@@ -54,11 +54,11 @@ const SECTIONS: Section[] = [
         label: "Strain",
         text: "Restrictions breed resistance. Enforcement feeds it, reassurance eases it. The street keeps a ledger even when we don't.",
       },
-      {
-        label: "Cash",
-        text: "Money brought it in, and a growing outbreak spoils it. A bank holiday or a guarantee buys calm. The economy was never a separate crisis.",
-      },
     ],
+  },
+  {
+    title: "The money",
+    body: "Money started it, and money stays a seed: a fixed banknote route that tracks the outbreak where it already is. It isn't a gauge - it doesn't climb with deaths, distrust or strain. Close the banks or back the deposits and you buy calm through the queues and the belief, not through the route. The economy was never a separate crisis.",
   },
   {
     title: "Your objectives",

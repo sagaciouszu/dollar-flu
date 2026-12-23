@@ -147,4 +147,17 @@ describe("cash route in the engine", () => {
     };
     expect(infected(calm)).toBe(infected(pressured));
   });
+
+  it("gives the fomite term no way to read deaths", () => {
+    // Deaths cannot reach the fomite term: stepPatch's context carries no
+    // deaths input. If one is ever added, this pin stops compiling.
+    type FomiteCtx = NonNullable<Parameters<typeof stepPatch>[2]>;
+    const noDeaths: Extract<
+      keyof FomiteCtx,
+      "deaths" | "usDeaths" | "cashPressureFactor"
+    > extends never
+      ? true
+      : false = true;
+    expect(noDeaths).toBe(true);
+  });
 });
