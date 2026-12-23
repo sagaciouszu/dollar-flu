@@ -131,9 +131,10 @@ consumes; "Writes" is what it changes. A system's state is stored unless marked 
   offered (11 orders) reaches contamination 100 and is lost on day 53; the stable event and the half
   strain discount never fire. The daily rise from Manhattan active cases outruns the order budget.
 - **Command integrity in the strip:** useSystems computes the command cell; SystemsStrip filters it out.
-  It is the only readout that is computed and displayed nowhere.
+  It is the only readout that is computed and displayed nowhere. Fixed in 25cda48.
 - **The Guard chain above a recall:** after a recall from the federal rung the mandate re-fires, but
   guard-contract (and renewal / lmb) stay consumed, so re-escalating dead-ends one rung up.
+  Fixed in 28e6c4c.
 - **Workplace closure as an order:** see the dead lever above.
 
 ### Responsive-only pairs (systems that react to each other but are not drivable)
