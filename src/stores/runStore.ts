@@ -39,9 +39,8 @@ import { surgedCapacityPer100k, surgeOf } from "@/sim/capacity";
 import { directiveById, directiveCost } from "@/sim/directives";
 import { OutbreakEngine } from "@/sim/engine";
 import { History } from "@/sim/history";
-import { activeKinds, HORIZON_DAYS } from "@/sim/interventions";
+import { HORIZON_DAYS } from "@/sim/interventions";
 import { type Cast, createCast } from "@/sim/model/cast";
-import { cashPressure, cashRelieved } from "@/sim/money";
 import { PRESETS, type PresetId } from "@/sim/presets";
 import { resolveTrust, type TrustTarget } from "@/sim/resources";
 import { HOLD_STRAIN_COST, HOLD_TRUST_COST } from "@/sim/severity";
@@ -404,12 +403,6 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         trustGovernment,
         trustPublicHealth: resolveTrust(config, "medical"),
         strain,
-        cash: cashPressure({
-          usDeaths: snapshot?.aggregates.get("US")?.d ?? deaths,
-          trust: trustGovernment,
-          strain,
-          relieved: cashRelieved(activeKinds(config, day)),
-        }),
         deaths,
         deathsYesterday: before?.deaths ?? 0,
         loadYesterday: before && before.capacity > 0 ? before.hospitalized / before.capacity : null,
@@ -540,9 +533,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         condition.id !== conditionBefore.id &&
         condition.id !== "imminent" &&
         condition.id !== "collapsed";
-      const intro = rungChanged
-        ? null
-        : firstIntro({ strain: input.strain, cash: input.cash }, get().introduced);
+      const intro = rungChanged ? null : firstIntro({ strain: input.strain }, get().introduced);
       const active = activeOf(worldAfter);
       const freshArrivals = [...arrived, ...followUps].sort(
         (a, b) => a.day - b.day || hourOf(a) - hourOf(b),

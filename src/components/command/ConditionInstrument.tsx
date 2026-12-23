@@ -3,7 +3,6 @@ import { type ConditionState, conditionOf } from "@/lib/condition";
 import { kpis } from "@/lib/series";
 import { cn } from "@/lib/utils";
 import { activeKinds } from "@/sim/interventions";
-import { type CashPressure, cashPressure, cashRelieved } from "@/sim/money";
 import { resolveTrust } from "@/sim/resources";
 import { useCapacityPer100k, useSandbox } from "@/store/sandbox";
 
@@ -20,7 +19,6 @@ export interface SituationReadout {
   trustGovernment: number;
   trustPublicHealth: number;
   strain: number;
-  cash: CashPressure;
   /** Hospital load for the last two weeks, oldest first. */
   loadSeries: number[];
   /** Active cases as a share of the world population. */
@@ -34,13 +32,11 @@ export interface SituationReadout {
   deathsYesterday: number;
   /** Hospital load yesterday, null on the first day. */
   loadYesterday: number | null;
-  /** US deaths, the cash pressure's own input. */
-  usDeaths: number;
 }
 
 /**
- * One store-derived read of the situation: the same world load, split trust,
- * strain and cash regime that feed the condition ladder. Pure projection of
+ * One store-derived read of the situation: the same world load, split trust
+ * and strain that feed the condition ladder. Pure projection of
  * the observed run - it never advances or clones the engine.
  */
 export function useSituationReadout(): SituationReadout {
@@ -75,18 +71,11 @@ export function useSituationReadout(): SituationReadout {
   const trustGovernment = resolveTrust(config, "contact");
   const trustPublicHealth = resolveTrust(config, "medical");
   const strain = config.strain ?? 0;
-  const cash = cashPressure({
-    usDeaths: snapshot?.aggregates.get("US")?.d ?? deaths,
-    trust: trustGovernment,
-    strain,
-    relieved: cashRelieved(activeKinds(config, day)),
-  });
   const condition = conditionOf({
     hospitalLoad,
     trustGovernment,
     trustPublicHealth,
     strain,
-    cash,
     deaths,
     deathsYesterday,
     loadYesterday,
@@ -99,7 +88,6 @@ export function useSituationReadout(): SituationReadout {
     loadSeries.push(frameKpis.capacity > 0 ? frameKpis.hospitalized / frameKpis.capacity : 0);
   }
   const activeShare = current ? current.active / Math.max(1, current.population) : 0;
-  const usDeaths = snapshot?.aggregates.get("US")?.d ?? deaths;
   const militarized = activeKinds(config, day).includes("guardDeployment");
   const loadTrend: LoadTrend =
     loadYesterday === null
@@ -118,7 +106,6 @@ export function useSituationReadout(): SituationReadout {
     trustGovernment,
     trustPublicHealth,
     strain,
-    cash,
     loadSeries,
     activeShare,
     militarized,
@@ -126,7 +113,6 @@ export function useSituationReadout(): SituationReadout {
     deaths,
     deathsYesterday,
     loadYesterday,
-    usDeaths,
   };
 }
 

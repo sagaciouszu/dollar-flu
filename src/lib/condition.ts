@@ -1,5 +1,4 @@
 import type { Tone } from "@/components/shd/kit";
-import type { CashPressure } from "@/sim/money";
 
 /**
  * The condition ladder: one UI-derived read of how close the run is to
@@ -13,7 +12,6 @@ export interface ConditionInput {
   trustGovernment: number;
   trustPublicHealth: number;
   strain: number;
-  cash: CashPressure;
   deaths: number;
   deathsYesterday: number;
   loadYesterday: number | null;
@@ -49,7 +47,6 @@ export const CONDITION_CAUSES = {
   trustGovernment: "GOVERNMENT CONFIDENCE",
   trustPublicHealth: "PUBLIC-HEALTH CONFIDENCE",
   strain: "SOCIAL STRAIN",
-  cash: "CASH PRESSURE",
 } as const;
 
 export const CONDITION_META: Record<ConditionId, { label: string; glyph: string; tone: Tone }> = {
@@ -141,18 +138,13 @@ function dimensionsOf(input: ConditionInput): Dimension[] {
       // Strain now decays and no series is kept, so it bands without projection.
       days: Number.POSITIVE_INFINITY,
     },
-    {
-      label: CONDITION_CAUSES.cash,
-      level: input.cash === "run" ? 2 : input.cash === "hoarding" ? 1 : 0,
-      days: Number.POSITIVE_INFINITY,
-    },
   ];
 }
 
 /**
  * The dimension that names the cause: the soonest projected crossing for
  * imminent, otherwise the highest current band; ties keep the earlier
- * dimension in capacity -> trust -> strain -> cash order.
+ * dimension in capacity -> trust -> strain order.
  */
 function worstDimension(dimensions: Dimension[], id: ConditionId): Dimension {
   return dimensions.reduce((worst, dimension) => {

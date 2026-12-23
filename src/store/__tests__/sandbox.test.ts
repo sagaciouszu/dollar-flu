@@ -444,7 +444,6 @@ it("recognises a decision that must stop autoplay", () => {
     trustGovernment: 0.6,
     trustPublicHealth: 0.6,
     strain: 0,
-    cash: "normal",
     deaths: 0,
     deathsYesterday: 0,
     loadYesterday: 0.3,

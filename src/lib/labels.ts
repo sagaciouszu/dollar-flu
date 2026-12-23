@@ -29,9 +29,9 @@ export const INTERVENTION_HINTS: Record<InterventionKind, string> = {
   travelIntl: "Limit arrivals from abroad, slowing the seeding of new countries.",
   surge: "Add beds, staff and equipment so hospitals cope for longer.",
   bankHoliday:
-    "Close the banks for 14 days. Withdrawals stop and cash pressure eases; branches and queues carry their own cost. 1933 lasted 9 days, Greece in 2015 about 21.",
+    "Close the banks for 14 days. Withdrawals stop and the queues move to the corner stores; branches and queues carry their own cost. 1933 lasted 9 days, Greece in 2015 about 21.",
   depositGuarantee:
-    "Insure deposits beyond the $250K limit so a run stops. No direct contact effect; it lowers cash pressure.",
+    "Insure deposits beyond the $250K limit so a run stops. No direct contact effect; it steadies trust.",
   reassurance:
     "Speak to the city directly: it restores trust and eases strain, but does nothing about transmission on its own.",
   guardDeployment:

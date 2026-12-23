@@ -4,8 +4,6 @@ import { type ConditionState, conditionOf } from "@/lib/condition";
 import { eventKey } from "@/lib/event-key";
 import { directiveById, directiveCost } from "@/sim/directives";
 import { epiTotal } from "@/sim/disease";
-import { activeKinds } from "@/sim/interventions";
-import { cashPressure, cashRelieved } from "@/sim/money";
 import type { DirectiveId } from "@/sim/types";
 import { useSandbox } from "@/store/sandbox";
 import { useSituationReadout } from "./ConditionInstrument";
@@ -89,18 +87,11 @@ export function useOrderProjection(): OrderProjection {
 
     const world = engine.aggregate("WORLD");
     const rt = rtPreview(orderId, config, day, world, epiTotal(world));
-    const cash = cashPressure({
-      usDeaths: readout.usDeaths,
-      trust: governmentAfter,
-      strain: strainAfter,
-      relieved: cashRelieved(activeKinds(config, day)),
-    });
     const conditionAfter = conditionOf({
       hospitalLoad: readout.hospitalLoad,
       trustGovernment: governmentAfter,
       trustPublicHealth: publicHealthAfter,
       strain: strainAfter,
-      cash,
       deaths: readout.deaths,
       deathsYesterday: readout.deathsYesterday,
       loadYesterday: readout.loadYesterday,

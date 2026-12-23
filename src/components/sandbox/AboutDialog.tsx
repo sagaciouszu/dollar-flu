@@ -65,9 +65,9 @@ function ModelView() {
         icon={<Ban className="size-3.5 text-primary" aria-hidden="true" />}
       >
         <p className="text-muted-foreground">
-          No age structure, no viral mutation, no waning immunity, no macro-economic model beyond
-          cash pressure and bank confidence, no hospital allocation. It is an entertainment-grade
-          model: useful for intuition, not for policy.
+          No age structure, no viral mutation, no waning immunity, no macro-economic model: the
+          banknote route is a fixed seed and the bank orders are narrative. No hospital allocation
+          either. It is an entertainment-grade model: useful for intuition, not for policy.
         </p>
       </Section>
       <Section

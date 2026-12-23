@@ -32,7 +32,7 @@ const INTERRUPT_ROWS: InterruptRow[] = [
   },
   { id: "capacity", label: "Capacity", hint: "Hospitals, beds and load" },
   { id: "trust", label: "Trust", hint: "Confidence and unrest" },
-  { id: "money", label: "Money", hint: "Cash pressure and the banks" },
+  { id: "money", label: "Money", hint: "The banknote seed and the banks" },
   { id: "travel", label: "Travel", hint: "Borders and movement" },
   { id: "lore", label: "Lore", hint: "Archive and colour" },
 ];

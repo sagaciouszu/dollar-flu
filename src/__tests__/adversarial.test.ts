@@ -98,7 +98,6 @@ describe("adversarial: derived models", () => {
       trustGovernment: Number.POSITIVE_INFINITY,
       trustPublicHealth: Number.NaN,
       strain: Number.NEGATIVE_INFINITY,
-      cash: "normal",
       deaths: Number.NaN,
       deathsYesterday: 0,
       loadYesterday: null,

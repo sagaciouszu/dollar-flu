@@ -4,9 +4,7 @@ import { surgedCapacityPer100k, surgeOf } from "@/sim/capacity";
 import { directiveById, directiveCost } from "@/sim/directives";
 import { epiTotal } from "@/sim/disease";
 import type { History } from "@/sim/history";
-import { activeKinds } from "@/sim/interventions";
 import { MEASURES } from "@/sim/model/measures";
-import { cashPressure, cashRelieved } from "@/sim/money";
 import { resolveTrust, type TrustTarget } from "@/sim/resources";
 import type {
   DirectiveId,
@@ -177,12 +175,6 @@ export function runStats(input: RunStatsInput): RunStats {
         trustGovernment,
         trustPublicHealth,
         strain,
-        cash: cashPressure({
-          usDeaths: snapshot.aggregates.get("US")?.d ?? world.d,
-          trust: trustGovernment,
-          strain,
-          relieved: cashRelieved(activeKinds(config, day)),
-        }),
         deaths: world.d,
         deathsYesterday: previous?.d ?? 0,
         loadYesterday: previousLoad,

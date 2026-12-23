@@ -6,7 +6,6 @@ const base = {
   trustGovernment: 0.6,
   trustPublicHealth: 0.6,
   strain: 0,
-  cash: "normal" as const,
   deaths: 0,
   deathsYesterday: 0,
   loadYesterday: 0.4,

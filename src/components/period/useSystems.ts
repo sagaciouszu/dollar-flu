@@ -21,16 +21,8 @@ export interface SystemCell {
  * reading; the outbreak systems come from the situation readout.
  */
 export function useSystems(): { cells: SystemCell[]; isac: string; worst: SystemCell } {
-  const {
-    rt,
-    hospitalLoad,
-    trustGovernment,
-    trustPublicHealth,
-    strain,
-    cash,
-    activeShare,
-    militarized,
-  } = useSituationReadout();
+  const { rt, hospitalLoad, trustGovernment, trustPublicHealth, strain, activeShare, militarized } =
+    useSituationReadout();
   const utilities = useUtilities();
   const unrest = unrestOf({ strain, trustGovernment, activeShare, militarized });
 
@@ -94,15 +86,6 @@ export function useSystems(): { cells: SystemCell[]; isac: string; worst: System
       dots: 4,
       filled:
         unrest.id === "riot" ? 4 : unrest.id === "protest" ? 3 : unrest.id === "watch" ? 2 : 1,
-    },
-    {
-      id: "cash",
-      roundel: "CS",
-      name: "Cash",
-      value: cash.toUpperCase(),
-      state: cash === "run" ? "order" : cash === "hoarding" ? "watch" : "ok",
-      dots: 3,
-      filled: cash === "run" ? 3 : cash === "hoarding" ? 2 : 1,
     },
   ];
 

@@ -1,8 +1,6 @@
-import type { CashPressure } from "@/sim/money";
-
 /** One system's first appearance, explained once per run by the desk voice. */
 export interface Intro {
-  id: "strain" | "cash";
+  id: "strain";
   text: string;
   tone: "info" | "warning";
 }
@@ -14,16 +12,10 @@ export const INTROS: readonly Intro[] = [
     text: "Strain detected. Restrictions raise it. Reassurance lowers it.",
     tone: "warning",
   },
-  {
-    id: "cash",
-    text: "Cash pressure shifted. Contaminated currency amplifies an active outbreak. A bank holiday or deposit guarantee relieves it.",
-    tone: "info",
-  },
 ] as const;
 
 export interface IntroRead {
   strain: number;
-  cash: CashPressure;
 }
 
 /**
@@ -35,7 +27,6 @@ export function firstIntro(read: IntroRead, introduced: ReadonlySet<string>): In
   for (const intro of INTROS) {
     if (introduced.has(intro.id)) continue;
     if (intro.id === "strain" && read.strain > 0) return intro;
-    if (intro.id === "cash" && read.cash !== "normal") return intro;
   }
   return null;
 }
