@@ -7,7 +7,7 @@ import { useSandbox } from "@/store/sandbox";
 import { useWatch } from "@/store/watch";
 import { pad2, pad3, patchCode, SEV_GLYPH } from "./periodChrome";
 
-type QueueFilter = "ALL" | "ALERTS" | "RETURNS";
+type QueueFilter = "ALL" | "ALERTS" | "ORDERS" | "RETURNS";
 
 interface Row {
   key: string;
@@ -20,6 +20,8 @@ interface Row {
   state: string;
   due: boolean;
   current: boolean;
+  /** The file carries orders: it asks for a decision, not just a read. */
+  orders: boolean;
   open: () => void;
 }
 
@@ -33,12 +35,14 @@ export function QueueColumn() {
   const day = useSandbox((s) => s.day);
   const threads = useSandbox((s) => s.threads);
   const dossierEvent = useSandbox((s) => s.dossierEvent);
+  const selectedPatch = useSandbox((s) => s.selectedPatch);
   const openDossier = useSandbox((s) => s.openDossier);
   const revealArrival = useSandbox((s) => s.revealArrival);
   const arrivalQueue = useSandbox((s) => s.arrivalQueue);
   const openReturn = useWatch((s) => s.openReturn);
   const hour = useWatch((s) => s.hour);
   const [filter, setFilter] = useState<QueueFilter>("ALL");
+  const [patchOnly, setPatchOnly] = useState(false);
 
   const headAbs = day * 24 + hour;
   const active = new Set(activeFlags(threads, day).map((entry) => entry.id));
@@ -66,6 +70,7 @@ export function QueueColumn() {
       ],
       state: slip.disposition,
       due: slip.overdue,
+      orders: (slip.event.actions?.length ?? 0) > 0,
       current: dossierEvent === slip.key,
       open: () => {
         if (queued) revealArrival(slip.key);
@@ -88,7 +93,7 @@ export function QueueColumn() {
       key: `return-${entry.id}`,
       title: due ? entry.title : "Return sealed",
       severity: entry.severity,
-      patch: null,
+      patch: entry.patch ?? null,
       day: entry.dueDay,
       hour: hourOf(entry),
       meta: [
@@ -98,42 +103,71 @@ export function QueueColumn() {
       ],
       state: precluded ? "PRECLUDED" : due ? "DUE" : "SEALED",
       due: due && !precluded,
+      orders: false,
       current: false,
       open: () => {
         if (due && !precluded) openReturn(`return-${entry.id}`, entry.flagId);
       },
     }));
 
+  // Decisions first: a file that carries orders never hides under a read.
+  const decisionsFirst = (rows: Row[]) =>
+    [...rows].sort((a, b) => Number(b.orders) - Number(a.orders));
   const all = [...slipRows, ...returnRows];
   const counts = {
     ALL: all.length,
     ALERTS: slipRows.filter((row) => row.severity !== "info").length,
+    ORDERS: slipRows.filter((row) => row.orders).length,
     RETURNS: returnRows.length,
   };
-  const rows =
+  const tabbed = decisionsFirst(
     filter === "ALL"
       ? all
       : filter === "ALERTS"
         ? slipRows.filter((row) => row.severity !== "info")
-        : returnRows;
+        : filter === "ORDERS"
+          ? slipRows.filter((row) => row.orders)
+          : returnRows,
+  );
+  // The patch filter stacks on the text tab: the map's selection narrows
+  // whatever the tab already shows, so its count is the tab's, not the queue's.
+  const patchCount =
+    selectedPatch === null ? 0 : tabbed.filter((row) => row.patch === selectedPatch).length;
+  const rows =
+    patchOnly && selectedPatch !== null
+      ? tabbed.filter((row) => row.patch === selectedPatch)
+      : tabbed;
 
   return (
     <>
       <p className="q-kicker">QUEUE · {pad2(all.length)} ON FILE · ONE OPEN AT A TIME</p>
       <h1 className="q-title-idx">The queue</h1>
-      <div className="op-qfilter" role="tablist" aria-label="Queue filters">
-        {(["ALL", "ALERTS", "RETURNS"] as const).map((name) => (
+      <div className="op-qfilter">
+        <span role="tablist" aria-label="Queue filters" className="flex gap-[10px]">
+          {(["ALL", "ALERTS", "ORDERS", "RETURNS"] as const).map((name) => (
+            <button
+              key={name}
+              type="button"
+              role="tab"
+              aria-selected={filter === name}
+              className={filter === name ? "on" : undefined}
+              onClick={() => setFilter(name)}
+            >
+              {name} {pad2(counts[name])}
+            </button>
+          ))}
+        </span>
+        {selectedPatch !== null && (
           <button
-            key={name}
             type="button"
-            role="tab"
-            aria-selected={filter === name}
-            className={filter === name ? "on" : undefined}
-            onClick={() => setFilter(name)}
+            aria-pressed={patchOnly}
+            aria-label={`Only files from ${patchCode(selectedPatch)}`}
+            className={patchOnly ? "on" : undefined}
+            onClick={() => setPatchOnly((on) => !on)}
           >
-            {name} {pad2(counts[name])}
+            {patchCode(selectedPatch)} {pad2(patchCount)}
           </button>
-        ))}
+        )}
       </div>
       <ol className="op-queue">
         {rows.length === 0 ? (
