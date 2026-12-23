@@ -172,6 +172,7 @@ const DirectiveIdSchema = z.enum([
   "seal-the-building",
   "test-the-block",
   "guard-the-block",
+  "sign-the-compact",
   "open-hotel-wards",
   "fund-the-clinics",
   "shelter-the-unsheltered",

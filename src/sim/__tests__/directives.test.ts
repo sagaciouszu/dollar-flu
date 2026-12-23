@@ -89,6 +89,7 @@ it("maps each directive to its intervention kind", () => {
     "seal-the-building": "lockdown",
     "test-the-block": "isolation",
     "guard-the-block": "guardDeployment",
+    "sign-the-compact": "reassurance",
     "open-hotel-wards": "surge",
     "fund-the-clinics": "surge",
     "shelter-the-unsheltered": "isolation",

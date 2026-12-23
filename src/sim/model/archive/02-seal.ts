@@ -193,7 +193,7 @@ export const SEAL_ENTRIES: ArchiveEntry[] = [
     register: "human",
     provenance: "inference",
     subject: { kind: "place", id: "new-york" },
-    unlocks: { eventIds: ["cordon-line", "cordon-water", "water-queue"] },
+    unlocks: { eventIds: ["cordon-line", "cordon-water", "water-queue", "block-committee"] },
     related: ["SEL-ANL-003", "AFT-DOC-004"],
     sources: [
       src("section 4 (containment and quarantine)"),

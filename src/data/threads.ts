@@ -755,6 +755,37 @@ export const BRANCHES: BranchDef[] = [
       },
     ],
   },
+  // The compact: the block's own institutions get a seat and the desk gets a
+  // phone that is answered. It lowers strain and builds consent, and it holds
+  // no door - the fiction and the measure agree on that.
+  {
+    directiveId: "sign-the-compact",
+    flagId: "compact-signed",
+    label: "The compact signed",
+    duration: { kind: "permanent" },
+    followUps: [
+      {
+        id: "compact-clinic-queue",
+        afterDays: 14,
+        title: "The clinic runs out of gloves",
+        body: "The block clinic has seen 210 people in a week on donated gloves and is down to its last box, evidence high. The committee asks for a resupply, not a takeover, and has already written the receipt the desk would have to sign. Recommendation: send the gloves and the receipt. The compact is only worth the paper the block can hold the desk to.",
+        severity: "warning",
+        level: 2,
+        requiresFlag: "compact-signed",
+        archiveId: "SEL-DOC-010",
+      },
+      {
+        id: "compact-door",
+        afterDays: 30,
+        title: "The committee asks for the door",
+        body: "The committee has two doors on its list that the Guard holds, and it is asking the desk to hold neither. It has the minutes, the names and a room. It does not have a checkpoint. The desk can explain that the compact cannot hold a door, which is the truth and not an answer. Recommendation: give the committee the Guard's rota and the reason for each post. A compact that cannot hold a door can still make one legible.",
+        severity: "info",
+        level: 1,
+        excludesFlag: "guard-recalled",
+        archiveId: "SEL-ANL-003",
+      },
+    ],
+  },
   // The rogue end: the battalion enforces its own rules and keeps its own
   // count, and the line stops answering to the city.
   {
@@ -2413,6 +2444,7 @@ export const BRANCHES: BranchDef[] = [
       {
         id: "guard-ledger",
         afterDays: 45,
+        excludesFlag: "compact-signed",
         title: "Who polices the line now",
         body: "The police now hold the checkpoints and the stop counts are 18% higher than the Guard's, evidence moderate. The difference is not discipline, it is that the police have a charge book and the Guard had a rota. Recommendation: put the civilian review inside the checkpoint, not behind it.",
         severity: "info",

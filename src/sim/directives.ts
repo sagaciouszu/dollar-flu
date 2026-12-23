@@ -637,6 +637,16 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     trustDelta: -0.09,
     strainDelta: 6,
   },
+  "sign-the-compact": {
+    id: "sign-the-compact",
+    label: "Sign the community compact",
+    description:
+      "The block's clinics are funded, the committee gets a seat, and a liaison answers the phone at the desk. Strain falls because the work moves to people who were already doing it, and trust rises because the desk finally wrote it down. No checkpoint changes hands: the compact cannot hold a door, and it is the only order on this board that admits it.",
+    scope: "agency",
+    intervention: { kind: "reassurance", strength: 0.6 },
+    trustDelta: 0.05,
+    strainDelta: -8,
+  },
   "open-hotel-wards": {
     id: "open-hotel-wards",
     label: "Take the hotel rooms",
