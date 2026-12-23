@@ -38,8 +38,9 @@ Calibration and data scripts (run directly with bun, each has a header comment):
   with runged strength ladders, per-kind adherence fatigue, severity profiles (restriction,
   enforcement, coverage, legality), capped bundles, and trust reservoirs (government contact
   trust vs public-health trust) that scale compliance.
-- **Money** - cash-pressure regimes (normal / hoarding / run) driven by deaths, distrust and
-  strain; the canon fomite route amplifies banknote transmission under pressure.
+- **Money** - the canon banknote seed: a fixed fomite multiplier on the cash route, the
+  bank-note archive family, and the bank relief orders (deposit guarantee, bank holiday)
+  that act on handling and trust.
 - **Events & archive** - deterministic detectors (bank runs, protests, court rulings, vaccine
   shocks) open dossiers; the lore archive organises canon, wiki and research entries into six
   chapters from bank notes to aftermath, each tagged with its provenance.

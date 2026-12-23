@@ -16,7 +16,7 @@ src/data  →  src/sim  →  src/stores  →  src/components
 - `engine.ts`: `OutbreakEngine`, a staged SEIR + hospital model per patch (susceptible, exposed and infectious stages, hospitalised, recovered, dead), stepped a day at a time and aggregated up the tree.
 - `tree.ts`, `aggregate.ts`, `travel.ts`: the patch tree, exact aggregation and gravity travel.
 - `disease.ts`, `rt.ts`, `capacity.ts`, `severity.ts`: transmission, reproduction number, hospital load and severity.
-- `money.ts`, `resources.ts`, `utilities.ts`: cash pressure, resources and the utilities ladder.
+- `money.ts`, `resources.ts`, `utilities.ts`: the banknote fomite constant, resources and the utilities ladder.
 - `directives.ts`, `interventions.ts`: the order registry and the 15 intervention kinds with their ladders and costs.
 - `rng.ts`, `history.ts`, `time.ts`: the seeded RNG (counter-based), bounded history and day/hour helpers.
 - `presets.ts`, `stories.ts`: the nine run presets and the event stories.

@@ -516,7 +516,7 @@ export const COLLAPSE_ENTRIES: ArchiveEntry[] = [
     related: ["COL-DOC-030", "COL-DOC-031"],
     sources: [
       src("section 6 (canon: the rolling blackout and the Dark Zone)"),
-      "Game model: utilities pressure transposed from the cash-pressure model",
+      "Game model: utilities pressure weighted demand / maintenance / distrust",
     ],
     body: "Power fails first. Demand hits the grid at once and there is no reserve left. The blackout takes the pumps. Water pressure drops, mains break. Hospitals lose sterilization before they lose beds. Heating is the slowest to go: the boilers are old, no disaster is needed, only the cold, and there is no mechanic. The system is one chain: demand, deferred upkeep, distrust. Repair buys days, not weeks. The ladder runs nominal, strained, failing, down. Confidence: moderate in the order, low in the dates. The dates are not known.",
   },

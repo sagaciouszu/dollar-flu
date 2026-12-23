@@ -87,13 +87,15 @@ bunx vite build
 
 ## Batch ledger
 
-| batch | scope                       | gate evidence     | commit   | result |
-| ----- | --------------------------- | ----------------- | -------- | ------ |
-| 0     | baseline gate before edits  | _(filled on run)_ | -        | -      |
-| 1     | UI readouts                 | _(filled on run)_ | _(hash)_ | -      |
-| 2     | event gating                | _(filled on run)_ | _(hash)_ | -      |
-| 3     | core route + ledger + sweep | _(filled on run)_ | _(hash)_ | -      |
-| 4     | docs                        | _(filled on run)_ | _(hash)_ | -      |
+| batch | scope                       | gate evidence                                                                                                         | commit        | result |
+| ----- | --------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------------- | ------ |
+| 0     | baseline gate before edits  | unit 129 files / 1037 tests; Playwright 33; tsc clean; biome 0 errors (115 infos); build ok; bundle 1947.3 / 627.5 kB | -             | pass   |
+| 1     | UI readouts                 | unit 129 / 1036; Playwright 33; tsc clean; biome 0 errors; build ok; bundle 1946.5 / 627.2 kB                         | `4b2c90d`     | pass   |
+| 2     | event gating                | unit 129 / 1031; Playwright 33; tsc clean; biome 0 errors (111 infos); build ok; bundle 1941.4 / 625.8 kB             | `b9dab61`     | pass   |
+| 3     | core route + ledger + sweep | unit 129 / 1028; Playwright 33; tsc clean; biome 0 errors; build ok; bundle 1939.8 / 625.3 kB                         | `f111139`     | pass   |
+| 4     | docs                        | unit 129 / 1028; Playwright 33; tsc clean; biome 0 errors; build ok; bundle 1939.8 / 625.3 kB                         | (this commit) | pass   |
+
+Plan commit: `56c2627`. Unit tests retired: 9 (cash ladder, cash event transitions, cash intro).
 
 ---
 
