@@ -119,6 +119,7 @@ it("grades the four dimensions and deltas them against the last run", () => {
           { id: "lives", score: 0 },
           { id: "containment", score: 0 },
           { id: "legitimacy", score: 0 },
+          { id: "trust", score: 0 },
           { id: "readiness", score: 0 },
         ],
       },
@@ -128,7 +129,7 @@ it("grades the four dimensions and deltas them against the last run", () => {
   render(<RunVerdict />);
   expect(screen.getByText(/VS LAST RUN/)).toBeInTheDocument();
   const cells = screen.getByTestId("verdict-scorecard").querySelectorAll("[data-dimension]");
-  expect(cells).toHaveLength(4);
+  expect(cells).toHaveLength(5);
   for (const cell of cells) {
     // The prior run scored zero in every dimension, so each delta is its score.
     expect(cell.getAttribute("data-delta")).toBe(cell.getAttribute("data-score"));
@@ -153,7 +154,7 @@ it("shows NO PRIOR when the last run has no dimension scores", () => {
   });
   openVerdict();
   render(<RunVerdict />);
-  expect(screen.getAllByText("NO PRIOR")).toHaveLength(4);
+  expect(screen.getAllByText("NO PRIOR")).toHaveLength(5);
   expect(screen.queryByText(/VS LAST RUN/)).toBeNull();
   useSandbox.setState({ runHistory: [] });
 });

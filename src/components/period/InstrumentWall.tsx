@@ -104,7 +104,7 @@ export function InstrumentWall() {
               <span className="q-inst-band" aria-hidden="true">
                 ·
               </span>
-              <span className="q-inst-band">Legitimacy</span>
+              <span className="q-inst-band">Confidence</span>
             </>
           )}
           <span className="q-inst">

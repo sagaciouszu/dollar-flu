@@ -295,7 +295,7 @@ describe("runRanking", () => {
     });
     expect(ranking.weakest.id).toBe("legitimacy");
     expect(ranking.dimensions.find((entry) => entry.id === "legitimacy")?.score).toBe(0);
-    expect(nextRunSuggestion(ranking)).toMatch(/trust|confidence/i);
+    expect(nextRunSuggestion(ranking)).toMatch(/consent|trust|confidence/i);
   });
 });
 
