@@ -1,46 +1,31 @@
 import { useMemo, useState } from "react";
-import {
-  Area,
-  AreaChart,
-  CartesianGrid,
-  ReferenceDot,
-  ReferenceLine,
-  XAxis,
-  YAxis,
-} from "recharts";
 import { Download } from "@/components/shd/icons";
 import { Button } from "@/components/ui/button";
-import {
-  type ChartConfig,
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-} from "@/components/ui/chart";
 import { eventKey } from "@/lib/event-key";
 import { downloadCsv, seriesCsv } from "@/lib/export";
 import { formatCompact, toSeries } from "@/lib/series";
 import { STATUS, statusOfSeverity } from "@/lib/status";
 import { PATCH_TREE, useCapacityPer100k, useSandbox } from "@/store/sandbox";
 
-const chartConfig = {
-  active: { label: "Active", color: "var(--chart-1)" },
-  hospitalized: { label: "Hospitalized", color: "var(--chart-3)" },
-  deaths: { label: "Deaths", color: "var(--chart-4)" },
-} satisfies ChartConfig;
+type SeriesKey = "active" | "hospitalized" | "deaths";
 
-type SeriesKey = keyof typeof chartConfig;
-
-const SERIES: { key: SeriesKey; label: string }[] = [
-  { key: "active", label: "Active" },
-  { key: "hospitalized", label: "Hospitalized" },
-  { key: "deaths", label: "Deaths" },
+/** The traces: one accent (active), the rest warm white told apart by dash. */
+const SERIES: { key: SeriesKey; label: string; dash?: string; opacity: number }[] = [
+  { key: "active", label: "Active", opacity: 1 },
+  { key: "hospitalized", label: "Hospitalized", dash: "5 3", opacity: 0.6 },
+  { key: "deaths", label: "Deaths", dash: "1 3", opacity: 0.85 },
 ];
 
+const W = 600;
+const H = 150;
+const PAD = 6;
+
 /**
- * The outbreak curve over the whole run so far: active cases as the filled
- * trace, hospital load and deaths as overlaid lines, the bed capacity and the
- * current day as reference rules, the peak marked, and every story event
- * pinned along the time axis. Legend chips toggle a series.
+ * The outbreak curve over the whole run so far, drawn as an SHD instrument:
+ * a hard hand-ruled frame, mono ticks, one accent trace for active cases, the
+ * other series in warm white, the bed capacity as a reference rule, the peak
+ * marked and every story event pinned along the time axis. Legend chips
+ * toggle a series; the footer is the numeric readout and the CSV path.
  */
 export function EpidemicCurve() {
   const history = useSandbox((s) => s.history);
@@ -73,12 +58,28 @@ export function EpidemicCurve() {
       return next;
     });
 
+  const maxY = Math.max(
+    1,
+    capacity,
+    ...data.map((point) => Math.max(point.active, point.hospitalized, point.deaths)),
+  );
+  const px = (value: number) => PAD + (value / maxDay) * (W - PAD * 2);
+  const py = (value: number) => H - PAD - (value / maxY) * (H - PAD * 2);
+  const pathOf = (key: SeriesKey) =>
+    data
+      .map(
+        (point, index) =>
+          `${index === 0 ? "M" : "L"}${px(point.day).toFixed(1)} ${py(point[key]).toFixed(1)}`,
+      )
+      .join(" ");
+
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-1" data-testid="shd-chart">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1">
-          {SERIES.map(({ key, label }) => {
+          {SERIES.map(({ key, label, dash, opacity }) => {
             const off = hidden.has(key);
+            const color = key === "active" ? "var(--primary)" : "var(--foreground)";
             return (
               <button
                 key={key}
@@ -92,12 +93,12 @@ export function EpidemicCurve() {
                 }`}
               >
                 <span
-                  className="size-1.5"
-                  style={{
-                    backgroundColor: off ? "transparent" : chartConfig[key].color,
-                    border: `1px solid ${chartConfig[key].color}`,
-                  }}
                   aria-hidden="true"
+                  className="w-3"
+                  style={{
+                    borderTop: `${off ? 1 : 2}px ${dash ? "dashed" : "solid"} ${off ? "transparent" : color}`,
+                    opacity: off ? 1 : opacity,
+                  }}
                 />
                 {label}
               </button>
@@ -116,7 +117,6 @@ export function EpidemicCurve() {
           variant="ghost"
           aria-label="Export curve as CSV"
           onClick={() => {
-            const id = level === 0 ? "WORLD" : level === 1 ? "US" : "US-NY-NYC";
             downloadCsv(`dollar-flu-${id}-day${day}.csv`, seriesCsv(toSeries(history, id)));
           }}
         >
@@ -124,122 +124,95 @@ export function EpidemicCurve() {
         </Button>
       </div>
 
-      <ChartContainer config={chartConfig} className="h-36 w-full">
-        <AreaChart accessibilityLayer data={data} margin={{ top: 4, right: 0, bottom: 0, left: 0 }}>
-          <defs>
-            <linearGradient id="curve-active" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="var(--color-active)" stopOpacity={0.35} />
-              <stop offset="95%" stopColor="var(--color-active)" stopOpacity={0} />
-            </linearGradient>
-          </defs>
-          <CartesianGrid vertical={false} strokeDasharray="3 3" />
-          <XAxis
-            dataKey="day"
-            tickLine={false}
-            axisLine={false}
-            tickMargin={6}
-            minTickGap={48}
-            tickFormatter={(value: number) => `D${value}`}
-          />
-          <YAxis
-            orientation="right"
-            width={34}
-            tickLine={false}
-            axisLine={false}
-            tickMargin={2}
-            tickFormatter={(value: number) => formatCompact(value)}
-            className="font-data"
-          />
-          <ChartTooltip
-            cursor={false}
-            content={
-              <ChartTooltipContent
-                indicator="dot"
-                formatter={(value, name) => (
-                  <div className="flex w-full items-center justify-between gap-2">
-                    <span className="text-muted-foreground">
-                      {chartConfig[name as SeriesKey]?.label ?? name}
-                    </span>
-                    <span className="font-data text-foreground tabular-nums">
-                      {formatCompact(Number(value))}
-                    </span>
-                  </div>
-                )}
+      <div className="flex min-w-0 gap-2">
+        <div className="flex min-w-0 flex-1 flex-col">
+          <svg
+            viewBox={`0 0 ${W} ${H}`}
+            className="block h-auto w-full"
+            role="img"
+            aria-label={`Epidemic curve to day ${latest?.day ?? 0}. Active ${formatCompact(latest?.active ?? 0)}, hospitalized ${formatCompact(latest?.hospitalized ?? 0)}, deaths ${formatCompact(latest?.deaths ?? 0)}, bed capacity ${formatCompact(capacity)}.`}
+          >
+            {[0.25, 0.5, 0.75].map((step) => (
+              <line
+                key={step}
+                className="shd-chart-grid"
+                x1={PAD}
+                x2={W - PAD}
+                y1={py(maxY * step)}
+                y2={py(maxY * step)}
               />
-            }
-          />
-          {capacity > 0 && (
-            <ReferenceLine
-              y={capacity}
-              stroke="var(--destructive)"
-              strokeDasharray="2 4"
-              strokeOpacity={0.55}
-            />
-          )}
-          {day > 0 && <ReferenceLine x={day} stroke="var(--primary)" strokeOpacity={0.45} />}
-          {peak && peak.active > 0 && (
-            <ReferenceDot
-              x={peak.day}
-              y={peak.active}
-              r={2.5}
-              fill="var(--primary)"
-              stroke="var(--background)"
-              strokeWidth={1}
-            />
-          )}
-          {!hidden.has("active") && (
-            <Area
-              dataKey="active"
-              type="monotone"
-              fill="url(#curve-active)"
-              stroke="var(--color-active)"
-              strokeWidth={2}
-              dot={false}
-              isAnimationActive={false}
-            />
-          )}
-          {!hidden.has("hospitalized") && (
-            <Area
-              dataKey="hospitalized"
-              type="monotone"
-              fill="transparent"
-              stroke="var(--color-hospitalized)"
-              strokeWidth={1}
-              dot={false}
-              isAnimationActive={false}
-            />
-          )}
-          {!hidden.has("deaths") && (
-            <Area
-              dataKey="deaths"
-              type="monotone"
-              fill="transparent"
-              stroke="var(--color-deaths)"
-              strokeWidth={1.5}
-              dot={false}
-              isAnimationActive={false}
-            />
-          )}
-        </AreaChart>
-      </ChartContainer>
-
-      {/* Event pins: one tick per story event, placed on the same time axis. */}
-      {levelEvents.length > 0 && (
-        <div className="relative h-1.5" aria-hidden="true">
-          {levelEvents.map((event) => (
-            <span
-              key={eventKey(event)}
-              title={`D${event.day} · ${event.title}`}
-              className="absolute top-0 h-1.5 w-0.5"
-              style={{
-                left: `${Math.min(100, (event.day / maxDay) * 100)}%`,
-                backgroundColor: STATUS[statusOfSeverity(event.severity)].color,
-                opacity: 0.8,
-              }}
-            />
-          ))}
+            ))}
+            <rect className="shd-chart-frame" x={0.5} y={0.5} width={W - 1} height={H - 1} />
+            {[
+              [0, 0, 1, 1],
+              [W, 0, -1, 1],
+              [0, H, 1, -1],
+              [W, H, -1, -1],
+            ].map(([x, y, dx, dy]) => (
+              <path
+                key={`${x}-${y}`}
+                className="shd-chart-corner"
+                d={`M${x + dx * 14} ${y} L${x} ${y} L${x} ${y + dy * 14}`}
+              />
+            ))}
+            {capacity > 0 && (
+              <line
+                data-chart-capacity
+                className="shd-chart-capacity"
+                x1={PAD}
+                x2={W - PAD}
+                y1={py(capacity)}
+                y2={py(capacity)}
+              />
+            )}
+            {SERIES.filter(({ key }) => !hidden.has(key)).map(({ key, dash, opacity }) => (
+              <path
+                key={key}
+                data-series={key}
+                className="shd-chart-series"
+                d={pathOf(key)}
+                style={{
+                  stroke: key === "active" ? "var(--primary)" : "var(--foreground)",
+                  strokeDasharray: dash,
+                  opacity,
+                }}
+              />
+            ))}
+            {peak && peak.active > 0 && !hidden.has("active") && (
+              <circle
+                data-chart-peak
+                className="shd-chart-peak"
+                cx={px(peak.day)}
+                cy={py(peak.active)}
+                r={3}
+              />
+            )}
+            {levelEvents.map((event) => (
+              <g key={eventKey(event)}>
+                <title>{`D${event.day} · ${event.title}`}</title>
+                <line
+                  data-chart-event
+                  className="shd-chart-event"
+                  x1={px(event.day)}
+                  x2={px(event.day)}
+                  y1={PAD}
+                  y2={PAD + 8}
+                  style={{ stroke: STATUS[statusOfSeverity(event.severity)].color }}
+                />
+              </g>
+            ))}
+          </svg>
+          <div className="flex justify-between font-data text-xs tabular-nums text-muted-foreground">
+            <span>D0</span>
+            <span>D{maxDay}</span>
+          </div>
         </div>
-      )}
+        <div className="flex shrink-0 flex-col justify-between pb-4 font-data text-xs tabular-nums text-muted-foreground">
+          <span>{formatCompact(maxY)}</span>
+          <span>{formatCompact(maxY / 2)}</span>
+          <span>0</span>
+        </div>
+      </div>
 
       <div className="flex items-center justify-between gap-2 font-data text-xs tabular-nums text-muted-foreground">
         <span>
