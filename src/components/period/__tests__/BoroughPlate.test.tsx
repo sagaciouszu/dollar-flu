@@ -29,22 +29,36 @@ it("marks the boroughs that carry filed events", () => {
   expect(document.querySelectorAll(".q-pin-dot").length).toBe(0);
 });
 
-it("opens the newest event on a borough with a pin, by pointer and by Enter", async () => {
+it("opens the newest event from the pin, by pointer and by Enter", async () => {
   useSandbox.setState({
     events: [record("triage", "US-NY-NYC-MN")],
     dossierEvent: null,
     selectedPatch: "US-NY-NYC-BK",
   });
   const { getByRole } = render(<BoroughPlate pinKeys={new Map([["US-NY-NYC-MN", "triage"]])} />);
-  const manhattan = getByRole("button", { name: /Manhattan patch.*opens T triage/ });
-  await userEvent.click(manhattan);
+  const pin = getByRole("button", { name: /Manhattan, 1 pin, opens T triage/ });
+  await userEvent.click(pin);
   expect(useSandbox.getState().dossierEvent).toBe("triage");
+  // Opening the file takes the map to its patch - the pin is a file target,
+  // not a patch selector.
   expect(useSandbox.getState().selectedPatch).toBe("US-NY-NYC-MN");
 
-  useSandbox.setState({ dossierEvent: null, selectedPatch: "US-NY-NYC-BK" });
-  manhattan.focus();
+  useSandbox.setState({ dossierEvent: null });
+  pin.focus();
   await userEvent.keyboard("{Enter}");
   expect(useSandbox.getState().dossierEvent).toBe("triage");
+});
+
+it("selects the patch from the borough path even when a pin sits on it", async () => {
+  useSandbox.setState({
+    events: [record("triage", "US-NY-NYC-MN")],
+    dossierEvent: null,
+    selectedPatch: "US-NY-NYC-BK",
+  });
+  const { getByRole } = render(<BoroughPlate pinKeys={new Map([["US-NY-NYC-MN", "triage"]])} />);
+  await userEvent.click(getByRole("button", { name: /Manhattan patch/ }));
+  expect(useSandbox.getState().selectedPatch).toBe("US-NY-NYC-MN");
+  expect(useSandbox.getState().dossierEvent).toBeNull();
 });
 
 it("selects the patch of a borough without a pin", async () => {

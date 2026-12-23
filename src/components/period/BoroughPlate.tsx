@@ -23,8 +23,9 @@ const BORO_NAME: Record<string, string> = {
  * The borough plate: the five NYC patches drawn from the real borough
  * geometry as a hairline silhouette, with one dot on the borough carrying the
  * most active cases and one line of counts. Selecting a borough selects its
- * patch and raises the level, as the map always did; a borough carrying a
- * filed event opens its newest one instead.
+ * patch and raises the level, as the map always did; a borough's filed-event
+ * pin is its own target and opens the newest event without stealing the
+ * patch click.
  */
 export function BoroughPlate({
   pinCounts,
@@ -76,19 +77,11 @@ export function BoroughPlate({
           <title>New York City borough plate</title>
           {shapes.map((shape) => {
             const patchId = `US-NY-NYC-${shape.code}`;
-            const pinKey = pinKeys?.get(patchId);
-            const pinned = pinKey ? events.find((entry) => eventKey(entry) === pinKey) : undefined;
             const choose = (): void => {
-              if (pinKey) {
-                openDossier(pinKey);
-                return;
-              }
               selectPatch(patchId);
               setLevel(levelForRegion(patchId));
             };
-            const name = `${BORO_NAME[shape.code]} patch, ${active[shape.code]} active${
-              pinKey ? `, opens ${pinned?.title ?? "newest filed event"}` : ""
-            }`;
+            const name = `${BORO_NAME[shape.code]} patch, ${active[shape.code]} active`;
             return (
               // biome-ignore lint/a11y/useSemanticElements: an SVG borough path cannot be a button
               <path
@@ -110,21 +103,58 @@ export function BoroughPlate({
           })}
           {dot && <circle className="q-dot" cx={dot.centroid[0]} cy={dot.centroid[1]} r="14" />}
           {shapes.map((shape) => {
-            const count = pinCounts?.get(`US-NY-NYC-${shape.code}`) ?? 0;
+            const patchId = `US-NY-NYC-${shape.code}`;
+            const pinKey = pinKeys?.get(patchId);
+            const count = pinCounts?.get(patchId) ?? (pinKey ? 1 : 0);
             if (count === 0) return null;
-            return (
-              // biome-ignore lint/a11y/noInteractiveElementToNoninteractiveRole: an SVG group is not interactive; role="img" names the pin mark
-              <g
-                key={`pin-${shape.code}`}
-                role="img"
-                aria-label={`${BORO_NAME[shape.code]}, ${count} ${count === 1 ? "pin" : "pins"}`}
-              >
+            const pinned = pinKey ? events.find((entry) => eventKey(entry) === pinKey) : undefined;
+            const name = `${BORO_NAME[shape.code]}, ${count} ${count === 1 ? "pin" : "pins"}`;
+            const marks = (
+              <>
+                <circle
+                  className="q-pin-hit"
+                  cx={shape.centroid[0]}
+                  cy={shape.centroid[1]}
+                  r={18}
+                />
                 <circle
                   className="q-pin-dot"
                   cx={shape.centroid[0]}
                   cy={shape.centroid[1]}
                   r={count > 1 ? 10 : 7}
                 />
+                <circle
+                  className="q-pin-ring"
+                  cx={shape.centroid[0]}
+                  cy={shape.centroid[1]}
+                  r={14}
+                />
+              </>
+            );
+            if (!pinKey) {
+              return (
+                // biome-ignore lint/a11y/noInteractiveElementToNoninteractiveRole: an SVG group is not a widget; role="img" names the pin mark
+                <g key={`pin-${shape.code}`} className="q-pin" role="img" aria-label={name}>
+                  {marks}
+                </g>
+              );
+            }
+            return (
+              // biome-ignore lint/a11y/useSemanticElements: an SVG pin group cannot be a button element
+              <g
+                key={`pin-${shape.code}`}
+                className="q-pin"
+                role="button"
+                tabIndex={0}
+                aria-label={`${name}, opens ${pinned?.title ?? "newest filed event"}`}
+                onClick={() => openDossier(pinKey)}
+                onKeyDown={(event) => {
+                  if (event.key !== "Enter" && event.key !== " ") return;
+                  event.preventDefault();
+                  openDossier(pinKey);
+                }}
+              >
+                {marks}
               </g>
             );
           })}

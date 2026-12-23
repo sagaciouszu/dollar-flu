@@ -116,9 +116,13 @@
 }
 .q-boro:hover { fill: color-mix(in srgb, var(--foreground) 8%, transparent); }
 .q-boro:focus-visible { outline: 1px solid var(--op-amber); outline-offset: 1px; }
-.q-boro.on { fill: color-mix(in srgb, var(--op-amber) 16%, transparent); stroke: var(--op-amber); }
-.q-dot { fill: var(--op-amber); stroke: none; pointer-events: none; }
-.q-pin-dot { fill: var(--op-amber); stroke: none; pointer-events: none; opacity: 0.85; }
+.q-boro.on { fill: color-mix(in srgb, var(--op-amber) 6%, transparent); stroke: var(--op-amber); }
+.q-dot { fill: var(--op-ink); stroke: none; pointer-events: none; opacity: 0.8; }
+.q-pin-dot { fill: none; stroke: var(--op-ink); stroke-width: 1.5; pointer-events: none; opacity: 0.8; }
+.q-pin-hit { fill: transparent; cursor: pointer; }
+.q-pin-ring { fill: none; stroke: none; }
+.q-pin:focus-visible .q-pin-ring { stroke: var(--op-amber); stroke-width: 1; }
+.q-pin:focus { outline: none; }
 .q-boros {
   grid-column: 1 / -1;
   margin: 0;
