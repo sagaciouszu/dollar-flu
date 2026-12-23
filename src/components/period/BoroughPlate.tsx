@@ -6,6 +6,7 @@ import { eventKey } from "@/lib/event-key";
 import { levelForRegion } from "@/lib/regions";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { activeOf } from "@/sim/aggregate";
+import { activeInterventions } from "@/sim/interventions";
 import { resolveTrust } from "@/sim/resources";
 import type { PatchId } from "@/sim/types";
 import { PATCH_TREE, useSandbox } from "@/store/sandbox";
@@ -34,13 +35,14 @@ const LENS_IDS = Object.keys(LENSES) as LensId[];
 const LAYERS = [
   { id: "pins", label: "FILED PINS" },
   { id: "promises", label: "PROMISES" },
+  { id: "zone", label: "DARK ZONE" },
 ] as const;
 type LayerId = (typeof LAYERS)[number]["id"];
 
 const formatLens = (lens: LensId, value: number): string =>
   lens === "trust" ? `${value}%` : String(value);
 
-type LegendMark = "borough" | "selected" | "pin" | "worst" | "promise" | "ramp";
+type LegendMark = "borough" | "selected" | "pin" | "worst" | "promise" | "zone" | "ramp";
 
 /**
  * The legend catalogue: one row per mark the plate can draw, base to
@@ -53,6 +55,7 @@ const LEGEND_ROWS: ReadonlyArray<{ group: string; mark: LegendMark; name: string
   { group: "EVENTS", mark: "pin", name: "Filed pin" },
   { group: "EVENTS", mark: "worst", name: "Worst borough" },
   { group: "ORDERS", mark: "promise", name: "Promised return" },
+  { group: "ZONE", mark: "zone", name: "Dark Zone cordon" },
   { group: "READING", mark: "ramp", name: "Lens ramp 0-100%" },
 ];
 
@@ -65,6 +68,8 @@ function LegendGlyph({ mark }: { mark: LegendMark }) {
         <circle className="q-pin-dot" cx="12" cy="12" r="6" />
       ) : mark === "promise" ? (
         <circle className="q-promise-ring" cx="12" cy="12" r="7" />
+      ) : mark === "zone" ? (
+        <path className="q-zone" d="M3 7h18v10H3z" />
       ) : mark === "ramp" ? (
         <path className="q-boro" data-load="2" d="M3 7h18v10H3z" />
       ) : (
@@ -106,7 +111,7 @@ export function BoroughPlate({
   const threads = useSandbox((s) => s.threads);
   const [lens, setLens] = useState<LensId>("cases");
   const [layers, setLayers] = useState<ReadonlySet<LayerId>>(
-    new Set<LayerId>(["pins", "promises"]),
+    new Set<LayerId>(["pins", "promises", "zone"]),
   );
   const toggleLayer = (layer: LayerId) =>
     setLayers((current) => {
@@ -164,6 +169,8 @@ export function BoroughPlate({
   };
   const worst = CODES.reduce((a, b) => ((values[b] ?? 0) > (values[a] ?? 0) ? b : a), CODES[0]);
   const dot = flat || max === 0 ? undefined : shapes.find((shape) => shape.code === worst);
+  const zoneDeclared = activeInterventions(config, day).some((entry) => entry.kind === "darkZone");
+  const zoneShape = shapes.find((shape) => shape.code === "MN");
   const promises = new Map<PatchId, number>();
   for (const entry of threads.scheduled) {
     if (!entry.patch) continue;
@@ -306,6 +313,12 @@ export function BoroughPlate({
                 </g>
               );
             })}
+          {layers.has("zone") && zoneDeclared && zoneShape && (
+            // biome-ignore lint/a11y/noInteractiveElementToNoninteractiveRole: an SVG group is not a widget; role="img" names the cordon mark
+            <g role="img" data-mark="zone" aria-label="Dark Zone cordon, Manhattan">
+              <path className="q-zone" d={zoneShape.d} />
+            </g>
+          )}
         </svg>
       </section>
       <fieldset className="q-lens-row">

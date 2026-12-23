@@ -83,6 +83,7 @@ it("names every mark on the plate in the legend, and no more", async () => {
       ],
     },
   });
+  useSandbox.getState().issueDirective("declare-dark-zone", { eventId: "evt-zone", level: 2 });
   const { container, getByRole } = render(
     <BoroughPlate
       pinCounts={new Map([["US-NY-NYC-BK", 1]])}
@@ -96,7 +97,7 @@ it("names every mark on the plate in the legend, and no more", async () => {
   const rows = [...container.querySelectorAll(".q-map-legend .q-legend-row")].map((row) =>
     row.getAttribute("data-mark"),
   );
-  expect(rows).toEqual(["borough", "selected", "pin", "worst", "promise", "ramp"]);
+  expect(rows).toEqual(["borough", "selected", "pin", "worst", "promise", "zone", "ramp"]);
   for (const mark of rows) {
     const selector =
       mark === "selected"
@@ -115,6 +116,14 @@ it("selects the patch of a borough without a pin", async () => {
   await userEvent.click(getByRole("button", { name: /Manhattan patch/ }));
   expect(useSandbox.getState().selectedPatch).toBe("US-NY-NYC-MN");
   expect(useSandbox.getState().dossierEvent).toBeNull();
+});
+
+it("draws the Dark Zone cordon only while it is declared", () => {
+  const { container, rerender } = render(<BoroughPlate />);
+  expect(container.querySelector('.q-map-svg [data-mark="zone"]')).toBeNull();
+  useSandbox.getState().issueDirective("declare-dark-zone", { eventId: "evt-zone", level: 2 });
+  rerender(<BoroughPlate />);
+  expect(container.querySelector('.q-map-svg [data-mark="zone"]')).not.toBeNull();
 });
 
 it("switches the lens: trust is city-wide, so no borough is worst", async () => {
