@@ -64,6 +64,62 @@ The A / B / C recovery options are parked product calls and were not changed; th
 | 7   | Community compact: clinics, block committees, liaisons                   | landed | 5966745 | sign-the-compact is reassurance: +0.05 trust, -8 strain, no contact or Guard effect, so it cannot hold a door. The block-committee event at day 30 offers the compact or a Guard checkpoint; its branch ships two follow-up cards (clinic resupply, the committee asks for the door). guard-ladder and trust-recovery tables unchanged.         |
 | 8   | Gate the LMB stage by a refusable chain                                  | landed | a81c7ac | guard-lmb now needs the contract term expired (30 days on the rung), command integrity below the strained band, and the guard-own-court incident on the record; refusal is a real recall one rung down, not a hold. Balance tables unchanged: the scripts issue directives directly.                                                            |
 
+## Paths and shape sweep - 2026-12-22
+
+The first guard-ladder table above is unchanged. The path runs below hold the clock (an order no longer auto-advances a day) and keep playing the aftermath past the run's first end, because the integrity events open at day 40+ and every Guard line collapses around day 26-46. Rank is the D120 verdict, so a collapsed run's rank is read after the verdict day and is harsh on purpose. Seeds 7 / 42 / 1234, canon preset, 120 days; `scripts/guard-ladder.ts` runs in 14.8s.
+
+| policy        | seed | first end     | integrity min-max D40+ | events fired                                                         | rank   | trust end | strain end | deaths   |
+| ------------- | ---- | ------------- | ---------------------- | -------------------------------------------------------------------- | ------ | --------- | ---------- | -------- |
+| jtfStay       | 7    | D46 collapsed | 52-65                  | guard-mandate                                                        | D (33) | 0%        | 28         | 49787103 |
+| jtfStay       | 42   | D46 collapsed | 52-65                  | guard-mandate                                                        | D (33) | 0%        | 28         | 50823637 |
+| jtfStay       | 1234 | D46 collapsed | 52-65                  | guard-mandate                                                        | D (33) | 0%        | 28         | 50410988 |
+| jtfRecall     | 7    | D41 collapsed | 60-66                  | guard-mandate                                                        | D (32) | 2%        | 0          | 53176910 |
+| jtfRecall     | 42   | D41 collapsed | 60-66                  | guard-mandate                                                        | D (32) | 2%        | 0          | 54296206 |
+| jtfRecall     | 1234 | D41 collapsed | 60-66                  | guard-mandate                                                        | D (32) | 2%        | 0          | 53831654 |
+| federalStay   | 7    | D26 collapsed | 15-38                  | guard-contract, guard-own-checkpoint, guard-own-court                | D (31) | 0%        | 100        | 53076547 |
+| federalStay   | 42   | D26 collapsed | 15-38                  | guard-contract, guard-own-checkpoint, guard-own-court                | D (30) | 0%        | 100        | 54222033 |
+| federalStay   | 1234 | D26 collapsed | 15-38                  | guard-contract, guard-own-checkpoint, guard-own-court                | D (31) | 0%        | 100        | 53767190 |
+| federalRecall | 7    | D26 collapsed | 20-38                  | guard-mandate, guard-contract, guard-own-checkpoint, guard-own-court | D (31) | 0%        | 100        | 53704374 |
+| federalRecall | 42   | D26 collapsed | 20-38                  | guard-mandate, guard-contract, guard-own-checkpoint, guard-own-court | D (30) | 0%        | 100        | 54864481 |
+| federalRecall | 1234 | D26 collapsed | 20-38                  | guard-mandate, guard-contract, guard-own-checkpoint, guard-own-court | D (30) | 0%        | 100        | 54402803 |
+| contractLapse | 7    | D26 collapsed | 10-26                  | guard-renewal, guard-own-checkpoint, guard-own-court, guard-lmb      | D (32) | 0%        | 100        | 52435467 |
+| contractLapse | 42   | D26 collapsed | 10-26                  | guard-renewal, guard-own-checkpoint, guard-own-court, guard-lmb      | D (31) | 0%        | 100        | 53564443 |
+| contractLapse | 1234 | D26 collapsed | 10-26                  | guard-renewal, guard-own-checkpoint, guard-own-court, guard-lmb      | D (31) | 0%        | 100        | 53121472 |
+| contractRenew | 7    | D26 collapsed | 10-26                  | guard-renewal, guard-own-checkpoint, guard-own-court                 | D (32) | 0%        | 102        | 51119004 |
+| contractRenew | 42   | D26 collapsed | 10-26                  | guard-renewal, guard-own-checkpoint, guard-own-court                 | D (32) | 0%        | 102        | 52216644 |
+| contractRenew | 1234 | D26 collapsed | 10-26                  | guard-renewal, guard-own-checkpoint, guard-own-court                 | D (32) | 0%        | 102        | 51793189 |
+| fullLine      | 7    | D26 collapsed | 5-26                   | guard-own-checkpoint, guard-own-court                                | D (30) | 0%        | 88         | 53997055 |
+| fullLine      | 42   | D26 collapsed | 5-26                   | guard-own-checkpoint, guard-own-court                                | D (30) | 0%        | 88         | 55164322 |
+| fullLine      | 1234 | D26 collapsed | 5-26                   | guard-own-checkpoint, guard-own-court                                | D (30) | 0%        | 88         | 54696575 |
+
+Readings: recall at the JTF rung ends the run five days sooner and ranks lower than staying (D32 vs D33), with strain cleared; recall at the federal rung does not restore the chain (the mandate event re-fires) and ranks the same as staying; renewal keeps the battalion event from firing (the term restarts) at +2 strain end and a rank tie or better (32/32/32 vs 32/31/31); the full line reaches the "own agenda" integrity band (min 5).
+
+### Shape sweep
+
+`scripts/guard-shape-sweep.ts`, 3m46s. Suppression shapes: proposed 0.55/0.72/0.86/1.0, even 0.4/0.6/0.8/1.0, flat 0.7/0.8/0.9/1.0, steep 0.3/0.5/0.75/1.0. Consent weights: 0.25 / 0.5 (proposed) / 0.75 / 1.0. Contexts per rung: 9 (3 seeds x canon, low-trust 0.12, high-trust 0.70/0.65). Decision horizon D+45; policy runs at D120. Rung take rate = share of the 9 contexts where taking the rung beats declining on rank score.
+
+All 16 shape x weight combinations printed the same clause table. At consent weight 0.5:
+
+| shape    | jtf | federal | contract | lmb | no-Guard best | Guard best |
+| -------- | --- | ------- | -------- | --- | ------------- | ---------- |
+| proposed | 0/9 | 0/9     | 1/9      | 0/9 | S (100)       | A (78)     |
+| even     | 0/9 | 0/9     | 1/9      | 0/9 | S (100)       | A (78)     |
+| flat     | 0/9 | 0/9     | 1/9      | 0/9 | S (100)       | A (78)     |
+| steep    | 0/9 | 0/9     | 1/9      | 0/9 | S (100)       | A (78)     |
+
+Contract clauses (research brief 4.7):
+
+| clause                         | target                  | measured                                                   | verdict |
+| ------------------------------ | ----------------------- | ---------------------------------------------------------- | ------- |
+| each rung taken                | 15-45% of runs reaching | jtf 0%, federal 0%, contract 11%, lmb 0% (9 contexts each) | FAIL    |
+| no strategy over 50% pick rate | <= 50%                  | highest is contract at 11%                                 | pass    |
+| no-Guard line viable           | rank B or better        | S (100) best; A (74-76) in the other containment contexts  | pass    |
+| no-Guard not optimal           | Guard best > no-Guard   | Guard A (78) < no-Guard S (100)                            | FAIL    |
+| every rung best somewhere      | >= 1 context each       | jtf 0, federal 0, contract 1, lmb 0                        | FAIL    |
+| no rung a pure loss everywhere | not dominated in all    | none dominated on every metric in every context            | pass    |
+
+The no-Guard line wins because its measures lapse: strain 0 at D120 with trust 90-100% (the low-trust best repeats public addresses while the weakest reservoir is under 0.2 - an established scripted policy, noted as an assumption). The Guard lines carry permanent strain (88-102) and end at 0-6% trust. The suppression and consent constants are not the cause: all four suppression shapes and all four consent weights give the same clause outcomes, so no constant was changed. The failing clauses are the rung's marginal value and the no-Guard line already being optimal, which is a trust-economy question, not a street-suppression or consent-weight one.
+
 ## Parked product calls (not decided here)
 
 Trust recovery (0.005 / 0.01), strain threshold re-scale, cash run threshold, sealed names, share-code cap, wire ticker, archive shelf.
