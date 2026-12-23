@@ -2,8 +2,8 @@ import type { Tone } from "@/components/shd/kit";
 
 /**
  * The condition ladder: one UI-derived read of how close the run is to
- * collapse, from capacity, trust, strain and the cash regime. Pure and
- * deterministic - no engine state is changed here.
+ * collapse, from capacity, trust and strain. Pure and deterministic - no
+ * engine state is changed here.
  */
 export type ConditionId = "stable" | "strained" | "critical" | "imminent" | "collapsed";
 

@@ -128,7 +128,7 @@ function capacityOf(state: PatchEpi, config: RunConfig, day: number): number {
  * The run in numbers, read from the stored history frames. Peaks and the toll
  * come from the WORLD aggregate, the per-level block from US and NYC, and the
  * condition buckets are reconstructed day by day: history keeps the epi state
- * only, so trust, strain and cash reuse the run config's values (strain
+ * only, so trust and strain reuse the run config's values (strain
  * decays, so its run-end value is reported as the final strain) and the rest - bed load,
  * deaths, active measures - is re-derived from each day's snapshot.
  */
