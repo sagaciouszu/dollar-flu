@@ -44,6 +44,8 @@ Living ledger. One line per task, rulings recorded as they are made.
 - Task 14 follow-up: the queue has a stacked patch filter (the map's selection as a toggled text tab), tested. Bulk triage parked: the only safe bulk action is "mark read", which would clear slips without reading them, against the one-file-at-a-time ritual
 - Task 3 follow-up (strain): clamping at 100 changes no outcome - the repression run is identical in deaths, trust and active cases (numbers doc 4). Every consumer already normalises, and the readout shows "100+"; only re-scaling the thresholds would change play. Decision still parked
 
+- Map tilt prototype (2026-12-22): three CSS-only variants in the lab's map surface - A 3° lean (parked: hero only), B 11° board depth (dropped: no information, far-edge targets compress ~3%), C pointer-follow that settles (parked: reduced motion stays at 0°, touch suppressed). No dependency added; the borough plane stays the only hit target at 390 and 1440.
+
 ## Parked product decisions
 
 - Whether canon is meant to be winnable by containment or collapse is the canon end (study section 6). Options: keep collapse as canon's lesson; make containment reachable with a full bundle; add a "hold the line" achievement ending. Not answered by anyone in this session.

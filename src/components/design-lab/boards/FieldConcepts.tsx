@@ -6,6 +6,7 @@ import { nycBoroughFeatures, usFeatures, worldFeatures } from "@/data/geo";
 import { cn } from "@/lib/utils";
 import { PROMISES, VERDICT, WIRE } from "../fixtures";
 import { Concept, ConceptRow, Surface } from "../lab";
+import { MapTiltConcepts } from "./MapTiltConcepts";
 
 /* ------------------------------------------------------------------ pieces */
 
@@ -700,6 +701,7 @@ export function FieldConcepts() {
         >
           <LensPlate />
         </Concept>
+        <MapTiltConcepts />
       </Surface>
 
       <Surface
