@@ -232,14 +232,6 @@ export function BoroughPlate({
                   height={6}
                 />
               ))}
-              <text
-                className="q-zone-label"
-                x={zoneShape.centroid[0]}
-                y={zoneShape.centroid[1] + 9}
-                textAnchor="middle"
-              >
-                DZ
-              </text>
             </g>
           )}
         </svg>
