@@ -56,6 +56,7 @@ export function useSystems(): { cells: SystemCell[] } {
     cash,
     activeShare,
     guardStrength,
+    commandIntegrity,
   } = useSituationReadout();
   const utilities = useUtilities();
   const darkZone = useDarkZone();
@@ -121,6 +122,20 @@ export function useSystems(): { cells: SystemCell[] } {
       dots: 4,
       filled:
         unrest.id === "riot" ? 4 : unrest.id === "protest" ? 3 : unrest.id === "watch" ? 2 : 1,
+    },
+    {
+      id: "command",
+      roundel: "CI",
+      name: "Command",
+      value: `${commandIntegrity.value} ${commandIntegrity.word}`,
+      state:
+        commandIntegrity.band === "agenda" || commandIntegrity.band === "loose"
+          ? "order"
+          : commandIntegrity.band === "strained"
+            ? "watch"
+            : "ok",
+      dots: 4,
+      filled: Math.max(1, Math.min(4, Math.round(commandIntegrity.value / 25))),
     },
     {
       id: "cash",

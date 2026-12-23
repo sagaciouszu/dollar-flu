@@ -179,6 +179,26 @@ describe("the Guard ladder in a run", () => {
   });
 });
 
+describe("the Guard's own command", () => {
+  const defs = ["guard-own-checkpoint", "guard-own-court"].map((id) => eventOf(id));
+  const at = (commandIntegrity: number, entries: Intervention[] = [guard(0.7)]) => ({
+    ...context(entries),
+    commandIntegrity,
+  });
+
+  it("fires the autonomy beats only at their bands and only with a Guard", () => {
+    expect(evaluateEvents(defs, at(80), memory([])).map((record) => record.id)).toEqual([]);
+    expect(evaluateEvents(defs, at(40), memory([])).map((record) => record.id)).toEqual([
+      "guard-own-checkpoint",
+    ]);
+    expect(evaluateEvents(defs, at(10), memory([])).map((record) => record.id)).toEqual([
+      "guard-own-checkpoint",
+      "guard-own-court",
+    ]);
+    expect(evaluateEvents(defs, at(10, []), memory([])).map((record) => record.id)).toEqual([]);
+  });
+});
+
 describe("the Guard recall", () => {
   it("hands the line down one rung after the transition", () => {
     const recalled = recalledGuardEntries([guard(0.85)], 40);

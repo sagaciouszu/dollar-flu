@@ -1,3 +1,4 @@
+import { INTEGRITY_BANDS } from "@/lib/integrity";
 import { activeOf } from "@/sim/aggregate";
 import { DIRECTIVES } from "@/sim/directives";
 import type { EventContext, EventDef } from "./runtime";
@@ -805,6 +806,56 @@ export const DECISION_EVENTS: EventDef[] = [
     ],
     lore: "The line was a promise about who would answer. At the end it answers, and the answer is not the city.",
     actions: ["lmb-runs-the-block", "hold-the-cordon"],
+  },
+  {
+    id: "guard-own-checkpoint",
+    minDay: 40,
+    when: (ctx) =>
+      measurePresent(ctx, "guardDeployment") &&
+      (ctx.commandIntegrity ?? 100) < INTEGRITY_BANDS.strained,
+    act: 3,
+    voice: "human",
+    topic: "Home Front",
+    chapter: "Chapter IV: Collapse",
+    attribution: "Checkpoint log, Queens line",
+    archiveId: "DRK-DOC-022",
+    related: ["DRK-DOC-024", "AFT-DOC-019"],
+    level: 1,
+    patch: "US-NY-NYC-QN",
+    title: "The checkpoint that moved",
+    body: "02:40. The crossing at 111th closed and the one at 113th opened. The desk gave neither order. The duty captain says the crowd was moving and the radio was not answering, so the line did what the line could hold. The log is signed by a lieutenant who is not on the roster, and the captain wants to know whether to ratify the move or pull the unit back.\n\nOn paper the line is the desk's. On the street it is already somebody's, and the somebody is wearing the same uniform. Ratify it and the Guard learns that its own judgment stands. Pull it back and the crossing goes unheld for a night.\n\nWhat is unknown is how many other posts have done the same and not written it down.",
+    severity: "warning",
+    stats: (ctx) => [
+      { label: "Integrity", value: String(Math.round(ctx.commandIntegrity ?? 0)) },
+      { label: "Government", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
+    ],
+    lore: "A force that moves without an order is not a broken tool. It is a new one, holding the same door.",
+    actions: ["guard-the-block", "recall-the-guard"],
+  },
+  {
+    id: "guard-own-court",
+    minDay: 55,
+    act: 3,
+    when: (ctx) =>
+      measurePresent(ctx, "guardDeployment") &&
+      (ctx.commandIntegrity ?? 100) < INTEGRITY_BANDS.loose,
+    voice: "analyst",
+    topic: "Home Front",
+    chapter: "Chapter IV: Collapse",
+    attribution: "SHD analyst desk, provost note",
+    archiveId: "DRK-ANL-006",
+    related: ["DRK-ANL-015", "COL-DOC-015"],
+    level: 2,
+    patch: "US-NY-NYC",
+    title: "The line's own court",
+    body: "A man was held at a Guard post for two days without a charge. The inspector sent to the gate was refused, politely, and told to come back with a written authority the major could name. The major says the orders came from the command. Asked which command, he said the one that answers.\n\nThe prisoner was handed to a unit with no city record. The desk can open the docket and hear every petition, which costs it the floor and gains it a record, or seal the docket to the mandate cases and keep the line's cooperation. The second keeps the checkpoints staffed. The first is the only one that finds out how many others there are.\n\nThe count of holds without charges is unknown. The Guard's count is the Guard's.",
+    severity: "danger",
+    stats: (ctx) => [
+      { label: "Integrity", value: String(Math.round(ctx.commandIntegrity ?? 0)) },
+      { label: "Held", value: "2 days, no charge" },
+    ],
+    lore: "The desk can lose the power to command and keep the power to ask. The second is the one that leaves a record.",
+    actions: ["open-the-docket", "seal-the-docket"],
   },
   {
     id: "ward-list",

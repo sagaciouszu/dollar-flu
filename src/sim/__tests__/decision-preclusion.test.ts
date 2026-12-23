@@ -33,6 +33,9 @@ const context = (day: number, entries: Intervention[] = []): EventContext => ({
   capacity: () => 1e9,
   interventions: new Set(entries.map((entry) => entry.kind)),
   entries,
+  // The autonomy decisions read the command-integrity meter; the generic
+  // harness runs them at a low reading so the event itself is what is tested.
+  commandIntegrity: 10,
 });
 
 const memory = (fired: string[]): EventMemory => ({

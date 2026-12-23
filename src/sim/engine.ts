@@ -10,6 +10,7 @@ import {
   initialDarkZone,
   lostZoneSpill,
 } from "@/lib/dark-zone";
+import { commandIntegrityOf } from "@/lib/integrity";
 import { cadenceFor } from "@/lib/pacing";
 import { AGGREGATE_IDS, activeOf, emptyEpi, sumLeaves } from "@/sim/aggregate";
 import { surgedCapacityPer100k, surgeOf } from "@/sim/capacity";
@@ -152,6 +153,11 @@ export class OutbreakEngine {
       // for detectors (misinformation, vaccine shock, protest-unrest).
       interventions: new Set(entries.map((entry) => entry.kind)),
       strain: this.config.strain ?? 0,
+      commandIntegrity: commandIntegrityOf({
+        strain: this.config.strain ?? 0,
+        trustGovernment: resolveTrust(this.config, "contact"),
+        guardStrength: activeModifiers(runConfig, day).guardDeployment ?? 0,
+      }).value,
       utilities: utilitiesReading(this.utilitiesState),
       darkZone: this.darkZone() ?? undefined,
       trustGovernment: resolveTrust(this.config, "contact"),

@@ -1,5 +1,6 @@
 import type { Tone } from "@/components/shd/kit";
 import { type ConditionState, conditionOf } from "@/lib/condition";
+import { type CommandIntegrity, commandIntegrityOf } from "@/lib/integrity";
 import { kpis } from "@/lib/series";
 import { cn } from "@/lib/utils";
 import {
@@ -32,6 +33,8 @@ export interface SituationReadout {
   activeShare: number;
   /** Guard deployment strength, 0 when none: the stage prices the street. */
   guardStrength: number;
+  /** The desk's hold on the Guard, printed by the command strip and read by the autonomy events. */
+  commandIntegrity: CommandIntegrity;
   /** Effective reproduction number for the world aggregate. */
   rt: number;
   /** World deaths now, and yesterday's for the condition's death dimension. */
@@ -113,6 +116,7 @@ export function useSituationReadout(): SituationReadout {
   const activeShare = current ? current.active / Math.max(1, current.population) : 0;
   const usDeaths = snapshot?.aggregates.get("US")?.d ?? deaths;
   const guardStrength = activeModifiers(config, day).guardDeployment ?? 0;
+  const commandIntegrity = commandIntegrityOf({ strain, trustGovernment, guardStrength });
   const loadTrend: LoadTrend =
     loadYesterday === null
       ? "flat"
@@ -134,6 +138,7 @@ export function useSituationReadout(): SituationReadout {
     loadSeries,
     activeShare,
     guardStrength,
+    commandIntegrity,
     rt: current?.rt ?? 0,
     deaths,
     deathsYesterday,

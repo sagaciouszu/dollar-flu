@@ -33,6 +33,8 @@ export interface EventContext {
   rt?: (id: PatchId) => number;
   interventions: ReadonlySet<InterventionKind>;
   strain?: number;
+  /** The desk's hold on the Guard, 0-100 (see @/lib/integrity). */
+  commandIntegrity?: number;
   utilities?: UtilitiesReading;
   darkZone?: DarkZoneReading;
   trustGovernment?: number;

@@ -97,6 +97,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
       eventIds: [
         "guard-mandate",
         "guard-contract",
+        "guard-own-court",
         "pacification-holds",
         "checkpoint-incident",
         "unrest-guard-holds",
@@ -376,7 +377,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
     provenance: "inference",
     subject: { kind: "agency", id: "national-guard" },
     unlocks: {
-      eventIds: ["guard-relief"],
+      eventIds: ["guard-relief", "guard-own-checkpoint"],
     },
     flavour: true,
     related: ["SEL-DOC-013", "DRK-DOC-012"],
