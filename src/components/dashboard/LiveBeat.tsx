@@ -572,6 +572,27 @@ export function OrderLadder({ event }: { event: EventRecord }) {
                   </dd>
                 </div>
               </dl>
+              {projection.ledger !== null && (
+                <div
+                  data-testid="guard-ledger"
+                  className="flex flex-col gap-1 border-t border-border/40 px-2 py-1 font-data text-xs"
+                >
+                  {(
+                    [
+                      ["Now", projection.ledger.now],
+                      ["After", projection.ledger.after],
+                      ["Foreclosed", projection.ledger.foreclosed],
+                    ] as const
+                  ).map(([label, text]) => (
+                    <p key={label} className="flex min-w-0 gap-2">
+                      <span className="w-24 shrink-0 tracking-widest text-muted-foreground uppercase">
+                        {label}
+                      </span>
+                      <span className="min-w-0 text-foreground">{text}</span>
+                    </p>
+                  ))}
+                </div>
+              )}
               <div className="wl-tel-fore">
                 <span>
                   WINDOW{" "}

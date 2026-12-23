@@ -2,9 +2,10 @@ import { useMemo } from "react";
 import { previewDirective, rtPreview } from "@/lib/choice";
 import { type ConditionState, conditionOf } from "@/lib/condition";
 import { eventKey } from "@/lib/event-key";
+import { type GuardLedger, guardLedger } from "@/lib/guard-ledger";
 import { directiveById, directiveCost, severityForDirective } from "@/sim/directives";
 import { epiTotal } from "@/sim/disease";
-import { activeKinds } from "@/sim/interventions";
+import { activeKinds, activeModifiers } from "@/sim/interventions";
 import { cashPressure, cashRelieved } from "@/sim/money";
 import { STRAIN_DECAY_PER_DAY, strainPerDay } from "@/sim/severity";
 import type { DirectiveId } from "@/sim/types";
@@ -37,6 +38,12 @@ export interface OrderProjection {
   strainAfter30d: number | null;
   conditionBefore: ConditionState;
   conditionAfter: ConditionState | null;
+  /**
+   * The three-line Guard ledger (now / after / foreclosed) for a Guard order.
+   * Null for every other order: only the Guard changes what the desk may do
+   * next, so only the Guard owes an account of it.
+   */
+  ledger: GuardLedger | null;
   line: string | null;
 }
 
@@ -72,6 +79,7 @@ export function useOrderProjection(): OrderProjection {
       strainAfter30d: null,
       conditionBefore: readout.condition,
       conditionAfter: null,
+      ledger: null,
       line: null,
     } satisfies OrderProjection;
     const resolved = event !== undefined && resolutions.some((r) => r.eventId === event.id);
@@ -122,6 +130,15 @@ export function useOrderProjection(): OrderProjection {
       loadYesterday: readout.loadYesterday,
     });
 
+    const ledger = guardLedger({
+      directiveId: orderId,
+      trustGovernment: readout.trustGovernment,
+      trustPublicHealth: readout.trustPublicHealth,
+      strain: readout.strain,
+      activeShare: readout.activeShare,
+      guardStrength: activeModifiers(config, day).guardDeployment ?? 0,
+    });
+
     const parts: string[] = [];
     if (rt) parts.push(`Rt ${rt.before.toFixed(2)} → ${rt.after.toFixed(2)}`);
     if (target === "government" && governmentAfter !== readout.trustGovernment) {
@@ -149,6 +166,7 @@ export function useOrderProjection(): OrderProjection {
       strainAfter,
       strainAfter30d,
       conditionAfter,
+      ledger,
       line: parts.length > 0 ? parts.join(" · ") : null,
     };
   }, [dossierEvent, events, selectedOrder, config, day, engine, resolutions, readout]);
