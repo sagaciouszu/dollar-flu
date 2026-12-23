@@ -124,7 +124,7 @@ map lens board (one lens: cases / trust / orders, plus layer toggles) **Landed.*
 with a vs-last-run delta) **Landed.** · archive margin notes (a note per entry, persisted) **Landed.** · briefing tabs (tabs
 for re-open, the wall for the first read) **Landed.** · Dark Zone inset (the cordon, gate and books on the plate) **Landed.** ·
 SHD chart (hand-drawn frame, capacity line, event pin) **Landed.** · phone thumb sheet (orders in a bottom sheet
-with the hold ritual).
+with the hold ritual) **Landed.**
 **Change:** queue - keep the tabs, sort decision files first. **Landed.**
 **Keep as is:** file margin (single column) · ledger timeline (owed / if-you-sign lists).
 **Still parked:** wire ticker / hour rail · archive shelf.

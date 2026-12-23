@@ -1,11 +1,16 @@
+import { Dialog } from "@base-ui/react/dialog";
+import { useState } from "react";
+import { createPortal } from "react-dom";
 import { ReturnPage } from "@/components/command/ReturnPage";
 import { DecisionBank } from "@/components/dashboard/EventDossier";
+import { IssueBar } from "@/components/dashboard/LiveBeat";
 import { Archive, BookOpen } from "@/components/shd/icons";
 import { DocumentBody, Prose } from "@/components/shd/kit";
 import { branchFor } from "@/data/threads";
 import { loadArchiveUnlocks } from "@/lib/archive-unlocks";
 import { previewDirective } from "@/lib/choice";
 import { eventKey } from "@/lib/event-key";
+import { useMediaQuery } from "@/lib/use-media-query";
 import { archiveById } from "@/sim/model/archive";
 import { hourOf } from "@/sim/time";
 import type { EventRecord } from "@/sim/types";
@@ -116,6 +121,73 @@ function SheetHead({ event }: { event: EventRecord }) {
   );
 }
 
+/** The phone breakpoint the thumb sheet serves; the board keeps the bank inline. */
+const PHONE_QUERY = "(max-width: 480px), (pointer: coarse) and (max-height: 500px)";
+
+/**
+ * The order bank: inline on the board, and on a phone the ladder opens as a
+ * bottom sheet from the thumb while the issue bar stays pinned under it. A
+ * resolved or read-only file keeps the inline bank, which has nothing to pick.
+ */
+function PhoneOrderBank({ event }: { event: EventRecord }) {
+  const phone = useMediaQuery(PHONE_QUERY);
+  const [open, setOpen] = useState(false);
+  const resolutions = useSandbox((s) => s.resolutions);
+  const resolved = resolutions.some((entry) => entry.eventId === event.id);
+  const actions = event.actions ?? [];
+  if (!phone || resolved || actions.length === 0) {
+    return (
+      <div className="op-annex">
+        <DecisionBank event={event} />
+      </div>
+    );
+  }
+  return (
+    <>
+      <div className="op-annex">
+        <button type="button" className="order-sheet-trigger" onClick={() => setOpen(true)}>
+          <span>Orders</span>
+          <span className="count">{actions.length} OPTIONS</span>
+          <span aria-hidden="true">▴</span>
+        </button>
+      </div>
+      {/* While the sheet is open its own issue bar is the only one. */}
+      {!open && <IssueSlot event={event} />}
+      <Dialog.Root open={open} onOpenChange={setOpen}>
+        <Dialog.Portal>
+          <Dialog.Backdrop className="kit-anim-fade-in fixed inset-0 z-50 bg-black/40 supports-backdrop-filter:backdrop-blur-xs" />
+          <Dialog.Popup className="kit-anim-fade-in fixed inset-x-0 bottom-0 z-50 flex max-h-[72dvh] flex-col border-t border-border bg-card text-sm outline-none">
+            <div className="flex items-center gap-2 border-b border-border/60 px-3 py-2">
+              <Dialog.Title className="hud-meta text-foreground">ORDERS</Dialog.Title>
+              <Dialog.Close className="ml-auto min-h-6 border border-border px-2 font-data text-xs tracking-widest uppercase hover:border-primary">
+                Close
+              </Dialog.Close>
+            </div>
+            <div className="order-sheet-bank min-h-0 overflow-y-auto px-3">
+              <DecisionBank event={event} />
+            </div>
+          </Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
+    </>
+  );
+}
+
+/**
+ * The pinned issue bar. It portals into the dock when the dock exists, so the
+ * file sheet's entrance wipe (a clip-path animation) cannot clip or re-anchor
+ * a viewport-fixed bar; rendered alone it stays where it is.
+ */
+function IssueSlot({ event }: { event: EventRecord }) {
+  const slot = (
+    <div className="bay-issue wl-issue-slot">
+      <IssueBar event={event} />
+    </div>
+  );
+  const dock = typeof document === "undefined" ? null : document.getElementById("file");
+  return dock ? createPortal(slot, dock) : slot;
+}
+
 function SheetFoot({ event }: { event: EventRecord }) {
   const config = useSandbox((s) => s.config);
   const actions = event.actions ?? [];
@@ -129,9 +201,7 @@ function SheetFoot({ event }: { event: EventRecord }) {
           {actions.length} OPTIONS{holds > 0 ? ` · ${holds} HOLD` : ""}
         </span>
       </div>
-      <div className="op-annex">
-        <DecisionBank event={event} />
-      </div>
+      <PhoneOrderBank event={event} />
       <p className="op-sh-class">
         FOUO {"//"} SHD EYES · {ctrl}
         <span className="op-sh-end">END OF FILE</span>

@@ -141,6 +141,13 @@
 .shd-chart-series { fill: none; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .shd-chart-peak { fill: var(--op-amber); stroke: var(--background); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .shd-chart-event { stroke-width: 1.5; opacity: 0.8; vector-effect: non-scaling-stroke; }
+
+/* ─ the phone's order sheet: the ladder from the thumb, the issue bar kept ─ */
+.order-sheet-trigger { display: flex; width: 100%; min-height: 44px; align-items: center; gap: 8px; border: 0; border-top: 1px solid var(--op-line); background: none; padding: 8px 0; color: var(--op-ink); font-family: var(--font-data); font-size: calc(12px * var(--text-scale, 1)); letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; }
+.order-sheet-trigger:hover { color: var(--op-amber); }
+.order-sheet-trigger:focus-visible { outline: 1px solid var(--op-amber); outline-offset: 2px; }
+.order-sheet-trigger .count { margin-left: auto; color: var(--op-amber); }
+.order-sheet-bank .wl-issue-slot { position: sticky; right: auto; bottom: 0; left: auto; z-index: 20; border-top: 1px solid var(--op-line); background: var(--background); padding: 0 0 4px; }
 .q-lens-row { display: flex; min-width: 0; grid-column: 1 / -1; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 0; border: 0; padding: 0; font-family: var(--font-data); font-size: calc(12px * var(--text-scale, 1)); text-transform: uppercase; }
 .q-lens-word { padding: 0; color: var(--op-muted); letter-spacing: 0.12em; }
 .q-lens { min-height: 24px; border: 0; background: none; padding: 0; color: var(--op-muted); font: inherit; letter-spacing: 0.08em; text-transform: inherit; cursor: pointer; }
