@@ -1,5 +1,6 @@
 import { geoMercator, geoPath } from "d3-geo";
-import { useMemo } from "react";
+import { Fragment, useMemo } from "react";
+import { MapInstrument } from "@/components/shd/kit";
 import { nycBoroughFeatures } from "@/data/geo";
 import { eventKey } from "@/lib/event-key";
 import { levelForRegion } from "@/lib/regions";
@@ -18,6 +19,34 @@ const BORO_NAME: Record<string, string> = {
   BX: "Bronx",
   SI: "Staten Island",
 };
+
+type LegendMark = "borough" | "selected" | "pin" | "worst";
+
+/**
+ * The legend catalogue: one row per mark the plate can draw, base to
+ * situation. A mark with no row is deleted from the plate; a row with no mark
+ * is deleted from here.
+ */
+const LEGEND_ROWS: ReadonlyArray<{ group: string; mark: LegendMark; name: string }> = [
+  { group: "SCOPE", mark: "borough", name: "Borough hairline" },
+  { group: "SCOPE", mark: "selected", name: "Selected patch" },
+  { group: "EVENTS", mark: "pin", name: "Filed pin" },
+  { group: "EVENTS", mark: "worst", name: "Worst borough" },
+];
+
+function LegendGlyph({ mark }: { mark: LegendMark }) {
+  return (
+    <svg className="q-legend-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      {mark === "borough" || mark === "selected" ? (
+        <path className={`q-boro${mark === "selected" ? " on" : ""}`} d="M3 7h18v10H3z" />
+      ) : mark === "pin" ? (
+        <circle className="q-pin-dot" cx="12" cy="12" r="6" />
+      ) : (
+        <circle className="q-dot" cx="12" cy="12" r="7" />
+      )}
+    </svg>
+  );
+}
 
 /**
  * The borough plate: the five NYC patches drawn from the real borough
@@ -87,6 +116,8 @@ export function BoroughPlate({
               <path
                 key={shape.code}
                 className={`q-boro${selected === patchId ? " on" : ""}`}
+                data-mark="borough"
+                data-selected={selected === patchId ? "true" : undefined}
                 d={shape.d}
                 role="button"
                 tabIndex={0}
@@ -101,7 +132,15 @@ export function BoroughPlate({
               />
             );
           })}
-          {dot && <circle className="q-dot" cx={dot.centroid[0]} cy={dot.centroid[1]} r="14" />}
+          {dot && (
+            <circle
+              className="q-dot"
+              data-mark="worst"
+              cx={dot.centroid[0]}
+              cy={dot.centroid[1]}
+              r="14"
+            />
+          )}
           {shapes.map((shape) => {
             const patchId = `US-NY-NYC-${shape.code}`;
             const pinKey = pinKeys?.get(patchId);
@@ -134,7 +173,13 @@ export function BoroughPlate({
             if (!pinKey) {
               return (
                 // biome-ignore lint/a11y/noInteractiveElementToNoninteractiveRole: an SVG group is not a widget; role="img" names the pin mark
-                <g key={`pin-${shape.code}`} className="q-pin" role="img" aria-label={name}>
+                <g
+                  key={`pin-${shape.code}`}
+                  className="q-pin"
+                  data-mark="pin"
+                  role="img"
+                  aria-label={name}
+                >
                   {marks}
                 </g>
               );
@@ -144,6 +189,7 @@ export function BoroughPlate({
               <g
                 key={`pin-${shape.code}`}
                 className="q-pin"
+                data-mark="pin"
                 role="button"
                 tabIndex={0}
                 aria-label={`${name}, opens ${pinned?.title ?? "newest filed event"}`}
@@ -160,6 +206,23 @@ export function BoroughPlate({
           })}
         </svg>
       </section>
+      <MapInstrument
+        title="LEGEND"
+        summary={`${LEGEND_ROWS.length} ENCODINGS`}
+        className="q-map-legend"
+      >
+        {LEGEND_ROWS.map((row, index) => (
+          <Fragment key={row.mark}>
+            {index === 0 || LEGEND_ROWS[index - 1].group !== row.group ? (
+              <span className="hud-meta-sub q-legend-group">{row.group}</span>
+            ) : null}
+            <span className="q-legend-row" data-mark={row.mark}>
+              <LegendGlyph mark={row.mark} />
+              {row.name}
+            </span>
+          </Fragment>
+        ))}
+      </MapInstrument>
       <p className="q-boros">
         NEW YORK CITY
         {CODES.map((code) => (

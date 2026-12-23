@@ -61,6 +61,32 @@ it("selects the patch from the borough path even when a pin sits on it", async (
   expect(useSandbox.getState().dossierEvent).toBeNull();
 });
 
+it("names every mark on the plate in the legend, and no more", async () => {
+  useSandbox.setState({
+    events: [record("triage", "US-NY-NYC-BK")],
+    selectedPatch: "US-NY-NYC-MN",
+    dossierEvent: null,
+  });
+  const { container, getByRole } = render(
+    <BoroughPlate
+      pinCounts={new Map([["US-NY-NYC-BK", 1]])}
+      pinKeys={new Map([["US-NY-NYC-BK", "triage"]])}
+    />,
+  );
+  const legend = getByRole("button", { name: /LEGEND/ });
+  expect(legend).toHaveAttribute("aria-expanded", "false");
+  await userEvent.click(legend);
+  expect(legend).toHaveAttribute("aria-expanded", "true");
+  const rows = [...container.querySelectorAll(".q-map-legend .q-legend-row")].map((row) =>
+    row.getAttribute("data-mark"),
+  );
+  expect(rows).toEqual(["borough", "selected", "pin", "worst"]);
+  for (const mark of rows) {
+    const selector = mark === "selected" ? '[data-selected="true"]' : `[data-mark="${mark}"]`;
+    expect(container.querySelector(`.q-map-svg ${selector}`)).not.toBeNull();
+  }
+});
+
 it("selects the patch of a borough without a pin", async () => {
   useSandbox.setState({ dossierEvent: null, selectedPatch: "US-NY-NYC-BK" });
   const { getByRole } = render(<BoroughPlate />);

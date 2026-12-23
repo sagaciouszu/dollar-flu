@@ -123,6 +123,22 @@
 .q-pin-ring { fill: none; stroke: none; }
 .q-pin:focus-visible .q-pin-ring { stroke: var(--op-amber); stroke-width: 1; }
 .q-pin:focus { outline: none; }
+.q-map-legend { grid-column: 1 / -1; }
+/* The meta tier's 72% sits under 4.5:1 on the plate: read it at full strength. */
+.q-map-legend .hud-meta { opacity: 1; }
+.q-legend-group { margin-top: 4px; opacity: 1; }
+.q-legend-group:first-child { margin-top: 0; }
+.q-legend-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-data);
+  font-size: calc(12px * var(--text-scale, 1));
+  letter-spacing: 0.05em;
+  color: var(--op-muted);
+  text-transform: uppercase;
+}
+.q-legend-glyph { width: 16px; height: 16px; flex: none; overflow: visible; }
 .q-boros {
   grid-column: 1 / -1;
   margin: 0;
@@ -294,6 +310,9 @@
 
 /* ─ the width ladder: the document stacks, never shrinks below its floor ─ */
 @media (max-width: 860px) {
+  /* The phone's map is a stamp and its keys are the controls: the legend
+     would only take height from the file dock. */
+  .q-map-legend { display: none; }
   /* The shell stays one viewport tall on phones too: the file column scrolls
      inside it (see .q-file), so nothing is ever out of reach. */
   .q-desk { height: 100dvh; overflow: hidden; }
