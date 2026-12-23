@@ -5,10 +5,9 @@ import { eventKey } from "@/lib/event-key";
 import { levelForRegion } from "@/lib/regions";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { activeOf } from "@/sim/aggregate";
-import { activeInterventions } from "@/sim/interventions";
 import { resolveTrust } from "@/sim/resources";
 import type { PatchId } from "@/sim/types";
-import { PATCH_TREE, useSandbox } from "@/store/sandbox";
+import { PATCH_TREE, useDarkZone, useSandbox } from "@/store/sandbox";
 
 const WIDTH = 1000;
 const HEIGHT = 754.9;
@@ -91,6 +90,7 @@ export function BoroughPlate({
           code,
           d: path(feature) ?? "",
           centroid: path.centroid(feature) as [number, number],
+          bounds: path.bounds(feature) as [[number, number], [number, number]],
         };
       }),
     [features, path],
@@ -128,7 +128,7 @@ export function BoroughPlate({
   };
   const worst = CODES.reduce((a, b) => ((values[b] ?? 0) > (values[a] ?? 0) ? b : a), CODES[0]);
   const dot = flat ? undefined : shapes.find((shape) => shape.code === worst);
-  const zoneDeclared = activeInterventions(config, day).some((entry) => entry.kind === "darkZone");
+  const darkZone = useDarkZone();
   const zoneShape = shapes.find((shape) => shape.code === "MN");
   const promises = new Map<PatchId, number>();
   for (const entry of threads.scheduled) {
@@ -218,10 +218,20 @@ export function BoroughPlate({
                 </g>
               );
             })}
-          {layers.has("zone") && zoneDeclared && zoneShape && (
+          {layers.has("zone") && darkZone && zoneShape && (
             // biome-ignore lint/a11y/noInteractiveElementToNoninteractiveRole: an SVG group is not interactive; role="img" names the cordon mark
-            <g role="img" aria-label="Dark Zone cordon, Manhattan">
+            <g role="img" aria-label={`Dark Zone cordon, Manhattan. Gate ${darkZone.gateWord}.`}>
               <path className="q-zone" d={zoneShape.d} />
+              {[zoneShape.bounds[0][1], zoneShape.bounds[1][1]].map((y) => (
+                <rect
+                  key={y}
+                  className="q-zone-gate"
+                  x={(zoneShape.bounds[0][0] + zoneShape.bounds[1][0]) / 2 - 8}
+                  y={y - 3}
+                  width={16}
+                  height={6}
+                />
+              ))}
               <text
                 className="q-zone-label"
                 x={zoneShape.centroid[0]}
@@ -234,6 +244,22 @@ export function BoroughPlate({
           )}
         </svg>
       </section>
+      {layers.has("zone") && darkZone && (
+        <dl className="q-zone-books" aria-label="Dark Zone books">
+          <div>
+            <dt>CONTAMINATION</dt>
+            <dd>{darkZone.contamination}</dd>
+          </div>
+          <div>
+            <dt>SUPPLIES</dt>
+            <dd>{darkZone.supplies.toFixed(1)}</dd>
+          </div>
+          <div>
+            <dt>GATE</dt>
+            <dd>{darkZone.gateWord}</dd>
+          </div>
+        </dl>
+      )}
       <fieldset className="q-lens-row">
         <legend className="q-lens-word">LENS</legend>
         {LENS_IDS.map((id) => (

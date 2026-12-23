@@ -127,6 +127,11 @@
 .q-promise-ring { fill: none; stroke: var(--op-amber); stroke-width: 1.4; pointer-events: none; opacity: 0.75; }
 .q-zone { fill: none; stroke: var(--op-amber); stroke-width: 1.6; stroke-dasharray: 5 4; pointer-events: none; }
 .q-zone-label { fill: var(--op-amber); font-family: var(--font-data); font-size: 26px; letter-spacing: 0.12em; pointer-events: none; }
+.q-zone-gate { fill: var(--background); stroke: var(--op-amber); stroke-width: 1.2; pointer-events: none; }
+.q-zone-books { display: flex; grid-column: 1 / -1; flex-wrap: wrap; gap: 2px 14px; margin: 0; font-family: var(--font-data); font-size: calc(12px * var(--text-scale, 1)); text-transform: uppercase; color: var(--op-muted); }
+.q-zone-books > div { display: flex; align-items: baseline; gap: 5px; }
+.q-zone-books dt { letter-spacing: 0.08em; }
+.q-zone-books dd { margin: 0; color: var(--op-ink); font-variant-numeric: tabular-nums; }
 .q-lens-row { display: flex; min-width: 0; grid-column: 1 / -1; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 0; border: 0; padding: 0; font-family: var(--font-data); font-size: calc(12px * var(--text-scale, 1)); text-transform: uppercase; }
 .q-lens-word { padding: 0; color: var(--op-muted); letter-spacing: 0.12em; }
 .q-lens { min-height: 24px; border: 0; background: none; padding: 0; color: var(--op-muted); font: inherit; letter-spacing: 0.08em; text-transform: inherit; cursor: pointer; }

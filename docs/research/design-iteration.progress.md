@@ -122,7 +122,7 @@ adopted row below is marked as it lands.
 **Adopt the lab variant:** watch-floor shell (map hero only when no file is open, board width) **Landed.** ·
 map lens board (one lens: cases / trust / orders, plus layer toggles) **Landed.** · verdict scorecard (2x2 grades
 with a vs-last-run delta) **Landed.** · archive margin notes (a note per entry, persisted) **Landed.** · briefing tabs (tabs
-for re-open, the wall for the first read) **Landed.** · Dark Zone inset (the cordon, gate and books on the plate) ·
+for re-open, the wall for the first read) **Landed.** · Dark Zone inset (the cordon, gate and books on the plate) **Landed.** ·
 SHD chart (hand-drawn frame, capacity line, event pin) · phone thumb sheet (orders in a bottom sheet
 with the hold ritual).
 **Change:** queue - keep the tabs, sort decision files first. **Landed.**
