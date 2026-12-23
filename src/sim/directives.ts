@@ -141,7 +141,7 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     intervention: { kind: "guardDeployment", strength: 1 },
     trustDelta: -0.15,
     strainDelta: 10,
-    severity: { restriction: 3, enforcement: 1, legality: 2, coverage: 0.6 },
+    severity: { restriction: 2, enforcement: 1, legality: 2, coverage: 0.45 },
   },
   "order-mandatory-vax": {
     id: "order-mandatory-vax",
