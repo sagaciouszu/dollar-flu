@@ -1,5 +1,8 @@
+import { BRANCHES } from "@/data/threads";
 import { DIRECTIVES, directiveById, directiveCost, severityForDirective } from "@/sim/directives";
+import { DEFAULT_EVENTS } from "@/sim/events";
 import { MEASURES } from "@/sim/model/measures";
+import { STORIES } from "@/sim/stories";
 
 it("registers one complete directive per id", () => {
   for (const [key, directive] of Object.entries(DIRECTIVES)) {
@@ -25,6 +28,18 @@ it("prices one act the same however it is ordered", () => {
   expect(severityForDirective(directiveById("guard-the-cordon"))).toEqual(
     severityForDirective(directiveById("guard-the-market")),
   );
+});
+
+it("offers every directive from an event, a story beat or a thread", () => {
+  // A directive no event, beat or thread can offer is a lever the player can
+  // never pull, however complete its own definition is.
+  const offered = new Set<string>();
+  for (const event of DEFAULT_EVENTS) for (const id of event.actions ?? []) offered.add(id);
+  for (const story of Object.values(STORIES))
+    for (const beat of story.beats) for (const id of beat.actions ?? []) offered.add(id);
+  for (const branch of BRANCHES) offered.add(branch.directiveId);
+  const missing = Object.keys(DIRECTIVES).filter((id) => !offered.has(id));
+  expect(missing).toEqual([]);
 });
 
 it("keeps directives agency-wide for now", () => {

@@ -18,8 +18,8 @@ consumes; "Writes" is what it changes. A system's state is stored unless marked 
 
 - Reads: the player's order, the event's offered action, auto-response mode; each entry carries kind,
   strength, start/end day and severity.
-- Written by: **P** 90 directives (89 are offered by an event or thread action; close-workplaces is
-  never offered); **E** measured effects (massVax only) and court invalidation; **S** none.
+- Written by: **P** 90 directives, each offered by at least one event, story beat or thread action;
+  **E** measured effects (massVax only) and court invalidation; **S** none.
 - Writes: contact modifier (combinedModifier), travel scale, surge capacity, cash relief, vaccine
   protection, utilities relief/repair, Guard strength, Dark Zone cordon, daily strain accrual, trust cost.
 
@@ -117,8 +117,9 @@ consumes; "Writes" is what it changes. A system's state is stored unless marked 
 
 ### Dead levers (orders/fields with no downstream effect beyond their immediate number)
 
-- **close-workplaces:** the directive exists with a thread branch, but no event or thread action offers
-  it. The workplace measure is reachable only from the settings panel, which does not charge trust.
+- **close-workplaces:** corrected on re-check - it is offered by the canon story beats (`canon-pandemic`
+  at D45 and `canon-lockdown` at D55 both list it in `actions`), and the settings panel is pre-run
+  configuration, not an in-run order. No dead lever here; the earlier entry was wrong.
 - **vaccineDoses:** a RunConfig field no system reads (only share-code serialisation).
 - **Guard street suppression:** unrest is the only sim consumer, and unrest only gates events and UI.
   The shape sweep already showed no rung pays for itself; the cause is the trust economy, upstream.
@@ -135,7 +136,7 @@ consumes; "Writes" is what it changes. A system's state is stored unless marked 
 - **The Guard chain above a recall:** after a recall from the federal rung the mandate re-fires, but
   guard-contract (and renewal / lmb) stay consumed, so re-escalating dead-ends one rung up.
   Fixed in 28e6c4c.
-- **Workplace closure as an order:** see the dead lever above.
+- **Workplace closure as an order:** not unreachable - see the corrected dead-lever entry above.
 
 ### Responsive-only pairs (systems that react to each other but are not drivable)
 
@@ -159,6 +160,7 @@ This ledger implements structure only and records the dependency; it does not de
 | ---------------------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | command integrity in the systems strip         | landed | useSystems builds the cell; SystemsStrip drops it; STRIP_CELL_IDS keeps it and the useSystems test pins it                                                     |
 | Guard chain re-armed on a fall down the ladder | landed | chain probe: contract fires at D50, recall ends D55, mandate re-fires D55, no contract after re-federalising D70; after the fix a re-firing gets a distinct id |
+| directive offer census                         | landed | all 90 directives are offered by an `actions` array, a story beat or a thread; `directives.test.ts` fails if one loses its last offer                          |
 
 ## Evidence log
 
@@ -173,6 +175,10 @@ This ledger implements structure only and records the dependency; it does not de
     guard-contract#2 fires D62 - the same player policy now moves the chain.
     A one-shot event fired again gets a stage-unique id (`id#count`) so the inbox, the dossier and the
     one-decision-per-event rule can tell the two firings apart.
+
+- Offer probe (canon, seed 7, 60 days, no orders): 132 events, 40 with actions; `canon-lockdown`
+  on D55 offers `close-schools, close-workplaces`. A census of every `actions` array and thread
+  `directiveId` finds all 90 directives offered at least once.
 
 ## Parked product calls (not decided here)
 
