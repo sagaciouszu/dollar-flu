@@ -1,11 +1,12 @@
 import { geoMercator, geoPath } from "d3-geo";
-import { Fragment, useMemo } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { MapInstrument } from "@/components/shd/kit";
 import { nycBoroughFeatures } from "@/data/geo";
 import { eventKey } from "@/lib/event-key";
 import { levelForRegion } from "@/lib/regions";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { activeOf } from "@/sim/aggregate";
+import { resolveTrust } from "@/sim/resources";
 import type { PatchId } from "@/sim/types";
 import { PATCH_TREE, useSandbox } from "@/store/sandbox";
 
@@ -20,7 +21,26 @@ const BORO_NAME: Record<string, string> = {
   SI: "Staten Island",
 };
 
-type LegendMark = "borough" | "selected" | "pin" | "worst";
+/** What the plate shades: one lens at a time, read from real run state. */
+const LENSES = {
+  cases: { word: "CASES" },
+  trust: { word: "TRUST" },
+  orders: { word: "ORDERS" },
+} as const;
+type LensId = keyof typeof LENSES;
+const LENS_IDS = Object.keys(LENSES) as LensId[];
+
+/** What the plate marks on top of the shading; layers can be switched off. */
+const LAYERS = [
+  { id: "pins", label: "FILED PINS" },
+  { id: "promises", label: "PROMISES" },
+] as const;
+type LayerId = (typeof LAYERS)[number]["id"];
+
+const formatLens = (lens: LensId, value: number): string =>
+  lens === "trust" ? `${value}%` : String(value);
+
+type LegendMark = "borough" | "selected" | "pin" | "worst" | "promise" | "ramp";
 
 /**
  * The legend catalogue: one row per mark the plate can draw, base to
@@ -32,6 +52,8 @@ const LEGEND_ROWS: ReadonlyArray<{ group: string; mark: LegendMark; name: string
   { group: "SCOPE", mark: "selected", name: "Selected patch" },
   { group: "EVENTS", mark: "pin", name: "Filed pin" },
   { group: "EVENTS", mark: "worst", name: "Worst borough" },
+  { group: "ORDERS", mark: "promise", name: "Promised return" },
+  { group: "READING", mark: "ramp", name: "Lens ramp 0-100%" },
 ];
 
 function LegendGlyph({ mark }: { mark: LegendMark }) {
@@ -41,6 +63,10 @@ function LegendGlyph({ mark }: { mark: LegendMark }) {
         <path className={`q-boro${mark === "selected" ? " on" : ""}`} d="M3 7h18v10H3z" />
       ) : mark === "pin" ? (
         <circle className="q-pin-dot" cx="12" cy="12" r="6" />
+      ) : mark === "promise" ? (
+        <circle className="q-promise-ring" cx="12" cy="12" r="7" />
+      ) : mark === "ramp" ? (
+        <path className="q-boro" data-load="2" d="M3 7h18v10H3z" />
       ) : (
         <circle className="q-dot" cx="12" cy="12" r="7" />
       )}
@@ -75,6 +101,20 @@ export function BoroughPlate({
   const selectPatch = useSandbox((s) => s.selectPatch);
   const setLevel = useSandbox((s) => s.setLevel);
   const openDossier = useSandbox((s) => s.openDossier);
+  const config = useSandbox((s) => s.config);
+  const resolutions = useSandbox((s) => s.resolutions);
+  const threads = useSandbox((s) => s.threads);
+  const [lens, setLens] = useState<LensId>("cases");
+  const [layers, setLayers] = useState<ReadonlySet<LayerId>>(
+    new Set<LayerId>(["pins", "promises"]),
+  );
+  const toggleLayer = (layer: LayerId) =>
+    setLayers((current) => {
+      const next = new Set(current);
+      if (next.has(layer)) next.delete(layer);
+      else next.add(layer);
+      return next;
+    });
 
   const features = nycBoroughFeatures();
   const projection = useMemo(() => geoMercator().fitSize([WIDTH, HEIGHT], features), [features]);
@@ -95,8 +135,40 @@ export function BoroughPlate({
   for (const code of CODES) {
     active[code] = Math.round(activeOf(engine.aggregate(`US-NY-NYC-${code}`)));
   }
-  const worst = CODES.reduce((a, b) => (active[b] > active[a] ? b : a), CODES[0]);
-  const dot = shapes.find((shape) => shape.code === worst);
+  // A decision file per borough: open events carrying orders, not yet signed.
+  const handled = new Set(resolutions.map((entry) => entry.eventId));
+  const orders: Record<string, number> = {};
+  for (const code of CODES) orders[code] = 0;
+  for (const event of events) {
+    const code = event.patch?.slice("US-NY-NYC-".length) ?? "";
+    if (!(code in orders)) continue;
+    if ((event.actions?.length ?? 0) === 0 || handled.has(event.id)) continue;
+    orders[code] += 1;
+  }
+  // Trust is one reservoir for the whole city: there is no per-borough value,
+  // so the trust lens shows the city's number on every borough, unramped.
+  const trust = Math.round(resolveTrust(config, "contact") * 100);
+  const values: Record<string, number> =
+    lens === "cases"
+      ? active
+      : lens === "trust"
+        ? Object.fromEntries(CODES.map((code) => [code, trust]))
+        : orders;
+  const word = LENSES[lens].word;
+  const flat = lens === "trust";
+  const max = Math.max(...CODES.map((code) => values[code] ?? 0));
+  const shareOf = (code: string) => (flat ? 0.5 : max === 0 ? 0 : (values[code] ?? 0) / max);
+  const bandOf = (code: string) => {
+    const share = shareOf(code);
+    return share === 0 ? 0 : share <= 0.34 ? 1 : share <= 0.67 ? 2 : 3;
+  };
+  const worst = CODES.reduce((a, b) => ((values[b] ?? 0) > (values[a] ?? 0) ? b : a), CODES[0]);
+  const dot = flat || max === 0 ? undefined : shapes.find((shape) => shape.code === worst);
+  const promises = new Map<PatchId, number>();
+  for (const entry of threads.scheduled) {
+    if (!entry.patch) continue;
+    promises.set(entry.patch, (promises.get(entry.patch) ?? 0) + 1);
+  }
 
   return (
     <>
@@ -110,7 +182,10 @@ export function BoroughPlate({
               selectPatch(patchId);
               setLevel(levelForRegion(patchId));
             };
-            const name = `${BORO_NAME[shape.code]} patch, ${active[shape.code]} active`;
+            const name = `${BORO_NAME[shape.code]} patch, ${word.toLowerCase()} ${formatLens(
+              lens,
+              values[shape.code] ?? 0,
+            )}`;
             return (
               // biome-ignore lint/a11y/useSemanticElements: an SVG borough path cannot be a button
               <path
@@ -118,6 +193,7 @@ export function BoroughPlate({
                 className={`q-boro${selected === patchId ? " on" : ""}`}
                 data-mark="borough"
                 data-selected={selected === patchId ? "true" : undefined}
+                data-load={bandOf(shape.code)}
                 d={shape.d}
                 role="button"
                 tabIndex={0}
@@ -141,71 +217,125 @@ export function BoroughPlate({
               r="14"
             />
           )}
-          {shapes.map((shape) => {
-            const patchId = `US-NY-NYC-${shape.code}`;
-            const pinKey = pinKeys?.get(patchId);
-            const count = pinCounts?.get(patchId) ?? (pinKey ? 1 : 0);
-            if (count === 0) return null;
-            const pinned = pinKey ? events.find((entry) => eventKey(entry) === pinKey) : undefined;
-            const name = `${BORO_NAME[shape.code]}, ${count} ${count === 1 ? "pin" : "pins"}`;
-            const marks = (
-              <>
-                <circle
-                  className="q-pin-hit"
-                  cx={shape.centroid[0]}
-                  cy={shape.centroid[1]}
-                  r={18}
-                />
-                <circle
-                  className="q-pin-dot"
-                  cx={shape.centroid[0]}
-                  cy={shape.centroid[1]}
-                  r={count > 1 ? 10 : 7}
-                />
-                <circle
-                  className="q-pin-ring"
-                  cx={shape.centroid[0]}
-                  cy={shape.centroid[1]}
-                  r={14}
-                />
-              </>
-            );
-            if (!pinKey) {
+          {layers.has("pins") &&
+            shapes.map((shape) => {
+              const patchId = `US-NY-NYC-${shape.code}`;
+              const pinKey = pinKeys?.get(patchId);
+              const count = pinCounts?.get(patchId) ?? (pinKey ? 1 : 0);
+              if (count === 0) return null;
+              const pinned = pinKey
+                ? events.find((entry) => eventKey(entry) === pinKey)
+                : undefined;
+              const name = `${BORO_NAME[shape.code]}, ${count} ${count === 1 ? "pin" : "pins"}`;
+              const marks = (
+                <>
+                  <circle
+                    className="q-pin-hit"
+                    cx={shape.centroid[0]}
+                    cy={shape.centroid[1]}
+                    r={18}
+                  />
+                  <circle
+                    className="q-pin-dot"
+                    cx={shape.centroid[0]}
+                    cy={shape.centroid[1]}
+                    r={count > 1 ? 10 : 7}
+                  />
+                  <circle
+                    className="q-pin-ring"
+                    cx={shape.centroid[0]}
+                    cy={shape.centroid[1]}
+                    r={14}
+                  />
+                </>
+              );
+              if (!pinKey) {
+                return (
+                  // biome-ignore lint/a11y/noInteractiveElementToNoninteractiveRole: an SVG group is not a widget; role="img" names the pin mark
+                  <g
+                    key={`pin-${shape.code}`}
+                    className="q-pin"
+                    data-mark="pin"
+                    role="img"
+                    aria-label={name}
+                  >
+                    {marks}
+                  </g>
+                );
+              }
               return (
-                // biome-ignore lint/a11y/noInteractiveElementToNoninteractiveRole: an SVG group is not a widget; role="img" names the pin mark
+                // biome-ignore lint/a11y/useSemanticElements: an SVG pin group cannot be a button element
                 <g
                   key={`pin-${shape.code}`}
                   className="q-pin"
                   data-mark="pin"
-                  role="img"
-                  aria-label={name}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`${name}, opens ${pinned?.title ?? "newest filed event"}`}
+                  onClick={() => openDossier(pinKey)}
+                  onKeyDown={(event) => {
+                    if (event.key !== "Enter" && event.key !== " ") return;
+                    event.preventDefault();
+                    openDossier(pinKey);
+                  }}
                 >
                   {marks}
                 </g>
               );
-            }
-            return (
-              // biome-ignore lint/a11y/useSemanticElements: an SVG pin group cannot be a button element
-              <g
-                key={`pin-${shape.code}`}
-                className="q-pin"
-                data-mark="pin"
-                role="button"
-                tabIndex={0}
-                aria-label={`${name}, opens ${pinned?.title ?? "newest filed event"}`}
-                onClick={() => openDossier(pinKey)}
-                onKeyDown={(event) => {
-                  if (event.key !== "Enter" && event.key !== " ") return;
-                  event.preventDefault();
-                  openDossier(pinKey);
-                }}
-              >
-                {marks}
-              </g>
-            );
-          })}
+            })}
+          {layers.has("promises") &&
+            shapes.map((shape) => {
+              const count = promises.get(`US-NY-NYC-${shape.code}`) ?? 0;
+              if (count === 0) return null;
+              return (
+                // biome-ignore lint/a11y/noInteractiveElementToNoninteractiveRole: an SVG group is not a widget; role="img" names the promise mark
+                <g
+                  key={`promise-${shape.code}`}
+                  data-mark="promise"
+                  role="img"
+                  aria-label={`${BORO_NAME[shape.code]}, ${count} ${
+                    count === 1 ? "promise" : "promises"
+                  }`}
+                >
+                  <circle
+                    className="q-promise-ring"
+                    cx={shape.centroid[0]}
+                    cy={shape.centroid[1]}
+                    r={count > 1 ? 13 : 10}
+                  />
+                </g>
+              );
+            })}
         </svg>
       </section>
+      <fieldset className="q-lens-row">
+        <legend className="q-lens-word">LENS</legend>
+        {LENS_IDS.map((id) => (
+          <button
+            key={id}
+            type="button"
+            className="q-lens"
+            aria-pressed={lens === id}
+            onClick={() => setLens(id)}
+          >
+            {LENSES[id].word}
+          </button>
+        ))}
+      </fieldset>
+      <fieldset className="q-lens-row">
+        <legend className="q-lens-word">LAYERS</legend>
+        {LAYERS.map((layer) => (
+          <button
+            key={layer.id}
+            type="button"
+            className="q-lens"
+            aria-pressed={layers.has(layer.id)}
+            onClick={() => toggleLayer(layer.id)}
+          >
+            {layer.label}
+          </button>
+        ))}
+      </fieldset>
       <MapInstrument
         title="LEGEND"
         summary={`${LEGEND_ROWS.length} ENCODINGS`}
@@ -224,21 +354,22 @@ export function BoroughPlate({
         ))}
       </MapInstrument>
       <p className="q-boros">
-        NEW YORK CITY
+        {word} · NEW YORK CITY
         {CODES.map((code) => (
           <span key={code}>
             {" · "}
-            {code === worst ? (
+            {code === worst && !flat ? (
               <b>
-                {code} {active[code]}
+                {code} {formatLens(lens, values[code] ?? 0)}
               </b>
             ) : (
               <span>
-                {code} {active[code]}
+                {code} {formatLens(lens, values[code] ?? 0)}
               </span>
             )}
           </span>
         ))}
+        {flat && <span> · CITY-WIDE</span>}
       </p>
       {/* The phone's map control: at phone width the silhouette is a stamp and
           these keys are the tap targets, so the map stays usable at 44px. */}
@@ -264,8 +395,9 @@ export function BoroughPlate({
         })}
       </fieldset>
       <p className="sr-only">
-        {PATCH_TREE.nodes.get(`US-NY-NYC-${worst}`)?.name ?? worst} carries the most active cases
-        this hour. Borough codes run Manhattan, Brooklyn, Queens, Bronx, Staten Island.
+        {PATCH_TREE.nodes.get(`US-NY-NYC-${worst}`)?.name ?? worst} carries the highest{" "}
+        {word.toLowerCase()} reading this hour. Borough codes run Manhattan, Brooklyn, Queens,
+        Bronx, Staten Island.
       </p>
     </>
   );
