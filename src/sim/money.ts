@@ -1,71 +1,23 @@
 import type { EvidenceRef } from "@/sim/model/evidence";
-import type { InterventionKind } from "@/sim/types";
-
-export type CashPressure = "normal" | "hoarding" | "run";
-
-export interface CashPressureInput {
-  usDeaths: number;
-  trust: number;
-  strain: number;
-  relieved?: boolean;
-}
 
 /**
- * Provenance for every tuned number in this file. These are placeholders
- * queued for the balance pass, not research findings:
- * - score weights: deaths 0.5, distrust 0.3, strain 0.2 (they sum to 1);
- *   deaths enter as log10(usDeaths + 1) / 6 so 1e6 US deaths saturate the
- *   component, strain saturates at 100.
- * - regime thresholds on the 0-1 score: hoarding at 0.45, run at 0.8.
- * - relief credit: 0.35 subtracted when a guarantee/holiday is active.
+ * Provenance for the one tuned number in this file. It is a placeholder
+ * queued for the balance pass, not a research finding:
  * - fomite constant k (CASH_FOMITE_K): 1e-5 per susceptible per day at
- *   multiplier 1 and pressure factor 1; canon's multiplier of 100 therefore
- *   peaks near a 1e-3 daily fomite probability before the factor scales it.
+ *   multiplier 1; canon's multiplier of 100 therefore peaks near a 1e-3
+ *   daily fomite probability.
+ *
+ * Money is the seed vector, not a pressure gauge: the weighted
+ * deaths/distrust/strain score, its hoarding/run thresholds and the relief
+ * credit were retired on 2026-12-23. Humans are the primary transit; only a
+ * few bills were ever contaminated to get the outbreak going.
  */
 export const MONEY_EVIDENCE: EvidenceRef = {
   provenance: "placeholder",
   confidence: "low",
-  source: "Task 7 money-pressure tuning (design values, brief-specified)",
-  note: "Weights deaths 0.5 / distrust 0.3 / strain 0.2; thresholds hoarding 0.45, run 0.8; relief credit 0.35; fomite k 1e-5. Reviewed in 2026-12-10 calibration pass (docs/research/prose-model-sweep-2.md).",
+  source: "Banknote fomite constant (design value, brief-specified)",
+  note: "Fomite k 1e-5 per susceptible per day at multiplier 1, the only cash constant left after the 2026-12-23 removal of the weighted pressure score and its thresholds.",
 };
 
-/** Daily fomite infection probability per susceptible at multiplier/factor 1. */
+/** Daily fomite infection probability per susceptible at multiplier 1. */
 export const CASH_FOMITE_K = 1e-5;
-
-export const CASH_PRESSURE_THRESHOLDS = { hoarding: 0.45, run: 0.8 } as const;
-
-export const CASH_RELIEF_CREDIT = 0.35;
-
-export const DEATHS_WEIGHT = 0.5;
-export const DISTRUST_WEIGHT = 0.3;
-export const STRAIN_WEIGHT = 0.2;
-export const STRAIN_SATURATION = 100;
-
-const clamp01 = (value: number): number => Math.min(1, Math.max(0, value));
-
-export function cashRelieved(kinds: Iterable<InterventionKind>): boolean {
-  for (const kind of kinds) {
-    if (kind === "depositGuarantee" || kind === "bankHoliday") return true;
-  }
-  return false;
-}
-
-export function cashPressureScore(input: CashPressureInput): number {
-  const deaths = clamp01(Math.log10(Math.max(0, input.usDeaths) + 1) / 6);
-  const distrust = 1 - clamp01(input.trust);
-  const strain = clamp01(Math.max(0, input.strain) / STRAIN_SATURATION);
-  let score = DEATHS_WEIGHT * deaths + DISTRUST_WEIGHT * distrust + STRAIN_WEIGHT * strain;
-  if (input.relieved) score -= CASH_RELIEF_CREDIT;
-  return clamp01(score);
-}
-
-export function cashPressure(input: CashPressureInput): CashPressure {
-  const score = cashPressureScore(input);
-  if (score >= CASH_PRESSURE_THRESHOLDS.run) return "run";
-  if (score >= CASH_PRESSURE_THRESHOLDS.hoarding) return "hoarding";
-  return "normal";
-}
-
-export function cashPressureFactor(input: CashPressureInput): number {
-  return cashPressureScore(input);
-}

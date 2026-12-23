@@ -10,7 +10,6 @@ import {
   clampVaccineEfficacy,
   combinedModifier,
 } from "@/sim/interventions";
-import { cashPressureFactor, cashRelieved } from "@/sim/money";
 import { resolveTrust, type TrustTarget } from "@/sim/resources";
 import { type Attribution, attribution, patchRt } from "@/sim/rt";
 import { STRAIN_DECAY_PER_DAY, strainPerDay, TRUST_DRIFT_PER_DAY } from "@/sim/severity";
@@ -343,22 +342,6 @@ export class OutbreakEngine {
     return 1 - Math.min(PANIC_CONTACT_CAP, (deaths / population) * PANIC_DEATH_SCALE);
   }
 
-  /**
-   * Continuous cash-pressure factor for today's fomite term, from US deaths,
-   * government trust and accrued strain. Zero while the cash route is off,
-   * in which case stepPatch skips the fomite draw entirely.
-   */
-  private cashPressureFactorFor(day: number): number {
-    if ((this.config.cashRouteMultiplier ?? 0) <= 0) return 0;
-    const runConfig = { ...this.config, interventions: this.interventions };
-    return cashPressureFactor({
-      usDeaths: this.aggregate("US").d,
-      trust: resolveTrust(this.config, "contact"),
-      strain: this.config.strain ?? 0,
-      relieved: cashRelieved(activeInterventions(runConfig, day).map((entry) => entry.kind)),
-    });
-  }
-
   eventCapacity(id: string, day: number): number {
     const population = this.tree.nodes.get(id)?.population ?? 0;
     return (this.effectiveParams(day).capacityPer100k * population) / 1e5;
@@ -427,7 +410,6 @@ export class OutbreakEngine {
       this.interventionModifier() *
       this.panicModifier() *
       utilityContactMultiplier(this.utilitiesState);
-    const cashFactor = this.cashPressureFactorFor(day);
     for (const leaf of this.tree.leaves) {
       const population = this.tree.nodes.get(leaf)?.population ?? 0;
       if (population <= 0) continue;
@@ -440,7 +422,6 @@ export class OutbreakEngine {
           day,
           contactModifier,
           cashRouteMultiplier: this.config.cashRouteMultiplier ?? 0,
-          cashPressureFactor: cashFactor,
         }),
       );
     }

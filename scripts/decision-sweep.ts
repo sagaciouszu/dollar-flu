@@ -3,12 +3,12 @@
  *
  * For each decision event it runs both options from the same context and
  * compares the outcome vector over a fixed horizon: active cases, deaths,
- * peak hospital load, trust, strain, civil-unrest score and cash-pressure
- * score. It reports where one option is Pareto-dominant across every context
- * and where an irreversible (permanent-measure) option is the best available
- * choice somewhere. A separate order section does the same for the cash,
- * vaccine and permanent agency orders against no order, and a canon section
- * records the active curve, the hospital peak and the cash route's share.
+ * peak hospital load, trust, strain and civil-unrest score. It reports where
+ * one option is Pareto-dominant across every context and where an
+ * irreversible (permanent-measure) option is the best available choice
+ * somewhere. A separate order section does the same for the bank, vaccine and
+ * permanent agency orders against no order, and a canon section records the
+ * active curve, the hospital peak and the cash route's share.
  *
  * Run: ~/.bun/bin/bun run --tsconfig-override tsconfig.app.json scripts/decision-sweep.ts [eventId]
  * This is a report, not a gate: it changes nothing and asserts nothing.
@@ -19,7 +19,6 @@ import { surgedCapacityPer100k, surgeOf } from "@/sim/capacity";
 import { DIRECTIVES } from "@/sim/directives";
 import { DECISION_EVENTS } from "@/sim/events/decisions";
 import { activeKinds } from "@/sim/interventions";
-import { cashPressureScore, cashRelieved } from "@/sim/money";
 import { PRESETS } from "@/sim/presets";
 import { resolveTrust } from "@/sim/resources";
 import type { DirectiveId, DiseaseParams, RunConfig } from "@/sim/types";
@@ -42,9 +41,6 @@ interface Metrics {
   trustEnd: number;
   strainEnd: number;
   unrest: number;
-  cash: number;
-  cashPeak: number;
-  cashMean: number;
 }
 
 const METRIC_DEFS: Array<{ key: keyof Metrics; label: string; higherBetter: boolean }> = [
@@ -54,17 +50,13 @@ const METRIC_DEFS: Array<{ key: keyof Metrics; label: string; higherBetter: bool
   { key: "trustEnd", label: "trust", higherBetter: true },
   { key: "strainEnd", label: "strain", higherBetter: false },
   { key: "unrest", label: "unrest", higherBetter: false },
-  { key: "cash", label: "cash", higherBetter: false },
-  { key: "cashPeak", label: "cashPeak", higherBetter: false },
-  { key: "cashMean", label: "cashMean", higherBetter: false },
 ];
 
-type Family = "outbreak" | "unrest" | "cash" | "vaccine" | "irreversible";
+type Family = "outbreak" | "unrest" | "vaccine" | "irreversible";
 
 const PRIMARY: Record<Family, keyof Metrics> = {
   outbreak: "active",
   unrest: "unrest",
-  cash: "cashMean",
   vaccine: "deaths",
   irreversible: "deaths",
 };
@@ -145,17 +137,11 @@ const effectiveParams = (store: Store): RunConfig["params"] => {
     : { ...state.config.params, capacityPer100k };
 };
 
-const readMetrics = (
-  store: Store,
-  peakLoad: number,
-  cashPeak: number,
-  cashMean: number,
-): Metrics => {
+const readMetrics = (store: Store, peakLoad: number): Metrics => {
   const state = store.getState();
   const params = effectiveParams(store);
   const snap = state.history.at(state.day);
   const world = snap ? kpis(snap, "WORLD", params) : { active: 0, deaths: 0, population: 1 };
-  const us = snap ? kpis(snap, "US", params) : { deaths: 0 };
   const trustGovernment = resolveTrust(state.config, "contact");
   const trustPublicHealth = resolveTrust(state.config, "medical");
   const strain = state.config.strain ?? 0;
@@ -175,14 +161,6 @@ const readMetrics = (
     trustEnd: Math.min(trustGovernment, trustPublicHealth),
     strainEnd: strain,
     unrest: unrest.score,
-    cash: cashPressureScore({
-      usDeaths: us.deaths,
-      trust: trustGovernment,
-      strain,
-      relieved: cashRelieved(activeKinds(state.config, state.day)),
-    }),
-    cashPeak,
-    cashMean,
   };
 };
 
@@ -195,9 +173,6 @@ const runOption = (context: Context, option: DirectiveId | null, horizon: number
     store.getState().issueDirective(option, { eventId: `sweep-${context.id}-${option}`, level: 2 });
   }
   let peakLoad = 0;
-  let cashPeak = 0;
-  let cashSum = 0;
-  let cashDays = 0;
   for (let day = store.getState().day; day < startDay + horizon; day++) {
     const state = store.getState();
     const snap = state.history.at(state.day);
@@ -205,19 +180,10 @@ const runOption = (context: Context, option: DirectiveId | null, horizon: number
       const us = kpis(snap, "US", effectiveParams(store));
       const load = us.capacity > 0 ? us.hospitalized / us.capacity : 0;
       if (load > peakLoad) peakLoad = load;
-      const score = cashPressureScore({
-        usDeaths: us.deaths,
-        trust: resolveTrust(state.config, "contact"),
-        strain: state.config.strain ?? 0,
-        relieved: cashRelieved(activeKinds(state.config, state.day)),
-      });
-      if (score > cashPeak) cashPeak = score;
-      cashSum += score;
-      cashDays++;
     }
     state.advanceDays(1);
   }
-  return readMetrics(store, peakLoad, cashPeak, cashDays > 0 ? cashSum / cashDays : 0);
+  return readMetrics(store, peakLoad);
 };
 
 interface Verdict {
@@ -400,8 +366,8 @@ const ORDER_CASES: Array<{ id: DirectiveId; family: Family; contexts: string[] }
     family: "vaccine",
     contexts: ["canon-d90", "surge", "cordon-d60", "vaccine-ready"],
   },
-  { id: "bank-holiday", family: "cash", contexts: ["canon-d120", "cordon-d60"] },
-  { id: "guarantee-deposits", family: "cash", contexts: ["canon-d120", "cordon-d60"] },
+  { id: "bank-holiday", family: "outbreak", contexts: ["canon-d120", "cordon-d60"] },
+  { id: "guarantee-deposits", family: "outbreak", contexts: ["canon-d120", "cordon-d60"] },
   { id: "order-lockdown", family: "outbreak", contexts: ["canon-d30", "canon-d90"] },
   { id: "limit-gatherings", family: "outbreak", contexts: ["canon-d30", "canon-d90"] },
 ];
@@ -461,8 +427,6 @@ for (const seed of [7, 42, 1234]) {
   const marks: string[] = [];
   let peakLoad = 0;
   let peakDay = 0;
-  let hoardingDays = 0;
-  let runDays = 0;
   for (let day = 0; day <= 300; day++) {
     const state = store.getState();
     const snap = state.history.at(state.day);
@@ -474,13 +438,6 @@ for (const seed of [7, 42, 1234]) {
         peakDay = day;
       }
       const world = kpis(snap, "WORLD", effectiveParams(store));
-      const score = cashPressureScore({
-        usDeaths: us.deaths,
-        trust: resolveTrust(state.config, "contact"),
-        strain: state.config.strain ?? 0,
-      });
-      if (score >= 0.8) runDays++;
-      else if (score >= 0.45) hoardingDays++;
       if (MARKS.includes(day)) marks.push(`${day}:${num(world.active)}(${pct(load)})`);
     }
     if (day < 300) store.getState().advanceDays(1);
@@ -498,12 +455,7 @@ for (const seed of [7, 42, 1234]) {
       " d" +
       peakDay +
       " | deaths@300 " +
-      num(finalWorld?.deaths ?? 0) +
-      " | cash hoarding " +
-      hoardingDays +
-      "d run " +
-      runDays +
-      "d",
+      num(finalWorld?.deaths ?? 0),
   );
 }
 for (const line of curveRows) console.log(`  ${line}`);

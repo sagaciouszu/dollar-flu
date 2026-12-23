@@ -3,36 +3,12 @@ import { CURRENT_VERSION, decodeShareCode, encodeShareCode } from "@/lib/scenari
 import { TEST_CONFIG, TEST_PARAMS } from "@/sim/__tests__/helpers";
 import { epiTotal, stepPatch } from "@/sim/disease";
 import { OutbreakEngine } from "@/sim/engine";
-import { CASH_FOMITE_K, cashPressure, cashPressureFactor, cashRelieved } from "@/sim/money";
+import { CASH_FOMITE_K } from "@/sim/money";
 import { PRESETS } from "@/sim/presets";
 import { buildPatchTree } from "@/sim/tree";
 import type { PatchEpi } from "@/sim/types";
 
-describe("money pressure", () => {
-  it("moves from normal to hoarding to run", () => {
-    expect(cashPressure({ usDeaths: 10, trust: 0.6, strain: 0 })).toBe("normal");
-    expect(cashPressure({ usDeaths: 20_000, trust: 0.4, strain: 20 })).toBe("hoarding");
-    expect(cashPressure({ usDeaths: 200_000, trust: 0.1, strain: 80 })).toBe("run");
-  });
-
-  it("clamps out-of-range inputs instead of misclassifying", () => {
-    expect(cashPressure({ usDeaths: -5, trust: 2, strain: -10 })).toBe("normal");
-    expect(cashPressure({ usDeaths: 1e9, trust: 0, strain: 1000 })).toBe("run");
-    const factor = cashPressureFactor({ usDeaths: 1e9, trust: 0, strain: 1000 });
-    expect(factor).toBeGreaterThanOrEqual(0);
-    expect(factor).toBeLessThanOrEqual(1);
-  });
-
-  it("eases when deposits are guaranteed or banks are closed", () => {
-    const runInput = { usDeaths: 200_000, trust: 0.1, strain: 80 };
-    const hoardingInput = { usDeaths: 20_000, trust: 0.4, strain: 20 };
-    expect(cashPressure({ ...runInput, relieved: true })).toBe("hoarding");
-    expect(cashPressure({ ...hoardingInput, relieved: true })).toBe("normal");
-    expect(cashRelieved(new Set(["depositGuarantee"]))).toBe(true);
-    expect(cashRelieved(new Set(["bankHoliday"]))).toBe(true);
-    expect(cashRelieved(new Set(["lockdown"]))).toBe(false);
-  });
-
+describe("banknote seed", () => {
   it("infects through cash only where the outbreak already is", () => {
     const state = { s: 1_000_000, e: [0, 0, 0], i: [0, 0, 0], h: 0, r: 0, d: 0 };
     const ctx = {
@@ -41,7 +17,6 @@ describe("money pressure", () => {
       day: 0,
       contactModifier: 1,
       cashRouteMultiplier: 100,
-      cashPressureFactor: 1,
     };
     const quiet = stepPatch(state, 1_000_000, { ...TEST_PARAMS, r0: 0 }, ctx);
     expect(quiet.e.reduce((a, b) => a + b, 0)).toBe(0);
@@ -54,12 +29,7 @@ describe("money pressure", () => {
     expect(active.e.reduce((a, b) => a + b, 0)).toBeGreaterThan(0);
   });
 
-  it("scales the fomite factor with pressure", () => {
-    const calm = cashPressureFactor({ usDeaths: 10, trust: 0.6, strain: 0 });
-    const hoarding = cashPressureFactor({ usDeaths: 20_000, trust: 0.4, strain: 20 });
-    const run = cashPressureFactor({ usDeaths: 200_000, trust: 0.1, strain: 80 });
-    expect(calm).toBeLessThan(hoarding);
-    expect(hoarding).toBeLessThan(run);
+  it("keeps the fomite constant positive", () => {
     expect(CASH_FOMITE_K).toBeGreaterThan(0);
   });
 });
@@ -101,8 +71,7 @@ describe("fomite term in stepPatch", () => {
 
   it("leaves existing draws byte-identical when the multiplier is 0 or omitted", () => {
     const baseline = step(quiet, {});
-    expect(step(quiet, { cashRouteMultiplier: 0, cashPressureFactor: 1 })).toEqual(baseline);
-    expect(step(quiet, { cashRouteMultiplier: 100, cashPressureFactor: 0 })).toEqual(baseline);
+    expect(step(quiet, { cashRouteMultiplier: 0 })).toEqual(baseline);
     expect(step(quiet, { cashRouteMultiplier: 100 })).toEqual(baseline);
   });
 
@@ -121,21 +90,10 @@ describe("fomite term in stepPatch", () => {
   it("carries no fomite infections without a local outbreak", () => {
     // Cash was the origin, not a perpetual source: with nobody sick there is
     // no contaminated currency left to speak of.
-    const next = stepSmall(small, { cashRouteMultiplier: 100, cashPressureFactor: 1 });
+    const next = stepSmall(small, { cashRouteMultiplier: 100 });
     expect(next.s).toBe(small.s);
     expect(next.e.reduce((sum, value) => sum + value, 0)).toBe(0);
     expect(Math.round(epiTotal(next))).toBe(10_000);
-  });
-
-  it("infects more as cash pressure rises", () => {
-    const runFor = (factor: number): PatchEpi => {
-      let state: PatchEpi = { ...small, i: [500, 0, 0] };
-      for (let day = 0; day < 20; day++) {
-        state = stepSmall(state, { cashRouteMultiplier: 100, cashPressureFactor: factor }, day);
-      }
-      return state;
-    };
-    expect(runFor(1).s).toBeLessThan(runFor(0.2).s);
   });
 });
 
@@ -164,5 +122,29 @@ describe("cash route in the engine", () => {
       );
     };
     expect(infected(on)).toBeGreaterThan(infected(off));
+  });
+
+  it("does not scale the fomite term by trust or strain", () => {
+    const tree = buildPatchTree(POPULATION_ROWS, PATCH_META);
+    const params = { ...TEST_PARAMS, r0: 0 };
+    const base = {
+      ...TEST_CONFIG,
+      params,
+      cashRouteMultiplier: 100,
+      initialInfections: 100_000,
+    };
+    const calm = new OutbreakEngine(tree, { ...base, trustGovernment: 0.9, strain: 0 });
+    const pressured = new OutbreakEngine(tree, { ...base, trustGovernment: 0.05, strain: 100 });
+    calm.runTo(10);
+    pressured.runTo(10);
+    const infected = (engine: OutbreakEngine): number => {
+      const world = engine.aggregate("WORLD");
+      return (
+        world.e.reduce((sum, value) => sum + value, 0) +
+        world.i.reduce((sum, value) => sum + value, 0) +
+        world.h
+      );
+    };
+    expect(infected(calm)).toBe(infected(pressured));
   });
 });

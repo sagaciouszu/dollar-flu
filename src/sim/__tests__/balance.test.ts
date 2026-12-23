@@ -49,8 +49,6 @@ describe("balance table", () => {
     expect(ids.some((id) => id.includes("travel") && id.includes("distanceExponent"))).toBe(true);
     expect(ids.some((id) => id.includes("travel") && id.includes("minDistanceKm"))).toBe(true);
     expect(ids).toContain("bundle.reductionCap");
-    expect(ids).toContain("cash.threshold.hoarding");
-    expect(ids).toContain("cash.threshold.run");
     expect(ids).toContain("cash.fomiteK");
   });
 
@@ -118,8 +116,6 @@ describe("balance table", () => {
     const ids = placeholderRows().map((row) => row.id);
     expect(ids).toContain("trust.scale.min");
     expect(ids).toContain("trust.scale.max");
-    expect(ids).toContain("cash.threshold.hoarding");
-    expect(ids).toContain("cash.threshold.run");
     expect(ids).toContain("cash.fomiteK");
     expect(ids).toContain("travel.voluntaryDrop");
     expect(ids).toContain("severity.fatigueHalfLife.r3");
@@ -132,8 +128,6 @@ describe("balance table", () => {
     expect(ids).toContain("travel.cap.border");
     expect(ids).toContain("travel.cap.lockdown");
     expect(ids).toContain("travel.voluntaryDrop");
-    expect(ids).toContain("cash.weight.deaths");
-    expect(ids).toContain("cash.reliefCredit");
     expect(ids).toContain("severity.fatigueHalfLife.r3");
     expect(ids).toContain("severity.fatigueHalfLife.r4r5");
     expect(rows.find((row) => row.id === "travel.voluntaryDrop")?.value).toBe(0.5);

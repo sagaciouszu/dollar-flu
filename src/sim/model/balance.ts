@@ -13,16 +13,7 @@ import {
 } from "@/sim/interventions";
 import type { EvidenceRef } from "@/sim/model/evidence";
 import { MEASURES } from "@/sim/model/measures";
-import {
-  CASH_FOMITE_K,
-  CASH_PRESSURE_THRESHOLDS,
-  CASH_RELIEF_CREDIT,
-  DEATHS_WEIGHT,
-  DISTRUST_WEIGHT,
-  MONEY_EVIDENCE,
-  STRAIN_SATURATION,
-  STRAIN_WEIGHT,
-} from "@/sim/money";
+import { CASH_FOMITE_K, MONEY_EVIDENCE } from "@/sim/money";
 import { PRESETS } from "@/sim/presets";
 import {
   HOLD_STRAIN_COST,
@@ -374,53 +365,9 @@ export function balanceRows(): BalanceRow[] {
   });
   rows.push(
     {
-      id: "cash.threshold.hoarding",
-      value: CASH_PRESSURE_THRESHOLDS.hoarding,
-      unit: "cash-pressure score threshold for hoarding",
-      evidence: MONEY_EVIDENCE,
-    },
-    {
-      id: "cash.threshold.run",
-      value: CASH_PRESSURE_THRESHOLDS.run,
-      unit: "cash-pressure score threshold for a run",
-      evidence: MONEY_EVIDENCE,
-    },
-    {
       id: "cash.fomiteK",
       value: CASH_FOMITE_K,
-      unit: "daily fomite probability per susceptible at multiplier/factor 1",
-      evidence: MONEY_EVIDENCE,
-    },
-  );
-  rows.push(
-    {
-      id: "cash.weight.deaths",
-      value: DEATHS_WEIGHT,
-      unit: "share of the cash-pressure score from log-scaled US deaths",
-      evidence: MONEY_EVIDENCE,
-    },
-    {
-      id: "cash.weight.distrust",
-      value: DISTRUST_WEIGHT,
-      unit: "share of the cash-pressure score from distrust (1 - trust)",
-      evidence: MONEY_EVIDENCE,
-    },
-    {
-      id: "cash.weight.strain",
-      value: STRAIN_WEIGHT,
-      unit: "share of the cash-pressure score from accumulated strain",
-      evidence: MONEY_EVIDENCE,
-    },
-    {
-      id: "cash.strainSaturation",
-      value: STRAIN_SATURATION,
-      unit: "strain level at which the strain component saturates",
-      evidence: MONEY_EVIDENCE,
-    },
-    {
-      id: "cash.reliefCredit",
-      value: CASH_RELIEF_CREDIT,
-      unit: "score credit from an active deposit guarantee or bank holiday",
+      unit: "daily fomite probability per susceptible at multiplier 1",
       evidence: MONEY_EVIDENCE,
     },
     {
