@@ -207,6 +207,12 @@ The corpus is large and, at the reference level, clean: all 205 archive ids, 282
 - Why: if the deaths are in the vaccinated cohort they should be inside the adverse-event count; if all-cause, the text does not say.
 - Fix: label the 47 as all-cause deaths.
 
+### P11. Strain thresholds for testing/playtesting
+
+- `src/lib/condition.ts`: { strained: 30, critical: 60, collapsed: 90 }
+- `src/sim/severity.ts`: `TRUST_RECOVERY_STRAIN = 60`
+- Note: strain thresholds are kept in mind during testing/playtesting. The trust-recovery mechanism (0.01/day when strain < 60) and the strain bandings (30=strained, 60=critical, 90=collapsed) define the pressure-ladder dynamics. No threshold retuning required at this stage.
+
 ## Voice drift by file
 
 **01-bank-notes.ts.** A found-document chapter: triage notes, a cash-processing floor, a courier manifest, a Herald Square memo. The human fragments are clipped, sensory and mostly under 100 words; the analyst entries are the opposite - 130-word essays opening with "Unknown:" and closing with "Immediate actions". The clash is between a writer who trusts objects and a writer who trusts briefing prose; `BNK-ANL-012` even sounds like a later chapter's analyst, naming Amherst and hedging the origin while the first cluster is still unexplained.

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { appConfig } from "@/config/app";
+import { HORIZON_DAYS } from "@/sim/interventions";
 import type { RunConfig } from "@/sim/types";
 
 export const SHARE_PREFIX = "DF1";
@@ -208,7 +209,7 @@ const DirectiveIdSchema = z.enum([
 
 const ScriptedBeatSchema = z.object({
   id: z.string(),
-  day: z.number().int().min(0).max(720),
+  day: z.number().int().min(0).max(HORIZON_DAYS, { message: "Day must not exceed the horizon" }),
   level: z.union([z.literal(0), z.literal(1), z.literal(2)]),
   patch: z.string().optional(),
   title: z.string(),

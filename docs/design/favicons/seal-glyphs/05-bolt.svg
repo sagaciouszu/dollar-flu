@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>Dollar Flu - seal glyph, 05 bolt</title>
+  <rect width="32" height="32" fill="#0d0f10"/>
+  <path d="M16 2 29 7v9c0 7-6 12-13 15C9 28 3 23 3 16V7Z" fill="#ff6a13"/>
+  <g transform="translate(8 6.5) scale(0.667)" fill="none" stroke="#0d0f10" stroke-width="3.6" stroke-linecap="square" stroke-linejoin="miter">
+    <path d="M13 3l0 7l6 0l-8 11l0 -7l-6 0l8 -11"/>
+  </g>
+</svg>

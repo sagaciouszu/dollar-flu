@@ -15,6 +15,8 @@ export interface ArchiveIndexProps {
   onSelect: (id: string) => void;
   /** Entries activated in this run, forwarded to the crosslink filter. */
   activated?: ReadonlySet<string>;
+  /** Full catalog entries, used to compute total counts for sealed chapters. */
+  allEntries?: ArchiveEntry[];
   className?: string;
 }
 
@@ -87,6 +89,7 @@ export function ArchiveIndex({
   selectedId,
   onSelect,
   activated,
+  allEntries,
   className,
 }: ArchiveIndexProps) {
   const [sort, setSort] = useState<ArchiveSort>("category");
@@ -237,9 +240,12 @@ export function ArchiveIndex({
               <>
                 {orderedChapters.map((chapter) => {
                   const chapterEntries = byChapter.get(chapter.id) ?? [];
-                  // A chapter stays sealed until something in it unlocks: an
-                  // empty heading is a spoiler and a dead end.
-                  if (chapterEntries.length === 0) return null;
+                  const unlockedCount = chapterEntries.length;
+                  const totalCount =
+                    allEntries?.filter((e) => e.chapter === chapter.id).length ?? unlockedCount;
+                  const isSealed = unlockedCount === 0;
+                  const displayTitle = isSealed ? "SEALED" : chapter.title;
+                  const displayCount = isSealed ? totalCount : unlockedCount;
                   return (
                     <section
                       key={chapter.id}
@@ -250,12 +256,12 @@ export function ArchiveIndex({
                         id={`archive-chapter-${chapter.id}`}
                         className="hud-title text-sm font-semibold"
                       >
-                        {chapter.title}
+                        {displayTitle} <span className="hud-value">({displayCount})</span>
                       </h4>
                       {chapter.summary && (
                         <p className="text-xs text-muted-foreground">{chapter.summary}</p>
                       )}
-                      {chapterEntries.length === 0 ? (
+                      {unlockedCount === 0 ? (
                         <p className="text-xs text-muted-foreground">No entries</p>
                       ) : (
                         <ul className="flex flex-col">

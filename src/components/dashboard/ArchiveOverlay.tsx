@@ -68,6 +68,7 @@ export function ArchiveOverlay({
           selectedId={archiveEntry ?? undefined}
           onSelect={(id) => openArchive(id)}
           activated={activated}
+          allEntries={entries}
         />
       )}
     </TerminalDialog>

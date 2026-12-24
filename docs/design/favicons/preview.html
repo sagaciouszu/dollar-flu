@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dollar Flu // Favicon Candidates</title>
+  <style>
+    :root {
+      --ground: #0d0f10;
+      --ink: #e8e6e1;
+      --muted: rgba(232, 230, 225, 0.62);
+      --faint: rgba(232, 230, 225, 0.38);
+      --line: rgba(232, 230, 225, 0.11);
+      --line-strong: rgba(232, 230, 225, 0.22);
+      --orange: #ff6a13;
+      --warn: #e8b13a;
+      --font-data: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+      --font-body: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--ground); }
+    body {
+      margin: 0 auto;
+      max-width: 1180px;
+      padding: 34px 28px 60px;
+      background: var(--ground);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    ::selection { background: var(--orange); color: #14171a; }
+
+    .mast { position: relative; border-top: 1px solid var(--line-strong); padding-top: 13px; }
+    .mast::before, .mast::after { content: ""; position: absolute; top: -1px; width: 10px; height: 10px; }
+    .mast::before { left: 0; border-top: 1px solid var(--orange); border-left: 1px solid var(--orange); }
+    .mast::after { right: 0; border-top: 1px solid var(--orange); border-right: 1px solid var(--orange); }
+    .mast-row { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: baseline; font-family: var(--font-data); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--faint); }
+    .mast-row b { color: var(--orange); font-weight: 600; }
+    .mast-row .stamp { margin-left: auto; color: var(--muted); }
+    h1 { margin: 30px 0 10px; font-size: clamp(26px, 4.2vw, 44px); line-height: 1.05; letter-spacing: 0.035em; text-transform: uppercase; font-weight: 650; }
+    h1 em { font-style: normal; color: var(--orange); }
+    .lede { margin: 0; max-width: 74ch; color: var(--muted); font-size: 15px; }
+    .meta-strip { display: flex; flex-wrap: wrap; gap: 10px 26px; margin: 24px 0 0; padding: 12px 0 0; border-top: 1px solid var(--line); font-family: var(--font-data); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--faint); }
+    .meta-strip b { color: var(--muted); font-weight: 500; }
+
+    .contact { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 30px; margin: 26px 0 0; padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .contact-label { font-family: var(--font-data); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--faint); }
+    .contact-item { margin: 0; display: flex; align-items: center; gap: 9px; }
+    .contact-item img { display: block; }
+    .contact-item figcaption { font-family: var(--font-data); font-size: 10px; letter-spacing: 0.14em; color: var(--faint); }
+
+    .cand { padding: 36px 0 40px; border-bottom: 1px solid var(--line); }
+    .cand-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 14px; margin-bottom: 18px; }
+    .cand-idx { font-family: var(--font-data); font-size: 12px; letter-spacing: 0.14em; color: var(--orange); }
+    .cand-name { margin: 0; font-size: 19px; font-weight: 650; letter-spacing: 0.2em; text-transform: uppercase; }
+    .cand-file { font-family: var(--font-data); font-size: 11px; letter-spacing: 0.06em; color: var(--faint); text-decoration: none; border-bottom: 1px solid transparent; }
+    .cand-file:hover { color: var(--orange); border-bottom-color: var(--orange); }
+    .cand-tag { margin-left: auto; font-family: var(--font-data); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; padding: 3px 7px; border: 1px solid; }
+    .cand-tag.ok { color: var(--orange); border-color: rgba(255, 106, 19, 0.42); }
+    .cand-tag.warn { color: var(--warn); border-color: rgba(232, 177, 58, 0.42); }
+
+    .cand-body { display: grid; grid-template-columns: minmax(0, 1fr) 322px; gap: 28px; align-items: start; }
+    .chromes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; min-width: 0; }
+
+    .chrome { margin: 0; border: 1px solid var(--chrome-line); background: var(--chrome-bg); color: var(--chrome-text); font-family: var(--font-data); min-width: 0; }
+    .chrome.dark { --chrome-bg: #141619; --chrome-bar: #1d2023; --chrome-text: #e8e6e1; --chrome-muted: #8b8e91; --chrome-line: #2b2e32; --chrome-field: #0e1012; }
+    .chrome.light { --chrome-bg: #f7f6f2; --chrome-bar: #e5e3dd; --chrome-text: #191b1d; --chrome-muted: #6d7073; --chrome-line: #d2d0c9; --chrome-field: #ffffff; }
+    .chrome-bar { display: flex; align-items: flex-end; gap: 10px; padding: 8px 8px 0; background: var(--chrome-bar); border-bottom: 1px solid var(--chrome-line); }
+    .tab { display: flex; align-items: center; gap: 7px; min-width: 0; max-width: 78%; padding: 7px 10px 6px; background: var(--chrome-bg); border: 1px solid var(--chrome-line); border-bottom-color: var(--chrome-bg); margin-bottom: -1px; font-size: 10px; letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap; }
+    .tab img { display: block; flex: none; }
+    .tab span { overflow: hidden; text-overflow: ellipsis; }
+    .bar-rest { flex: 1; padding-bottom: 9px; text-align: right; font-size: 9px; letter-spacing: 0.12em; color: var(--chrome-muted); white-space: nowrap; }
+    .chrome-address { display: flex; align-items: center; gap: 8px; margin: 8px 8px 0; padding: 5px 8px; border: 1px solid var(--chrome-line); background: var(--chrome-field); font-size: 10px; letter-spacing: 0.05em; color: var(--chrome-muted); }
+    .chrome-address b { color: var(--orange); font-weight: 600; letter-spacing: 0.12em; }
+    .addr-tail { margin-left: auto; white-space: nowrap; opacity: 0.75; }
+    .chrome-body { display: flex; flex-direction: column; gap: 16px; padding: 14px 12px 16px; }
+    .spec-row { display: flex; align-items: flex-end; gap: 20px; flex-wrap: wrap; }
+    .spec { display: flex; flex-direction: column; align-items: center; gap: 7px; }
+    .spec img { display: block; }
+    .spec span { font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--chrome-muted); }
+    .spec.big { align-items: center; }
+
+    .notes { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+    .rationale { margin: 0; font-size: 14.5px; line-height: 1.58; color: var(--ink); }
+    .read16 { border-top: 1px solid var(--line); padding-top: 10px; }
+    .read16 h3 { margin: 0 0 6px; font-family: var(--font-data); font-size: 10px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--orange); }
+    .read16 p { margin: 0; font-size: 13px; line-height: 1.55; color: var(--muted); }
+
+    .verdict { margin-top: 44px; border-top: 1px solid var(--line-strong); padding-top: 16px; display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 20px 24px; align-items: start; }
+    .verdict-tag { font-family: var(--font-data); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--orange); padding-top: 4px; }
+    .verdict-body { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; }
+    .verdict-body img { display: block; }
+    .verdict p { margin: 0; max-width: 68ch; font-size: 14px; color: var(--muted); }
+    .verdict b { color: var(--ink); font-weight: 600; }
+
+    footer { margin-top: 40px; display: flex; flex-wrap: wrap; gap: 8px 20px; font-family: var(--font-data); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--faint); }
+    footer .right { margin-left: auto; }
+
+    @media (max-width: 900px) { .cand-body { grid-template-columns: 1fr; } .notes { max-width: 70ch; } }
+    @media (max-width: 640px) { body { padding: 22px 16px 44px; } .chromes { grid-template-columns: 1fr; } .cand-tag { margin-left: 0; } .verdict { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="mast">
+    <div class="mast-row">
+      <span><b>SHD</b> // ISAC</span>
+      <span>Favicon candidate set · DF-ICON-06</span>
+      <span class="stamp">6 filed · 0 issued</span>
+    </div>
+    <h1>Six marks for <em>the tab strip</em></h1>
+    <p class="lede">Favicon candidates for Dollar Flu, derived from the SHD mark language in <code>marks.tsx</code> and the icon grammar. Each is a standalone 32×32 SVG judged at 16px first, then at 32, 48 and 180. Nothing here is wired into <code>index.html</code>; this is a set to choose from.</p>
+    <div class="meta-strip">
+      <span><b>Field</b> 32 × 32</span>
+      <span><b>Ground</b> #0d0f10</span>
+      <span><b>Accent</b> #ff6a13</span>
+      <span><b>Rule</b> one idea per mark</span>
+      <span><b>Floor</b> 2px separation at 32</span>
+    </div>
+  </header>
+
+  <section class="contact" aria-label="All candidates at 32 pixels">
+    <span class="contact-label">At a glance · 32 px</span>
+
+        <figure class="contact-item">
+          <img src="01-reticle.svg" width="32" height="32" alt="RETICLE at 32 pixels">
+          <figcaption>01</figcaption>
+        </figure>
+        <figure class="contact-item">
+          <img src="02-containment.svg" width="32" height="32" alt="CONTAINMENT at 32 pixels">
+          <figcaption>02</figcaption>
+        </figure>
+        <figure class="contact-item">
+          <img src="03-advance.svg" width="32" height="32" alt="ADVANCE at 32 pixels">
+          <figcaption>03</figcaption>
+        </figure>
+        <figure class="contact-item">
+          <img src="04-banknote.svg" width="32" height="32" alt="BANKNOTE at 32 pixels">
+          <figcaption>04</figcaption>
+        </figure>
+        <figure class="contact-item">
+          <img src="05-dark-zone.svg" width="32" height="32" alt="DARK ZONE at 32 pixels">
+          <figcaption>05</figcaption>
+        </figure>
+        <figure class="contact-item">
+          <img src="06-seal.svg" width="32" height="32" alt="SEAL at 32 pixels">
+          <figcaption>06</figcaption>
+        </figure>
+  </section>
+
+  <main>
+
+      <article class="cand" id="c01">
+        <header class="cand-head">
+          <span class="cand-idx">01</span>
+          <h2 class="cand-name">RETICLE</h2>
+          <a class="cand-file" href="01-reticle.svg">01-reticle.svg</a>
+          <span class="cand-tag ok">16PX · READS</span>
+        </header>
+        <div class="cand-body">
+          <div class="chromes">
+
+        <figure class="chrome dark">
+          <div class="chrome-bar">
+            <span class="tab"><img src="01-reticle.svg" width="16" height="16" alt=""><span>Dollar Flu // Outbreak Sandbox</span></span>
+            <span class="bar-rest">SHD · TAB 01</span>
+          </div>
+          <div class="chrome-address"><b>SHD</b><span>shd://nyc/outbreak-sandbox</span><span class="addr-tail">D023 · 14:00</span></div>
+          <div class="chrome-body">
+            <div class="spec-row">
+          <div class="spec">
+            <img src="01-reticle.svg" width="16" height="16" alt="reticle at 16 pixels">
+            <span>16 px</span>
+          </div>
+          <div class="spec">
+            <img src="01-reticle.svg" width="32" height="32" alt="reticle at 32 pixels">
+            <span>32 px</span>
+          </div>
+          <div class="spec">
+            <img src="01-reticle.svg" width="48" height="48" alt="reticle at 48 pixels">
+            <span>48 px</span>
+          </div></div>
+            
+          <div class="spec big">
+            <img src="01-reticle.svg" width="180" height="180" alt="reticle at 180 pixels">
+            <span>180 px</span>
+          </div>
+          </div>
+        </figure>
+
+        <figure class="chrome light">
+          <div class="chrome-bar">
+            <span class="tab"><img src="01-reticle.svg" width="16" height="16" alt=""><span>Dollar Flu // Outbreak Sandbox</span></span>
+            <span class="bar-rest">SHD · TAB 01</span>
+          </div>
+          <div class="chrome-address"><b>SHD</b><span>shd://nyc/outbreak-sandbox</span><span class="addr-tail">D023 · 14:00</span></div>
+          <div class="chrome-body">
+            <div class="spec-row">
+          <div class="spec">
+            <img src="01-reticle.svg" width="16" height="16" alt="reticle at 16 pixels">
+            <span>16 px</span>
+          </div>
+          <div class="spec">
+            <img src="01-reticle.svg" width="32" height="32" alt="reticle at 32 pixels">
+            <span>32 px</span>
+          </div>
+          <div class="spec">
+            <img src="01-reticle.svg" width="48" height="48" alt="reticle at 48 pixels">
+            <span>48 px</span>
+          </div></div>
+            
+          <div class="spec big">
+            <img src="01-reticle.svg" width="180" height="180" alt="reticle at 180 pixels">
+            <span>180 px</span>
+          </div>
+          </div>
+        </figure>
+          </div>
+          <aside class="notes">
+            <p class="rationale">Ring-and-dot, evolved: the ring breaks into four arcs around the diagonals and the centre dot stays the agent. It keeps the watch's read but loses the badge symmetry.</p>
+            <div class="read16">
+              <h3>Reads at 16?</h3>
+              <p>Yes. The 1.5px arcs and the 3.5px dot survive; the gaps tighten but never close. The most legible mark of the six.</p>
+            </div>
+          </aside>
+        </div>
+      </article>
+
+      <article class="cand" id="c02">
+        <header class="cand-head">
+          <span class="cand-idx">02</span>
+          <h2 class="cand-name">CONTAINMENT</h2>
+          <a class="cand-file" href="02-containment.svg">02-containment.svg</a>
+          <span class="cand-tag ok">16PX · READS AS BAN</span>
+        </header>
+        <div class="cand-body">
+          <div class="chromes">
+
+        <figure class="chrome dark">
+          <div class="chrome-bar">
+            <span class="tab"><img src="02-containment.svg" width="16" height="16" alt=""><span>Dollar Flu // Outbreak Sandbox</span></span>
+            <span class="bar-rest">SHD · TAB 01</span>
+          </div>
+          <div class="chrome-address"><b>SHD</b><span>shd://nyc/outbreak-sandbox</span><span class="addr-tail">D023 · 14:00</span></div>
+          <div class="chrome-body">
+            <div class="spec-row">
+          <div class="spec">
+            <img src="02-containment.svg" width="16" height="16" alt="containment at 16 pixels">
+            <span>16 px</span>
+          </div>
+          <div class="spec">
+            <img src="02-containment.svg" width="32" height="32" alt="containment at 32 pixels">
+            <span>32 px</span>
+          </div>
+          <div class="spec">
+            <img src="02-containment.svg" width="48" height="48" alt="containment at 48 pixels">
+            <span>48 px</span>
+          </div></div>
+            
+          <div class="spec big">
+            <img src="02-containment.svg" width="180" height="180" alt="containment at 180 pixels">
+            <span>180 px</span>
+          </div>
+          </div>
+        </figure>
+
+        <figure class="chrome light">
+          <div class="chrome-bar">
+            <span class="tab"><img src="02-containment.svg" width="16" height="16" alt=""><span>Dollar Flu // Outbreak Sandbox</span></span>
+            <span class="bar-rest">SHD · TAB 01</span>
+          </div>
+          <div class="chrome-address"><b>SHD</b><span>shd://nyc/outbreak-sandbox</span><span class="addr-tail">D023 · 14:00</span></div>
+          <div class="chrome-body">
+            <div class="spec-row">
+          <div class="spec">
+            <img src="02-containment.svg" width="16" height="16" alt="containment at 16 pixels">
+            <span>16 px</span>
+          </div>
+          <div class="spec">
+            <img src="02-containment.svg" width="32" height="32" alt="containment at 32 pixels">
+            <span>32 px</span>
+          </div>
+          <div class="spec">
+            <img src="02-containment.svg" width="48" height="48" alt="containment at 48 pixels">
+            <span>48 px</span>
+          </div></div>
+            
+          <div class="spec big">
+            <img src="02-containment.svg" width="180" height="180" alt="containment at 180 pixels">
+            <span>180 px</span>
+          </div>
+          </div>
+        </figure>
+          </div>
+          <aside class="notes">
+            <p class="rationale">A virus ringed and struck: four stubs are the spikes, the diagonal is the containment order. It is the prohibition sign rebuilt in SHD geometry.</p>
+            <div class="read16">
+              <h3>Reads at 16?</h3>
+              <p>Yes as a prohibition mark: the ring and slash are clear. The spikes are 1.75px stubs and read as crosshair ticks at 16; the virus resolves at 32.</p>
+            </div>
+          </aside>
+        </div>
+      </article>
+
+      <article class="cand" id="c03">
+        <header class="cand-head">
+          <span class="cand-idx">03</span>
+          <h2 class="cand-name">ADVANCE</h2>
+          <a class="cand-file" href="03-advance.svg">03-advance.svg</a>
+          <span class="cand-tag ok">16PX · READS</span>
+        </header>
+        <div class="cand-body">
+          <div class="chromes">
+
+        <figure class="chrome dark">
+          <div class="chrome-bar">
+            <span class="tab"><img src="03-advance.svg" width="16" height="16" alt=""><span>Dollar Flu // Outbreak Sandbox</span></span>
+            <span class="bar-rest">SHD · TAB 01</span>
+          </div>
+          <div class="chrome-address"><b>SHD</b><span>shd://nyc/outbreak-sandbox</span><span class="addr-tail">D023 · 14:00</span></div>
+          <div class="chrome-body">
+            <div class="spec-row">
+          <div class="spec">
+            <img src="03-advance.svg" width="16" height="16" alt="advance at 16 pixels">
+            <span>16 px</span>
+          </div>
+          <div class="spec">
+            <img src="03-advance.svg" width="32" height="32" alt="advance at 32 pixels">
+            <span>32 px</span>
+          </div>
+          <div class="spec">
+            <img src="03-advance.svg" width="48" height="48" alt="advance at 48 pixels">
+            <span>48 px</span>
+          </div></div>
+            
+          <div class="spec big">
+            <img src="03-advance.svg" width="180" height="180" alt="advance at 180 pixels">
+            <span>180 px</span>
+          </div>
+          </div>
+        </figure>
+
+        <figure class="chrome light">
+          <div class="chrome-bar">
+            <span class="tab"><img src="03-advance.svg" width="16" height="16" alt=""><span>Dollar Flu // Outbreak Sandbox</span></span>
+            <span class="bar-rest">SHD · TAB 01</span>
+          </div>
+          <div class="chrome-address"><b>SHD</b><span>shd://nyc/outbreak-sandbox</span><span class="addr-tail">D023 · 14:00</span></div>
+          <div class="chrome-body">
+            <div class="spec-row">
+          <div class="spec">
+            <img src="03-advance.svg" width="16" height="16" alt="advance at 16 pixels">
+            <span>16 px</span>
+          </div>
+          <div class="spec">
+            <img src="03-advance.svg" width="32" height="32" alt="advance at 32 pixels">
+            <span>32 px</span>
+          </div>
+          <div class="spec">
+            <img src="03-advance.svg" width="48" height="48" alt="advance at 48 pixels">
+            <span>48 px</span>
+          </div></div>
+            
+          <div class="spec big">
+            <img src="03-advance.svg" width="180" height="180" alt="advance at 180 pixels">
+            <span>180 px</span>
+          </div>
+          </div>
+        </figure>
+          </div>
+          <aside class="notes">
+            <p class="rationale">The agency chevron doubled into a rank mark: two open chevrons, the advance order as insignia. No container, no dot - the purest direction in the set.</p>
+            <div class="read16">
+              <h3>Reads at 16?</h3>
+              <p>Yes. Two 2.25px chevrons with a 2.5px gap: the pair reads as rank at 16 and as a wing at 32.</p>
+            </div>
+          </aside>
+        </div>
+      </article>
+
+      <article class="cand" id="c04">
+        <header class="cand-head">
+          <span class="cand-idx">04</span>
+          <h2 class="cand-name">BANKNOTE</h2>
+          <a class="cand-file" href="04-banknote.svg">04-banknote.svg</a>
+          <span class="cand-tag ok">16PX · READS</span>
+        </header>
+        <div class="cand-body">
+          <div class="chromes">
+
+        <figure class="chrome dark">
+          <div class="chrome-bar">
+            <span class="tab"><img src="04-banknote.svg" width="16" height="16" alt=""><span>Dollar Flu // Outbreak Sandbox</span></span>
+            <span class="bar-rest">SHD · TAB 01</span>
+          </div>
+          <div class="chrome-address"><b>SHD</b><span>shd://nyc/outbreak-sandbox</span><span class="addr-tail">D023 · 14:00</span></div>
+          <div class="chrome-body">
+            <div class="spec-row">
+          <div class="spec">
+            <img src="04-banknote.svg" width="16" height="16" alt="banknote at 16 pixels">
+            <span>16 px</span>
+          </div>
+          <div class="spec">
+            <img src="04-banknote.svg" width="32" height="32" alt="banknote at 32 pixels">
+            <span>32 px</span>
+          </div>
+          <div class="spec">
+            <img src="04-banknote.svg" width="48" height="48" alt="banknote at 48 pixels">
+            <span>48 px</span>
+          </div></div>
+            
+          <div class="spec big">
+            <img src="04-banknote.svg" width="180" height="180" alt="banknote at 180 pixels">
+            <span>180 px</span>
+          </div>
+          </div>
+        </figure>
+
+        <figure class="chrome light">
+          <div class="chrome-bar">
+            <span class="tab"><img src="04-banknote.svg" width="16" height="16" alt=""><span>Dollar Flu // Outbreak Sandbox</span></span>
+            <span class="bar-rest">SHD · TAB 01</span>
+          </div>
+          <div class="chrome-address"><b>SHD</b><span>shd://nyc/outbreak-sandbox</span><span class="addr-tail">D023 · 14:00</span></div>
+          <div class="chrome-body">
+            <div class="spec-row">
+          <div class="spec">
+            <img src="04-banknote.svg" width="16" height="16" alt="banknote at 16 pixels">
+            <span>16 px</span>
+          </div>
+          <div class="spec">
+            <img src="04-banknote.svg" width="32" height="32" alt="banknote at 32 pixels">
+            <span>32 px</span>
+          </div>
+          <div class="spec">
+            <img src="04-banknote.svg" width="48" height="48" alt="banknote at 48 pixels">
+            <span>48 px</span>
+          </div></div>
+            
+          <div class="spec big">
+            <img src="04-banknote.svg" width="180" height="180" alt="banknote at 180 pixels">
+            <span>180 px</span>
+          </div>
+          </div>
+        </figure>
+          </div>
+          <aside class="notes">
+            <p class="rationale">The Dollar Flu starts on money: an angular note frame sealed with the SHD diamond. It is the only horizontal mark in the set, so it owns a different silhouette.</p>
+            <div class="read16">
+              <h3>Reads at 16?</h3>
+              <p>Yes. The 1.5px frame and the 5px diamond survive. Corner ticks were cut: they smeared into the frame at 16.</p>
+            </div>
+          </aside>
+        </div>
+      </article>
+
+      <article class="cand" id="c05">
+        <header class="cand-head">
+          <span class="cand-idx">05</span>
+          <h2 class="cand-name">DARK ZONE</h2>
+          <a class="cand-file" href="05-dark-zone.svg">05-dark-zone.svg</a>
+          <span class="cand-tag warn">16PX · PARTIAL</span>
+        </header>
+        <div class="cand-body">
+          <div class="chromes">
+
+        <figure class="chrome dark">
+          <div class="chrome-bar">
+            <span class="tab"><img src="05-dark-zone.svg" width="16" height="16" alt=""><span>Dollar Flu // Outbreak Sandbox</span></span>
+            <span class="bar-rest">SHD · TAB 01</span>
+          </div>
+          <div class="chrome-address"><b>SHD</b><span>shd://nyc/outbreak-sandbox</span><span class="addr-tail">D023 · 14:00</span></div>
+          <div class="chrome-body">
+            <div class="spec-row">
+          <div class="spec">
+            <img src="05-dark-zone.svg" width="16" height="16" alt="dark-zone at 16 pixels">
+            <span>16 px</span>
+          </div>
+          <div class="spec">
+            <img src="05-dark-zone.svg" width="32" height="32" alt="dark-zone at 32 pixels">
+            <span>32 px</span>
+          </div>
+          <div class="spec">
+            <img src="05-dark-zone.svg" width="48" height="48" alt="dark-zone at 48 pixels">
+            <span>48 px</span>
+          </div></div>
+            
+          <div class="spec big">
+            <img src="05-dark-zone.svg" width="180" height="180" alt="dark-zone at 180 pixels">
+            <span>180 px</span>
+          </div>
+          </div>
+        </figure>
+
+        <figure class="chrome light">
+          <div class="chrome-bar">
+            <span class="tab"><img src="05-dark-zone.svg" width="16" height="16" alt=""><span>Dollar Flu // Outbreak Sandbox</span></span>
+            <span class="bar-rest">SHD · TAB 01</span>
+          </div>
+          <div class="chrome-address"><b>SHD</b><span>shd://nyc/outbreak-sandbox</span><span class="addr-tail">D023 · 14:00</span></div>
+          <div class="chrome-body">
+            <div class="spec-row">
+          <div class="spec">
+            <img src="05-dark-zone.svg" width="16" height="16" alt="dark-zone at 16 pixels">
+            <span>16 px</span>
+          </div>
+          <div class="spec">
+            <img src="05-dark-zone.svg" width="32" height="32" alt="dark-zone at 32 pixels">
+            <span>32 px</span>
+          </div>
+          <div class="spec">
+            <img src="05-dark-zone.svg" width="48" height="48" alt="dark-zone at 48 pixels">
+            <span>48 px</span>
+          </div></div>
+            
+          <div class="spec big">
+            <img src="05-dark-zone.svg" width="180" height="180" alt="dark-zone at 180 pixels">
+            <span>180 px</span>
+          </div>
+          </div>
+        </figure>
+          </div>
+          <aside class="notes">
+            <p class="rationale">A POI diamond with one sealed quadrant: the walled zone with a sector cut out of it. The only asymmetric silhouette in the set.</p>
+            <div class="read16">
+              <h3>Reads at 16?</h3>
+              <p>Mostly. The diamond reads; the wedge reads as a folded corner rather than a zone at 16. At 32 the sealed quadrant is unmistakable.</p>
+            </div>
+          </aside>
+        </div>
+      </article>
+
+      <article class="cand" id="c06">
+        <header class="cand-head">
+          <span class="cand-idx">06</span>
+          <h2 class="cand-name">SEAL</h2>
+          <a class="cand-file" href="06-seal.svg">06-seal.svg</a>
+          <span class="cand-tag ok">16PX · READS</span>
+        </header>
+        <div class="cand-body">
+          <div class="chromes">
+
+        <figure class="chrome dark">
+          <div class="chrome-bar">
+            <span class="tab"><img src="06-seal.svg" width="16" height="16" alt=""><span>Dollar Flu // Outbreak Sandbox</span></span>
+            <span class="bar-rest">SHD · TAB 01</span>
+          </div>
+          <div class="chrome-address"><b>SHD</b><span>shd://nyc/outbreak-sandbox</span><span class="addr-tail">D023 · 14:00</span></div>
+          <div class="chrome-body">
+            <div class="spec-row">
+          <div class="spec">
+            <img src="06-seal.svg" width="16" height="16" alt="seal at 16 pixels">
+            <span>16 px</span>
+          </div>
+          <div class="spec">
+            <img src="06-seal.svg" width="32" height="32" alt="seal at 32 pixels">
+            <span>32 px</span>
+          </div>
+          <div class="spec">
+            <img src="06-seal.svg" width="48" height="48" alt="seal at 48 pixels">
+            <span>48 px</span>
+          </div></div>
+            
+          <div class="spec big">
+            <img src="06-seal.svg" width="180" height="180" alt="seal at 180 pixels">
+            <span>180 px</span>
+          </div>
+          </div>
+        </figure>
+
+        <figure class="chrome light">
+          <div class="chrome-bar">
+            <span class="tab"><img src="06-seal.svg" width="16" height="16" alt=""><span>Dollar Flu // Outbreak Sandbox</span></span>
+            <span class="bar-rest">SHD · TAB 01</span>
+          </div>
+          <div class="chrome-address"><b>SHD</b><span>shd://nyc/outbreak-sandbox</span><span class="addr-tail">D023 · 14:00</span></div>
+          <div class="chrome-body">
+            <div class="spec-row">
+          <div class="spec">
+            <img src="06-seal.svg" width="16" height="16" alt="seal at 16 pixels">
+            <span>16 px</span>
+          </div>
+          <div class="spec">
+            <img src="06-seal.svg" width="32" height="32" alt="seal at 32 pixels">
+            <span>32 px</span>
+          </div>
+          <div class="spec">
+            <img src="06-seal.svg" width="48" height="48" alt="seal at 48 pixels">
+            <span>48 px</span>
+          </div></div>
+            
+          <div class="spec big">
+            <img src="06-seal.svg" width="180" height="180" alt="seal at 180 pixels">
+            <span>180 px</span>
+          </div>
+          </div>
+        </figure>
+          </div>
+          <aside class="notes">
+            <p class="rationale">The department seal abstracted to a shield: the phoenix reduced to a wing chevron and a tail cut out of the badge. The crest without its text ring.</p>
+            <div class="read16">
+              <h3>Reads at 16?</h3>
+              <p>Yes. The 13px shield holds and the wing reads as a dark chevron; the tail survives as a notch. The strongest silhouette at 16.</p>
+            </div>
+          </aside>
+        </div>
+      </article>
+  </main>
+
+  <section class="verdict" aria-label="Preferred candidate">
+    <span class="verdict-tag">The pick</span>
+    <div class="verdict-body">
+      <img src="06-seal.svg" width="32" height="32" alt="Seal candidate at 32 pixels">
+      <img src="06-seal.svg" width="64" height="64" alt="Seal candidate at 64 pixels">
+      <p><b>06 · SEAL.</b> The favicon lives at 16px in a crowded tab strip, and the shield is the only candidate with a solid mass: it holds its silhouette when everything else thins to hairlines. It also carries the SHD crest idea - wing and tail - without the text ring. <b>01 · RETICLE</b> is the runner-up if you want continuity with the current mark, and <b>04 · BANKNOTE</b> is the most thematic to the Dollar Flu.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>SHD // ISAC · design record</span>
+    <span>docs/design/favicons</span>
+    <span class="right">DF-ICON-06 · D023</span>
+  </footer>
+</body>
+</html>

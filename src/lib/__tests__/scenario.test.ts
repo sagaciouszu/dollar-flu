@@ -238,6 +238,15 @@ it("rejects a script beat outside the horizon", () => {
   expect(() => decodeShareCode(encodeShareCode({ ...SCENARIO, config }))).toThrow();
 });
 
+it("pins the script beat horizon to 365 days", () => {
+  const roundTrip = (day: number) =>
+    decodeShareCode(
+      encodeShareCode({ ...SCENARIO, config: { ...TEST_CONFIG, script: [{ ...beat, day }] } }),
+    ).config.script?.[0].day;
+  expect(roundTrip(365)).toBe(365);
+  expect(() => roundTrip(366)).toThrow();
+});
+
 it("clamps severity coverage to 0..1 in the schema", () => {
   const withCoverage = (coverage: number) => ({
     ...SCENARIO,

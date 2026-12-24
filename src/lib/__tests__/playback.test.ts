@@ -32,8 +32,8 @@ it("reports completion instead of silently stopping at the horizon", () => {
   const loop = new PlaybackLoop({
     advance,
     getSpeed: () => 4,
-    getDay: () => 720,
-    maxDays: 720,
+    getDay: () => 365,
+    maxDays: 365,
     onComplete,
   });
   loop.start();

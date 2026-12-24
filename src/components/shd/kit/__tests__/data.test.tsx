@@ -270,11 +270,22 @@ it("falls back to the first entry in chapter order for the detail", () => {
   expect(screen.getByRole("heading", { name: "Cluster pattern confirmed" })).toBeInTheDocument();
 });
 
-it("hides a chapter until an entry unlocks in it", () => {
+it("shows a sealed chapter with total count until an entry unlocks in it", () => {
   const bank = entry({ id: "BNK-ANL-001", title: "Cluster pattern confirmed" });
-  render(<ArchiveIndex entries={[bank]} chapters={CHAPTERS} onSelect={() => {}} />);
-  expect(screen.getByRole("heading", { name: "Bank Notes" })).toBeInTheDocument();
-  expect(screen.queryByRole("heading", { name: "The Seal" })).toBeNull();
+  const sealEntry = entry({ id: "SEL-ANL-001", chapter: "02-seal", title: "Perimeter status" });
+  // Provide all entries so ArchiveIndex can compute total counts for sealed chapters
+  const allEntries = [bank, sealEntry];
+  render(
+    <ArchiveIndex
+      entries={[bank]}
+      chapters={CHAPTERS}
+      onSelect={() => {}}
+      allEntries={allEntries}
+    />,
+  );
+  expect(screen.getByRole("heading", { name: "Bank Notes (1)" })).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "SEALED (1)" })).toBeInTheDocument();
+  expect(screen.getByText(/no entries/i)).toBeInTheDocument();
 });
 
 it("marks a selected orphan-chapter entry with the same cue as a known-chapter entry", () => {

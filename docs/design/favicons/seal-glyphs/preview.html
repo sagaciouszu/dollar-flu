@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dollar Flu // Seal Glyph Prototypes</title>
+  <style>
+    :root { --ground:#0d0f10; --ink:#e8e6e1; --muted:rgba(232,230,225,.62); --faint:rgba(232,230,225,.38); --line:rgba(232,230,225,.11); --line-strong:rgba(232,230,225,.22); --orange:#ff6a13; --data:ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace; --body:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+    * { box-sizing:border-box; }
+    html { background:var(--ground); }
+    body { margin:0 auto; max-width:1080px; padding:34px 28px 56px; background:var(--ground); color:var(--ink); font-family:var(--body); font-size:15px; line-height:1.5; }
+    .mast { position:relative; border-top:1px solid var(--line-strong); padding-top:13px; display:flex; flex-wrap:wrap; gap:8px 22px; font-family:var(--data); font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--faint); }
+    .mast b { color:var(--orange); font-weight:600; }
+    .mast .stamp { margin-left:auto; color:var(--muted); }
+    h1 { margin:30px 0 10px; font-size:clamp(24px,3.6vw,38px); line-height:1.05; letter-spacing:.035em; text-transform:uppercase; font-weight:650; }
+    h1 em { font-style:normal; color:var(--orange); }
+    .lede { margin:0; max-width:74ch; color:var(--muted); }
+    .rule { margin:24px 0 0; padding-top:12px; border-top:1px solid var(--line); display:flex; flex-wrap:wrap; gap:10px 26px; font-family:var(--data); font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--faint); }
+    .rule b { color:var(--muted); font-weight:500; }
+    .panel { margin-top:26px; border:1px solid var(--line); }
+    .panel.dark { --panel-bg:#141619; --panel-text:#e8e6e1; --panel-muted:#8b8e91; --panel-line:#2b2e32; }
+    .panel.light { --panel-bg:#f7f6f2; --panel-text:#191b1d; --panel-muted:#6d7073; --panel-line:#d2d0c9; }
+    .panel-head { display:flex; align-items:baseline; gap:14px; padding:10px 14px; background:var(--panel-bg); color:var(--panel-text); border-bottom:1px solid var(--panel-line); font-family:var(--data); }
+    .panel-head h2 { margin:0; font-size:11px; font-weight:500; letter-spacing:.18em; text-transform:uppercase; }
+    .panel-head span { margin-left:auto; font-size:10px; letter-spacing:.14em; color:var(--panel-muted); text-transform:uppercase; }
+    table { width:100%; border-collapse:collapse; background:var(--panel-bg); color:var(--panel-text); }
+    th, td { text-align:left; vertical-align:middle; padding:10px 14px; border-bottom:1px solid var(--panel-line); }
+    thead th { font-family:var(--data); font-size:9px; font-weight:500; letter-spacing:.16em; text-transform:uppercase; color:var(--panel-muted); }
+    tbody th { font-family:var(--data); font-size:11px; font-weight:500; letter-spacing:.12em; white-space:nowrap; }
+    tbody tr:last-child th, tbody tr:last-child td { border-bottom:0; }
+    .idx { color:var(--orange); margin-right:8px; }
+    .src { display:block; margin-top:2px; font-size:9px; letter-spacing:.1em; color:var(--panel-muted); text-transform:uppercase; font-weight:400; }
+    .spec { margin:0; display:flex; flex-direction:column; align-items:center; gap:5px; }
+    .spec img { display:block; }
+    .spec figcaption { font-family:var(--data); font-size:9px; letter-spacing:.12em; color:var(--panel-muted); }
+    .notes { margin:26px 0 0; padding:0; list-style:none; display:grid; grid-template-columns:1fr 1fr; gap:8px 26px; border-top:1px solid var(--line); padding-top:16px; }
+    .notes li { font-size:13px; line-height:1.5; color:var(--muted); }
+    .notes b { color:var(--ink); font-weight:600; }
+    footer { margin-top:34px; display:flex; flex-wrap:wrap; gap:8px 20px; font-family:var(--data); font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--faint); }
+    footer .right { margin-left:auto; }
+    @media (max-width:720px) { body { padding:22px 16px 44px; } .notes { grid-template-columns:1fr; } th,td { padding:8px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="mast"><span><b>SHD</b> // ISAC</span><span>Seal glyph prototypes · DF-ICON-06-S</span><span class="stamp">8 filed · 0 issued</span></div>
+    <h1>One shield, <em>eight impressions</em></h1>
+    <p class="lede">The 06 seal holds the shield fixed and varies the glyph cut out of it. Glyphs marked <code>icons.ts</code> are already imported by the project; <code>new</code> ones would need an import from @tabler/icons. The project's adapter is Tabler, not Lucide, so the paths come from there.</p>
+    <div class="rule"><span><b>Shield</b> M16 2 29 7v9c0 7-6 12-13 15C9 28 3 23 3 16V7Z</span><span><b>Cut</b> #0d0f10</span><span><b>Ground</b> #ff6a13</span></div>
+  </header>
+
+    <section class="panel dark">
+      <header class="panel-head"><h2>Dark chrome</h2><span>16 / 32 / 48 / 180 px</span></header>
+      <table>
+        <thead><tr><th>Mark</th><th>16 px</th><th>32 px</th><th>48 px</th><th>180 px</th></tr></thead>
+        <tbody>
+      <tr>
+        <th scope="row"><span class="idx">01</span> WING<span class="src">custom</span></th>
+        <td><figure class="spec"><img src="01-wing.svg" width="16" height="16" alt="WING at 16 pixels"><figcaption>16</figcaption></figure></td><td><figure class="spec"><img src="01-wing.svg" width="32" height="32" alt="WING at 32 pixels"><figcaption>32</figcaption></figure></td><td><figure class="spec"><img src="01-wing.svg" width="48" height="48" alt="WING at 48 pixels"><figcaption>48</figcaption></figure></td><td><figure class="spec"><img src="01-wing.svg" width="180" height="180" alt="WING at 180 pixels"><figcaption>180</figcaption></figure></td>
+      </tr>
+      <tr>
+        <th scope="row"><span class="idx">02</span> EYE<span class="src">new</span></th>
+        <td><figure class="spec"><img src="02-eye.svg" width="16" height="16" alt="EYE at 16 pixels"><figcaption>16</figcaption></figure></td><td><figure class="spec"><img src="02-eye.svg" width="32" height="32" alt="EYE at 32 pixels"><figcaption>32</figcaption></figure></td><td><figure class="spec"><img src="02-eye.svg" width="48" height="48" alt="EYE at 48 pixels"><figcaption>48</figcaption></figure></td><td><figure class="spec"><img src="02-eye.svg" width="180" height="180" alt="EYE at 180 pixels"><figcaption>180</figcaption></figure></td>
+      </tr>
+      <tr>
+        <th scope="row"><span class="idx">03</span> PULSE<span class="src">icons.ts</span></th>
+        <td><figure class="spec"><img src="03-pulse.svg" width="16" height="16" alt="PULSE at 16 pixels"><figcaption>16</figcaption></figure></td><td><figure class="spec"><img src="03-pulse.svg" width="32" height="32" alt="PULSE at 32 pixels"><figcaption>32</figcaption></figure></td><td><figure class="spec"><img src="03-pulse.svg" width="48" height="48" alt="PULSE at 48 pixels"><figcaption>48</figcaption></figure></td><td><figure class="spec"><img src="03-pulse.svg" width="180" height="180" alt="PULSE at 180 pixels"><figcaption>180</figcaption></figure></td>
+      </tr>
+      <tr>
+        <th scope="row"><span class="idx">04</span> SCAN<span class="src">icons.ts</span></th>
+        <td><figure class="spec"><img src="04-scan.svg" width="16" height="16" alt="SCAN at 16 pixels"><figcaption>16</figcaption></figure></td><td><figure class="spec"><img src="04-scan.svg" width="32" height="32" alt="SCAN at 32 pixels"><figcaption>32</figcaption></figure></td><td><figure class="spec"><img src="04-scan.svg" width="48" height="48" alt="SCAN at 48 pixels"><figcaption>48</figcaption></figure></td><td><figure class="spec"><img src="04-scan.svg" width="180" height="180" alt="SCAN at 180 pixels"><figcaption>180</figcaption></figure></td>
+      </tr>
+      <tr>
+        <th scope="row"><span class="idx">05</span> BOLT<span class="src">new</span></th>
+        <td><figure class="spec"><img src="05-bolt.svg" width="16" height="16" alt="BOLT at 16 pixels"><figcaption>16</figcaption></figure></td><td><figure class="spec"><img src="05-bolt.svg" width="32" height="32" alt="BOLT at 32 pixels"><figcaption>32</figcaption></figure></td><td><figure class="spec"><img src="05-bolt.svg" width="48" height="48" alt="BOLT at 48 pixels"><figcaption>48</figcaption></figure></td><td><figure class="spec"><img src="05-bolt.svg" width="180" height="180" alt="BOLT at 180 pixels"><figcaption>180</figcaption></figure></td>
+      </tr>
+      <tr>
+        <th scope="row"><span class="idx">06</span> HEXAGON<span class="src">new</span></th>
+        <td><figure class="spec"><img src="06-hexagon.svg" width="16" height="16" alt="HEXAGON at 16 pixels"><figcaption>16</figcaption></figure></td><td><figure class="spec"><img src="06-hexagon.svg" width="32" height="32" alt="HEXAGON at 32 pixels"><figcaption>32</figcaption></figure></td><td><figure class="spec"><img src="06-hexagon.svg" width="48" height="48" alt="HEXAGON at 48 pixels"><figcaption>48</figcaption></figure></td><td><figure class="spec"><img src="06-hexagon.svg" width="180" height="180" alt="HEXAGON at 180 pixels"><figcaption>180</figcaption></figure></td>
+      </tr>
+      <tr>
+        <th scope="row"><span class="idx">07</span> BANKNOTE<span class="src">icons.ts</span></th>
+        <td><figure class="spec"><img src="07-banknote.svg" width="16" height="16" alt="BANKNOTE at 16 pixels"><figcaption>16</figcaption></figure></td><td><figure class="spec"><img src="07-banknote.svg" width="32" height="32" alt="BANKNOTE at 32 pixels"><figcaption>32</figcaption></figure></td><td><figure class="spec"><img src="07-banknote.svg" width="48" height="48" alt="BANKNOTE at 48 pixels"><figcaption>48</figcaption></figure></td><td><figure class="spec"><img src="07-banknote.svg" width="180" height="180" alt="BANKNOTE at 180 pixels"><figcaption>180</figcaption></figure></td>
+      </tr>
+      <tr>
+        <th scope="row"><span class="idx">08</span> CROSSHAIR<span class="src">icons.ts</span></th>
+        <td><figure class="spec"><img src="08-crosshair.svg" width="16" height="16" alt="CROSSHAIR at 16 pixels"><figcaption>16</figcaption></figure></td><td><figure class="spec"><img src="08-crosshair.svg" width="32" height="32" alt="CROSSHAIR at 32 pixels"><figcaption>32</figcaption></figure></td><td><figure class="spec"><img src="08-crosshair.svg" width="48" height="48" alt="CROSSHAIR at 48 pixels"><figcaption>48</figcaption></figure></td><td><figure class="spec"><img src="08-crosshair.svg" width="180" height="180" alt="CROSSHAIR at 180 pixels"><figcaption>180</figcaption></figure></td>
+      </tr></tbody>
+      </table>
+    </section>
+
+    <section class="panel light">
+      <header class="panel-head"><h2>Light chrome</h2><span>16 / 32 / 48 px</span></header>
+      <table>
+        <thead><tr><th>Mark</th><th>16 px</th><th>32 px</th><th>48 px</th></tr></thead>
+        <tbody>
+      <tr>
+        <th scope="row"><span class="idx">01</span> WING<span class="src">custom</span></th>
+        <td><figure class="spec"><img src="01-wing.svg" width="16" height="16" alt="WING at 16 pixels"><figcaption>16</figcaption></figure></td><td><figure class="spec"><img src="01-wing.svg" width="32" height="32" alt="WING at 32 pixels"><figcaption>32</figcaption></figure></td><td><figure class="spec"><img src="01-wing.svg" width="48" height="48" alt="WING at 48 pixels"><figcaption>48</figcaption></figure></td>
+      </tr>
+      <tr>
+        <th scope="row"><span class="idx">02</span> EYE<span class="src">new</span></th>
+        <td><figure class="spec"><img src="02-eye.svg" width="16" height="16" alt="EYE at 16 pixels"><figcaption>16</figcaption></figure></td><td><figure class="spec"><img src="02-eye.svg" width="32" height="32" alt="EYE at 32 pixels"><figcaption>32</figcaption></figure></td><td><figure class="spec"><img src="02-eye.svg" width="48" height="48" alt="EYE at 48 pixels"><figcaption>48</figcaption></figure></td>
+      </tr>
+      <tr>
+        <th scope="row"><span class="idx">03</span> PULSE<span class="src">icons.ts</span></th>
+        <td><figure class="spec"><img src="03-pulse.svg" width="16" height="16" alt="PULSE at 16 pixels"><figcaption>16</figcaption></figure></td><td><figure class="spec"><img src="03-pulse.svg" width="32" height="32" alt="PULSE at 32 pixels"><figcaption>32</figcaption></figure></td><td><figure class="spec"><img src="03-pulse.svg" width="48" height="48" alt="PULSE at 48 pixels"><figcaption>48</figcaption></figure></td>
+      </tr>
+      <tr>
+        <th scope="row"><span class="idx">04</span> SCAN<span class="src">icons.ts</span></th>
+        <td><figure class="spec"><img src="04-scan.svg" width="16" height="16" alt="SCAN at 16 pixels"><figcaption>16</figcaption></figure></td><td><figure class="spec"><img src="04-scan.svg" width="32" height="32" alt="SCAN at 32 pixels"><figcaption>32</figcaption></figure></td><td><figure class="spec"><img src="04-scan.svg" width="48" height="48" alt="SCAN at 48 pixels"><figcaption>48</figcaption></figure></td>
+      </tr>
+      <tr>
+        <th scope="row"><span class="idx">05</span> BOLT<span class="src">new</span></th>
+        <td><figure class="spec"><img src="05-bolt.svg" width="16" height="16" alt="BOLT at 16 pixels"><figcaption>16</figcaption></figure></td><td><figure class="spec"><img src="05-bolt.svg" width="32" height="32" alt="BOLT at 32 pixels"><figcaption>32</figcaption></figure></td><td><figure class="spec"><img src="05-bolt.svg" width="48" height="48" alt="BOLT at 48 pixels"><figcaption>48</figcaption></figure></td>
+      </tr>
+      <tr>
+        <th scope="row"><span class="idx">06</span> HEXAGON<span class="src">new</span></th>
+        <td><figure class="spec"><img src="06-hexagon.svg" width="16" height="16" alt="HEXAGON at 16 pixels"><figcaption>16</figcaption></figure></td><td><figure class="spec"><img src="06-hexagon.svg" width="32" height="32" alt="HEXAGON at 32 pixels"><figcaption>32</figcaption></figure></td><td><figure class="spec"><img src="06-hexagon.svg" width="48" height="48" alt="HEXAGON at 48 pixels"><figcaption>48</figcaption></figure></td>
+      </tr>
+      <tr>
+        <th scope="row"><span class="idx">07</span> BANKNOTE<span class="src">icons.ts</span></th>
+        <td><figure class="spec"><img src="07-banknote.svg" width="16" height="16" alt="BANKNOTE at 16 pixels"><figcaption>16</figcaption></figure></td><td><figure class="spec"><img src="07-banknote.svg" width="32" height="32" alt="BANKNOTE at 32 pixels"><figcaption>32</figcaption></figure></td><td><figure class="spec"><img src="07-banknote.svg" width="48" height="48" alt="BANKNOTE at 48 pixels"><figcaption>48</figcaption></figure></td>
+      </tr>
+      <tr>
+        <th scope="row"><span class="idx">08</span> CROSSHAIR<span class="src">icons.ts</span></th>
+        <td><figure class="spec"><img src="08-crosshair.svg" width="16" height="16" alt="CROSSHAIR at 16 pixels"><figcaption>16</figcaption></figure></td><td><figure class="spec"><img src="08-crosshair.svg" width="32" height="32" alt="CROSSHAIR at 32 pixels"><figcaption>32</figcaption></figure></td><td><figure class="spec"><img src="08-crosshair.svg" width="48" height="48" alt="CROSSHAIR at 48 pixels"><figcaption>48</figcaption></figure></td>
+      </tr></tbody>
+      </table>
+    </section>
+  <ul class="notes">
+      <li><b>01 · WING</b> - The current seal mark: phoenix reduced to a wing chevron and tail. Control for the set.</li>
+      <li><b>02 · EYE</b> - ISAC watching. The clearest glyph at 16 after the wing; needs a new Tabler import (Eye is not in icons.ts).</li>
+      <li><b>03 · PULSE</b> - The activity line: a monitored outbreak. Already in icons.ts as Activity.</li>
+      <li><b>04 · SCAN</b> - The bracket selection grammar, flat. Already in icons.ts as Scan.</li>
+      <li><b>05 · BOLT</b> - A surge: sudden spread or a power move. Strongest solid glyph at 16; Bolt is not in icons.ts.</li>
+      <li><b>06 · HEXAGON</b> - The SHD tech containment shape, hollow. Reads as a ring at 16; Hexagon is not in icons.ts.</li>
+      <li><b>07 · BANKNOTE</b> - Where the Dollar Flu starts. Already in icons.ts as Banknote.</li>
+      <li><b>08 · CROSSHAIR</b> - The agent reticle. Busiest of the eight at 16; already in icons.ts as Crosshair.</li>
+  </ul>
+  <footer><span>SHD // ISAC · design record</span><span>docs/design/favicons/seal-glyphs</span><span class="right">DF-ICON-06-S · D023</span></footer>
+</body>
+</html>
