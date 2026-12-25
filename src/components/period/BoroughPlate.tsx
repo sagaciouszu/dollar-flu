@@ -41,7 +41,7 @@ type LayerId = (typeof LAYERS)[number]["id"];
 const formatLens = (lens: LensId, value: number): string =>
   lens === "trust" ? `${value}%` : String(value);
 
-type LegendMark = "borough" | "selected" | "pin" | "worst" | "promise" | "zone" | "ramp";
+type LegendMark = "borough" | "selected" | "pin" | "promise" | "zone" | "ramp";
 
 /**
  * The legend catalogue: one row per mark the plate can draw, base to
@@ -52,7 +52,6 @@ const LEGEND_ROWS: ReadonlyArray<{ group: string; mark: LegendMark; name: string
   { group: "SCOPE", mark: "borough", name: "Borough hairline" },
   { group: "SCOPE", mark: "selected", name: "Selected patch" },
   { group: "EVENTS", mark: "pin", name: "Filed pin" },
-  { group: "EVENTS", mark: "worst", name: "Worst borough" },
   { group: "ORDERS", mark: "promise", name: "Promised return" },
   { group: "ZONE", mark: "zone", name: "Dark Zone cordon" },
   { group: "READING", mark: "ramp", name: "Lens ramp 0-100%" },
@@ -66,13 +65,11 @@ function LegendGlyph({ mark }: { mark: LegendMark }) {
       ) : mark === "pin" ? (
         <circle className="q-pin-dot" cx="12" cy="12" r="6" />
       ) : mark === "promise" ? (
-        <circle className="q-promise-ring" cx="12" cy="12" r="7" />
+        <path className="q-promise-ring" d="M12 4 L20 12 L12 20 L4 12 Z" />
       ) : mark === "zone" ? (
         <path className="q-zone" d="M3 7h18v10H3z" />
-      ) : mark === "ramp" ? (
-        <path className="q-boro" data-load="2" d="M3 7h18v10H3z" />
       ) : (
-        <circle className="q-dot" cx="12" cy="12" r="7" />
+        <path className="q-boro" data-load="2" d="M3 7h18v10H3z" />
       )}
     </svg>
   );
@@ -164,7 +161,6 @@ export function BoroughPlate({
     return share === 0 ? 0 : share <= 0.34 ? 1 : share <= 0.67 ? 2 : 3;
   };
   const worst = CODES.reduce((a, b) => ((values[b] ?? 0) > (values[a] ?? 0) ? b : a), CODES[0]);
-  const dot = flat || max === 0 ? undefined : shapes.find((shape) => shape.code === worst);
   const zoneShape = shapes.find((shape) => shape.code === "MN");
   const promises = new Map<PatchId, number>();
   for (const entry of threads.scheduled) {
@@ -212,15 +208,8 @@ export function BoroughPlate({
               />
             );
           })}
-          {dot && (
-            <circle
-              className="q-dot"
-              data-mark="worst"
-              cx={dot.centroid[0]}
-              cy={dot.centroid[1]}
-              r="14"
-            />
-          )}
+          {/* No worst dot: the ramp shade and the bolded readout code already
+              name the worst borough; a floating circle carried no mechanic. */}
           {layers.has("pins") &&
             shapes.map((shape) => {
               const patchId = `US-NY-NYC-${shape.code}`;
@@ -244,12 +233,6 @@ export function BoroughPlate({
                     cx={shape.centroid[0]}
                     cy={shape.centroid[1]}
                     r={count > 1 ? 10 : 7}
-                  />
-                  <circle
-                    className="q-pin-ring"
-                    cx={shape.centroid[0]}
-                    cy={shape.centroid[1]}
-                    r={14}
                   />
                 </>
               );
@@ -291,6 +274,8 @@ export function BoroughPlate({
             shapes.map((shape) => {
               const count = promises.get(`US-NY-NYC-${shape.code}`) ?? 0;
               if (count === 0) return null;
+              const r = count > 1 ? 13 : 10;
+              const [cx, cy] = shape.centroid;
               return (
                 // biome-ignore lint/a11y/noInteractiveElementToNoninteractiveRole: an SVG group is not a widget; role="img" names the promise mark
                 <g
@@ -301,11 +286,9 @@ export function BoroughPlate({
                     count === 1 ? "promise" : "promises"
                   }`}
                 >
-                  <circle
+                  <path
                     className="q-promise-ring"
-                    cx={shape.centroid[0]}
-                    cy={shape.centroid[1]}
-                    r={count > 1 ? 13 : 10}
+                    d={`M${cx} ${cy - r} L${cx + r} ${cy} L${cx} ${cy + r} L${cx - r} ${cy} Z`}
                   />
                 </g>
               );

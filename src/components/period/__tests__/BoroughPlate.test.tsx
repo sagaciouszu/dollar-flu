@@ -97,7 +97,7 @@ it("names every mark on the plate in the legend, and no more", async () => {
   const rows = [...container.querySelectorAll(".q-map-legend .q-legend-row")].map((row) =>
     row.getAttribute("data-mark"),
   );
-  expect(rows).toEqual(["borough", "selected", "pin", "worst", "promise", "zone", "ramp"]);
+  expect(rows).toEqual(["borough", "selected", "pin", "promise", "zone", "ramp"]);
   // Activate the promises layer so the promise mark is visible
   await userEvent.click(getByRole("button", { name: "PROMISES" }));
   for (const mark of rows) {
@@ -128,14 +128,17 @@ it("draws the Dark Zone cordon only while it is declared", () => {
   expect(container.querySelector('.q-map-svg [data-mark="zone"]')).not.toBeNull();
 });
 
-it("switches the lens: trust is city-wide, so no borough is worst", async () => {
+it("switches the lens: trust is city-wide, so no borough reads as worst", async () => {
   const { getByRole, container } = render(<BoroughPlate />);
-  expect(document.querySelector(".q-dot")).not.toBeNull();
+  // The worst borough is named by the bolded readout code, never a dot:
+  // no floating circle marks the plate in any lens.
+  expect(container.querySelector(".q-dot")).toBeNull();
+  expect(container.querySelector(".q-boros b")).not.toBeNull();
   await userEvent.click(getByRole("button", { name: "TRUST" }));
   expect(getByRole("button", { name: "TRUST" })).toHaveAttribute("aria-pressed", "true");
   expect(container.querySelector(".q-boros")?.textContent).toContain("TRUST · NEW YORK CITY");
   expect(container.querySelector(".q-boros")?.textContent).toContain("CITY-WIDE");
-  expect(document.querySelector(".q-dot")).toBeNull();
+  expect(container.querySelector(".q-boros b")).toBeNull();
 });
 
 it("counts the open decision files in the orders lens", async () => {

@@ -120,9 +120,11 @@
 .q-boro[data-load="2"] { fill: color-mix(in srgb, var(--foreground) 12%, transparent); }
 .q-boro[data-load="3"] { fill: color-mix(in srgb, var(--foreground) 22%, transparent); }
 .q-boro:hover { fill: color-mix(in srgb, var(--foreground) 8%, transparent); }
-.q-boro:focus-visible { outline: 1px solid var(--op-amber); outline-offset: 1px; }
-.q-boro.on { fill: color-mix(in srgb, var(--op-amber) 16%, transparent); stroke: var(--op-amber); }
-.q-dot { fill: var(--op-amber); stroke: none; pointer-events: none; }
+/* Focus follows the borough path itself, never a bounding box around it. */
+.q-boro:focus-visible { outline: none; stroke: var(--op-amber); stroke-width: 2.5; }
+/* Selection is the amber fill alone; the location already lights up, so no
+ * selection outline boxes the borough in. */
+.q-boro.on { fill: color-mix(in srgb, var(--op-amber) 16%, transparent); }
 .q-pin-dot { fill: var(--op-amber); stroke: none; pointer-events: none; opacity: 0.85; }
 .q-promise-ring { fill: none; stroke: var(--op-amber); stroke-width: 1.4; pointer-events: none; opacity: 0.75; }
 .q-zone { fill: none; stroke: var(--op-amber); stroke-width: 1.6; stroke-dasharray: 5 4; pointer-events: none; }
