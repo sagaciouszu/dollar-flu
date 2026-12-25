@@ -353,6 +353,7 @@ export class OutbreakEngine {
     this.darkZonePending = {
       sendSupplies: keep(pending.sendSupplies, order.sendSupplies),
       extract: keep(pending.extract, order.extract),
+      neglect: keep(pending.neglect, order.neglect),
       hold: keep(pending.hold, order.hold),
       gate: order.gate ?? pending.gate,
     };

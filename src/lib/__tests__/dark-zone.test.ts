@@ -38,6 +38,13 @@ it("an extraction is rare: it needs three supplies, and a hold changes nothing",
   expect(pulled.supplies).toBe(0);
 });
 
+it("looking away spoils a banked supply at the checkpoint", () => {
+  let state = advanceDarkZone(initialDarkZone(), { ...quiet, sendSupplies: true });
+  expect(state.supplies).toBeCloseTo(1, 6);
+  state = advanceDarkZone(state, { ...quiet, neglect: true });
+  expect(state.supplies).toBe(0);
+});
+
 it("the gate never opens for passage: supply leaks a little, sealed does not", () => {
   expect(
     darkZoneReading(advanceDarkZone(initialDarkZone(), { ...quiet, gate: "supply" })).travelLeak,

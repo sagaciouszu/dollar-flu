@@ -27,6 +27,9 @@ export const DARK_ZONE = {
   minRise: 0.2,
   /** Supplies delivered by one order. */
   supplyDelivery: 2,
+  /** Supplies lost to a day of looking away: checkpoint stock spoils
+   * unmanaged at the line. */
+  neglectDrain: 1,
   /** Contamination removed by one supply spent. */
   supplyEffect: 4,
   /** Contamination removed by one extraction. */
@@ -73,6 +76,8 @@ export interface DarkZoneInput {
   sendSupplies?: boolean;
   /** Pull people out: spends three supplies. */
   extract?: boolean;
+  /** Look away for a day: banked supplies spoil at the checkpoint. */
+  neglect?: boolean;
   /** Hold the line: no change except the day's own rise. */
   hold?: boolean;
   /** The gate state after today's orders. */
@@ -85,6 +90,7 @@ export function advanceDarkZone(state: DarkZoneState, input: DarkZoneInput): Dar
   if (state.lost) return state;
   const gate = input.gate ?? state.gate;
   let supplies = Math.min(10, state.supplies + (input.sendSupplies ? DARK_ZONE.supplyDelivery : 0));
+  if (input.neglect) supplies = Math.max(0, supplies - DARK_ZONE.neglectDrain);
   let contamination =
     state.contamination +
     Math.max(DARK_ZONE.minRise, (input.activeInside / 10_000) * DARK_ZONE.perActive);

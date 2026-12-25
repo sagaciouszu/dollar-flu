@@ -271,6 +271,7 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     intervention: { kind: "reassurance", strength: 1, days: 1 },
     trustDelta: -0.08,
     strainDelta: 10,
+    darkZone: { neglect: true },
   },
   "public-address": {
     id: "public-address",
