@@ -54,8 +54,7 @@ const normal = (s: string) =>
     .trim();
 
 const failures: string[] = [];
-const fail = (e: string, rule: number, why: string) =>
-  failures.push(e + " [rule " + rule + "] " + why);
+const fail = (e: string, rule: number, why: string) => failures.push(`${e} [rule ${rule}] ${why}`);
 
 for (const event of events) {
   const body = event.body ?? "";
@@ -87,7 +86,7 @@ for (const event of events) {
     for (const error of lintDocument(event.document, body)) fail(event.id, 11, error);
     if (!event.castVoice) fail(event.id, 11, "document without a cast author");
     for (const error of lintDocument(event.document, fillCastNames(body, CAST)))
-      fail(event.id, 11, "resolved " + error);
+      fail(event.id, 11, `resolved ${error}`);
   }
 
   const first = sentences(body)[0] ?? "";
@@ -99,17 +98,17 @@ for (const event of events) {
     fail(event.id, 6, "first line repeats the attribution");
   }
 
-  for (const re of UNSLOP) if (re.test(body)) fail(event.id, 7, "unslop marker " + String(re));
+  for (const re of UNSLOP) if (re.test(body)) fail(event.id, 7, `unslop marker ${String(re)}`);
 
   for (const sentence of sentences(body)) {
     if (ABSTRACT.test(sentence) && !CONCRETE.test(sentence))
-      fail(event.id, 8, "abstract subject: " + sentence.slice(0, 60));
+      fail(event.id, 8, `abstract subject: ${sentence.slice(0, 60)}`);
   }
 
   if (event.lore && words(event.lore) > 40) fail(event.id, 9, "lore over 40 words");
 
   for (const [re, name] of INTERFACE_ALIASES)
-    if (re.test(body)) fail(event.id, 10, "renames " + name);
+    if (re.test(body)) fail(event.id, 10, `renames ${name}`);
 }
 
 it("every event body declares a register and follows it", () => {
@@ -119,6 +118,6 @@ it("every event body declares a register and follows it", () => {
 it("archive titles name their entry instead of a register label", () => {
   const labelled = ARCHIVE_ENTRIES.filter((entry) =>
     /^(Analyst assessment|Recommendation|Trade-off|Confidence|Unknown)\b/.test(entry.title),
-  ).map((entry) => entry.id + ": " + entry.title);
+  ).map((entry) => `${entry.id}: ${entry.title}`);
   expect(labelled).toEqual([]);
 });

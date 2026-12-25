@@ -19,10 +19,12 @@ export function visibleArchive(
 }
 
 /**
- * Category groups by CHAPTERS order then entry order; chronology sorts by
- * timelineOrder, falling back to registry order for entries whose chapter
- * order already matches the in-universe timeline. Returns a new array and
- * leaves the input untouched.
+ * Category groups by CHAPTERS order then entry order; chronology is
+ * chapter-first, then timelineOrder (falling back to registry order). A
+ * global timeline sort let a single bad timelineOrder file a Dark Zone or
+ * Response document inside Chapter I - the continuity audit's S14 - so the
+ * chapter is the outer key and the timeline only orders within it. Returns a
+ * new array and leaves the input untouched.
  */
 export function sortArchive(entries: ArchiveEntry[], sort: ArchiveSort): ArchiveEntry[] {
   const indexed = entries.map((entry, index) => ({ entry, index }));
@@ -31,10 +33,12 @@ export function sortArchive(entries: ArchiveEntry[], sort: ArchiveSort): Archive
 
   if (sort === "chronology") {
     return indexed
-      .sort(
-        (a, b) =>
-          (a.entry.timelineOrder ?? registryOf(a)) - (b.entry.timelineOrder ?? registryOf(b)),
-      )
+      .sort((a, b) => {
+        const aChapter = CHAPTER_ORDER.get(a.entry.chapter) ?? Number.MAX_SAFE_INTEGER;
+        const bChapter = CHAPTER_ORDER.get(b.entry.chapter) ?? Number.MAX_SAFE_INTEGER;
+        if (aChapter !== bChapter) return aChapter - bChapter;
+        return (a.entry.timelineOrder ?? registryOf(a)) - (b.entry.timelineOrder ?? registryOf(b));
+      })
       .map(({ entry }) => entry);
   }
 

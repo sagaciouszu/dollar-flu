@@ -8,7 +8,11 @@ it("opens on the model and keeps the credits on their own page", async () => {
   expect(screen.queryByText(/unaffiliated fan work/i)).toBeNull();
   await userEvent.click(screen.getByRole("tab", { name: /attribution/i }));
   expect(screen.getByText(/unaffiliated fan work/i)).toBeInTheDocument();
-  expect(screen.getByText(/pixijs/i)).toBeInTheDocument();
+  // The credits list the stack that is actually imported: no PixiJS (the map
+  // is SVG), no TanStack Table.
+  expect(screen.queryByText(/pixijs/i)).toBeNull();
+  expect(screen.queryByText(/tanstack table/i)).toBeNull();
+  expect(screen.getByText(/tanstack virtual/i)).toBeInTheDocument();
   expect(screen.queryByText(/what we extrapolate/i)).toBeNull();
   await userEvent.click(screen.getByRole("tab", { name: /the model/i }));
   expect(screen.getByText(/what we extrapolate/i)).toBeInTheDocument();

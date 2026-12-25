@@ -20,7 +20,7 @@ const memory = (): EventMemory => ({ fired: new Set(), lastDay: new Map(), count
 const defsOf = (defs: readonly EventDef[]): EventDef[] => [...defs];
 const defById = (id: string): EventDef => {
   const def = DEFAULT_EVENTS.find((d) => d.id === id);
-  if (!def) throw new Error("missing event def " + id);
+  if (!def) throw new Error(`missing event def ${id}`);
   return def;
 };
 

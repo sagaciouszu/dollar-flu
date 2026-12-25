@@ -71,7 +71,7 @@ describe("cast documents", () => {
           event.document !== undefined && event.castVoice === dead && DAY(event) < DAY(report),
       );
       expect(last.length, report.id).toBeGreaterThan(0);
-      expect(report.body, report.id).toContain("{{cast:" + dead + "}}");
+      expect(report.body, report.id).toContain(`{{cast:${dead}}}`);
     }
   });
 

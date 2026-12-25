@@ -121,8 +121,8 @@ function AttributionView() {
       </Section>
       <Section title="Software">
         <p className="text-muted-foreground">
-          React, PixiJS, d3-geo and TopoJSON, Zustand, Base UI, Zod, Recharts, TanStack Table and
-          Virtual, Tabler icons, Tailwind CSS, Vite, Vitest and Biome.
+          React, d3-geo and TopoJSON, Zustand, Base UI, Zod, Recharts, TanStack Virtual, Tabler
+          icons, Tailwind CSS, Vite, Vitest and Biome.
         </p>
       </Section>
       <Section

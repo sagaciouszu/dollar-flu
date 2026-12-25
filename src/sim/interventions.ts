@@ -1,4 +1,4 @@
-import { FATIGUE_HALF_LIFE_DAYS, MODIFIER_STRENGTHS } from "@/sim/model/measures";
+import { FATIGUE_HALF_LIFE_DAYS, MEASURES, MODIFIER_STRENGTHS } from "@/sim/model/measures";
 import { DEFAULT_TRUST, resolveTrust, trustUseForKind } from "@/sim/resources";
 import { fatigueHalfLife } from "@/sim/severity";
 import type { Intervention, InterventionKind, RunConfig } from "@/sim/types";
@@ -8,6 +8,14 @@ export const HORIZON_DAYS = 365;
 export { FATIGUE_HALF_LIFE_DAYS, MODIFIER_STRENGTHS };
 
 export const ADHERENCE_FLOOR = 0.4;
+
+/**
+ * Mask mandates ramp instead of decaying: mask wearing rose while distancing
+ * fell (05-civic-response 3.1). Adherence starts at the floor and reaches full
+ * in a month, then holds. Placeholder tuning, to be swept with the balance pass.
+ */
+const MASK_RAMP_DAYS = 30;
+const MASK_RAMP_FLOOR = 0.75;
 
 /**
  * Maximum contact reduction a full measure bundle can achieve: the common
@@ -39,7 +47,11 @@ export function adherence(
     : 1;
   const trustScale =
     TRUST_SCALE_MIN + (TRUST_SCALE_MAX - TRUST_SCALE_MIN) * Math.max(0, Math.min(1, trust));
-  return Math.min(1, fatigue * trustScale);
+  const ramp =
+    MEASURES[kind]?.adherenceCurve === "ramp"
+      ? MASK_RAMP_FLOOR + (1 - MASK_RAMP_FLOOR) * Math.min(1, days / MASK_RAMP_DAYS)
+      : 1;
+  return Math.min(1, fatigue * ramp * trustScale);
 }
 
 export function activeInterventions(config: RunConfig, day: number) {
@@ -74,6 +86,46 @@ export function clampVaccineEfficacy(value: number | undefined): number {
   return Math.max(0, Math.min(1, value ?? 1));
 }
 
+/** Adherence of one active entry today: the fatigue and trust curve, or 1 when decay is off. */
+function entryAdherence(config: RunConfig, day: number, entry: Intervention): number {
+  if (config.adherenceDecay === false) return 1;
+  return adherence(
+    day - entry.startDay,
+    entry.kind,
+    resolveTrust(config, trustUseForKind(entry.kind)),
+    entry,
+  );
+}
+
+/**
+ * Protective share from vaccine kinds, applied to susceptibles instead of
+ * contacts. Zero on the default contact channel, where the vaccine stays
+ * inside combinedModifier (and under the bundle cap) as it always was.
+ * A/B measured: docs/research/design-iteration-numbers.md.
+ */
+export function vaccineProtection(
+  config: RunConfig,
+  day: number,
+  exclude?: InterventionKind,
+): number {
+  // Susceptibility is the default: a vaccine that only ever eats into the NPI
+  // bundle cap is worth nothing at the cap (measured A/B). "contact" stays
+  // selectable for comparison.
+  if (config.vaccineChannel === "contact") return 0;
+  let remaining = 1;
+  for (const entry of activeInterventions(config, day)) {
+    if (!VACCINE_KINDS.has(entry.kind) || entry.kind === exclude) continue;
+    const strength = Math.max(0, Math.min(1, entry.strength));
+    remaining *=
+      1 -
+      strength *
+        entryAdherence(config, day, entry) *
+        MODIFIER_STRENGTHS[entry.kind] *
+        clampVaccineEfficacy(config.params.vaccineEfficacy);
+  }
+  return 1 - remaining;
+}
+
 export function combinedModifier(
   config: RunConfig,
   day: number,
@@ -82,20 +134,15 @@ export function combinedModifier(
   let modifier = 1;
   for (const entry of activeInterventions(config, day)) {
     if (entry.kind === exclude) continue;
+    // On the susceptibility channel the vaccine protects people, not contacts:
+    // it leaves the bundle so the 0.78 cap cannot swallow it.
+    if (config.vaccineChannel !== "contact" && VACCINE_KINDS.has(entry.kind)) continue;
     const rawStrength = Math.max(0, Math.min(1, entry.strength));
     const vaccineScale = VACCINE_KINDS.has(entry.kind)
       ? clampVaccineEfficacy(config.params.vaccineEfficacy)
       : 1;
     const strength = rawStrength * vaccineScale;
-    const decay =
-      config.adherenceDecay === false
-        ? 1
-        : adherence(
-            day - entry.startDay,
-            entry.kind,
-            resolveTrust(config, trustUseForKind(entry.kind)),
-            entry,
-          );
+    const decay = entryAdherence(config, day, entry);
     modifier *= 1 - strength * decay * MODIFIER_STRENGTHS[entry.kind];
   }
   return Math.max(1 - BUNDLE_REDUCTION_CAP, modifier);

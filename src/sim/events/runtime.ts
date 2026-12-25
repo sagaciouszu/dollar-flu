@@ -1,5 +1,7 @@
+import type { DarkZoneReading } from "@/lib/dark-zone";
 import { unrestOf } from "@/lib/unrest";
 import { activeOf } from "@/sim/aggregate";
+import { guardStrengthOfStage } from "@/sim/guard";
 import type { CastDeathDecl, CastVoiceId } from "@/sim/model/cast";
 import type { EventDocumentKind } from "@/sim/model/documents";
 import { DEFAULT_TRUST } from "@/sim/resources";
@@ -30,7 +32,10 @@ export interface EventContext {
   rt?: (id: PatchId) => number;
   interventions: ReadonlySet<InterventionKind>;
   strain?: number;
+  /** The desk's hold on the Guard, 0-100 (see @/lib/integrity). */
+  commandIntegrity?: number;
   utilities?: UtilitiesReading;
+  darkZone?: DarkZoneReading;
   trustGovernment?: number;
   trustPublicHealth?: number;
   entries?: Intervention[];
@@ -52,6 +57,8 @@ export interface EventDef {
   severity: EventSeverity;
   requires?: string[];
   when?: (ctx: EventContext) => boolean;
+  /** Fires even when the day's cadence budget is spent (state-end beats). */
+  priority?: boolean;
   atDay?: number;
   minDay?: number;
   stats?: (ctx: EventContext) => EventStat[];
@@ -101,7 +108,10 @@ export function evaluateEvents(
   for (const def of defs) {
     const actions = def.level === 0 ? undefined : def.actions;
     const exempt =
-      def.instances !== undefined || def.effects?.measure !== undefined || def.atDay !== undefined;
+      def.priority === true ||
+      def.instances !== undefined ||
+      def.effects?.measure !== undefined ||
+      def.atDay !== undefined;
     if (!exempt && spent >= budget) continue;
     if (def.minDay !== undefined && ctx.day < def.minDay) continue;
     if (def.repeat) {
@@ -119,7 +129,7 @@ export function evaluateEvents(
       const instanceDue = def.atDay !== undefined && ctx.day >= def.atDay;
       if ((instanceMet || instanceDue) && keys.length > 0) {
         for (const key of keys) {
-          const fullId = def.id + ":" + key;
+          const fullId = `${def.id}:${key}`;
           if (memory.fired.has(fullId)) continue;
           memory.fired.add(fullId);
           memory.lastDay.set(fullId, ctx.day);
@@ -165,9 +175,19 @@ export function evaluateEvents(
     memory.lastDay.set(def.id, ctx.day);
     const count = (memory.counts.get(def.id) ?? 0) + 1;
     memory.counts.set(def.id, count);
-    spent += 1;
+    // A one-shot event fired again (its memory was re-opened) needs an id the
+    // log can tell apart from the first firing: the inbox, the dossier and the
+    // one-decision-per-event rule all key on it. Repeating and instance events
+    // already carry a repeatKey for the same purpose.
+    const recordId =
+      def.repeat === undefined && def.instances === undefined && count > 1
+        ? `${def.id}#${count}`
+        : def.id;
+    // A priority beat is exempt from the budget in both directions: it does
+    // not wait for a slot, and it does not take one from a later family.
+    if (def.priority !== true) spent += 1;
     out.push({
-      id: def.id,
+      id: recordId,
       day: ctx.day,
       hour: hourOf(def),
       level: def.level,
@@ -199,12 +219,9 @@ export function evaluateEvents(
   return out;
 }
 
-export const compact = (n: number): string => {
-  if (n >= 1e9) return `${Math.floor((n / 1e9) * 10) / 10}B`;
-  if (n >= 1e6) return `${Math.floor((n / 1e6) * 10) / 10}M`;
-  if (n >= 1e3) return `${Math.floor((n / 1e3) * 10) / 10}K`;
-  return `${Math.round(n)}`;
-};
+// One implementation, in @/sim/format; re-exported so existing importers of
+// the runtime keep working.
+export { compact } from "@/sim/format";
 
 const populationOf = (ctx: EventContext, id: PatchId): number =>
   ctx.tree.nodes.get(id)?.population ?? 0;
@@ -263,10 +280,19 @@ export const outsideUsInfected = (ctx: EventContext): boolean => {
   return false;
 };
 
-export const civilOrderOf = (ctx: EventContext, patch: PatchId) =>
-  unrestOf({
+export const civilOrderOf = (ctx: EventContext, patch: PatchId) => {
+  // The stage is the measure's strength; a context that carries only the kind
+  // (no entries) reads as the lowest rung rather than as full suppression.
+  const standing = (ctx.entries ?? [])
+    .filter((entry) => entry.kind === "guardDeployment" && isActiveEntry(ctx, entry))
+    .reduce((highest, entry) => Math.max(highest, entry.strength), 0);
+  const guardStrength = measurePresent(ctx, "guardDeployment")
+    ? Math.max(standing, guardStrengthOfStage(0))
+    : 0;
+  return unrestOf({
     strain: ctx.strain ?? 0,
     trustGovernment: governmentTrustOf(ctx),
     activeShare: prevalence(ctx, patch),
-    militarized: measurePresent(ctx, "guardDeployment"),
+    guardStrength,
   });
+};

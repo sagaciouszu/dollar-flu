@@ -7,7 +7,7 @@ import { PRESETS, type PresetId } from "@/sim/presets";
  * corrupt or unavailable store reads empty rather than breaking the dialog.
  */
 const KEY = "dollar-flu:run-history";
-// 2 adds the per-dimension scores the scorecard compares against; 1 still reads.
+// 2 adds the per-dimension scores a later scorecard compares against; 1 still reads.
 const VERSION = 2;
 
 /** How many runs the ledger keeps; the verdict shows the newest few. */
@@ -79,7 +79,7 @@ const isEntry = (value: unknown): value is RunHistoryEntry => {
 
 /** One id per ended run: replaying a seed and reaching the same end is the same run. */
 export function runHistoryId(seed: number, day: number, reason: RunEndReason): string {
-  return seed + ":" + day + ":" + reason;
+  return `${seed}:${day}:${reason}`;
 }
 
 /** Everything ended in earlier runs, newest first. A corrupt store reads empty. */
@@ -95,7 +95,11 @@ export function loadRunHistory(): RunHistoryEntry[] {
     const seen = new Set<string>();
     return stored.runs
       .filter(isEntry)
-      .filter((entry) => (seen.has(entry.id) ? false : (seen.add(entry.id), true)))
+      .filter((entry) => {
+        if (seen.has(entry.id)) return false;
+        seen.add(entry.id);
+        return true;
+      })
       .slice(0, MAX_RUN_HISTORY);
   } catch {
     return [];

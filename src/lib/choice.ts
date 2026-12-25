@@ -1,7 +1,14 @@
+import type { DarkZoneReading } from "@/lib/dark-zone";
 import { applyIntervention } from "@/lib/interventions";
 import { surgedCapacityPer100k } from "@/sim/capacity";
-import { type Directive, directiveById, directiveCost } from "@/sim/directives";
-import { combinedModifier } from "@/sim/interventions";
+import {
+  type Directive,
+  directiveById,
+  directiveCost,
+  severityForDirective,
+} from "@/sim/directives";
+import { GUARD_RECALL_DAYS, guardStageOf } from "@/sim/guard";
+import { combinedModifier, vaccineProtection } from "@/sim/interventions";
 import { MEASURES, MODIFIER_STRENGTHS } from "@/sim/model/measures";
 import { patchRt } from "@/sim/rt";
 import { travelScaleFor } from "@/sim/travel";
@@ -125,20 +132,44 @@ export function rtPreview(
   const directive = directiveById(directiveId);
   const { kind, strength, days } = directive.intervention;
   if (MODIFIER_STRENGTHS[kind] <= 0) return null;
-  const before = patchRt(state, population, config.params, combinedModifier(config, day));
+  const before = patchRt(
+    state,
+    population,
+    config.params,
+    combinedModifier(config, day),
+    vaccineProtection(config, day),
+  );
   const next = applyIntervention(
     config,
     kind,
     day,
     strength,
     days ? day + days : undefined,
-    directive.severity,
+    severityForDirective(directive),
   );
-  const after = patchRt(state, population, config.params, combinedModifier(next, day));
+  const after = patchRt(
+    state,
+    population,
+    config.params,
+    combinedModifier(next, day),
+    vaccineProtection(next, day),
+  );
   return { before, after };
 }
 
-export function previewDirective(directiveId: DirectiveId, config: RunConfig): ChoicePreview {
+/**
+ * What one order would do, priced against the books the caller already holds.
+ * `books` is the Dark Zone reading when it is known: an extraction needs a
+ * supply to spend, and the issue path refuses it at zero, so the preview must
+ * say so before the player commits. Undefined means the caller does not know
+ * the books and the preview makes no promise about them; null means the cordon
+ * does not stand, which is the same as zero supplies for an extraction.
+ */
+export function previewDirective(
+  directiveId: DirectiveId,
+  config: RunConfig,
+  books?: DarkZoneReading | null,
+): ChoicePreview {
   const directive = directiveById(directiveId);
   const permanent = STANDING_ORDERS.has(directiveId);
   // A standing order already in force cannot be decided again: it is permanent.
@@ -146,14 +177,36 @@ export function previewDirective(directiveId: DirectiveId, config: RunConfig): C
   const inForce = config.interventions.some(
     (entry) => entry.kind === directive.intervention.kind && entry.endDay === undefined,
   );
+  // The one order that spends the Dark Zone's supplies: refused at zero by
+  // the issue path, so it is disabled here with the reason on the bar.
+  const extraction = directive.darkZone?.extract === true;
+  const extractionUnpaid = extraction && books !== undefined && (books?.supplies ?? 0) < 1;
+  // The recall is the one order that changes a permanent measure: its effect
+  // is the transition, and the battalion stage refuses it.
+  const recall = directive.recallGuard === true;
+  const guardStrength = config.interventions
+    .filter((entry) => entry.kind === "guardDeployment")
+    .reduce((highest, entry) => Math.max(highest, entry.strength), 0);
+  const battalion = recall && guardStageOf(guardStrength) === 3;
   return {
     directiveId,
     label: directive.label,
-    effect: effectOf(directive.intervention.kind, directive.intervention.strength, config.params),
+    effect: recall
+      ? `GUARD -1 RUNG IN ${GUARD_RECALL_DAYS} DAYS`
+      : effectOf(directive.intervention.kind, directive.intervention.strength, config.params),
     cost: costOf(directive),
-    forecast: forecastOf(directive.intervention.kind),
+    forecast: recall ? "TRANSITION" : forecastOf(directive.intervention.kind),
     permanent,
-    disabledReason: permanent && inForce ? "STANDING ORDER IN FORCE" : null,
+    disabledReason:
+      permanent && inForce
+        ? "STANDING ORDER IN FORCE"
+        : extractionUnpaid
+          ? "NO DARK ZONE SUPPLIES"
+          : recall && guardStrength <= 0
+            ? "NO GUARD STANDS"
+            : battalion
+              ? "THE BATTALION IS NOT YOURS TO RECALL"
+              : null,
   };
 }
 

@@ -191,6 +191,20 @@ export function hasFlag(state: ThreadState, day: number, flagId: string): boolea
 }
 
 /**
+ * A scheduled return whose gate is already closed: it cannot arrive as things
+ * stand, so nothing ahead of the run should count it, name it or wait on it.
+ */
+export function isReturnPrecluded(
+  entry: Pick<ScheduledTransmission, "requiresFlag" | "excludesFlag">,
+  active: ReadonlySet<string>,
+): boolean {
+  return (
+    (entry.requiresFlag !== undefined && !active.has(entry.requiresFlag)) ||
+    (entry.excludesFlag !== undefined && active.has(entry.excludesFlag))
+  );
+}
+
+/**
  * Transmissions due on or before `day` whose gates hold, in id order so a
  * day's follow-ups read the same on every run. An overdue follow-up is still
  * due: a skipped or reloaded day must not strand it forever.

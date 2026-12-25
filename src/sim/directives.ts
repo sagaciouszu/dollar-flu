@@ -1,4 +1,6 @@
+import type { DarkZoneInput } from "@/lib/dark-zone";
 import { MODIFIER_STRENGTHS } from "@/sim/interventions";
+import { MEASURES } from "@/sim/model/measures";
 import { type TrustTarget, trustTargetForKind } from "@/sim/resources";
 import type {
   DirectiveId,
@@ -23,6 +25,16 @@ export interface Directive {
   strainDelta?: number;
   severity?: SeverityProfile;
   trustTarget?: TrustTarget;
+  /**
+   * The one order that climbs the Guard ladder down: the store hands the line
+   * down one rung over GUARD_RECALL_DAYS instead of treating it as a measure.
+   */
+  recallGuard?: boolean;
+  /**
+   * The Dark Zone books this order moves, if any. The engine applies it on the
+   * next step; the order's own trust and strain costs are the ones charged.
+   */
+  darkZone?: Omit<DarkZoneInput, "activeInside">;
 }
 
 export interface DirectiveCost {
@@ -44,6 +56,14 @@ export function directiveCost(directive: Directive): DirectiveCost {
   const modifier = MODIFIER_STRENGTHS[directive.intervention.kind];
   const positive = modifier > 0 ? modifier * directive.intervention.strength : 0.2;
   return { trust: positive / 4, trustTarget, ...strain };
+}
+
+/**
+ * The severity an order actually carries: its own profile if authored,
+ * otherwise the measure's. One act, one price, whichever event offered it.
+ */
+export function severityForDirective(directive: Directive): SeverityProfile | undefined {
+  return directive.severity ?? MEASURES[directive.intervention.kind].severity;
 }
 
 export const DIRECTIVES: Record<DirectiveId, Directive> = {
@@ -134,14 +154,58 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
   },
   "deploy-guard": {
     id: "deploy-guard",
-    label: "Put the Guard on the streets",
+    label: "Put the Joint Task Force on the streets",
     description:
-      "Troops on the streets suppress unrest now, and the bill is distrust and strain for the rest of the run. The order cannot be undone: what the Guard holds, it holds after the desk is gone.",
+      "The JTF takes the intersections: order-minded, less political than what comes next, and already stretched. Unrest falls while they stand, and the bill is distrust and strain for the rest of the run. The deployment cannot be lifted outright; a recall climbs it down one rung at a time.",
+    scope: "agency",
+    intervention: { kind: "guardDeployment", strength: 0.45 },
+    trustDelta: -0.04,
+    strainDelta: 3,
+    severity: { restriction: 1, enforcement: 1, legality: 1, coverage: 0.2 },
+  },
+  "federalize-the-guard": {
+    id: "federalize-the-guard",
+    label: "Federalize the Guard",
+    description:
+      "The state Guard is federalized and the JTF becomes a command. More boots, more checkpoints, more legal cover - and a heavier hand on the same street. It replaces what stands; the earlier cost is already paid. It cannot be undone, only recalled one rung at a time.",
+    scope: "agency",
+    intervention: { kind: "guardDeployment", strength: 0.7 },
+    trustDelta: -0.12,
+    strainDelta: 10,
+    severity: { restriction: 3, enforcement: 2, legality: 2, coverage: 0.5 },
+  },
+  "contract-the-line": {
+    id: "contract-the-line",
+    label: "Contract the line",
+    description:
+      "Private contractors fill the posts the Guard cannot. They are paid to hold, not to answer to the city, and their rules are written in a contract nobody on the block can read. Unrest is suppressed; the ledger grows on every side. It cannot be undone, only recalled one rung at a public price.",
+    scope: "agency",
+    intervention: { kind: "guardDeployment", strength: 0.85 },
+    trustDelta: -0.18,
+    strainDelta: 16,
+    severity: { restriction: 4, enforcement: 2, legality: 2, coverage: 0.7 },
+  },
+  "renew-the-contract": {
+    id: "renew-the-contract",
+    label: "Renew the contract",
+    description:
+      "The company's terms are renewed for another term: the posts stay staffed, the invoice stays on the agency, and the annex gains a page nobody on the block will read. The line does not change; the desk does. The cheaper bill today is the one that keeps the line standing, and the line is not the city's. It cannot be undone except by a recall.",
+    scope: "agency",
+    intervention: { kind: "guardDeployment", strength: 0.85 },
+    trustDelta: -0.03,
+    strainDelta: 2,
+    severity: { restriction: 4, enforcement: 2, legality: 2, coverage: 0.7 },
+  },
+  "lmb-runs-the-block": {
+    id: "lmb-runs-the-block",
+    label: "Let the Last Man Battalion run the block",
+    description:
+      "The mercenaries stop taking the city's orders and start giving their own. They hold the block better than anyone and answer to no one. What they enforce is order, and the order is theirs. This cannot be undone.",
     scope: "agency",
     intervention: { kind: "guardDeployment", strength: 1 },
-    trustDelta: -0.15,
-    strainDelta: 10,
-    severity: { restriction: 2, enforcement: 1, legality: 2, coverage: 0.45 },
+    trustDelta: -0.25,
+    strainDelta: 24,
+    severity: { restriction: 5, enforcement: 3, legality: 3, coverage: 0.9 },
   },
   "order-mandatory-vax": {
     id: "order-mandatory-vax",
@@ -174,6 +238,7 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     intervention: { kind: "reassurance", strength: 1, days: 1 },
     trustDelta: 0.02,
     strainDelta: 6,
+    darkZone: { sendSupplies: true, gate: "supply" },
   },
   "pull-people-out": {
     id: "pull-people-out",
@@ -184,6 +249,7 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     intervention: { kind: "isolation", strength: 0.5, days: 7 },
     trustDelta: -0.05,
     strainDelta: 3,
+    darkZone: { extract: true },
   },
   "tighten-the-seal": {
     id: "tighten-the-seal",
@@ -194,6 +260,7 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     intervention: { kind: "curfew", strength: 0.5 },
     trustDelta: -0.07,
     strainDelta: 8,
+    darkZone: { crews: true, gate: "sealed" },
   },
   "look-away": {
     id: "look-away",
@@ -204,6 +271,7 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     intervention: { kind: "reassurance", strength: 1, days: 1 },
     trustDelta: -0.08,
     strainDelta: 10,
+    darkZone: { gate: "open" },
   },
   "public-address": {
     id: "public-address",
@@ -569,6 +637,16 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     trustDelta: -0.09,
     strainDelta: 6,
   },
+  "sign-the-compact": {
+    id: "sign-the-compact",
+    label: "Sign the community compact",
+    description:
+      "The block's clinics are funded, the committee gets a seat, and a liaison answers the phone at the desk. Strain falls because the work moves to people who were already doing it, and trust rises because the desk finally wrote it down. No checkpoint changes hands: the compact cannot hold a door, and it is the only order on this board that admits it.",
+    scope: "agency",
+    intervention: { kind: "reassurance", strength: 0.6 },
+    trustDelta: 0.05,
+    strainDelta: -8,
+  },
   "open-hotel-wards": {
     id: "open-hotel-wards",
     label: "Take the hotel rooms",
@@ -699,11 +777,12 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     id: "recall-the-guard",
     label: "Stand the Guard down",
     description:
-      "The Guard comes off the checkpoints and the police go back under civilian review. Strain falls sharply and trust rises. The line is thinner, and the desk signs with that in view.",
+      "The line climbs down one rung over ten days, in public, and the checkpoints below are all that stand at the end of it. At the JTF rung this ends the deployment; above it, it buys back one stage and no more. The street reads the thinning before it feels it, and the desk owns the gap. Never offered at the battalion: that stage is not the desk's to recall.",
     scope: "agency",
     intervention: { kind: "reassurance", strength: 0.5 },
-    trustDelta: 0.08,
-    strainDelta: -7,
+    trustDelta: -0.02,
+    strainDelta: 5,
+    recallGuard: true,
   },
   "publish-the-ward-list": {
     id: "publish-the-ward-list",

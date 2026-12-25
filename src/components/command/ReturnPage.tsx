@@ -1,7 +1,7 @@
 import { TextLink } from "@/components/shd/kit";
 import { eventKey } from "@/lib/event-key";
 import { shiftTime } from "@/lib/shift";
-import { activeFlags } from "@/lib/threads";
+import { activeFlags, isReturnPrecluded } from "@/lib/threads";
 import { hourOf } from "@/sim/time";
 import { useSandbox } from "@/store/sandbox";
 import { useWatch } from "@/store/watch";
@@ -48,20 +48,33 @@ export function ReturnPage({ returnKey, cause }: { returnKey: string; cause?: st
   }
   const dueDay = planned?.dueDay ?? filed?.day ?? day;
   const dueHour = planned ? hourOf(planned) : 0;
-  // A return still ahead of the head is sealed: the page shows that something
-  // is promised at an hour, never its title, cause, text or archive id.
-  if (planned !== undefined && dueDay > day) {
+  const active = new Set(activeFlags(threads, day).map((entry) => entry.id));
+  const precluded = planned !== undefined && isReturnPrecluded(planned, active);
+  // A return still ahead of the head, or one whose gate has closed, is sealed:
+  // the page shows that something was promised, never its title, cause, text
+  // or archive id.
+  if (planned !== undefined && (dueDay > day || precluded)) {
     return (
       <article className="wl-file" aria-label="Return">
         <header className="wl-file-head">
           <div className="wl-stamp-row">
             <span className="wl-stamp re">RE:</span>
             <span className="wl-stamp-meta">
-              <b>{stamp(dueDay, dueHour)}</b> · SEALED
+              {precluded ? (
+                "PRECLUDED"
+              ) : (
+                <>
+                  <b>{stamp(dueDay, dueHour)}</b> · SEALED
+                </>
+              )}
             </span>
           </div>
-          <h1 className="wl-file-title">Return sealed</h1>
-          <p className="wl-attrib">THE THREAD IS OPEN. THE PAGE OPENS AT ITS HOUR.</p>
+          <h1 className="wl-file-title">{precluded ? "Return precluded" : "Return sealed"}</h1>
+          <p className="wl-attrib">
+            {precluded
+              ? "THE GATE CLOSED BEFORE ITS HOUR."
+              : "THE THREAD IS OPEN. THE PAGE OPENS AT ITS HOUR."}
+          </p>
         </header>
         <div className="wl-file-foot">
           <button type="button" className="wl-text-link" onClick={closeReturn}>
@@ -81,11 +94,6 @@ export function ReturnPage({ returnKey, cause }: { returnKey: string; cause?: st
   const flag = flags.find((entry) => entry.id === flagId);
   const sourceEvent =
     flag === undefined ? undefined : events.find((entry) => entry.id === flag.sourceEventId);
-  const active = new Set(activeFlags(threads, day).map((entry) => entry.id));
-  const precluded =
-    planned !== undefined &&
-    ((planned.requiresFlag !== undefined && !active.has(planned.requiresFlag)) ||
-      (planned.excludesFlag !== undefined && active.has(planned.excludesFlag)));
   const threadDays = flag === undefined ? null : Math.max(0, dueDay - flag.day);
   const promise = threads.promises.find((entry) => entry.id === filed?.promiseId);
 
@@ -105,7 +113,6 @@ export function ReturnPage({ returnKey, cause }: { returnKey: string; cause?: st
           <span className="wl-stamp-meta">
             <b>{stamp(dueDay, hour)}</b> · RETURN
           </span>
-          {precluded && <span className="wl-stamp-meta win closed">PRECLUDED</span>}
         </div>
         <h1 className="wl-file-title">{title}</h1>
         <p className="wl-attrib">

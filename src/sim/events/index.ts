@@ -83,6 +83,9 @@ const EVENT_ORDER: readonly string[] = [
   "deposit-guarantee",
   "subway-cut",
   "guard-deployed",
+  "guard-mandate",
+  "guard-contract",
+  "guard-lmb",
   "vaccine-sites",
   "global-vaccine-race",
   "vaccine-production-ramp",
@@ -128,7 +131,7 @@ const EVENT_ORDER: readonly string[] = [
 const orderedIds = new Set(EVENT_ORDER);
 const ordered = EVENT_ORDER.map((id) => {
   const def = byId.get(id);
-  if (!def) throw new Error("missing event definition: " + id);
+  if (!def) throw new Error(`missing event definition: ${id}`);
   return def;
 });
 const appended = REGISTRY.filter((def) => !orderedIds.has(def.id));

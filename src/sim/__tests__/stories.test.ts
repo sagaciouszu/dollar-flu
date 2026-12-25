@@ -35,7 +35,7 @@ it("suppresses the registry events each track retells", () => {
     for (const id of story.suppress ?? []) expect(ids.has(id), id).toBe(false);
     for (const def of merged) {
       for (const required of def.requires ?? []) {
-        expect(ids.has(required), def.id + " requires " + required).toBe(true);
+        expect(ids.has(required), `${def.id} requires ${required}`).toBe(true);
       }
     }
   }

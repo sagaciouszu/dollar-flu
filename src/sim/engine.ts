@@ -1,14 +1,28 @@
 import { patchCentroids } from "@/data/geo";
+import {
+  advanceDarkZone,
+  DARK_ZONE,
+  DARK_ZONE_LOST_DAYS,
+  type DarkZoneInput,
+  type DarkZoneReading,
+  type DarkZoneState,
+  darkZoneReading,
+  initialDarkZone,
+  lostZoneSpill,
+} from "@/lib/dark-zone";
+import { commandIntegrityOf } from "@/lib/integrity";
 import { cadenceFor } from "@/lib/pacing";
-import { AGGREGATE_IDS, emptyEpi, sumLeaves } from "@/sim/aggregate";
+import { AGGREGATE_IDS, activeOf, emptyEpi, sumLeaves } from "@/sim/aggregate";
 import { surgedCapacityPer100k, surgeOf } from "@/sim/capacity";
 import { stepPatch } from "@/sim/disease";
 import { type EventContext, type EventDef, type EventMemory, evaluateEvents } from "@/sim/events";
+import { type GuardStage, guardChainEventsToRearm, guardStageOf } from "@/sim/guard";
 import {
   activeInterventions,
   activeModifiers,
   clampVaccineEfficacy,
   combinedModifier,
+  vaccineProtection,
 } from "@/sim/interventions";
 import { resolveTrust, type TrustTarget } from "@/sim/resources";
 import { type Attribution, attribution, patchRt } from "@/sim/rt";
@@ -56,6 +70,9 @@ import {
 export const PANIC_CONTACT_CAP = 0.3;
 export const PANIC_DEATH_SCALE = 300;
 
+/** The Dark Zone's line encloses Manhattan; its books read the cases there. */
+export const DARK_ZONE_PATCH: PatchId = "US-NY-NYC-MN";
+
 export class OutbreakEngine {
   readonly tree: PatchTree;
   private config: RunConfig;
@@ -72,6 +89,16 @@ export class OutbreakEngine {
   private interventions: Intervention[];
   private prevWorldActive: number | undefined;
   private utilitiesState: UtilitiesState = initialUtilities();
+  private darkZoneState: DarkZoneState = initialDarkZone();
+  private darkZonePending: Omit<DarkZoneInput, "activeInside"> = {};
+  /** Days since the zone was lost; the contact penalty runs for DARK_ZONE_LOST_DAYS. */
+  private darkZoneLostDays = 0;
+  /**
+   * The Guard stage at the last step, to notice a fall down the ladder. A fall
+   * re-opens the escalation chain: the events above the new rung were consumed
+   * on the way up and would otherwise leave a recalled line unable to climb.
+   */
+  private prevGuardStage: GuardStage | null | undefined = undefined;
 
   constructor(tree: PatchTree, config: RunConfig) {
     this.tree = tree;
@@ -112,6 +139,17 @@ export class OutbreakEngine {
 
   private collectEvents(day: number): void {
     const runConfig = { ...this.config, interventions: this.interventions };
+    const guardStage = guardStageOf(activeModifiers(runConfig, day).guardDeployment ?? 0);
+    // A stage that fell (a recall landing, or the line ending) re-opens the
+    // chain above it. The rank orders "no Guard" below the JTF rung.
+    const rank = (stage: GuardStage | null): number => (stage === null ? -1 : stage);
+    if (this.prevGuardStage !== undefined && rank(guardStage) < rank(this.prevGuardStage)) {
+      for (const id of guardChainEventsToRearm(guardStage)) {
+        this.eventMemory.fired.delete(id);
+        this.eventMemory.lastDay.delete(id);
+      }
+    }
+    this.prevGuardStage = guardStage;
     const entries = activeInterventions(runConfig, day);
     const world = this.aggregate("WORLD");
     const worldActive =
@@ -132,12 +170,19 @@ export class OutbreakEngine {
           this.tree.nodes.get(id)?.population ?? 1,
           this.config.params,
           combinedModifier(runConfig, day),
+          vaccineProtection(runConfig, day),
         ),
       // Active entries only: an expired campaign must not count as present
       // for detectors (misinformation, vaccine shock, protest-unrest).
       interventions: new Set(entries.map((entry) => entry.kind)),
       strain: this.config.strain ?? 0,
+      commandIntegrity: commandIntegrityOf({
+        strain: this.config.strain ?? 0,
+        trustGovernment: resolveTrust(this.config, "contact"),
+        guardStrength: activeModifiers(runConfig, day).guardDeployment ?? 0,
+      }).value,
       utilities: utilitiesReading(this.utilitiesState),
+      darkZone: this.darkZone() ?? undefined,
       trustGovernment: resolveTrust(this.config, "contact"),
       trustPublicHealth: resolveTrust(this.config, "medical"),
       entries,
@@ -215,7 +260,10 @@ export class OutbreakEngine {
   }
 
   setStrain(value: number): void {
-    this.config = { ...this.config, strain: Math.max(0, value) };
+    // One ceiling, enforced where the value is written: every consumer already
+    // saturates at 100 (condition bands end at 90, trust drift and unrest clamp),
+    // so the number shown is the number used, never a four-month running total.
+    this.config = { ...this.config, strain: Math.min(100, Math.max(0, value)) };
   }
 
   setParams(params: Partial<DiseaseParams>): void {
@@ -243,10 +291,12 @@ export class OutbreakEngine {
 
   private accrueStrain(day: number): void {
     const runConfig = { ...this.config, interventions: this.interventions };
-    const added = activeInterventions(runConfig, day).reduce(
-      (sum, entry) => sum + strainPerDay(entry),
-      0,
-    );
+    const added = activeInterventions(runConfig, day).reduce((sum, entry) => {
+      const strain = strainPerDay(entry);
+      // A stabilised zone is fed and quiet: holding it costs half.
+      const share = entry.kind === "darkZone" && this.darkZoneState.stabilised ? 0.5 : 1;
+      return sum + strain * share;
+    }, 0);
     const next = Math.max(0, (this.config.strain ?? 0) + added - STRAIN_DECAY_PER_DAY);
     if (next !== (this.config.strain ?? 0)) this.setStrain(next);
   }
@@ -270,6 +320,52 @@ export class OutbreakEngine {
       strain: this.config.strain ?? 0,
       kinds: activeInterventions(runConfig, day).map((entry) => entry.kind),
     });
+  }
+
+  /**
+   * The Dark Zone's own books, advanced while the cordon stands. The rise
+   * comes from the cases inside the line today and the rest from the orders
+   * queued since the last step, so the books are a deterministic function of
+   * the run, like strain and trust.
+   */
+  private stepDarkZone(day: number): void {
+    const runConfig = { ...this.config, interventions: this.interventions };
+    const cordon = activeInterventions(runConfig, day).some((entry) => entry.kind === "darkZone");
+    if (!cordon) {
+      this.darkZonePending = {};
+      return;
+    }
+    const activeInside = activeOf(this.aggregate(DARK_ZONE_PATCH));
+    this.darkZoneState = advanceDarkZone(this.darkZoneState, {
+      ...this.darkZonePending,
+      activeInside,
+    });
+    this.darkZonePending = {};
+    if (this.darkZoneState.lost) {
+      this.darkZoneLostDays = Math.min(DARK_ZONE_LOST_DAYS + 1, this.darkZoneLostDays + 1);
+    }
+  }
+
+  /** Queue an order for the Dark Zone books; it lands on the next step. */
+  orderDarkZone(order: Omit<DarkZoneInput, "activeInside">): void {
+    const pending = this.darkZonePending;
+    const keep = <T>(a: T | undefined, b: T | undefined): T | undefined => a || b;
+    this.darkZonePending = {
+      sendSupplies: keep(pending.sendSupplies, order.sendSupplies),
+      crews: keep(pending.crews, order.crews),
+      extract: keep(pending.extract, order.extract),
+      hold: keep(pending.hold, order.hold),
+      gate: order.gate ?? pending.gate,
+    };
+  }
+
+  /** The zone's books as the desk reads them, or null before the cordon stands. */
+  darkZone(): DarkZoneReading | null {
+    const runConfig = { ...this.config, interventions: this.interventions };
+    const active = activeInterventions(runConfig, this.currentDay).some(
+      (entry) => entry.kind === "darkZone",
+    );
+    return active ? darkZoneReading(this.darkZoneState) : null;
   }
 
   private seed(): void {
@@ -413,17 +509,32 @@ export class OutbreakEngine {
       .reduce((scale, entry) => scale * arrivalQuarantineScaleFor(level, entry.strength), 1);
     const cordonScale = activeInterventions(runConfig, this.currentDay)
       .filter((entry) => entry.kind === "darkZone")
-      .reduce((scale, entry) => scale * cordonTravelScaleFor(level, entry.strength), 1);
+      .reduce(
+        (scale, entry) =>
+          scale *
+          cordonTravelScaleFor(level, entry.strength, DARK_ZONE.leak[this.darkZoneState.gate]),
+        1,
+      );
     return travelScaleFor(level, strength) * voluntaryScale * quarantineScale * cordonScale;
   }
 
   step(): void {
     const day = this.currentDay;
     this.stepUtilities(day);
+    this.stepDarkZone(day);
+    // A lost zone spills into the boroughs around it for a month.
+    const lostContact = lostZoneSpill(this.darkZoneLostDays);
     const contactModifier =
       this.interventionModifier() *
       this.panicModifier() *
-      utilityContactMultiplier(this.utilitiesState);
+      utilityContactMultiplier(this.utilitiesState) *
+      lostContact;
+    // The susceptibility channel: a protected share of susceptibles never
+    // takes the infection draw. Zero on the default contact channel.
+    const protection = vaccineProtection(
+      { ...this.config, interventions: this.interventions },
+      day,
+    );
     for (const leaf of this.tree.leaves) {
       const population = this.tree.nodes.get(leaf)?.population ?? 0;
       if (population <= 0) continue;
@@ -436,6 +547,7 @@ export class OutbreakEngine {
           day,
           contactModifier,
           cashRouteMultiplier: this.config.cashRouteMultiplier ?? 0,
+          vaccineProtection: protection,
         }),
       );
     }

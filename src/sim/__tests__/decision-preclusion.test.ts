@@ -12,16 +12,30 @@ import { emptyEpi } from "@/sim/aggregate";
 import { type EventContext, type EventMemory, evaluateEvents } from "@/sim/events";
 import { DECISION_EVENTS } from "@/sim/events/decisions";
 import { buildPatchTree } from "@/sim/tree";
-import type { DirectiveId } from "@/sim/types";
+import type { DirectiveId, Intervention } from "@/sim/types";
 
 const tree = buildPatchTree(POPULATION_ROWS, PATCH_META);
 
-const context = (day: number): EventContext => ({
+// A Guard decision is only reachable with the Guard on the street, at the
+// rung it is written for, so the generic "every decision fires on its day"
+// context tries each ladder stage.
+const guard = (strength: number): Intervention => ({
+  kind: "guardDeployment",
+  startDay: 1,
+  strength,
+});
+const GUARD_STAGES = [0.45, 0.7, 0.85];
+
+const context = (day: number, entries: Intervention[] = []): EventContext => ({
   day,
   tree,
   aggregate: () => emptyEpi(),
   capacity: () => 1e9,
-  interventions: new Set(),
+  interventions: new Set(entries.map((entry) => entry.kind)),
+  entries,
+  // The autonomy decisions read the command-integrity meter; the generic
+  // harness runs them at a low reading so the event itself is what is tested.
+  commandIntegrity: 10,
 });
 
 const memory = (fired: string[]): EventMemory => ({
@@ -32,7 +46,7 @@ const memory = (fired: string[]): EventMemory => ({
 
 const branchOf = (directiveId: DirectiveId) => {
   const branch = branchFor(directiveId);
-  if (!branch) throw new Error("no branch for " + directiveId);
+  if (!branch) throw new Error(`no branch for ${directiveId}`);
   return branch;
 };
 
@@ -67,19 +81,24 @@ describe("decision chains", () => {
     for (const event of DECISION_EVENTS) {
       for (const action of event.actions ?? []) {
         const flag = branchOf(action).flagId;
-        expect(excluding.has(flag), event.id + ":" + flag).toBe(true);
+        expect(excluding.has(flag), `${event.id}:${flag}`).toBe(true);
       }
     }
   });
 
-  it("fires every decision on its day once its prerequisites have fired", () => {
+  it("fires every decision on its day once its prerequisites and stage are in force", () => {
     for (const event of DECISION_EVENTS) {
       const day = event.minDay ?? 0;
-      const fired = evaluateEvents([event], context(day), memory(event.requires ?? []));
-      expect(
-        fired.map((record) => record.id),
-        event.id,
-      ).toEqual([event.id]);
+      let fired: string[] = [];
+      for (const strength of GUARD_STAGES) {
+        fired = evaluateEvents(
+          [event],
+          context(day, [guard(strength)]),
+          memory(event.requires ?? []),
+        ).map((record) => record.id);
+        if (fired.length > 0) break;
+      }
+      expect(fired, event.id).toEqual([event.id]);
     }
   });
 

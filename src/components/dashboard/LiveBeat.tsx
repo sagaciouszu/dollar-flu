@@ -11,7 +11,13 @@ import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { cn } from "@/lib/utils";
 import { HORIZON_DAYS } from "@/sim/interventions";
 import type { EventRecord } from "@/sim/types";
-import { HOLD_STRAIN_COST, HOLD_TRUST_COST, resolutionOf, useSandbox } from "@/store/sandbox";
+import {
+  HOLD_STRAIN_COST,
+  HOLD_TRUST_COST,
+  resolutionOf,
+  useDarkZone,
+  useSandbox,
+} from "@/store/sandbox";
 
 /** One glyph per slip: a promise is a ring, a door a frame, a record a square. */
 const SLIP_GLYPH = {
@@ -365,7 +371,7 @@ export function OrderLadder({ event }: { event: EventRecord }) {
           <div className="flex items-baseline justify-between gap-2 border-b border-border/60 pb-1">
             <span className="hud-meta">Your move</span>
             <span className="hud-meta hud-meta-sub">
-              {issued ? "ORDER ISSUED" : held ? "HELD" : actions.length + 1 + " OPTIONS"}
+              {issued ? "ORDER ISSUED" : held ? "HELD" : `${actions.length + 1} OPTIONS`}
             </span>
           </div>
           {window && (
@@ -540,6 +546,12 @@ export function OrderLadder({ event }: { event: EventRecord }) {
                     >
                       {Math.round(projection.strainAfter)}
                     </span>
+                    {projection.strainAfter30d !== null && (
+                      <span className="wl-tel-same">
+                        {" "}
+                        · 30D ≈ {Math.round(projection.strainAfter30d)}
+                      </span>
+                    )}
                   </dd>
                 </div>
                 <div className="wl-tel-cell">
@@ -560,6 +572,27 @@ export function OrderLadder({ event }: { event: EventRecord }) {
                   </dd>
                 </div>
               </dl>
+              {projection.ledger !== null && (
+                <div
+                  data-testid="guard-ledger"
+                  className="flex flex-col gap-1 border-t border-border/40 px-2 py-1 font-data text-xs"
+                >
+                  {(
+                    [
+                      ["Now", projection.ledger.now],
+                      ["After", projection.ledger.after],
+                      ["Foreclosed", projection.ledger.foreclosed],
+                    ] as const
+                  ).map(([label, text]) => (
+                    <p key={label} className="flex min-w-0 gap-2">
+                      <span className="w-24 shrink-0 tracking-widest text-muted-foreground uppercase">
+                        {label}
+                      </span>
+                      <span className="min-w-0 text-foreground">{text}</span>
+                    </p>
+                  ))}
+                </div>
+              )}
               <div className="wl-tel-fore">
                 <span>
                   WINDOW{" "}
@@ -616,10 +649,11 @@ export function IssueBar({ event }: { event: EventRecord }) {
   const level = useSandbox((s) => s.level);
   const closeDossier = useSandbox((s) => s.closeDossier);
   const issueDirective = useSandbox((s) => s.issueDirective);
+  const darkZone = useDarkZone();
   const actions = event.actions ?? [];
   const action = actions.find((id) => id === selectedOrder) ?? actions[0];
   if (action === undefined || level === 0 || event.level === 0) return null;
-  const preview = previewDirective(action, config);
+  const preview = previewDirective(action, config, darkZone);
   const resolution = resolutionOf(resolutions, event.id);
   const window = responseWindow(event.day, event.deadlineDays, engine.day);
   const disabled =

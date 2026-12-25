@@ -24,13 +24,13 @@ const memory = (fired: string[] = []): EventMemory => ({
 const byId = new Map(DEFAULT_EVENTS.map((def) => [def.id, def]));
 const defById = (id: string): EventDef => {
   const def = byId.get(id);
-  if (!def) throw new Error("missing event def " + id);
+  if (!def) throw new Error(`missing event def ${id}`);
   return def;
 };
 
 /** Earliest day a def can fire: its own floor plus every prerequisite's. */
 const effectiveEarliest = (id: string, seen: Set<string> = new Set()): number => {
-  if (seen.has(id)) throw new Error("prerequisite cycle at " + id);
+  if (seen.has(id)) throw new Error(`prerequisite cycle at ${id}`);
   const def = defById(id);
   const next = new Set(seen).add(id);
   const required = (def.requires ?? []).map((requiredId) => effectiveEarliest(requiredId, next));

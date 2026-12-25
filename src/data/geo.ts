@@ -109,6 +109,31 @@ export function patchCentroids(tree: PatchTree): Map<PatchId, [number, number]> 
   return out;
 }
 
+let worldFc: FeatureCollection | null = null;
+let usFc: FeatureCollection | null = null;
+
+/** Natural Earth country features, for the world scope plate. */
+export function worldFeatures(): FeatureCollection {
+  if (!worldFc) {
+    worldFc = feature(
+      worldTopo as unknown as Topology<Record<string, GeometryCollection>>,
+      (worldTopo as unknown as Topology<Record<string, GeometryCollection>>).objects.countries,
+    ) as unknown as FeatureCollection;
+  }
+  return worldFc;
+}
+
+/** US state features, for the national scope plate. */
+export function usFeatures(): FeatureCollection {
+  if (!usFc) {
+    usFc = feature(
+      usTopo as unknown as Topology<Record<string, GeometryCollection>>,
+      (usTopo as unknown as Topology<Record<string, GeometryCollection>>).objects.states,
+    ) as unknown as FeatureCollection;
+  }
+  return usFc;
+}
+
 let nycFc: FeatureCollection | null = null;
 
 const BORO_CODE: Record<number, string> = {

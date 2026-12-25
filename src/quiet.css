@@ -94,13 +94,6 @@
   padding: 0 clamp(16px, 4vw, 44px) 14px;
 }
 
-/* ─ the phone's order sheet: the ladder from the thumb, the issue bar kept ─ */
-.order-sheet-trigger { display: flex; width: 100%; min-height: 44px; align-items: center; gap: 8px; border: 0; border-top: 1px solid var(--op-line); background: none; padding: 8px 0; color: var(--op-ink); font-family: var(--font-data); font-size: calc(12px * var(--text-scale, 1)); letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; }
-.order-sheet-trigger:hover { color: var(--op-amber); }
-.order-sheet-trigger:focus-visible { outline: 1px solid var(--op-amber); outline-offset: 2px; }
-.order-sheet-trigger .count { margin-left: auto; color: var(--op-amber); }
-.order-sheet-bank .wl-issue-slot { position: sticky; right: auto; bottom: 0; left: auto; z-index: 20; border-top: 1px solid var(--op-line); background: var(--background); padding: 0 0 4px; }
-
 /* ─ situation field ─ */
 .q-field {
   display: grid;
@@ -111,7 +104,7 @@
   border-bottom: 1px solid var(--op-line);
   padding: 12px 0 10px;
 }
-.q-map { position: relative; grid-column: 1; grid-row: 1; overflow: hidden; width: clamp(64px, 8vw, 110px); min-width: 0; }
+.q-map { position: relative; grid-column: 1; grid-row: 1; width: clamp(64px, 8vw, 110px); min-width: 0; }
 .q-map-svg { display: block; width: 100%; height: auto; }
 .q-boro {
   fill: color-mix(in srgb, var(--foreground) 3%, transparent);
@@ -128,16 +121,17 @@
 .q-boro[data-load="3"] { fill: color-mix(in srgb, var(--foreground) 22%, transparent); }
 .q-boro:hover { fill: color-mix(in srgb, var(--foreground) 8%, transparent); }
 .q-boro:focus-visible { outline: 1px solid var(--op-amber); outline-offset: 1px; }
-.q-boro.on { fill: color-mix(in srgb, var(--op-amber) 6%, transparent); stroke: var(--op-amber); }
-.q-dot { fill: var(--op-ink); stroke: none; pointer-events: none; opacity: 0.8; }
-.q-pin-dot { fill: none; stroke: var(--op-ink); stroke-width: 1.5; pointer-events: none; opacity: 0.8; }
-.q-pin-hit { fill: transparent; cursor: pointer; }
-.q-pin-ring { fill: none; stroke: none; }
-.q-pin:focus-visible .q-pin-ring { stroke: var(--op-amber); stroke-width: 1; }
-.q-pin:focus { outline: none; }
-.q-promise-ring { fill: none; stroke: var(--op-ink); stroke-width: 1.4; pointer-events: none; opacity: 0.7; }
-/* Red is the zone's colour - danger - never amber, which means selection. */
-.q-zone { fill: none; stroke: var(--op-red); stroke-width: 1.6; stroke-dasharray: 5 4; pointer-events: none; opacity: 0.9; }
+.q-boro.on { fill: color-mix(in srgb, var(--op-amber) 16%, transparent); stroke: var(--op-amber); }
+.q-dot { fill: var(--op-amber); stroke: none; pointer-events: none; }
+.q-pin-dot { fill: var(--op-amber); stroke: none; pointer-events: none; opacity: 0.85; }
+.q-promise-ring { fill: none; stroke: var(--op-amber); stroke-width: 1.4; pointer-events: none; opacity: 0.75; }
+.q-zone { fill: none; stroke: var(--op-amber); stroke-width: 1.6; stroke-dasharray: 5 4; pointer-events: none; }
+.q-zone-gate { fill: var(--background); stroke: var(--op-amber); stroke-width: 1.2; pointer-events: none; }
+.q-zone-books { display: flex; grid-column: 1 / -1; flex-wrap: wrap; gap: 2px 14px; margin: 0; font-family: var(--font-data); font-size: calc(12px * var(--text-scale, 1)); text-transform: uppercase; color: var(--op-muted); }
+.q-zone-books > div { display: flex; align-items: baseline; gap: 5px; }
+.q-zone-books dt { letter-spacing: 0.08em; }
+.q-zone-books dd { margin: 0; color: var(--op-ink); font-variant-numeric: tabular-nums; }
+
 /* ─ the SHD chart: a hand-ruled frame, hairline grid and one accent trace ─ */
 .shd-chart-frame { fill: none; stroke: var(--op-line2); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .shd-chart-grid { stroke: var(--op-line); stroke-width: 1; vector-effect: non-scaling-stroke; }
@@ -146,6 +140,13 @@
 .shd-chart-series { fill: none; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .shd-chart-peak { fill: var(--op-amber); stroke: var(--background); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .shd-chart-event { stroke-width: 1.5; opacity: 0.8; vector-effect: non-scaling-stroke; }
+
+/* ─ the phone's order sheet: the ladder from the thumb, the issue bar kept ─ */
+.order-sheet-trigger { display: flex; width: 100%; min-height: 44px; align-items: center; gap: 8px; border: 0; border-top: 1px solid var(--op-line); background: none; padding: 8px 0; color: var(--op-ink); font-family: var(--font-data); font-size: calc(12px * var(--text-scale, 1)); letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; }
+.order-sheet-trigger:hover { color: var(--op-amber); }
+.order-sheet-trigger:focus-visible { outline: 1px solid var(--op-amber); outline-offset: 2px; }
+.order-sheet-trigger .count { margin-left: auto; color: var(--op-amber); }
+.order-sheet-bank .wl-issue-slot { position: sticky; right: auto; bottom: 0; left: auto; z-index: 20; border-top: 1px solid var(--op-line); background: var(--background); padding: 0 0 4px; }
 .q-lens-row { display: flex; min-width: 0; grid-column: 1 / -1; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 0; border: 0; padding: 0; font-family: var(--font-data); font-size: calc(12px * var(--text-scale, 1)); text-transform: uppercase; }
 .q-lens-word { padding: 0; color: var(--op-muted); letter-spacing: 0.12em; }
 .q-lens { min-height: 24px; border: 0; background: none; padding: 0; color: var(--op-muted); font: inherit; letter-spacing: 0.08em; text-transform: inherit; cursor: pointer; }
@@ -154,22 +155,6 @@
 .q-lens[aria-pressed="true"] { color: var(--op-amber); }
 .q-lens[aria-pressed="true"]::before { content: "[ "; }
 .q-lens[aria-pressed="true"]::after { content: " ]"; }
-.q-map-legend { grid-column: 1 / -1; }
-/* The meta tier's 72% sits under 4.5:1 on the plate: read it at full strength. */
-.q-map-legend .hud-meta { opacity: 1; }
-.q-legend-group { margin-top: 4px; opacity: 1; }
-.q-legend-group:first-child { margin-top: 0; }
-.q-legend-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--font-data);
-  font-size: calc(12px * var(--text-scale, 1));
-  letter-spacing: 0.05em;
-  color: var(--op-muted);
-  text-transform: uppercase;
-}
-.q-legend-glyph { width: 16px; height: 16px; flex: none; overflow: visible; }
 .q-boros {
   grid-column: 1 / -1;
   margin: 0;
@@ -191,6 +176,20 @@
   gap: 4px clamp(14px, 3vw, 36px);
 }
 .q-inst { display: inline-flex; min-width: 56px; flex-direction: column; gap: 1px; }
+/* The band word groups the six readings by what moves them: the epidemic, or
+   the orders' cost. It is a label, never a value, and it leaves the line
+   below the desk width where the six numbers already wrap. */
+.q-inst-band {
+  align-self: center;
+  font-family: var(--font-display);
+  font-size: calc(12px * var(--text-scale, 1));
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--op-muted);
+}
+@media (max-width: 860px) {
+  .q-inst-band { display: none; }
+}
 .q-inst .shrink-0 { width: 13px; height: 13px; }
 .q-inst-k {
   display: inline-flex;
@@ -242,6 +241,15 @@
 }
 .q-readline b { color: var(--op-ink2); font-weight: 400; }
 .q-cond { display: inline-flex; align-items: center; gap: 5px; }
+/* One settle when the condition rung changes (the span is keyed by it). */
+.q-cond-settle { animation: cond-settle 200ms cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes cond-settle {
+  from { opacity: 0.4; transform: translateX(-2px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .q-cond-settle { animation: none; }
+}
 .q-cond[data-level="critical"] { color: var(--op-red); }
 .q-cond[data-level="strained"] { color: var(--op-yellow); }
 .q-cond[data-level="holding"] { color: var(--op-green); }
@@ -296,12 +304,9 @@
   text-transform: uppercase;
   white-space: nowrap;
 }
-@media (max-width: 760px) {
-  .q-tape { display: none; }
-}
 
 /* ─ the one open file ─ */
-.q-file { display: flex; min-width: 0; min-height: 0; flex: 1; flex-direction: column; overflow-y: auto; padding: clamp(16px, 2.2vh, 22px) 0 10px; }
+.q-file { display: flex; min-width: 0; flex: 1; flex-direction: column; overflow-y: auto; padding: clamp(16px, 2.2vh, 22px) 0 10px; min-height: 59vh; }
 .q-file > * { width: 100%; max-width: 880px; }
 .q-file .op-sheet {
   max-width: 880px;
@@ -341,13 +346,11 @@
 
 /* ─ the width ladder: the document stacks, never shrinks below its floor ─ */
 @media (max-width: 860px) {
-  /* The phone's map is a stamp and its keys are the controls: the legend
-     would only take height from the file dock. */
-  .q-map-legend { display: none; }
+  .q-tape { display: none; }
   /* The shell stays one viewport tall on phones too: the file column scrolls
      inside it (see .q-file), so nothing is ever out of reach. */
   .q-desk { height: 100dvh; overflow: hidden; }
-  .q-desk .q-doc { padding-bottom: 8px; }
+  .q-desk .q-doc { display: flex; flex-direction: column; height: 100%; padding-bottom: 8px; }
   .q-mast { padding-top: 12px; }
   .q-mast .op-time { margin-left: 0; flex-basis: 100%; order: 3; }
   .q-act { margin-left: auto; }
@@ -356,17 +359,15 @@
   .q-file { padding-top: 10px; }
   .q-file .op-sheet { padding: 2px 0 4px; }
 }
-@media (max-width: 420px) {
-  .q-ident { display: none; }
-  .q-inst { min-width: 44px; }
-  .q-inst-v { font-size: calc(15px * var(--text-scale, 1)); }
-  .q-line { white-space: normal; }
-}
 
 /* At phone size the field is a band: the six instruments fold to the one
    condition line, the horizon and the systems word. A landscape phone is
    keyed by its pointer and its short viewport, not by width. */
 @media (max-width: 480px), (pointer: coarse) and (max-height: 500px) {
+  .q-ident { display: none; }
+  .q-inst { min-width: 44px; }
+  .q-inst-v { font-size: calc(15px * var(--text-scale, 1)); }
+  .q-line { white-space: normal; }
   .q-field { padding: 6px 0; }
   .q-instruments { display: none; }
   .q-map { width: 48px; }
@@ -421,14 +422,15 @@
     column-gap: 20px;
   }
   .q-doc > .q-field { display: flex; grid-area: field; min-height: 0; flex-direction: column; align-items: stretch; gap: 10px; }
-  .q-doc > .q-field .q-map { width: 100%; min-height: 0; flex: 1; }
-  .q-doc > .q-field .q-map-svg { width: 100%; height: 100%; }
+  .q-doc > .q-field .q-map { width: 100%; min-height: 100px; flex: 1; }
   /* With a file open the document leads: the map steps back to a stamp and
      returns as the hero when the file closes. */
   .q-doc > .q-field[data-file="open"] { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 10px clamp(14px, 2.4vw, 26px); }
   .q-doc > .q-field[data-file="open"] .q-map { grid-column: 1; grid-row: 1; width: clamp(64px, 8vw, 110px); }
   .q-doc > .q-field[data-file="open"] .q-field-main { grid-column: 2; grid-row: 1; }
+  .q-doc > .q-field[data-file="open"] .q-lens-row,
   .q-doc > .q-field[data-file="open"] .q-boros { grid-column: 1 / -1; }
+  .q-doc > .q-field .q-map-svg { width: 100%; height: 100%; }
   .q-doc > .q-pins { grid-area: pins; max-height: 26vh; overflow-y: auto; }
   .q-doc > .q-lines { grid-area: lines; }
   .q-doc > .q-wire-slot { grid-area: wire; }
@@ -555,8 +557,8 @@
   /* while a decision is open the file is the page: map, pins, wire and the
      borough keys fold away, leaving the reading line and the desk lines. */
   .q-desk:has([data-testid="event-hero"]) .q-map,
-  .q-desk:has([data-testid="event-hero"]) .q-lens-row,
   .q-desk:has([data-testid="event-hero"]) .q-boro-keys,
+  .q-desk:has([data-testid="event-hero"]) .q-lens-row,
   .q-desk:has([data-testid="event-hero"]) .q-pins,
   .q-desk:has([data-testid="event-hero"]) .q-wire-slot,
   .q-desk:has([data-testid="event-hero"]) [data-readout="status"],

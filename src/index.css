@@ -48,7 +48,16 @@
 
 /* The command board's own breakpoint: the three-column board (dossier / map /
    status rail) appears at 1008px, named by the design, while the rest of the
-   app keeps Tailwind's default sm / md / lg. */
+   app keeps Tailwind's default sm / md / lg.
+   The one width ladder for the custom CSS (operational / quiet / watch-line):
+     small phone  380   the narrowest stack (one-column stats, short track)
+     phone        480   phone band: instruments fold, identity drops, lines wrap
+     compact      620   key hints thin out, version line drops, sheet compacts
+     desk         860   the document stacks; the dock is the page
+     board       1008   the two-column desk appears (named breakpoint above)
+     wide        1180   desktop chrome trims to the trailing controls
+   Use range syntax ((width < 1008px)) when a rule means "below the board", so
+   a breakpoint is written once. */
 @theme {
   --breakpoint-board: 1008px;
 }
@@ -480,7 +489,10 @@
   text-transform: uppercase;
   letter-spacing: 0.14em;
   color: var(--muted-foreground);
-  opacity: 0.72;
+  /* 0.85, not 0.72: at 12px the double dim (75% muted x 72%) fell under the
+     4.5:1 floor; axe caught it on the design lab. The tier difference against
+     .hud-meta-sub is kept by the two opacities and the tracking. */
+  opacity: 1.0;
 }
 
 /* Subheadings read as headings: bold until the hierarchy gets a proper pass. */
@@ -491,11 +503,12 @@ h3 {
 /* Secondary meta: subheadings, column headers and key strips sit under a group heading. */
 .hud-meta-sub {
   color: var(--muted-foreground);
-  opacity: 0.6;
+  opacity: 0.75;
   letter-spacing: 0.1em;
 }
 
 .hud-value {
+  color: var(--muted-foreground);
   font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.01em;

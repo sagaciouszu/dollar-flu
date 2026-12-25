@@ -24,12 +24,6 @@ import { TerminalDialog } from "./TerminalDialog";
 import { TickSlider } from "./TickSlider";
 import { TransmissionFeed } from "./TransmissionFeed";
 
-/** True when the query string carries the bare kit flag (?kit, ?kit=1). */
-export function isKitRoute(search: string): boolean {
-  const query = search.startsWith("?") ? search.slice(1) : search;
-  return new URLSearchParams(query).has("kit");
-}
-
 function DialogDemo() {
   const [open, setOpen] = useState(false);
   return (

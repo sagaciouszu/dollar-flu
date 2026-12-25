@@ -1,8 +1,9 @@
 import type { Tone } from "@/components/shd/kit";
 import { type ConditionState, conditionOf } from "@/lib/condition";
+import { type CommandIntegrity, commandIntegrityOf } from "@/lib/integrity";
 import { kpis } from "@/lib/series";
 import { cn } from "@/lib/utils";
-import { activeKinds } from "@/sim/interventions";
+import { activeModifiers, combinedModifier, vaccineProtection } from "@/sim/interventions";
 import { resolveTrust } from "@/sim/resources";
 import { useCapacityPer100k, useSandbox } from "@/store/sandbox";
 
@@ -23,8 +24,10 @@ export interface SituationReadout {
   loadSeries: number[];
   /** Active cases as a share of the world population. */
   activeShare: number;
-  /** Guard deployment stands. */
-  militarized: boolean;
+  /** Guard deployment strength, 0 when none: the stage prices the street. */
+  guardStrength: number;
+  /** The desk's hold on the Guard, printed by the command strip and read by the autonomy events. */
+  commandIntegrity: CommandIntegrity;
   /** Effective reproduction number for the world aggregate. */
   rt: number;
   /** World deaths now, and yesterday's for the condition's death dimension. */
@@ -52,8 +55,15 @@ export function useSituationReadout(): SituationReadout {
     capacityPer100k === config.params.capacityPer100k
       ? config.params
       : { ...config.params, capacityPer100k };
-  const current = snapshot ? kpis(snapshot, "WORLD", params) : null;
-  const before = previous ? kpis(previous, "WORLD", params) : null;
+  // Rt is the effective number: measures and vaccine protection are in it,
+  // the same two the telegraph prices. The raw R0 x S/N would make the
+  // "Rt at or below 0.7" objective unreadable.
+  const contactModifier = combinedModifier(config, day);
+  const protection = vaccineProtection(config, day);
+  const current = snapshot ? kpis(snapshot, "WORLD", params, contactModifier, protection) : null;
+  const before = previous
+    ? kpis(previous, "WORLD", params, combinedModifier(config, day - 1), protection)
+    : null;
 
   const hospitalLoad =
     current && current.capacity > 0 ? current.hospitalized / current.capacity : 0;
@@ -88,7 +98,8 @@ export function useSituationReadout(): SituationReadout {
     loadSeries.push(frameKpis.capacity > 0 ? frameKpis.hospitalized / frameKpis.capacity : 0);
   }
   const activeShare = current ? current.active / Math.max(1, current.population) : 0;
-  const militarized = activeKinds(config, day).includes("guardDeployment");
+  const guardStrength = activeModifiers(config, day).guardDeployment ?? 0;
+  const commandIntegrity = commandIntegrityOf({ strain, trustGovernment, guardStrength });
   const loadTrend: LoadTrend =
     loadYesterday === null
       ? "flat"
@@ -108,7 +119,8 @@ export function useSituationReadout(): SituationReadout {
     strain,
     loadSeries,
     activeShare,
-    militarized,
+    guardStrength,
+    commandIntegrity,
     rt: current?.rt ?? 0,
     deaths,
     deathsYesterday,

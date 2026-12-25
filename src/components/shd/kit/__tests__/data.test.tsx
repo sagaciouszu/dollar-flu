@@ -321,6 +321,7 @@ it("shows an unknown register raw and omits a missing one", () => {
 
 it("sorts archive entries by category or chronology from the tab strip", async () => {
   const early = entry({ id: "BNK-ANL-001", title: "Cluster pattern", timelineOrder: 50 });
+  const earlier = entry({ id: "BNK-ANL-002", title: "Money moves first", timelineOrder: 5 });
   const late = entry({
     id: "SEL-ANL-004",
     chapter: "02-seal",
@@ -328,12 +329,25 @@ it("sorts archive entries by category or chronology from the tab strip", async (
     timelineOrder: 10,
   });
   const { container } = render(
-    <ArchiveIndex entries={[late, early]} chapters={CHAPTERS} onSelect={() => {}} />,
+    <ArchiveIndex entries={[late, early, earlier]} chapters={CHAPTERS} onSelect={() => {}} />,
   );
   const text = () => container.textContent ?? "";
   expect(text().indexOf("Cluster pattern")).toBeLessThan(text().indexOf("Perimeter reopening"));
   await userEvent.click(screen.getByRole("tab", { name: /chronology/i }));
-  expect(text().indexOf("Perimeter reopening")).toBeLessThan(text().indexOf("Cluster pattern"));
+  // Chapter-first chronology: a later chapter never files before an earlier
+  // one, whatever its timelineOrder; inside a chapter the timeline orders.
+  expect(text().indexOf("Money moves first")).toBeLessThan(text().indexOf("Cluster pattern"));
+  expect(text().indexOf("Cluster pattern")).toBeLessThan(text().indexOf("Perimeter reopening"));
+});
+
+it("summarises the codex without naming a sealed chapter", () => {
+  const early = entry({ id: "BNK-ANL-001", chapter: "01-bank-notes" });
+  const late = entry({ id: "SEL-ANL-001", chapter: "02-seal" });
+  render(<ArchiveIndex entries={[early, late]} chapters={CHAPTERS} onSelect={() => {}} />);
+  // Counts only: a sealed chapter is never named in the summary.
+  expect(screen.getByTestId("codex-line").textContent).toMatch(
+    /^CODEX · 2 OF 2 CHAPTERS OPENED · 2 ENTRIES FILED$/,
+  );
 });
 
 it("keeps the selected entry across a sort change", async () => {
@@ -451,11 +465,11 @@ it("gives the graph the full pane, with the detail as a bounded strip or an xl r
 
 it("caps the graph at the entry limit and leaves the rest to search", () => {
   const many = Array.from({ length: GRAPH_ENTRY_LIMIT + 20 }, (_, index) =>
-    entry({ id: "GP-99-" + String(index).padStart(2, "0"), related: [] }),
+    entry({ id: `GP-99-${String(index).padStart(2, "0")}`, related: [] }),
   );
   render(<ArchiveGraph entries={many} onSelect={() => {}} />);
   expect(document.querySelectorAll("[data-entry-node]")).toHaveLength(GRAPH_ENTRY_LIMIT);
   expect(
-    screen.getByText(new RegExp(GRAPH_ENTRY_LIMIT + " of " + many.length + " entries drawn")),
+    screen.getByText(new RegExp(`${GRAPH_ENTRY_LIMIT} of ${many.length} entries drawn`)),
   ).toBeInTheDocument();
 });

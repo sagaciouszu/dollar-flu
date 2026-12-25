@@ -106,7 +106,7 @@ describe("cast", () => {
   it("fills a cast token with the run's own name", () => {
     const cast = createCast(SEED);
     const nurse = castMember(cast, "er-nurse").name.display;
-    expect(fillCastNames("Signed, {{cast:er-nurse}}.", cast)).toBe("Signed, " + nurse + ".");
+    expect(fillCastNames("Signed, {{cast:er-nurse}}.", cast)).toBe(`Signed, ${nurse}.`);
     expect(() => fillCastNames("{{cast:nobody}}", cast)).toThrow();
   });
 });

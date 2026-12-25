@@ -93,6 +93,50 @@ it("names a scheduled transmission on the horizon by its time, not its title", (
     interventions: [],
     scheduled: [{ dueDay: 5, title: CANARY }],
     condition: CALM,
+    activeFlags: new Set(),
   });
   expect(next?.label).toBe("TRANSMISSION SCHEDULED");
+});
+
+it("seals a return whose gate has closed instead of naming it", () => {
+  useSandbox.setState({
+    day: 20,
+    threads: {
+      ...EMPTY_THREADS,
+      scheduled: [{ ...future, dueDay: 9, requiresFlag: "future-flag" }],
+    },
+  });
+  const { container } = render(<ReturnPage returnKey="return-future-return" />);
+  expect(container.textContent).toContain("PRECLUDED");
+  expect(container.textContent).not.toContain(CANARY);
+  expect(container.textContent).not.toContain(CANARY_BODY);
+  expect(container.textContent).not.toContain(CANARY_ARCHIVE);
+});
+
+it("keeps a precluded return's title off the tape", () => {
+  const tape = buildSessionTape({
+    events: [],
+    resolutions: [],
+    threads: {
+      ...EMPTY_THREADS,
+      closures: [
+        {
+          id: "closed-return",
+          title: CANARY,
+          flagId: "future-flag",
+          day: 2,
+          cause: "Mask mandate",
+        },
+      ],
+    },
+    queue: [],
+    day: 3,
+    engineDay: 3,
+    horizon: 365,
+    openEventKey: null,
+  });
+  const echo = tape.pips.find((pip) => pip.kind === "echo");
+  expect(echo).toBeDefined();
+  expect(echo?.precluded).toBe(true);
+  expect(echo?.label).not.toContain(CANARY);
 });

@@ -118,12 +118,16 @@ export function cordonTravelScale(strength: number): number {
 }
 
 /**
- * The cordon at a given level and strength. Like arrival quarantine it acts
- * on arrivals at levels 0 and 1; level 2 is local commuting, which the
- * cordon's contact effect already covers.
+ * The cordon at a given level and strength, with the gate's leak. Like
+ * arrival quarantine it acts on arrivals at levels 0 and 1; level 2 is local
+ * commuting, which the cordon's contact effect already covers. A leak of 0 is
+ * the sealed zone; a leak of 1 would undo the seal entirely.
  */
-export function cordonTravelScaleFor(level: Level, strength: number): number {
-  return level === 2 ? 1 : cordonTravelScale(strength);
+export function cordonTravelScaleFor(level: Level, strength: number, leak = 0): number {
+  if (level === 2) return 1;
+  const sealed = cordonTravelScale(strength);
+  const open = Math.max(0, Math.min(1, leak));
+  return sealed + open * (1 - sealed);
 }
 
 export function travelScaleFor(level: Level, strength: number): number {

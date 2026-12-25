@@ -1,6 +1,57 @@
+import { INTEGRITY_BANDS } from "@/lib/integrity";
 import { activeOf } from "@/sim/aggregate";
-import type { EventDef } from "./runtime";
-import { compact, governmentTrustOf, publicHealthTrustOf } from "./runtime";
+import { DIRECTIVES } from "@/sim/directives";
+import { GUARD_CONTRACT_TERM_DAYS } from "@/sim/guard";
+import type { EventContext, EventDef } from "./runtime";
+import {
+  compact,
+  governmentTrustOf,
+  isActiveEntry,
+  measurePresent,
+  publicHealthTrustOf,
+} from "./runtime";
+
+/**
+ * The Guard ladder is one measure ordered at rising strength: JTF,
+ * federalized Guard, contractors, the Last Man Battalion. Each stage's event
+ * offers the next rung only while the line sits on the rung below it.
+ */
+const GUARD_LADDER = [
+  "deploy-guard",
+  "federalize-the-guard",
+  "contract-the-line",
+  "lmb-runs-the-block",
+] as const;
+
+type GuardStage = (typeof GUARD_LADDER)[number];
+
+const guardStrength = (ctx: EventContext): number =>
+  (ctx.entries ?? [])
+    .filter((entry) => entry.kind === "guardDeployment" && isActiveEntry(ctx, entry))
+    .reduce((highest, entry) => Math.max(highest, entry.strength), 0);
+
+const stageStrength = (stage: GuardStage): number => DIRECTIVES[stage].intervention.strength;
+
+/** True while the active Guard measure sits on one rung of the ladder. */
+const guardAtStage = (ctx: EventContext, stage: GuardStage): boolean => {
+  if (!measurePresent(ctx, "guardDeployment")) return false;
+  const strength = guardStrength(ctx);
+  const next = GUARD_LADDER[GUARD_LADDER.indexOf(stage) + 1];
+  return strength >= stageStrength(stage) && (next === undefined || strength < stageStrength(next));
+};
+
+const guardEscalationOpen = (ctx: EventContext): boolean =>
+  measurePresent(ctx, "guardDeployment") &&
+  guardStrength(ctx) < stageStrength("federalize-the-guard");
+
+/** Days the standing Guard entry has held its post; 0 when none is active. */
+const guardDays = (ctx: EventContext): number => {
+  const live = (ctx.entries ?? []).filter(
+    (entry) => entry.kind === "guardDeployment" && isActiveEntry(ctx, entry),
+  );
+  if (live.length === 0) return 0;
+  return ctx.day - Math.min(...live.map((entry) => entry.startDay));
+};
 
 export const DECISION_EVENTS: EventDef[] = [
   {
@@ -24,7 +75,7 @@ export const DECISION_EVENTS: EventDef[] = [
     stats: (ctx) => [
       { label: "Active", value: compact(activeOf(ctx.aggregate("US-NY-NYC"))) },
       { label: "Inside", value: "6,200" },
-      { label: "Government", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
+      { label: "Government", value: `${Math.round(governmentTrustOf(ctx) * 100)}%` },
     ],
     lore: "A uniform at the line is the whole government the block will meet today. The desk picks who wears it, and the block hears a promise about themselves.",
     actions: ["hold-the-cordon", "guard-the-cordon"],
@@ -48,10 +99,33 @@ export const DECISION_EVENTS: EventDef[] = [
     requires: ["cordon-line"],
     stats: (ctx) => [
       { label: "Active", value: compact(activeOf(ctx.aggregate("US-NY-NYC"))) },
-      { label: "Government", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
+      { label: "Government", value: `${Math.round(governmentTrustOf(ctx) * 100)}%` },
     ],
     lore: "The line says the sickness stays outside. The block under it hears a different promise, about who is being kept where.",
     actions: ["widen-the-cordon", "withdraw-the-line"],
+  },
+  {
+    id: "block-committee",
+    minDay: 30,
+    when: (ctx) => ctx.day >= 30,
+    act: 2,
+    voice: "human",
+    topic: "Home Front",
+    chapter: "Chapter III: The Dark Zone",
+    attribution: "Block committee minutes, 116th Street, transcribed by the SHD desk",
+    archiveId: "SEL-DOC-010",
+    related: ["SEL-ANL-003", "DRK-DOC-012"],
+    level: 2,
+    patch: "US-NY-NYC-MN",
+    title: "The block has a committee",
+    body: "The committee meets in a stairwell and has kept minutes since the second week: who is sick, who has water, who is owed what, and which door the Guard knocked on. The clinics that stayed open did it on donated gloves. There are three asks on one page: money for the clinics, a seat for the committee, and a liaison who answers the phone at the desk.\n\nAll three are cheap and none of them holds a checkpoint. The Guard can hold a door tonight; the committee can tell the desk which door needs holding tomorrow. Or the desk can post more troops on the block and skip the meeting.\n\nWhat is unknown is how long the committee keeps minutes without a seat. The woman reading them says the minute book has more names in it than the Guard's roster.",
+    severity: "info",
+    stats: (ctx) => [
+      { label: "Committee", value: "since week 2" },
+      { label: "Strain", value: String(Math.round(ctx.strain ?? 0)) },
+    ],
+    lore: "A compact is not a door. It is the reason someone still answers when the door is knocked on.",
+    actions: ["sign-the-compact", "guard-the-block"],
   },
   {
     id: "dark-zone-declaration",
@@ -74,7 +148,7 @@ export const DECISION_EVENTS: EventDef[] = [
     requires: ["cordon-water"],
     stats: (ctx) => [
       { label: "Active", value: compact(activeOf(ctx.aggregate("US-NY-NYC"))) },
-      { label: "Government", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
+      { label: "Government", value: `${Math.round(governmentTrustOf(ctx) * 100)}%` },
     ],
     lore: "A one-way door is not a stronger order. It is an order that stops being the desk's to change.",
     actions: ["declare-dark-zone", "withdraw-the-line"],
@@ -101,7 +175,7 @@ export const DECISION_EVENTS: EventDef[] = [
     severity: "danger",
     stats: (ctx) => [
       { label: "Deaths", value: compact(ctx.aggregate("US").d) },
-      { label: "Public health", value: Math.round(publicHealthTrustOf(ctx) * 100) + "%" },
+      { label: "Public health", value: `${Math.round(publicHealthTrustOf(ctx) * 100)}%` },
     ],
     lore: "The dead are counted by the living. Every number in the brief is a decision about who has to do the counting.",
     actions: ["requisition-the-morgue", "seal-the-morgue"],
@@ -126,7 +200,7 @@ export const DECISION_EVENTS: EventDef[] = [
     stats: (ctx) => [
       { label: "Waiting", value: "240" },
       { label: "Avg wait", value: "5 h" },
-      { label: "Public health", value: Math.round(publicHealthTrustOf(ctx) * 100) + "%" },
+      { label: "Public health", value: `${Math.round(publicHealthTrustOf(ctx) * 100)}%` },
     ],
     lore: "Two hundred and forty people stand in the cold for a name. A letter is faster. A room with someone who says the name out loud is what they came for.",
     actions: ["open-the-morgue", "expedite-burials"],
@@ -195,7 +269,7 @@ export const DECISION_EVENTS: EventDef[] = [
     body: "Local 100 brought one page. Three items: masks for every shift, a testing site at each depot, a chair at the table. No preamble, no grievance language. Three things and a list of names.\n\nThe trains run at sixty percent because the operators keep showing up. The other paper on the desk puts the whole workforce under agency order and runs the essential routes with whoever answers the phone. Nobody has told the local which is the plan. The local is not asking. It is waiting.",
     severity: "warning",
     stats: (ctx) => [
-      { label: "Government", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
+      { label: "Government", value: `${Math.round(governmentTrustOf(ctx) * 100)}%` },
       { label: "Transit", value: "60%" },
     ],
     lore: "The people who keep the city moving are the people the city asks to keep moving. The ask has a limit.",
@@ -245,7 +319,7 @@ export const DECISION_EVENTS: EventDef[] = [
     severity: "danger",
     stats: (ctx) => [
       { label: "Crowd", value: "200" },
-      { label: "Public health", value: Math.round(publicHealthTrustOf(ctx) * 100) + "%" },
+      { label: "Public health", value: `${Math.round(publicHealthTrustOf(ctx) * 100)}%` },
     ],
     lore: "A scapegoat is a way of making a number into a person. The person is always available.",
     actions: ["protect-the-nurse", "name-the-nurse"],
@@ -290,7 +364,7 @@ export const DECISION_EVENTS: EventDef[] = [
     body: "`...the measure is vacated. The agency has shown an outbreak and not a blank cheque. It may exercise the powers the statute gives it, and it may not invent the rest.`\n\nThe order was signed at four o'clock. It takes effect at midnight. The legal team is in the hallway with two choices and both hurt: comply and let the measure lapse, or keep it running on emergency powers and answer for contempt.\n\nThe clerk's secretary called twice. Both times the same question: which one. The outbreak does not have a court calendar, and the judge does not get a do-over.",
     severity: "warning",
     stats: (ctx) => [
-      { label: "Government", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
+      { label: "Government", value: `${Math.round(governmentTrustOf(ctx) * 100)}%` },
       { label: "Active", value: compact(activeOf(ctx.aggregate("US-NY-NYC"))) },
     ],
     lore: "The court is the only institution in the city that can tell the desk no and be understood. The desk decides what no costs.",
@@ -333,7 +407,7 @@ export const DECISION_EVENTS: EventDef[] = [
     severity: "warning",
     stats: (ctx) => [
       { label: "Outlets", value: "40" },
-      { label: "Public health", value: Math.round(publicHealthTrustOf(ctx) * 100) + "%" },
+      { label: "Public health", value: `${Math.round(publicHealthTrustOf(ctx) * 100)}%` },
     ],
     lore: "The press is not a friend of the desk. It is the only witness in the city that nobody put on the payroll.",
     actions: ["brief-the-press", "restrict-the-press"],
@@ -355,8 +429,8 @@ export const DECISION_EVENTS: EventDef[] = [
     severity: "warning",
     requires: ["press-brief"],
     stats: (ctx) => [
-      { label: "Public health", value: Math.round(publicHealthTrustOf(ctx) * 100) + "%" },
-      { label: "Government", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
+      { label: "Public health", value: `${Math.round(publicHealthTrustOf(ctx) * 100)}%` },
+      { label: "Government", value: `${Math.round(governmentTrustOf(ctx) * 100)}%` },
     ],
     actions: ["embargo-the-count", "publish-the-count"],
   },
@@ -402,7 +476,7 @@ export const DECISION_EVENTS: EventDef[] = [
     requires: ["neighbour-door"],
     stats: (ctx) => [
       { label: "Positive", value: "19" },
-      { label: "Government", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
+      { label: "Government", value: `${Math.round(governmentTrustOf(ctx) * 100)}%` },
     ],
     actions: ["test-the-block", "guard-the-block"],
   },
@@ -452,7 +526,7 @@ export const DECISION_EVENTS: EventDef[] = [
     stats: (ctx) => [
       { label: "Clinics", value: "14" },
       { label: "Patients a day", value: "900" },
-      { label: "Public health", value: Math.round(publicHealthTrustOf(ctx) * 100) + "%" },
+      { label: "Public health", value: `${Math.round(publicHealthTrustOf(ctx) * 100)}%` },
     ],
     lore: "The clinics are where the city goes when it does not trust the city. Funding them admits the hospitals cannot be everywhere.",
     actions: ["fund-the-clinics", "address-city-major"],
@@ -557,7 +631,7 @@ export const DECISION_EVENTS: EventDef[] = [
     stats: (ctx) => [
       { label: "Stops", value: "4,100" },
       { label: "Held over 6h", value: "11" },
-      { label: "Government", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
+      { label: "Government", value: `${Math.round(governmentTrustOf(ctx) * 100)}%` },
     ],
     lore: "A checkpoint is a government you meet one at a time. The ledger is the only place the meeting is written down.",
     actions: ["amnesty-the-checkpoints", "hold-the-cordon"],
@@ -582,7 +656,7 @@ export const DECISION_EVENTS: EventDef[] = [
     requires: ["vaccine-release"],
     stats: (ctx) => [
       { label: "Doses in stock", value: "200,000" },
-      { label: "Public health", value: Math.round(publicHealthTrustOf(ctx) * 100) + "%" },
+      { label: "Public health", value: `${Math.round(publicHealthTrustOf(ctx) * 100)}%` },
     ],
     lore: "Allocation is the moment a campaign says whose outbreak it is. The queue is visible and the attack rate is not, which is why the queue usually wins.",
     actions: ["share-the-doses", "order-mandatory-vax"],
@@ -684,10 +758,168 @@ export const DECISION_EVENTS: EventDef[] = [
     stats: (ctx) => [
       { label: "Days on line", value: "31" },
       { label: "Days off", value: "9" },
-      { label: "Government", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
+      { label: "Government", value: `${Math.round(governmentTrustOf(ctx) * 100)}%` },
     ],
     lore: "The Guard is a measure with a family attached. Relief is a decision about the line, and the line is a decision about who is left standing in it.",
     actions: ["recall-the-guard", "hold-the-cordon"],
+  },
+  {
+    id: "guard-mandate",
+    minDay: 36,
+    when: (ctx) => guardEscalationOpen(ctx),
+    act: 3,
+    voice: "analyst",
+    topic: "Home Front",
+    chapter: "Chapter IV: Collapse",
+    attribution: "SHD analyst desk, force posture note",
+    archiveId: "DRK-ANL-006",
+    related: ["DRK-DOC-022", "DRK-DOC-024"],
+    level: 2,
+    patch: "US-NY-NYC",
+    title: "One command or two",
+    body: "Two chains of command run down the same checkpoint. The Joint Task Force answers to the federal desk. The National Guard answers to the state adjutant, who answers to a governor who is not on this street. The two commands have refused each other's convoys twice this week, and a post that changes hands at shift change has changed its rules twice.\n\nThe JTF commander has asked the desk to federalize the Guard: one commander, one rulebook, one chain for the written record. The order would put every state post under federal authority and the legal cover that comes with it. The bill is on the other side of the ledger. The street already reads every uniform as one authority, and the order makes that reading true. The trust it spends does not come back, and the strain it adds stays after the signature dries.\n\nFederalize the Guard and the line answers to one commander, with a heavier hand on the same block. Keep the arrangement and the line answers to two, with the gaps that come with it. What is unknown is whether one authority holds a block better than two. Nobody has measured it that way, and the week after the order would be the first measurement.",
+    severity: "warning",
+    requires: ["guard-deployed"],
+    stats: (ctx) => [
+      { label: "Government", value: `${Math.round(governmentTrustOf(ctx) * 100)}%` },
+      { label: "Strain", value: String(Math.round(ctx.strain ?? 0)) },
+    ],
+    lore: "Every escalation is signed by someone who will not stand at the checkpoint, and answered by someone who will.",
+    actions: ["federalize-the-guard", "hold-the-cordon"],
+  },
+  {
+    id: "guard-contract",
+    minDay: 50,
+    when: (ctx) => guardAtStage(ctx, "federalize-the-guard"),
+    act: 3,
+    voice: "analyst",
+    topic: "Home Front",
+    chapter: "Chapter IV: Collapse",
+    attribution: "SHD analyst desk, procurement note",
+    archiveId: "DRK-ANL-006",
+    related: ["DRK-DOC-022", "DRK-ANL-015"],
+    level: 2,
+    patch: "US-NY-NYC",
+    title: "The line for hire",
+    body: "The federal line holds fewer posts than the map says it does, and the Guard has stopped pretending the roster is a promise. A private military company has offered to fill the gap at a fixed rate per post, paid from the emergency fund, with its own radios and its own chain. The company's name is on the offer. Its rules are in an annex the desk has read once.\n\nThe math is not subtle. The contractors arrive in four days and they do not rotate home. Their officers answer to a contract, not to the city, and the contract names the agency as the client, which means the desk. What they enforce is order. Whose order is a question the annex answers in a footnote, and the footnote is the part the desk will be asked about later.\n\nSign the line over and the checkpoints are staffed by people paid to hold them. Keep the arrangement and the posts stay thin, and the thin posts are where the crossings happen. What is unknown is what the company does when the contract outlives the government that signed it. The annex does not say.",
+    severity: "warning",
+    // The stage is read from the measure's strength, not from the event that
+    // set it: any route to 0.7 (the mandate, the cordon, the market) continues
+    // the chain, so a 0.7 Guard that arrived before the mandate cannot dead-end.
+    requires: ["guard-deployed"],
+    stats: (ctx) => [
+      { label: "Government", value: `${Math.round(governmentTrustOf(ctx) * 100)}%` },
+      { label: "Strain", value: String(Math.round(ctx.strain ?? 0)) },
+    ],
+    lore: "A contract is a government that can be assigned, and the block will meet the new holder at the same checkpoint.",
+    actions: ["contract-the-line", "hold-the-cordon"],
+  },
+  {
+    id: "guard-renewal",
+    minDay: 45,
+    when: (ctx) => guardAtStage(ctx, "contract-the-line") && guardDays(ctx) >= 20,
+    act: 3,
+    voice: "analyst",
+    topic: "Home Front",
+    chapter: "Chapter IV: Collapse",
+    attribution: "SHD analyst desk, procurement note",
+    archiveId: "DRK-ANL-006",
+    related: ["DRK-DOC-022", "DRK-ANL-015"],
+    level: 2,
+    patch: "US-NY-NYC",
+    title: "The contract comes due",
+    body: "The company's term ends in ten days and the invoice for the next one is already on the desk: the same rate, a longer annex, and a clause that names the agency as indemnitor. The posts are staffed and the queue is shorter than it has been in a month. The alternative is a recall: ten days of transition, one rung down, and the federal line holds fewer posts than the map says.\n\nRenew and the line stays legible to the people who hold it and to no one else. Recall and the block gets a thinner line with a city chain behind it, at a public price. The desk has been a client for three weeks. It can be one for another term, or stop being one.\n\nWhat is unknown is what the company does when the contract outlives the government that signed it. The annex does not say.",
+    severity: "warning",
+    stats: (ctx) => [
+      { label: "Guard days", value: String(guardDays(ctx)) },
+      { label: "Government", value: `${Math.round(governmentTrustOf(ctx) * 100)}%` },
+      { label: "Strain", value: String(Math.round(ctx.strain ?? 0)) },
+    ],
+    lore: "A renewal is a government deciding it would rather keep the line than read it. The line will not be grateful either way.",
+    actions: ["renew-the-contract", "recall-the-guard"],
+  },
+  {
+    id: "guard-lmb",
+    minDay: 64,
+    // The battalion is a consequence, not a menu item: the contract must have
+    // run out, the line must already be answering itself, and the court post
+    // incident must be on the record.
+    when: (ctx) =>
+      guardAtStage(ctx, "contract-the-line") &&
+      guardDays(ctx) >= GUARD_CONTRACT_TERM_DAYS &&
+      (ctx.commandIntegrity ?? 100) < INTEGRITY_BANDS.strained,
+    act: 4,
+    voice: "analyst",
+    topic: "Home Front",
+    chapter: "Chapter V: Response",
+    attribution: "Last Man Battalion command, terms relayed by the SHD desk",
+    archiveId: "DRK-ANL-015",
+    related: ["DRK-ANL-006", "DRK-DOC-009"],
+    level: 2,
+    patch: "US-NY-NYC",
+    title: "The battalion's terms",
+    body: "The contract has run out and the company stayed. The line has been answering its own log since the court post, and the Last Man Battalion has stopped asking the desk for anything except recognition. Their commander sent terms, not a request: the battalion takes the block's checkpoints, enforces the battalion's rules, and answers to no authority that cannot reach the block with a relief column. The desk has no relief column.\n\nThe terms are honest about what they are. Their courts run on their schedule. Their passes are their paper. The casualties they report are their own count, and the count includes people the city has no record of holding. Order in the block would rise. The line would stop being the city's line, and the city would still be inside it.\n\nRecognise the battalion and the checkpoints answer to a command the desk did not appoint. Keep the contract line and the block stays under a contract the desk can read, held by fewer people than it needs. What is unknown is how many of the battalion's casualties are in the count. The terms say the count is complete. The terms are theirs.",
+    severity: "danger",
+    // Same rule at the top: 0.85 is the contractor stage whichever event put
+    // the line there. The court post is the specific incident that shows the
+    // line already acting for itself.
+    requires: ["guard-deployed", "guard-own-court"],
+    stats: (ctx) => [
+      { label: "Government", value: `${Math.round(governmentTrustOf(ctx) * 100)}%` },
+      { label: "Strain", value: String(Math.round(ctx.strain ?? 0)) },
+    ],
+    lore: "The line was a promise about who would answer. At the end it answers, and the answer is not the city.",
+    actions: ["lmb-runs-the-block", "recall-the-guard"],
+  },
+  {
+    id: "guard-own-checkpoint",
+    minDay: 40,
+    when: (ctx) =>
+      measurePresent(ctx, "guardDeployment") &&
+      (ctx.commandIntegrity ?? 100) < INTEGRITY_BANDS.strained,
+    act: 3,
+    voice: "human",
+    topic: "Home Front",
+    chapter: "Chapter IV: Collapse",
+    attribution: "Checkpoint log, Queens line",
+    archiveId: "DRK-DOC-022",
+    related: ["DRK-DOC-024", "AFT-DOC-019"],
+    level: 1,
+    patch: "US-NY-NYC-QN",
+    title: "The checkpoint that moved",
+    body: "02:40. The crossing at 111th closed and the one at 113th opened. The desk gave neither order. The duty captain says the crowd was moving and the radio was not answering, so the line did what the line could hold. The log is signed by a lieutenant who is not on the roster, and the captain wants to know whether to ratify the move or pull the unit back.\n\nOn paper the line is the desk's. On the street it is already somebody's, and the somebody is wearing the same uniform. Ratify it and the Guard learns that its own judgment stands. Pull it back and the crossing goes unheld for a night.\n\nWhat is unknown is how many other posts have done the same and not written it down.",
+    severity: "warning",
+    stats: (ctx) => [
+      { label: "Integrity", value: String(Math.round(ctx.commandIntegrity ?? 0)) },
+      { label: "Government", value: `${Math.round(governmentTrustOf(ctx) * 100)}%` },
+    ],
+    lore: "A force that moves without an order is not a broken tool. It is a new one, holding the same door.",
+    actions: ["guard-the-block", "recall-the-guard"],
+  },
+  {
+    id: "guard-own-court",
+    minDay: 55,
+    act: 3,
+    when: (ctx) =>
+      measurePresent(ctx, "guardDeployment") &&
+      (ctx.commandIntegrity ?? 100) < INTEGRITY_BANDS.loose,
+    voice: "analyst",
+    topic: "Home Front",
+    chapter: "Chapter IV: Collapse",
+    attribution: "SHD analyst desk, provost note",
+    archiveId: "DRK-ANL-006",
+    related: ["DRK-ANL-015", "COL-DOC-015"],
+    level: 2,
+    patch: "US-NY-NYC",
+    title: "The line's own court",
+    body: "A man was held at a Guard post for two days without a charge. The inspector sent to the gate was refused, politely, and told to come back with a written authority the major could name. The major says the orders came from the command. Asked which command, he said the one that answers.\n\nThe prisoner was handed to a unit with no city record. The desk can open the docket and hear every petition, which costs it the floor and gains it a record, or seal the docket to the mandate cases and keep the line's cooperation. The second keeps the checkpoints staffed. The first is the only one that finds out how many others there are.\n\nThe count of holds without charges is unknown. The Guard's count is the Guard's.",
+    severity: "danger",
+    stats: (ctx) => [
+      { label: "Integrity", value: String(Math.round(ctx.commandIntegrity ?? 0)) },
+      { label: "Held", value: "2 days, no charge" },
+    ],
+    lore: "The desk can lose the power to command and keep the power to ask. The second is the one that leaves a record.",
+    actions: ["open-the-docket", "seal-the-docket"],
   },
   {
     id: "ward-list",
@@ -708,7 +940,7 @@ export const DECISION_EVENTS: EventDef[] = [
     requires: ["hospital-corridor"],
     stats: (ctx) => [
       { label: "Deaths", value: compact(ctx.aggregate("US").d) },
-      { label: "Government", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
+      { label: "Government", value: `${Math.round(governmentTrustOf(ctx) * 100)}%` },
     ],
     lore: "The lobby list is the archive the desk will be judged against. Better to publish it first than to be corrected by it.",
     actions: ["publish-the-ward-list", "brief-the-press"],

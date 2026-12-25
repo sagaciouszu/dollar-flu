@@ -1,4 +1,5 @@
 import type { ConditionState } from "@/lib/condition";
+import { isReturnPrecluded } from "@/lib/threads";
 import { MEASURES } from "@/sim/model/measures";
 import type { Intervention } from "@/sim/types";
 
@@ -10,6 +11,8 @@ export interface HorizonItem {
 interface Scheduled {
   dueDay: number;
   title: string;
+  requiresFlag?: string;
+  excludesFlag?: string;
 }
 
 /**
@@ -22,8 +25,10 @@ export function nextHorizon(input: {
   interventions: Intervention[];
   scheduled: Scheduled[];
   condition: ConditionState;
+  /** Flags in force today: a return whose gate is closed is not ahead. */
+  activeFlags: ReadonlySet<string>;
 }): HorizonItem | null {
-  const { day, interventions, scheduled, condition } = input;
+  const { day, interventions, scheduled, condition, activeFlags } = input;
   const items: HorizonItem[] = [];
   if (condition.daysToFailure !== null) {
     items.push({
@@ -37,11 +42,12 @@ export function nextHorizon(input: {
     }
   }
   for (const entry of scheduled) {
-    if (entry.dueDay > day) {
-      // A scheduled transmission is named by its time, never by its title:
-      // the player learns what it is when it arrives.
-      items.push({ days: entry.dueDay - day, label: "TRANSMISSION SCHEDULED" });
-    }
+    if (entry.dueDay <= day) continue;
+    // A return whose gate is closed will not arrive: it keeps no place on the
+    // horizon, and never hides a real one behind it. It is named by its time,
+    // never by its title: the player learns what it is when it arrives.
+    if (isReturnPrecluded(entry, activeFlags)) continue;
+    items.push({ days: entry.dueDay - day, label: "TRANSMISSION SCHEDULED" });
   }
   items.sort((a, b) => a.days - b.days);
   return items[0] ?? null;

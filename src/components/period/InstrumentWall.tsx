@@ -1,9 +1,17 @@
+import { Fragment } from "react";
 import { useSituationReadout } from "@/components/command/ConditionInstrument";
 import { useOrderProjection } from "@/components/command/useOrderProjection";
 import { ResourceGlyph } from "@/lib/resource-glyphs";
 import { formatStat } from "@/lib/series";
 import { activeOf } from "@/sim/aggregate";
 import { useSandbox } from "@/store/sandbox";
+
+/**
+ * Strain is banded to 90 (`CONDITION_THRESHOLDS`) and every consumer saturates
+ * at 100; past that the exact number is meaningless, so the instrument shows
+ * the ceiling instead of a four-month running total.
+ */
+const strainText = (value: number): string => (value >= 100 ? "100+" : String(Math.round(value)));
 
 interface Reading {
   id: string;
@@ -42,7 +50,15 @@ export function InstrumentWall() {
       value: rt.toFixed(2),
       ghost: priced && projection.rtAfter !== null ? projection.rtAfter.toFixed(2) : null,
     },
-    { id: "active", glyph: "activeCases", label: "Active", value: formatStat(active), ghost: null },
+    // Counts are people: the engine keeps fractions, every other surface
+    // rounds them, so the instrument rounds too instead of printing 20.82.
+    {
+      id: "active",
+      glyph: "activeCases",
+      label: "Active",
+      value: formatStat(Math.round(active)),
+      ghost: null,
+    },
     {
       id: "beds",
       glyph: "beds",
@@ -55,7 +71,7 @@ export function InstrumentWall() {
       id: "deaths",
       glyph: "deaths",
       label: "Deaths",
-      value: deaths.toLocaleString("en-US"),
+      value: Math.round(deaths).toLocaleString("en-US"),
       ghost: null,
     },
     {
@@ -71,8 +87,8 @@ export function InstrumentWall() {
       id: "strain",
       glyph: "strain",
       label: "Strain",
-      value: String(Math.round(strain)),
-      ghost: priced ? String(Math.round(projection.strainAfter)) : null,
+      value: strainText(strain),
+      ghost: priced ? strainText(projection.strainAfter) : null,
     },
   ];
 
@@ -81,20 +97,31 @@ export function InstrumentWall() {
       <span className="sr-only">Rt scale: SCALE 0-5, capacity reference 1.0</span>
       <span className="sr-only">Ward load scale: BANDS 40-85, surge at 85 percent</span>
       {readings.map((reading) => (
-        <span className="q-inst" key={reading.id}>
-          <ResourceGlyph concept={reading.glyph} />
-          <span className="q-inst-k">{reading.label}</span>
-          <b className="q-inst-v">{reading.value}</b>
-          {reading.range && (
-            <em
-              className="q-inst-k"
-              title="Against staffed beds only, the load runs higher: surge beds are the difference."
-            >
-              ({Math.round(reading.range[0] * 100)}-{Math.round(reading.range[1] * 100)})
-            </em>
+        <Fragment key={reading.id}>
+          {reading.id === "rt" && <span className="q-inst-band">Outbreak</span>}
+          {reading.id === "trust" && (
+            <>
+              <span className="q-inst-band" aria-hidden="true">
+                ·
+              </span>
+              <span className="q-inst-band">Confidence</span>
+            </>
           )}
-          {reading.ghost !== null && <em className="q-ghost">→ {reading.ghost}</em>}
-        </span>
+          <span className="q-inst">
+            <ResourceGlyph concept={reading.glyph} />
+            <span className="q-inst-k">{reading.label}</span>
+            <b className="q-inst-v">{reading.value}</b>
+            {reading.range && (
+              <em
+                className="q-inst-k"
+                title="Against staffed beds only, the load runs higher: surge beds are the difference."
+              >
+                ({Math.round(reading.range[0] * 100)}-{Math.round(reading.range[1] * 100)})
+              </em>
+            )}
+            {reading.ghost !== null && <em className="q-ghost">→ {reading.ghost}</em>}
+          </span>
+        </Fragment>
       ))}
       {priced && projection.line && (
         <span className="q-projection">

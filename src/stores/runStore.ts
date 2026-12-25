@@ -5,6 +5,7 @@ import { firstIntro } from "@/lib/advisor";
 import { autoResponseStep, isDetected } from "@/lib/auto-response";
 import { resolveCastEvents, withCastDeaths } from "@/lib/cast";
 import { type ConditionInput, conditionOf } from "@/lib/condition";
+import type { DarkZoneReading } from "@/lib/dark-zone";
 import { responseWindow } from "@/lib/deadline";
 import { debugLog } from "@/lib/debug-log";
 import { eventKey } from "@/lib/event-key";
@@ -44,10 +45,11 @@ import {
 } from "@/lib/verdict";
 import { activeOf, emptyEpi } from "@/sim/aggregate";
 import { surgedCapacityPer100k, surgeOf } from "@/sim/capacity";
-import { directiveById, directiveCost } from "@/sim/directives";
+import { directiveById, directiveCost, severityForDirective } from "@/sim/directives";
 import { OutbreakEngine } from "@/sim/engine";
+import { recalledGuardEntries } from "@/sim/guard";
 import { History } from "@/sim/history";
-import { HORIZON_DAYS } from "@/sim/interventions";
+import { combinedModifier, HORIZON_DAYS, vaccineProtection } from "@/sim/interventions";
 import { type Cast, createCast } from "@/sim/model/cast";
 import { PRESETS, type PresetId } from "@/sim/presets";
 import { resolveTrust, type TrustTarget } from "@/sim/resources";
@@ -189,6 +191,8 @@ interface RunState {
   arrivalQueue: EventRecord[];
   /** Key of the newest arrival, announced once by the transmission beat and then cleared. */
   lastArrivalKey: string | null;
+  /** The size of the batch that landed lastArrivalKey: an arrival count, not the backlog. */
+  lastArrivalCount: number;
   /** The last rung change, announced once in ISAC voice. */
   lastCallout: SystemCallout | null;
   /** Systems the desk voice has already introduced this run. */
@@ -350,6 +354,7 @@ function freshRun(config: RunConfig): RunState {
     rumours: [],
     arrivalQueue: [],
     lastArrivalKey: null,
+    lastArrivalCount: 0,
     lastCallout: null,
     introduced: new Set(),
     openedEvents: new Set(),
@@ -403,8 +408,15 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         capacityPer100k === config.params.capacityPer100k
           ? config.params
           : { ...config.params, capacityPer100k };
-      const current = snapshot ? kpis(snapshot, "WORLD", params) : null;
-      const before = previous ? kpis(previous, "WORLD", params) : null;
+      const contactModifier = combinedModifier(
+        { ...config, interventions: get().config.interventions },
+        day,
+      );
+      const protection = vaccineProtection(config, day);
+      const current = snapshot
+        ? kpis(snapshot, "WORLD", params, contactModifier, protection)
+        : null;
+      const before = previous ? kpis(previous, "WORLD", params, contactModifier, protection) : null;
       const trustGovernment = resolveTrust(config, "contact");
       const strain = config.strain ?? 0;
       const deaths = current?.deaths ?? 0;
@@ -585,6 +597,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         detectedDay,
         arrivalQueue: [...get().arrivalQueue, ...arrivals],
         lastArrivalKey: announced ? eventKey(announced) : get().lastArrivalKey,
+        lastArrivalCount: announced ? arrivals.length : get().lastArrivalCount,
         ...(announced?.patch && get().dossierEvent === null
           ? { selectedPatch: announced.patch }
           : {}),
@@ -648,8 +661,8 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
           end.runEnd = "horizon";
           end.verdictOpen = true;
           end.pendingEnd = null;
-          end.playing = false;
           end.runHistory = recordedEnd("horizon", engine.day);
+          end.playing = false;
         } else if (reason !== null) {
           if (get().pendingEnd !== "dismissed") end.pendingEnd = reason;
         } else {
@@ -768,6 +781,8 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
           held: false,
           detectedDay: null,
           selectedOrder: null,
+          // The config may not be one of the presets; only applyPreset names one.
+          presetId: null,
         });
       },
       play: () => {
@@ -862,8 +877,8 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         set({ arrivalQueue: get().arrivalQueue.filter((entry) => eventKey(entry) !== key) });
         get().openDossier(key);
       },
-      dismissArrivals: () => set({ arrivalQueue: [], lastArrivalKey: null }),
-      clearArrival: () => set({ lastArrivalKey: null }),
+      dismissArrivals: () => set({ arrivalQueue: [], lastArrivalKey: null, lastArrivalCount: 0 }),
+      clearArrival: () => set({ lastArrivalKey: null, lastArrivalCount: 0 }),
       endRun: (reason) => {
         debugLog.info("run", "ended", { reason });
         set({
@@ -1030,16 +1045,27 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         const day = engine.day;
         const directive = directiveById(directiveId);
         const { kind, strength, days } = directive.intervention;
+        // A recall is the one order that changes a permanent measure: it hands
+        // the line down one rung over a transition instead of adding a measure.
+        let base = config;
+        if (directive.recallGuard) {
+          const recalled = recalledGuardEntries(config.interventions, day);
+          if (recalled === null) return false;
+          base = { ...config, interventions: recalled };
+        }
         const next = applyIntervention(
-          config,
+          base,
           kind,
           day,
           strength,
           days ? day + days : undefined,
-          directive.severity,
+          severityForDirective(directive),
         );
         // The order's cost is paid in trust, never shown as a number: medical
         // orders draw on public-health trust, the rest on government trust.
+        // The books pay for the zone's orders: extraction at zero supplies
+        // would silently skip its effect while trust and strain are charged.
+        if (directive.darkZone?.extract && (engine.darkZone()?.supplies ?? 0) < 1) return false;
         const cost = directiveCost(directive);
         const trustTarget: TrustTarget = cost.trustTarget ?? directive.trustTarget ?? "government";
         const current = resolveTrust(next, trustTarget === "government" ? "contact" : "medical");
@@ -1069,6 +1095,7 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
           trustTarget,
         };
         commitConfig(priced);
+        if (directive.darkZone) engine.orderDarkZone(directive.darkZone);
         set({ resolutions: [...resolutions, record], selectedOrder: null });
         const branch = branchFor(directiveId);
         if (branch) get().recordThread(branch, day, source.eventId);
@@ -1213,6 +1240,13 @@ export function useUtilities(): UtilitiesReading {
   const engine = useSandbox((s) => s.engine);
   useSandbox((s) => s.day);
   return engine.utilities();
+}
+
+/** The Dark Zone's books at the run's current day, or null before the cordon. */
+export function useDarkZone(): DarkZoneReading | null {
+  const engine = useSandbox((s) => s.engine);
+  useSandbox((s) => s.day);
+  return engine.darkZone();
 }
 
 /**

@@ -61,6 +61,39 @@ it("cannot lift the Dark Zone once declared", () => {
   expect(declared()).toBe(true);
 });
 
+it("moves the Dark Zone books when its orders are issued", () => {
+  const store = createSandboxStore({ seed: () => 5 });
+  store.getState().start(PRESETS.canon);
+  store.getState().issueDirective("declare-dark-zone", { eventId: "evt-zone", level: 2 });
+  store.getState().issueDirective("send-supplies", { eventId: "evt-supplies", level: 2 });
+  store.getState().stepOnce();
+  const supplied = store.getState().engine.darkZone();
+  expect(supplied?.supplies).toBeGreaterThan(0);
+  expect(supplied?.gate).toBe("supply");
+  store.getState().issueDirective("look-away", { eventId: "evt-away", level: 2 });
+  store.getState().stepOnce();
+  expect(store.getState().engine.darkZone()?.gate).toBe("open");
+});
+
+it("spends a supply on an extraction and reseals the gate", () => {
+  const store = createSandboxStore({ seed: () => 5 });
+  store.getState().start(PRESETS.canon);
+  store.getState().issueDirective("declare-dark-zone", { eventId: "evt-zone", level: 2 });
+  store.getState().issueDirective("send-supplies", { eventId: "evt-supplies", level: 2 });
+  store.getState().stepOnce();
+  const supplied = store.getState().engine.darkZone()?.supplies ?? 0;
+  expect(supplied).toBeGreaterThan(0);
+  store.getState().issueDirective("pull-people-out", { eventId: "evt-pull", level: 2 });
+  store.getState().stepOnce();
+  expect(store.getState().engine.darkZone()?.supplies).toBeLessThan(supplied);
+  store.getState().issueDirective("look-away", { eventId: "evt-away", level: 2 });
+  store.getState().stepOnce();
+  expect(store.getState().engine.darkZone()?.gate).toBe("open");
+  store.getState().issueDirective("tighten-the-seal", { eventId: "evt-seal", level: 2 });
+  store.getState().stepOnce();
+  expect(store.getState().engine.darkZone()?.gate).toBe("sealed");
+});
+
 it("lets the inoculation mandate act for its court window before it can be struck", () => {
   const store = createSandboxStore({ seed: () => 5 });
   store.getState().start(PRESETS.canon);

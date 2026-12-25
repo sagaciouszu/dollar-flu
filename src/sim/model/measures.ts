@@ -1,5 +1,5 @@
 import type { EvidenceRef } from "@/sim/model/evidence";
-import type { InterventionKind } from "@/sim/types";
+import type { InterventionKind, SeverityProfile } from "@/sim/types";
 
 export type MeasureFamily = "containment" | "treatment" | "surveillance" | "logistics" | "finance";
 
@@ -17,6 +17,12 @@ export interface MeasureDef {
   travelAtFull?: number;
   fatigueHalfLifeDays: number;
   adherenceCurve?: "decay" | "ramp" | "flat";
+  /**
+   * The severity of the act itself, when the kind is coercive. An order
+   * inherits this unless it declares its own profile, so the same act costs the
+   * same however it reached the player.
+   */
+  severity?: SeverityProfile;
   rungs?: MeasureRung[];
   evidence: EvidenceRef;
 }
@@ -341,6 +347,7 @@ export const MEASURES: Record<InterventionKind, MeasureDef> = {
     family: "containment",
     contactAtFull: 0.05,
     fatigueHalfLifeDays: Number.POSITIVE_INFINITY,
+    severity: { restriction: 3, enforcement: 1, legality: 2, coverage: 0.5 },
     evidence: {
       provenance: "placeholder",
       confidence: "low",

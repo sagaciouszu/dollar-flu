@@ -66,37 +66,35 @@ const lintEvents = (events: readonly EventDef[]): string[] => {
   const errors: string[] = [];
   const seen = new Set<string>();
   for (const event of events) {
-    if (seen.has(event.id)) errors.push("duplicate event id: " + event.id);
+    if (seen.has(event.id)) errors.push(`duplicate event id: ${event.id}`);
     seen.add(event.id);
   }
   const byId = new Map(events.map((event) => [event.id, event]));
   for (const event of events) {
-    if (event.title.trim().length === 0) errors.push("event " + event.id + ": empty title");
-    if (event.body.trim().length === 0) errors.push("event " + event.id + ": empty body");
-    if (!event.archiveId) errors.push("event " + event.id + ": missing archive link");
+    if (event.title.trim().length === 0) errors.push(`event ${event.id}: empty title`);
+    if (event.body.trim().length === 0) errors.push(`event ${event.id}: empty body`);
+    if (!event.archiveId) errors.push(`event ${event.id}: missing archive link`);
     if (event.archiveId !== undefined && !archiveById(event.archiveId))
-      errors.push("event " + event.id + ": unknown archive " + event.archiveId);
-    if (!event.topic) errors.push("event " + event.id + ": missing topic");
-    if (!event.chapter) errors.push("event " + event.id + ": missing chapter");
+      errors.push(`event ${event.id}: unknown archive ${event.archiveId}`);
+    if (!event.topic) errors.push(`event ${event.id}: missing topic`);
+    if (!event.chapter) errors.push(`event ${event.id}: missing chapter`);
     for (const related of event.related ?? [])
       if (!archiveById(related))
-        errors.push("event " + event.id + ": unknown related archive " + related);
+        errors.push(`event ${event.id}: unknown related archive ${related}`);
     for (const required of event.requires ?? [])
-      if (!byId.has(required))
-        errors.push("event " + event.id + ": unknown requirement " + required);
+      if (!byId.has(required)) errors.push(`event ${event.id}: unknown requirement ${required}`);
     if (
       event.hour !== undefined &&
       (!Number.isInteger(event.hour) || event.hour < 0 || event.hour > 23)
     )
-      errors.push("event " + event.id + ": hour out of range " + event.hour);
+      errors.push(`event ${event.id}: hour out of range ${event.hour}`);
     if (event.actions?.length) {
-      if (!event.archiveId) errors.push("event " + event.id + ": actions without archive link");
-      for (const error of choiceLint(event.actions))
-        errors.push("event " + event.id + ": " + error);
+      if (!event.archiveId) errors.push(`event ${event.id}: actions without archive link`);
+      for (const error of choiceLint(event.actions)) errors.push(`event ${event.id}: ${error}`);
     }
   }
   const cycle = findRequiresCycle(events);
-  if (cycle) errors.push("requirement cycle: " + cycle.join(" -> "));
+  if (cycle) errors.push(`requirement cycle: ${cycle.join(" -> ")}`);
   return errors;
 };
 
@@ -105,13 +103,12 @@ const lintOpening = (events: readonly EventDef[]): string[] => {
   const actZero = events.filter((event) => event.act === 0);
   const dayOwner = new Map<number, string>();
   for (const event of actZero) {
-    if (!event.archiveId) errors.push("act-0 event without an archive link: " + event.id);
+    if (!event.archiveId) errors.push(`act-0 event without an archive link: ${event.id}`);
     if (event.when === undefined && event.atDay === undefined)
-      errors.push("act-0 event can never fire: " + event.id);
+      errors.push(`act-0 event can never fire: ${event.id}`);
     if (event.minDay === undefined || event.minDay > ACT_ZERO_WINDOW.lastDay) continue;
     const owner = dayOwner.get(event.minDay);
-    if (owner)
-      errors.push("act-0 day " + event.minDay + " carries two beats: " + owner + ", " + event.id);
+    if (owner) errors.push(`act-0 day ${event.minDay} carries two beats: ${owner}, ${event.id}`);
     dayOwner.set(event.minDay, event.id);
   }
   const firstDecision = actZero
@@ -120,7 +117,7 @@ const lintOpening = (events: readonly EventDef[]): string[] => {
   if (firstDecision) {
     const day = firstDecision.minDay ?? 0;
     if (day < 2 || day > 3)
-      errors.push("act-0 first decision is on day " + day + ": " + firstDecision.id);
+      errors.push(`act-0 first decision is on day ${day}: ${firstDecision.id}`);
   }
   return errors;
 };
@@ -128,17 +125,17 @@ const lintOpening = (events: readonly EventDef[]): string[] => {
 const lintMirror = (events: readonly EventDef[]): string[] => {
   const errors: string[] = [];
   for (const event of events) {
-    if (!event.archiveId) errors.push("mirror event without an archive link: " + event.id);
-    if (!event.topic) errors.push("mirror event without a topic: " + event.id);
-    if (!event.chapter) errors.push("mirror event without a chapter: " + event.id);
-    if (event.act === undefined) errors.push("mirror event without an act: " + event.id);
-    if (event.voice === undefined) errors.push("mirror event without a voice: " + event.id);
+    if (!event.archiveId) errors.push(`mirror event without an archive link: ${event.id}`);
+    if (!event.topic) errors.push(`mirror event without a topic: ${event.id}`);
+    if (!event.chapter) errors.push(`mirror event without a chapter: ${event.id}`);
+    if (event.act === undefined) errors.push(`mirror event without an act: ${event.id}`);
+    if (event.voice === undefined) errors.push(`mirror event without a voice: ${event.id}`);
     const responsive = event.instances !== undefined || event.effects?.measure !== undefined;
     if (responsive) continue;
     if (event.when !== undefined && (event.requires?.length ?? 0) === 0)
-      errors.push("mirror threshold without a cause: " + event.id);
+      errors.push(`mirror threshold without a cause: ${event.id}`);
     if ((event.minDay ?? 0) <= ACT_ZERO_WINDOW.lastDay)
-      errors.push("mirror threshold inside the act-0 window: " + event.id);
+      errors.push(`mirror threshold inside the act-0 window: ${event.id}`);
   }
   return errors;
 };
@@ -168,18 +165,16 @@ const lintActBand = (events: readonly EventDef[]): string[] => {
     if (darkZone.has(event.id)) continue;
     const day = event.atDay ?? event.minDay;
     if (day === undefined) {
-      errors.push("event " + event.id + ": no day for an act");
+      errors.push(`event ${event.id}: no day for an act`);
       continue;
     }
     const band = DAY_BANDS.find((entry) => day >= entry.first && day <= entry.last);
     if (!band) {
-      errors.push("event " + event.id + ": day " + day + " outside the year");
+      errors.push(`event ${event.id}: day ${day} outside the year`);
       continue;
     }
     if (event.act !== band.act)
-      errors.push(
-        "event " + event.id + ": act " + event.act + " on day " + day + " (band " + band.act + ")",
-      );
+      errors.push(`event ${event.id}: act ${event.act} on day ${day} (band ${band.act})`);
     const chapter = ACT_CHAPTER[band.act];
     if (event.chapter !== chapter)
       errors.push(
@@ -208,7 +203,7 @@ const lintDistinct = (events: readonly EventDef[]): string[] => {
   for (const event of events) {
     const key = normalise(event.title);
     const owner = byTitle.get(key);
-    if (owner) errors.push("duplicate event title: " + owner + ", " + event.id);
+    if (owner) errors.push(`duplicate event title: ${owner}, ${event.id}`);
     else byTitle.set(key, event.id);
   }
   for (let i = 0; i < events.length; i += 1) {
@@ -217,7 +212,7 @@ const lintDistinct = (events: readonly EventDef[]): string[] => {
       const b = events[j]!;
       if (!a.archiveId || a.archiveId !== b.archiveId) continue;
       if (normalise(a.body) === normalise(b.body))
-        errors.push("duplicate event body: " + a.id + ", " + b.id);
+        errors.push(`duplicate event body: ${a.id}, ${b.id}`);
     }
   }
   return errors;
@@ -284,7 +279,7 @@ describe("branch follow-up registry", () => {
       for (let seed = 0; seed < 64; seed += 1) {
         const ids =
           branchFor(branch.directiveId, seed)?.followUps.map((followUp) => followUp.id) ?? [];
-        expect(new Set(ids).size, branch.directiveId + ":" + seed).toBe(ids.length);
+        expect(new Set(ids).size, `${branch.directiveId}:${seed}`).toBe(ids.length);
       }
     }
   });
@@ -293,7 +288,7 @@ describe("branch follow-up registry", () => {
 describe("content lint negative cases", () => {
   it("catches a duplicate event id", () => {
     expect(lintEvents([...REGISTRY, seeded({ id: DEFAULT_EVENTS[0].id })])).toContain(
-      "duplicate event id: " + DEFAULT_EVENTS[0].id,
+      `duplicate event id: ${DEFAULT_EVENTS[0].id}`,
     );
   });
 
@@ -346,7 +341,7 @@ describe("content lint negative cases", () => {
 describe("distinct lint negative cases", () => {
   it("catches two events with the same title", () => {
     expect(lintDistinct([...REGISTRY, seeded({ title: DEFAULT_EVENTS[0].title })])).toContain(
-      "duplicate event title: " + DEFAULT_EVENTS[0].id + ", seeded-bad-event",
+      `duplicate event title: ${DEFAULT_EVENTS[0].id}, seeded-bad-event`,
     );
   });
 
@@ -354,7 +349,7 @@ describe("distinct lint negative cases", () => {
     const first = DEFAULT_EVENTS.find((event) => event.archiveId)!;
     expect(
       lintDistinct([...REGISTRY, seeded({ archiveId: first.archiveId, body: first.body })]),
-    ).toContain("duplicate event body: " + first.id + ", seeded-bad-event");
+    ).toContain(`duplicate event body: ${first.id}, seeded-bad-event`);
   });
 });
 

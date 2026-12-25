@@ -186,6 +186,16 @@ describe("travel split", () => {
     expect(cordonTravelScaleFor(1, 1)).toBeCloseTo(0.1, 12);
     expect(cordonTravelScaleFor(2, 1)).toBe(1);
   });
+
+  it("lets the gate's leak back into the seal without undoing it", () => {
+    // A quarter of what the seal stopped runs again when the gate is open.
+    expect(cordonTravelScaleFor(0, 1, 0.25)).toBeCloseTo(0.325, 12);
+    expect(cordonTravelScaleFor(1, 1, 0.05)).toBeCloseTo(0.145, 12);
+    // Local commuting is never cut by the cordon, so it has nothing to leak.
+    expect(cordonTravelScaleFor(2, 1, 0.25)).toBe(1);
+    // The leak is clamped: no order can make the cordon help travel.
+    expect(cordonTravelScaleFor(0, 1, 2)).toBeCloseTo(1, 12);
+  });
 });
 
 it("pins the per-level distance calibration", () => {

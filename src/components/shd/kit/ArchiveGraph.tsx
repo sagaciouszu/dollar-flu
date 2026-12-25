@@ -47,7 +47,10 @@ export function ArchiveGraph({
   selectedId,
   onSelect,
 }: ArchiveGraphProps) {
-  const shown = entries.slice(0, GRAPH_ENTRY_LIMIT);
+  // The drawn page only grows: a shorter filtered set is fully drawn by slice,
+  // and a longer one keeps whatever the reader already asked to see.
+  const [limit, setLimit] = useState(GRAPH_ENTRY_LIMIT);
+  const shown = entries.slice(0, limit);
   const columns = new Map<ArchiveEntry["chapter"], ArchiveEntry[]>();
   for (const entry of shown) {
     const column = columns.get(entry.chapter) ?? [];
@@ -189,9 +192,18 @@ export function ArchiveGraph({
         onPointerLeave={endDrag}
       >
         {entries.length > shown.length && (
-          <p className="hud-meta hud-meta-sub mb-1">
-            {shown.length} of {entries.length} entries drawn - search to narrow the graph.
-          </p>
+          <div className="mb-1 flex flex-wrap items-center gap-2">
+            <p className="hud-meta hud-meta-sub">
+              {shown.length} of {entries.length} entries drawn - search to narrow the graph.
+            </p>
+            <BracketButton
+              size="sm"
+              variant="ghost"
+              onClick={() => setLimit((current) => current + GRAPH_ENTRY_LIMIT)}
+            >
+              Draw {Math.min(GRAPH_ENTRY_LIMIT, entries.length - shown.length)} more
+            </BracketButton>
+          </div>
         )}
         <div
           data-testid="archive-graph-plane"

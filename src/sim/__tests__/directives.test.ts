@@ -1,4 +1,8 @@
-import { DIRECTIVES, directiveById, directiveCost } from "@/sim/directives";
+import { BRANCHES } from "@/data/threads";
+import { DIRECTIVES, directiveById, directiveCost, severityForDirective } from "@/sim/directives";
+import { DEFAULT_EVENTS } from "@/sim/events";
+import { MEASURES } from "@/sim/model/measures";
+import { STORIES } from "@/sim/stories";
 
 it("registers one complete directive per id", () => {
   for (const [key, directive] of Object.entries(DIRECTIVES)) {
@@ -9,6 +13,33 @@ it("registers one complete directive per id", () => {
     expect(directive.intervention.strength).toBeLessThanOrEqual(1);
     expect(directiveById(directive.id)).toBe(directive);
   }
+});
+
+it("prices one act the same however it is ordered", () => {
+  // The measure carries the default severity of the act; an order inherits it
+  // unless it declares its own. Two guard orders that declare nothing must not
+  // differ because one was offered by a different event.
+  for (const directive of Object.values(DIRECTIVES)) {
+    const measure = MEASURES[directive.intervention.kind];
+    const resolved = severityForDirective(directive);
+    if (directive.severity) expect(resolved).toBe(directive.severity);
+    else if (measure.severity) expect(resolved).toEqual(measure.severity);
+  }
+  expect(severityForDirective(directiveById("guard-the-cordon"))).toEqual(
+    severityForDirective(directiveById("guard-the-market")),
+  );
+});
+
+it("offers every directive from an event, a story beat or a thread", () => {
+  // A directive no event, beat or thread can offer is a lever the player can
+  // never pull, however complete its own definition is.
+  const offered = new Set<string>();
+  for (const event of DEFAULT_EVENTS) for (const id of event.actions ?? []) offered.add(id);
+  for (const story of Object.values(STORIES))
+    for (const beat of story.beats) for (const id of beat.actions ?? []) offered.add(id);
+  for (const branch of BRANCHES) offered.add(branch.directiveId);
+  const missing = Object.keys(DIRECTIVES).filter((id) => !offered.has(id));
+  expect(missing).toEqual([]);
 });
 
 it("keeps directives agency-wide for now", () => {
@@ -36,6 +67,10 @@ it("maps each directive to its intervention kind", () => {
     "public-address": "reassurance",
     "address-city-major": "reassurance",
     "deploy-guard": "guardDeployment",
+    "federalize-the-guard": "guardDeployment",
+    "contract-the-line": "guardDeployment",
+    "renew-the-contract": "guardDeployment",
+    "lmb-runs-the-block": "guardDeployment",
     "order-mandatory-vax": "mandatoryVax",
     "hold-the-cordon": "lockdown",
     "guard-the-cordon": "guardDeployment",
@@ -69,6 +104,7 @@ it("maps each directive to its intervention kind", () => {
     "seal-the-building": "lockdown",
     "test-the-block": "isolation",
     "guard-the-block": "guardDeployment",
+    "sign-the-compact": "reassurance",
     "open-hotel-wards": "surge",
     "fund-the-clinics": "surge",
     "shelter-the-unsheltered": "isolation",

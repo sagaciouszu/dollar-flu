@@ -106,6 +106,11 @@ export function stepPatch(
      * entirely (no draw consumed). See CASH_FOMITE_K in money.ts.
      */
     cashRouteMultiplier?: number;
+    /**
+     * Protected share of susceptibles (0-1) on the vaccine susceptibility
+     * channel: they stay susceptible but do not take this infection draw.
+     */
+    vaccineProtection?: number;
   },
 ): PatchEpi {
   const next: PatchEpi = {
@@ -125,7 +130,9 @@ export function stepPatch(
   const infectiousPressure =
     epiInfectious(next) + presymptomatic * next.e.reduce((acc, value) => acc + value, 0);
   const force = (beta * infectiousPressure) / n;
-  const newInfections = binomial(next.s, 1 - Math.exp(-force), u());
+  const unprotected = Math.max(0, Math.min(1, 1 - (ctx.vaccineProtection ?? 0)));
+  const protectedShare = Math.floor(next.s * unprotected);
+  const newInfections = binomial(protectedShare, 1 - Math.exp(-force), u());
   next.s -= newInfections;
 
   let fomiteInfections = 0;
@@ -139,8 +146,10 @@ export function stepPatch(
       next.h;
     const prevalence = Math.min(1, activeCases / n);
     const pFomite = Math.min(1, CASH_FOMITE_K * cashMultiplier * prevalence);
+    // The vaccine protects a person whichever route reaches them: the
+    // fomite draw uses the same protected share as the contact draw.
     fomiteInfections = binomial(
-      next.s,
+      Math.floor(next.s * unprotected),
       pFomite,
       draw(ctx.seed, `${ctx.patch}:cash-fomite`, ctx.day, 0),
     );

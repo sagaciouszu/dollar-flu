@@ -11,7 +11,7 @@ const record = (id: string, patch?: EventRecord["patch"]): EventRecord => ({
   id,
   day: 2,
   level: 2,
-  title: "T " + id,
+  title: `T ${id}`,
   body: "",
   severity: "info",
   patch,
@@ -98,6 +98,8 @@ it("names every mark on the plate in the legend, and no more", async () => {
     row.getAttribute("data-mark"),
   );
   expect(rows).toEqual(["borough", "selected", "pin", "worst", "promise", "zone", "ramp"]);
+  // Activate the promises layer so the promise mark is visible
+  await userEvent.click(getByRole("button", { name: "PROMISES" }));
   for (const mark of rows) {
     const selector =
       mark === "selected"
@@ -128,12 +130,12 @@ it("draws the Dark Zone cordon only while it is declared", () => {
 
 it("switches the lens: trust is city-wide, so no borough is worst", async () => {
   const { getByRole, container } = render(<BoroughPlate />);
-  expect(container.querySelector(".q-map-svg .q-dot")).not.toBeNull();
+  expect(document.querySelector(".q-dot")).not.toBeNull();
   await userEvent.click(getByRole("button", { name: "TRUST" }));
   expect(getByRole("button", { name: "TRUST" })).toHaveAttribute("aria-pressed", "true");
   expect(container.querySelector(".q-boros")?.textContent).toContain("TRUST · NEW YORK CITY");
   expect(container.querySelector(".q-boros")?.textContent).toContain("CITY-WIDE");
-  expect(container.querySelector(".q-map-svg .q-dot")).toBeNull();
+  expect(document.querySelector(".q-dot")).toBeNull();
 });
 
 it("counts the open decision files in the orders lens", async () => {
@@ -161,7 +163,21 @@ it("switches the mark layers on and off", async () => {
   expect(queryByLabelText("Manhattan, 2 pins")).not.toBeNull();
 });
 
-it("switches the promised returns layer", async () => {
+it("draws the Dark Zone's books once the cordon stands, and only on its layer", async () => {
+  const first = render(<BoroughPlate />);
+  expect(first.container.querySelector(".q-zone-books")).toBeNull();
+  first.unmount();
+  useSandbox.getState().issueDirective("declare-dark-zone", { eventId: "evt-zone", level: 2 });
+  const second = render(<BoroughPlate />);
+  const books = second.container.querySelector(".q-zone-books");
+  expect(books).not.toBeNull();
+  expect(books?.textContent).toContain("GATE");
+  expect(books?.textContent).toContain("SUPPLIES");
+  await userEvent.click(second.getByRole("button", { name: "DARK ZONE" }));
+  expect(second.container.querySelector(".q-zone-books")).toBeNull();
+});
+
+it("draws promised returns only when the promises layer is on", async () => {
   useSandbox.setState({
     threads: {
       ...EMPTY_THREADS,
@@ -180,8 +196,6 @@ it("switches the promised returns layer", async () => {
     },
   });
   const { getByRole, queryByLabelText } = render(<BoroughPlate />);
-  expect(queryByLabelText("Brooklyn, 1 promise")).not.toBeNull();
-  await userEvent.click(getByRole("button", { name: "PROMISES" }));
   expect(queryByLabelText("Brooklyn, 1 promise")).toBeNull();
   await userEvent.click(getByRole("button", { name: "PROMISES" }));
   expect(queryByLabelText("Brooklyn, 1 promise")).not.toBeNull();

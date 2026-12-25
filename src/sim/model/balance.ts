@@ -213,7 +213,8 @@ export function balanceRows(): BalanceRow[] {
         evidence: {
           provenance: "canon",
           confidence: "low",
-          source: "Green Poison money vector; the scale is fiction",
+          source:
+            "Green Poison money vector; the scale is fiction. 400 measured 2026-12-19: ~15% of active cases by D120 vs 1-5% at 100 (docs/research/design-iteration-numbers.md §2)",
         },
       });
     }

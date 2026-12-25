@@ -32,12 +32,19 @@ import { SituationField } from "@/components/period/SituationField";
 import { WatchInstrument } from "@/components/period/WatchInstrument";
 import { WireStrip } from "@/components/period/WireStrip";
 import { ControlsDialog } from "@/components/sandbox/ControlsDialog";
-import { HudOverlay, isKitRoute } from "@/components/shd/kit";
+import { HudOverlay } from "@/components/shd/kit";
+import { isDesignLabRoute, isKitRoute } from "@/lib/routes";
 
 // The kit gallery is a design route (?kit), not part of the game: load it only
 // when that route is opened.
 const KitGallery = lazy(() =>
   import("@/components/shd/kit/KitGallery").then((module) => ({ default: module.KitGallery })),
+);
+
+// The design lab is a dev route (?proto) for side-by-side A/B variants: load it
+// only when that route is opened.
+const DesignLab = lazy(() =>
+  import("@/components/design-lab/DesignLab").then((module) => ({ default: module.DesignLab })),
 );
 
 import { Toaster } from "@/components/ui/sonner";
@@ -220,8 +227,16 @@ function AppShell() {
           const resolved = state.resolutions.some((entry) => entry.eventId === dossier.id);
           const windowClosed =
             responseWindow(dossier.day, dossier.deadlineDays, state.engine.day)?.closed ?? false;
-          if (state.day >= state.engine.day && !resolved && !windowClosed) {
-            if (previewDirective(action, state.config).permanent) {
+          // The keyboard path reads the same books as the issue bar: an order
+          // the bar would disable is not issued by Enter either.
+          const preview = previewDirective(action, state.config, state.engine.darkZone());
+          if (
+            state.day >= state.engine.day &&
+            !resolved &&
+            !windowClosed &&
+            preview.disabledReason === null
+          ) {
+            if (preview.permanent) {
               // An irreversible order never commits from a single keypress:
               // Enter hands the gesture to the issue bar's hold control.
               document.querySelector<HTMLButtonElement>(`[data-hold-id="${action}"]`)?.focus();
@@ -348,6 +363,15 @@ function AppShell() {
 }
 
 export default function App() {
+  if (typeof window !== "undefined" && isDesignLabRoute(window.location.search)) {
+    return (
+      <CommandErrorBoundary>
+        <Suspense fallback={null}>
+          <DesignLab />
+        </Suspense>
+      </CommandErrorBoundary>
+    );
+  }
   if (typeof window !== "undefined" && isKitRoute(window.location.search)) {
     return (
       <CommandErrorBoundary>

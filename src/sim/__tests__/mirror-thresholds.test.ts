@@ -9,7 +9,7 @@ const tree = buildPatchTree(POPULATION_ROWS, PATCH_META);
 const byId = new Map(MIRROR_EVENTS.map((def) => [def.id, def]));
 const def = (id: string) => {
   const found = byId.get(id);
-  if (!found) throw new Error("missing mirror event " + id);
+  if (!found) throw new Error(`missing mirror event ${id}`);
   return found;
 };
 

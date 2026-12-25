@@ -10,7 +10,7 @@ export function Prose({ text, className }: { text: string; className?: string })
     .map((part) => part.trim())
     .filter(Boolean);
   return (
-    <div className={"flex flex-col gap-2 " + (className ?? "")}>
+    <div className={`flex flex-col gap-2 ${className ?? ""}`}>
       {paragraphs.map((paragraph) => (
         <p key={paragraph} className="hud-secondary">
           <RichText text={paragraph} />

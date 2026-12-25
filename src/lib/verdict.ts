@@ -1,4 +1,5 @@
 import { type ConditionId, conditionOf } from "@/lib/condition";
+import { consentOf } from "@/lib/legitimacy";
 import { activeOf, emptyEpi, sumLeaves } from "@/sim/aggregate";
 import { surgedCapacityPer100k, surgeOf } from "@/sim/capacity";
 import { directiveById, directiveCost } from "@/sim/directives";
@@ -294,7 +295,7 @@ export function directiveLedger(input: {
 export type RunRank = "S" | "A" | "B" | "C" | "D";
 
 export interface RankDimension {
-  id: "lives" | "containment" | "legitimacy" | "readiness";
+  id: "lives" | "containment" | "legitimacy" | "trust" | "readiness";
   label: string;
   score: number;
 }
@@ -322,13 +323,19 @@ const headroom = (value: number, ceiling: number): number =>
   Math.round(100 * (1 - Math.min(1, Math.max(0, value) / Math.max(1e-9, ceiling))));
 
 /**
- * The rank rubric, documented so a verdict can be argued with: four
+ * The rank rubric, documented so a verdict can be argued with: five
  * dimensions, each 0-100, and the rank is the band of their mean.
  *
  * - LIVES: 100 at no deaths, 0 at 1% of the population dead.
  * - CONTAINMENT: 100 at no active cases, 0 at a peak of 2% of the population.
- * - LEGITIMACY: final government trust as a percentage.
+ * - LEGITIMACY: consent - government trust less the coercion in force
+ *   (see consentOf). Guard rungs lower it by construction.
+ * - TRUST: final government trust as a percentage: belief in competence.
  * - READINESS: 100 with empty hospitals, 0 at peak occupancy of every bed.
+ *
+ * Legitimacy and trust are read apart on purpose: a competent occupation can
+ * score one and lose the other. The competence dividend of a Guard rung
+ * depends on the parked trust-recovery numbers and is not modeled yet.
  *
  * S >= 85, A >= 70, B >= 55, C >= 40, D below. The weakest dimension is the
  * lowest score, ties going to the earlier dimension in that order.
@@ -342,6 +349,12 @@ export function runRanking(input: {
   const population = Math.max(1, input.population);
   const capacity =
     (surgedCapacityPer100k(config.params, surgeOf(config, stats.days)) * population) / 1e5;
+  const trust = resolveTrust(config, "contact");
+  const consent = consentOf({
+    trustGovernment: trust,
+    entries: config.interventions,
+    day: stats.days,
+  });
   const dimensions: RankDimension[] = [
     { id: "lives", label: "LIVES", score: headroom(stats.totalDeaths, population * 0.01) },
     {
@@ -352,7 +365,12 @@ export function runRanking(input: {
     {
       id: "legitimacy",
       label: "LEGITIMACY",
-      score: Math.round(clamp01(resolveTrust(config, "contact")) * 100),
+      score: Math.round(consent * 100),
+    },
+    {
+      id: "trust",
+      label: "TRUST",
+      score: Math.round(clamp01(trust) * 100),
     },
     {
       id: "readiness",
@@ -375,7 +393,9 @@ const NEXT_RUN: Record<RankDimension["id"], string> = {
   containment:
     "Next run: cut contacts sooner. The peak case load was the weakest line - layer a gathering limit onto the school closure.",
   legitimacy:
-    "Next run: spend trust more carefully. Confidence was the weakest line - pair every restriction with reassurance, like a deposit guarantee.",
+    "Next run: spend consent more carefully. Legitimacy was the weakest line - every coercive order costs it, and only care or a court buys it back.",
+  trust:
+    "Next run: earn confidence back. Trust was the weakest line - restore order visibly and pair every restriction with a reassurance, like a deposit guarantee.",
   readiness:
     "Next run: build bed headroom. Occupancy was the weakest line - keep a surge measure ready before the wave, not during it.",
 };

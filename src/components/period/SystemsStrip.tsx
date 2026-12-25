@@ -1,14 +1,13 @@
-import { UTILITY_SYSTEMS } from "@/sim/utilities";
-import { useSystems } from "./useSystems";
+import { STRIP_CELL_IDS, useSystems } from "./useSystems";
 
 /**
- * The systems line: the utility ladder and civil order, one state each.
- * The outbreak numbers are on the instrument line and are not repeated here.
+ * The systems line: the utility ladder, civil order, command integrity and
+ * (once the cordon stands) the Dark Zone's books, one state each. The outbreak
+ * numbers are on the instrument line and are not repeated here.
  */
 export function SystemsStrip() {
   const { cells } = useSystems();
-  const utility = new Set<string>(UTILITY_SYSTEMS);
-  const shown = cells.filter((cell) => utility.has(cell.id) || cell.id === "civil");
+  const shown = cells.filter((cell) => STRIP_CELL_IDS.has(cell.id));
   const rank = { order: 0, watch: 1, ok: 2 } as const;
   const groups = new Map<string, { state: "order" | "watch" | "ok"; names: string[] }>();
   for (const cell of shown) {

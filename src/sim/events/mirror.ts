@@ -508,7 +508,7 @@ export const MIRROR_EVENTS: EventDef[] = [
       !measurePresent(ctx, "curfew"),
     effects: { trustGovernment: -0.03 },
     stats: (ctx) => [
-      { label: "Government", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
+      { label: "Government", value: `${Math.round(governmentTrustOf(ctx) * 100)}%` },
       { label: "Strain", value: String(Math.round(ctx.strain ?? 0)) },
     ],
     actions: ["address-city-major", "deploy-guard", "impose-curfew"],
@@ -534,9 +534,9 @@ export const MIRROR_EVENTS: EventDef[] = [
     stats: (ctx) => [
       {
         label: "Civil order",
-        value: String(Math.round(civilOrderOf(ctx, "US-NY-NYC-BK").score * 100)) + "/100",
+        value: `${String(Math.round(civilOrderOf(ctx, "US-NY-NYC-BK").score * 100))}/100`,
       },
-      { label: "Government", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
+      { label: "Government", value: `${Math.round(governmentTrustOf(ctx) * 100)}%` },
     ],
     actions: ["impose-curfew", "deploy-guard", "address-city-major", "order-lockdown"],
   },
@@ -558,7 +558,7 @@ export const MIRROR_EVENTS: EventDef[] = [
     requires: ["occupied-city"],
     when: (ctx) => measurePresent(ctx, "guardDeployment") && governmentTrustOf(ctx) >= 0.3,
     stats: (ctx) => [
-      { label: "Government", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
+      { label: "Government", value: `${Math.round(governmentTrustOf(ctx) * 100)}%` },
     ],
     lore: "The block has stopped asking when the checkpoints close. When the quiet becomes the arrangement, the arrangement has no end date, and the desk is the last to notice.",
     actions: ["address-city-major"],
@@ -601,7 +601,7 @@ export const MIRROR_EVENTS: EventDef[] = [
       ...new Set(
         (ctx.entries ?? [])
           .filter((entry) => courtExposed(ctx, entry))
-          .map((entry) => entry.kind + ":" + entry.startDay),
+          .map((entry) => `${entry.kind}:${entry.startDay}`),
       ),
     ],
     when: (ctx) => (ctx.entries ?? []).some((entry) => courtExposed(ctx, entry)),
@@ -633,7 +633,7 @@ export const MIRROR_EVENTS: EventDef[] = [
       measure: { kind: "massVax", strength: 0, days: 14 },
     },
     stats: (ctx) => [
-      { label: "Public health", value: Math.round(publicHealthTrustOf(ctx) * 100) + "%" },
+      { label: "Public health", value: `${Math.round(publicHealthTrustOf(ctx) * 100)}%` },
       { label: "Suspension", value: "14 days" },
     ],
   },

@@ -95,6 +95,10 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
     subject: { kind: "place", id: "new-york" },
     unlocks: {
       eventIds: [
+        "guard-mandate",
+        "guard-contract",
+        "guard-renewal",
+        "guard-own-court",
         "pacification-holds",
         "checkpoint-incident",
         "unrest-guard-holds",
@@ -255,7 +259,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
     register: "analyst",
     provenance: "inference",
     subject: { kind: "place", id: "new-york" },
-    unlocks: { eventIds: ["confidence-falters", "strain-25", "strain-50"] },
+    unlocks: { eventIds: ["guard-lmb", "confidence-falters", "strain-25", "strain-50"] },
     flavour: true,
     related: ["DRK-ANL-006", "DRK-DOC-013"],
     sources: [
@@ -374,7 +378,7 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
     provenance: "inference",
     subject: { kind: "agency", id: "national-guard" },
     unlocks: {
-      eventIds: ["guard-relief"],
+      eventIds: ["guard-relief", "guard-own-checkpoint"],
     },
     flavour: true,
     related: ["SEL-DOC-013", "DRK-DOC-012"],
@@ -504,5 +508,35 @@ export const DARK_ZONE_ENTRIES: ArchiveEntry[] = [
       src("section 3 (canon: quarantine and perimeter)"),
     ],
     body: "The sealed zone has no denominator. Evidence indicates high contamination density and low confidence in any population count. The gate ledger names thirteen crossings today and acknowledges unnamed passages beyond that figure. The sergeant's roster holds 63 civilians identified by name. The case model carries an active count that has not been validated from inside the line. None of these figures reconcile. The unknown quantity dominates every category.\n\nThe desk can report what it holds with the gaps named, or it can report a single number and be believed. The first option is recommended. A figure without a stated gap becomes a fact the next analyst inherits as settled. The number of people inside the line is unknown. The number still breathing is unknown. Both will move before the next report is filed. The gap is the report.",
+  },
+  {
+    id: "DRK-DOC-031",
+    chapter: "03-dark-zone",
+    title: "Gate log, last page",
+    register: "human",
+    provenance: "inference",
+    subject: { kind: "place", id: "dark-zone" },
+    unlocks: { eventIds: ["dark-zone-books-lost"] },
+    related: ["DRK-ANL-030", "DRK-DOC-029"],
+    sources: [
+      src("section 6 (canon: the Dark Zone is beyond JTF control)"),
+      "docs/research/design-iteration-numbers.md section 3 (gate books adopted)",
+    ],
+    body: "06:00 - Seal checked. Two of three hinges hold.\n06:40 - Crowd at the west landing, estimated four hundred. No count possible.\n07:15 - Water truck turned back at the checkpoint. The order was not ours.\n08:02 - Shots, north stairwell. Origin unknown. One casualty carried in by his brother, who would not give a name.\n09:30 - The sergeant's party withdrawn. They left the radio and took the log's second page.\n11:00 - I am the senior officer writing this. I am a paramedic.\n\nThe page ends here. The next entry is not mine to write.",
+  },
+  {
+    id: "DRK-ANL-032",
+    chapter: "03-dark-zone",
+    title: "The gate ledger balances",
+    register: "analyst",
+    provenance: "inference",
+    subject: { kind: "place", id: "dark-zone" },
+    unlocks: { eventIds: ["dark-zone-books-stable"] },
+    related: ["DRK-ANL-030", "DRK-ANL-023"],
+    sources: [
+      "docs/research/design-iteration-numbers.md section 3 (gate books adopted)",
+      "docs/research/design-iteration-study.md section 4.10 (the zone as jurisdiction)",
+    ],
+    body: "Ten consecutive days below the twenty-percent contamination line. The gate ledger reconciles: supplies delivered, supplies spent, contamination removed. The residue is not zero, but the daily rise no longer outruns what a crew can carry in.\n\nAnalyst note: stabilisation is a property of the books, not of the people inside. A zone can be stable and still be a place nobody chooses to live in. The cordon's daily strain halves while the books hold, which buys the desk attention for other files. That is the whole return.\n\nUnknown: how long the balance holds without deliveries, and whether the population inside agrees with the ledger. No count exists that both sides would sign.",
   },
 ];

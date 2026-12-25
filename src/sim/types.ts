@@ -107,6 +107,10 @@ export type DirectiveId =
   | "public-address"
   | "address-city-major"
   | "deploy-guard"
+  | "federalize-the-guard"
+  | "contract-the-line"
+  | "renew-the-contract"
+  | "lmb-runs-the-block"
   | "order-mandatory-vax"
   | "hold-the-cordon"
   | "guard-the-cordon"
@@ -140,6 +144,7 @@ export type DirectiveId =
   | "seal-the-building"
   | "test-the-block"
   | "guard-the-block"
+  | "sign-the-compact"
   | "open-hotel-wards"
   | "fund-the-clinics"
   | "shelter-the-unsheltered"
@@ -221,6 +226,13 @@ export interface RunConfig {
    */
   cashRouteMultiplier?: number;
   adherenceDecay?: boolean;
+  /**
+   * Where a vaccine's efficacy is credited. "susceptibility" (default)
+   * removes vaccine kinds from the bundle and protects individuals instead;
+   * "contact" scales their contact modifier inside the bundle cap, kept for
+   * comparison. Not part of a share code.
+   */
+  vaccineChannel?: "contact" | "susceptibility";
   story?: StoryId;
   script?: ScriptedBeat[];
 }

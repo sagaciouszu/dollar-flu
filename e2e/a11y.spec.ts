@@ -16,7 +16,7 @@ async function violationsOf(page: import("@playwright/test").Page): Promise<stri
       }
     ).axe.run(document);
     return results.violations.map(
-      (violation) => violation.id + " [" + violation.impact + "] x" + violation.nodes.length,
+      (violation) => `${violation.id} [${violation.impact}] x${violation.nodes.length}`,
     );
   });
 }
@@ -51,6 +51,15 @@ test("the open file and the archive have no serious axe violations", async ({ pa
   await page.getByRole("menuitem", { name: "Archive" }).click();
   const archiveFound = (await violationsOf(page)).filter((line) => !line.includes("[minor]"));
   expect(archiveFound).toEqual([]);
+});
+
+test("the design lab has no serious axe violations", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/?proto");
+  // The route is lazy: wait for its heading before auditing.
+  await expect(page.getByRole("heading", { name: "Design concept review" })).toBeVisible();
+  const found = (await violationsOf(page)).filter((line) => !line.includes("[minor]"));
+  expect(found).toEqual([]);
 });
 
 test("the settings dialog has no serious axe violations", async ({ page }) => {

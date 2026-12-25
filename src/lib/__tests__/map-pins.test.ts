@@ -5,7 +5,7 @@ const record = (id: string, patch?: EventRecord["patch"]): EventRecord => ({
   id,
   day: 2,
   level: 2,
-  title: "T " + id,
+  title: `T ${id}`,
   body: "",
   severity: "info",
   patch,

@@ -4,6 +4,7 @@ import {
   adherence,
   BUNDLE_REDUCTION_CAP,
   combinedModifier,
+  vaccineProtection,
 } from "@/sim/interventions";
 import { MEASURES } from "@/sim/model/measures";
 import { PRESETS } from "@/sim/presets";
@@ -41,6 +42,31 @@ it("adherence decays for distancing measures but holds for masks", () => {
   // ~54-day half-life: after 4 weeks ~70% of the effect remains above the floor.
   expect(month).toBeGreaterThan(0.6);
   expect(adherence(120, "masking")).toBeCloseTo(0.88, 12);
+});
+
+it("ramps a mask mandate up instead of decaying it", () => {
+  // Mask wearing rose while distancing fell (05-civic-response 3.1): the
+  // mandate starts imperfect and reaches full adherence in a month, then
+  // holds. The trust curve is the calibrated default (0.88).
+  expect(adherence(1, "masking")).toBeLessThan(adherence(30, "masking"));
+  expect(adherence(30, "masking")).toBeCloseTo(0.88, 12);
+});
+
+it("credits a vaccine to protection, not contacts, in the susceptibility channel", () => {
+  const base = {
+    ...PRESETS.canon,
+    adherenceDecay: false,
+    params: { ...PRESETS.canon.params, vaccineEfficacy: 0.45 },
+    interventions: [{ kind: "massVax" as const, startDay: 0, strength: 1 }],
+  };
+  // Contact channel (now opt-in): the vaccine cuts contacts, as it used to.
+  const contact = { ...base, vaccineChannel: "contact" as const };
+  expect(combinedModifier(contact, 10)).toBeCloseTo(1 - 0.35 * 0.45, 6);
+  expect(vaccineProtection(contact, 10)).toBe(0);
+  // The default susceptibility channel: the same campaign protects people
+  // instead, and the protection is NOT inside the bundle cap.
+  expect(combinedModifier(base, 10)).toBe(1);
+  expect(vaccineProtection(base, 10)).toBeCloseTo(0.35 * 0.45, 6);
 });
 
 it("trust scales adherence", () => {

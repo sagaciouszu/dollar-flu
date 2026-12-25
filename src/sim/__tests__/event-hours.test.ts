@@ -52,9 +52,9 @@ describe("event hours", () => {
     const second = new OutbreakEngine(tree, PRESETS.canon);
     second.runTo(40);
     const hours = new Map<string, number>();
-    for (const event of first.events()) hours.set(event.id + "@" + event.day, hourOf(event));
+    for (const event of first.events()) hours.set(`${event.id}@${event.day}`, hourOf(event));
     for (const event of second.events()) {
-      const key = event.id + "@" + event.day;
+      const key = `${event.id}@${event.day}`;
       if (hours.has(key)) expect(hourOf(event), key).toBe(hours.get(key));
     }
     expect(first.events().length).toBeGreaterThan(0);

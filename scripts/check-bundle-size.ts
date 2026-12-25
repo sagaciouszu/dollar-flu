@@ -15,7 +15,7 @@ if (!main) {
   console.error("no main chunk in dist/assets: run bun run build first");
   process.exit(1);
 }
-const path = "dist/assets/" + main;
+const path = `dist/assets/${main}`;
 const rawKb = statSync(path).size / 1024;
 const gzipKb = gzipSync(readFileSync(path)).length / 1024;
 const report = `main chunk ${main}: ${rawKb.toFixed(1)} kB raw (${gzipKb.toFixed(1)} kB gzip), budget ${RAW_BUDGET_KB} / ${GZIP_BUDGET_KB}`;
@@ -23,4 +23,4 @@ if (rawKb > RAW_BUDGET_KB || gzipKb > GZIP_BUDGET_KB) {
   console.error(`${report} - over budget`);
   process.exit(1);
 }
-console.log(report + " - within budget");
+console.log(`${report} - within budget`);

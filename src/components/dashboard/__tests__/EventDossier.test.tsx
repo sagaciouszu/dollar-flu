@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, vi } from "vitest";
 import { DossierBody, EventHero } from "@/components/dashboard/EventDossier";
+import { EMPTY_THREADS } from "@/lib/threads";
 import { PRESETS } from "@/sim/presets";
 import type { EventRecord } from "@/sim/types";
 import { resolutionOf, useSandbox } from "@/store/sandbox";
@@ -36,6 +37,53 @@ it("closes the dossier after an order is issued and keeps the record", () => {
   fireEvent.click(screen.getByRole("button", { name: /issue · stand up emergency beds/i }));
   expect(useSandbox.getState().dossierEvent).toBeNull();
   expect(useSandbox.getState().resolutions).toHaveLength(1);
+});
+
+it("keeps a memo return off the list once its gate has closed", () => {
+  useSandbox.setState({
+    events: [event],
+    dossierEvent: "e1",
+    focusedEvent: "e1",
+    day: 1,
+    resolutions: [
+      {
+        kind: "order",
+        key: "o1",
+        directiveId: "surge-beds",
+        day: 1,
+        level: 2,
+        label: "Surge the wards",
+        eventId: "e1",
+      },
+    ],
+    threads: {
+      ...EMPTY_THREADS,
+      scheduled: [
+        {
+          id: "open",
+          dueDay: 9,
+          flagId: "masks-mandated",
+          title: "Open return",
+          body: "",
+          severity: "info",
+          level: 2,
+        },
+        {
+          id: "closed",
+          dueDay: 9,
+          flagId: "masks-mandated",
+          title: "LEAK CANARY RETURN",
+          body: "",
+          severity: "info",
+          level: 2,
+          requiresFlag: "not-in-force",
+        },
+      ],
+    },
+  });
+  render(<EventHero event={event} />);
+  expect(screen.getByText(/SCHEDULED RETURN · 1/)).toBeInTheDocument();
+  expect(screen.queryByText(/LEAK CANARY RETURN/)).toBeNull();
 });
 
 it("shows the exact Rt move for a contact order and none for a capacity order", () => {

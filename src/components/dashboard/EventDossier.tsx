@@ -16,6 +16,7 @@ import { eventKey } from "@/lib/event-key";
 import { levelForRegion } from "@/lib/regions";
 import { type ResourceConcept, ResourceGlyph, statConcept } from "@/lib/resource-glyphs";
 import { shiftTime } from "@/lib/shift";
+import { activeFlags, isReturnPrecluded } from "@/lib/threads";
 import { archiveById } from "@/sim/model/archive";
 import { hourOf } from "@/sim/time";
 import type { EventRecord } from "@/sim/types";
@@ -485,10 +486,14 @@ export function EventHero({
  */
 export function DecisionBank({ event }: { event: EventRecord }) {
   const resolutions = useSandbox((s) => s.resolutions);
-  const scheduled = useSandbox((s) => s.threads.scheduled);
+  const threads = useSandbox((s) => s.threads);
   const day = useSandbox((s) => s.day);
   const resolution = resolutions.find((entry) => entry.eventId === event.id);
-  const returns = scheduled.filter((entry) => entry.dueDay >= day).slice(0, 4);
+  const active = new Set(activeFlags(threads, day).map((entry) => entry.id));
+  // A return whose gate is closed is not ahead: the memo lists no day for it.
+  const returns = threads.scheduled
+    .filter((entry) => entry.dueDay >= day && !isReturnPrecluded(entry, active))
+    .slice(0, 4);
   return (
     <div data-decisions className="flex min-w-0 flex-col">
       {resolution !== undefined && <ResolutionMemo resolution={resolution} returns={returns} />}

@@ -6,10 +6,9 @@ import { eventKey } from "@/lib/event-key";
 import { levelForRegion } from "@/lib/regions";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { activeOf } from "@/sim/aggregate";
-import { activeInterventions } from "@/sim/interventions";
 import { resolveTrust } from "@/sim/resources";
 import type { PatchId } from "@/sim/types";
-import { PATCH_TREE, useSandbox } from "@/store/sandbox";
+import { PATCH_TREE, useDarkZone, useSandbox } from "@/store/sandbox";
 
 const WIDTH = 1000;
 const HEIGHT = 754.9;
@@ -109,10 +108,9 @@ export function BoroughPlate({
   const config = useSandbox((s) => s.config);
   const resolutions = useSandbox((s) => s.resolutions);
   const threads = useSandbox((s) => s.threads);
+  const darkZone = useDarkZone();
   const [lens, setLens] = useState<LensId>("cases");
-  const [layers, setLayers] = useState<ReadonlySet<LayerId>>(
-    new Set<LayerId>(["pins", "promises", "zone"]),
-  );
+  const [layers, setLayers] = useState<ReadonlySet<LayerId>>(new Set<LayerId>(["pins", "zone"]));
   const toggleLayer = (layer: LayerId) =>
     setLayers((current) => {
       const next = new Set(current);
@@ -132,6 +130,7 @@ export function BoroughPlate({
           code,
           d: path(feature) ?? "",
           centroid: path.centroid(feature) as [number, number],
+          bounds: path.bounds(feature) as [[number, number], [number, number]],
         };
       }),
     [features, path],
@@ -140,7 +139,6 @@ export function BoroughPlate({
   for (const code of CODES) {
     active[code] = Math.round(activeOf(engine.aggregate(`US-NY-NYC-${code}`)));
   }
-  // A decision file per borough: open events carrying orders, not yet signed.
   const handled = new Set(resolutions.map((entry) => entry.eventId));
   const orders: Record<string, number> = {};
   for (const code of CODES) orders[code] = 0;
@@ -150,8 +148,6 @@ export function BoroughPlate({
     if ((event.actions?.length ?? 0) === 0 || handled.has(event.id)) continue;
     orders[code] += 1;
   }
-  // Trust is one reservoir for the whole city: there is no per-borough value,
-  // so the trust lens shows the city's number on every borough, unramped.
   const trust = Math.round(resolveTrust(config, "contact") * 100);
   const values: Record<string, number> =
     lens === "cases"
@@ -169,7 +165,6 @@ export function BoroughPlate({
   };
   const worst = CODES.reduce((a, b) => ((values[b] ?? 0) > (values[a] ?? 0) ? b : a), CODES[0]);
   const dot = flat || max === 0 ? undefined : shapes.find((shape) => shape.code === worst);
-  const zoneDeclared = activeInterventions(config, day).some((entry) => entry.kind === "darkZone");
   const zoneShape = shapes.find((shape) => shape.code === "MN");
   const promises = new Map<PatchId, number>();
   for (const entry of threads.scheduled) {
@@ -189,10 +184,12 @@ export function BoroughPlate({
               selectPatch(patchId);
               setLevel(levelForRegion(patchId));
             };
+            const pinKey = pinKeys?.get(patchId);
+            const pinned = pinKey ? events.find((entry) => eventKey(entry) === pinKey) : undefined;
             const name = `${BORO_NAME[shape.code]} patch, ${word.toLowerCase()} ${formatLens(
               lens,
               values[shape.code] ?? 0,
-            )}`;
+            )}${pinKey ? `, opens ${pinned?.title ?? "newest filed event"}` : ""}`;
             return (
               // biome-ignore lint/a11y/useSemanticElements: an SVG borough path cannot be a button
               <path
@@ -313,14 +310,44 @@ export function BoroughPlate({
                 </g>
               );
             })}
-          {layers.has("zone") && zoneDeclared && zoneShape && (
+          {layers.has("zone") && darkZone && zoneShape && (
             // biome-ignore lint/a11y/noInteractiveElementToNoninteractiveRole: an SVG group is not a widget; role="img" names the cordon mark
-            <g role="img" data-mark="zone" aria-label="Dark Zone cordon, Manhattan">
+            <g
+              role="img"
+              data-mark="zone"
+              aria-label={`Dark Zone cordon, Manhattan. Gate ${darkZone.gateWord}.`}
+            >
               <path className="q-zone" d={zoneShape.d} />
+              {[zoneShape.bounds[0][1], zoneShape.bounds[1][1]].map((y) => (
+                <rect
+                  key={y}
+                  className="q-zone-gate"
+                  x={(zoneShape.bounds[0][0] + zoneShape.bounds[1][0]) / 2 - 8}
+                  y={y - 3}
+                  width={16}
+                  height={6}
+                />
+              ))}
             </g>
           )}
         </svg>
       </section>
+      {layers.has("zone") && darkZone && (
+        <dl className="q-zone-books" aria-label="Dark Zone books">
+          <div>
+            <dt>CONTAMINATION</dt>
+            <dd>{darkZone.contamination}</dd>
+          </div>
+          <div>
+            <dt>SUPPLIES</dt>
+            <dd>{darkZone.supplies.toFixed(1)}</dd>
+          </div>
+          <div>
+            <dt>GATE</dt>
+            <dd>{darkZone.gateWord}</dd>
+          </div>
+        </dl>
+      )}
       <fieldset className="q-lens-row">
         <legend className="q-lens-word">LENS</legend>
         {LENS_IDS.map((id) => (
@@ -396,21 +423,22 @@ export function BoroughPlate({
               type="button"
               className="q-boro-key"
               aria-pressed={selected === patchId}
-              aria-label={`${BORO_NAME[code]} scope, ${active[code]} active`}
+              aria-label={`${BORO_NAME[code]} scope, ${word.toLowerCase()} ${formatLens(lens, values[code] ?? 0)}`}
               onClick={() => {
                 selectPatch(patchId);
                 setLevel(levelForRegion(patchId));
               }}
             >
-              {code} <b>{active[code]}</b>
+              {code} <b>{formatLens(lens, values[code] ?? 0)}</b>
             </button>
           );
         })}
       </fieldset>
       <p className="sr-only">
-        {PATCH_TREE.nodes.get(`US-NY-NYC-${worst}`)?.name ?? worst} carries the highest{" "}
-        {word.toLowerCase()} reading this hour. Borough codes run Manhattan, Brooklyn, Queens,
-        Bronx, Staten Island.
+        {flat
+          ? "Trust is one city-wide reservoir; every borough reads the same."
+          : `${PATCH_TREE.nodes.get(`US-NY-NYC-${worst}`)?.name ?? worst} carries the most ${word.toLowerCase()} this hour.`}{" "}
+        Borough codes run Manhattan, Brooklyn, Queens, Bronx, Staten Island.
       </p>
     </>
   );

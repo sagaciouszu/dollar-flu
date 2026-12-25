@@ -3,7 +3,7 @@ import type { StatusKind } from "@/lib/status";
 import { unrestOf } from "@/lib/unrest";
 import { surgedCapacityPer100k, surgeOf } from "@/sim/capacity";
 import type { History } from "@/sim/history";
-import { activeKinds } from "@/sim/interventions";
+import { activeModifiers, combinedModifier, vaccineProtection } from "@/sim/interventions";
 import { resolveTrust } from "@/sim/resources";
 import type { RunConfig } from "@/sim/types";
 
@@ -114,13 +114,19 @@ export function goalsFromHistory({
     capacityPer100k === config.params.capacityPer100k
       ? config.params
       : { ...config.params, capacityPer100k };
-  const current = kpis(snapshot, "WORLD", params);
+  const current = kpis(
+    snapshot,
+    "WORLD",
+    params,
+    combinedModifier(config, day),
+    vaccineProtection(config, day),
+  );
   const activeShare = current.active / Math.max(1, current.population);
   const unrest = unrestOf({
     strain: config.strain ?? 0,
     trustGovernment: resolveTrust(config, "contact"),
     activeShare,
-    militarized: activeKinds(config, day).includes("guardDeployment"),
+    guardStrength: activeModifiers(config, day).guardDeployment ?? 0,
   });
   return runGoals({
     hospitalLoad: current.capacity > 0 ? current.hospitalized / current.capacity : 0,

@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it } from "vitest";
 import { FileSheet } from "@/components/period/FileSheet";
+import { EMPTY_THREADS } from "@/lib/threads";
 import { PRESETS } from "@/sim/presets";
 import { useSandbox } from "@/store/sandbox";
 import { useWatch } from "@/store/watch";
@@ -9,6 +10,83 @@ import { useWatch } from "@/store/watch";
 beforeEach(() => {
   useSandbox.getState().start(PRESETS.canon);
   useWatch.getState().closeReturn();
+});
+
+it("counts precluded returns on the receipt without naming them", () => {
+  useSandbox.setState({
+    day: 5,
+    dossierEvent: null,
+    resolutions: [
+      {
+        kind: "order",
+        key: "o1",
+        directiveId: "mask-up",
+        day: 5,
+        level: 2,
+        label: "Masks mandated",
+        eventId: "e1",
+      },
+    ],
+    threads: {
+      ...EMPTY_THREADS,
+      scheduled: [
+        {
+          id: "own",
+          dueDay: 15,
+          flagId: "masks-mandated",
+          title: "The mask order lapses",
+          body: "",
+          severity: "info",
+          level: 2,
+        },
+        {
+          id: "closed",
+          dueDay: 9,
+          flagId: "cases-isolated",
+          title: "LEAK CANARY RETURN",
+          body: "",
+          severity: "info",
+          level: 2,
+          excludesFlag: "masks-mandated",
+        },
+      ],
+    },
+  });
+  render(<FileSheet />);
+  expect(screen.getByText("PRECLUDES")).toBeInTheDocument();
+  expect(screen.getByText("1 SCHEDULED RETURN")).toBeInTheDocument();
+  expect(screen.queryByText(/LEAK CANARY RETURN/)).toBeNull();
+});
+
+it("opens the order ladder as a bottom sheet on a phone, keeping the issue bar (desktop)", async () => {
+  const original = window.matchMedia;
+  window.matchMedia = ((query: string) =>
+    ({
+      matches: query === "(max-width: 480px), (pointer: coarse) and (max-height: 500px)",
+      media: query,
+      onchange: null,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      dispatchEvent: () => false,
+    }) as unknown as MediaQueryList) as typeof window.matchMedia;
+  try {
+    useSandbox.getState().advanceDays(3);
+    const first = useSandbox.getState().events.find((event) => (event.actions?.length ?? 0) > 0);
+    expect(first).toBeDefined();
+    useSandbox.getState().openDossier(first?.repeatKey ?? first?.id ?? "");
+    render(<FileSheet />);
+    // The ladder waits in the sheet; the issue control stays pinned.
+    expect(screen.queryByTestId("order-card")).toBeNull();
+    expect(screen.getByTestId("issue-bar")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /orders.*options/i }));
+    expect(screen.getByTestId("order-card")).toBeInTheDocument();
+    // While the sheet is open its own issue bar is the only one.
+    expect(screen.getAllByTestId("issue-bar")).toHaveLength(1);
+  } finally {
+    window.matchMedia = original;
+  }
 });
 
 it("offers no 'set the map' link: the map rail is the control", () => {
@@ -37,7 +115,8 @@ it("reads as a readout: severity word, field rows, end mark", () => {
   expect(first).toBeDefined();
   useSandbox.getState().openDossier(first?.repeatKey ?? first?.id ?? "");
   const { container } = render(<FileSheet />);
-  expect(screen.getByText(/Information|Priority|Critical/)).toBeInTheDocument();
+  // One severity language with the feed since batch 11.
+  expect(screen.getByText(/INFO|WARNING|DANGER/)).toBeInTheDocument();
   expect(container.querySelectorAll(".op-sh-fields dt").length).toBeGreaterThan(0);
   expect(screen.getByText("END OF FILE")).toBeInTheDocument();
   // The end mark closes the file: it prints after the orders annex, not before.

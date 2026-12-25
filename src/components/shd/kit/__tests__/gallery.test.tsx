@@ -1,7 +1,8 @@
 /// <reference types="node" />
 import { readFile } from "node:fs/promises";
 import { render, screen } from "@testing-library/react";
-import { isKitRoute, KitGallery } from "@/components/shd/kit";
+import { KitGallery } from "@/components/shd/kit/KitGallery";
+import { isKitRoute } from "@/lib/routes";
 
 it("detects the kit route", () => {
   expect(isKitRoute("?kit")).toBe(true);

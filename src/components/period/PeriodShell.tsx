@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { ArrivalAnnouncer } from "./ArrivalAnnouncer";
+import { DeskSlip } from "./DeskSlip";
 
 export interface PeriodShellProps {
   /** The mast: identity, the year instrument, the advance control. */
@@ -22,12 +24,14 @@ export interface PeriodShellProps {
 export function PeriodShell({ bar, field, lines, wire, file, keys }: PeriodShellProps) {
   return (
     <div className="op-app q-desk">
+      <ArrivalAnnouncer />
       {bar}
       <main id="main" className="q-doc">
         {field}
         {lines}
         <div className="q-wire-slot">{wire}</div>
         <aside id="file" className="q-file" tabIndex={-1} aria-label="Desk dock">
+          <DeskSlip />
           {file}
         </aside>
       </main>

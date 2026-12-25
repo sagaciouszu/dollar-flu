@@ -199,7 +199,10 @@ it("names the promise, door and record on a returned echo and strikes what it pr
   expect(within(slips).getByText(/Ward relief ordered · permanent/)).toBeInTheDocument();
   const struck = slips.querySelector('[data-slip="PRECLUDED"]');
   expect(struck).toHaveAttribute("data-struck", "true");
-  expect(struck).toHaveTextContent(/Queens surge/);
+  // A return that never arrived keeps its title sealed, even struck.
+  expect(struck).not.toHaveTextContent(/Queens surge/);
+  expect(struck).toHaveTextContent(/never arrived/);
+  expect(screen.getByTestId("file-record").textContent).not.toContain("Queens surge");
 });
 
 it("offers the deliberate no-order as the last option, not a footnote", async () => {
@@ -279,6 +282,29 @@ it("follows the selected order with a press or hold issue bar inside the file", 
   expect(holdBar).toHaveAttribute("data-mode", "hold");
   expect(document.querySelector('[data-hold-id="order-lockdown"]')).not.toBeNull();
   expect(within(holdBar).getByText(/hold to issue · order the hard lockdown/i)).toBeInTheDocument();
+});
+
+it("disables an extraction the Dark Zone cannot pay for", () => {
+  const extract = nowEvent({
+    id: "extract",
+    actions: ["pull-people-out"],
+    title: "The gate list",
+    body: "A list of names waits at the gate.",
+  });
+  reset({
+    events: [extract],
+    dossierEvent: "extract",
+    focusedEvent: "extract",
+    day: 0,
+    held: true,
+  });
+  // Declare the cordon: the zone stands with nothing in its stores, and the
+  // issue path would refuse the extraction, so the bar must say so first.
+  useSandbox.getState().issueDirective("declare-dark-zone", { eventId: "zone", level: 2 });
+  render(<EventHero event={extract} />);
+  const bar = screen.getByTestId("issue-bar");
+  expect(within(bar).getByRole("button", { name: /issue · pull the named out/i })).toBeDisabled();
+  expect(bar.textContent).toMatch(/no dark zone supplies/i);
 });
 
 it("names the horizon at the end of the record", () => {
@@ -374,4 +400,15 @@ it("marks the live entry in the file record and makes every line a link", () => 
   for (const line of lines) expect(line.tagName).toBe("BUTTON");
   expect(within(record).getByText("NOW")).toBeInTheDocument();
   expect(within(record).getByRole("button", { name: /return to live/i })).toBeInTheDocument();
+});
+
+it("prices a standing order's strain over its first 30 days, not just at the stamp", () => {
+  // deploy-guard (JTF): severity R1/E1/L1/C0.2 -> strain/day = 0.2 * 2 * 1.2 = 0.48,
+  // less the 0.25 daily decay = 0.23 net; the immediate delta is 3, so
+  // 3 + 30 * 0.23 = 9.9 -> "30D ≈ 10".
+  const guard = nowEvent({ id: "guard-check", actions: ["deploy-guard"] });
+  reset({ events: [guard], dossierEvent: "guard-check", focusedEvent: "guard-check", day: 3 });
+  render(<EventHero event={guard} />);
+  const telegraph = screen.getByTestId("telegraph");
+  expect(telegraph.textContent).toContain("30D ≈ 10");
 });

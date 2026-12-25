@@ -37,8 +37,7 @@ it("shows the whole wall on the first read", () => {
   for (const name of [
     /your post/i,
     /the work/i,
-    /the three pressures/i,
-    /the money/i,
+    /the four pressures/i,
     /your objectives/i,
     /the clock/i,
     /the shift ends/i,

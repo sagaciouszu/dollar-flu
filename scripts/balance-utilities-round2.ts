@@ -74,7 +74,7 @@ const rungIndex = (rung: UtilityRung): number => RUNGS.indexOf(rung);
 const atLeast = (rung: UtilityRung, target: UtilityRung): boolean =>
   rungIndex(rung) >= rungIndex(target);
 const mean = (values: number[]): number => values.reduce((a, v) => a + v, 0) / values.length;
-const pct = (value: number): string => (value * 100).toFixed(1) + "%";
+const pct = (value: number): string => `${(value * 100).toFixed(1)}%`;
 
 function firstDay(runResult: Run, id: UtilitySystemId, target: UtilityRung): number | undefined {
   const index = runResult.days.findIndex((sample) => atLeast(sample.rung[id], target));
@@ -106,23 +106,23 @@ const policies: { name: string; kind?: InterventionKind }[] = [
 
 const runs = new Map<string, Run>();
 for (const seed of SEEDS) {
-  for (const policy of policies) runs.set(policy.name + ":" + seed, run(seed, policy.kind));
+  for (const policy of policies) runs.set(`${policy.name}:${seed}`, run(seed, policy.kind));
 }
 
-console.log("## Passive ladder (mean over seeds " + SEEDS.join(", ") + ")");
+console.log(`## Passive ladder (mean over seeds ${SEEDS.join(", ")})`);
 console.log(
   "| system | strained | failing | down | days nominal | days strained | days failing | days down | longest down | integrity d180 | integrity d365 |",
 );
 console.log("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |");
 for (const id of UTILITY_SYSTEMS) {
-  const passive = SEEDS.map((seed) => runs.get("none:" + seed) as Run);
+  const passive = SEEDS.map((seed) => runs.get(`none:${seed}`) as Run);
   const first = (target: UtilityRung): string => {
     const days = passive
       .map((entry) => firstDay(entry, id, target))
       .filter((day): day is number => day !== undefined);
     return days.length === 0
       ? "never"
-      : String(Math.round(mean(days))) + " (" + days.length + "/" + SEEDS.length + ")";
+      : `${String(Math.round(mean(days)))} (${days.length}/${SEEDS.length})`;
   };
   const daysFor = (rung: UtilityRung): string =>
     mean(passive.map((entry) => daysIn(entry, id, rung))).toFixed(0);
@@ -162,8 +162,8 @@ console.log(
 console.log("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |");
 for (const policy of policies.slice(1)) {
   const pairs = SEEDS.map((seed) => ({
-    passive: runs.get("none:" + seed) as Run,
-    ordered: runs.get(policy.name + ":" + seed) as Run,
+    passive: runs.get(`none:${seed}`) as Run,
+    ordered: runs.get(`${policy.name}:${seed}`) as Run,
   }));
   let peak = 0;
   let peakDay = 0;
@@ -246,8 +246,8 @@ console.log(
 console.log("| --- | --- | --- | --- | --- | --- | --- |");
 for (const policy of policies.slice(1)) {
   const pairs = SEEDS.map((seed) => ({
-    passive: runs.get("none:" + seed) as Run,
-    ordered: runs.get(policy.name + ":" + seed) as Run,
+    passive: runs.get(`none:${seed}`) as Run,
+    ordered: runs.get(`${policy.name}:${seed}`) as Run,
   }));
   const length = ORDER_DURATION[policy.name];
   const start = ORDER_DAY;
@@ -305,7 +305,7 @@ for (const policy of policies) {
       " | " +
       UTILITY_SYSTEMS.map((id) =>
         mean(
-          SEEDS.map((seed) => daysIn(runs.get(policy.name + ":" + seed) as Run, id, "down")),
+          SEEDS.map((seed) => daysIn(runs.get(`${policy.name}:${seed}`) as Run, id, "down")),
         ).toFixed(0),
       ).join(" | ") +
       " |",
@@ -322,8 +322,8 @@ const eventIds = [
   "plumbing-crisis",
   "grid-restored",
 ];
-console.log("| policy | " + eventIds.join(" | ") + " |");
-console.log("| --- |" + eventIds.map(() => " --- |").join(""));
+console.log(`| policy | ${eventIds.join(" | ")} |`);
+console.log(`| --- |${eventIds.map(() => " --- |").join("")}`);
 for (const policy of policies) {
   console.log(
     "| " +
@@ -333,7 +333,7 @@ for (const policy of policies) {
         .map((id) =>
           String(
             SEEDS.reduce(
-              (sum, seed) => sum + ((runs.get(policy.name + ":" + seed) as Run).events[id] ?? 0),
+              (sum, seed) => sum + ((runs.get(`${policy.name}:${seed}`) as Run).events[id] ?? 0),
               0,
             ),
           ),

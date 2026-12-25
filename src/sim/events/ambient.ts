@@ -56,7 +56,7 @@ const AMBIENT_LEGACY_EVENTS: EventDef[] = [
       { label: "Strain", value: String(Math.round(ctx.strain ?? 0)) },
       {
         label: "Government",
-        value: Math.round((ctx.trustGovernment ?? DEFAULT_TRUST) * 100) + "%",
+        value: `${Math.round((ctx.trustGovernment ?? DEFAULT_TRUST) * 100)}%`,
       },
     ],
   },
@@ -79,7 +79,7 @@ const AMBIENT_LEGACY_EVENTS: EventDef[] = [
     when: (ctx) =>
       governmentTrustOf(ctx) < 0.25 || ((ctx.strain ?? 0) >= 40 && governmentTrustOf(ctx) < 0.35),
     stats: (ctx) => [
-      { label: "Government", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
+      { label: "Government", value: `${Math.round(governmentTrustOf(ctx) * 100)}%` },
       { label: "Strain", value: String(Math.round(ctx.strain ?? 0)) },
     ],
     lore: "An address buys you nothing but the outbreak. A concession costs the outbreak and buys a quiet week. A curfew buys order and spends the trust the next order will need.",
@@ -107,7 +107,7 @@ const AMBIENT_LEGACY_EVENTS: EventDef[] = [
     when: (ctx) => governmentTrustOf(ctx) < 0.22,
     effects: { trustGovernment: -0.03 },
     stats: (ctx) => [
-      { label: "Government", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
+      { label: "Government", value: `${Math.round(governmentTrustOf(ctx) * 100)}%` },
       { label: "Strain", value: String(Math.round(ctx.strain ?? 0)) },
     ],
     lore: "A curfew buys the streets back and spends trust. A guarantee or a concession restores trust and lets the outbreak run. Decide what you can lose before the crowd decides for you.",
@@ -134,7 +134,7 @@ const AMBIENT_LEGACY_EVENTS: EventDef[] = [
     when: (ctx) => measurePresent(ctx, "guardDeployment"),
     effects: { trustGovernment: -0.04 },
     stats: (ctx) => [
-      { label: "Government", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
+      { label: "Government", value: `${Math.round(governmentTrustOf(ctx) * 100)}%` },
     ],
     lore: "The guard does not leave when the streets go quiet, because the quiet is why it stays. Every checkpoint reminds the block who ordered it. That trust does not come back.",
     actions: ["address-city-major"],
@@ -173,7 +173,7 @@ const AMBIENT_LEGACY_EVENTS: EventDef[] = [
     effects: { trustGovernment: -0.03 },
     stats: (ctx) => [
       { label: "Strain", value: String(Math.round(ctx.strain ?? 0)) },
-      { label: "Government", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
+      { label: "Government", value: `${Math.round(governmentTrustOf(ctx) * 100)}%` },
     ],
   },
   {
@@ -199,8 +199,8 @@ const AMBIENT_LEGACY_EVENTS: EventDef[] = [
       measure: { kind: "massVax", strength: 0, days: 21 },
     },
     stats: (ctx) => [
-      { label: "Public health", value: Math.round(publicHealthTrustOf(ctx) * 100) + "%" },
-      { label: "Government", value: Math.round(governmentTrustOf(ctx) * 100) + "%" },
+      { label: "Public health", value: `${Math.round(publicHealthTrustOf(ctx) * 100)}%` },
+      { label: "Government", value: `${Math.round(governmentTrustOf(ctx) * 100)}%` },
     ],
   },
   {
@@ -225,7 +225,7 @@ const AMBIENT_LEGACY_EVENTS: EventDef[] = [
     when: () => true,
     effects: { trustPublicHealth: -0.04 },
     stats: (ctx) => [
-      { label: "Public health", value: Math.round(publicHealthTrustOf(ctx) * 100) + "%" },
+      { label: "Public health", value: `${Math.round(publicHealthTrustOf(ctx) * 100)}%` },
     ],
   },
   {
