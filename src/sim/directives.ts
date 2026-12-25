@@ -233,7 +233,7 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     id: "send-supplies",
     label: "Send supplies in",
     description:
-      "Water, insulin and batteries cross the line under JTF escort, and trust rises a little with them. The strain of feeding a sealed population does not leave with the trucks. Every crate delivered is a promise to deliver the next one.",
+      "Water, insulin and batteries are pushed through the checkpoint under JTF escort and the trucks turn back at the line. Trust rises a little with them; no one stays to help. The strain of feeding a sealed population does not leave with the trucks. Every crate delivered is a promise to deliver the next one.",
     scope: "agency",
     intervention: { kind: "reassurance", strength: 1, days: 1 },
     trustDelta: 0.02,
@@ -255,12 +255,12 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     id: "tighten-the-seal",
     label: "Post the landing curfew",
     description:
-      "A curfew and a Guard presence on the landings suppress unrest while they hold, and trust falls the moment the order posts. The seal is tighter and the tenant is angrier. The same stairs are there tomorrow.",
+      "A curfew at the checkpoints, and the seal drawn tighter, suppress unrest while they hold, and trust falls the moment the order posts. No crews go in; the work is done at the line. The seal is tighter and the tenant is angrier. The same streets are there tomorrow.",
     scope: "agency",
     intervention: { kind: "curfew", strength: 0.5 },
     trustDelta: -0.07,
     strainDelta: 8,
-    darkZone: { crews: true, gate: "sealed" },
+    darkZone: { gate: "sealed" },
   },
   "look-away": {
     id: "look-away",
@@ -271,7 +271,6 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
     intervention: { kind: "reassurance", strength: 1, days: 1 },
     trustDelta: -0.08,
     strainDelta: 10,
-    darkZone: { gate: "open" },
   },
   "public-address": {
     id: "public-address",

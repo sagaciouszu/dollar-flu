@@ -19,22 +19,26 @@ it("contamination rises with active cases inside and falls with supplies", () =>
   expect(state.contamination).toBeLessThan(2);
 });
 
-it("an extraction needs a supply and a hold changes nothing", () => {
+it("an extraction is rare: it needs three supplies, and a hold changes nothing", () => {
   let state = initialDarkZone();
   const refused = advanceDarkZone(state, { ...quiet, extract: true });
   expect(refused.supplies).toBe(0);
   expect(refused.contamination).toBeGreaterThanOrEqual(state.contamination);
   state = advanceDarkZone(state, { ...quiet, sendSupplies: true });
+  expect(state.supplies).toBeCloseTo(1, 6);
+  // One banked supply is still far too poor for the armoured run.
+  const tooPoor = advanceDarkZone(state, { ...quiet, extract: true });
+  expect(tooPoor.supplies).toBeCloseTo(state.supplies, 6);
   const held = advanceDarkZone(state, { ...quiet, hold: true });
   expect(held.contamination).toBeGreaterThanOrEqual(state.contamination);
+  state = advanceDarkZone(state, { ...quiet, sendSupplies: true });
+  state = advanceDarkZone(state, { ...quiet, sendSupplies: true });
+  expect(state.supplies).toBeCloseTo(3, 6);
   const pulled = advanceDarkZone(state, { ...quiet, extract: true });
-  expect(pulled.supplies).toBeLessThan(state.supplies);
+  expect(pulled.supplies).toBe(0);
 });
 
-it("the gate is a one-way trade: open leaks travel, sealed does not", () => {
-  expect(
-    darkZoneReading(advanceDarkZone(initialDarkZone(), { ...quiet, gate: "open" })).travelLeak,
-  ).toBe(0.25);
+it("the gate never opens for passage: supply leaks a little, sealed does not", () => {
   expect(
     darkZoneReading(advanceDarkZone(initialDarkZone(), { ...quiet, gate: "supply" })).travelLeak,
   ).toBe(0.05);

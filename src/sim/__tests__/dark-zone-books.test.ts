@@ -101,11 +101,11 @@ it("loses the zone when the pressure inside fills the books", () => {
 
 it("keeps the gate where the last order set it", () => {
   const engine = engineWith(true);
-  engine.orderDarkZone({ gate: "open" });
+  engine.orderDarkZone({ gate: "supply" });
   engine.step();
-  expect(engine.darkZone()?.travelLeak).toBe(DARK_ZONE.leak.open);
+  expect(engine.darkZone()?.travelLeak).toBe(DARK_ZONE.leak.supply);
   engine.step();
-  expect(engine.darkZone()?.gate).toBe("open");
+  expect(engine.darkZone()?.gate).toBe("supply");
   engine.orderDarkZone({ gate: "sealed" });
   engine.step();
   expect(engine.darkZone()?.travelLeak).toBe(0);

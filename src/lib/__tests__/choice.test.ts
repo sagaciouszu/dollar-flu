@@ -44,7 +44,11 @@ it("disables an extraction the Dark Zone cannot pay for", () => {
   expect(previewDirective("pull-people-out", PRESETS.canon, books(0)).disabledReason).toMatch(
     /supplies/i,
   );
-  expect(previewDirective("pull-people-out", PRESETS.canon, books(1)).disabledReason).toBeNull();
+  // One banked supply is still too poor: an extraction spends three.
+  expect(previewDirective("pull-people-out", PRESETS.canon, books(1)).disabledReason).toMatch(
+    /supplies/i,
+  );
+  expect(previewDirective("pull-people-out", PRESETS.canon, books(3)).disabledReason).toBeNull();
   // A caller that does not know the books makes no promise either way.
   expect(previewDirective("pull-people-out", PRESETS.canon).disabledReason).toBeNull();
   // No cordon standing is the same as zero supplies for an extraction.

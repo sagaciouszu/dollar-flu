@@ -329,7 +329,7 @@ function GatePanel() {
           [
             ["Advance a day", {}],
             ["Send supplies", { sendSupplies: true }],
-            ["Crews on the grid", { crews: true }],
+            ["Set supply gate", { gate: "supply" }],
             ["Pull people out", { extract: true }],
           ] as Array<[string, OrderInput]>
         ).map(([label, input]) => (
@@ -345,9 +345,9 @@ function GatePanel() {
         <button
           type="button"
           className="min-h-6 border border-primary px-2 py-1 font-data text-xs uppercase tracking-widest text-primary"
-          onClick={() => order({ gate: state.gate === "open" ? "sealed" : "open" })}
+          onClick={() => order({ gate: state.gate === "supply" ? "sealed" : "supply" })}
         >
-          {state.gate === "open" ? "Seal the gate" : "Open the gate"}
+          {state.gate === "supply" ? "Seal the gate" : "Supply gate"}
         </button>
       </div>
     </div>
@@ -557,7 +557,7 @@ export function CodexConcepts() {
             label="CONCEPT A"
             name="The gate books"
             status="adopt"
-            wins="The zone has an interior: contamination rises with the cases inside, supplies and crews push it down, the gate trades sealing for leaking, and the zone can be lost or stabilised. Orders move real books."
+            wins="The zone has an interior: contamination rises with the cases inside, supplies push it down, the gate is sealed or supply-only and never opens for passage, and the zone can be lost or stabilised. Orders move real books."
             loses="A second failure state to watch, and the books are another readout on an already dense strip."
             verdict="Adopted and wired: the model, the orders, the strip line and the two end-state events all ship."
           >

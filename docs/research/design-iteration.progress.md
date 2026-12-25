@@ -155,7 +155,11 @@ and the wire call respectively.
 - **Dark Zone rescue: rewrite the promise (owner lore note, 25 Dec).** In the source lore the
   authority left and the zone was abandoned - Keener's rage is precisely at that abandonment -
   so no named rescue is wired or promised. `pull-people-out` is now an armoured run that pulls
-  who fits; the books still spend the supply. Builder follow-up, not a product call: model the
+  who fits; the books still spend the supply. Corrected same day (owner): the gate never opens
+  for passage (sealed or supply-only; look-away abandons the zone behind its seal), no crews
+  work inside the zone (tighten-the-seal is checkpoint work at the line), and extraction is
+  rare - three supplies, offered only at the JTF nine-seats, St Clare's and family-at-the-gate
+  beats. Builder follow-up, not a product call: model the
   verdict's Guard competence dividend from the adopted trust-recovery numbers (`src/lib/verdict.ts`).
 
 ## Observations bag (raw, cite later)

@@ -1,4 +1,4 @@
-import type { DarkZoneReading } from "@/lib/dark-zone";
+import { DARK_ZONE, type DarkZoneReading } from "@/lib/dark-zone";
 import { applyIntervention } from "@/lib/interventions";
 import { surgedCapacityPer100k } from "@/sim/capacity";
 import {
@@ -159,8 +159,8 @@ export function rtPreview(
 
 /**
  * What one order would do, priced against the books the caller already holds.
- * `books` is the Dark Zone reading when it is known: an extraction needs a
- * supply to spend, and the issue path refuses it at zero, so the preview must
+ * `books` is the Dark Zone reading when it is known: an extraction needs
+ * three supplies to spend, and the issue path refuses it below that, so the preview must
  * say so before the player commits. Undefined means the caller does not know
  * the books and the preview makes no promise about them; null means the cordon
  * does not stand, which is the same as zero supplies for an extraction.
@@ -177,10 +177,11 @@ export function previewDirective(
   const inForce = config.interventions.some(
     (entry) => entry.kind === directive.intervention.kind && entry.endDay === undefined,
   );
-  // The one order that spends the Dark Zone's supplies: refused at zero by
-  // the issue path, so it is disabled here with the reason on the bar.
+  // The one order that spends the Dark Zone's supplies: refused below the
+  // extraction cost by the issue path, so it is disabled here with the reason.
   const extraction = directive.darkZone?.extract === true;
-  const extractionUnpaid = extraction && books !== undefined && (books?.supplies ?? 0) < 1;
+  const extractionUnpaid =
+    extraction && books !== undefined && (books?.supplies ?? 0) < DARK_ZONE.extractCost;
   // The recall is the one order that changes a permanent measure: its effect
   // is the transition, and the battalion stage refuses it.
   const recall = directive.recallGuard === true;
@@ -201,7 +202,7 @@ export function previewDirective(
       permanent && inForce
         ? "STANDING ORDER IN FORCE"
         : extractionUnpaid
-          ? "NO DARK ZONE SUPPLIES"
+          ? "EXTRACTION NEEDS 3 SUPPLIES"
           : recall && guardStrength <= 0
             ? "NO GUARD STANDS"
             : battalion

@@ -72,23 +72,26 @@ it("moves the Dark Zone books when its orders are issued", () => {
   expect(supplied?.gate).toBe("supply");
   store.getState().issueDirective("look-away", { eventId: "evt-away", level: 2 });
   store.getState().stepOnce();
-  expect(store.getState().engine.darkZone()?.gate).toBe("open");
+  // Looking away abandons the zone behind its seal; it does not open the gate.
+  expect(store.getState().engine.darkZone()?.gate).toBe("supply");
 });
 
-it("spends a supply on an extraction and reseals the gate", () => {
+it("spends three supplies on an extraction and reseals the gate", () => {
   const store = createSandboxStore({ seed: () => 5 });
   store.getState().start(PRESETS.canon);
   store.getState().issueDirective("declare-dark-zone", { eventId: "evt-zone", level: 2 });
-  store.getState().issueDirective("send-supplies", { eventId: "evt-supplies", level: 2 });
-  store.getState().stepOnce();
+  for (let run = 0; run < 3; run += 1) {
+    store.getState().issueDirective("send-supplies", { eventId: `evt-supplies-${run}`, level: 2 });
+    store.getState().stepOnce();
+  }
   const supplied = store.getState().engine.darkZone()?.supplies ?? 0;
-  expect(supplied).toBeGreaterThan(0);
+  expect(supplied).toBeGreaterThanOrEqual(3);
   store.getState().issueDirective("pull-people-out", { eventId: "evt-pull", level: 2 });
   store.getState().stepOnce();
   expect(store.getState().engine.darkZone()?.supplies).toBeLessThan(supplied);
   store.getState().issueDirective("look-away", { eventId: "evt-away", level: 2 });
   store.getState().stepOnce();
-  expect(store.getState().engine.darkZone()?.gate).toBe("open");
+  expect(store.getState().engine.darkZone()?.gate).toBe("supply");
   store.getState().issueDirective("tighten-the-seal", { eventId: "evt-seal", level: 2 });
   store.getState().stepOnce();
   expect(store.getState().engine.darkZone()?.gate).toBe("sealed");

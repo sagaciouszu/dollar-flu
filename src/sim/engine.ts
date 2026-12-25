@@ -352,7 +352,6 @@ export class OutbreakEngine {
     const keep = <T>(a: T | undefined, b: T | undefined): T | undefined => a || b;
     this.darkZonePending = {
       sendSupplies: keep(pending.sendSupplies, order.sendSupplies),
-      crews: keep(pending.crews, order.crews),
       extract: keep(pending.extract, order.extract),
       hold: keep(pending.hold, order.hold),
       gate: order.gate ?? pending.gate,

@@ -96,12 +96,12 @@ export const DARK_ZONE_EVENTS: EventDef[] = [
     patch: "US-NY-NYC-MN",
     poi: "Manhattan stairwell",
     title: "The stairwells belong to someone",
-    body: "Three stairwells in the sealed block are held by armed men, twenty to thirty by the JTF's count, some with police sidearms, some with hunting rifles, one with a JTF-issue radio. They have not attacked the gate. They hold the roofs, the second-floor water and the basement pharmacy.\n\nThe desk's radio contact reports from one building. She reads the stairwells by the shoes outside a door: twelve pairs on the third floor means the men are there, none means a flat has emptied. She has not left in nine days. Her assessment is that the men are not the worst of it. The worst is that they are organised and she is the only person on her floor who still answers the door.\n\nThe Guard would hold the stairwells and put a soldier on every landing. Nine seats on the armoured run would take nine people out and leave the rest. Doing nothing lets the market in the graveyard become the government. The Guard is the only option that changes the count tomorrow. The shoes will still need counting.",
+    body: "Three stairwells in the sealed block are held by armed men, twenty to thirty by the JTF's count, some with police sidearms, some with hunting rifles, one with a JTF-issue radio. They have not attacked the gate. They hold the roofs, the second-floor water and the basement pharmacy.\n\nThe desk's radio contact reports from one building. She reads the stairwells by the shoes outside a door: twelve pairs on the third floor means the men are there, none means a flat has emptied. She has not left in nine days. Her assessment is that the men are not the worst of it. The worst is that they are organised and she is the only person on her floor who still answers the door.\n\nThe Guard would hold the stairwells and put a soldier on every landing. Doing nothing lets the market in the graveyard become the government. The Guard is the only option that changes the count tomorrow. The shoes will still need counting.",
     severity: "danger",
     requires: ["dark-zone-shortages"],
     stats: (ctx) => [{ label: "Stairwells held", value: "3" }, trustStat(ctx)],
     lore: "The shoes outside a door are a better count than the one on the desk.",
-    actions: ["tighten-the-seal", "pull-people-out", "look-away"],
+    actions: ["tighten-the-seal", "look-away"],
   },
   {
     id: "dark-zone-exchange",
@@ -188,7 +188,7 @@ export const DARK_ZONE_EVENTS: EventDef[] = [
     requires: ["dark-zone-family"],
     stats: () => [{ label: "Names carried", value: "46" }],
     lore: "He came back with a list instead of a profit. The desk decides which one gets out first.",
-    actions: ["pull-people-out", "send-supplies", "look-away"],
+    actions: ["send-supplies", "look-away"],
   },
   {
     id: "dark-zone-accounting",
@@ -237,7 +237,7 @@ export const DARK_ZONE_EVENTS: EventDef[] = [
       { label: "Supplies", value: (ctx.darkZone?.supplies ?? 0).toFixed(1) },
     ],
     lore: "A zone is lost when the people who keep its books stop being able to say what is inside. The wall outlives the answer.",
-    actions: ["pull-people-out", "look-away"],
+    actions: ["look-away"],
   },
   {
     id: "dark-zone-books-stable",

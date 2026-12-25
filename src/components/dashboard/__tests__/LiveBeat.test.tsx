@@ -304,7 +304,7 @@ it("disables an extraction the Dark Zone cannot pay for", () => {
   render(<EventHero event={extract} />);
   const bar = screen.getByTestId("issue-bar");
   expect(within(bar).getByRole("button", { name: /issue · pull people out/i })).toBeDisabled();
-  expect(bar.textContent).toMatch(/no dark zone supplies/i);
+  expect(bar.textContent).toMatch(/extraction needs 3 supplies/i);
 });
 
 it("names the horizon at the end of the record", () => {

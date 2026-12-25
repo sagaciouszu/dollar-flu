@@ -295,7 +295,7 @@ function DarkZoneSpike() {
   const orders: Array<[string, Omit<DarkZoneInput, "activeInside">]> = [
     ["Advance a day", {}],
     ["Send supplies in", { sendSupplies: true }],
-    ["Crews on the grid", { crews: true }],
+    ["Set supply gate", { gate: "supply" }],
     ["Pull people out", { extract: true }],
     ["Hold the line", { hold: true }],
   ];
@@ -305,8 +305,9 @@ function DarkZoneSpike() {
         <h2 className="hud-title text-base font-semibold">Dark Zone: the gate books, working</h2>
         <p className="text-sm text-muted-foreground">
           The adopted minimal model as a real panel: contamination rises with the outbreak inside,
-          supplies and crews bring it down, the gate trades sealing for leaking, and the zone can be
-          lost or stabilised. The pure model is src/lib/dark-zone.ts (5 unit tests).
+          supplies bring it down, the gate is sealed or open to supply runs only (it never opens for
+          passage), and the zone can be lost or stabilised. The pure model is src/lib/dark-zone.ts
+          (5 unit tests).
         </p>
       </div>
       <div className="flex flex-col gap-2 border border-border p-3">
@@ -330,9 +331,9 @@ function DarkZoneSpike() {
           <BracketButton
             size="sm"
             variant="bracket"
-            onClick={() => step({ gate: "open" }, "Open the gate")}
+            onClick={() => step({ gate: "supply" }, "Supply gate")}
           >
-            Open the gate
+            Supply gate
           </BracketButton>
           <BracketButton
             size="sm"

@@ -1,11 +1,12 @@
 /**
  * The Dark Zone's own books, the minimal adopted model:
  * contamination rises with the outbreak inside and falls with supplies,
- * the gate is a one-way trade between sealing the zone and letting it out,
- * and the zone can be lost or stabilised. Pure state - the caller decides
+ * the gate is sealed or open to supply runs only - a slapdash quarantine
+ * that keeps people in; it never opens for passage out - and the zone can
+ * be lost or stabilised. Pure state - the caller decides
  * how orders and events map onto it, and nothing here touches the engine.
  */
-export type DarkZoneGate = "sealed" | "supply" | "open";
+export type DarkZoneGate = "sealed" | "supply";
 
 export interface DarkZoneState {
   /** 0-100: the pressure inside the cordon. */
@@ -28,15 +29,16 @@ export const DARK_ZONE = {
   supplyDelivery: 2,
   /** Contamination removed by one supply spent. */
   supplyEffect: 4,
-  /** Contamination removed by one day of crew work. */
-  crewEffect: 3,
-  /** Supplies burn while the gate is open. */
-  openDrain: 0.5,
+  /** Contamination removed by one extraction. */
+  extractEffect: 3,
+  /** Supplies one extraction spends. Deliberately dear: pulling people out
+   * is a rare run, not a routine door. */
+  extractCost: 3,
   /** At or under this for stableDaysToHold days the zone stabilises. */
   stableLine: 20,
   stableDaysToHold: 10,
   /** Travel leak by gate state (share of travel still running). */
-  leak: { sealed: 0, supply: 0.05, open: 0.25 } as const,
+  leak: { sealed: 0, supply: 0.05 } as const,
 } as const;
 
 /** How long a lost zone spills into the boroughs around it. */
@@ -69,9 +71,7 @@ export interface DarkZoneInput {
   /** Active cases inside the zone's patch today. */
   activeInside: number;
   sendSupplies?: boolean;
-  /** A crew order runs today. */
-  crews?: boolean;
-  /** Pull people out: spends one supply. */
+  /** Pull people out: spends three supplies. */
   extract?: boolean;
   /** Hold the line: no change except the day's own rise. */
   hold?: boolean;
@@ -85,14 +85,12 @@ export function advanceDarkZone(state: DarkZoneState, input: DarkZoneInput): Dar
   if (state.lost) return state;
   const gate = input.gate ?? state.gate;
   let supplies = Math.min(10, state.supplies + (input.sendSupplies ? DARK_ZONE.supplyDelivery : 0));
-  if (gate === "open") supplies = Math.max(0, supplies - DARK_ZONE.openDrain);
   let contamination =
     state.contamination +
     Math.max(DARK_ZONE.minRise, (input.activeInside / 10_000) * DARK_ZONE.perActive);
-  if (input.crews) contamination -= DARK_ZONE.crewEffect;
-  if (input.extract && supplies >= 1) {
-    supplies -= 1;
-    contamination -= DARK_ZONE.crewEffect;
+  if (input.extract && supplies >= DARK_ZONE.extractCost) {
+    supplies -= DARK_ZONE.extractCost;
+    contamination -= DARK_ZONE.extractEffect;
   }
   if (input.sendSupplies && supplies >= 1) {
     supplies -= 1;
@@ -130,7 +128,6 @@ export interface DarkZoneReading {
 const GATE_WORD: Record<DarkZoneGate, string> = {
   sealed: "SEALED",
   supply: "SUPPLY ONLY",
-  open: "OPEN",
 };
 
 export function darkZoneReading(state: DarkZoneState): DarkZoneReading {
