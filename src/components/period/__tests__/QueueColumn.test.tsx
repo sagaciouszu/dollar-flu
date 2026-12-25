@@ -54,7 +54,7 @@ it("targets the queue by severity and carries no patch toggle", async () => {
   expect(screen.queryByText("Brooklyn order")).toBeNull();
 });
 
-it("prints no title, day or countdown for a return that cannot arrive", () => {
+it("keeps scheduled returns out of the queue entirely; the ledger owns them", () => {
   useSandbox.setState({
     threads: {
       ...EMPTY_THREADS,
@@ -73,11 +73,12 @@ it("prints no title, day or countdown for a return that cannot arrive", () => {
     },
   });
   const { container } = render(<QueueColumn />);
+  // No title, day, countdown or precluded row: returns live in the ledger.
   expect(screen.queryByText(/LEAK CANARY RETURN/)).toBeNull();
   expect(container.textContent).not.toMatch(/D009/);
   expect(container.textContent).not.toMatch(/\d+D AHEAD/);
-  expect(container.textContent).toContain("Return precluded");
-  expect(container.textContent).toContain("PRECLUDED");
+  expect(container.textContent).not.toContain("Return precluded");
+  expect(container.textContent).not.toContain("PRECLUDED");
 });
 
 it("filters the queue to warning-severity files", async () => {
