@@ -7,7 +7,7 @@ import { activeOf } from "@/sim/aggregate";
 import { useSandbox } from "@/store/sandbox";
 
 /**
- * Strain is banded to 90 (`CONDITION_THRESHOLDS`) and every consumer saturates
+ * Strain is banded to 75 (`CONDITION_THRESHOLDS`) and every consumer saturates
  * at 100; past that the exact number is meaningless, so the instrument shows
  * the ceiling instead of a four-month running total.
  */

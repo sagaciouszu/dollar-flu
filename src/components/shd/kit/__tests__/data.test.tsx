@@ -284,7 +284,7 @@ it("shows a sealed chapter with total count until an entry unlocks in it", () =>
     />,
   );
   expect(screen.getByRole("heading", { name: "Bank Notes (1)" })).toBeInTheDocument();
-  expect(screen.getByRole("heading", { name: "SEALED (1)" })).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "CHAPTER 2 · SEALED (1)" })).toBeInTheDocument();
   expect(screen.getByText(/no entries/i)).toBeInTheDocument();
 });
 

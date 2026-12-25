@@ -1,4 +1,4 @@
-import { guardSuppression } from "@/sim/guard";
+import { GUARD_UNREST_FRICTION, guardStageOf, guardSuppression } from "@/sim/guard";
 
 /** The four-step civil-order scale, shared by the map lens and the status rail. */
 export type UnrestId = "calm" | "watch" | "protest" | "riot";
@@ -51,8 +51,18 @@ export function unrestOf(input: UnrestInput): UnrestState {
   // Troops buy real calm on the street, by rung: the full 0.35 only at the
   // LMB stage, 0.55 of it for the JTF (see GUARD_SUPPRESSION). Concave so each
   // rung has to sell its own increment instead of rung 1 buying all the calm.
-  // The weight is a proposed shape, not a swept number.
-  const score = clamp01(raw - 0.35 * guardSuppression(input.guardStrength ?? 0));
+  // Each rung also brings its own pressure (GUARD_UNREST_FRICTION): the
+  // grievance compounds with the stage while the suppression increment
+  // shrinks, so past the JTF a hotter street can read worse under a heavier
+  // line than under a lighter one. The weights are a proposed shape, not
+  // swept numbers.
+  const stage = guardStageOf(input.guardStrength ?? 0);
+  const friction = stage === null ? { multiplier: 0, base: 0 } : GUARD_UNREST_FRICTION[stage];
+  const score = clamp01(
+    raw * (1 + friction.multiplier) +
+      friction.base -
+      0.35 * guardSuppression(input.guardStrength ?? 0),
+  );
   const id: UnrestId =
     score >= UNREST_BANDS.riot
       ? "riot"

@@ -7,7 +7,9 @@ import { useSandbox } from "@/store/sandbox";
 import { useWatch } from "@/store/watch";
 import { pad2, pad3, patchCode, SEV_GLYPH } from "./periodChrome";
 
-type QueueFilter = "ALL" | "ALERTS" | "ORDERS" | "RETURNS";
+/** Severity is the queue's one targeting axis (owner call, 25 Dec): the desk
+ * reads one city, so borough/world filters stay on the map, not here. */
+type QueueFilter = "ALL" | "DANGER" | "WARNING" | "QUIET";
 
 interface Row {
   key: string;
@@ -29,21 +31,20 @@ interface Row {
  * The queue column: every slip the desk has shown, plus the promised returns.
  * A return is sealed until its hour: dimmed, titled by nothing, and opened
  * only when it is due. A precluded return keeps no day: it is not ahead.
- * Filters are text tabs with counts, never buttons.
+ * Filters are severity text tabs with counts, never buttons. Quiet covers
+ * info and success reads; returns count in their own severity.
  */
 export function QueueColumn() {
   const slips = useSlips();
   const day = useSandbox((s) => s.day);
   const threads = useSandbox((s) => s.threads);
   const dossierEvent = useSandbox((s) => s.dossierEvent);
-  const selectedPatch = useSandbox((s) => s.selectedPatch);
   const openDossier = useSandbox((s) => s.openDossier);
   const revealArrival = useSandbox((s) => s.revealArrival);
   const arrivalQueue = useSandbox((s) => s.arrivalQueue);
   const openReturn = useWatch((s) => s.openReturn);
   const hour = useWatch((s) => s.hour);
   const [filter, setFilter] = useState<QueueFilter>("ALL");
-  const [patchOnly, setPatchOnly] = useState(false);
 
   const headAbs = day * 24 + hour;
   const active = new Set(activeFlags(threads, day).map((entry) => entry.id));
@@ -118,27 +119,19 @@ export function QueueColumn() {
   const all = [...slipRows, ...returnRows];
   const counts = {
     ALL: all.length,
-    ALERTS: slipRows.filter((row) => row.severity !== "info").length,
-    ORDERS: slipRows.filter((row) => row.orders).length,
-    RETURNS: returnRows.length,
+    DANGER: all.filter((row) => row.severity === "danger").length,
+    WARNING: all.filter((row) => row.severity === "warning").length,
+    QUIET: all.filter((row) => row.severity === "info" || row.severity === "success").length,
   };
-  const tabbed = decisionsFirst(
+  const rows = decisionsFirst(
     filter === "ALL"
       ? all
-      : filter === "ALERTS"
-        ? slipRows.filter((row) => row.severity !== "info")
-        : filter === "ORDERS"
-          ? slipRows.filter((row) => row.orders)
-          : returnRows,
+      : filter === "DANGER"
+        ? all.filter((row) => row.severity === "danger")
+        : filter === "WARNING"
+          ? all.filter((row) => row.severity === "warning")
+          : all.filter((row) => row.severity === "info" || row.severity === "success"),
   );
-  // The patch filter stacks on the text tab: the map's selection narrows
-  // whatever the tab already shows, so its count is the tab's, not the queue's.
-  const patchCount =
-    selectedPatch === null ? 0 : tabbed.filter((row) => row.patch === selectedPatch).length;
-  const rows =
-    patchOnly && selectedPatch !== null
-      ? tabbed.filter((row) => row.patch === selectedPatch)
-      : tabbed;
 
   return (
     <>
@@ -146,7 +139,7 @@ export function QueueColumn() {
       <h1 className="q-title-idx">The queue</h1>
       <div className="op-qfilter">
         <span role="tablist" aria-label="Queue filters" className="flex gap-[10px]">
-          {(["ALL", "ALERTS", "ORDERS", "RETURNS"] as const).map((name) => (
+          {(["ALL", "DANGER", "WARNING", "QUIET"] as const).map((name) => (
             <button
               key={name}
               type="button"
@@ -159,17 +152,6 @@ export function QueueColumn() {
             </button>
           ))}
         </span>
-        {selectedPatch !== null && (
-          <button
-            type="button"
-            aria-pressed={patchOnly}
-            aria-label={`Only files from ${patchCode(selectedPatch)}`}
-            className={patchOnly ? "on" : undefined}
-            onClick={() => setPatchOnly((on) => !on)}
-          >
-            {patchCode(selectedPatch)} {pad2(patchCount)}
-          </button>
-        )}
       </div>
       <ol className="op-queue">
         {rows.length === 0 ? (

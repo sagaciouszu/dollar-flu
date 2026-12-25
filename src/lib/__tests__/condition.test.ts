@@ -30,6 +30,14 @@ describe("conditionOf", () => {
   it("collapses at a crossed failure threshold", () => {
     expect(conditionOf({ ...base, hospitalLoad: 1.6 }).id).toBe("collapsed");
   });
+  it("bands strain on the re-scaled 20/45/75 ladder", () => {
+    expect(conditionOf({ ...base, strain: 20 }).id).toBe("strained");
+    const critical = conditionOf({ ...base, strain: 45 });
+    expect(critical.id).toBe("critical");
+    expect(critical.cause).toBe("SOCIAL STRAIN");
+    expect(conditionOf({ ...base, strain: 75 }).id).toBe("collapsed");
+    expect(conditionOf({ ...base, strain: 74 }).id).toBe("critical");
+  });
   it("never returns a cause below critical", () => {
     expect(conditionOf({ ...base, hospitalLoad: 0.85, loadYesterday: 0.85 }).cause).toBeNull();
   });

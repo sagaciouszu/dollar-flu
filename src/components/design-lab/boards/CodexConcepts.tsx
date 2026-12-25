@@ -330,7 +330,7 @@ function GatePanel() {
             ["Advance a day", {}],
             ["Send supplies", { sendSupplies: true }],
             ["Crews on the grid", { crews: true }],
-            ["Pull the named out", { extract: true }],
+            ["Pull people out", { extract: true }],
           ] as Array<[string, OrderInput]>
         ).map(([label, input]) => (
           <button

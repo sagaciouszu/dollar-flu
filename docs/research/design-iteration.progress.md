@@ -129,6 +129,35 @@ with the hold ritual) **Landed.**
 **Keep as is:** file margin (single column) · ledger timeline (owed / if-you-sign lists).
 **Still parked:** wire ticker / hour rail · archive shelf.
 
+### Owner shortform calls (25 Dec 2026)
+
+Answered on the parked cards; the two still-parked lines above are closed by the shelf call
+and the wire call respectively.
+
+- **Wire: keep.** The tally + rows stay; no ticker or hour rail is built.
+- **Shelf: middle.** Sealed chapters read `CHAPTER N · SEALED (count)` - numbered, not named.
+- **Queue: keep single-file; severity-target the filters.** The ALL / ALERTS / ORDERS / RETURNS
+  tabs and the patch toggle are gone from the queue (borough scope lives on the map); the tabs
+  are ALL / DANGER / WARNING / QUIET on the unified severity language, decision-first within each.
+- **Onboarding: DeskSlip.** Variant B stands; the stepped-overlay variant A is closed unbuilt.
+- **Glyphs: player decides.** Desk lines take a persisted display setting - both marks and
+  words (default), words only, or marks only with full accessible names.
+- **Ledger due: keep.** Due days stay as listed; no D-n chip, no timeline.
+- **Strain: re-scale, yes.** Condition bands move 30/60/90 -> 20/45/75 so the ladder spreads
+  across the reachable range below the 100 ceiling. The trust-recovery line stays at 60 (the
+  23 Dec owner card), inside the critical band.
+- **Guard unrest: per-rung compounding pressure.** Every rung now carries its own friction on
+  top of concave suppression (`GUARD_UNREST_FRICTION`): JTF none (a known force on its own
+  streets), federal and contracted rungs rising, the LMB highest - a mercenary battalion under
+  Charles Bliss that treats the block as a battlespace rather than a neighbourhood it polices.
+  The multiplier compounds the grievance already present, so on a hot street the heavier line
+  can read worse than the lighter one. Shape is proposed, not swept.
+- **Dark Zone rescue: rewrite the promise (owner lore note, 25 Dec).** In the source lore the
+  authority left and the zone was abandoned - Keener's rage is precisely at that abandonment -
+  so no named rescue is wired or promised. `pull-people-out` is now an armoured run that pulls
+  who fits; the books still spend the supply. Builder follow-up, not a product call: model the
+  verdict's Guard competence dividend from the adopted trust-recovery numbers (`src/lib/verdict.ts`).
+
 ## Observations bag (raw, cite later)
 
 - `src/sim/presets.ts`: nine presets; canon starts 10 infections, cashRouteMultiplier 100, vaccineEfficacy 0; base trust 0.28 government / 0.45 public health.

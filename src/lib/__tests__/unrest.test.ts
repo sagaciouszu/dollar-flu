@@ -25,16 +25,34 @@ describe("unrestOf", () => {
     const free = unrestOf(base);
     const jtf = unrestOf({ ...base, guardStrength: 0.45 });
     const top = unrestOf({ ...base, guardStrength: 1 });
-    // Concave: the JTF buys 0.55 of the 0.35, the top rung all of it.
+    // Concave suppression: the JTF buys 0.55 of the 0.35 and carries no
+    // friction of its own, so its score is the free score less that share.
     expect(jtf.score).toBeCloseTo(Math.max(0, free.score - 0.35 * 0.55), 6);
-    expect(top.score).toBeCloseTo(Math.max(0, free.score - 0.35), 6);
-    expect(jtf.score).toBeGreaterThan(top.score);
+    // The LMB rung buys all of the suppression but compounds the grievance:
+    // raw 0.56 at x1.32 plus 0.06 friction, less the full 0.35.
+    expect(top.score).toBeCloseTo(0.56 * 1.32 + 0.06 - 0.35, 6);
+    // On a hot street the occupation reads worse than the known JTF does,
+    // even though its suppression share is larger.
+    expect(top.score).toBeGreaterThan(jtf.score);
     // The trade is still a trade: the suppression must not erase the strain.
     expect(
       unrestOf({ strain: 100, trustGovernment: 0.2, activeShare: 0, guardStrength: 1 }).id,
     ).not.toBe("calm");
     // The cause is untouched: more strain still raises the occupied score.
     expect(unrestOf({ ...base, strain: 90, guardStrength: 1 }).score).toBeGreaterThan(top.score);
+  });
+  it("compounds each rung's pressure with the grievance already on the street", () => {
+    const at = (strain: number, guardStrength: number) =>
+      unrestOf({ strain, trustGovernment: 0.2, activeShare: 0, guardStrength }).score;
+    // The LMB-minus-JTF gap widens as strain rises: friction multiplies the
+    // grievance rather than adding a flat fee to every rung alike.
+    const gapAt60 = at(60, 1) - at(60, 0.45);
+    const gapAt90 = at(90, 1) - at(90, 0.45);
+    expect(gapAt90).toBeGreaterThan(gapAt60);
+    expect(gapAt60).toBeGreaterThan(0);
+    // Every rung between them sits in pressure order on the same hot street.
+    expect(at(60, 0.7)).toBeGreaterThan(at(60, 0.45));
+    expect(at(60, 0.85)).toBeGreaterThan(at(60, 0.7));
   });
   it("clamps at both ends", () => {
     expect(

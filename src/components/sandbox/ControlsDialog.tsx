@@ -5,9 +5,12 @@ import { BracketButton, SegmentedBool, SettingRow, TerminalDialog } from "@/comp
 import { setMuted } from "@/lib/audio";
 import {
   applyTextScale,
+  type DeskLineMode,
+  loadDeskLineMode,
   loadInterruptBudget,
   loadMuted,
   loadTextScale,
+  saveDeskLineMode,
   saveInterruptBudget,
   saveMuted,
   saveTextScale,
@@ -108,8 +111,15 @@ const TEXT_SCALE_OPTIONS: Array<{ id: TextScale; label: string }> = [
  * Only type grows; spacing, icons and the board breakpoints stay put, so the
  * layout is the same at every step and the 12px floor only moves upward.
  */
+const DESK_LINE_OPTIONS: Array<{ id: DeskLineMode; label: string }> = [
+  { id: "both", label: "Both" },
+  { id: "words", label: "Words" },
+  { id: "marks", label: "Marks" },
+];
+
 export function DisplaySettings() {
   const [scale, setScale] = useState<TextScale>(() => loadTextScale());
+  const [deskMode, setDeskMode] = useState<DeskLineMode>(() => loadDeskLineMode());
   const choose = (next: TextScale): void => {
     setScale(next);
     saveTextScale(next);
@@ -133,6 +143,29 @@ export function DisplaySettings() {
                 aria-pressed={scale === option.id}
                 className={scale === option.id ? "text-primary" : "text-muted-foreground"}
                 onClick={() => choose(option.id)}
+              >
+                {option.label}
+              </BracketButton>
+            ))}
+          </fieldset>
+        </SettingRow>
+        <SettingRow
+          label="Desk lines"
+          hint="Queue, promises and archive named by marks, words, or both"
+        >
+          <fieldset aria-label="Desk lines" className="m-0 flex items-center gap-1 border-0 p-0">
+            {DESK_LINE_OPTIONS.map((option) => (
+              <BracketButton
+                key={option.id}
+                type="button"
+                size="sm"
+                variant={deskMode === option.id ? "bracket" : "ghost"}
+                aria-pressed={deskMode === option.id}
+                className={deskMode === option.id ? "text-primary" : "text-muted-foreground"}
+                onClick={() => {
+                  setDeskMode(option.id);
+                  saveDeskLineMode(option.id);
+                }}
               >
                 {option.label}
               </BracketButton>

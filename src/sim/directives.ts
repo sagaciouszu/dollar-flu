@@ -242,9 +242,9 @@ export const DIRECTIVES: Record<DirectiveId, Directive> = {
   },
   "pull-people-out": {
     id: "pull-people-out",
-    label: "Pull the named out",
+    label: "Pull people out",
     description:
-      "The named are taken out on the last armoured run, and the extracted cases are separated from the block. The gate keeps its people and loses their trust, and everyone left behind can count the seats. The run is the easy part; the returning truck is not.",
+      "An armoured run pulls who fits out through the gate, and the extracted are separated from the block. The gate keeps its people and loses their trust, and everyone left behind can count the seats. The run is the easy part; the returning truck is not.",
     scope: "agency",
     intervention: { kind: "isolation", strength: 0.5, days: 7 },
     trustDelta: -0.05,

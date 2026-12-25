@@ -251,7 +251,9 @@ export function ArchiveIndex({
                   const totalCount =
                     allEntries?.filter((e) => e.chapter === chapter.id).length ?? unlockedCount;
                   const isSealed = unlockedCount === 0;
-                  const displayTitle = isSealed ? "SEALED" : chapter.title;
+                  const displayTitle = isSealed
+                    ? `CHAPTER ${chapter.order} · SEALED`
+                    : chapter.title;
                   const displayCount = isSealed ? totalCount : unlockedCount;
                   return (
                     <section

@@ -67,6 +67,27 @@ export function guardSuppression(strength: number): number {
   return stage === null ? 0 : GUARD_SUPPRESSION[stage];
 }
 
+/**
+ * The pressure each rung itself adds to the street, on top of the strain and
+ * distrust it causes (owner call, 25 Dec: every level is increasing pressure
+ * with its own compounding unrest behaviour). A known JTF on its own streets
+ * reads as protection; a federal chain reads as outside rule; contractors,
+ * paid to hold posts they do not answer for on the block, read as hired
+ * force; the Last Man Battalion - in the synthesis a private military
+ * company of former soldiers under Charles Bliss, the best-equipped
+ * predator in the zone - reads as occupation: orders barked at people
+ * treated as hostile combatants. `multiplier` compounds the underlying
+ * grievance (strain + distrust), so the same suppression buys less calm the
+ * hotter the street already is; `base` is the friction present even on a
+ * quiet block. Proposed shape, not swept numbers.
+ */
+export const GUARD_UNREST_FRICTION: Record<GuardStage, { multiplier: number; base: number }> = {
+  0: { multiplier: 0, base: 0 },
+  1: { multiplier: 0.12, base: 0.02 },
+  2: { multiplier: 0.22, base: 0.04 },
+  3: { multiplier: 0.32, base: 0.06 },
+};
+
 /** How long a recall takes to hand the line down one rung. */
 export const GUARD_RECALL_DAYS = 10;
 

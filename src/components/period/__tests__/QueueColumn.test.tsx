@@ -30,43 +30,28 @@ beforeEach(() => {
   });
 });
 
-it("narrows the queue to the patch the map has selected, and back", async () => {
+it("targets the queue by severity and carries no patch toggle", async () => {
   useSandbox.setState({
     selectedPatch: "US-NY-NYC-MN",
     events: [
       { ...file("mn", "Manhattan note"), patch: "US-NY-NYC-MN" },
-      { ...file("bk", "Brooklyn note"), patch: "US-NY-NYC-BK" },
+      {
+        ...file("bk-order", "Brooklyn order", ["surge-beds"]),
+        severity: "danger",
+        patch: "US-NY-NYC-BK",
+      },
     ],
   });
   render(<QueueColumn />);
-  expect(screen.getByText("Brooklyn note")).toBeInTheDocument();
-  await userEvent.click(screen.getByRole("button", { name: "Only files from MN" }));
-  expect(screen.getByText("Manhattan note")).toBeInTheDocument();
-  expect(screen.queryByText("Brooklyn note")).toBeNull();
-  await userEvent.click(screen.getByRole("button", { name: "Only files from MN" }));
-  expect(screen.getByText("Brooklyn note")).toBeInTheDocument();
-});
-
-it("stacks the patch filter on the text tab and counts within it", async () => {
-  useSandbox.setState({
-    selectedPatch: "US-NY-NYC-MN",
-    events: [
-      { ...file("mn-order", "Manhattan order", ["surge-beds"]), patch: "US-NY-NYC-MN" },
-      { ...file("bk-order", "Brooklyn order", ["surge-beds"]), patch: "US-NY-NYC-BK" },
-      { ...file("mn-note", "Manhattan note"), patch: "US-NY-NYC-MN" },
-    ],
-  });
-  render(<QueueColumn />);
-  const patchTab = screen.getByRole("button", { name: "Only files from MN" });
-  expect(patchTab).toHaveTextContent("02");
-  await userEvent.click(screen.getByRole("tab", { name: /orders/i }));
-  expect(screen.getByRole("button", { name: "Only files from MN" })).toHaveTextContent("01");
-  await userEvent.click(screen.getByRole("button", { name: "Only files from MN" }));
-  expect(screen.getByText("Manhattan order")).toBeInTheDocument();
-  expect(screen.queryByText("Brooklyn order")).toBeNull();
+  // The map carries borough scope; the queue no longer repeats it as a filter.
+  expect(screen.queryByRole("button", { name: /Only files from/ })).toBeNull();
+  expect(screen.getByText("Brooklyn order")).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("tab", { name: /danger/i }));
+  expect(screen.getByText("Brooklyn order")).toBeInTheDocument();
   expect(screen.queryByText("Manhattan note")).toBeNull();
-  // The count is the active tab's, so it drops when the tab narrows.
-  expect(screen.getByRole("button", { name: "Only files from MN" })).toHaveTextContent("01");
+  await userEvent.click(screen.getByRole("tab", { name: /quiet/i }));
+  expect(screen.getByText("Manhattan note")).toBeInTheDocument();
+  expect(screen.queryByText("Brooklyn order")).toBeNull();
 });
 
 it("prints no title, day or countdown for a return that cannot arrive", () => {
@@ -95,10 +80,10 @@ it("prints no title, day or countdown for a return that cannot arrive", () => {
   expect(container.textContent).toContain("PRECLUDED");
 });
 
-it("filters the queue to the files that carry orders", async () => {
+it("filters the queue to warning-severity files", async () => {
   render(<QueueColumn />);
   expect(screen.getByText("Triage note")).toBeInTheDocument();
-  await userEvent.click(screen.getByRole("tab", { name: /orders/i }));
+  await userEvent.click(screen.getByRole("tab", { name: /warning/i }));
   expect(screen.getByText("Surge the wards")).toBeInTheDocument();
   expect(screen.queryByText("Triage note")).toBeNull();
 });

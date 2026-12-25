@@ -34,7 +34,12 @@ export interface ConditionState {
 export const CONDITION_THRESHOLDS = {
   hospitalLoad: { strained: 0.8, critical: 1, collapsed: 1.5 },
   trust: { strained: 0.4, critical: 0.25, collapsed: 0.1 },
-  strain: { strained: 30, critical: 60, collapsed: 90 },
+  // Re-scaled by owner call (25 Dec): the old 30/60/90 bands crowded the 100
+  // ceiling, so collapsed arrived only when the readout had already saturated.
+  // 20/45/75 spreads the ladder across the reachable range; the trust-recovery
+  // line stays at 60 (owner card, 23 Dec), inside the critical band, so a
+  // critical city can still be recovering.
+  strain: { strained: 20, critical: 45, collapsed: 75 },
   imminentDays: 3,
 } as const;
 

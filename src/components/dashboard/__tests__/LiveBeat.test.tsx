@@ -303,7 +303,7 @@ it("disables an extraction the Dark Zone cannot pay for", () => {
   useSandbox.getState().issueDirective("declare-dark-zone", { eventId: "zone", level: 2 });
   render(<EventHero event={extract} />);
   const bar = screen.getByTestId("issue-bar");
-  expect(within(bar).getByRole("button", { name: /issue · pull the named out/i })).toBeDisabled();
+  expect(within(bar).getByRole("button", { name: /issue · pull people out/i })).toBeDisabled();
   expect(bar.textContent).toMatch(/no dark zone supplies/i);
 });
 

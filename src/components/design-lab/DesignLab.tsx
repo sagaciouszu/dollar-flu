@@ -295,7 +295,7 @@ function DarkZoneSpike() {
     ["Advance a day", {}],
     ["Send supplies in", { sendSupplies: true }],
     ["Crews on the grid", { crews: true }],
-    ["Pull the named out", { extract: true }],
+    ["Pull people out", { extract: true }],
     ["Hold the line", { hold: true }],
   ];
   return (

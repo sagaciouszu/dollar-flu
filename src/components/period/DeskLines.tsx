@@ -1,5 +1,8 @@
+import { useEffect, useState } from "react";
 import { useSlips } from "@/components/command/AgingTray";
+import { SHDMark } from "@/components/shd/marks";
 import { mergeArchiveUnlocks } from "@/lib/archive-unlocks";
+import { DESK_LINE_MODE_EVENT, loadDeskLineMode } from "@/lib/settings";
 import { activeFlags } from "@/lib/threads";
 import { useArchiveActivated, useSandbox } from "@/store/sandbox";
 import { useWatch } from "@/store/watch";
@@ -19,6 +22,14 @@ export function DeskLines() {
   const activated = mergeArchiveUnlocks(useArchiveActivated());
   const desk = useWatch((s) => s.desk);
   const setDesk = useWatch((s) => s.setDesk);
+  const [mode, setMode] = useState(loadDeskLineMode);
+  useEffect(() => {
+    const refresh = (): void => setMode(loadDeskLineMode());
+    window.addEventListener(DESK_LINE_MODE_EVENT, refresh);
+    return () => window.removeEventListener(DESK_LINE_MODE_EVENT, refresh);
+  }, []);
+  const showMark = mode !== "words";
+  const showWord = mode !== "marks";
 
   const active = new Set(activeFlags(threads, day).map((entry) => entry.id));
   const openReturns = threads.scheduled.filter(
@@ -45,13 +56,26 @@ export function DeskLines() {
         className="q-line"
         aria-expanded={desk === "queue"}
         aria-controls="file"
+        aria-label={
+          mode === "marks"
+            ? `Queue, ${onFile} on file${onFile > 0 ? `, oldest ${oldest}H` : ""}`
+            : undefined
+        }
         onClick={() => toggle("queue")}
       >
-        Queue <b>{onFile}</b> on file
-        {onFile > 0 && (
+        {showMark && <SHDMark name="file" size={12} className="self-center" />}
+        {showWord && <>Queue </>}
+        <b>{onFile}</b>
+        {showWord && (
           <>
             {" "}
-            · oldest <b>{oldest}H</b>
+            on file
+            {onFile > 0 && (
+              <>
+                {" "}
+                · oldest <b>{oldest}H</b>
+              </>
+            )}
           </>
         )}
       </button>
@@ -60,10 +84,17 @@ export function DeskLines() {
         className="q-line"
         aria-expanded={desk === "promises"}
         aria-controls="file"
+        aria-label={
+          mode === "marks"
+            ? `Promises, ${dueDays.length}${next !== null ? `, next D${pad3(next)}` : ""}`
+            : undefined
+        }
         onClick={() => toggle("promises")}
       >
-        Promises <b>{dueDays.length}</b>
-        {next !== null && (
+        {showMark && <SHDMark name="promise" size={12} className="self-center" />}
+        {showWord && <>Promises </>}
+        <b>{dueDays.length}</b>
+        {showWord && next !== null && (
           <>
             {" "}
             · next <b>D{pad3(next)}</b>
@@ -75,9 +106,13 @@ export function DeskLines() {
         className="q-line"
         aria-haspopup="dialog"
         aria-expanded={archiveOpen}
+        aria-label={mode === "marks" ? `Archive, ${activated.size} filed` : undefined}
         onClick={() => openArchive()}
       >
-        Archive <b>{activated.size}</b> filed
+        {showMark && <SHDMark name="archive" size={12} className="self-center" />}
+        {showWord && <>Archive </>}
+        <b>{activated.size}</b>
+        {showWord && " filed"}
       </button>
       <PeriodLog compact />
     </nav>

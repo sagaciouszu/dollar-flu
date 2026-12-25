@@ -2,10 +2,13 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   AUTO_ADVANCE_KEY,
   applyTextScale,
+  DESK_LINE_MODE_KEY,
   loadAutoAdvance,
+  loadDeskLineMode,
   loadInterruptBudget,
   loadTextScale,
   saveAutoAdvance,
+  saveDeskLineMode,
   saveInterruptBudget,
   saveTextScale,
   TEXT_SCALE_FACTOR,
@@ -84,5 +87,21 @@ describe("auto-advance settings", () => {
   it("treats an unrecognised stored value as the default", () => {
     window.localStorage.setItem(AUTO_ADVANCE_KEY, "maybe");
     expect(loadAutoAdvance()).toBe(true);
+  });
+});
+
+describe("desk-line mode settings", () => {
+  it("defaults to both marks and words when nothing is stored", () => {
+    expect(loadDeskLineMode()).toBe("both");
+  });
+  it("round-trips every mode", () => {
+    for (const mode of ["words", "marks", "both"] as const) {
+      saveDeskLineMode(mode);
+      expect(loadDeskLineMode()).toBe(mode);
+    }
+  });
+  it("treats an unrecognised stored value as both", () => {
+    window.localStorage.setItem(DESK_LINE_MODE_KEY, "glyphs");
+    expect(loadDeskLineMode()).toBe("both");
   });
 });

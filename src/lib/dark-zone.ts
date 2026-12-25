@@ -71,7 +71,7 @@ export interface DarkZoneInput {
   sendSupplies?: boolean;
   /** A crew order runs today. */
   crews?: boolean;
-  /** Pull the named out: spends one supply. */
+  /** Pull people out: spends one supply. */
   extract?: boolean;
   /** Hold the line: no change except the day's own rise. */
   hold?: boolean;

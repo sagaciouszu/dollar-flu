@@ -115,6 +115,36 @@ export function saveSlipSeen(id: string): void {
   }
 }
 
+/** localStorage key for the desk-line display preference. */
+export const DESK_LINE_MODE_KEY = "dollar-flu:desk-line-mode";
+
+/** How the desk lines name their three pages: marks, words, or both (the default). */
+export type DeskLineMode = "both" | "words" | "marks";
+
+/** The desk-line mode event, so mounted lines refresh when the setting changes. */
+export const DESK_LINE_MODE_EVENT = "dollar-flu:desk-line-mode";
+
+/** Read the desk-line mode, defaulting to both marks and words. */
+export function loadDeskLineMode(): DeskLineMode {
+  if (typeof window === "undefined") return "both";
+  try {
+    const raw = window.localStorage.getItem(DESK_LINE_MODE_KEY);
+    return raw === "words" || raw === "marks" ? raw : "both";
+  } catch {
+    return "both";
+  }
+}
+
+/** Persist the desk-line mode and notify mounted desk lines. */
+export function saveDeskLineMode(mode: DeskLineMode): void {
+  try {
+    window.localStorage.setItem(DESK_LINE_MODE_KEY, mode);
+  } catch {
+    // Storage can be unavailable (private mode, quota); the choice just does not persist.
+  }
+  window.dispatchEvent(new Event(DESK_LINE_MODE_EVENT));
+}
+
 /** localStorage key for the sound-cue preference. */
 export const MUTED_KEY = "dollar-flu:muted";
 
