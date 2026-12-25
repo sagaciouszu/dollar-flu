@@ -10,7 +10,7 @@ import {
 import { copyText } from "@/lib/clipboard";
 import { CONDITION_META } from "@/lib/condition";
 import { downloadCsv } from "@/lib/export";
-import { goalsFromHistory, goalsLine, objectivesMet } from "@/lib/goals";
+import { goalsFromHistory, objectivesMet } from "@/lib/goals";
 import { PRESET_LABELS } from "@/lib/labels";
 import { runHistoryId } from "@/lib/run-history";
 import { encodeShareCode, scenarioFromConfig } from "@/lib/scenario";
@@ -126,6 +126,7 @@ export function RunVerdict({ stats: injectedStats }: RunVerdictProps = {}) {
   const applyPreset = useSandbox((s) => s.applyPreset);
   const dismissPendingEnd = useSandbox((s) => s.dismissPendingEnd);
   const closeVerdict = useSandbox((s) => s.closeVerdict);
+  const openArchive = useSandbox((s) => s.openArchive);
   const continueAftermath = useSandbox((s) => s.continueAftermath);
   const [copied, setCopied] = useState(false);
 
@@ -341,272 +342,272 @@ export function RunVerdict({ stats: injectedStats }: RunVerdictProps = {}) {
               </div>
             )}
 
-            {runHistory.length > 0 && (
-              <div data-testid="verdict-history" className="flex flex-col gap-1">
-                <span className="hud-meta hud-meta-sub">Prior runs</span>
-                <div className="flex flex-col gap-0.5 font-data text-xs text-muted-foreground">
-                  {runHistory.slice(0, 6).map((entry) => (
-                    <span key={entry.id}>
-                      D{entry.day} {"//"} {REASON_COPY[entry.reason].word} {"//"} RANK{" "}
-                      <span className="text-foreground">{entry.rank}</span> {entry.score} ·{" "}
-                      {entry.presetId ? PRESET_LABELS[entry.presetId] : "SHARED CODE"}
-                    </span>
-                  ))}
-                </div>
-                {runHistory.find((entry) => entry.presetId !== null) && (
-                  <BracketButton
-                    variant="ghost"
-                    size="sm"
-                    className="self-start"
-                    onClick={() => {
-                      const entry = runHistory.find((run) => run.presetId !== null);
-                      if (entry?.presetId) applyPreset(entry.presetId, entry.seed);
-                    }}
-                  >
-                    REPLAY SEED {runHistory.find((entry) => entry.presetId !== null)?.seed}
-                  </BracketButton>
-                )}
-              </div>
-            )}
-
-            <div data-testid="verdict-goals" className="flex flex-col gap-1">
-              <span className="hud-meta hud-meta-sub">Objectives</span>
-              <span className="font-data text-xs uppercase tracking-widest text-foreground">
-                {goalsLine(goals)}
-              </span>
-              <span className="hud-meta hud-meta-sub">
-                {objectivesMet(goals)} of {goals.length} objectives held
-              </span>
-              <div className="flex flex-col gap-0.5 font-data text-xs text-muted-foreground">
-                {goals.map((goal) => (
-                  <span key={goal.id}>
-                    {goal.label} {"//"} <span className="text-foreground">{goal.score}</span> ·{" "}
-                    {goal.note}
-                  </span>
-                ))}
-              </div>
-            </div>
-
             <section aria-label="Epidemic curve" className="flex flex-col gap-1">
               <EpidemicCurve />
             </section>
 
-            <section aria-label="Directives ledger" className="flex flex-col gap-1">
-              <SectionHeader title="DIRECTIVES LEDGER" />
-              {ledger.length === 0 ? (
-                <p className="hud-meta hud-meta-sub px-1">NO DIRECTIVES ISSUED</p>
-              ) : (
-                <DataList
-                  rows={ledger}
-                  columns={[
-                    { id: "day", label: "Day", render: (row) => `D${row.day}` },
-                    { id: "order", label: "Order", render: (row) => row.label },
-                    { id: "target", label: "Target", render: (row) => row.target },
-                    { id: "cost", label: "Cost", render: (row) => row.cost },
-                    {
-                      id: "outcome",
-                      label: "Outcome",
-                      align: "right",
-                      render: (row) => row.outcome,
-                    },
-                  ]}
-                  rowKey={(row) => row.key}
-                />
-              )}
-            </section>
+            <details data-testid="verdict-record" className="flex flex-col gap-1">
+              <summary className="hud-meta hud-meta-sub cursor-pointer">FULL RECORD</summary>
 
-            {paid && (
-              <section aria-label="Who paid" className="flex flex-col gap-1">
-                <SectionHeader
-                  title="WHO PAID"
-                  actions={
-                    <span className="hud-meta hud-value tabular-nums">
-                      {formatCompact(paid.totalDeaths)} DEAD
+              {runHistory.length > 0 && (
+                <div data-testid="verdict-history" className="flex flex-col gap-1">
+                  <span className="hud-meta hud-meta-sub">Prior runs</span>
+                  <div className="flex flex-col gap-0.5 font-data text-xs text-muted-foreground">
+                    {runHistory.slice(0, 6).map((entry) => (
+                      <span key={entry.id}>
+                        D{entry.day} {"//"} {REASON_COPY[entry.reason].word} {"//"} RANK{" "}
+                        <span className="text-foreground">{entry.rank}</span> {entry.score} ·{" "}
+                        {entry.presetId ? PRESET_LABELS[entry.presetId] : "SHARED CODE"}
+                      </span>
+                    ))}
+                  </div>
+                  {runHistory.find((entry) => entry.presetId !== null) && (
+                    <BracketButton
+                      variant="ghost"
+                      size="sm"
+                      className="self-start"
+                      onClick={() => {
+                        const entry = runHistory.find((run) => run.presetId !== null);
+                        if (entry?.presetId) applyPreset(entry.presetId, entry.seed);
+                      }}
+                    >
+                      REPLAY SEED {runHistory.find((entry) => entry.presetId !== null)?.seed}
+                    </BracketButton>
+                  )}
+                </div>
+              )}
+
+              <div data-testid="verdict-goals" className="flex flex-col gap-1">
+                <span className="font-data text-xs uppercase tracking-widest text-foreground">
+                  Objectives — {objectivesMet(goals)} of {goals.length} held
+                </span>
+                <div className="flex flex-col gap-0.5 font-data text-xs text-muted-foreground">
+                  {goals.map((goal) => (
+                    <span key={goal.id}>
+                      {goal.label} {"//"} <span className="text-foreground">{goal.score}</span> ·{" "}
+                      {goal.note}
                     </span>
+                  ))}
+                </div>
+              </div>
+
+              <section aria-label="Directives ledger" className="flex flex-col gap-1">
+                <SectionHeader title="DIRECTIVES LEDGER" />
+                {ledger.length === 0 ? (
+                  <p className="hud-meta hud-meta-sub px-1">NO DIRECTIVES ISSUED</p>
+                ) : (
+                  <DataList
+                    rows={ledger}
+                    columns={[
+                      { id: "day", label: "Day", render: (row) => `D${row.day}` },
+                      { id: "order", label: "Order", render: (row) => row.label },
+                      { id: "target", label: "Target", render: (row) => row.target },
+                      { id: "cost", label: "Cost", render: (row) => row.cost },
+                      {
+                        id: "outcome",
+                        label: "Outcome",
+                        align: "right",
+                        render: (row) => row.outcome,
+                      },
+                    ]}
+                    rowKey={(row) => row.key}
+                  />
+                )}
+              </section>
+
+              {paid && (
+                <section aria-label="Who paid" className="flex flex-col gap-1">
+                  <SectionHeader
+                    title="WHO PAID"
+                    actions={
+                      <span className="hud-meta hud-value tabular-nums">
+                        {formatCompact(paid.totalDeaths)} DEAD
+                      </span>
+                    }
+                  />
+                  {paid.places.length === 0 && paid.events.length === 0 ? (
+                    <p className="hud-meta hud-meta-sub px-1">NO NAMED LOSSES</p>
+                  ) : (
+                    <div className="grid gap-3 px-1 sm:grid-cols-2">
+                      <div className="flex min-w-0 flex-col gap-1">
+                        <span className="hud-meta hud-meta-sub">PLACES</span>
+                        {paid.places.length === 0 ? (
+                          <span className="text-xs text-muted-foreground">NONE</span>
+                        ) : (
+                          <ul className="flex flex-col gap-0.5">
+                            {paid.places.map((place) => (
+                              <li
+                                key={place.id}
+                                className="flex items-baseline justify-between gap-2 text-sm"
+                              >
+                                <span className="min-w-0 truncate">{place.name}</span>
+                                <span className="font-data text-xs tabular-nums text-muted-foreground">
+                                  {formatCompact(place.deaths)}
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                      <div className="flex min-w-0 flex-col gap-1">
+                        <span className="hud-meta hud-meta-sub">TRANSMISSIONS</span>
+                        {paid.events.length === 0 ? (
+                          <span className="text-xs text-muted-foreground">NONE</span>
+                        ) : (
+                          <ul className="flex flex-col gap-0.5">
+                            {paid.events.map((entry) => (
+                              <li
+                                key={`${entry.day}-${entry.title}`}
+                                className="flex min-w-0 gap-2 text-sm"
+                              >
+                                <span className="shrink-0 font-data text-xs text-muted-foreground">
+                                  D{entry.day}
+                                </span>
+                                <span className="min-w-0 truncate">{entry.title}</span>
+                                <span className="ml-auto shrink-0 font-data text-xs uppercase tracking-widest text-muted-foreground">
+                                  {entry.place}
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </section>
+              )}
+
+              {missed.length > 0 && (
+                <section aria-label="Signals missed" className="flex flex-col gap-1">
+                  <SectionHeader
+                    title="SIGNALS MISSED"
+                    actions={
+                      <span className="hud-meta hud-value tabular-nums">
+                        {missed.length} UNANSWERED
+                      </span>
+                    }
+                  />
+                  <ul className="flex flex-col gap-0.5 px-1">
+                    {missed.map((event) => (
+                      <li
+                        key={event.id}
+                        className="flex items-baseline justify-between gap-2 text-sm"
+                      >
+                        <span className="min-w-0 truncate">{event.title}</span>
+                        <span className="font-data text-xs tabular-nums text-muted-foreground">
+                          D{event.day}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="px-1 text-xs text-muted-foreground">
+                    These transmissions asked for an order. None came.
+                  </p>
+                </section>
+              )}
+
+              <section aria-label="Measures used" className="flex flex-col gap-1">
+                <SectionHeader title="MEASURES USED" />
+                {measures.length === 0 ? (
+                  <p className="hud-meta hud-meta-sub px-1">NO MEASURES ENACTED</p>
+                ) : (
+                  <ul className="flex flex-wrap gap-x-4 gap-y-1 px-1 font-data text-xs uppercase tracking-widest text-muted-foreground">
+                    {measures.map((measure) => (
+                      <li key={`${measure.kind}-${measure.startDay}`}>
+                        <span className="text-foreground">{measure.label}</span> D{measure.startDay}
+                        {measure.endDay === undefined ? "+" : `-D${measure.endDay}`}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+
+              <section aria-label="Run statistics" className="flex flex-col gap-1">
+                <SectionHeader
+                  title="RUN STATISTICS"
+                  actions={
+                    <BracketButton
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => downloadCsv("dollar-flu-verdict.csv", statsToCsv(stats))}
+                    >
+                      EXPORT CSV
+                    </BracketButton>
                   }
                 />
-                {paid.places.length === 0 && paid.events.length === 0 ? (
-                  <p className="hud-meta hud-meta-sub px-1">NO NAMED LOSSES</p>
+                <DataList
+                  rows={rows}
+                  columns={[
+                    { id: "metric", label: "Metric", render: (row) => row.label },
+                    {
+                      id: "value",
+                      label: "Value",
+                      align: "right",
+                      render: (row) => row.value,
+                    },
+                  ]}
+                  rowKey={(row) => row.id}
+                />
+              </section>
+
+              <section aria-label="By level" className="flex flex-col gap-1">
+                <SectionHeader title="BY LEVEL" />
+                {stats.levels.length === 0 ? (
+                  <p className="hud-meta hud-meta-sub px-1">NO DATA</p>
                 ) : (
-                  <div className="grid gap-3 px-1 sm:grid-cols-2">
-                    <div className="flex min-w-0 flex-col gap-1">
-                      <span className="hud-meta hud-meta-sub">PLACES</span>
-                      {paid.places.length === 0 ? (
-                        <span className="text-xs text-muted-foreground">NONE</span>
-                      ) : (
-                        <ul className="flex flex-col gap-0.5">
-                          {paid.places.map((place) => (
-                            <li
-                              key={place.id}
-                              className="flex items-baseline justify-between gap-2 text-sm"
-                            >
-                              <span className="min-w-0 truncate">{place.name}</span>
-                              <span className="font-data text-xs tabular-nums text-muted-foreground">
-                                {formatCompact(place.deaths)}
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
-                    <div className="flex min-w-0 flex-col gap-1">
-                      <span className="hud-meta hud-meta-sub">TRANSMISSIONS</span>
-                      {paid.events.length === 0 ? (
-                        <span className="text-xs text-muted-foreground">NONE</span>
-                      ) : (
-                        <ul className="flex flex-col gap-0.5">
-                          {paid.events.map((entry) => (
-                            <li
-                              key={`${entry.day}-${entry.title}`}
-                              className="flex min-w-0 gap-2 text-sm"
-                            >
-                              <span className="shrink-0 font-data text-xs text-muted-foreground">
-                                D{entry.day}
-                              </span>
-                              <span className="min-w-0 truncate">{entry.title}</span>
-                              <span className="ml-auto shrink-0 font-data text-xs uppercase tracking-widest text-muted-foreground">
-                                {entry.place}
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
+                  <DataList
+                    rows={stats.levels}
+                    columns={[
+                      { id: "level", label: "Level", render: (row) => LEVEL_NAMES[row.level] },
+                      {
+                        id: "deaths",
+                        label: "Deaths",
+                        align: "right",
+                        render: (row) => formatCompact(row.deaths),
+                      },
+                      {
+                        id: "peak",
+                        label: "Peak active",
+                        align: "right",
+                        render: (row) => formatCompact(row.peakActive),
+                      },
+                    ]}
+                    rowKey={(row) => String(row.level)}
+                  />
+                )}
+              </section>
+
+              <section aria-label="Archive unlocked" className="flex flex-col gap-1">
+                <SectionHeader title="ARCHIVE UNLOCKED" />
+                {archiveUnlocks.length === 0 ? (
+                  <p className="hud-meta hud-meta-sub px-1">NO DATA</p>
+                ) : (
+                  <div className="flex flex-wrap items-center gap-3 px-1">
+                    <span className="hud-value tabular-nums">
+                      {archiveUnlocks.length} FILED THIS RUN
+                    </span>
+                    <BracketButton variant="ghost" size="sm" onClick={() => openArchive()}>
+                      OPEN ARCHIVE
+                    </BracketButton>
                   </div>
                 )}
               </section>
-            )}
 
-            {missed.length > 0 && (
-              <section aria-label="Signals missed" className="flex flex-col gap-1">
-                <SectionHeader
-                  title="SIGNALS MISSED"
-                  actions={
-                    <span className="hud-meta hud-value tabular-nums">
-                      {missed.length} UNANSWERED
-                    </span>
-                  }
-                />
-                <ul className="flex flex-col gap-0.5 px-1">
-                  {missed.map((event) => (
-                    <li
-                      key={event.id}
-                      className="flex items-baseline justify-between gap-2 text-sm"
-                    >
-                      <span className="min-w-0 truncate">{event.title}</span>
-                      <span className="font-data text-xs tabular-nums text-muted-foreground">
-                        D{event.day}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-                <p className="px-1 text-xs text-muted-foreground">
-                  These transmissions asked for an order. None came.
-                </p>
-              </section>
-            )}
-
-            <section aria-label="Measures used" className="flex flex-col gap-1">
-              <SectionHeader title="MEASURES USED" />
-              {measures.length === 0 ? (
-                <p className="hud-meta hud-meta-sub px-1">NO MEASURES ENACTED</p>
-              ) : (
-                <ul className="flex flex-wrap gap-x-4 gap-y-1 px-1 font-data text-xs uppercase tracking-widest text-muted-foreground">
-                  {measures.map((measure) => (
-                    <li key={`${measure.kind}-${measure.startDay}`}>
-                      <span className="text-foreground">{measure.label}</span> D{measure.startDay}
-                      {measure.endDay === undefined ? "+" : `-D${measure.endDay}`}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-
-            <section aria-label="Run statistics" className="flex flex-col gap-1">
-              <SectionHeader
-                title="RUN STATISTICS"
-                actions={
-                  <BracketButton
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => downloadCsv("dollar-flu-verdict.csv", statsToCsv(stats))}
+              <section aria-label="Share run start" className="flex flex-col gap-1">
+                <SectionHeader title="SHARE RUN START" />
+                <div className="flex min-w-0 items-center gap-2 px-1">
+                  <code
+                    data-testid="share-code"
+                    className="min-w-0 flex-1 truncate border border-border/60 px-2 py-1 font-data text-xs text-muted-foreground"
                   >
-                    EXPORT CSV
+                    {shareCode}
+                  </code>
+                  <BracketButton variant="ghost" size="sm" onClick={copyShare}>
+                    {copied ? "COPIED" : "COPY"}
                   </BracketButton>
-                }
-              />
-              <DataList
-                rows={rows}
-                columns={[
-                  { id: "metric", label: "Metric", render: (row) => row.label },
-                  {
-                    id: "value",
-                    label: "Value",
-                    align: "right",
-                    render: (row) => row.value,
-                  },
-                ]}
-                rowKey={(row) => row.id}
-              />
-            </section>
-
-            <section aria-label="By level" className="flex flex-col gap-1">
-              <SectionHeader title="BY LEVEL" />
-              {stats.levels.length === 0 ? (
-                <p className="hud-meta hud-meta-sub px-1">NO DATA</p>
-              ) : (
-                <DataList
-                  rows={stats.levels}
-                  columns={[
-                    { id: "level", label: "Level", render: (row) => LEVEL_NAMES[row.level] },
-                    {
-                      id: "deaths",
-                      label: "Deaths",
-                      align: "right",
-                      render: (row) => formatCompact(row.deaths),
-                    },
-                    {
-                      id: "peak",
-                      label: "Peak active",
-                      align: "right",
-                      render: (row) => formatCompact(row.peakActive),
-                    },
-                  ]}
-                  rowKey={(row) => String(row.level)}
-                />
-              )}
-            </section>
-
-            <section aria-label="Archive unlocked" className="flex flex-col gap-1">
-              <SectionHeader title="ARCHIVE UNLOCKED" />
-              {archiveUnlocks.length === 0 ? (
-                <p className="hud-meta hud-meta-sub px-1">NO DATA</p>
-              ) : (
-                <ul className="flex flex-col gap-1 px-1">
-                  {archiveUnlocks.map((entry) => (
-                    <li key={entry.id} className="flex min-w-0 items-baseline gap-2 text-sm">
-                      <span className="hud-value shrink-0 text-xs text-primary">{entry.id}</span>
-                      <span className="min-w-0 truncate text-muted-foreground">{entry.title}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-
-            <section aria-label="Share run start" className="flex flex-col gap-1">
-              <SectionHeader title="SHARE RUN START" />
-              <div className="flex min-w-0 items-center gap-2 px-1">
-                <code
-                  data-testid="share-code"
-                  className="min-w-0 flex-1 truncate border border-border/60 px-2 py-1 font-data text-xs text-muted-foreground"
-                >
-                  {shareCode}
-                </code>
-                <BracketButton variant="ghost" size="sm" onClick={copyShare}>
-                  {copied ? "COPIED" : "COPY"}
-                </BracketButton>
-              </div>
-            </section>
+                </div>
+              </section>
+            </details>
           </>
         )}
       </TerminalDialog>

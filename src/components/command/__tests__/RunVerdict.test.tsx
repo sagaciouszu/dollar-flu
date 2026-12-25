@@ -183,7 +183,7 @@ it("continues in aftermath from a collapse verdict", async () => {
   expect(useSandbox.getState().verdictOpen).toBe(false);
 });
 
-it("lists the archive entries activated by the run", () => {
+it("counts the archive entries activated by the run and doors to the archive", () => {
   const entry: EventRecord = {
     id: "archive-test",
     day: 0,
@@ -196,8 +196,11 @@ it("lists the archive entries activated by the run", () => {
   useSandbox.setState({ events: [...useSandbox.getState().events, entry] });
   openVerdict();
   render(<RunVerdict />);
-  expect(screen.getByText("BNK-DOC-002")).toBeInTheDocument();
-  expect(screen.getByText(/cash processing facility/i)).toBeInTheDocument();
+  // The verdict counts what the run filed and doors to the archive itself;
+  // it no longer reprints the unbounded id+title list.
+  expect(screen.queryByText("BNK-DOC-002")).toBeNull();
+  expect(screen.getByText(/filed this run/i)).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /open archive/i })).toBeInTheDocument();
 });
 
 it("shares the run's start state, never the live config", () => {
