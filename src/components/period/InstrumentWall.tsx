@@ -18,15 +18,16 @@ interface Reading {
   glyph: Parameters<typeof ResourceGlyph>[0]["concept"];
   label: string;
   value: string;
-  ghost: string | null;
   /** Low and high read of a value the model only bounds, as fractions. */
   range?: [number, number] | null;
 }
 
 /**
- * The instrument line: six live values, one glyph and one label each, and -
- * only while an order is selected - the same number after the order as an
- * amber ghost. No arcs, no tracks, no repeats of what another line carries.
+ * The instrument line: six live values, one glyph and one label each. While
+ * an order is selected the wall names it and shows price direction only
+ * (Rt/Trust/Strain arrows); the exact before-after numbers live solely in
+ * the order telegraph (iterative round 4, converged). No arcs, no tracks,
+ * no repeats of what another line carries.
  */
 export function InstrumentWall() {
   const {
@@ -48,7 +49,6 @@ export function InstrumentWall() {
       glyph: "rising",
       label: "Rt",
       value: rt.toFixed(2),
-      ghost: priced && projection.rtAfter !== null ? projection.rtAfter.toFixed(2) : null,
     },
     // Counts are people: the engine keeps fractions, every other surface
     // rounds them, so the instrument rounds too instead of printing 20.82.
@@ -57,14 +57,12 @@ export function InstrumentWall() {
       glyph: "activeCases",
       label: "Active",
       value: formatStat(Math.round(active)),
-      ghost: null,
     },
     {
       id: "beds",
       glyph: "beds",
       label: "Ward load",
       value: `${Math.round(hospitalLoad * 100)}%`,
-      ghost: null,
       range: hospitalLoadStaffed > hospitalLoad + 0.01 ? [hospitalLoad, hospitalLoadStaffed] : null,
     },
     {
@@ -72,25 +70,37 @@ export function InstrumentWall() {
       glyph: "deaths",
       label: "Deaths",
       value: Math.round(deaths).toLocaleString("en-US"),
-      ghost: null,
     },
     {
       id: "trust",
       glyph: "trust",
       label: "Trust",
       value: `${Math.round(trustGovernment * 100)} / ${Math.round(trustPublicHealth * 100)}`,
-      ghost: priced
-        ? `${Math.round(projection.governmentAfter * 100)} / ${Math.round(projection.publicHealthAfter * 100)}`
-        : null,
     },
     {
       id: "strain",
       glyph: "strain",
       label: "Strain",
       value: strainText(strain),
-      ghost: priced ? strainText(projection.strainAfter) : null,
     },
   ];
+
+  const arrow = (after: number, before: number): string =>
+    after > before ? "↑" : after < before ? "↓" : "→";
+  const direction = priced
+    ? [
+        projection.rtAfter !== null ? `Rt${arrow(projection.rtAfter, rt)}` : null,
+        `Trust${arrow(
+          projection.trustTarget === "government"
+            ? projection.governmentAfter
+            : projection.publicHealthAfter,
+          projection.trustTarget === "government" ? trustGovernment : trustPublicHealth,
+        )}`,
+        `Strain${arrow(projection.strainAfter, strain)}`,
+      ]
+        .filter((part): part is string => part !== null)
+        .join(" ")
+    : "";
 
   return (
     <div className="q-instruments">
@@ -119,13 +129,16 @@ export function InstrumentWall() {
                 ({Math.round(reading.range[0] * 100)}-{Math.round(reading.range[1] * 100)})
               </em>
             )}
-            {reading.ghost !== null && <em className="q-ghost">→ {reading.ghost}</em>}
           </span>
         </Fragment>
       ))}
-      {priced && projection.line && (
-        <span className="q-projection">
-          <span className="q-inst-k">{projection.label}</span> {projection.line}
+      {priced && (
+        <span
+          className="q-projection"
+          role="img"
+          aria-label={`Selected order ${projection.label}: ${direction}. Exact prices are in the order telegraph.`}
+        >
+          <span className="q-inst-k">{projection.label}</span> {direction}
         </span>
       )}
     </div>

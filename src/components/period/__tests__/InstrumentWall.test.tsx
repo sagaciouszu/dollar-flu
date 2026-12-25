@@ -21,3 +21,31 @@ it("prints counts as whole people, never fractions", () => {
   const active = screen.getByText("Active").closest(".q-inst");
   expect(active?.textContent).toBe("Active21");
 });
+
+it("names the selected order with directions only, never a second exact price", () => {
+  useSandbox.setState({
+    events: [
+      {
+        id: "now",
+        day: 1,
+        level: 2,
+        title: "Now",
+        body: "",
+        severity: "warning",
+        actions: ["close-schools"],
+      },
+    ],
+    dossierEvent: "now",
+    selectedOrder: "close-schools",
+    resolutions: [],
+  });
+  const { container } = render(<InstrumentWall />);
+  const line = container.querySelector(".q-projection");
+  expect(line?.textContent).toContain("Shut the schools and universities");
+  expect(line?.textContent).toMatch(/Rt[↓↑→]/);
+  expect(line?.textContent).toMatch(/Trust[↓↑→]/);
+  expect(line?.textContent).toMatch(/Strain[↓↑→]/);
+  // No before-after numbers and no ghosts: the telegraph owns the exact price.
+  expect(line?.textContent).not.toMatch(/\d\.\d\d →/);
+  expect(container.querySelector(".q-ghost")).toBeNull();
+});
