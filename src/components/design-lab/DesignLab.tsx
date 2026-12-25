@@ -17,6 +17,7 @@ import { DeskConcepts } from "./boards/DeskConcepts";
 import { FieldConcepts } from "./boards/FieldConcepts";
 import { ForceBoard } from "./boards/ForceBoard";
 import { GlyphBoard } from "./boards/GlyphBoard";
+import { RoundsBoard } from "./boards/RoundsBoard";
 import { ScaleConcepts } from "./boards/ScaleConcepts";
 import { LabIndex } from "./lab";
 
@@ -601,6 +602,9 @@ export function DesignLab() {
           { id: "charts", n: "12", label: "The charts" },
           { id: "phone", n: "13", label: "Phone layouts" },
           { id: "guard", n: "14", label: "The Guard ladder" },
+          { id: "rounds-pricing", n: "15", label: "Iterative rounds 1-4: order pricing" },
+          { id: "rounds-beat", n: "16", label: "Iterative rounds 5-8: beat and returns" },
+          { id: "rounds-verdict", n: "17", label: "Iterative rounds 9-12: the verdict" },
         ]}
       />
       <GlyphBoard />
@@ -609,6 +613,7 @@ export function DesignLab() {
       <CodexConcepts />
       <ScaleConcepts />
       <ForceBoard />
+      <RoundsBoard />
 
       <details className="border-t border-border pt-4">
         <summary className="hud-title cursor-pointer text-sm font-semibold">
