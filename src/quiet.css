@@ -104,7 +104,7 @@
   border-bottom: 1px solid var(--op-line);
   padding: 12px 0 10px;
 }
-.q-map { position: relative; grid-column: 1; grid-row: 1; width: clamp(64px, 8vw, 110px); min-width: 0; }
+.q-map { position: relative; grid-column: 1; grid-row: 1; width: clamp(112px, 18vw, 200px); min-width: 0; }
 .q-map-svg { display: block; width: 100%; height: auto; }
 .q-boro {
   fill: color-mix(in srgb, var(--foreground) 3%, transparent);
@@ -357,7 +357,7 @@
   .q-mast .op-time { margin-left: 0; flex-basis: 100%; order: 3; }
   .q-act { margin-left: auto; }
   .q-field { align-items: flex-start; }
-  .q-map { width: 64px; }
+  .q-map { width: 96px; }
   .q-file { padding-top: 10px; }
   .q-file .op-sheet { padding: 2px 0 4px; }
 }
@@ -372,7 +372,7 @@
   .q-line { white-space: normal; }
   .q-field { padding: 6px 0; }
   .q-instruments { display: none; }
-  .q-map { width: 48px; }
+  .q-map { width: 72px; }
 }
 
 /* ─ the pin strip under the map ─ */
@@ -428,9 +428,15 @@
   /* With a file open the document leads: the map steps back to a stamp and
      returns as the hero when the file closes. */
   .q-doc > .q-field[data-file="open"] { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 10px clamp(14px, 2.4vw, 26px); }
-  .q-doc > .q-field[data-file="open"] .q-map { grid-column: 1; grid-row: 1; width: clamp(64px, 8vw, 110px); }
+  .q-doc > .q-field[data-file="open"] .q-map { grid-column: 1; grid-row: 1; width: clamp(132px, 15vw, 190px); }
+  /* The file-open field stacks lens, layers, legend and readout under the
+     instruments; tighten its rows so the stack fits the field row instead
+     of spilling onto the pins area below. */
+  .q-doc > .q-field[data-file="open"] { row-gap: 6px; }
+  .q-doc > .q-field[data-file="open"] .q-map-legend > button { padding-block: 4px; }
   .q-doc > .q-field[data-file="open"] .q-field-main { grid-column: 2; grid-row: 1; }
   .q-doc > .q-field[data-file="open"] .q-lens-row,
+  .q-doc > .q-field[data-file="open"] .q-map-legend,
   .q-doc > .q-field[data-file="open"] .q-boros { grid-column: 1 / -1; }
   .q-doc > .q-field .q-map-svg { width: 100%; height: 100%; }
   .q-doc > .q-pins { grid-area: pins; max-height: 26vh; overflow-y: auto; }
