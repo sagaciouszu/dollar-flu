@@ -575,12 +575,54 @@
   }
 }
 
-/* Under 380 the three desk lines no longer fit one row. Wrap rather than
-   scroll: every control, Archive included, stays on screen at its 44px
-   thumb size. */
-@media (max-width: 380px) {
-  .q-lines {
-    flex-wrap: wrap;
-    row-gap: 0;
+/* ── ISAC brief transients ────────────────────────────────────────────────
+   2–3 word uppercase bold chips that flash above the order panel when a
+   response window closes, then fade after ~1.5s. Red for closed, orange for
+   near-closure. Reduced motion: no animation. */
+.q-isac-brief-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+  z-index: 10;
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.q-isac-brief {
+  flex: 0 0 auto;
+  background: var(--op-surface);
+  border: 2px solid var(--op-red);
+  color: var(--op-ink);
+  font-family: var(--font-data);
+  font-size: calc(11px * var(--text-scale, 1));
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 4px 8px;
+  min-width: 80px;
+  text-align: center;
+  white-space: nowrap;
+  animation: isac-fade 150ms ease-out forwards;
+  z-index: 20;
+}
+@keyframes isac-fade {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .q-isac-brief { animation: none; }
+}
+
+/* Glow effect on order panel rows whose window just closed */
+.op-qrow[data-just-closed="true"] {
+  box-shadow: 0 0 12px rgba(255, 165, 0, 0.5);
+  transition: box-shadow 200ms ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .op-qrow[data-just-closed="true"] {
+    box-shadow: none;
+    transition: none;
   }
 }

@@ -380,8 +380,8 @@ export function ResolutionMemo({
         </span>
         {next && (
           <span className="text-muted-foreground">
-            {" → NEXT RETURN D" + next.dueDay}
-            {returns.length > 1 ? " · +" + (returns.length - 1) + " MORE" : ""}
+            {` → NEXT RETURN D${next.dueDay}`}
+            {returns.length > 1 ? ` · +${returns.length - 1} MORE` : ""}
           </span>
         )}
       </p>

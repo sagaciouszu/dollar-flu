@@ -24,6 +24,8 @@ export interface Slip {
   spent: number;
   overdue: boolean;
   issuedDay: number | null;
+  /** Set to true when responseWindow(...).closed transitions from false to true this day. */
+  justClosed: boolean;
 }
 
 export interface SlipInput {
@@ -92,6 +94,7 @@ export function slipsOf({
           : Math.min(1, Math.max(0, ageDays / event.deadlineDays)),
       overdue,
       issuedDay,
+      justClosed: window?.closed ?? false,
     });
   }
   return slips.sort((a, b) => a.receivedDay - b.receivedDay || a.key.localeCompare(b.key));
