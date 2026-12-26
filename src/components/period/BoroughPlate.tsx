@@ -6,7 +6,6 @@ import { eventKey } from "@/lib/event-key";
 import { levelForRegion } from "@/lib/regions";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { activeOf } from "@/sim/aggregate";
-import { resolveTrust } from "@/sim/resources";
 import type { PatchId } from "@/sim/types";
 import { PATCH_TREE, useDarkZone, useSandbox } from "@/store/sandbox";
 
@@ -24,7 +23,7 @@ const BORO_NAME: Record<string, string> = {
 /** What the plate shades: one lens at a time, read from real run state. */
 const LENSES = {
   cases: { word: "CASES" },
-  trust: { word: "TRUST" },
+  share: { word: "ACTIVE SHARE" },
   orders: { word: "ORDERS" },
 } as const;
 type LensId = keyof typeof LENSES;
@@ -39,7 +38,7 @@ const LAYERS = [
 type LayerId = (typeof LAYERS)[number]["id"];
 
 const formatLens = (lens: LensId, value: number): string =>
-  lens === "trust" ? `${value}%` : String(value);
+  lens === "share" ? `${value.toFixed(1)}%` : String(value);
 
 type LegendMark = "borough" | "selected" | "pin" | "promise" | "zone" | "ramp";
 
@@ -102,7 +101,6 @@ export function BoroughPlate({
   const selectPatch = useSandbox((s) => s.selectPatch);
   const setLevel = useSandbox((s) => s.setLevel);
   const openDossier = useSandbox((s) => s.openDossier);
-  const config = useSandbox((s) => s.config);
   const resolutions = useSandbox((s) => s.resolutions);
   const threads = useSandbox((s) => s.threads);
   const darkZone = useDarkZone();
@@ -145,17 +143,19 @@ export function BoroughPlate({
     if ((event.actions?.length ?? 0) === 0 || handled.has(event.id)) continue;
     orders[code] += 1;
   }
-  const trust = Math.round(resolveTrust(config, "contact") * 100);
+  // Active share: each borough's active cases per head - the one lens with
+  // real per-borough variance that the instrument wall does not already
+  // print (centralized 26 Dec, replacing the flat trust lens).
+  const share: Record<string, number> = {};
+  for (const code of CODES) {
+    const population = PATCH_TREE.nodes.get(`US-NY-NYC-${code}`)?.population ?? 0;
+    share[code] = population > 0 ? (active[code] / population) * 100 : 0;
+  }
   const values: Record<string, number> =
-    lens === "cases"
-      ? active
-      : lens === "trust"
-        ? Object.fromEntries(CODES.map((code) => [code, trust]))
-        : orders;
+    lens === "cases" ? active : lens === "share" ? share : orders;
   const word = LENSES[lens].word;
-  const flat = lens === "trust";
   const max = Math.max(...CODES.map((code) => values[code] ?? 0));
-  const shareOf = (code: string) => (flat ? 0.5 : max === 0 ? 0 : (values[code] ?? 0) / max);
+  const shareOf = (code: string) => (max === 0 ? 0 : (values[code] ?? 0) / max);
   const bandOf = (code: string) => {
     const share = shareOf(code);
     return share === 0 ? 0 : share <= 0.34 ? 1 : share <= 0.67 ? 2 : 3;
@@ -381,7 +381,7 @@ export function BoroughPlate({
         {CODES.map((code) => (
           <span key={code}>
             {" · "}
-            {code === worst && !flat ? (
+            {code === worst ? (
               <b>
                 {code} {formatLens(lens, values[code] ?? 0)}
               </b>
@@ -392,7 +392,6 @@ export function BoroughPlate({
             )}
           </span>
         ))}
-        {flat && <span> · CITY-WIDE</span>}
       </p>
       {/* The phone's map control: at phone width the silhouette is a stamp and
           these keys are the tap targets, so the map stays usable at 44px. */}
@@ -418,9 +417,7 @@ export function BoroughPlate({
         })}
       </fieldset>
       <p className="sr-only">
-        {flat
-          ? "Trust is one city-wide reservoir; every borough reads the same."
-          : `${PATCH_TREE.nodes.get(`US-NY-NYC-${worst}`)?.name ?? worst} carries the most ${word.toLowerCase()} this hour.`}{" "}
+        {`${PATCH_TREE.nodes.get(`US-NY-NYC-${worst}`)?.name ?? worst} carries the most ${word.toLowerCase()} this hour.`}{" "}
         Borough codes run Manhattan, Brooklyn, Queens, Bronx, Staten Island.
       </p>
     </>

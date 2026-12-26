@@ -128,17 +128,19 @@ it("draws the Dark Zone cordon only while it is declared", () => {
   expect(container.querySelector('.q-map-svg [data-mark="zone"]')).not.toBeNull();
 });
 
-it("switches the lens: trust is city-wide, so no borough reads as worst", async () => {
+it("switches the lens: active share varies by borough, worst is bolded", async () => {
   const { getByRole, container } = render(<BoroughPlate />);
   // The worst borough is named by the bolded readout code, never a dot:
   // no floating circle marks the plate in any lens.
   expect(container.querySelector(".q-dot")).toBeNull();
   expect(container.querySelector(".q-boros b")).not.toBeNull();
-  await userEvent.click(getByRole("button", { name: "TRUST" }));
-  expect(getByRole("button", { name: "TRUST" })).toHaveAttribute("aria-pressed", "true");
-  expect(container.querySelector(".q-boros")?.textContent).toContain("TRUST · NEW YORK CITY");
-  expect(container.querySelector(".q-boros")?.textContent).toContain("CITY-WIDE");
-  expect(container.querySelector(".q-boros b")).toBeNull();
+  await userEvent.click(getByRole("button", { name: "ACTIVE SHARE" }));
+  expect(getByRole("button", { name: "ACTIVE SHARE" })).toHaveAttribute("aria-pressed", "true");
+  expect(container.querySelector(".q-boros")?.textContent).toContain(
+    "ACTIVE SHARE · NEW YORK CITY",
+  );
+  expect(container.querySelector(".q-boros")?.textContent).toMatch(/%/);
+  expect(container.querySelector(".q-boros b")).not.toBeNull();
 });
 
 it("counts the open decision files in the orders lens", async () => {
