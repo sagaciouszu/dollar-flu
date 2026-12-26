@@ -11,8 +11,9 @@ import { SystemsStrip } from "./SystemsStrip";
 
 /**
  * The situation field: the borough silhouette, the six live instruments and
- * one reading line - condition, next horizon, systems. It is the only place
- * the outbreak numbers are printed.
+ * one reading line - condition with its cause and days-to-failure, next
+ * horizon, systems. It is the only place the outbreak numbers are printed
+ * and the only condition readout on screen.
  */
 export function SituationField({ fileOpen = false }: { fileOpen?: boolean }) {
   const day = useSandbox((s) => s.day);
@@ -46,6 +47,22 @@ export function SituationField({ fileOpen = false }: { fileOpen?: boolean }) {
             <ConditionGlyph level={level} />
             <span className="hud-primary">{condition.label}</span>
           </span>
+          {condition.cause && (
+            <>
+              <span className="q-sep" aria-hidden="true">
+                ·
+              </span>
+              <span>{condition.cause}</span>
+            </>
+          )}
+          {condition.daysToFailure !== null && Number.isFinite(condition.daysToFailure) && (
+            <>
+              <span className="q-sep" aria-hidden="true">
+                ·
+              </span>
+              <span>{condition.daysToFailure}D</span>
+            </>
+          )}
           <span className="q-sep" aria-hidden="true">
             ·
           </span>
