@@ -1,7 +1,9 @@
 import { TextLink } from "@/components/shd/kit";
 import { eventKey } from "@/lib/event-key";
+import { returnSlips } from "@/lib/live-beat";
 import { shiftTime } from "@/lib/shift";
 import { activeFlags, isReturnPrecluded } from "@/lib/threads";
+import { archiveById } from "@/sim/model/archive";
 import { hourOf } from "@/sim/time";
 import { useSandbox } from "@/store/sandbox";
 import { useWatch } from "@/store/watch";
@@ -94,8 +96,10 @@ export function ReturnPage({ returnKey, cause }: { returnKey: string; cause?: st
   const flag = flags.find((entry) => entry.id === flagId);
   const sourceEvent =
     flag === undefined ? undefined : events.find((entry) => entry.id === flag.sourceEventId);
-  const threadDays = flag === undefined ? null : Math.max(0, dueDay - flag.day);
-  const promise = threads.promises.find((entry) => entry.id === filed?.promiseId);
+  const slips = returnSlips(threads, id);
+  const delivered = events.find((entry) => entry.id === `thread-${id}`);
+  const archiveId = planned?.archiveId ?? delivered?.archiveId;
+  const archiveTitle = archiveId ? archiveById(archiveId)?.title : undefined;
 
   const goToCause = (): void => {
     if (!sourceEvent) return;
@@ -125,12 +129,28 @@ export function ReturnPage({ returnKey, cause }: { returnKey: string; cause?: st
                 : "UNFILED"}{" "}
             · {flag?.label ?? (flagId.toUpperCase() || "UNKNOWN")}
           </button>
-          {threadDays !== null && (
-            <>
-              {" · "}THREAD +{threadDays}D · {threadDays * 24}H
-            </>
-          )}
         </p>
+        <dl data-testid="return-slips" className="grid gap-1 sm:grid-cols-2">
+          {slips.map((slip) => (
+            <div
+              key={slip.label + slip.value}
+              data-slip={slip.label}
+              data-struck={slip.struck ? "true" : undefined}
+              className="flex items-baseline gap-2 text-sm"
+            >
+              <dt className="hud-meta hud-meta-sub shrink-0">{slip.label}</dt>
+              <dd
+                className={
+                  slip.struck
+                    ? "text-muted-foreground line-through decoration-muted-foreground/70"
+                    : ""
+                }
+              >
+                {slip.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
       </header>
       <div className="wl-body">
         {body.split("\n\n").map((paragraph) => (
@@ -139,15 +159,10 @@ export function ReturnPage({ returnKey, cause }: { returnKey: string; cause?: st
         {body === "" && <p>The return filed with no body. The record is the promise.</p>}
       </div>
       <div className="wl-link-row">
-        {planned?.archiveId && (
-          <TextLink kind="archive" onClick={() => openArchive(planned.archiveId)}>
-            Read the archive entry
+        {archiveId && (
+          <TextLink kind="archive" onClick={() => openArchive(archiveId)}>
+            {archiveId} · {archiveTitle ?? "Read the archive entry"}
           </TextLink>
-        )}
-        {promise && (
-          <span>
-            PROMISE <b>{promise.title}</b> · DUE D{promise.deadlineDay}
-          </span>
         )}
       </div>
       <div className="wl-file-foot">

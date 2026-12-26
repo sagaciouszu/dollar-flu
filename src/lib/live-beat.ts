@@ -78,7 +78,7 @@ const flagSpan = (threads: ThreadState, flagId?: string): string => {
   return flag.expiresDay === null ? "permanent" : `to D${flag.expiresDay}`;
 };
 
-const returnSlips = (threads: ThreadState, id: string): EchoSlip[] => {
+export const returnSlips = (threads: ThreadState, id: string): EchoSlip[] => {
   const entry = threads.returns.find((item) => item.id === id);
   if (!entry) return [];
   const promise =

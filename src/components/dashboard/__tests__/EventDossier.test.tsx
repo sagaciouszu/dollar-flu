@@ -39,7 +39,7 @@ it("closes the dossier after an order is issued and keeps the record", () => {
   expect(useSandbox.getState().resolutions).toHaveLength(1);
 });
 
-it("keeps a memo return off the list once its gate has closed", () => {
+it("keeps a precluded return out of the memo strip", () => {
   useSandbox.setState({
     events: [event],
     dossierEvent: "e1",
@@ -82,7 +82,7 @@ it("keeps a memo return off the list once its gate has closed", () => {
     },
   });
   render(<EventHero event={event} />);
-  expect(screen.getByText(/SCHEDULED RETURN · 1/)).toBeInTheDocument();
+  expect(screen.getByText(/NEXT RETURN D9/)).toBeInTheDocument();
   expect(screen.queryByText(/LEAK CANARY RETURN/)).toBeNull();
 });
 

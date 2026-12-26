@@ -356,8 +356,9 @@ function EvidencePlate({ event }: { event: EventRecord }) {
 }
 
 /**
- * The memo: the issued order's echo, clipped to its stamp, with the returns
- * still ahead of the run. Its promise is on the wall in the rail.
+ * The memo: one line clipped to the stamp - the issued order and the next
+ * return's day. Return titles stay sealed until their hour (the ledger owns
+ * scheduled returns); the memo never reprints them as filler rows.
  */
 export function ResolutionMemo({
   resolution,
@@ -366,40 +367,23 @@ export function ResolutionMemo({
   resolution: { kind: string; label: string; day: number };
   returns: readonly { id: string; title: string; dueDay: number }[];
 }) {
+  const next = [...returns].sort((a, b) => a.dueDay - b.dueDay)[0];
   return (
     <section
       data-testid="resolution-memo"
       aria-label="Memo clipped to the stamp"
-      className="relative mx-3 mb-3 flex flex-col gap-1 border border-border border-l-2 border-l-primary bg-foreground/[0.018] px-3 py-2"
+      className="relative mx-3 mb-3 border border-border border-l-2 border-l-primary bg-foreground/[0.018] px-3 py-2"
     >
-      <div className="flex items-baseline justify-between gap-2 font-data text-xs tracking-[0.08em] text-primary">
-        <span>MEMO · CLIPPED TO THE STAMP</span>
-        <span className="text-muted-foreground">ISAC</span>
-      </div>
-      <h3 className="font-sans text-sm font-medium">
-        {resolution.kind === "hold" ? "HELD" : "ISSUED"} · {resolution.label.toUpperCase()}
-      </h3>
-      <p className="text-sm leading-relaxed text-muted-foreground">
-        Stamped D{resolution.day}. The order is in force; the desk keeps the file open until the
-        return.
-      </p>
-      {returns.length > 0 && (
-        <details className="font-data text-xs">
-          <summary className="cursor-pointer tracking-[0.08em] text-muted-foreground">
-            SCHEDULED RETURN · {returns.length}
-          </summary>
-          <ul className="mt-1 flex flex-col gap-0.5 border-t border-dotted border-border pt-1">
-            {returns.map((entry) => (
-              <li key={entry.id} className="flex items-baseline justify-between gap-2">
-                <span className="min-w-0 truncate text-foreground">RETURN SCHEDULED</span>
-                <span className="shrink-0 text-muted-foreground">D{entry.dueDay}</span>
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
-      <p className="border-t border-border pt-1 font-data text-xs tracking-[0.04em] text-muted-foreground">
-        PROMISE ON THE WALL · THE RAIL KEEPS IT
+      <p className="font-data text-xs tracking-[0.08em]">
+        <span className="text-primary">
+          {resolution.kind === "hold" ? "HELD" : "ISSUED"} · {resolution.label.toUpperCase()}
+        </span>
+        {next && (
+          <span className="text-muted-foreground">
+            {" → NEXT RETURN D" + next.dueDay}
+            {returns.length > 1 ? " · +" + (returns.length - 1) + " MORE" : ""}
+          </span>
+        )}
       </p>
     </section>
   );
