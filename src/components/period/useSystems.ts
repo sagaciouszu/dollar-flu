@@ -9,7 +9,9 @@ export type SysState = "order" | "watch" | "ok";
  * The cells the systems strip prints: the utility ladder, civil order,
  * command integrity and (once the cordon stands) the Dark Zone's books. The
  * outbreak numbers are on the instrument line, so they are not repeated here;
- * command integrity has no other surface and must stay.
+ * command integrity has no other surface and must stay. The strip builds
+ * only these cells (centralized 26 Dec: the phantom outbreak cells that were
+ * built then filtered out unseen are gone, with their rival thresholds).
  */
 export const STRIP_CELL_IDS: ReadonlySet<string> = new Set([
   ...UTILITY_SYSTEMS,
@@ -20,12 +22,9 @@ export const STRIP_CELL_IDS: ReadonlySet<string> = new Set([
 
 export interface SystemCell {
   id: string;
-  roundel: string;
   name: string;
   value: string;
   state: SysState;
-  dots: number;
-  filled: number;
 }
 
 /**
@@ -54,75 +53,21 @@ export function darkZoneCellValue(reading: {
 
 /**
  * One real state per system the desk reads. The utilities come from their own
- * reading; the outbreak systems come from the situation readout. The strip
- * groups every cell, so no "worst" or announcement line is derived here - the
+ * reading; civil order is derived from strain and trust. The strip groups
+ * every cell, so no "worst" or announcement line is derived here - the
  * condition readout and the arrival announcer own their announcements (one
  * live region per change, per the SHD interface rules).
  */
 export function useSystems(): { cells: SystemCell[] } {
-  const {
-    rt,
-    hospitalLoad,
-    trustGovernment,
-    trustPublicHealth,
-    strain,
-    activeShare,
-    guardStrength,
-    commandIntegrity,
-  } = useSituationReadout();
+  const { strain, trustGovernment, activeShare, guardStrength, commandIntegrity } =
+    useSituationReadout();
   const utilities = useUtilities();
   const darkZone = useDarkZone();
   const unrest = unrestOf({ strain, trustGovernment, activeShare, guardStrength });
 
   const cells: SystemCell[] = [
     {
-      id: "transmission",
-      roundel: "TR",
-      name: "Transmission",
-      value: rt.toFixed(2),
-      state: rt > 1.4 ? "order" : rt > 1 ? "watch" : "ok",
-      dots: 6,
-      filled: Math.max(1, Math.min(6, Math.round(rt * 3))),
-    },
-    {
-      id: "wards",
-      roundel: "WD",
-      name: "Wards",
-      value: `${Math.round(hospitalLoad * 100)}% LOAD`,
-      state: hospitalLoad > 0.95 ? "order" : hospitalLoad > 0.8 ? "watch" : "ok",
-      dots: 5,
-      filled: Math.max(1, Math.min(5, Math.round(hospitalLoad * 4))),
-    },
-    {
-      id: "gov",
-      roundel: "GV",
-      name: "Gov trust",
-      value: `${Math.round(trustGovernment * 100)}`,
-      state: trustGovernment < 0.25 ? "order" : trustGovernment < 0.4 ? "watch" : "ok",
-      dots: 4,
-      filled: Math.max(1, Math.round(trustGovernment * 4)),
-    },
-    {
-      id: "pub",
-      roundel: "PB",
-      name: "Pub trust",
-      value: `${Math.round(trustPublicHealth * 100)}`,
-      state: trustPublicHealth < 0.25 ? "order" : trustPublicHealth < 0.4 ? "watch" : "ok",
-      dots: 4,
-      filled: Math.max(1, Math.round(trustPublicHealth * 4)),
-    },
-    {
-      id: "strain",
-      roundel: "ST",
-      name: "Strain",
-      value: `${Math.round(strain)}`,
-      state: strain > 80 ? "order" : strain > 60 ? "watch" : "ok",
-      dots: 5,
-      filled: Math.max(1, Math.min(5, Math.round(strain / 20))),
-    },
-    {
       id: "civil",
-      roundel: "CV",
       name: "Civil",
       value: unrest.label.toUpperCase(),
       state:
@@ -131,13 +76,9 @@ export function useSystems(): { cells: SystemCell[] } {
           : unrest.id === "protest" || unrest.id === "watch"
             ? "watch"
             : "ok",
-      dots: 4,
-      filled:
-        unrest.id === "riot" ? 4 : unrest.id === "protest" ? 3 : unrest.id === "watch" ? 2 : 1,
     },
     {
       id: "command",
-      roundel: "CI",
       name: "Command",
       value: `${commandIntegrity.value} ${commandIntegrity.word}`,
       state:
@@ -146,8 +87,6 @@ export function useSystems(): { cells: SystemCell[] } {
           : commandIntegrity.band === "strained"
             ? "watch"
             : "ok",
-      dots: 4,
-      filled: Math.max(1, Math.min(4, Math.round(commandIntegrity.value / 25))),
     },
   ];
 
@@ -155,25 +94,14 @@ export function useSystems(): { cells: SystemCell[] } {
     const system = utilities.systems[id];
     cells.push({
       id,
-      roundel: system.label.slice(0, 2).toUpperCase(),
       name: system.label,
       value: utilityCellValue(system),
       state: system.rung === "down" ? "order" : system.rung === "nominal" ? "ok" : "watch",
-      dots: 4,
-      filled:
-        system.rung === "down"
-          ? 4
-          : system.rung === "failing"
-            ? 3
-            : system.rung === "strained"
-              ? 2
-              : 1,
     });
   }
   if (darkZone) {
     cells.push({
       id: "dark-zone",
-      roundel: "DZ",
       name: "Dark Zone",
       value: darkZoneCellValue(darkZone),
       state:
@@ -182,15 +110,6 @@ export function useSystems(): { cells: SystemCell[] } {
           : darkZone.rung === "strained"
             ? "watch"
             : "ok",
-      dots: 4,
-      filled:
-        darkZone.rung === "lost"
-          ? 4
-          : darkZone.rung === "critical"
-            ? 3
-            : darkZone.rung === "strained"
-              ? 2
-              : 1,
     });
   }
   return { cells };
