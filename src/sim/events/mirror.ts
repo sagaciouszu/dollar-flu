@@ -790,7 +790,7 @@ export const MIRROR_EVENTS: EventDef[] = [
     level: 0,
     patch: "WORLD",
     title: "One million active worldwide",
-    body: "One million active cases worldwide: seven figures. The count no longer tracks screening; it tracks **something else**.",
+    body: "One million active cases worldwide: seven figures. The count no longer tracks screening; it tracks a second variable.",
     severity: "danger",
     requires: ["world-active-250k"],
     when: (ctx) => activeAt(ctx, "WORLD", 1_000_000),

@@ -421,7 +421,7 @@ export const AFTERMATH_ENTRIES: ArchiveEntry[] = [
       src("section 6 (canon: SHD archive and ISAC)"),
       src("section 7 (canon: Directive 51 and its records)"),
     ],
-    body: "The file set now misleads because it is complete. Gaps are well evidenced, and they cluster around two windows: the release and the countermeasure decisions. Whether the clustering is concealment or plain chaos is not settled. The missing items can be named: the release record, the procurement chain, and the order that authorised the vaulting. Unknown: who held those papers, and whether they still exist. No count of pages, no count of boxes, no date of loss has been recovered for any of the three. Confidence is low across all three. The archive should stay open. The missing list should sit inside it, not beside it. A file that names its holes is worth more than one that reads whole.",
+    body: "The file set now misleads because it is complete. Gaps are well evidenced, and they cluster around two windows: the release and the countermeasure decisions. Whether the clustering is concealment or plain disorder is not settled. The missing items can be named: the release record, the procurement chain, and the order that authorised the vaulting. Unknown: who held those papers, and whether they still exist. No count of pages, no count of boxes, no date of loss has been recovered for any of the three. Confidence is low across all three. The archive should stay open. The missing list should sit inside it, not beside it. A file that names its holes is worth more than one that reads whole.",
   },
   {
     id: "AFT-DOC-024",
