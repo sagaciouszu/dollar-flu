@@ -63,7 +63,7 @@ The locked frame — treat these as load-bearing until the owner moves them:
   (numerals and data). `src/index.css` has the contract: one display family,
   mono only for numbers.
 - **Lore spine:** the Dark Zone is a slapdash quarantine built to keep people
-  _in_. §11.
+  _in_. §12.
 - **The owner is human and plays the game.** Their aesthetic judgement overrides
   yours; your job is to arrive with fewer, better decisions for them.
 
@@ -71,36 +71,54 @@ The locked frame — treat these as load-bearing until the owner moves them:
 
 ## 3. Feature Roadmap
 
-The roadmap is a living, gated backlog of work that has passed the “one home” rule and the prose gate. It is not a fixed date plan — it is a value-ordered list of batches the owner agrees to fund in the next quarter, plus the next-converged form in the Design Lab.
+Snapshot 2026-12-28, against `master` at `25ac971`. This is the least durable
+section in the file: the ledgers own the truth, this is only the index. Re-derive
+it from `git log --oneline master` plus the tails of `docs/plans/*.progress.md`
+before briefing anything off it — that is how the list below was built, and how it
+decays.
 
-**Current open tracks (from the backlog pool, docs/research/ui-prototype-rounds-2026-12-25.md):**
+**Landed — do not re-brief these.** Every item in the `ui-prototype-rounds` backlog
+pool has since been taken, each as its own gated commit:
 
-1. Condition word x2 with cause and days-to-failure — already ready-shaped; one 4-round sole-home cycle (Track B model). Highest-value item, no design debt.
-2. Phantom SystemsStrip outbreak cells — 60/80, 0.95/0.8 thresholds; delete-the-cells is justified; iterate only if a second strip is ever wanted.
-3. Full period log — built then unreachable; key hints x3; briefing first-read weight; archive paragraph collapse + bare-id related links; resolution-memo filler rows; return-page dual-unit header.
-4. Flat TRUST map lens — active-share lens is the candidate; needs per-borough denominator work.
+| Item                                                                      | Commit               |
+| ------------------------------------------------------------------------- | -------------------- |
+| Track A: wall shows order direction only, telegraph owns the price        | `fbb77bb`            |
+| Track B: one beat, one home — counts-only desk lines, ledger owns returns | `ffc07a0`            |
+| Track C: verdict lesson-first, full record folded (2x2 vs last run)       | `ff21842`, `4477c1f` |
+| Phantom SystemsStrip outbreak cells deleted                               | `c8cbd95`            |
+| Condition word x2 with cause and days-to-failure                          | `6381482`            |
+| Return-page memo strip and slips replace filler duplication               | `3b85a10`            |
+| Active-share lens replaces the flat TRUST lens                            | `e8695eb`            |
+| Briefing wall on first read, tabs on re-open                              | `2f1fc89`            |
 
-**Next-converged forms pending owner sign-off (Design Lab → production):**
+**Open — owner decisions, not engineering.** Three progress ledgers carry the same
+list under "Parked product calls (not decided here)": trust recovery rate (0.005 vs
+0.01/day, sweep in the numbers doc), strain threshold re-scale, cash-run threshold,
+sealed names, share-code cap, wire ticker, archive shelf, and the Dark Zone budget.
+These are taste and difficulty calls. Package them as decisions with the measured
+consequence of each and a recommendation, and take them in one batch (§14). The
+evidence sits at the tail of
+`docs/plans/2026-12-22-guard-militarization.progress.md` and
+`2026-12-22-playthrough-audit.progress.md`.
 
-| Track                      | Current state                                                                        | To land          | Gate             |
-| -------------------------- | ------------------------------------------------------------------------------------ | ---------------- | ---------------- |
-| A – order pricing          | v3-converged (wall shows label + direction only; telegraph sole exact price)         | Landed candidate | one gated commit |
-| B – today's beat / returns | v3-converged (counts-only desk lines; beat on wire; returns in ledger)               | Landed candidate | one gated commit |
-| C – verdict page           | v3-converged (rank + coaching + vs-last-run delta; scorecard + curve; folded record) | Landed candidate | one gated commit |
+**Open — engineering loose ends, recorded as deferred rather than fixed:**
 
-**Open research questions (awaiting owner decision):**
+- Two same-day zone orders collapse into one book effect while both are charged.
+- The gate-leak and lost-spill engine calls are covered at the pure function, not
+  end to end.
+- `clearRunHistory` has no UI, so a player cannot prune a corrupt replay in-game.
+- Stale harness scripts read fields that no longer exist (`balance-sweep.ts`,
+  `activation-experiment.ts`, `decision-sweep.ts`). They are reports, not gates; a
+  child "fixing" one will change a number nobody depends on. Check them against the
+  current sim API before spending a batch.
+- The design-iteration plan file still carries unchecked steps for work that has
+  landed. Trust `git log` over the checkboxes.
 
-- Whether to delete task-reduce-ux (dead scaffolding, intent already on master).
-- Whether the surviving FOUO // SHD EYES stamp in FileSheet is intended chrome or leftover.
+**Next cycle.** The pool is consumed, so the roadmap is no longer a list of known UI
+defects. Take the next batch from the parked calls the owner settles, or commission
+a fresh audit pass — `docs/architecture-audit.md` and the playthrough audit are the
+standing sources. Do not invent backlog to look busy.
 
-**What to brief on a new batch:**
-
-- Name the exact change (one sentence).
-- State the one-home assignment for every quantity on screen.
-- Name the converged form it targets (if UI).
-- Name the skill(s) to load first.
-- State the gate that must pass.
-- State the owner gating it needs (push, prose flag acceptance, etc.).
 ## 4. Where truth lives
 
 Do not memorise this project; point at it. Each row is a context pointer — reach
@@ -155,7 +173,7 @@ What each one is really guarding, which is what you brief children with:
   main chunk. This is the one that fails _silently over time_, one reasonable
   feature at a time. Watch the trend, not just pass/fail; if a batch pushes it
   within 3% of a ceiling, commission a trim before the next one.
-- **The prose gate** (§5) applies on top whenever prose moved.
+- **The prose gate** (§6) applies on top whenever prose moved.
 
 `bun` lives at `~/.bun/bin` and is frequently absent from a child's PATH. Tell
 them to use `bunx`, or the absolute path. A child that reports "bun not found"
@@ -236,8 +254,8 @@ Steps in order; each ends on a stated condition, and you do not move on early.
 3. **Brief each child completely.** A child sees none of your conversation. Every
    brief carries: the repo path and branch; the exact question or change; which
    skills to `skill`-load first and _why_; the gate it must pass; the sole-home
-   assignment for anything on screen; constraints that bind it (§10 models, §11
-   canon, §12 environment); and what to hand back. Condition: the brief could be
+   assignment for anything on screen; constraints that bind it (§11 models, §12
+   canon, §13 environment); and what to hand back. Condition: the brief could be
    executed by someone who has never seen this chat.
 4. **Dispatch in parallel where the work is independent,** serially where it
    shares files. Two children editing `QueueColumn.tsx` at once is your mistake,
@@ -245,16 +263,16 @@ Steps in order; each ends on a stated condition, and you do not move on early.
    running children own the same path.
 5. **Read the receipt, then re-run the gate.** Every batch returns with: files
    touched, the gate output verbatim, and for visual work a screenshot from
-   5173 or `output/`. You re-run §4 yourself. Condition: green in _your_ shell.
+   5173 or `output/`. You re-run §5 yourself. Condition: green in _your_ shell.
 6. **Land it as one gated commit**, or send it back. Explicit paths in `git add`,
    no `.openchamber/`/`output/`, commit message carries what shipped, why, and
-   any false-positive prose flag (§5). Condition: `git status` clean but for the
+   any false-positive prose flag (§6). Condition: `git status` clean but for the
    two ignored dirs.
 7. **Record the state where the next session finds it.** Update the relevant
-   `docs/plans/*.progress.md` and `PROJECT.md`; append the staffing entry (§8) if
+   `docs/plans/*.progress.md` and `PROJECT.md`; append the staffing entry (§9) if
    anyone was fired. Condition: a fresh agent reading only those files could
    resume without asking you anything.
-8. **Report up** on the cadence in §16.
+8. **Report up** on the cadence in §14.
 
 Batch size follows the machine. This box has been oversubscribed before and a
 killed child is a wasted one: cap concurrency (roughly three children at a time)
@@ -292,7 +310,7 @@ Then dispatch a **fresh** child: the original brief verbatim, plus the
 `Fell short` and `Correction` lines. Do not tell it that a predecessor failed at
 character — hand it the concrete defects so it can see the trap. If the same
 brief fails twice this way, the brief or the decomposition is wrong; rewrite it
-or split it, and consider a stronger model for that piece (§10).
+or split it, and consider a stronger model for that piece (§11).
 
 You decide the firing. You do not ask the owner's permission to reject work, and
 you do not soften a receipt to protect anyone's feelings — including yours.
@@ -447,16 +465,16 @@ and publish to chat only what changes what they decide, expect or spend.
 Load these before your first dispatch: `shd-interface`, `lore-bible`,
 `dollar-flu-prototype-rounds`, `writing-plans`, `dispatching-parallel-agents`,
 `verification-before-completion`, `writing-for-agents` (for editing this file).
-Then route the rest per §9.
+Then route the rest per §10.
 
 ---
 
 ## 16. Your first hour
 
 1. `git fetch --all --prune && git status -sb && git log --oneline master`.
-   Confirm the unpushed-commit count and the open branch list against §12.
+   Confirm the unpushed-commit count and the open branch list against §13.
 2. Run the full gate on `master` unmodified. Record the real numbers at the top
-   of `docs/pm/staffing-log.md` — the counts in §4 and §5 are as of writing, and
+   of `docs/pm/staffing-log.md` — the counts in §5 and §6 are as of writing, and
    you want current ones before a child disputes them.
 3. Read `docs/research/ui-prototype-rounds-2026-12-25.md` end to end. That is the
    current design thesis and the backlog pool.
