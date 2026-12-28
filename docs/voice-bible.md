@@ -55,10 +55,10 @@ The distance of a chart, the warmth of the hand that filled it. Both, in the sam
 - **Chart-distance vs hand warmth**: Clinical distance comes from charts, ratios, percentages, systems. Personal warmth comes from the hand that filled the chart, the margin note, the typo, the physical tell. Both should appear on the same page, never one without the other.
 
 - **Concrete examples**:
- . **Do**: "Two of them are empty but the board still marks them taken.". The chart says two beds are empty (clinical); the board still marks them taken implies someone noticed, someone cared (personal).
- . **Don't**: A voice that only measures: "Bed occupancy at 98%. Ventilator count at 4. Fatality rate at 8%.". This is purely clinical, no personal warmth.
- . **Don't**: A voice that only mourns: "Another body taken by the dark. Poor souls gone too soon.". This is purely personal, no clinical distance.
- . **Do**: "The board shows three empty beds out of forty. I went around and two had 'occupied' tags still clicked down.". Both the clinical count and the personal observation are present.
+  . **Do**: "Two of them are empty but the board still marks them taken.". The chart says two beds are empty (clinical); the board still marks them taken implies someone noticed, someone cared (personal).
+  . **Don't**: A voice that only measures: "Bed occupancy at 98%. Ventilator count at 4. Fatality rate at 8%.". This is purely clinical, no personal warmth.
+  . **Don't**: A voice that only mourns: "Another body taken by the dark. Poor souls gone too soon.". This is purely personal, no clinical distance.
+  . **Do**: "The board shows three empty beds out of forty. I went around and two had 'occupied' tags still clicked down.". Both the clinical count and the personal observation are present.
 
 ### 5. Unified feel
 
@@ -101,18 +101,18 @@ Short, declarative sentences. No first person. No contractions. Procedural termi
 - **Status/detection/identification nuance**: ISAC reports are brief, factual, and always in third person. They never use "I" or "we." Contractions are forbidden. "it is" not "it's." The terminology is procedural, not narrative.
 
 - **Status codes**: ISAC uses a small set of status codes to indicate the state of systems, zones, or conditions. These are not explained in prose; they are detected by the reader as part of the register's vocabulary.
- . Example codes (internal to the system, not necessarily visible to the reader):
-   . `STATUS_GREEN`: All clear, normal operations
-   . `STATUS_AMBER`: Elevated caution, anomalies detected
-   . `STATUS_RED`: Critical, immediate action required
-   . `STATUS_UNKNOWN`: State cannot be determined
+  . Example codes (internal to the system, not necessarily visible to the reader):
+  . `STATUS_GREEN`: All clear, normal operations
+  . `STATUS_AMBER`: Elevated caution, anomalies detected
+  . `STATUS_RED`: Critical, immediate action required
+  . `STATUS_UNKNOWN`: State cannot be determined
 
 - **Detection boundaries**: ISAC detects what it is programmed to detect. system status, count thresholds, flag conditions. It does not detect emotion, intent, or qualitative state. If ISAC reports "STATUS_AMBER," the reader knows a threshold was crossed, but the reason must be shown through other registers (human documents, analyst voice).
 
 - **Examples**:
- . "STATUS_AMBER: ventilator count below threshold. Three wards reporting shortfall."
- . "DETECTION: fever pattern identified in ward 4. Quarantine protocol engaged."
- . "IDENTIFICATION: patient zero, cough variant, admitted 09:17."
+  . "STATUS_AMBER: ventilator count below threshold. Three wards reporting shortfall."
+  . "DETECTION: fever pattern identified in ward 4. Quarantine protocol engaged."
+  . "IDENTIFICATION: patient zero, cough variant, admitted 09:17."
 
 - **Detection boundaries in practice**: ISAC will not report "patients are afraid" or "the mood in the ward is grim." It reports counts, thresholds, and system states. If the prose needs fear or mood, it must come from another register.
 
@@ -121,28 +121,28 @@ Short, declarative sentences. No first person. No contractions. Procedural termi
 Assessment, directive. Says confidence and unknown. Clinical but not robotic. the analyst is a person doing their best with incomplete data.
 
 - **Assessment/directive confidence levels**: The analyst expresses confidence in their assessment, but always flags what is unknown. Confidence levels are part of the voice, not added as afterthoughts.
- . Confidence spectrum:
-   . "High confidence: the fever pattern matches known viral indicators."
-   . "Moderate confidence: the count is rising, but the cause is not confirmed."
-   . "Low confidence: the data is incomplete, the trend is uncertain."
-   . "Unknown: the available data does not support an assessment."
+  . Confidence spectrum:
+  . "High confidence: the fever pattern matches known viral indicators."
+  . "Moderate confidence: the count is rising, but the cause is not confirmed."
+  . "Low confidence: the data is incomplete, the trend is uncertain."
+  . "Unknown: the available data does not support an assessment."
 
 - **Unknown articulation patterns**: The analyst explicitly states what is not known, what lies outside the data, what the system cannot tell. This is not a hesitation. it is a deliberate articulation of the unknown.
- . Example patterns:
-   . "Unknown: whether the pattern is viral or environmental."
-   . "Unknown: the full extent of community spread, as only hospital cases are counted."
-   . "Unknown: the origin of the money vector, as no single source has been identified."
+  . Example patterns:
+  . "Unknown: whether the pattern is viral or environmental."
+  . "Unknown: the full extent of community spread, as only hospital cases are counted."
+  . "Unknown: the origin of the money vector, as no single source has been identified."
 
 - **Directives**: The analyst's recommendations, tied to their confidence level. A directive backed by high confidence is stated matter-of-factly; a directive backed by low confidence is qualified.
- . Example directives:
-   . "Recommend: quarantine ward 4 and adjacent wards. Evidence tier 1."
-   . "Recommend: increase ventilator allocation to ward 2. Evidence tier 3. Unknown: whether the increase will be sufficient."
-   . "Recommend: maintain current protocols. Evidence tier 2. Unknown: whether the trend will continue without intervention."
+  . Example directives:
+  . "Recommend: quarantine ward 4 and adjacent wards. Evidence tier 1."
+  . "Recommend: increase ventilator allocation to ward 2. Evidence tier 3. Unknown: whether the increase will be sufficient."
+  . "Recommend: maintain current protocols. Evidence tier 2. Unknown: whether the trend will continue without intervention."
 
 - **Examples**:
- . "ANALYST ASSESSMENT: hospital fatality rate running above archived city figure. Confidence: moderate. Unknown: whether the archived figure itself is accurate."
- . "ANALYST DIRECTIVE: quarantine the affected ward. Evidence tier 2. Unknown: whether the quarantine will stem the spread given the money vector."
- . "ANANALYST ASSESSMENT: three new cases in as many hours. Confidence: low. Unknown: whether this is a cluster or the start of exponential growth."
+  . "ANALYST ASSESSMENT: hospital fatality rate running above archived city figure. Confidence: moderate. Unknown: whether the archived figure itself is accurate."
+  . "ANALYST DIRECTIVE: quarantine the affected ward. Evidence tier 2. Unknown: whether the quarantine will stem the spread given the money vector."
+  . "ANANALYST ASSESSMENT: three new cases in as many hours. Confidence: low. Unknown: whether this is a cluster or the start of exponential growth."
 
 ### 3. Human document registers
 
@@ -159,8 +159,8 @@ ECHO (Emergency Communications Operator) transcripts are recordings of radio or 
 - **Dated markers**: Every ECHO has a timestamp or date. The date is part of the register. it anchors the reader in the timeline.
 
 - **Intimacy levels**: ECHO transcripts can range from formal incident reports to intimate, fear-laden calls. The intimacy is conveyed through the speaker's words, not the prose.
- . **Formal**: "ECHO to SHD dispatch, requesting backup at 12th and Grant. Repeating, requesting backup at 12th and Grant."
- . **Intimate**: "ECHO from nurse at General, caller says her husband is in ward 3 and they won't let her see him. She's crying into the mic. I don't know what to tell her."
+  . **Formal**: "ECHO to SHD dispatch, requesting backup at 12th and Grant. Repeating, requesting backup at 12th and Grant."
+  . **Intimate**: "ECHO from nurse at General, caller says her husband is in ward 3 and they won't let her see him. She's crying into the mic. I don't know what to tell her."
 
 - **Example**: `ECHO-013: 2015-11-28 09:42. WARD NURSE: Yes, we're seeing the pattern. Everyone who comes in with the cough... it's like they can't catch their breath. We've had six in the last hour. Dispatch, are you getting this?`
 
@@ -175,9 +175,9 @@ Diaries are personal, dated, and often fragmentary. They reveal the writer's inn
 - **Dated markers**: Every diary entry is dated. The date is the anchor. it tells the reader where in the timeline the entry falls.
 
 - **Intimacy levels**: Diaries are inherently intimate. The level of intimacy varies by the writer's personality and the stage of the outbreak.
- . **Early diary**: "Day 3. Still feverish but walking around. Hope it passes quickly."
- . **Middle diary**: "Day 12. The cough is getting worse. I stayed home from work today. The empty streets are worse than the sickness."
- . **Late diary**: "Day 34. The building next door is dark. No one comes out. I'm writing this because no one will read it after I'm gone. If anyone finds this, know that I tried."
+  . **Early diary**: "Day 3. Still feverish but walking around. Hope it passes quickly."
+  . **Middle diary**: "Day 12. The cough is getting worse. I stayed home from work today. The empty streets are worse than the sickness."
+  . **Late diary**: "Day 34. The building next door is dark. No one comes out. I'm writing this because no one will read it after I'm gone. If anyone finds this, know that I tried."
 
 - **Example**: `2015-11-30. The count is climbing. I went to the hospital today and the hallway was full of people lying on the floor. The nurses looked tired. I keep thinking about Bill and whether he'll make it.`
 
@@ -192,8 +192,8 @@ Radio logs are timestamped entries from radio transmissions, SHD net broadcasts,
 - **Dated markers**: Every radio log entry is timestamped. The timestamp is the anchor. it tells the reader when the transmission occurred.
 
 - **Intimacy levels**: Radio logs vary from formal SHD net broadcasts to local, intimate transmissions from field operators.
- . **Formal SHD net**: "SHD NET: status report from sector 7. Fatality rate at 4.2%. Ventilator count at 60% of capacity. Over."
- . **Local intimate**: "LOCAL REPEATER: this is Miller at the trader's post. People are leaving the neighborhood. Doors are shut. I've got two weeks of food and I'm not sharing. Out."
+  . **Formal SHD net**: "SHD NET: status report from sector 7. Fatality rate at 4.2%. Ventilator count at 60% of capacity. Over."
+  . **Local intimate**: "LOCAL REPEATER: this is Miller at the trader's post. People are leaving the neighborhood. Doors are shut. I've got two weeks of food and I'm not sharing. Out."
 
 - **Example**: `2015-12-05 14:22. SHD NET: the daily count has shifted from daily to weekly reporting. The new series begins today. Over.`
 
@@ -208,8 +208,8 @@ Memos are bureaucratic documents, filed under titles, with counts, designations,
 - **Dated markers**: Memos often have a internal date, but it may be generic or absent. The lack of a specific date is itself a marker. it signals the institution's timelessness, its removal from the event.
 
 - **Intimacy levels**: Memos are inherently distant. The intimacy, if any, comes from margin notes, handwritten additions, or the specific choices in what to count and what to omit.
- . **Formal memo**: "MEMO: ward bed count, day 14. Total beds: 40. Occupied: 38. Empty: 2. Note: two empty but board still marks them taken."
- . **Memo with margin note**: "MEMO: ward bed count, day 14. Total beds: 40. Occupied: 38. Empty: 2. [NM: the two empty beds are marked taken on the board. why?]" (The margin note adds intimacy without breaking the memo register.)
+  . **Formal memo**: "MEMO: ward bed count, day 14. Total beds: 40. Occupied: 38. Empty: 2. Note: two empty but board still marks them taken."
+  . **Memo with margin note**: "MEMO: ward bed count, day 14. Total beds: 40. Occupied: 38. Empty: 2. [NM: the two empty beds are marked taken on the board. why?]" (The margin note adds intimacy without breaking the memo register.)
 
 - **Example**: `MEMO-007: ward bed count, day 14. Total beds: 40. Occupied: 38. Empty: 2. Fatality rate: 8.2% of archived figure.`
 
@@ -224,10 +224,10 @@ Inline marks follow docs/prose-marks.md: `*thought*` for interior voice, `` `wri
 - **SHD analyst voice**: Inline marks are used sparingly, only when a fragment of another artifact appears within the analyst's assessment. A thought mark might appear if the analyst is quoting an internal memo, but the primary voice remains unmarked.
 
 - **Human document registers**: Inline marks are natural and expected.
- . **ECHO**: `*thought*` for interior voice within the call, `` `written` `` for a warning read over the air, `**strong**` for a stressed word.
- . **Diary**: `*thought*` is the primary mode. the diary is interior voice by definition. `` `written` `` might appear as a quoted note within the diary. `**strong**` for emphasis on a word the diarist is returning to.
- . **Radio logs**: `` `written` `` for a warning or code read over the frequency. `**strong**` for a stressed call sign or frequency. `*thought*` less common but possible for a broadcaster's aside.
- . **Memos**: `` `written` `` for a form field, a designation, a cited document. `**strong**` for a stressed count or designation. `*thought*` unlikely but possible in a margin note.
+  . **ECHO**: `*thought*` for interior voice within the call, `` `written` `` for a warning read over the air, `**strong**` for a stressed word.
+  . **Diary**: `*thought*` is the primary mode. the diary is interior voice by definition. `` `written` `` might appear as a quoted note within the diary. `**strong**` for emphasis on a word the diarist is returning to.
+  . **Radio logs**: `` `written` `` for a warning or code read over the frequency. `**strong**` for a stressed call sign or frequency. `*thought*` less common but possible for a broadcaster's aside.
+  . **Memos**: `` `written` `` for a form field, a designation, a cited document. `**strong**` for a stressed count or designation. `*thought*` unlikely but possible in a margin note.
 
 ### Speech keeps its quotes
 
@@ -258,23 +258,23 @@ Speech always carries its own quotation marks. No inline mark is needed for spok
 - **Who is speaking, and do they know what they just said?**: Every line must have a voice with appropriate knowledge. An ISAC report must not name a patient by name. ISAC does not do names. An analyst assessment must not state certainty it does not have. the analyst flags the unknown. A human document must not carry analyst prose. the register contract is broken.
 
 - **Could the player know this yet?**: Deeper check. Is this fact true? Or has the player observed enough to know this? If the player has not yet seen the pattern, the characters should not state it as fact. If the player has observed the pattern incidentally, the characters may remark on it. but the remark must feel earned, not expository.
- . **Example**: If the player has seen three deaths with the same cough pattern, a nurse noting " everyone who comes in with the cough... it's like they can't catch their breath" feels earned. If the player has only seen one death, the same note feels like exposition.
+  . **Example**: If the player has seen three deaths with the same cough pattern, a nurse noting " everyone who comes in with the cough... it's like they can't catch their breath" feels earned. If the player has only seen one death, the same note feels like exposition.
 
 - **What does the reader feel at the end of the page?**: Deeper than "informed" or "entertained." Does the reader feel the weight of the unresolved? The gap between what is known and what is not? The humanity behind the numbers? The reader should close the page with a specific feeling, not a generic one.
- . **Do**: The reader feels the tightening in the chest as the count rises, the small grief of the empty beds marked taken, the wariness of another "unknown" in the analyst's assessment.
+  . **Do**: The reader feels the tightening in the chest as the count rises, the small grief of the empty beds marked taken, the wariness of another "unknown" in the analyst's assessment.
 
- . **Don't**: The reader feels "more informed about the plot" or "ready for the next scene." Those are outcomes, not feelings.
+. **Don't**: The reader feels "more informed about the plot" or "ready for the next scene." Those are outcomes, not feelings.
 
 - **Is any sentence there to look thorough?**: Every sentence must do work. If a sentence is only there to make the prose look complete, thorough, or well-sourced, it should be cut. The voice bible rewards economy. the most effective line is the one that cannot be cut without losing something.
- . **The test**: Delete the sentence. Read the surrounding lines. If nothing changes. the meaning, the feeling, the register, the narrative forward motion. the sentence was there to look thorough and should be removed.
+  . **The test**: Delete the sentence. Read the surrounding lines. If nothing changes. the meaning, the feeling, the register, the narrative forward motion. the sentence was there to look thorough and should be removed.
 
- . **Do**: Each sentence earns its place by conveying a fact, a feeling, a rhythm, or a mark. If it conveys two of those, all the better.
+. **Do**: Each sentence earns its place by conveying a fact, a feeling, a rhythm, or a mark. If it conveys two of those, all the better.
 
- . **Don't**: "The fatalities are rising, and the situation is serious, and we need to be careful, and the SHD is doing its best." This four-sentence block could be cut to one: "Fatalities are rising. SHD is aware.". The second conveys the same facts with less clutter.
+. **Don't**: "The fatalities are rising, and the situation is serious, and we need to be careful, and the SHD is doing its best." This four-sentence block could be cut to one: "Fatalities are rising. SHD is aware.". The second conveys the same facts with less clutter.
 
 - **Does it match the file it sits in?**: Deeper than "same register." Does the sentence match the file's voice texture, sentence length pattern, word choice rhythm, presence or absence of technical terms? A lyrical sentence in a terse file will be felt as an outsider.
- . **The test**: Read three sentences before and three after. Does the new sentence match the sentence length pattern? The word frequency? The presence of technical terms? If the file uses short, clipped sentences and the new one is long and flowing, it will be felt as an outsider even if the register is correct.
+  . **The test**: Read three sentences before and three after. Does the new sentence match the sentence length pattern? The word frequency? The presence of technical terms? If the file uses short, clipped sentences and the new one is long and flowing, it will be felt as an outsider even if the register is correct.
 
- . **Do**: If the file's average sentence length is 8 words, keep the new sentence to a similar length. If the file uses technical terms like "ventilator count" and "fatality rate," keep those terms consistent. If the file's tone is clinical but personal, make sure the new line has both elements.
+. **Do**: If the file's average sentence length is 8 words, keep the new sentence to a similar length. If the file uses technical terms like "ventilator count" and "fatality rate," keep those terms consistent. If the file's tone is clinical but personal, make sure the new line has both elements.
 
- . **Don't**: Import a style from another chapter because you liked it. The unified feel comes from consistency within each file's context.
+. **Don't**: Import a style from another chapter because you liked it. The unified feel comes from consistency within each file's context.

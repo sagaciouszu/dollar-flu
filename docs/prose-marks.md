@@ -259,7 +259,6 @@ Character reveals through actions, not adjectives. Voice patterns distinguish ca
 
 ---
 
-
 ## Horror/thriller rules
 
 ### Information asymmetry

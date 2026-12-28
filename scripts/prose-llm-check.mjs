@@ -17,9 +17,9 @@
  * Exit code: 0 when nothing flagged, 1 when any issue or error.
  */
 
-import { readFileSync, existsSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
+import { join } from "node:path";
 
 const API_BASE = process.env.FREE_LLM_API_BASE ?? "http://127.0.0.1:3001/v1";
 const KEY_FILE =
@@ -122,11 +122,10 @@ function extractBodies(source) {
   const items = [];
   const regs = [];
   const reReg = /\b(voice|register):\s*["'](isac|analyst|human)["']/g;
-  let m;
-  while ((m = reReg.exec(source)) !== null) regs.push({ index: m.index, value: m[2] });
+  for (const m of source.matchAll(reReg)) regs.push({ index: m.index, value: m[2] });
 
   const reBody = /\bbody:\s*/g;
-  while ((m = reBody.exec(source)) !== null) {
+  for (const m of source.matchAll(reBody)) {
     let p = m.index + m[0].length;
     while (p < source.length && /\s/.test(source[p])) p++;
     const opener = source[p];
@@ -324,7 +323,7 @@ async function checkBody(item) {
         register: item.register,
         excerpt: item.body.slice(0, 120).replace(/\n/g, " ⏎ "),
         status: verdict.pass ? "PASS" : "ISSUES",
-        detail: verdict.parseable ? reply.trim() : "VERDICT UNPARSEABLE\n" + reply.trim(),
+        detail: verdict.parseable ? reply.trim() : `VERDICT UNPARSEABLE\n${reply.trim()}`,
       };
     } catch (e) {
       lastErr = e;

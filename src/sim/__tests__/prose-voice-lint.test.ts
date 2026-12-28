@@ -2,10 +2,10 @@ import { AMBIENT_EVENTS } from "@/sim/events/ambient";
 import { DARK_ZONE_EVENTS } from "@/sim/events/dark-zone";
 import { DECISION_EVENTS } from "@/sim/events/decisions";
 import { MIRROR_EVENTS } from "@/sim/events/mirror";
+import type { EventDef } from "@/sim/events/runtime";
 import { SPINE_EVENTS } from "@/sim/events/spine";
 import { UTILITY_EVENTS } from "@/sim/events/utilities";
 import { ARCHIVE_ENTRIES, type ArchiveEntry } from "@/sim/model/archive";
-import type { EventDef } from "@/sim/events/runtime";
 
 interface VoiceLintItem {
   id: string;
