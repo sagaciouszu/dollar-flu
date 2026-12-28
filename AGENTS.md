@@ -1,5 +1,12 @@
 # Agent Notes
 
+## Project Manager Agent
+
+`docs/agents/project-manager.md` is the standing brief for the agent that _runs_
+this project: delegating to children, the gate, the sole-home design law, firing
+and re-dispatching subpar work, the free-model budget, canon, owner interface.
+Read it when acting as that role or when asked to plan a batch.
+
 ## Prose Voice Gate
 
 Two-layer validation for all user-facing prose (event bodies, archive entries).
