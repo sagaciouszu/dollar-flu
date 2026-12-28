@@ -1,8 +1,8 @@
 # Staffing log — PM receipts
 
-PM-owned (project-manager brief §9). One receipt per fired child: Asked for /
+PM-owned (project-manager brief §9). One receipt per rejected worker: Asked for /
 Delivered / Fell short / Correction. The gate baseline below is the §16.2
-reference; it is not a firing.
+reference; it is not a rejection.
 
 ## Gate baseline — 2026-12-28 (PM-run, combined tree `7349b54` + `14c75b7`)
 
@@ -19,4 +19,9 @@ reference; it is not a firing.
   632.6 kB gzip, budget 2050 / 660 kB (raw 3.7% and gzip 4.2% under ceiling;
   watch the trend)
 
-No firings recorded yet.
+No rejections recorded yet.
+
+Retry note — 2026-12-28: the UI/UX reconception audits for current play
+experience and order-consequence doors died on the free usage limit with no
+report delivered. Not rejections (no output to judge); re-dispatch fresh when
+quota allows. The tech-modularity audit delivered in full.
