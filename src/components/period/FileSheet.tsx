@@ -192,7 +192,6 @@ function SheetFoot({ event }: { event: EventRecord }) {
   const config = useSandbox((s) => s.config);
   const actions = event.actions ?? [];
   const holds = actions.filter((id) => previewDirective(id, config).permanent).length;
-  const ctrl = event.archiveId ?? controlOf(event);
   return (
     <>
       <div className="op-sh-sect">
@@ -202,10 +201,6 @@ function SheetFoot({ event }: { event: EventRecord }) {
         </span>
       </div>
       <PhoneOrderBank event={event} />
-      <p className="op-sh-class">
-        FOUO {"//"} SHD EYES · {ctrl}
-        <span className="op-sh-end">END OF FILE</span>
-      </p>
     </>
   );
 }

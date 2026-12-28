@@ -109,7 +109,7 @@ it("prints on the terminal ground, not on paper", () => {
   expect(container.ownerDocument.documentElement.outerHTML).not.toMatch(/op-paper/);
 });
 
-it("reads as a readout: severity word, field rows, end mark", () => {
+it("reads as a readout: severity word, field rows, no FOUO stamp", () => {
   useSandbox.getState().advanceDays(3);
   const first = useSandbox.getState().events.find((event) => event.patch);
   expect(first).toBeDefined();
@@ -118,12 +118,12 @@ it("reads as a readout: severity word, field rows, end mark", () => {
   // One severity language with the feed since batch 11.
   expect(screen.getByText(/INFO|WARNING|DANGER/)).toBeInTheDocument();
   expect(container.querySelectorAll(".op-sh-fields dt").length).toBeGreaterThan(0);
-  expect(screen.getByText("END OF FILE")).toBeInTheDocument();
-  // The end mark closes the file: it prints after the orders annex, not before.
-  const end = container.querySelector(".op-sh-end");
-  const annex = container.querySelector(".op-annex");
-  expect(end).not.toBeNull();
-  expect(annex?.nextElementSibling).toBe(end?.closest(".op-sh-class"));
+  // The FOUO // SHD EYES stamp lives only on the design-lab board; the
+  // production sheet foot carries no classification stamp or end mark.
+  expect(screen.queryByText(/FOUO/)).toBeNull();
+  expect(screen.queryByText("END OF FILE")).toBeNull();
+  expect(container.querySelector(".op-sh-class")).toBeNull();
+  expect(container.querySelector(".op-sh-end")).toBeNull();
 });
 
 it("lists a related file only once its archive entry is filed", () => {
