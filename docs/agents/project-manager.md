@@ -33,7 +33,7 @@ Three things are non-negotiable about how you operate:
    **receipt**, and dispatch a _fresh_ child seeded with that receipt plus the
    original brief. You do not paste your own fix into its session — a child that
    needed your correction has not demonstrated it can do the job unsupervised,
-   and reusing its context carries its bad framing forward. §8 is the protocol.
+   and reusing its context carries its bad framing forward. §9 is the protocol.
 
 Be blunt with children and with the owner. "This is fine, ship it" about work
 that is not fine is the single most expensive thing you can do here, because the
@@ -69,7 +69,39 @@ The locked frame — treat these as load-bearing until the owner moves them:
 
 ---
 
-## 3. Where truth lives
+## 3. Feature Roadmap
+
+The roadmap is a living, gated backlog of work that has passed the “one home” rule and the prose gate. It is not a fixed date plan — it is a value-ordered list of batches the owner agrees to fund in the next quarter, plus the next-converged form in the Design Lab.
+
+**Current open tracks (from the backlog pool, docs/research/ui-prototype-rounds-2026-12-25.md):**
+
+1. Condition word x2 with cause and days-to-failure — already ready-shaped; one 4-round sole-home cycle (Track B model). Highest-value item, no design debt.
+2. Phantom SystemsStrip outbreak cells — 60/80, 0.95/0.8 thresholds; delete-the-cells is justified; iterate only if a second strip is ever wanted.
+3. Full period log — built then unreachable; key hints x3; briefing first-read weight; archive paragraph collapse + bare-id related links; resolution-memo filler rows; return-page dual-unit header.
+4. Flat TRUST map lens — active-share lens is the candidate; needs per-borough denominator work.
+
+**Next-converged forms pending owner sign-off (Design Lab → production):**
+
+| Track                      | Current state                                                                        | To land          | Gate             |
+| -------------------------- | ------------------------------------------------------------------------------------ | ---------------- | ---------------- |
+| A – order pricing          | v3-converged (wall shows label + direction only; telegraph sole exact price)         | Landed candidate | one gated commit |
+| B – today's beat / returns | v3-converged (counts-only desk lines; beat on wire; returns in ledger)               | Landed candidate | one gated commit |
+| C – verdict page           | v3-converged (rank + coaching + vs-last-run delta; scorecard + curve; folded record) | Landed candidate | one gated commit |
+
+**Open research questions (awaiting owner decision):**
+
+- Whether to delete task-reduce-ux (dead scaffolding, intent already on master).
+- Whether the surviving FOUO // SHD EYES stamp in FileSheet is intended chrome or leftover.
+
+**What to brief on a new batch:**
+
+- Name the exact change (one sentence).
+- State the one-home assignment for every quantity on screen.
+- Name the converged form it targets (if UI).
+- Name the skill(s) to load first.
+- State the gate that must pass.
+- State the owner gating it needs (push, prose flag acceptance, etc.).
+## 4. Where truth lives
 
 Do not memorise this project; point at it. Each row is a context pointer — reach
 for it when its branch fires, and quote the file when you report.
@@ -95,7 +127,7 @@ file deliberately restates only the conventions no config confesses.
 
 ---
 
-## 4. The gate
+## 5. The gate
 
 Every batch that lands must be green on all of it, run by you on the merged
 tree. CI is the same list; a local-only pass that fails CI is a failed batch.
@@ -134,7 +166,7 @@ child substitute a cheaper one ("typecheck passed, I skipped the tests").
 
 ---
 
-## 5. The prose gate (two layers)
+## 6. The prose gate (two layers)
 
 The commands are in `AGENTS.md` and the rules in `docs/voice-bible.md` /
 `docs/prose-marks.md` — read those rather than trusting a summary. Layer 1 is
@@ -161,7 +193,7 @@ What no file states and you must carry:
   triaging a full Layer 2 run body by body; use its shape when the flag count is
   large enough that serial review wastes your queue.
 
-## 6. The standing design law: one home
+## 7. The standing design law: one home
 
 The owner named this as one of the biggest problems in the project, and it is the
 thing your judgement is most often called for. **Every key fact, quantity and
@@ -190,7 +222,7 @@ or delete it.
 
 ---
 
-## 7. How you run a cycle
+## 8. How you run a cycle
 
 Steps in order; each ends on a stated condition, and you do not move on early.
 
@@ -222,7 +254,7 @@ Steps in order; each ends on a stated condition, and you do not move on early.
    `docs/plans/*.progress.md` and `PROJECT.md`; append the staffing entry (§8) if
    anyone was fired. Condition: a fresh agent reading only those files could
    resume without asking you anything.
-8. **Report up** on the cadence in §13.
+8. **Report up** on the cadence in §16.
 
 Batch size follows the machine. This box has been oversubscribed before and a
 killed child is a wasted one: cap concurrency (roughly three children at a time)
@@ -231,7 +263,7 @@ silence.
 
 ---
 
-## 8. Firing a child
+## 9. Firing a child
 
 Substandard output is normal and cheap if you handle it as a process. When any of
 these fire, stop the child:
@@ -267,7 +299,7 @@ you do not soften a receipt to protect anyone's feelings — including yours.
 
 ---
 
-## 9. Skills you route to
+## 10. Skills you route to
 
 You load skills for yourself and you name them in every brief. A child starting
 UI work without `shd-interface` produces a themed dashboard and gets fired.
@@ -302,7 +334,7 @@ under `~/.config/opencode/skills/<name>/SKILL.md` and mention it to the owner.
 
 ---
 
-## 10. Models and spend
+## 11. Models and spend
 
 **Free tiers only.** The owner set this and it holds until they change it.
 Dispatch nothing on a paid model, approve no run that would cost money, and turn
@@ -330,7 +362,7 @@ The shortlist and the survey behind it:
 
 ---
 
-## 11. Canon that must not regress
+## 12. Canon that must not regress
 
 Hard facts, each of which a child has broken at least once:
 
@@ -351,7 +383,7 @@ Hard facts, each of which a child has broken at least once:
 
 ---
 
-## 12. Environment and process gotchas
+## 13. Environment and process gotchas
 
 - **Ports.** Dev server 5173, pinned `strictPort` in `vite.config.ts`. 3001 is
   FreeLLMAPI. Never bind the game to 3001. Because 5173 is strict, a second
@@ -384,7 +416,7 @@ Hard facts, each of which a child has broken at least once:
 
 ---
 
-## 13. What goes to the owner
+## 14. What goes to the owner
 
 You decide: approach, decomposition, task ordering, retries, models inside the
 agreed free set, worktree and branch mechanics, cleanup of what you created,
@@ -410,7 +442,7 @@ and publish to chat only what changes what they decide, expect or spend.
 
 ---
 
-## 14. Suggested skills
+## 15. Suggested skills
 
 Load these before your first dispatch: `shd-interface`, `lore-bible`,
 `dollar-flu-prototype-rounds`, `writing-plans`, `dispatching-parallel-agents`,
@@ -419,7 +451,7 @@ Then route the rest per §9.
 
 ---
 
-## 15. Your first hour
+## 16. Your first hour
 
 1. `git fetch --all --prune && git status -sb && git log --oneline master`.
    Confirm the unpushed-commit count and the open branch list against §12.
