@@ -163,6 +163,7 @@ export const SPINE_EVENTS: EventDef[] = [
     body: "Orthopoxvirus confirmed at the DCD lab; culture and sequence agree. What is open is how the ward population met it: the exposure route is not in the sample. Isolation protocol has run since the first positive. The count of those already exposed is not yet knowable; it will be when the window closes.",
     severity: "danger",
     requires: ["er-first-surge"],
+    attribution: "DCD lab, culture report",
     when: (ctx) => ctx.day >= 9,
   },
   {
@@ -283,6 +284,7 @@ export const SPINE_EVENTS: EventDef[] = [
     body: "Stockpile released: smallpox-disease vials, the cross-cover for the confirmed orthopox agent. Cold chain running on the priority routes; first loads out of the city tonight.\n\nThe vial fit is confirmed for the orthopox agent delivery. Two of the five distribution segments are unverified; dose counts at the outer-borough sites are pending.\n\nRecommend: confirm those counts before the second allocation. A count that arrives wrong costs more than one that arrives late.",
     severity: "info",
     requires: ["us-emergency"],
+    attribution: "DCD lab, vaccine report",
     when: (ctx) => ctx.day >= 20,
   },
   {
