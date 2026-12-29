@@ -1,4 +1,9 @@
 import { create } from "zustand";
+import type {
+  DispatchTokenPlacement,
+  DispatchTokenKind,
+  CivilianImpactReading,
+} from "@/sim/civilian-impact";
 import { PATCH_META, POPULATION_ROWS } from "@/data/populations";
 import { branchFor } from "@/data/threads";
 import { firstIntro } from "@/lib/advisor";
@@ -171,6 +176,8 @@ export function resolutionOf(
 
 interface RunState {
   config: RunConfig;
+  /** Dispatch tokens standing today: checkpoint, supply depot, awareness, financial relief. */
+  dispatchTokens: ReadonlyArray<DispatchTokenPlacement>;
   /** The config the run started from; never mutated by the run. */
   initialConfig: RunConfig;
   /** The run's cast, seeded once, with every death it has taken. */
@@ -300,6 +307,10 @@ export interface SandboxState extends RunState {
   advanceDays: (days: number) => void;
   updateConfig: (partial: Partial<RunConfig>) => void;
   setInterventionStrength: (kind: InterventionKind, strength: number) => void;
+  /** Place a dispatch token on a borough: persists into the run config and feeds the civilian books. */
+  placeDispatchToken: (kind: DispatchTokenKind, boro: string, x?: number, y?: number) => void;
+  /** Remove one dispatch token by id. */
+  removeDispatchToken: (id: string) => void;
   setLevel: (level: Level) => void;
   selectPatch: (id: PatchId | null) => void;
   setParam: <K extends keyof DiseaseParams>(key: K, value: DiseaseParams[K]) => void;
@@ -349,6 +360,7 @@ function freshRun(config: RunConfig): RunState {
     history,
     day: 0,
     events,
+    dispatchTokens: [],
     resolutions: [],
     threads: EMPTY_THREADS,
     rumours: [],
@@ -979,6 +991,24 @@ export const createSandboxStore = (options: { seed?: () => number } = {}) =>
         );
         commitConfig(next);
       },
+      placeDispatchToken: (kind: DispatchTokenKind, boro: string, x?: number, y?: number) => {
+        const config = get().config;
+        const newToken: DispatchTokenPlacement = {
+          id: crypto.randomUUID(),
+          kind,
+          boro,
+          placedDay: get().day,
+          x: x ?? 0,
+          y: y ?? 0,
+        };
+        const tokens = [...(config.dispatchTokens ?? []), newToken];
+        commitConfig({ ...config, dispatchTokens: tokens });
+      },
+      removeDispatchToken: (id: string) => {
+        const config = get().config;
+        const tokens = (config.dispatchTokens ?? []).filter((t) => t.id !== id);
+        commitConfig({ ...config, dispatchTokens: tokens });
+      },
       setLevel: (level) => {
         debugLog.debug("view", "level", { level });
         set({ level });
@@ -1240,6 +1270,13 @@ export function useUtilities(): UtilitiesReading {
   const engine = useSandbox((s) => s.engine);
   useSandbox((s) => s.day);
   return engine.utilities();
+}
+
+/** The civilian impact books at the run's current day, read from the engine. */
+export function useCivilianImpact(): CivilianImpactReading {
+  const engine = useSandbox((s) => s.engine);
+  useSandbox((s) => s.day);
+  return engine.civilianImpact();
 }
 
 /** The Dark Zone's books at the run's current day, or null before the cordon. */

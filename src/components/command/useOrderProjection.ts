@@ -44,6 +44,12 @@ export interface OrderProjection {
    */
   ledger: GuardLedger | null;
   line: string | null;
+  trustDeltaBefore: number | null;
+  trustDeltaAfter: number | null;
+  strainDeltaBefore: number | null;
+  strainDeltaAfter: number | null;
+  conditionDeltaBefore: ConditionState;
+  conditionDeltaAfter: ConditionState | null;
 }
 
 export function useOrderProjection(): OrderProjection {
@@ -80,6 +86,12 @@ export function useOrderProjection(): OrderProjection {
       conditionAfter: null,
       ledger: null,
       line: null,
+      trustDeltaBefore: null,
+      trustDeltaAfter: null,
+      strainDeltaBefore: null,
+      strainDeltaAfter: null,
+      conditionDeltaBefore: readout.condition,
+      conditionDeltaAfter: null,
     } satisfies OrderProjection;
     const resolved = event !== undefined && resolutions.some((r) => r.eventId === event.id);
     if (orderId === null || resolved) return base;
@@ -160,6 +172,12 @@ export function useOrderProjection(): OrderProjection {
       conditionAfter,
       ledger,
       line: parts.length > 0 ? parts.join(" · ") : null,
+      trustDeltaBefore: base.trustDeltaBefore,
+      trustDeltaAfter: base.trustDeltaAfter,
+      strainDeltaBefore: base.strainDeltaBefore,
+      strainDeltaAfter: base.strainDeltaAfter,
+      conditionDeltaBefore: base.conditionDeltaBefore,
+      conditionDeltaAfter: base.conditionDeltaAfter,
     };
   }, [dossierEvent, events, selectedOrder, config, day, engine, resolutions, readout]);
 }

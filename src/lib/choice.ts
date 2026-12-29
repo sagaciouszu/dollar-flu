@@ -28,7 +28,8 @@ import { UTILITY_RELIEF_CREDIT } from "@/sim/utilities";
  * surprise.
  */
 export interface ChoicePreview {
-  directiveId: DirectiveId;
+  /** A real directive, or a namespaced key for a preview that is not an order. */
+  directiveId: DirectiveId | `dispatch-token:${string}`;
   label: string;
   effect: string;
   cost: string;

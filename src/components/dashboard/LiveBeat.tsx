@@ -573,24 +573,41 @@ export function OrderLadder({ event }: { event: EventRecord }) {
                 </div>
               </dl>
               {projection.ledger !== null && (
-                <div
-                  data-testid="guard-ledger"
-                  className="flex flex-col gap-1 border-t border-border/40 px-2 py-1 font-data text-xs"
-                >
-                  {(
-                    [
-                      ["Now", projection.ledger.now],
-                      ["After", projection.ledger.after],
-                      ["Foreclosed", projection.ledger.foreclosed],
-                    ] as const
-                  ).map(([label, text]) => (
-                    <p key={label} className="flex min-w-0 gap-2">
-                      <span className="w-24 shrink-0 tracking-widest text-muted-foreground uppercase">
-                        {label}
-                      </span>
-                      <span className="min-w-0 text-foreground">{text}</span>
-                    </p>
-                  ))}
+                <div>
+                  <div className="wl-moral-cost flex flex-col gap-1 px-2 py-1 font-data text-xs border-t border-primary/10">
+                    <span className="tracking-widest text-xs text-muted-foreground uppercase">Moral cost</span>
+                    <div className="flex items-baseline gap-2">
+                      <span className="w-24 shrink-0 tracking-widest text-muted-foreground uppercase">TRUST</span>
+                      <span className="min-w-0 text-primary">{projection.trustDeltaBefore}% → {projection.trustDeltaAfter}%</span>
+                    </div>
+                    <div className="flex items-baseline gap-2">
+                      <span className="w-24 shrink-0 tracking-widest text-muted-foreground uppercase">STRAIN</span>
+                      <span className="min-w-0 text-warning">{projection.strainDeltaBefore} → {projection.strainDeltaAfter}</span>
+                    </div>
+                    <div className="flex items-baseline gap-2">
+                      <span className="w-24 shrink-0 tracking-widest text-muted-foreground uppercase">CONDITION</span>
+                      <span className="min-w-0">{projection.conditionDeltaBefore?.label ?? "—"} → {projection.conditionDeltaAfter?.label ?? "—"}</span>
+                    </div>
+                  </div>
+                  <div
+                    data-testid="guard-ledger"
+                    className="flex flex-col gap-1 border-t border-border/40 px-2 py-1 font-data text-xs"
+                  >
+                    {(
+                      [
+                        ["Now", projection.ledger.now],
+                        ["After", projection.ledger.after],
+                        ["Foreclosed", projection.ledger.foreclosed],
+                      ] as const
+                    ).map(([label, text]) => (
+                      <p key={label} className="flex min-w-0 gap-2">
+                        <span className="w-24 shrink-0 tracking-widest text-muted-foreground uppercase">
+                          {label}
+                        </span>
+                        <span className="min-w-0 text-foreground">{text}</span>
+                      </p>
+                    ))}
+                  </div>
                 </div>
               )}
               <div className="wl-tel-fore">

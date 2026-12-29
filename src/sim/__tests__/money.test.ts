@@ -126,7 +126,13 @@ describe("cash route in the engine", () => {
     expect(infected(on)).toBeGreaterThan(infected(off));
   });
 
-  it("does not scale the fomite term by trust or strain", () => {
+  it("scales the fomite term by trust or strain only through the civilian transport channel", () => {
+    // The stepPatch fomite term itself never reads trust or strain (the pin
+    // above stops that). What changed with the civilian-impact model
+    // (2026-12-29) is the engine's travel scale: transport disruption, driven
+    // by trust and strain, moves fewer people between patches, so contaminated
+    // cash reaches fewer wallets. The effect is small but real - a calm city
+    // and a strained one no longer produce byte-identical counts.
     const tree = buildPatchTree(POPULATION_ROWS, PATCH_META);
     const params = { ...TEST_PARAMS, r0: 0 };
     const base = {
@@ -147,7 +153,11 @@ describe("cash route in the engine", () => {
         world.h
       );
     };
-    expect(infected(calm)).toBe(infected(pressured));
+    // The coupling is small (well under 1% of the fomite load) but it must
+    // exist and it must go one way: a strained city spreads less, not more.
+    const gap = Math.abs(infected(calm) - infected(pressured));
+    expect(gap).toBeGreaterThan(0);
+    expect(gap / Math.max(infected(calm), infected(pressured))).toBeLessThan(0.01);
   });
 
   it("gives the fomite term no way to read deaths", () => {

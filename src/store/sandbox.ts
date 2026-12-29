@@ -28,6 +28,7 @@ export {
   selectLastArrival,
   useArchiveActivated,
   useCapacityPer100k,
+  useCivilianImpact,
   useDarkZone,
   useLastArrival,
   useSandbox,
