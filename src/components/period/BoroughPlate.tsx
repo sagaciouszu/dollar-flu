@@ -6,6 +6,13 @@ import { eventKey } from "@/lib/event-key";
 import { levelForRegion } from "@/lib/regions";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { activeOf } from "@/sim/aggregate";
+import {
+  DISPATCH_TOKEN_KINDS,
+  DISPATCH_TOKEN_LABELS,
+  previewTokenPlacement,
+  type DispatchTokenKind,
+  type DispatchTokenPlacement,
+} from "@/sim/civilian-impact";
 import type { PatchId } from "@/sim/types";
 import { PATCH_TREE, useDarkZone, useSandbox } from "@/store/sandbox";
 
@@ -34,24 +41,33 @@ const LAYERS = [
   { id: "pins", label: "FILED PINS" },
   { id: "promises", label: "PROMISES" },
   { id: "zone", label: "DARK ZONE" },
+  { id: "tokens", label: "DISPATCH" },
 ] as const;
 type LayerId = (typeof LAYERS)[number]["id"];
 
 const formatLens = (lens: LensId, value: number): string =>
   lens === "share" ? `${value.toFixed(1)}%` : String(value);
 
-type LegendMark = "borough" | "selected" | "pin" | "promise" | "zone" | "ramp";
+type LegendMark = "borough" | "selected" | "pin" | "promise" | "zone" | "ramp" | "token";
 
 /**
  * The legend catalogue: one row per mark the plate can draw, base to
  * situation. A mark with no row is deleted from the plate; a row with no mark
  * is deleted from here.
  */
+/** One letter per token kind, printed inside the map mark. */
+const TOKEN_CODE: Record<DispatchTokenKind, string> = {
+  checkpoint: "C",
+  supplyDepot: "S",
+  awareness: "A",
+  financialRelief: "F",
+};
 const LEGEND_ROWS: ReadonlyArray<{ group: string; mark: LegendMark; name: string }> = [
   { group: "SCOPE", mark: "borough", name: "Borough hairline" },
   { group: "SCOPE", mark: "selected", name: "Selected patch" },
   { group: "EVENTS", mark: "pin", name: "Filed pin" },
   { group: "ORDERS", mark: "promise", name: "Promised return" },
+  { group: "ORDERS", mark: "token", name: "Dispatch token" },
   { group: "ZONE", mark: "zone", name: "Dark Zone cordon" },
   { group: "READING", mark: "ramp", name: "Lens ramp 0-100%" },
 ];
@@ -67,6 +83,8 @@ function LegendGlyph({ mark }: { mark: LegendMark }) {
         <path className="q-promise-ring" d="M12 4 L20 12 L12 20 L4 12 Z" />
       ) : mark === "zone" ? (
         <path className="q-zone" d="M3 7h18v10H3z" />
+      ) : mark === "token" ? (
+        <circle className="q-token-dot" cx="12" cy="12" r="6" />
       ) : (
         <path className="q-boro" data-load="2" d="M3 7h18v10H3z" />
       )}
@@ -105,7 +123,9 @@ export function BoroughPlate({
   const threads = useSandbox((s) => s.threads);
   const darkZone = useDarkZone();
   const [lens, setLens] = useState<LensId>("cases");
-  const [layers, setLayers] = useState<ReadonlySet<LayerId>>(new Set<LayerId>(["pins", "zone"]));
+  const [layers, setLayers] = useState<ReadonlySet<LayerId>>(
+    new Set<LayerId>(["pins", "zone", "tokens"]),
+  );
   const toggleLayer = (layer: LayerId) =>
     setLayers((current) => {
       const next = new Set(current);
@@ -113,6 +133,63 @@ export function BoroughPlate({
       else next.add(layer);
       return next;
     });
+
+  // --- Dispatch tokens -----------------------------------------------------
+  // The placements live on the engine's run config (which the sandbox store
+  // owns), so they persist with the run; this component mirrors the list so
+  // re-renders pick up changes.
+  const [tokenKind, setTokenKind] = useState<DispatchTokenKind | null>(null);
+  const [announcement, setAnnouncement] = useState("");
+  const [tokenState, setTokenState] = useState<readonly DispatchTokenPlacement[]>(
+    () => engine.configRef.dispatchTokens ?? [],
+  );
+  const [seenEngine, setSeenEngine] = useState(engine);
+  if (engine !== seenEngine) {
+    // A new run swapped the engine: re-read its books.
+    setSeenEngine(engine);
+    setTokenState(engine.configRef.dispatchTokens ?? []);
+  }
+  const tokens = tokenState;
+  const commitTokens = (next: readonly DispatchTokenPlacement[]): void => {
+    setTokenState(next);
+    engine.setDispatchTokens(next);
+  };
+  const placeToken = (boro: string): void => {
+    if (!tokenKind) return;
+    const shape = shapes.find((entry) => entry.code === boro);
+    const [cx, cy] = shape?.centroid ?? [0, 0];
+    const token: DispatchTokenPlacement = {
+      id: `${tokenKind}-${boro}-${day}-${tokens.length}`,
+      kind: tokenKind,
+      boro,
+      placedDay: day,
+      x: cx,
+      y: cy,
+    };
+    commitTokens([...tokens, token]);
+    setAnnouncement(
+      `${DISPATCH_TOKEN_LABELS[tokenKind]} placed on ${BORO_NAME[boro] ?? boro}.`,
+    );
+    setTokenKind(null);
+  };
+  const removeToken = (id: string): void => {
+    const token = tokens.find((entry) => entry.id === id);
+    commitTokens(tokens.filter((entry) => entry.id !== id));
+    if (token) {
+      setAnnouncement(
+        `${DISPATCH_TOKEN_LABELS[token.kind]} removed from ${BORO_NAME[token.boro] ?? token.boro}.`,
+      );
+    }
+  };
+  const shiftTokenBoro = (token: DispatchTokenPlacement, step: number): void => {
+    const index = CODES.indexOf(token.boro as (typeof CODES)[number]);
+    const next = CODES[(index + step + CODES.length) % CODES.length];
+    moveToken(token.id, next);
+    setAnnouncement(`${DISPATCH_TOKEN_LABELS[token.kind]} moved to ${BORO_NAME[next]}.`);
+  };
+  const moveToken = (id: string, boro: string): void => {
+    commitTokens(tokens.map((entry) => (entry.id === id ? { ...entry, boro } : entry)));
+  };
 
   const features = nycBoroughFeatures();
   const projection = useMemo(() => geoMercator().fitSize([WIDTH, HEIGHT], features), [features]);
@@ -177,6 +254,7 @@ export function BoroughPlate({
           {shapes.map((shape) => {
             const patchId = `US-NY-NYC-${shape.code}`;
             const choose = (): void => {
+              if (tokenKind) placeToken(shape.code);
               selectPatch(patchId);
               setLevel(levelForRegion(patchId));
             };
@@ -313,6 +391,48 @@ export function BoroughPlate({
               ))}
             </g>
           )}
+          {layers.has("tokens") &&
+            tokens.map((token) => {
+              const shape = shapes.find((entry) => entry.code === token.boro);
+              if (!shape) return null;
+              const [cx, cy] = shape.centroid;
+              return (
+                // biome-ignore lint/a11y/useSemanticElements: an SVG token group cannot be a button element
+                <g
+                  key={token.id}
+                  className="q-token"
+                  data-mark="token"
+                  data-kind={token.kind}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`${DISPATCH_TOKEN_LABELS[token.kind]} on ${BORO_NAME[token.boro] ?? token.boro}, placed day ${token.placedDay}. Arrow keys move it between boroughs, Enter removes it.`}
+                  onClick={() => removeToken(token.id)}
+                  onKeyDown={(event) => {
+                    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+                      event.preventDefault();
+                      shiftTokenBoro(token, 1);
+                    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+                      event.preventDefault();
+                      shiftTokenBoro(token, -1);
+                    } else if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      removeToken(token.id);
+                    }
+                  }}
+                >
+                  <circle className="q-token-dot" cx={cx} cy={cy} r={9} />
+                  <text
+                    className="q-token-code"
+                    x={cx}
+                    y={cy + 3.5}
+                    textAnchor="middle"
+                    style={{ pointerEvents: "none" }}
+                  >
+                    {TOKEN_CODE[token.kind]}
+                  </text>
+                </g>
+              );
+            })}
         </svg>
       </section>
       {layers.has("zone") && darkZone && (
@@ -359,6 +479,25 @@ export function BoroughPlate({
           </button>
         ))}
       </fieldset>
+      <fieldset className="q-lens-row">
+        <legend className="q-lens-word">DISPATCH</legend>
+        {DISPATCH_TOKEN_KINDS.map((kind) => (
+          <button
+            key={kind}
+            type="button"
+            className="q-lens"
+            aria-pressed={tokenKind === kind}
+            onClick={() => setTokenKind(tokenKind === kind ? null : kind)}
+          >
+            {DISPATCH_TOKEN_LABELS[kind].toUpperCase()}
+          </button>
+        ))}
+      </fieldset>
+      {tokenKind && (
+        <p className="q-boros" role="note">
+          {previewTokenPlacement(tokenKind, tokens, day).effect} · PICK A BOROUGH TO PLACE
+        </p>
+      )}
       <MapInstrument
         title="LEGEND"
         summary={`${LEGEND_ROWS.length} ENCODINGS`}
@@ -416,6 +555,9 @@ export function BoroughPlate({
           );
         })}
       </fieldset>
+      <p aria-live="polite" className="sr-only">
+        {announcement}
+      </p>
       <p className="sr-only">
         {`${PATCH_TREE.nodes.get(`US-NY-NYC-${worst}`)?.name ?? worst} carries the most ${word.toLowerCase()} this hour.`}{" "}
         Borough codes run Manhattan, Brooklyn, Queens, Bronx, Staten Island.

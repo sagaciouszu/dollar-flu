@@ -84,6 +84,15 @@ it("names every mark on the plate in the legend, and no more", async () => {
     },
   });
   useSandbox.getState().issueDirective("declare-dark-zone", { eventId: "evt-zone", level: 2 });
+  // Add a dispatch token so the token legend row renders
+  useSandbox.getState().engine.setDispatchTokens([{
+    id: "financialRelief-MN-1-1",
+    kind: "financialRelief",
+    boro: "MN",
+    placedDay: 1,
+    x: 0,
+    y: 0,
+  }]);
   const { container, getByRole } = render(
     <BoroughPlate
       pinCounts={new Map([["US-NY-NYC-BK", 1]])}
@@ -97,7 +106,7 @@ it("names every mark on the plate in the legend, and no more", async () => {
   const rows = [...container.querySelectorAll(".q-map-legend .q-legend-row")].map((row) =>
     row.getAttribute("data-mark"),
   );
-  expect(rows).toEqual(["borough", "selected", "pin", "promise", "zone", "ramp"]);
+  expect(rows).toEqual(["borough", "selected", "pin", "promise", "token", "zone", "ramp"]);
   // Activate the promises layer so the promise mark is visible
   await userEvent.click(getByRole("button", { name: "PROMISES" }));
   for (const mark of rows) {
