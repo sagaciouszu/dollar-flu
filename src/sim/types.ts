@@ -227,6 +227,18 @@ export interface RunConfig {
   cashRouteMultiplier?: number;
   adherenceDecay?: boolean;
   /**
+   * Dispatch tokens standing on the day of the run, applied to the
+   * civilian-impact model: checkpoint/supplyDepot/awareness/financialRelief.
+   */
+  dispatchTokens?: ReadonlyArray<{
+    id: string;
+    kind: "checkpoint" | "supplyDepot" | "awareness" | "financialRelief";
+    boro: string;
+    placedDay: number;
+    x: number;
+    y: number;
+  }>;
+  /**
    * Where a vaccine's efficacy is credited. "susceptibility" (default)
    * removes vaccine kinds from the bundle and protects individuals instead;
    * "contact" scales their contact modifier inside the bundle cap, kept for

@@ -65,7 +65,18 @@ import {
   utilitiesReading,
   utilityCapacityMultiplier,
   utilityContactMultiplier,
+  utilityStress,
 } from "@/sim/utilities";
+import {
+  advanceCivilianImpact,
+  initialCivilianImpact,
+  type CivilianImpactReading,
+  type CivilianImpactState,
+  civilianImpactReading,
+  civilianTransportScale,
+  civilianComplianceMultiplier,
+  type DispatchTokenPlacement,
+} from "@/sim/civilian-impact";
 
 export const PANIC_CONTACT_CAP = 0.3;
 export const PANIC_DEATH_SCALE = 300;
@@ -89,6 +100,7 @@ export class OutbreakEngine {
   private interventions: Intervention[];
   private prevWorldActive: number | undefined;
   private utilitiesState: UtilitiesState = initialUtilities();
+  private civilianImpactState: CivilianImpactState = initialCivilianImpact();
   private darkZoneState: DarkZoneState = initialDarkZone();
   private darkZonePending: Omit<DarkZoneInput, "activeInside"> = {};
   /** Days since the zone was lost; the contact penalty runs for DARK_ZONE_LOST_DAYS. */
@@ -518,16 +530,47 @@ export class OutbreakEngine {
     return travelScaleFor(level, strength) * voluntaryScale * quarantineScale * cordonScale;
   }
 
+  /**
+   * The civilian books, advanced on the same inputs as the utilities books:
+   * trust, strain, case load, deaths, the day's active measures, the power
+   * grid's stress and the dispatch tokens standing. Deterministic like them,
+   * so the run's fingerprint does not move.
+   */
+  private stepCivilianImpact(day: number): void {
+    const runConfig = { ...this.config, interventions: this.interventions };
+    const nyc = "US-NY-NYC";
+    const activePatch = (this.tree.nodes.get(nyc)?.population ?? 0) > 0 ? nyc : "WORLD";
+    const active = this.aggregate(activePatch);
+    const activeCases =
+      active.e.reduce((acc, value) => acc + value, 0) +
+      active.i.reduce((acc, value) => acc + value, 0) +
+      active.h;
+    const population = this.tree.nodes.get(activePatch)?.population ?? 1;
+    this.civilianImpactState = advanceCivilianImpact(this.civilianImpactState, {
+      day,
+      hospitalLoad: this.rawHospitalLoad(day),
+      activeShare: activeCases / Math.max(1, population),
+      usDeaths: this.aggregate("US").d,
+      trust: resolveTrust(this.config, "contact"),
+      strain: this.config.strain ?? 0,
+      kinds: activeInterventions(runConfig, day).map((entry) => entry.kind),
+      powerStress: utilityStress(this.utilitiesState.systems.power.integrity),
+      tokens: this.config.dispatchTokens ?? [],
+    });
+  }
+
   step(): void {
     const day = this.currentDay;
     this.stepUtilities(day);
     this.stepDarkZone(day);
+    this.stepCivilianImpact(day);
     // A lost zone spills into the boroughs around it for a month.
     const lostContact = lostZoneSpill(this.darkZoneLostDays);
     const contactModifier =
       this.interventionModifier() *
       this.panicModifier() *
       utilityContactMultiplier(this.utilitiesState) *
+      civilianComplianceMultiplier(this.civilianImpactState) *
       lostContact;
     // The susceptibility channel: a protected share of susceptibles never
     // takes the infection draw. Zero on the default contact channel.
@@ -559,13 +602,17 @@ export class OutbreakEngine {
         this.patches,
         this.matrices[level],
         this.tree,
-        this.travelScale(level, voluntaryScale),
+        this.travelScale(level, voluntaryScale) * civilianTransportScale(this.civilianImpactState),
       );
     }
     this.accrueStrain(day);
     this.driftTrust(day);
     this.collectEvents(day);
     this.currentDay++;
+  }
+
+  setDispatchTokens(tokens: readonly DispatchTokenPlacement[]): void {
+    this.config = { ...this.config, dispatchTokens: tokens };
   }
 
   runTo(day: number): void {
@@ -594,6 +641,10 @@ export class OutbreakEngine {
 
   utilities(): UtilitiesReading {
     return utilitiesReading(this.utilitiesState);
+  }
+
+  civilianImpact(): CivilianImpactReading {
+    return civilianImpactReading(this.civilianImpactState);
   }
 
   attribution(): Attribution[] {
