@@ -144,7 +144,7 @@ export function DossierBody({
 
       {event.lore && (
         <div className="flex flex-col gap-1 border-t border-border/60 pt-2">
-          <span className="hud-meta hud-meta-sub">{"Assessment // SHD desk"}</span>
+          <span className="hud-meta hud-meta-sub">{"Assessment // City Emergency Desk"}</span>
           <p className="border-l border-border/60 pl-2 font-data text-xs text-muted-foreground">
             {event.lore}
           </p>
@@ -349,7 +349,7 @@ function EvidencePlate({ event }: { event: EventRecord }) {
         className="mt-2 inline-block self-start border border-border px-1.5 py-1 font-data text-xs tracking-[0.08em] text-muted-foreground"
         style={{ transform: "rotate(-2deg)" }}
       >
-        FILED D{day} · {shiftTime(day, hourOf(event))} · SHD-ISAC
+        FILED D{day} · {shiftTime(day, hourOf(event))} · City Emergency ISAC
       </div>
     </div>
   );

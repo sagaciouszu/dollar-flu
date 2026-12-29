@@ -58,7 +58,7 @@ function SheetHead({ event }: { event: EventRecord }) {
         </span>
       </header>
       <p className="op-sh-ident">
-        {event.attribution ?? "SHD desk"} · {filed} · {place}
+        {event.attribution ?? "City Emergency Desk"} · {filed} · {place}
       </p>
       <dl className="op-sh-fields">
         {event.attribution && (

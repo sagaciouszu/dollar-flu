@@ -39,7 +39,7 @@ export function ArchiveOverlay({
       onOpenChange={(open) => {
         if (!open) closeArchive();
       }}
-      title="SHD ARCHIVE"
+      title="City Emergency Archive"
       subtitle="Green Poison archive index · GP entries"
       className="max-w-4xl"
       footer={
