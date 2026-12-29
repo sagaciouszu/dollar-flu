@@ -14,8 +14,8 @@ export interface ArchiveCardProps {
 }
 
 const REGISTER_LABELS: Record<string, string> = {
-  isac: "ISAC",
-  analyst: "SHD ANALYST",
+  isac: "City Emergency ISAC",
+  analyst: "City Emergency Analyst",
   human: "FIELD DOCUMENT",
 };
 

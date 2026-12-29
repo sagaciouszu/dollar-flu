@@ -28,7 +28,7 @@ export function PeriodHead() {
   return (
     <header className="q-mast">
       <span className="q-brand">
-        <b>SHD</b> <i aria-hidden="true">{"//"}</i> ISAC
+        <b>City Emergency</b><i aria-hidden="true">{" // "}</i>ISAC
       </span>
       <span className="q-ident">DOLLAR FLU · NEW YORK CITY · P1</span>
       <TimeInstrument />

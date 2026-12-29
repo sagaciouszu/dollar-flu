@@ -41,7 +41,7 @@ export function PeriodKeys({ trailing }: { trailing?: ReactNode }) {
         </span>
       ))}
       <span className="op-keys-right">
-        <b>SHD-7</b> ·{" "}
+        <b>CE-7</b> ·{" "}
         <a
           href={`${appConfig.repoUrl}/commit/${__GIT_COMMIT__.replace(/\+$/, "")}`}
           target="_blank"

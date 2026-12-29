@@ -231,7 +231,7 @@ export function RunVerdict({ stats: injectedStats }: RunVerdictProps = {}) {
           if (!open) dismiss();
         }}
         title="RUN VERDICT"
-        subtitle="SHD after-action summary · statistics from the stored run record"
+        subtitle="City Emergency after-action summary · statistics from the stored run record"
         className="max-w-4xl"
         footer={
           <>

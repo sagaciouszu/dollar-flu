@@ -23,7 +23,7 @@ export class CommandErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: ErrorInfo): void {
-    console.error("SHD interface fault", error, info);
+    console.error("City Emergency interface fault", error, info);
   }
 
   render() {

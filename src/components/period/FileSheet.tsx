@@ -264,7 +264,7 @@ export function Receipt() {
       )}
       <div className="op-r-row">
         <span>SIGNED</span>
-        <b>SITUATION UNIT LEAD / ISAC</b>
+        <b>SITUATION UNIT LEAD · City Emergency</b>
       </div>
     </div>
   );
