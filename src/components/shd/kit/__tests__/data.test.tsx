@@ -209,9 +209,9 @@ it("stamps the in-world source, never the provenance", () => {
   const { rerender } = render(
     <ArchiveCard entry={entry({ register: "isac", provenance: "canon" })} />,
   );
-  expect(screen.getByText("ISAC")).toBeInTheDocument();
+  expect(screen.getByText("City Emergency ISAC")).toBeInTheDocument();
   rerender(<ArchiveCard entry={entry({ register: "analyst", provenance: "research" })} />);
-  expect(screen.getByText("SHD ANALYST")).toBeInTheDocument();
+  expect(screen.getByText("City Emergency Analyst")).toBeInTheDocument();
   rerender(<ArchiveCard entry={entry({ register: "human", provenance: "wiki" })} />);
   expect(screen.getByText("FIELD DOCUMENT")).toBeInTheDocument();
   rerender(<ArchiveCard entry={entry({ register: "human", provenance: "inference" })} />);
