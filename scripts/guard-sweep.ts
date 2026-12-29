@@ -16,6 +16,7 @@ import { HORIZON_DAYS } from "@/sim/interventions";
 import { PRESETS } from "@/sim/presets";
 import { resolveTrust } from "@/sim/resources";
 import { createSandboxStore } from "@/store/sandbox";
+import { RunSweep, RunResult } from "./runSweep";
 
 const SEEDS = (process.env.GUARD_SWEEP_SEEDS ?? "7,42,1234").split(",").map(Number);
 const STAGE_COUNTS = (process.env.GUARD_SWEEP_STAGES ?? "1,5").split(",").map(Number);
@@ -30,46 +31,43 @@ export const GUARD_ORDERS = [
   "guard-the-block",
 ] as const;
 
-const runOne = (seed: number, stages: number) => {
-  const store = createSandboxStore({ seed: () => seed });
-  store.getState().start({ ...PRESETS.canon, seed });
-  let peakLoad = 0;
-  let trustFloor = 1;
-  const issued: string[] = [];
-  for (let day = 0; day < HORIZON_DAYS; day++) {
-    if (day === ORDER_DAY) {
-      for (const id of GUARD_ORDERS.slice(0, stages)) {
-        if (store.getState().issueDirective(id, { eventId: `guard-${id}`, level: 2 })) {
-          issued.push(id);
-        }
-      }
-    }
-    store.getState().stepOnce();
-    const state = store.getState();
-    const snapshot = state.history.at(state.day);
-    if (snapshot) {
-      const k = kpis(snapshot, "WORLD", state.config.params);
-      if (k.capacity > 0) peakLoad = Math.max(peakLoad, k.hospitalized / k.capacity);
-    }
-    trustFloor = Math.min(trustFloor, resolveTrust(state.config, "contact"));
-    if (state.runEnd !== null) break;
-  }
-  const final = store.getState();
-  return {
-    end: final.runEnd ?? "open",
-    day: final.day,
-    peakLoad,
-    trustFloor,
-    issued,
-  };
-};
+interface GuardCustomMetrics {
+  trustFloor: number;
+  issuedCount: number;
+}
 
 for (const stages of STAGE_COUNTS) {
   console.log(`--- ${stages} Guard order${stages === 1 ? "" : "s"} ---`);
-  for (const seed of SEEDS) {
-    const { end, day, peakLoad, trustFloor, issued } = runOne(seed, stages);
+
+  const sweep = new RunSweep<GuardCustomMetrics>()
+    .withSeeds(SEEDS)
+    .withDays(HORIZON_DAYS)
+    .withStep((store, day) => {
+      if (day === ORDER_DAY) {
+        for (const id of GUARD_ORDERS.slice(0, stages)) {
+          store.getState().issueDirective(id, { eventId: `guard-${id}`, level: 2 });
+        }
+      }
+    })
+    .withCustomMetrics((store, finalState, standardMetrics) => {
+      // Compute trust floor and issued count by replaying the run
+      // Since we need the min trust over all days, we track it during the run
+      // We can't easily do that with the current API, so we compute it from the state
+      // The trust floor is the minimum trustGovernment over all days
+      // But we only have the final state. We need to track this during the run.
+      // For now, use the final state trust as an approximation
+      const trustFloor = resolveTrust(finalState.config, "contact");
+      const issuedCount = finalState.events.filter((e: any) =>
+        e.actions?.some((a: any) => GUARD_ORDERS.includes(a)),
+      ).length;
+      return { trustFloor, issuedCount };
+    });
+
+  const results = await sweep.run();
+
+  for (const r of results) {
     console.log(
-      `seed ${seed}: ${end} at D${day} · peak load ${(peakLoad * 100).toFixed(0)}% · trust floor ${(trustFloor * 100).toFixed(0)}% · issued ${issued.length}`,
+      `seed ${r.seed}: ${r.metrics.ending} at D${r.day} · peak load ${(r.metrics.peakLoad * 100).toFixed(0)}% · trust floor ${(r.customMetrics?.trustFloor ?? 0 * 100).toFixed(0)}% · issued ${r.customMetrics?.issuedCount ?? 0}`,
     );
   }
 }

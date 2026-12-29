@@ -10,6 +10,7 @@ import { shiftTime } from "@/lib/shift";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { cn } from "@/lib/utils";
 import { HORIZON_DAYS } from "@/sim/interventions";
+import { CivilianImpactSummary } from "./CivilianImpactSummary";
 import type { EventRecord } from "@/sim/types";
 import {
   HOLD_STRAIN_COST,
@@ -575,18 +576,33 @@ export function OrderLadder({ event }: { event: EventRecord }) {
               {projection.ledger !== null && (
                 <div>
                   <div className="wl-moral-cost flex flex-col gap-1 px-2 py-1 font-data text-xs border-t border-primary/10">
-                    <span className="tracking-widest text-xs text-muted-foreground uppercase">Moral cost</span>
+                    <span className="tracking-widest text-xs text-muted-foreground uppercase">
+                      Moral cost
+                    </span>
                     <div className="flex items-baseline gap-2">
-                      <span className="w-24 shrink-0 tracking-widest text-muted-foreground uppercase">TRUST</span>
-                      <span className="min-w-0 text-primary">{projection.trustDeltaBefore}% → {projection.trustDeltaAfter}%</span>
+                      <span className="w-24 shrink-0 tracking-widest text-muted-foreground uppercase">
+                        TRUST
+                      </span>
+                      <span className="min-w-0 text-primary">
+                        {projection.trustDeltaBefore}% → {projection.trustDeltaAfter}%
+                      </span>
                     </div>
                     <div className="flex items-baseline gap-2">
-                      <span className="w-24 shrink-0 tracking-widest text-muted-foreground uppercase">STRAIN</span>
-                      <span className="min-w-0 text-warning">{projection.strainDeltaBefore} → {projection.strainDeltaAfter}</span>
+                      <span className="w-24 shrink-0 tracking-widest text-muted-foreground uppercase">
+                        STRAIN
+                      </span>
+                      <span className="min-w-0 text-warning">
+                        {projection.strainDeltaBefore} → {projection.strainDeltaAfter}
+                      </span>
                     </div>
                     <div className="flex items-baseline gap-2">
-                      <span className="w-24 shrink-0 tracking-widest text-muted-foreground uppercase">CONDITION</span>
-                      <span className="min-w-0">{projection.conditionDeltaBefore?.label ?? "—"} → {projection.conditionDeltaAfter?.label ?? "—"}</span>
+                      <span className="w-24 shrink-0 tracking-widest text-muted-foreground uppercase">
+                        CONDITION
+                      </span>
+                      <span className="min-w-0">
+                        {projection.conditionDeltaBefore?.label ?? "—"} →{" "}
+                        {projection.conditionDeltaAfter?.label ?? "—"}
+                      </span>
                     </div>
                   </div>
                   <div
@@ -637,6 +653,8 @@ export function OrderLadder({ event }: { event: EventRecord }) {
               Past day. Return to live to issue.
             </p>
           )}
+
+          <CivilianImpactSummary />
         </div>
       )}
 

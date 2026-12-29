@@ -15,9 +15,8 @@ import { DIRECTIVES } from "@/sim/directives";
 import { combinedModifier } from "@/sim/interventions";
 import { PRESETS } from "@/sim/presets";
 import { createSandboxStore } from "@/store/sandbox";
+import { RunSweep, RunResult } from "./runSweep";
 
-const SEEDS = [7, 42, 1234];
-const DAYS = 60;
 const UNREST_IDS = new Set([
   "unrest",
   "protest",
@@ -28,28 +27,17 @@ const UNREST_IDS = new Set([
 
 type Store = ReturnType<typeof createSandboxStore>;
 
-const loadOf = (store: Store): number => {
-  const state = store.getState();
-  const snapshot = state.history.at(state.day);
-  if (!snapshot) return 0;
-  const k = kpis(snapshot, "WORLD", state.config.params);
-  return k.capacity > 0 ? k.hospitalized / k.capacity : 0;
-};
-
-const latestDecision = (store: Store) =>
-  [...store.getState().events]
-    .reverse()
-    .find(
-      (event) =>
-        (event.actions?.length ?? 0) > 0 &&
-        !store.getState().directives.some((entry) => entry.eventId === event.id) &&
-        !store.getState().heldEvents.has(event.id),
-    );
-
 const POLICIES: Record<string, (store: Store, day: number) => void> = {
   passive: () => {},
   holdAll: (store) => {
-    const event = latestDecision(store);
+    const event = [...store.getState().events]
+      .reverse()
+      .find(
+        (event) =>
+          (event.actions?.length ?? 0) > 0 &&
+          !store.getState().directives.some((entry) => entry.eventId === event.id) &&
+          !store.getState().heldEvents.has(event.id),
+      );
     if (event) store.getState().holdEvent(event.id);
   },
   balanced: (store, day) => {
@@ -61,7 +49,12 @@ const POLICIES: Record<string, (store: Store, day: number) => void> = {
     );
     if (trust < 0.35) {
       state.issueDirective("public-address", { eventId: `sweep-address-${day}`, level: 2 });
-    } else if (loadOf(store) > 0.85) {
+    } else if (
+      kpis(state.history.at(state.day), "WORLD", state.config.params).capacity > 0 &&
+      kpis(state.history.at(state.day), "WORLD", state.config.params).hospitalized /
+        kpis(state.history.at(state.day), "WORLD", state.config.params).capacity >
+        0.85
+    ) {
       state.issueDirective("surge-beds", { eventId: `sweep-surge-${day}`, level: 2 });
     } else if ((state.config.strain ?? 0) > 50) {
       state.issueDirective("address-city-major", { eventId: `sweep-major-${day}`, level: 2 });
@@ -95,7 +88,7 @@ function run(
   seed: number,
   policyName: string,
   presetId: keyof typeof PRESETS,
-  days = DAYS,
+  days = 60,
 ): RunResult {
   const store = createSandboxStore({ seed: () => seed });
   store.getState().start({ ...PRESETS[presetId], seed });
@@ -108,7 +101,11 @@ function run(
   for (let day = 0; day <= days; day++) {
     policy(store, day);
     const state = store.getState();
-    const load = loadOf(store);
+    const load =
+      kpis(state.history.at(state.day), "WORLD", state.config.params).capacity > 0
+        ? kpis(state.history.at(state.day), "WORLD", state.config.params).hospitalized /
+          kpis(state.history.at(state.day), "WORLD", state.config.params).capacity
+        : 0;
     peakLoad = Math.max(peakLoad, load);
     if (firstLoad80 === null && load >= 0.8) firstLoad80 = day;
     const snapshot = state.history.at(state.day);
@@ -145,7 +142,7 @@ function run(
 const results: RunResult[] = [];
 for (const presetId of ["canon", "smallpox-realistic", "mild"] as const) {
   for (const policy of ["passive", "balanced"]) {
-    for (const seed of SEEDS)
+    for (const seed of [7, 42, 1234])
       results.push(run(seed, policy, presetId, presetId === "canon" ? 60 : 240));
   }
 }

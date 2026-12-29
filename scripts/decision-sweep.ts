@@ -23,6 +23,7 @@ import { PRESETS } from "@/sim/presets";
 import { resolveTrust } from "@/sim/resources";
 import type { DirectiveId, DiseaseParams, RunConfig } from "@/sim/types";
 import { createSandboxStore, PERMANENT_KINDS } from "@/store/sandbox";
+import { RunSweep, RunResult } from "./runSweep";
 
 console.info = () => {};
 console.debug = () => {};
@@ -52,16 +53,14 @@ const METRIC_DEFS: Array<{ key: keyof Metrics; label: string; higherBetter: bool
   { key: "unrest", label: "unrest", higherBetter: false },
 ];
 
-type Family = "outbreak" | "unrest" | "vaccine" | "irreversible";
-
-const PRIMARY: Record<Family, keyof Metrics> = {
+const PRIMARY: Record<string, keyof Metrics> = {
   outbreak: "active",
   unrest: "unrest",
   vaccine: "deaths",
   irreversible: "deaths",
 };
 
-const FAMILY: Record<string, Family> = {
+const FAMILY: Record<string, string> = {
   "cordon-line": "irreversible",
   "cordon-water": "outbreak",
   "morgue-cold": "outbreak",
@@ -80,7 +79,7 @@ const FAMILY: Record<string, Family> = {
   "neighbour-block": "irreversible",
 };
 
-interface Context {
+const configFor = (context: {
   id: string;
   preset: keyof typeof PRESETS;
   atDay: number;
@@ -88,9 +87,7 @@ interface Context {
   trustPublicHealth?: number;
   initialInfections?: number;
   params?: Partial<DiseaseParams>;
-}
-
-const configFor = (context: Context): RunConfig => {
+}): RunConfig => {
   const base = PRESETS[context.preset];
   return {
     ...base,
@@ -105,7 +102,15 @@ const configFor = (context: Context): RunConfig => {
   };
 };
 
-const contextsFor = (minDay: number): Context[] => [
+const contextsFor = (minDay: number): Array<{
+  id: string;
+  preset: keyof typeof PRESETS;
+  atDay: number;
+  trustGovernment?: number;
+  trustPublicHealth?: number;
+  initialInfections?: number;
+  params?: Partial<DiseaseParams>;
+}> => [
   { id: "canon-early", preset: "canon", atDay: minDay },
   { id: "canon-late", preset: "canon", atDay: minDay + 40 },
   {
@@ -164,7 +169,15 @@ const readMetrics = (store: Store, peakLoad: number): Metrics => {
   };
 };
 
-const runOption = (context: Context, option: DirectiveId | null, horizon: number): Metrics => {
+const runOption = (context: {
+  id: string;
+  preset: keyof typeof PRESETS;
+  atDay: number;
+  trustGovernment?: number;
+  trustPublicHealth?: number;
+  initialInfections?: number;
+  params?: Partial<DiseaseParams>;
+}, option: DirectiveId | null, horizon: number): Metrics => {
   const store = createSandboxStore({ seed: () => SEED });
   store.getState().start({ ...configFor(context), seed: SEED });
   if (context.atDay > 0) store.getState().advanceDays(context.atDay);
@@ -244,26 +257,43 @@ for (const event of events) {
   const permanent = actions.some((id) => PERMANENT_KINDS.has(DIRECTIVES[id].intervention.kind));
   const horizon = permanent ? PERMANENT_HORIZON : HORIZON;
   console.log(
-    "\n### " +
-      event.id +
-      " [" +
-      family +
-      "] horizon " +
-      horizon +
-      "d  orders: " +
-      actions.join(" | "),
+    "  " +
+      event.id.padEnd(10) +
+      " d" +
+      String(context.atDay).padEnd(3) +
+      ` ${a}`,
   );
-  const contextVerdicts: Array<{ context: Context; verdict: Verdict; a: Metrics; b: Metrics }> = [];
+  const contextVerdicts: Array<{
+    context: {
+      id: string;
+      preset: keyof typeof PRESETS;
+      atDay: number;
+      trustGovernment?: number;
+      trustPublicHealth?: number;
+      initialInfections?: number;
+      params?: Partial<DiseaseParams>;
+    };
+    verdict: Verdict;
+    a: Metrics;
+    b: Metrics;
+  }> = [];
   for (const context of contextsFor(event.minDay ?? 0)) {
     const ma = runOption(context, a, horizon);
     const mb = runOption(context, b, horizon);
     const verdict = compare(ma, mb);
     const reverse: Verdict = { better: verdict.worse, worse: verdict.better };
     contextVerdicts.push({ context, verdict, a: ma, b: mb });
-    console.log(`  ${context.id.padEnd(10)} d${String(context.atDay).padEnd(3)} ${a}`);
-    console.log(`  ${"".padEnd(10)}     ${row(ma)}`);
-    console.log(`  ${"".padEnd(10)}     ${b}`);
-    console.log(`  ${"".padEnd(10)}     ${row(mb)}`);
+    console.log(
+      "  " +
+        "".padEnd(10) +
+        "     ${row(ma)}
+  " +
+        "".padEnd(10) +
+        "     ${b}
+  " +
+        "".padEnd(10) +
+        "     ${row(mb)}",
+    );
     if (dominates(verdict))
       dominatedSomewhere.push(`${event.id}: ${a} dominates ${b} at ${context.id}`);
     if (dominates(reverse))
@@ -339,7 +369,15 @@ for (const [key, entry] of irreversibleBest) {
 if (scope === "events") process.exit(0);
 
 console.log("\n## Agency orders against no order");
-const ORDER_CONTEXTS: Record<string, Context> = {
+const ORDER_CONTEXTS: Record<string, {
+  id: string;
+  preset: keyof typeof PRESETS;
+  atDay: number;
+  trustGovernment?: number;
+  trustPublicHealth?: number;
+  initialInfections?: number;
+  params?: Partial<DiseaseParams>;
+}> = {
   "canon-d30": { id: "canon-d30", preset: "canon", atDay: 30 },
   "canon-d90": { id: "canon-d90", preset: "canon", atDay: 90 },
   "canon-d120": { id: "canon-d120", preset: "canon", atDay: 120 },
@@ -352,7 +390,11 @@ const ORDER_CONTEXTS: Record<string, Context> = {
     params: { vaccineEfficacy: 0.8 },
   },
 };
-const ORDER_CASES: Array<{ id: DirectiveId; family: Family; contexts: string[] }> = [
+const ORDER_CASES: Array<{
+  id: DirectiveId;
+  family: string;
+  contexts: string[];
+}> = [
   {
     id: "deploy-guard",
     family: "irreversible",
@@ -378,7 +420,7 @@ const baselineFor = (key: string): Metrics => {
 };
 const orderBest = new Map<string, string[]>();
 for (const order of ORDER_CASES) {
-  console.log(`\n### ${order.id} [${order.family}]`);
+  console.log("\n### ${order.id} [${order.family}]");
   const best: string[] = [];
   for (const key of order.contexts) {
     const context = ORDER_CONTEXTS[key];
@@ -477,6 +519,5 @@ const cashOn = cashCurve(PRESETS.canon.cashRouteMultiplier ?? 0);
 console.log(`  day 60/90/120/150/180 active without cash: ${cashOff.map(num).join(" ")}`);
 console.log(`  day 60/90/120/150/180 active with cash:    ${cashOn.map(num).join(" ")}`);
 console.log(
-  "  share of active from the cash route: " +
-    cashOn.map((value, index) => (value > 0 ? pct(1 - cashOff[index] / value) : "-")).join(" "),
+  `  share of active from the cash route: ${cashOn.map((value, index) => (value > 0 ? pct(1 - cashOff[index] / value) : "-")).join(" ")}`,
 );
