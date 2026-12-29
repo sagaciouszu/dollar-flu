@@ -40,4 +40,19 @@ export default defineConfig({
       thresholds: { statements: 88, branches: 75, functions: 87, lines: 89 },
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: (id) => {
+          if (id.includes("node_modules/react")) return "react";
+          if (id.includes("node_modules/recharts")) return "recharts";
+          if (id.includes("node_modules/d3-geo") || id.includes("node_modules/topojson-client")) return "d3";
+          if (id.includes("node_modules/@base-ui/react")) return "base_ui";
+          if (id.includes("node_modules/@tabler/icons-react")) return "tabler_icons";
+          if (id.includes("node_modules/zustand")) return "Zustand";
+          return undefined;
+        },
+      },
+    },
+  },
 });

@@ -39,13 +39,13 @@ it("tells the dossier states by an opacity ladder and one accent, never colour a
 
 it("uses the dossier stack", () => {
   render(
-    <Dossier title="BANK RUN" meta="NYC / MANHATTAN / T031" attribution="ISAC" level="LEVEL 2">
+    <Dossier title="BANK RUN" meta="NYC / MANHATTAN / T031" attribution="City Emergency" level="LEVEL 2">
       <p>body</p>
     </Dossier>,
   );
   expect(screen.getByRole("heading", { name: "BANK RUN" })).toBeInTheDocument();
   expect(screen.getByText("NYC / MANHATTAN / T031")).toBeInTheDocument();
-  expect(screen.getByText("ISAC")).toBeInTheDocument();
+  expect(screen.getByText("City Emergency")).toBeInTheDocument();
   expect(screen.getByText("LEVEL 2")).toBeInTheDocument();
   expect(screen.getByText("body")).toBeInTheDocument();
 });

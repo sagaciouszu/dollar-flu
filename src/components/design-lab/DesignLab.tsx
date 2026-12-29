@@ -269,9 +269,9 @@ function PrimitiveAB() {
         ["Styling", "Popup fully styleable", "Closed state only; the popup is the OS", "A"],
         ["Mobile", "Custom popup must fit 320", "Native picker", "B"],
         ["Cost", "~90 lines + primitive", "~15 lines", "B"],
-        ["SHD feel", "Square mono popup", "Platform menu once opened", "A"],
+        ["City Emergency feel", "Square mono popup", "Platform menu once opened", "A"],
       ]}
-      verdict="B for settings rows (four ChoiceControl usages in ComparePanel and OutbreakPanel); A where the popup must carry rich item content. The closed control can look identical, so the SHD cost is only the transient popup."
+      verdict="B for settings rows (four ChoiceControl usages in ComparePanel and OutbreakPanel); A where the popup must carry rich item content. The closed control can look identical, so the City Emergency cost is only the transient popup."
     />
   );
 }
@@ -405,7 +405,7 @@ function VaccineChannelAB() {
           "Matches the briefing's bed/susceptibility language",
           "B",
         ],
-        ["SHD feel", "Terse", "Terse", "-"],
+        ["City Emergency feel", "Terse", "Terse", "-"],
       ]}
       verdict="B is the default (contact remains selectable in the run config and here). The measured A/B: under a full bundle, contact gave the vaccine zero extra protection; susceptibility gave ~30% fewer deaths."
     />
@@ -457,9 +457,9 @@ function CodexAB() {
         ["Motivation", "Nothing to want", "Six sealed rows to fill", "B"],
         ["Fairness", "No spoiler", "Names reveal the arc's shape", "A"],
         ["Cost", "Same", "Same", "-"],
-        ["SHD feel", "A status stamp", "A classified index", "B"],
+        ["City Emergency feel", "A status stamp", "A classified index", "B"],
       ]}
-      verdict="B wins on clarity, motivation and SHD feel; A wins only on spoiler risk. Compromise for the product: B with the sealed titles redacted to 'CHAPTER N · SEALED' if the names are judged a spoiler."
+      verdict="B wins on clarity, motivation and City Emergency feel; A wins only on spoiler risk. Compromise for the product: B with the sealed titles redacted to 'CHAPTER N · SEALED' if the names are judged a spoiler."
     />
   );
 }
@@ -488,14 +488,14 @@ function TrustAB() {
         ["Tension", "The lower one is hidden", "Both are visible", "B"],
         ["Fairness", "Same", "Same", "-"],
         ["Cost", "Zero", "Wider instrument, may wrap at 320", "A"],
-        ["SHD feel", "Terse, instrument-like", "Readable, slightly wordy", "A"],
+        ["City Emergency feel", "Terse, instrument-like", "Readable, slightly wordy", "A"],
       ]}
       verdict="B for legibility, A for fit - the split only pays if the two values stay one line at 320px with 125% text (measured: the instrument row wraps there). A third option, two tiny meters, is left for the product owner."
     />
   );
 }
 
-const CRITERIA = ["Clarity", "Tension", "Fairness", "Cost", "SHD feel"] as const;
+const CRITERIA = ["Clarity", "Tension", "Fairness", "Cost", "City Emergency feel"] as const;
 
 function Judgement({ rows }: { rows: Array<[string, string, string, string]> }) {
   return (
@@ -577,7 +577,7 @@ export function DesignLab() {
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-6">
       <header className="flex flex-col gap-1">
-        <p className="hud-meta hud-meta-sub">{"SHD // DESIGN LAB · DEV ROUTE"}</p>
+        <p className="hud-meta hud-meta-sub">{"City Emergency // DESIGN LAB · DEV ROUTE"}</p>
         <h1 className="hud-title text-2xl font-semibold">Design concept review</h1>
         <p className="max-w-3xl text-sm text-muted-foreground">
           Every major surface of the desk, concepted two or three ways and built here as working
@@ -637,7 +637,7 @@ export function DesignLab() {
               ["Tension", "Same", "Same", "-"],
               ["Fairness", "Same", "Same", "-"],
               ["Cost", "No extra chrome", "One more line", "A"],
-              ["SHD feel", "One cell, one number", "A footer stamp", "A"],
+              ["City Emergency feel", "One cell, one number", "A footer stamp", "A"],
             ]}
             verdict="A kept. B lost because the month cost sat one row below the grid and repeated the commitment footer."
           />
@@ -691,7 +691,7 @@ export function DesignLab() {
               ["Tension", "The wider world is legible", "Nothing new on screen", "A"],
               ["Fairness", "Same", "Same", "-"],
               ["Cost", "Two more projections (geometry already ships)", "No new cost", "B"],
-              ["SHD feel", "A command board at three scales", "A desk that knows its post", "A"],
+              ["City Emergency feel", "A command board at three scales", "A desk that knows its post", "A"],
             ]}
             verdict="A at board width, keeping B's scope label; B alone at phone width, where a world plate is illegible."
           />
@@ -717,7 +717,7 @@ export function DesignLab() {
               ["Tension", "A modal teaches before the outbreak", "The outbreak teaches", "B"],
               ["Fairness", "Same", "Same", "-"],
               ["Cost", "A new overlay and its state", "Annotation slots and dismissal state", "B"],
-              ["SHD feel", "A briefing officer", "Margin notes on a real file", "B"],
+              ["City Emergency feel", "A briefing officer", "Margin notes on a real file", "B"],
             ]}
             verdict="B kept, with A's ordered checklist staying in the re-openable briefing; research favours teaching at the moment of need."
           />

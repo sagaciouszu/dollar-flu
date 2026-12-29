@@ -181,7 +181,7 @@ function PhoneFrame({ children, label }: { children: React.ReactNode; label: str
 function PhoneMast() {
   return (
     <div className="flex items-baseline justify-between gap-2 border-b border-border/60 pb-1">
-      <span className="font-display text-xs tracking-widest">SHD {"//"} ISAC</span>
+      <span className="font-display text-xs tracking-widest">City Emergency {"//"} ISAC</span>
       <span className="hud-meta hud-meta-sub font-data">
         D{String(DESK.day).padStart(3, "0")} · {String(DESK.hour).padStart(2, "0")}:00
       </span>
@@ -295,7 +295,7 @@ export function ScaleConcepts() {
         id="charts"
         n="12"
         title="The charts"
-        decides="What a curve is on this desk: the library's default chart, a hand-drawn SHD instrument, or small multiples."
+        decides="What a curve is on this desk: the library's default chart, a hand-drawn City Emergency instrument, or small multiples."
       >
         <ConceptRow>
           <Concept
@@ -304,7 +304,7 @@ export function ScaleConcepts() {
             name="The library default"
             status="drop"
             wins="Free: recharts already ships, the tooltip works, and a developer can add a series in one line."
-            loses="It reads as a dashboard, not SHD software: dashed grid, rounded line, generic palette, no capacity reference, no event pin, no unit. The frame is the library's."
+            loses="It reads as a dashboard, not City Emergency software: dashed grid, rounded line, generic palette, no capacity reference, no event pin, no unit. The frame is the library's."
             verdict="Dropped as the visible style. The library can stay under a styled shell, but the default look is not the desk."
           >
             <ChartA />
@@ -312,7 +312,7 @@ export function ScaleConcepts() {
           <Concept
             id="charts-b"
             label="CONCEPT B"
-            name="The SHD instrument"
+            name="The City Emergency instrument"
             status="park"
             wins="Hard frame, mono ticks, no gradient, one accent series, a capacity reference line and an event pin: the chart says what it measures and where the line broke."
             loses="Hand-drawn SVG is more code than a recharts series, and the axis is a sample here: a real one needs the run's history shape, units and a CSV path."

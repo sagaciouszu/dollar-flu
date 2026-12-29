@@ -142,9 +142,9 @@ export const WIRE = {
 /** The promise ledger at D037, owed and hypothetical kept apart. */
 export const PROMISES = {
   owed: [
-    { title: "The lab's second read", owner: "SHD LAB", due: 37, state: "DUE" },
+    { title: "The lab's second read", owner: "City Emergency LAB", due: 37, state: "DUE" },
     { title: "The morgue audit", owner: "DOHMH", due: 41, state: "OPEN" },
-    { title: "A bed count you can publish", owner: "SHD DESK", due: 44, state: "OPEN" },
+    { title: "A bed count you can publish", owner: "City Emergency DESK", due: 44, state: "OPEN" },
   ],
   ifYouSign: [
     { title: "The city coroner's objection", owner: "DOHMH", due: 39 },

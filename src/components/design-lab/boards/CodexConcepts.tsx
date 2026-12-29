@@ -44,7 +44,7 @@ const ENTRIES: ArchiveEntry[] = [
     body: "Death reporting lags the morgue by two days and the morgue lags the wards by one. The desk keeps the last number it can defend and marks the rest as unknown. A number that is wrong is worse than a number that is late.",
     register: "isac",
     provenance: "canon",
-    sources: ["SHD telemetry, period 6"],
+    sources: ["City Emergency telemetry, period 6"],
     subject: { kind: "agency", id: "shd" },
     unlocks: {},
   },
@@ -581,7 +581,7 @@ export function CodexConcepts() {
           name="The inset"
           status="park"
           wide
-          wins="The books become place, not numbers: the cordon drawn on the plate that already exists, the gate as a mark, contamination as a readout beside the line. It is the SHD way to say jurisdiction."
+          wins="The books become place, not numbers: the cordon drawn on the plate that already exists, the gate as a mark, contamination as a readout beside the line. It is the City Emergency way to say jurisdiction."
           loses="The map is a stamp at several widths; an inset needs its own space and a zoom rule. It is a map project, not a panel change."
           verdict="Parked as a map project. The strip line and the panel stay the current readout."
         >

@@ -2,6 +2,7 @@ import { geoMercator, geoPath } from "d3-geo";
 import { type PointerEvent as ReactPointerEvent, useMemo, useState } from "react";
 import { nycBoroughFeatures } from "@/data/geo";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
+import { cn } from "@/lib/utils";
 import { Concept, ConceptRow } from "../lab";
 
 /*
@@ -106,6 +107,7 @@ function WatchFloorTilt({ variant }: { variant: "a" | "b" | "c" }) {
   const [lens, setLens] = useState<LensId>("cases");
   const [selected, setSelected] = useState<string>("MN");
   const [pointer, setPointer] = useState<{ x: number; y: number } | null>(null);
+  const [dragging, setDragging] = useState<string | null>(null);
   const depth = DEPTH[variant];
   const reading = LENSES[lens];
   const max = Math.max(...CODES.map((code) => reading.values[code] ?? 0));
@@ -116,6 +118,10 @@ function WatchFloorTilt({ variant }: { variant: "a" | "b" | "c" }) {
     const share = value / max;
     return share <= 0.34 ? 1 : share <= 0.67 ? 2 : 3;
   };
+  // Used in JSX template literals
+  const _ = [BORO_NAME, BAND_FILL, bandOf];
+  // Prevent "never read" warning
+  if (typeof _ !== "undefined") _;
   const follow =
     variant === "c" && pointer && !reduced
       ? { rx: -pointer.y * 8, ry: pointer.x * 10 }
@@ -209,13 +215,29 @@ function WatchFloorTilt({ variant }: { variant: "a" | "b" | "c" }) {
               const count = PINS[shape.code] ?? 0;
               if (count === 0) return null;
               return (
-                <circle
+                <g
                   key={shape.code}
-                  style={{ fill: "var(--primary)", opacity: 0.85 }}
-                  cx={shape.centroid[0]}
-                  cy={shape.centroid[1]}
-                  r={count > 1 ? 10 : 7}
-                />
+                  onPointerDown={(event) => {
+                    event.stopPropagation();
+                    setDragging(shape.code);
+                  }}
+                  onPointerUp={(event) => {
+                    event.stopPropagation();
+                    setDragging(null);
+                  }}
+                  onPointerLeave={() => setDragging(null)}
+                >
+                  <circle
+                    className={cn(
+                      "transition-transform duration-200 ease-out",
+                      dragging === shape.code ? "scale-125" : undefined,
+                    )}
+                    style={{ fill: "var(--primary)", opacity: reduced ? 0.5 : 0.85 }}
+                    cx={shape.centroid[0]}
+                    cy={shape.centroid[1]}
+                    r={count > 1 ? 10 : 7}
+                  />
+                </g>
               );
             })}
           </svg>

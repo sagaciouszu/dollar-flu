@@ -26,7 +26,7 @@ function controlOf(event: EventRecord): string {
   const seed = event.instanceKey ?? event.id;
   let h = 0;
   for (const ch of seed) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  return `SHD-${String(h % 100000).padStart(5, "0")}`;
+  return `CE-${String(h % 100000).padStart(5, "0")}`;
 }
 
 function SheetHead({ event }: { event: EventRecord }) {
@@ -100,7 +100,7 @@ function SheetHead({ event }: { event: EventRecord }) {
       {event.lore && (
         <blockquote className="op-sh-lore">
           {event.lore}
-          <span className="attr">ASSESSMENT {"//"} SHD DESK</span>
+          <span className="attr">ASSESSMENT {"//"} City Emergency Desk</span>
         </blockquote>
       )}
       <div className="op-sh-links">

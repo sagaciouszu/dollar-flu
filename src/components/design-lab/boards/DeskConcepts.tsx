@@ -66,7 +66,7 @@ function Mast() {
       <span className="q-brand inline-flex items-center gap-1.5">
         <SHDMark name="shd" size={14} className="text-primary" />
         <span>
-          <b>SHD</b> <i aria-hidden="true">{"//"}</i> ISAC
+          <b>City Emergency</b> <i aria-hidden="true">{"//"}</i> ISAC
         </span>
       </span>
       <span className="q-ident">DOLLAR FLU · NEW YORK CITY · P1</span>
@@ -471,7 +471,7 @@ function FileA() {
       </div>
       <blockquote className="op-sh-lore">
         {FILE.lore}
-        <span className="attr">ASSESSMENT {"//"} SHD DESK</span>
+        <span className="attr">ASSESSMENT {"//"} City Emergency DESK</span>
       </blockquote>
       <div className="op-sh-sect">
         Orders requested <span>3 OPTIONS · 1 HOLD</span>
@@ -482,7 +482,7 @@ function FileA() {
         ))}
       </div>
       <p className="op-sh-class">
-        FOUO {"//"} SHD EYES · {FILE.control}
+        FOUO {"//"} City Emergency EYES · {FILE.control}
         <span className="op-sh-end">END OF FILE</span>
       </p>
     </div>
@@ -506,7 +506,7 @@ function FileB() {
           ))}
           <blockquote className="op-sh-lore">
             {FILE.lore}
-            <span className="attr">SHD DESK</span>
+            <span className="attr">City Emergency DESK</span>
           </blockquote>
         </aside>
       </div>
@@ -629,7 +629,7 @@ export function DeskConcepts() {
           label="CONCEPT A"
           name="The document"
           status="keep"
-          wins="One continuous document; phone-native; zero new cost; the mast and keys already speak the SHD language."
+          wins="One continuous document; phone-native; zero new cost; the mast and keys already speak the City Emergency language."
           loses="The empty state has no drama: a small map and a watch page. No edge roles, so the eye has no fixed path."
           verdict="Stays as the base shell. It is the identity and the only concept proven at 320px."
         >
@@ -697,7 +697,7 @@ export function DeskConcepts() {
           status="park"
           wide
           wins="Place is the desk's mental model: every file sits under its borough, with a count, so the map selection and the queue agree by construction."
-          loses="Most files are SHD-wide in the late game; the tray fragments a queue that is really one pile. The patch filter already does this on demand."
+          loses="Most files are City Emergency-wide in the late game; the tray fragments a queue that is really one pile. The patch filter already does this on demand."
           verdict="Parked. It is the same information as the map's patch filter, permanently on instead of on request."
         >
           <QueueC />

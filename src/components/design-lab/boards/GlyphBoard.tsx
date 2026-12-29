@@ -97,7 +97,7 @@ export function GlyphBoard() {
         name="Marks only"
         status="drop"
         wide
-        wins="The most SHD the desk line can look: three glyphs and three counts, no words at all."
+        wins="The most City Emergency the desk line can look: three glyphs and three counts, no words at all."
         loses="Three unknown marks on the quietest line is a puzzle, not an interface; the counts lose their units. The direction's own test fails: the icon reads slower than the word."
         verdict="Dropped. The mark replaces a word only after the word has been learned somewhere else - the desk line is not that place."
       >

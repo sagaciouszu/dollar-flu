@@ -34,7 +34,7 @@ function DialogDemo() {
       <TerminalDialog
         open={open}
         onOpenChange={setOpen}
-        title="SHD TERMINAL"
+        title="City Emergency Terminal"
         subtitle="Dialog demo"
         footer={<span className="hud-meta hud-meta-sub">ESC closes</span>}
       >
@@ -166,10 +166,10 @@ export function KitGallery() {
   return (
     <main className="kit-anim-enter mx-auto flex w-full max-w-3xl flex-col gap-6 p-6 text-foreground">
       <header className="flex flex-col gap-2">
-        <p className="hud-meta">{"SHD // Interface kit"}</p>
+        <p className="hud-meta">{"City Emergency Interface kit"}</p>
         <h1 className="hud-title text-xl">Kit Gallery</h1>
         <p className="text-sm text-muted-foreground">
-          Tokens, type recipes and primitives for the SHD interface layer. One section per
+          Tokens, type recipes and primitives for the City Emergency interface layer. One section per
           primitive.
         </p>
       </header>
@@ -351,7 +351,7 @@ export function KitGallery() {
           CommandBar
         </h2>
         <CommandBar
-          left={<span className="hud-title text-sm font-semibold">{"SHD // Terminal"}</span>}
+          left={<span className="hud-title text-sm font-semibold">{"City Emergency Terminal"}</span>}
           center={<span className="hud-meta">Sector 4</span>}
           right={<span className="hud-value text-sm tabular-nums">T042</span>}
         />
@@ -390,7 +390,7 @@ export function KitGallery() {
           ]}
         />
         <p className="text-sm text-muted-foreground">
-          <code>TransmissionFeed</code> - the ISAC log: mono day stamp, severity glyph and rail,
+          <code>TransmissionFeed</code> - the City Emergency log: mono day stamp, severity glyph and rail,
           uppercase title; the newest row alone flickers once.
         </p>
       </section>
@@ -417,7 +417,7 @@ export function KitGallery() {
         <Dossier
           title="Bank Run"
           meta="NYC / Manhattan / T031"
-          attribution="ISAC"
+          attribution="City Emergency"
           level="Level 2"
           actions={
             <ActionRow

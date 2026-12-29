@@ -269,7 +269,7 @@ export const STORIES: Record<StoryId, Story> = {
         patch: "US-NY-NYC-QN",
         title: "Containment holds",
         voice: "analyst",
-        attribution: "SHD analyst desk, containment note",
+        attribution: "City Emergency analyst desk, containment note",
         body: "New cases have fallen four days running inside the ring, and the chart says preliminary in the smallest type. The room is quiet in the way a hospital is quiet when the night shift has nothing to do and does not trust it.\n\nFour days is not a trend. Keep the measures and watch the labs, not the line.",
         severity: "success",
         atDay: 10,

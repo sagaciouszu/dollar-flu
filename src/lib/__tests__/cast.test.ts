@@ -54,7 +54,7 @@ describe("run cast", () => {
 
   it("leaves a record without a cast author untouched", () => {
     const cast = createCast(1);
-    const plain = record({ attribution: "SHD desk" });
+    const plain = record({ attribution: "City Emergency desk" });
     expect(resolveCastEvent(cast, plain)).toBe(plain);
   });
 });
